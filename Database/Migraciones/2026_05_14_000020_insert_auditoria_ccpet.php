@@ -9,7 +9,7 @@ return new class($con) extends Migration {
         INNER JOIN usuarios u ON u.cc_usu = a.cedula
         INNER JOIN ccpet_funciones fu ON fu.id = a.ccpet_funciones_id";
         $auditoria = $this->con->select_all($sql);
-        
+
         $actoAdmin = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'presupuesto/procesos/acto-administrativo/crear'");
         $cdp = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'ccp-gestioncdp'");
         $rp = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'presupuesto/procesos/registro-presupuestal/menu'");

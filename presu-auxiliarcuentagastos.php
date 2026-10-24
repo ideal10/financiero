@@ -335,7 +335,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='5'>201</td>";
 				echo "<td id='6' style='text-align:right'>$" . number_format($row[0], 2, ',', '.') . "</td>";
 				$presuDefinitivo += $row[0];
-				$arregloFinal[] = @array(
+				$arregloFinal[] = @[
 					"tipocompro" => "Apropiacion Inicial",
 					"numcompro" => "$row[1]",
 					"fecha" =>  "$row[1]-01-01",
@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
 					"entrada" => "$row[0]",
 					"salida" => "",
 					"saldo" =>  ""
-				);
+				];
 			}
 			$querySalidaPresuDefi = "SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),(SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=C.consvigencia AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND  NOT(R.estado='N') AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(DN.valor) FROM pptocdp CN,pptocdp_detalle DN WHERE  DN.cuenta=D.cuenta AND DN.vigencia=D.vigencia AND (DN.tipo_mov='401' OR DN.tipo_mov='402') AND DN.consvigencia=D.consvigencia AND DN.consvigencia=CN.consvigencia AND (CN.tipo_mov='401' OR CN.tipo_mov='402') AND CN.vigencia=$vigencia AND NOT(DN.estado='N') AND DN.valor>0 ),(SELECT SUM(RDN.valor) FROM pptorp RN,pptorp_detalle RDN where RN.idcdp=C.consvigencia AND RN.vigencia=$vigencia AND (RN.tipo_mov='401' OR RN.tipo_mov='402') AND RDN.cuenta='$numCuenta' AND RDN.consvigencia=RN.consvigencia AND (RDN.tipo_mov='401' OR RDN.tipo_mov='402') AND RDN.vigencia=$vigencia AND  NOT(RN.estado='N') ) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia ORDER BY C.consvigencia";
 			//echo $querySalidaPresuDefi;
@@ -395,7 +395,7 @@ date_default_timezone_set("America/Bogota");
 					$presuDefinitivo += $row[0];
 					$totentAdicion += $row[0];
 					$totsalAdicion += 0.0;
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Adicion",
 						"numcompro" => "$row[1]",
 						"fecha" =>  "$row[2]",
@@ -404,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => "$row[0]",
 						"salida" => "0",
 						"saldo" =>  ""
-					);
+					];
 				}
 			}
 
@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
 					$presuDefinitivo -= $row[0];
 					$totentReduccion += 0.0;
 					$totsalReduccion += $row[0];
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Reduccion",
 						"numcompro" => "$row[1]",
 						"fecha" =>  "$row[2]",
@@ -448,7 +448,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => "0",
 						"salida" => "$row[0]",
 						"saldo" =>  ""
-					);
+					];
 				}
 			}
 
@@ -492,7 +492,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<td style='text-align:right'></td>";
 						$totentTraslado += $row[2];
 					}
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Traslado",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[3]",
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => "$entrada",
 						"salida" => "$salida",
 						"saldo" =>  ""
-					);
+					];
 
 					echo "</tr>";
 				}
@@ -542,7 +542,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format($row[5] - $row[7], 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(($row[4] - $row[6]) - ($row[5] - $row[7]), 2, ',', '.') . "</td>";
 					echo "</tr>";
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "CDP",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[1]",
@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[4] - $row[6],
 						"salida" => $row[5] - $row[7],
 						"saldo" => ($row[4] - $row[6]) - ($row[5] - $row[7])
-					);
+					];
 
 					$totalCDPEnt += ($row[4] - $row[6]);
 					$totalCDPSal += ($row[5] - $row[7]);
@@ -566,7 +566,7 @@ date_default_timezone_set("America/Bogota");
 
 			$totalRPEnt = 0;
 			$totalRPSal = 0;
-			$arregloRP = array();
+			$arregloRP = [];
 			$i = 0;
 			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND (T.vigencia=$vigencia OR T.vigencia=$_POST[valor2]) AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND (HNR.vigencia=$vigencia OR HNR.vigencia=$_POST[valor2]) AND  NOT(HNR.estado='N' OR HNR.estado='R')),(SELECT SUM(RDN.valor) FROM pptorp RN,pptorp_detalle RDN where  (RN.vigencia=$vigencia OR RN.vigencia=$_POST[valor2]) AND (RN.tipo_mov='401' OR RN.tipo_mov='402') AND RDN.cuenta='$numCuenta' AND RDN.consvigencia=RN.consvigencia AND RN.consvigencia=R.consvigencia AND (RDN.tipo_mov='401' OR RDN.tipo_mov='402') AND (RDN.vigencia=$vigencia OR RDN.vigencia=$_POST[valor2])  AND NOT(RN.estado='N') AND RDN.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX  WHERE RAUX.consvigencia=RN.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2' )  ),(SELECT SUM(TDN.valor) FROM tesoordenpago TN,tesoordenpago_det TDN WHERE TN.id_rp=R.consvigencia AND (TN.vigencia=$vigencia OR TN.vigencia=$_POST[valor2]) AND TN.tipo_mov='401' AND TN.id_orden=TDN.id_orden AND TDN.tipo_mov='401' AND NOT(TN.estado='N') AND TDN.cuentap='$numCuenta' AND EXISTS(SELECT 1 FROM tesoordenpago TAUX  WHERE TAUX.id_orden=TN.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2' ) ),R.detalle FROM pptorp R,pptorp_detalle RD where R.vigencia=RD.vigencia AND  (R.vigencia=$vigencia OR R.vigencia=$_POST[valor2]) AND R.tipo_mov='201' AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND (RD.vigencia=$vigencia OR RD.vigencia=$_POST[valor2])  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
 			//echo $queryTraslados;
@@ -591,7 +591,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format(($row[4] + $row[5] - $row[7]), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(($row[3] - $row[6]) - ($row[4] + $row[5] - $row[7]), 2, ',', '.') . "</td>";
 					echo "</tr>";
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Registro Presupuestal",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[1]",
@@ -600,7 +600,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[3] - $row[6],
 						"salida" => $row[4] + $row[5] - $row[7],
 						"saldo" => ($row[3] - $row[6]) - ($row[4] + $row[5] - $row[7])
-					);
+					];
 
 					$totalRPEnt += ($row[3] - $row[6]);
 					$totalRPSal += ($row[4] + $row[5] - $row[7]);
@@ -652,7 +652,7 @@ date_default_timezone_set("America/Bogota");
 						$salidam = 0;
 						$saldom = $row[3] - $row[5];
 					}
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Cuenta por Pagar",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[1]",
@@ -661,7 +661,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[3] - $row[5],
 						"salida" => "$salidam",
 						"saldo" =>  "$saldom"
-					);
+					];
 					$totalCxPEnt += ($row[3] - $row[5]);
 					echo "</tr>";
 				}
@@ -682,7 +682,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Egreso SSF",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[2]",
@@ -691,7 +691,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[1],
 						"salida" => "0",
 						"saldo" =>  $row[1]
-					);
+					];
 				}
 			}
 			$queryEgresoCajaMenor = "SELECT EC.id, SUM(ECD.valor),EC.fecha FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id=ECD.id_egreso AND (EC.vigencia=$vigencia OR EC.vigencia=$_POST[valor2])AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' AND EC.estado='S' GROUP BY EC.id";
@@ -709,7 +709,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Egreso Caja Menor",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[2]",
@@ -718,7 +718,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[1],
 						"salida" => "0",
 						"saldo" =>  $row[1]
-					);
+					];
 				}
 			}
 
@@ -748,7 +748,7 @@ date_default_timezone_set("America/Bogota");
 						echo "</tr>";
 						$totalCxPEnt += $row[2];
 						$totalCxPSal += $rowegre[0];
-						$arregloFinal[] = @array(
+						$arregloFinal[] = @[
 							"tipocompro" => "Cuenta por Pagar",
 							"numcompro" => "$row[0]",
 							"fecha" =>  "$row[4]",
@@ -757,7 +757,7 @@ date_default_timezone_set("America/Bogota");
 							"entrada" => "$row[2]",
 							"salida" => "$row[5]",
 							"saldo" =>  $row[2] - $rowegre[0]
-						);
+						];
 					}
 				}
 			}
@@ -770,12 +770,12 @@ date_default_timezone_set("America/Bogota");
 					echo "";
 				else {
 					while ($row = mysqli_fetch_array($result)) {
-						$arregloEgresosNom[] = @array(
+						$arregloEgresosNom[] = @[
 							"id" => "$row[2]",
 							"concepto" => "Egreso de nomina",
 							"valor" => "$row[4]",
 							"fecha" => "$row[3]"
-						);
+						];
 					}
 				}
 			}
@@ -810,7 +810,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format($row[3] - $row[4], 2, ',', '.') . "</td>";
 					echo "</tr>";
 					$totalEgresoEnt += ($row[3] - $row[4]);
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Pagos",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[1]",
@@ -819,7 +819,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[3] - $row[4],
 						"salida" => "0",
 						"saldo" =>  $row[3] - $row[4]
-					);
+					];
 				}
 			}
 
@@ -839,7 +839,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'>$" . number_format($valor, 2, ',', '.') . "</td>";
 				echo "</tr>";
-				$arregloFinal[] = @array(
+				$arregloFinal[] = @[
 					"tipocompro" => "Pagos",
 					"numcompro" => "$numEgreso",
 					"fecha" =>  "$fecha",
@@ -848,7 +848,7 @@ date_default_timezone_set("America/Bogota");
 					"entrada" => $valor,
 					"salida" => "0",
 					"saldo" =>  $valor
-				);
+				];
 				$totalEgresoEnt += $valor;
 			}
 			$queryssf = "SELECT E.id_orden,SUM(ED.valor),E.fecha FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND (E.vigencia=$vigencia OR E.vigencia=$_POST[valor2]) AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
@@ -884,7 +884,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
-					$arregloFinal[] = @array(
+					$arregloFinal[] = @[
 						"tipocompro" => "Egreso Caja Menor",
 						"numcompro" => "$row[0]",
 						"fecha" =>  "$row[2]",
@@ -893,7 +893,7 @@ date_default_timezone_set("America/Bogota");
 						"entrada" => $row[1],
 						"salida" => "0",
 						"saldo" =>  $row[1]
-					);
+					];
 				}
 			}
 			echo "<tr class='saludo1'>";

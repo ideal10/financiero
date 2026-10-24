@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -21,9 +21,9 @@
 
     if ($action == "generarReporte") {
         
-        $reporte = array();
-        $cortes = array();
-        $totales = array();
+        $reporte = [];
+        $cortes = [];
+        $totales = [];
 
         $periodoInicial = $_GET['periodoInicial'];
         $periodoFinal = $_GET['periodoFinal'];
@@ -34,14 +34,14 @@
         while ($rowPeriodos = mysqli_fetch_row($resPeriodos)) {
 
             $total2 = 0;
-            $datos2 = array();
-            $datosCortes = array();
+            $datos2 = [];
+            $datosCortes = [];
 
             $sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
             $resServicios = mysqli_query($linkbd, $sqlServicios);
             while ($rowServicios = mysqli_fetch_row($resServicios)) {
 
-                $datos = array();
+                $datos = [];
 
                 $sqlDetalles = "SELECT SUM(cargo_f), SUM(subsidio_cf), SUM(consumo_b+consumo_c+consumo_s), SUM(subsidio_cb+subsidio_cc+subsidio_cs), SUM(contribucion_cf+contribucion_cb+contribucion_cc+contribucion_cc+contribucion_cs) FROM srvfacturas WHERE corte = $rowPeriodos[0] AND id_servicio = $rowServicios[0]";
                 $resDetalles = mysqli_query($linkbd, $sqlDetalles);

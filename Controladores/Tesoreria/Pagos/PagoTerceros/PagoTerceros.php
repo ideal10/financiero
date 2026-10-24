@@ -129,7 +129,7 @@
                             $this->model->beginTransaction();
                             $data["ajustes"] = boolval($data["ajustes"]);
                             $request = $this->model->insertDatos($data);
-                            $arrResponse  = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);
+                            $arrResponse  = ["status"=>true,"msg"=>"Datos guardados.","id"=>$request];
                             
                             $infoDetalle = [];
                             foreach($data["retenciones"] as $ret){
@@ -171,14 +171,14 @@
                             
                         }catch(\Throwable $th){
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
                             throw $th;
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
+                        $arrResponse = ["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores);
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores];
                 }
     
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -352,14 +352,14 @@
                     $intTipoEgreso = intval($_POST['tipo_egreso']);
                     $request = $this->model->selectDato($intId,$intTipoEgreso);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "meses"=>getMeses(false),
                             "consecutivos"=>getConsecutivos("tesopagoterceros","id_pago"),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesopagoterceros ","id_pago")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("tesopagoterceros ","id_pago")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -378,7 +378,7 @@
                             $this->model->beginTransaction();
 
                             $this->model->delDatos($intConsecutivo);
-                            $arrResponse  = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                            $arrResponse  = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
 
                             $infoDetalle = [];
                             foreach($request["retenciones"] as $ret){
@@ -417,11 +417,11 @@
                             $this->model->commit();
                         }catch(Exception $e){
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                            $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];
                         }
 
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                        $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

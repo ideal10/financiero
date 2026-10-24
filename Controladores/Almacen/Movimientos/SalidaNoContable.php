@@ -112,9 +112,9 @@ class SalidaNoContable extends Controllers
     public function getDataCreate()
     {
         if (checkPermiso("r", "inve-menu-registro-no-contable")) {
-            $arrResponse = array(
+            $arrResponse = [
                 "bodegas" => $this->model->getAllBodegas(),
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -129,9 +129,9 @@ class SalidaNoContable extends Controllers
     {
         if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $bodega_id = $this->request["bodega_id"] ?? "";
-            $arrResponse = array(
+            $arrResponse = [
                 "articulos" => $this->model->getAllArticulos($bodega_id),
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -150,12 +150,12 @@ class SalidaNoContable extends Controllers
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page" => $startPage,
                 "limit_page" => $limitPages,
                 "total_pages" => $total_paginas
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -188,12 +188,12 @@ class SalidaNoContable extends Controllers
             if ($id > 0) {
                 $request = $this->model->insertSalidaNoContableDet($id, $items);
                 if ($request) {
-                    $arrResponse = array('status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id);
+                    $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
                 } else {
-                    $arrResponse = array('status' => false, 'msg' => 'Error al guardar el detalle del registro.');
+                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el detalle del registro.'];
                 }
             } else {
-                $arrResponse = array('status' => false, 'msg' => 'Error al guardar el registro.');
+                $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -218,12 +218,12 @@ class SalidaNoContable extends Controllers
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page" => $startPage,
                 "limit_page" => $limitPages,
                 "total_pages" => $total_paginas
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -245,9 +245,9 @@ class SalidaNoContable extends Controllers
 
             $request = $this->model->anulaSalidaNoContable($id);
             if ($request) {
-                $arrResponse = array('status' => true, 'msg' => 'Registro anulado correctamente.');
+                $arrResponse = ['status' => true, 'msg' => 'Registro anulado correctamente.'];
             } else {
-                $arrResponse = array('status' => false, 'msg' => 'Error al anular el registro.');
+                $arrResponse = ['status' => false, 'msg' => 'Error al anular el registro.'];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -260,12 +260,12 @@ class SalidaNoContable extends Controllers
             $id = (int) ($this->request["id"] ?? 0);
             $request = $this->model->getDataView($id);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data_cab" => $request["data_cab"] ?? [],
                 "data_det" => $request["data_det"] ?? [],
                 "consecutivos" => $request["consecs"] ?? [],
                 "bodegas" => $this->model->getAllBodegas()
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();

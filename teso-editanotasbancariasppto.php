@@ -178,15 +178,15 @@ session_start();
 					$_POST['ncomp'] = $r[0];
 					$_POST['idcomp'] = $r[0];
 				}
-				$_POST['dccs'] = array();
-				$_POST['ddocban'] = array();
-				$_POST['dbancos'] = array();
-				$_POST['dnbancos'] = array();
-				$_POST['dgbancarios'] = array();
-				$_POST['dngbancarios'] = array();
-				$_POST['dcbs'] = array();
-				$_POST['dcts'] = array();
-				$_POST['dvalores'] = array();
+				$_POST['dccs'] = [];
+				$_POST['ddocban'] = [];
+				$_POST['dbancos'] = [];
+				$_POST['dnbancos'] = [];
+				$_POST['dgbancarios'] = [];
+				$_POST['dngbancarios'] = [];
+				$_POST['dcbs'] = [];
+				$_POST['dcts'] = [];
+				$_POST['dvalores'] = [];
 
 				$sqlr = "select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
 				$cont = 0;

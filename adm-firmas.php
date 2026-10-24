@@ -65,7 +65,7 @@ titlepag();
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
 		$_POST['diacorte'] = 1;
-		$angu = array();
+		$angu = [];
 		$selregis = "SELECT id_comprobante,id_cargo FROM pptofirmas WHERE vigencia='$vigusu'";
 		$resul = mysqli_query($linkbd, $selregis);
 		while ($filas = mysqli_fetch_row($resul)) {

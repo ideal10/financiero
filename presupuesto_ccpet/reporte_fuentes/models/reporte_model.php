@@ -9,7 +9,7 @@
         private $strFechaInicial;
         private $strFechaFinal;
         private $strGasto;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -52,7 +52,7 @@
 
                     if($totalGastos > 0){
                         foreach ($arrGastos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -60,12 +60,12 @@
                                 "tipo"=>"egreso",
                                 "dato"=>"inicial",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalGastos2 > 0){
                         foreach ($arrGastos2 as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -73,12 +73,12 @@
                                 "tipo"=>"egreso",
                                 "dato"=>"inicial",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalIngresos > 0){
                         foreach ($arrIngresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -86,7 +86,7 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"inicial",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }
@@ -123,7 +123,7 @@
 
                     if($totalGastos > 0){
                         foreach ($arrGastos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -131,12 +131,12 @@
                                 "tipo"=>"egreso",
                                 "dato"=>"adicion",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalIngresos > 0){
                         foreach ($arrIngresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -144,7 +144,7 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"adicion",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }
@@ -181,7 +181,7 @@
 
                     if($totalGastos > 0){
                         foreach ($arrGastos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -189,12 +189,12 @@
                                 "tipo"=>"egreso",
                                 "dato"=>"reduccion",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalIngresos > 0){
                         foreach ($arrIngresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -202,7 +202,7 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"reduccion",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }
@@ -239,7 +239,7 @@
 
                     if($totalCredito > 0){
                         foreach ($arrCredito as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -247,12 +247,12 @@
                                 "tipo"=>"credito",
                                 "dato"=>"traslado",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalContracredito > 0){
                         foreach ($arrContracredito as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -260,7 +260,7 @@
                                 "tipo"=>"contracredito",
                                 "dato"=>"traslado",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }
@@ -375,7 +375,7 @@
 
                     if($totalRecibo > 0){
                         foreach ($arrRecibo as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -383,12 +383,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalSinRecibo > 0){
                         foreach ($arrSinRecibo as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -396,12 +396,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalNotas > 0){
                         foreach ($arrNotasBancarias as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -409,12 +409,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalTransferencia > 0){
                         foreach ($arrRecaudoTransferencia as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -422,12 +422,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalRetencion > 0){
                         foreach ($arrRetencionEgresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -435,12 +435,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalSuperavit > 0){
                         foreach ($arrSuperavit as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -448,12 +448,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalRetencionOtros > 0){
                         foreach ($arrRetencionOtrosEgresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -461,12 +461,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalRetencionPago > 0){
                         foreach ($arrRetencionPago as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -474,12 +474,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalFactura > 0){
                         foreach ($arrRecaudoFactura as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -487,12 +487,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalFacturaAcuerdo > 0){
                         foreach ($arrRecaudoFacturaAcuerdo as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -500,12 +500,12 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalReservas > 0){
                         foreach ($arrReservas as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -513,7 +513,7 @@
                                 "tipo"=>"ingreso",
                                 "dato"=>"recaudo",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }
@@ -570,7 +570,7 @@
 
                     if($totalEgresos > 0){
                         foreach ($arrEgresos as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -579,10 +579,10 @@
                                 "movimiento"=>"201",
                                 "dato"=>"pago",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                         foreach ($arrEgresos2 as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -591,12 +591,12 @@
                                 "movimiento"=>"401",
                                 "dato"=>"pago",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                     if($totalEgresosNomina > 0){
                         foreach ($arrEgresosNomina as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -605,10 +605,10 @@
                                 "movimiento"=>"201",
                                 "dato"=>"pago",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                         foreach ($arrEgresosNomina2 as $data) {
-                            array_push($arrData,array(
+                            array_push($arrData,[
                                 "nombre"=>$arrFuentes[$i]['nombre'],
                                 "codigo"=>$fuente,
                                 "vigencia"=>$data['vigencia'],
@@ -617,7 +617,7 @@
                                 "movimiento"=>"401",
                                 "dato"=>"pago",
                                 "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                            ]);
                         }
                     }
                 }

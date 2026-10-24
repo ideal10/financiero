@@ -17,16 +17,16 @@
 	require_once ('jpgraph/src/jpgraph.php');
 	require_once ('jpgraph/src/jpgraph_line.php');
 	
-	$dias1=array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30);
-	$dias2=array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31);
-	$dias3=array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28);
-	$dias4=array(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29);
+	$dias1=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
+	$dias2=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31];
+	$dias3=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28];
+	$dias4=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29];
 	if($vig!=''){
 		$sqlr="SELECT count(fecha), substring_index(substring_index(fecha,'-',-2),'-',1) as mes FROM `tesoegresos` WHERE vigencia=$vig group by mes";
-		$ejex=array('Ene','Feb','Mar','Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Nov', 'Oct', 'Dic');
+		$ejex=['Ene','Feb','Mar','Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Nov', 'Oct', 'Dic'];
 		$titulo='Registros de Egresos por mes';
 		$resp=mysql_query($sqlr,$linkbd);
-		$regs=array();
+		$regs=[];
 		$cont=0;
 		while ($row =mysql_fetch_row($resp)) 
 		{
@@ -44,9 +44,9 @@
 	if($anio!='' and $mes==''){
 		// $sqlr="SELECT count(fecha), substring_index(substring_index(fecha,'-',-2),'-',1) as mes FROM `tesoegresos` WHERE vigencia=$vig group by mes";
 		// if((($anio%4)==0) and (mes<02<mes1)){
-			
+
 		// }
-		
+
 		// $titulo='Registros de Egresos por mes';
 	}
 	if($mes!=''){
@@ -65,7 +65,7 @@
 		}
 		$titulo='Registros de Egresos por Dias';
 		$resp=mysql_query($sqlr,$linkbd);
-		$regs=array();
+		$regs=[];
 		$cont=0;
 		while ($cont<count($ejex)) 
 		{
@@ -85,8 +85,8 @@
 	}
 	$datay1 = $regis;
 	//$datay1 = array(20,15,23,15,80,20,45,10,5,45,60);
-	$datay2 = array(12,9,12,8,41,15,30,8,48,36,14,25);
-	$datay3 = array(5,17,32,24,4,2,36,2,9,24,21,23);
+	$datay2 = [12,9,12,8,41,15,30,8,48,36,14,25];
+	$datay3 = [5,17,32,24,4,2,36,2,9,24,21,23];
 	
 	// Setup the graph
 	$graph = new Graph(900,350);

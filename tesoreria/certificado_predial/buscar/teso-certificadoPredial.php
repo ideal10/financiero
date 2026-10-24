@@ -46,9 +46,9 @@
             if(!empty($_SESSION)){
                 $request = $this->insertData($codigo);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false);
+                    $arrResponse = ["status"=>false];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -102,7 +102,7 @@
             WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
             OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
     }

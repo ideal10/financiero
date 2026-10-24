@@ -185,11 +185,11 @@ date_default_timezone_set("America/Bogota");
 				<td><input type="text" name="ncuentact" style="width:100%;" value="<?php echo $_POST['ncuentact'] ?>" readonly></td>
 				<td class="saludo1">Fecha:</td>
 				<td>
-					<input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+					<input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 				</td>
 				<td class="saludo1">Depreciar hasta: </td>
 				<td>
-					<input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+					<input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 				</td>
 
 				<td>
@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 			</table>
 			<?php
 			//echo $_POST[oculto];
-			$cuentanp = array();
+			$cuentanp = [];
 			if ($_POST['oculto'] == 2) {
 				$srl = "SELECT nit FROM configbasica";
 				$rs = mysqli_query($linkbd, $srl);

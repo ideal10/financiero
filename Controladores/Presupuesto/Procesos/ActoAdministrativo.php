@@ -205,22 +205,22 @@
                             if($request > 0){
                                 if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");}
                                 if($opcion == 1){
-                                    $arrResponse = array( "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request);
+                                    $arrResponse = [ "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request];
                                     insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Crear",$request,"Acto administrativo",$tipoActo['funciones']);
                                 }else{
-                                    $arrResponse = array( "status"=>true, "msg"=>"Datos actualizados.");
+                                    $arrResponse = [ "status"=>true, "msg"=>"Datos actualizados."];
                                     insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Editar",$intId,"Acto administrativo",$tipoActo['funciones']);
                                 }
                             }else{
-                                $arrResponse = array( "status"=>false, "msg"=>"El número ya existe, pruebe con otro.");
+                                $arrResponse = [ "status"=>false, "msg"=>"El número ya existe, pruebe con otro."];
                             }
                             $this->model->commit();
                         } catch (Exception $e) {
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage()];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -266,7 +266,7 @@
                             "consecutivos"=>getConsecutivos($tabla,"id_acuerdo"),
                         ];
                     }else{
-                        $arrResponse = array("status"=>false,"id"=>searchConsec($tabla,"id_acuerdo")-1);
+                        $arrResponse = ["status"=>false,"id"=>searchConsec($tabla,"id_acuerdo")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -285,13 +285,13 @@
                     if(!empty($request)){
                         $request = $this->model->deleteDatos($id,$intTipo);
                         if($request == 1){
-                            $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                             insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Anular",$id,"Acto administrativo",$tipoActo['funciones']);
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El acto administrativo que intenta anular no existe.");
+                        $arrResponse = ["status"=>false,"msg"=>"El acto administrativo que intenta anular no existe."];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 } 

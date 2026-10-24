@@ -55,9 +55,7 @@
                 if($cuenta['tipo'] == "A"){
                     $totalCodigo = count(str_split($cuenta['codigo']));
                     $cuenta['longitud'] = $totalCodigo;
-                    $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
-                        return $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo);
-                    });
+                    $capturas = array_filter($arrCuentasUsadas,fn($e) => $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo));
                     if(!empty($capturas)){
                         $cuenta['rubro'] = $cuenta['codigo'];
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
@@ -65,17 +63,15 @@
                     }
                 }
                 if($cuenta['tipo'] == "C" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
-                    $cuentas = array_filter($arrCuentasUsadas,function($e)use($cuenta){return $e['cuenta'] == $cuenta['codigo'];});
+                    $cuentas = array_filter($arrCuentasUsadas,fn($e) => $e['cuenta'] == $cuenta['codigo']);
                     foreach ($cuentas as $usada) {
-                        $flag = empty(array_filter($arrCuentasFinal,function($e)use($usada){
-                            return $e['cuenta']== $usada['cuenta'] 
-                            && $e['fuente']== $usada['fuente'] 
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['vigencia_gasto']== $usada['vigencia_gasto']
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['medio_pago']== $usada['medio_pago']
-                            && $e['area']== $usada['area'];
-                        }));
+                        $flag = empty(array_filter($arrCuentasFinal,fn($e) => $e['cuenta']== $usada['cuenta'] 
+                        && $e['fuente']== $usada['fuente'] 
+                        && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                        && $e['vigencia_gasto']== $usada['vigencia_gasto']
+                        && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                        && $e['medio_pago']== $usada['medio_pago']
+                        && $e['area']== $usada['area']));
 
                         if($flag){
                             $arrRubro = $usada;
@@ -148,19 +144,17 @@
                     }
                 }
                 if($cuenta['tipo_inversion'] == "programatico" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
-                    $cuentas = array_filter($arrCuentasUsadas,function($e)use($cuenta){return $e['indicador'] == $cuenta['codigo'];});
+                    $cuentas = array_filter($arrCuentasUsadas,fn($e) => $e['indicador'] == $cuenta['codigo']);
                     foreach ($cuentas as $usada) {
-                        $flag = empty(array_filter($arrCuentasFinal,function($e)use($usada){
-                            return $e['bpim']== $usada['bpim']
-                            && $e['indicador']== $usada['indicador']
-                            && $e['meta']== $usada['meta'] 
-                            && $e['fuente']== $usada['fuente'] 
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['vigencia_gasto']== $usada['vigencia_gasto']
-                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
-                            && $e['medio_pago']== $usada['medio_pago']
-                            && $e['area']== $usada['area'];
-                        }));
+                        $flag = empty(array_filter($arrCuentasFinal,fn($e) => $e['bpim']== $usada['bpim']
+                        && $e['indicador']== $usada['indicador']
+                        && $e['meta']== $usada['meta'] 
+                        && $e['fuente']== $usada['fuente'] 
+                        && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                        && $e['vigencia_gasto']== $usada['vigencia_gasto']
+                        && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                        && $e['medio_pago']== $usada['medio_pago']
+                        && $e['area']== $usada['area']));
                         if($flag){
                         
                             $arrRubro = $usada;

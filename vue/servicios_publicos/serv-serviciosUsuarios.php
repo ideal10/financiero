@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -18,15 +18,15 @@
     if($action == 'show')
     {
         $x = 0;
-        $usuarios = array();
-        $nombre = array();
+        $usuarios = [];
+        $nombre = [];
         $nombreUsuario = '';
         
         $queryClientes = "SELECT id, id_tercero, cod_usuario, id_estrato FROM srvclientes WHERE estado = 'S'";
         $respClientes = mysqli_query($linkbd, $queryClientes);
         while ($rowClientes = mysqli_fetch_row($respClientes))
         {
-            $datos = array();
+            $datos = [];
 
             $nombreUsuario = encuentraNombreTerceroConIdCliente($rowClientes[0]);
 

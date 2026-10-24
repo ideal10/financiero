@@ -11,7 +11,7 @@
         private $periodo;
         private $versionTarifa;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -291,14 +291,14 @@
                             // echo "consumo: $consumo \n";
                             foreach ($rangos as $key => $rango) {
                                 // Calculamos cuánto consumo entra en el rango actual
-                                
+
                                 if ($consumo > $rango["max"]) {
                                     $getTarifaVariable = $this->searchTarifaVariable($tarifasVariables, $servicio["servicio_id"], $servicio["estrato_id"], $rango["min"]);
                                     $rangos[$key]["consumo"] = $rango["min"] == 0 ? ($rango["max"] - $rango["min"]) : ($rango["max"] - $rango["min"] + 1);
                                     $rangos[$key]["costoUnidad"] = $getTarifaVariable["costo_unidad"];
                                     $rangos[$key]["subsidio"] = $getTarifaVariable["subsidio"];
                                     $rangos[$key]["contribucion"] = $getTarifaVariable["contribucion"];
-                                    
+
                                 } elseif ($consumo >= $rango["min"]) {
                                     $getTarifaVariable = $this->searchTarifaVariable($tarifasVariables, $servicio["servicio_id"], $servicio["estrato_id"], $rango["min"]);
                                     $rangos[$key]["consumo"] = $rango["min"] == 0 ? ($consumo - $rango["min"]) : ($consumo - $rango["min"] + 1);

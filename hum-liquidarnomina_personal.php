@@ -191,8 +191,8 @@ date_default_timezone_set("America/Bogota");
 			}
 			//*** fin parametros de nomina *******					
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		switch ($_POST[tabgroup1]) {
 			case 1:
 				$check1 = 'checked';
@@ -251,9 +251,9 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<?php
 				if (!$_POST[oculto]) {
-					$_POST[diast] = array();
-					$_POST[devengado] = array();
-					$_POST[empleados] = array();
+					$_POST[diast] = [];
+					$_POST[devengado] = [];
+					$_POST[empleados] = [];
 				}
 
 				$linkbd = conectar_bd();

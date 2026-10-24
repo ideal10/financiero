@@ -142,7 +142,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			$sqlr = "select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion,T.tipo from tesoreciboscaja T where T.estado!='N' $queryDate $crit2 group by T.id_recibos";
 
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			while ($row = mysql_fetch_row($resp)) {
 				$sq = "select TD.ingreso,T.codigo,T.terceros from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
 				$re = mysql_query($sq, $linkbd);

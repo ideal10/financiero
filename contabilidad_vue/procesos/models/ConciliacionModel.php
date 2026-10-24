@@ -12,7 +12,7 @@
 		private $floatExtractoCalculado;
 		private $floatDiferencia;
 		private $strCuenta;
-		function __construct(){
+		public function __construct(){
 			parent::__construct();
 		}
 		public function selectCuentas(){
@@ -28,17 +28,17 @@
 		public function selectNotas($cuenta = '', $tipoComp = '', $numComp = '', $fechaf = '', $tipoNota = ''){
 			if ($tipoNota == 'D'){
 				$sql = "SELECT  id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND num_comprobante = :numComp AND tipo_comprobante = :tipoComp AND tiponota = 'D'"; 
-				$params = array(
+				$params = [
 					':cuenta' => $cuenta,
 					':numComp' => $numComp,
 					':tipoComp' => $tipoComp
-				);
+				];
 			} else {
 				//$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta AND fecha = :fechaf AND tiponota = 'G'";
 				$sql = "SELECT id, nota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = :cuenta  AND tiponota = 'G'";
-				$params = array(
+				$params = [
 					':cuenta' => $cuenta
-				);
+				];
 			}
 			$request = $this->select_all_conParametros($sql, $params);
 			return $request;
@@ -139,7 +139,7 @@
 			$sql2 = "SELECT id_comp,periodo2,periodo1,DATE_FORMAT(periodo2,'%d/%m/%Y') as periodo_format
 			FROM conciliacion
 			WHERE cuenta = '$this->strCuenta' AND periodo2 <='$this->strFechaInicial'";
-			return array("periodo_actual"=>$this->select_all($sql),"periodo_anterior"=>$this->select_all($sql2));
+			return ["periodo_actual"=>$this->select_all($sql),"periodo_anterior"=>$this->select_all($sql2)];
 		}
 		public function insertCab(string $strCuenta,float $floatExtractoBanco,float $floatExtractoCalculado,float $floatDiferencia,string $strFechaInicial,string $strFechaFinal){
 			$this->floatExtractoBanco = $floatExtractoBanco;
@@ -151,7 +151,7 @@
 			$sql = "DELETE FROM conciliacion_cab WHERE cuenta = '$this->strCuenta' AND periodo1 = '$this->strFechaInicial' AND periodo2 = '$this->strFechaFinal'";
 			$this->delete($sql);
 			$sql = "INSERT INTO conciliacion_cab(cuenta,extractobanc,extractocalc,diferencia,fecha,vigencia,periodo1,periodo2) VALUES(?,?,?,?,?,?,?,?)";
-			$arrData = array(
+			$arrData = [
 				$this->strCuenta,
 				$this->floatExtractoBanco,
 				$this->floatExtractoCalculado,
@@ -160,7 +160,7 @@
 				date("Y"),
 				$this->strFechaInicial,
 				$this->strFechaFinal
-			);
+			];
 			$request = $this->insert($sql,$arrData);
 			insertAuditoria("cont_auditoria","cont_funciones_id",7,"Crear",$request);
 			return $request;
@@ -178,7 +178,7 @@
 						if($data['is_checked']){
 							$sql="INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2)
 							VALUES (?,?,?,?,?,?,?,?,?)";
-							$arrValues = array(
+							$arrValues = [
 								$data['id_comp_det'],
 								$data['cuenta'],
 								$data['id_det'],
@@ -188,7 +188,7 @@
 								date('Y'),
 								$strFechaInicial,
 								$data['periodo_final'] == "" ? $strFechaFinal : $data['periodo_final']
-							);
+							];
 							$this->insert($sql,$arrValues);
 						}
 					}
@@ -217,7 +217,7 @@
 				$valcredito = $valor;
 			}
 			$sql = "INSERT INTO conciliacion_registros(tipo_comprobante, fecha, cuenta, num_comprobante, nom_comprobante, nota, estado, tiponota, debito, credito, fechaaux) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-			$arrData = array(
+			$arrData = [
 				$tipoComp,
 				$fechaf,
 				$cuenta,
@@ -229,7 +229,7 @@
 				$valdebito,
 				$valcredito,
 				$fechaaux
-			);
+			];
 			$request = $this->insert($sql,$arrData);
 			return $request;
 		}
@@ -246,11 +246,11 @@
 			$this->strFechaFinal = $strFechaFinal;
 			$this->strCuenta = $strCuenta;
 			$sql = "SELECT archivo, saldo FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC";
-			$arrValues = array(
+			$arrValues = [
 				$this->strCuenta,
 				$this->strFechaInicial,
 				$this->strFechaFinal
-			);
+			];
 			$request = $this->select($sql,$arrValues);
 			return $request;
 		}
@@ -259,11 +259,11 @@
 			$this->strFechaFinal = $strFechaFinal;
 			$this->strCuenta = $strCuenta;
 			$sql = "SELECT id, archivo, saldo, usuario, creado FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC";
-			$arrValues = array(
+			$arrValues = [
 				$this->strCuenta,
 				$this->strFechaInicial,
 				$this->strFechaFinal
-			);
+			];
 			$request = $this->select_all($sql,$arrValues);
 
 			if(!empty($request) && is_array($request)){
@@ -320,19 +320,19 @@
 			$vigencia = date("Y");
 		
 			$sql = "UPDATE cont_extractos_conciliacion SET estado = ? WHERE cuenta = ? AND fechaini >= ? AND fechafin <= ?";
-			$arrData = array('N', $cuenta, $strFechaInicial,$strFechaFinal);
+			$arrData = ['N', $cuenta, $strFechaInicial,$strFechaFinal];
 			$this->update ($sql,$arrData);
 
 			$sql = "INSERT INTO cont_extractos_conciliacion (id, cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES(?,?,?,?,?,?,?,?,?)";
-			$arrData = array($consec, $cuenta, $archivo_nom, $saldo, $strFechaInicial, $strFechaFinal, $usuario, $fechaHoy, 'S');
+			$arrData = [$consec, $cuenta, $archivo_nom, $saldo, $strFechaInicial, $strFechaFinal, $usuario, $fechaHoy, 'S'];
 			$this->insert($sql,$arrData);
 			
 			$sql = "DELETE FROM conciliacion_cab WHERE cuenta = ? AND periodo1 = ? AND periodo2 = ?";
-			$arrData = array($cuenta, $strFechaInicial, $strFechaFinal);
+			$arrData = [$cuenta, $strFechaInicial, $strFechaFinal];
 			$this->delete($sql,$arrData);
 
 			$sql = "INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) values (?,?,?,?,?,?,?,?)";
-			$arrData = array($cuenta, $saldo, $saldoCalculado, $SaldoDiferencia, $fechaHoy, $vigencia, $strFechaInicial, $strFechaFinal);
+			$arrData = [$cuenta, $saldo, $saldoCalculado, $SaldoDiferencia, $fechaHoy, $vigencia, $strFechaInicial, $strFechaFinal];
 			$request = $this->insert($sql,$arrData);
 
 			return $request;

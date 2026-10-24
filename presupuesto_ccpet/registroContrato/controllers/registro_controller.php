@@ -8,11 +8,11 @@
         public function get() {
 
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "areas" => $this->get_areas(),
                     "contratos_gobernacion"=>$this->getContratos("gobernacion"),
                     "contratos_secop"=>$this->getContratos("secop"),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -21,9 +21,9 @@
         public function dataSolicitud() {
             if (!empty($_SESSION)) {
                 $cdp = $_POST["codCdp"];
-                $arrResponse = array(
+                $arrResponse = [
                     "dataSolicitud" => $this->get_data_solicitud($cdp)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -32,9 +32,9 @@
         public function getAreaSupervisor() {
             if (!empty($_SESSION)) {
                 $cedulaSupervisor = $_POST["cedulaSupervisor"];
-                $arrResponse = array(
+                $arrResponse = [
                     "areas" => $this->get_area_supervisor($cedulaSupervisor) == null ? '' : $this->get_area_supervisor($cedulaSupervisor)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -43,9 +43,9 @@
         public function bancosTercero() {
             if (!empty($_SESSION)) {
                 $documento = $_POST["documento"];
-                $arrResponse = array(
+                $arrResponse = [
                     "bancos" => $this->get_bancos($documento)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -82,7 +82,7 @@
                 try {
                     $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
                     $excelObj    = $excelReader->load($tmpfname);
-                } catch (Exception $e) {
+                } catch (Exception) {
                     $arrResponse = [
                         "status" => false,
                         "msg"    => "No fue posible leer la plantilla. Verifique que corresponda al formato generado por el sistema."
@@ -283,12 +283,12 @@
                 if ($request > 0) {
                     $this->setDocumentos($intId);
                     if($opcion == 1){
-                        $arrResponse = array("status" => true,"msg" => "Guardado exitoso!","id" => $intId);
+                        $arrResponse = ["status" => true,"msg" => "Guardado exitoso!","id" => $intId];
                     }else{
-                        $arrResponse = array("status" => true,"msg" => "Datos actualizados!");
+                        $arrResponse = ["status" => true,"msg" => "Datos actualizados!"];
                     }
                 } else {
-                    $arrResponse = array( "status" => false, "msg" => "Error en guardado!");
+                    $arrResponse = [ "status" => false, "msg" => "Error en guardado!"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -442,15 +442,15 @@
                 $id = $_POST["id"];
                 $result = $this->anula_registro($id);
                 if ($result) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Anulado exitoso!"
-                    );
+                    ];
                 } else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error en anulado!"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -492,13 +492,13 @@
                     ]
                 ];
 
-                $arrResponse = array(
+                $arrResponse = [
                     "arrCab" => $dataCab,
                     "arrDet" => $dataDet,
                     "arrAdiciones"=>$dataAdiciones,
                     "arrDocumentos"=>$dataDocumentos,
                     "arrIds" => $this->get_consecutivos()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -509,9 +509,9 @@
                 $tercero = $_POST["tercero"];
                 $terceros = $this->getSearchTercerosContratos($tercero);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "terceros" => $terceros
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

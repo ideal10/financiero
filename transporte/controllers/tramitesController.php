@@ -36,7 +36,7 @@
                 $arrDataDetail = json_decode($_POST['dataDetail'],true);
 
                 if(empty($arrDataHead) || empty($arrDataDetail)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrCabecera = $arrDataHead;
                     $arrDetalle = $arrDataDetail;
@@ -47,7 +47,7 @@
                         $id = $request;
                         if(is_numeric($request) && $request > 0){
                             $request = $this->insertDet($id,$arrDetalle);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                         }
                     }else{
                         $opcion = 2;
@@ -100,11 +100,11 @@
         public function getEdit(){
             if(!empty($_SESSION)){
                 $codigo = strClean($_POST['codigo']);
-                $arrData = array(
+                $arrData = [
 					"status"=>true,
 					"infoCabeceras"=>$this->selectIngreso($codigo),
                     "infoDetalles"=>$this->selectDet($codigo,true)
-				);
+				];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 //echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -123,7 +123,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

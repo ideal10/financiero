@@ -1366,10 +1366,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					//**************************************************************************************
 					if ($_POST['ocultoa1'] == "2") {
-						$_POST['namearc'] = array();
-						$_POST['idanex'] = array();
-						$_POST['nanex'] = array();
-						$_POST['obliga'] = array();
+						$_POST['namearc'] = [];
+						$_POST['idanex'] = [];
+						$_POST['nanex'] = [];
+						$_POST['obliga'] = [];
 						$sqlr = "SELECT contramodalidadanexos.idanexo,contraanexos.nombre, contramodalidadanexos.obligatorio  FROM contramodalidadanexos, contraanexos where contramodalidadanexos.idmodalidad = '$_POST[modalidad]' and contramodalidadanexos.idpadremod = '$_POST[smodalidad]' and contramodalidadanexos.fase='1' and contramodalidadanexos.idanexo=contraanexos.id";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($rowEmp = mysqli_fetch_row($res)) {
@@ -1718,10 +1718,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					//**************************************************************************************
 					if ($_POST['ocultoa1'] == "2") {
-						$_POST['namearc2'] = array();
-						$_POST['idanex2'] = array();
-						$_POST['nanex2'] = array();
-						$_POST['obliga2'] = array();
+						$_POST['namearc2'] = [];
+						$_POST['idanex2'] = [];
+						$_POST['nanex2'] = [];
+						$_POST['obliga2'] = [];
 						$sqlr = "SELECT contramodalidadanexos.idanexo,contraanexos.nombre, contramodalidadanexos.obligatorio  FROM contramodalidadanexos, contraanexos where contramodalidadanexos.idmodalidad = '$_POST[modalidad]' and contramodalidadanexos.idpadremod = '$_POST[smodalidad]' and contramodalidadanexos.fase='2' and contramodalidadanexos.idanexo=contraanexos.id";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($rowEmp = mysqli_fetch_row($res)) {

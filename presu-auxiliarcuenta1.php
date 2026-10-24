@@ -274,7 +274,7 @@ date_default_timezone_set("America/Bogota");
 			if ($correcto == 1) {
 				if ($todos == 0) {
 					//año anterior
-					$_POST[tiporec] = array();
+					$_POST[tiporec] = [];
 					//		$_POST[valrec]=array();
 					$totsa = 0;
 					$sumada = 0;
@@ -976,7 +976,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 					//fin año nuevo
 				} else {
-					$_POST[tiporec] = array();
+					$_POST[tiporec] = [];
 					//		$_POST[valrec]=array();
 					$tots = 0;
 					$sumad = 0;

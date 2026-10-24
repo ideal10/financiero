@@ -206,12 +206,12 @@ date_default_timezone_set("America/Bogota");
 				$_POST[ncomp] = $r[0];
 				$_POST[idcomp] = $r[0];
 			}
-			$_POST[dcuentas] = array();
-			$_POST[dncuentas] = array();
-			$_POST[dingresos] = array();
-			$_POST[dgastos] = array();
-			$_POST[drecursos] = array();
-			$_POST[dnrecursos] = array();
+			$_POST[dcuentas] = [];
+			$_POST[dncuentas] = [];
+			$_POST[dingresos] = [];
+			$_POST[dgastos] = [];
+			$_POST[drecursos] = [];
+			$_POST[dnrecursos] = [];
 
 			$_POST[fechacdp] = "";
 			$_POST[fecha] = "";
@@ -284,12 +284,12 @@ date_default_timezone_set("America/Bogota");
 
 
 			if ($_POST[chacuerdo] == '2') {
-				$_POST[dcuentas] = array();
-				$_POST[dncuetas] = array();
-				$_POST[dingresos] = array();
-				$_POST[dgastos] = array();
-				$_POST[drecursos] = array();
-				$_POST[dnrecursos] = array();
+				$_POST[dcuentas] = [];
+				$_POST[dncuetas] = [];
+				$_POST[dingresos] = [];
+				$_POST[dgastos] = [];
+				$_POST[drecursos] = [];
+				$_POST[dnrecursos] = [];
 				$_POST[diferencia] = 0;
 				$_POST[cuentagas] = 0;
 				$_POST[cuentaing] = 0;
@@ -388,11 +388,11 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos2" style='width:10%'>Valor</td>
 						</tr>
 						<?php
-						$_POST[dcuentas] = array();
-						$_POST[dncuentas] = array();
-						$_POST[dgastos] = array();
-						$_POST[dfuentes] = array();
-						$_POST[dcfuentes] = array();
+						$_POST[dcuentas] = [];
+						$_POST[dncuentas] = [];
+						$_POST[dgastos] = [];
+						$_POST[dfuentes] = [];
+						$_POST[dcfuentes] = [];
 						$sqlr = "Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp]  order by CUENTA";
 						//echo $sqlr;
 						$resp = mysql_query($sqlr, $linkbd);

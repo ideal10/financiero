@@ -240,9 +240,9 @@ date_default_timezone_set("America/Bogota");
 			$_POST['numpos'] = 0;
 			$_POST['numres'] = 10;
 			$_POST['nummul'] = 0;
-			$_POST['dcuentacierre'] = array();
-			$_POST['dcuentacerrar'] = array();
-			$_POST['dcuentatras'] = array();
+			$_POST['dcuentacierre'] = [];
+			$_POST['dcuentacerrar'] = [];
+			$_POST['dcuentatras'] = [];
 			$sqlr = "SELECT * FROM contparametroscierrecostos";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {

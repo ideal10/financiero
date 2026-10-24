@@ -8,10 +8,10 @@
 
         public function get_data_create() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "servicios" => $this->servicios(),
                     "ubicaciones" => selectAllUbicaciones()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
 
@@ -20,11 +20,11 @@
 
         public function get_data_search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "servicios" => $this->servicios(),
                     "versiones" => $this->versiones(),
                     "ubicaciones" => selectAllUbicaciones()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
 
@@ -38,16 +38,16 @@
                 $servicioId = intval($_POST["servicioId"]);
                 $ubicacionId = intval($_POST['ubicacion_id']);
                 if($this->validaCrearTarifas($codigoVersion, $servicioId, $ubicacionId)) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" => $this->clasesDeUso($codigoVersion, $servicioId)
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" => $this->buscarTarifas($codigoVersion, $servicioId, $ubicacionId)
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -63,16 +63,16 @@
                 $ubicacionId = intval($_POST['ubicacion_id']);
 
                 if(!$this->validaCrearTarifas($codigoVersion, $servicioId, $ubicacionId)) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" => $this->buscarTarifas($codigoVersion, $servicioId, $ubicacionId)
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Aún no se ha creado tarifas con este código y servicio"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -99,30 +99,30 @@
                         $request = $this->insertaCargoFijos($codigoVersion, $servicioId, $ubicacionId, $data);
 
                         if ($request > 0) {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => true,
                                 "msg" => "Tarifas de costo estandar guardadas con exito"
-                            );
+                            ];
                         }
                         else {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => false,
                                 "msg" => "Error en guardado, vuelva intentarlo"
-                            );
+                            ];
                         }
                     }
                     else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "No puede haber valores de subsidio y contribución en una misma clase de uso"
-                        );
+                        ];
                     }
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Datos de guardado no han llegado, contacte con soporte"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

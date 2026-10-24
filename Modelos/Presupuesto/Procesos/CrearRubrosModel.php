@@ -3,7 +3,7 @@
         private $arrData;
         private $flagMeta;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->flagMeta = boolval(configBasica()["meta"]);
         }

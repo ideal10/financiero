@@ -843,9 +843,9 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 
 						if ($_POST['oculto'] == '0') {
 							$totaldes = 0;
-							$_POST['dcuenta'] = array();
-							$_POST['ncuenta'] = array();
-							$_POST['rvalor'] = array();
+							$_POST['dcuenta'] = [];
+							$_POST['ncuenta'] = [];
+							$_POST['rvalor'] = [];
 							$fechaPartes = explode('-', $_POST['fecha']);
 							$fecVigencia = $fechaPartes[0];
 							$sqlr = "SELECT * FROM pptorecibocajappto WHERE vigencia = '$fecVigencia' AND cuenta != '' AND idrecibo = '" . $_POST['idcomp'] . "'";
@@ -903,9 +903,9 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							unset($_POST['dcoding']);
 							unset($_POST['dncoding']);
 							unset($_POST['dvalores']);
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -985,9 +985,9 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							unset($_POST['dcoding']);
 							unset($_POST['dncoding']);
 							unset($_POST['dvalores']);
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -1014,9 +1014,9 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							unset($_POST['dncoding']);
 							unset($_POST['dvalores']);
 							$sqlr = "SELECT * FROM tesorecaudos_det WHERE id_recaudo = '" . $_POST['idrecaudo'] . "' AND 3 = '" . $_POST['tiporec'] . "'";
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;

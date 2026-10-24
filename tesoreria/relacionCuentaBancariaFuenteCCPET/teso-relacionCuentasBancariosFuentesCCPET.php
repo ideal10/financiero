@@ -5,7 +5,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -23,7 +23,7 @@
 
     if($action == 'bancos') {
 
-        $bancos = array();
+        $bancos = [];
 
         //Busca bancos creados con sus terceros y sy
         $query = "SELECT terceros.razonsocial, cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.tipo,tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta ORDER BY cuentasnicsp.cuenta,terceros.cedulanit";
@@ -39,7 +39,7 @@
     if ($action == 'filtraBanco') {
 
         $busqueda = $_POST['keywordBanco'];
-        $bancos = array();
+        $bancos = [];
 
         //Busca bancos creados con sus terceros y sy
         $query = "SELECT terceros.razonsocial, cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.tipo, tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta AND tesobancosctas.ncuentaban LIKE '%$busqueda%' ORDER BY cuentasnicsp.cuenta,terceros.cedulanit";
@@ -55,7 +55,7 @@
     if ($action == 'fuentes') {
         $sql="SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
         $res=mysqli_query($linkbd,$sql);
-        $codigos = array();
+        $codigos = [];
         
         while($row=mysqli_fetch_row($res))
         {
@@ -71,7 +71,7 @@
 
         $sql="SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND CONCAT(' ', codigo_fuente, nombre) LIKE '%$busqueda%'";
         $res=mysqli_query($linkbd,$sql);
-        $codigos = array();
+        $codigos = [];
         
         while($row=mysqli_fetch_row($res))
         {
@@ -108,13 +108,13 @@
 
     if ($action = 'informacion') {
 
-        $relacionDet = array();
+        $relacionDet = [];
 
         $sql = "SELECT * FROM teso_banco_fuente";
         $res = mysqli_query($linkbd, $sql);
         while ($row = mysqli_fetch_row($res)) {
             
-            $datos = array();
+            $datos = [];
 
             $sqlBanco = "SELECT cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta AND tesobancosctas.cuenta = '$row[1]'";
             $rowBanco = mysqli_fetch_row(mysqli_query($linkbd, $sqlBanco));

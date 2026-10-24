@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "F05-Registros PresupuestalesCDM";
 			$informes[2] = "F06-IngresosCDM";
 			$informes[3] = "F07-FuentedeRecursosCDM";
@@ -285,10 +285,10 @@ date_default_timezone_set("America/Bogota");
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
 	where (left(cuenta,1)='1' OR left(cuenta,2)='R1') and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and tipo='Auxiliar' order by cuenta";
 						//echo "$sqlr2";
-						$pctas = array();
-						$tpctas = array();
-						$pctasvig1 = array();
-						$pctasvig2 = array();
+						$pctas = [];
+						$tpctas = [];
+						$pctasvig1 = [];
+						$pctasvig2 = [];
 						$rescta = mysql_query($sqlr2, $linkbd);
 						while ($row = mysql_fetch_row($rescta)) {
 							$pctas[] = $row[0];
@@ -434,10 +434,10 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and  (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "') and tipo='Auxiliar' order by cuenta";
 						//echo "$sqlr2";
-						$pctas = array();
-						$tpctas = array();
-						$pctasvig1 = array();
-						$pctasvig2 = array();
+						$pctas = [];
+						$tpctas = [];
+						$pctasvig1 = [];
+						$pctasvig2 = [];
 						$rescta = mysql_query($sqlr2, $linkbd);
 						while ($row = mysql_fetch_row($rescta)) {
 							$pctas[] = $row[0];
@@ -773,13 +773,13 @@ date_default_timezone_set("America/Bogota");
 								<td class="titulos">Valor</td>
 							</tr>
 							<?php
-							$_POST[mddescuentos] = array();
-							$_POST[mtdescuentos] = array();
-							$_POST[mddesvalores] = array();
-							$_POST[mddesvalores2] = array();
-							$_POST[mdndescuentos] = array();
-							$_POST[mdctas] = array();
-							$_POST[mdmes] = array();
+							$_POST[mddescuentos] = [];
+							$_POST[mtdescuentos] = [];
+							$_POST[mddesvalores] = [];
+							$_POST[mddesvalores2] = [];
+							$_POST[mdndescuentos] = [];
+							$_POST[mdctas] = [];
+							$_POST[mdmes] = [];
 							$totalpagar = 0;
 							//**** buscar movimientos
 							for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {

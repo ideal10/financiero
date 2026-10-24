@@ -6,7 +6,7 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 $maxVersion = ultimaVersionIngresosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 $codigo = "";
 
 $action="show";
@@ -22,7 +22,7 @@ if(isset($_GET['codigo'])){
 if($action=='show'){ 
     $sql = "SELECT * FROM cuentasingresosccpet WHERE nivel=2 AND version = '$maxVersion'";
     $res = mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
     while($row = mysqli_fetch_row($res))
     {
@@ -44,7 +44,7 @@ if($codigo != ""){
     //var_dump($padre);
     $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -58,7 +58,7 @@ if($action=='search'){
 	$keyword=$_POST['keyword'];
 	$sql="SELECT * FROM cuentasingresosccpet WHERE nombre like '%$keyword%' AND tipo like 'C' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
 	while($row=mysqli_fetch_row($res))
     {

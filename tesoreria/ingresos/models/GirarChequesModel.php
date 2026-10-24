@@ -19,7 +19,7 @@ class GirarChequesModel extends Mysql{
     private $isSsf;
     public function anularComprobanteCab($id){
         $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 6";
-        $arrData = array($id);
+        $arrData = [$id];
         return $this->update($sql, $arrData);   
     }
     public function updateStatus(int $intConsecutivo){
@@ -151,7 +151,7 @@ class GirarChequesModel extends Mysql{
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"valorpago"=>$totalPages,"full_data" => $requestFullData);
+        return ["data"=>$request,"valorpago"=>$totalPages,"full_data" => $requestFullData];
     }
 }
 

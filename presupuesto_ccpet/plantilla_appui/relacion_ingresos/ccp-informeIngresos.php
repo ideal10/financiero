@@ -53,7 +53,7 @@
                     array_push($arrNewData,$arrData[$i][$j]);
                 }
             }
-            return array("data"=>$arrNewData,"total"=>$totalValor);
+            return ["data"=>$arrNewData,"total"=>$totalValor];
         }
         public function selectPttoReciboCaja($fechaInicial,$fechaFinal){
             $sql = "SELECT

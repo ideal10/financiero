@@ -2,25 +2,25 @@
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	if(isset($_GET['buscar'])){
 		switch ($_GET['buscar']){
 			case 'years':{
 				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 				$res = mysqli_query($linkbd,$sqlr);
-				$anio = array();
+				$anio = [];
 				while($row=mysqli_fetch_row($res)){
 					array_push($anio, $row);
 				}
 				$out['anio'] = $anio;
 			}break;
             case 'secpresu':{
-                $Secpre = array();
+                $Secpre = [];
                 $sql = "SELECT codigo, nombre, base, usuario, tipo FROM redglobal WHERE cuipo = 'S'";
                 $res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$agrupa = "$row[0]<->$row[2]<->$row[3]";
 					array_push($datos, $row[0]);//codigo
 					array_push($datos, $row[1]);//nombre
@@ -33,7 +33,7 @@
 				$out['Secpre'] = $Secpre;
             }break;
 			case 'detSecto':{
-				$detSector = array();
+				$detSector = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '1' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
@@ -42,7 +42,7 @@
 				$out['detSector'] = $detSector;
 			}break;
 			case 'tnorma':{
-				$dettNorma = array();
+				$dettNorma = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '2' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
@@ -51,7 +51,7 @@
 				$out['dettNorma'] = $dettNorma;
 			}break;
 			case 'nfuentes':{
-				$detfuente = array();
+				$detfuente = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '3' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){

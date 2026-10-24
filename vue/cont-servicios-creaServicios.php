@@ -3,7 +3,7 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -18,7 +18,7 @@
         $row = mysqli_fetch_row($res);
 
         $tipo = $_GET['tipogf'];
-        $conceptos = array();
+        $conceptos = [];
         //$codigo = '';
         $codigo = $row[0]+1;
 
@@ -36,7 +36,7 @@
             array_push($conceptos, $row);
         }
 
-        $destinoCompras = array();
+        $destinoCompras = [];
 
         $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
         $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
@@ -51,7 +51,7 @@
 
         $resS = mysqli_query($linkbd, $sqlrS);
 
-        $centroCostos = array();
+        $centroCostos = [];
 
         while($rowS = mysqli_fetch_row($resS))
         {
@@ -73,7 +73,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
@@ -90,7 +90,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
@@ -109,7 +109,7 @@
 
 		$fecha = "$fech[3]-$fech[2]-$fech[1]";
 
-        $cuentas = array();
+        $cuentas = [];
 
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
@@ -148,15 +148,15 @@
         $sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND cn1.cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' AND concat_ws(' ', cn1.cuenta, cn1.nombre) LIKE \'%'.$keywordCuenta.'%\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' AND concat_ws(' ', cuenta, nombre) LIKE \'%'.$keywordCuenta.'%\')  AS tabla ORDER BY 1";
 
         //echo $sqlr;
-        
+
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
         }
-        
+
         //$out['cuentas'] = $cuentas;
     }
 

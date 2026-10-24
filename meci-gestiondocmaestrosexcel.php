@@ -54,14 +54,14 @@
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 	$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 	if ($_POST[tinforme]==2) {
 		$objPHPExcel->setActiveSheetIndex(0)

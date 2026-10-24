@@ -210,8 +210,8 @@ date_default_timezone_set("America/Bogota");
 			//$vigencia=$vigusu;
 			$sqlr = "select * from admbloqueoanio";
 			$res = mysqli_query($linkbd, $sqlr);
-			$_POST['anio'] = array();
-			$_POST['bloqueo'] = array();
+			$_POST['anio'] = [];
+			$_POST['bloqueo'] = [];
 			while ($row = mysqli_fetch_row($res)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
@@ -373,17 +373,17 @@ date_default_timezone_set("America/Bogota");
 
 
 					$sqlr = "select * from almginventario_det where tipomov='1' and tiporeg='01' and almginventario_det.codigo=$_POST[idcomp] ";
-					$_POST['codunspc'] = array();
-					$_POST['codart'] = array();
-					$_POST['codartnom'] = array();
-					$_POST['credito'] = array();
-					$_POST['cantidad'] = array();
-					$_POST['bodega'] = array();
-					$_POST['cc'] = array();
-					$_POST['um'] = array();
-					$_POST['valunitario'] = array();
-					$_POST['valtotal'] = array();
-					$_POST['debito'] = array();
+					$_POST['codunspc'] = [];
+					$_POST['codart'] = [];
+					$_POST['codartnom'] = [];
+					$_POST['credito'] = [];
+					$_POST['cantidad'] = [];
+					$_POST['bodega'] = [];
+					$_POST['cc'] = [];
+					$_POST['um'] = [];
+					$_POST['valunitario'] = [];
+					$_POST['valtotal'] = [];
+					$_POST['debito'] = [];
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {
 						$_POST['codunspc'][] = $row[2];

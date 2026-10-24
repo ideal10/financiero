@@ -137,7 +137,7 @@ ini_set('display_errors', '1');
 				case '1':	// Recalcular las cuentas presupuestales de nomina
 					{
 						if ($_POST['varini'] != '') {
-							$pfcp = array();
+							$pfcp = [];
 							$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 							$respg = mysqli_query($linkbd, $sqlrg);
 							$rowg = mysqli_fetch_row($respg);
@@ -252,7 +252,7 @@ ini_set('display_errors', '1');
 				case '2':	//Recalcular los aportes Parafiscales
 					{
 						if ($_POST['varini'] != '') {
-							$pf[] = array();
+							$pf[] = [];
 							if (@$_POST['varfin'] == 'SI') {
 								//******Borrar tabla salud y pesion
 								$sqld = "DELETE FROM humnomina_saludpension WHERE id_nom='" . $_POST['varini'] . "'";
