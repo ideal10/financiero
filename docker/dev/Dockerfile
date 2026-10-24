@@ -3,7 +3,7 @@
 # Dev image: same PHP major/extension set as docker/deploy/Dockerfile, but
 # with source bind-mounted (no COPY of app code) so composer/npm/php run
 # against live files, plus xdebug and dev tooling the deploy image skips.
-FROM php:7.4-apache
+FROM php:8.5-apache
 
 ARG WWWGROUP=1000
 
@@ -16,10 +16,10 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl unzip ca-certificates gnupg mariadb-client \
-        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libonig-dev libxml2-dev \
+        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) mbstring xml xmlwriter zip gd mysqli pdo pdo_mysql \
-    && pecl install xdebug-3.1.6 \
+    && docker-php-ext-install -j$(nproc) zip gd mysqli pdo_mysql \
+    && pecl install xdebug-3.5.3 \
     && docker-php-ext-enable xdebug \
     && rm -rf /var/lib/apt/lists/*
 
