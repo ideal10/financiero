@@ -204,9 +204,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			$crit2 = " ";
 			$fechaf = $_POST['fecha'];
 			$fechaf2 = $_POST['fecha2'];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST['numero'] != "")
 				$crit1 = " and tesoreciboscaja.id_recibos like '%" . $_POST['numero'] . "%' ";

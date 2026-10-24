@@ -274,7 +274,7 @@ $vigencia=$vigusu;
 if($_POST['oculto']=='2')
 {
 	$linkbd=conectar_bd();
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+ 	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$sqlr="select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
 $res=mysql_query($sqlr,$linkbd);
@@ -669,7 +669,7 @@ if($_POST['oculto']=='1' || !$_POST['oculto'])
 		  $_POST['transferencia']=$r[12];
 			$_POST['fecha']=$r[3];		  		  		  
 	 	}
-		ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
+		preg_match( "#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 		$_POST['fecha']=$fechaf;
 	 	$_POST['egreso']=$consec;		 

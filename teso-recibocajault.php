@@ -507,7 +507,7 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<?php
 		if ($_POST['oculto'] == '2') {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
@@ -540,7 +540,7 @@ date_default_timezone_set("America/Bogota");
 								$cajas = "";
 								$cbancos = $_POST['banco'];
 							}
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$sqlr = "insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo,descripcion) values('0','$fechaf','$vigusu','$_POST[idrecaudo]','$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]','S', '$_POST[tiporec]','$_POST[concepto]')";
 							if (!mysql_query($sqlr, $linkbd)) {
@@ -1442,7 +1442,7 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case 2:  //********** INDUSTRIA Y COMERCIO
 						//echo "INDUSTRIA";
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2' AND ESTADO='S'";
 						$res = mysql_query($sqlr, $linkbd);
@@ -1749,7 +1749,7 @@ date_default_timezone_set("America/Bogota");
 							$numerorecaudos = $r[0];
 						}
 						if ($numerorecaudos == 0) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 							//***busca el consecutivo del comprobante contable

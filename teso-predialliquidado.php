@@ -244,7 +244,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<?php
 				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					//***busca el consecutivo del comprobante contable

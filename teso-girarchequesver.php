@@ -210,7 +210,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			$_POST['codingreso'] = $r[15];
 			$_POST['ningreso'] = buscaingreso($r[15]);
 		}
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 		$_POST['egreso'] = $consec;
@@ -672,7 +672,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 		<?php
 		if ($_POST['oculto'] == '2') {
 			$linkbd = conectar_bd();
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			//************CREACION DEL COMPROBANTE CONTABLE ************************
 			$sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";

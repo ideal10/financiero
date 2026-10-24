@@ -715,7 +715,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$linkbd = conectar_bd();
 
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DE LA LIQUIDACION ***************************
 					$sqlr = "insert into tesoindustria (fecha,vigencia,ageliquidado,tipo,tercero,valortotal,estado,ncuotas,pagos) values ('$fechaf','" . $vigusu . "','$_POST[ageliquida]','$_POST[tipomov]','$_POST[tercero]',$_POST[saldopagar],'S',$_POST[ncuotas],0)";

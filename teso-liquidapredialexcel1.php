@@ -86,9 +86,9 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('P')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('No liquidacion'),utf8_encode('No Recibo caja'),utf8_encode('Vigencia'),utf8_encode('Codigo catastral'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Avaluo'),utf8_encode('Tasa'),utf8_encode('Predial'),utf8_encode('Interes Predial'),utf8_encode('Bomberil'),utf8_encode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_encode('Descuentos'),utf8_encode('Total')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
+	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
+	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	$cont=4;
 	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";

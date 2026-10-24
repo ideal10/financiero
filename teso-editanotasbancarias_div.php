@@ -51,7 +51,7 @@ $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  
 		 else
 		 $stilo="color:#C81C1C;border:1px solid"; 
 		 $_POST['fecha']=$row[2]; 	
-		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
+		  	preg_match( "#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	 $_POST['fecha']=$fechaf;
 		 $_POST['dccs'][]=$row[12];

@@ -268,7 +268,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['numpredial'] = $r[0];
 			$_POST['codcat'] = $r[1];
 			$_POST['fecha'] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 			$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 
 			$_POST['vigencia'] = $r[3];
@@ -296,7 +296,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
 			if ($fecha[2] <= 3) {
@@ -317,7 +317,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['predial'] = 0;
 			$_POST['descuento'] = 0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $_SESSION['vigencia'] . " and ingreso='01' and estado='S'";
 			$res = mysql_query($sqlr, $linkbd);
@@ -626,7 +626,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						//echo $sqlr2;
 						$res3 = mysql_query($sqlr2, $linkbd);
 						$cuentavigencias = mysql_num_rows($res);
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 						$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sq = "select interespredial from tesoparametros ";
 						$result = mysql_query($sq, $linkbd);

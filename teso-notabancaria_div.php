@@ -304,7 +304,7 @@
 						$bancotador=0;
 						if($bloq>=1)
 						{
- 							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+ 							preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'],$fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							$consec=0;
 							$sqlr="insert into tesonotasbancarias_cab (id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values(0,'$fechaf',".$_POST['vigencia'].",'S','".$_POST['concepto']."','201','".$_SESSION['nickusu']."')";	  

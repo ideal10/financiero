@@ -623,9 +623,9 @@ date_default_timezone_set("America/Bogota");
 					}
 					//********guardar
 					if ($_POST['oculto'] == "2") {
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fechain);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaini'], $fechain);
 						$fechin = $fechain[3] . "-" . $fechain[2] . "-" . $fechain[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fechafina);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechafin'], $fechafina);
 						$fechfin = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 						$linkbd = conectar_bd();
 						$rutaprincipal = "informacion/proyectos/temp/" . $_POST['nomarchadj'];
