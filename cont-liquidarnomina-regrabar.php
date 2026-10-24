@@ -7,7 +7,7 @@ require "funciones_nomina.inc";
 require 'funcionesnomima.inc';
 sesion();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 7200);
 ?>
@@ -115,17 +115,17 @@ ini_set('max_execution_time', 7200);
 						$sqlr = "SELECT * FROM humnomina T1, humnomina_aprobado T2 WHERE T1.id_nom=T2.id_nom AND T2.estado='S' ORDER BY T1.id_nom DESC";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[idliq]) {
+							if ($row[0] == $_POST['idliq']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
-								$_POST[tperiodo] = $row[2];
-								$_POST[periodo] = $row[3];
-								$_POST[cc] = $row[6];
-								$_POST[diasperiodo] = $row[4];
+								$_POST['tperiodo'] = $row[2];
+								$_POST['periodo'] = $row[3];
+								$_POST['cc'] = $row[6];
+								$_POST['diasperiodo'] = $row[4];
 								ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1], $fecha);
 								$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-								$_POST[fecha] = $fechaf;
-								$_POST[fechafi] = $row[1];
-								$_POST[vigenomi] = $row[7];
+								$_POST['fecha'] = $fechaf;
+								$_POST['fechafi'] = $row[1];
+								$_POST['vigenomi'] = $row[7];
 							} else {
 								echo "<option value='$row[0]'>$row[0]</option>";
 							}
@@ -134,7 +134,7 @@ ini_set('max_execution_time', 7200);
 					</select>
 				</td>
 				<td class="saludo1">Fecha</td>
-				<td><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">RP</td>
 				<td>
 					<select name="rp" id="rp" onChange="validar()">
@@ -143,170 +143,170 @@ ini_set('max_execution_time', 7200);
 						$sqlr = "Select humnom_rp.consvigencia, pptorp.valor, pptorp.idcdp, humnom_rp.vigencia  from humnom_rp inner join pptorp on humnom_rp.consvigencia=pptorp.consvigencia  where humnom_rp.estado='S' and humnom_rp.vigencia='$_POST[vigenomi]' and pptorp.vigencia='$_POST[vigenomi]'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[rp]) {
+							if ($row[0] == $_POST['rp']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
-								$_POST[rp] = $row[0];
-								$_POST[valorp] = $row[1];
-								$_POST[hvalorp] = $row[1];
-								$_POST[cdp] = $row[2];
+								$_POST['rp'] = $row[0];
+								$_POST['valorp'] = $row[1];
+								$_POST['hvalorp'] = $row[1];
+								$_POST['cdp'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[0]</option>";
 							}
 						}
 						?>
 					</select>
-					<input type="hidden" value="<?php echo $_POST[hvalorp] ?>" name="hvalorp" />
-					<input type="text" value="<?php echo number_format($_POST[valorp], 2) ?>" name="valorp" size="14" readonly />
+					<input type="hidden" value="<?php echo $_POST['hvalorp'] ?>" name="hvalorp" />
+					<input type="text" value="<?php echo number_format($_POST['valorp'], 2) ?>" name="valorp" size="14" readonly />
 				</td>
 				<td class="saludo1" style="width:3cm">Causacion Contable:</td>
 				<td>
 					<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)">
-						<option value="1" <?php if ($_POST[causacion] == '1') echo "selected" ?>>Si</option>
-						<option value="2" <?php if ($_POST[causacion] == '2') echo "selected" ?>>No</option>
+						<option value="1" <?php if ($_POST['causacion'] == '1') echo "selected" ?>>Si</option>
+						<option value="2" <?php if ($_POST['causacion'] == '2') echo "selected" ?>>No</option>
 					</select>
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1">Detalle RP:</td>
-				<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST[detallecdp] ?>" size="50" readonly></td>
+				<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST['detallecdp'] ?>" size="50" readonly></td>
 				<td class="saludo1">Tercero:</td>
-				<td><input id="tercero" type="text" name="tercero" size="10" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>"><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-				<td colspan="6"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" size="80" readonly></td>
+				<td><input id="tercero" type="text" name="tercero" size="10" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>"><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td colspan="6"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" size="80" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Valor RP:</td>
-				<td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST[valorrp] ?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
+				<td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST['valorrp'] ?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
 				<td class="saludo1">Saldo:</td>
-				<td><input type="text" id="saldorp" name="saldorp" value="<?php echo $_POST[saldorp] ?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
+				<td><input type="text" id="saldorp" name="saldorp" value="<?php echo $_POST['saldorp'] ?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
 				<td class="saludo1">Valor a Pagar:</td>
-				<td><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor] ?>" size="15" readonly></td>
+				<td><input type="text" id="valor" name="valor" value="<?php echo $_POST['valor'] ?>" size="15" readonly></td>
 				<td class="saludo1">CDP:</td>
-				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp] ?>" size="10" readonly></td>
+				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp'] ?>" size="10" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Periodo Liquidar:</td>
 				<?php
-				if (!$_POST[oculto]) {
-					$_POST[diast] = [];
-					$_POST[devengado] = [];
-					$_POST[empleados] = [];
+				if (!$_POST['oculto']) {
+					$_POST['diast'] = [];
+					$_POST['devengado'] = [];
+					$_POST['empleados'] = [];
 				}
 				$sqlr = "select * from admfiscales where vigencia='$_POST[vigenomi]'";
 				$resp = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($resp)) {
-					$_POST[balim] = $row[7];
-					$_POST[btrans] = $row[8];
-					$_POST[bfsol] = $row[6];
-					$_POST[alim] = $row[5];
-					$_POST[transp] = $row[4];
-					$_POST[salmin] = $row[3];
-					$_POST[cajacomp] = $row[13];
-					$_POST[icbf] = $row[10];
-					$_POST[sena] = $row[11];
-					$_POST[esap] = $row[14];
-					$_POST[iti] = $row[12];
+					$_POST['balim'] = $row[7];
+					$_POST['btrans'] = $row[8];
+					$_POST['bfsol'] = $row[6];
+					$_POST['alim'] = $row[5];
+					$_POST['transp'] = $row[4];
+					$_POST['salmin'] = $row[3];
+					$_POST['cajacomp'] = $row[13];
+					$_POST['icbf'] = $row[10];
+					$_POST['sena'] = $row[11];
+					$_POST['esap'] = $row[14];
+					$_POST['iti'] = $row[12];
 				}
 				?>
 				<td>
 					<?php
 					if ('S' == 'S') {
-						$_POST[psalmin] = '01';
-						$_POST[pcajacomp] = '01';
-						$_POST[picbf] = '02';
-						$_POST[psena] = '03';
-						$_POST[piti] = '04';
-						$_POST[pesap] = '05';
-						$_POST[parp] = '06';
-						$_POST[psalud_empleador] = '07';
-						$_POST[psalud_empleado] = '08';
-						$_POST[ppension_empleador] = '09';
-						$_POST[ppension_empleado] = '10';
-						$_POST[palim] = '07';
-						$_POST[ptransp] = '08';
-						$_POST[pbfsol] = $_POST[ppension_empleado];
-						$_POST[tprimanav] = '03';
+						$_POST['psalmin'] = '01';
+						$_POST['pcajacomp'] = '01';
+						$_POST['picbf'] = '02';
+						$_POST['psena'] = '03';
+						$_POST['piti'] = '04';
+						$_POST['pesap'] = '05';
+						$_POST['parp'] = '06';
+						$_POST['psalud_empleador'] = '07';
+						$_POST['psalud_empleado'] = '08';
+						$_POST['ppension_empleador'] = '09';
+						$_POST['ppension_empleado'] = '10';
+						$_POST['palim'] = '07';
+						$_POST['ptransp'] = '08';
+						$_POST['pbfsol'] = $_POST['ppension_empleado'];
+						$_POST['tprimanav'] = '03';
 					} else {
 						$sqlr = "select sueldo, cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado,sub_alimentacion,aux_transporte,prima_navidad  from humparametrosliquida ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							$_POST[psalmin] = $row[0];
-							$_POST[pcajacomp] = $row[1];
-							$_POST[picbf] = $row[2];
-							$_POST[psena] = $row[3];
-							$_POST[piti] = $row[4];
-							$_POST[pesap] = $row[5];
-							$_POST[parp] = $row[6];
-							$_POST[psalud_empleador] = $row[7];
-							$_POST[psalud_empleado] = $row[8];
-							$_POST[ppension_empleador] = $row[9];
-							$_POST[ppension_empleado] = $row[10];
-							$_POST[palim] = $row[11];
-							$_POST[ptransp] = $row[12];
-							$_POST[pbfsol] = $_POST[ppension_empleado];
-							$_POST[tprimanav] = $row[13];
+							$_POST['psalmin'] = $row[0];
+							$_POST['pcajacomp'] = $row[1];
+							$_POST['picbf'] = $row[2];
+							$_POST['psena'] = $row[3];
+							$_POST['piti'] = $row[4];
+							$_POST['pesap'] = $row[5];
+							$_POST['parp'] = $row[6];
+							$_POST['psalud_empleador'] = $row[7];
+							$_POST['psalud_empleado'] = $row[8];
+							$_POST['ppension_empleador'] = $row[9];
+							$_POST['ppension_empleado'] = $row[10];
+							$_POST['palim'] = $row[11];
+							$_POST['ptransp'] = $row[12];
+							$_POST['pbfsol'] = $_POST['ppension_empleado'];
+							$_POST['tprimanav'] = $row[13];
 						}
 					}
 
 					?>
-					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp] ?>">
-					<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf] ?>">
-					<input type="hidden" id="sena" name="sena" value="<?php echo $_POST[sena] ?>">
-					<input type="hidden" id="esap" name="esap" value="<?php echo $_POST[esap] ?>">
-					<input type="hidden" id="iti" name="iti" value="<?php echo $_POST[iti] ?>">
-					<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST[btrans] ?>">
-					<input type="hidden" id="balim" name="balim" value="<?php echo $_POST[balim] ?>">
-					<input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST[bfsol] ?>">
-					<input type="hidden" id="transp" name="transp" value="<?php echo $_POST[transp] ?>">
-					<input type="hidden" id="alim" name="alim" value="<?php echo $_POST[alim] ?>">
-					<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST[salmin] ?>">
-					<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST[tprimanav] ?>">
-					<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo $_POST[pcajacomp] ?>">
-					<input type="hidden" id="picbf" name="picbf" value="<?php echo $_POST[picbf] ?>">
-					<input type="hidden" id="psena" name="psena" value="<?php echo $_POST[psena] ?>">
-					<input type="hidden" id="pesap" name="pesap" value="<?php echo $_POST[pesap] ?>">
-					<input type="hidden" id="piti" name="piti" value="<?php echo $_POST[piti] ?>">
-					<input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo $_POST[psalud_empleado] ?>">
-					<input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo $_POST[psalud_empleador] ?>">
-					<input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo $_POST[ppension_empleador] ?>">
-					<input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo $_POST[ppension_empleado] ?>">
-					<input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo $_POST[pbfsol] ?>">
-					<input type="hidden" id="ptransp" name="ptransp" value="<?php echo $_POST[ptransp] ?>">
-					<input type="hidden" id="palim" name="palim" value="<?php echo $_POST[palim] ?>">
-					<input type="hidden" id="psalmin" name="psalmin" value="<?php echo $_POST[psalmin] ?>">
-					<input type="hidden" id="parp" name="parp" value="<?php echo $_POST[parp] ?>" />
-					<input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo $_POST[vigenomi] ?>" />
-					<input type="hidden" id="fechafi" name="fechafi" value="<?php echo $_POST[fechafi] ?>" />
+					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST['cajacomp'] ?>">
+					<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST['icbf'] ?>">
+					<input type="hidden" id="sena" name="sena" value="<?php echo $_POST['sena'] ?>">
+					<input type="hidden" id="esap" name="esap" value="<?php echo $_POST['esap'] ?>">
+					<input type="hidden" id="iti" name="iti" value="<?php echo $_POST['iti'] ?>">
+					<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST['btrans'] ?>">
+					<input type="hidden" id="balim" name="balim" value="<?php echo $_POST['balim'] ?>">
+					<input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST['bfsol'] ?>">
+					<input type="hidden" id="transp" name="transp" value="<?php echo $_POST['transp'] ?>">
+					<input type="hidden" id="alim" name="alim" value="<?php echo $_POST['alim'] ?>">
+					<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST['salmin'] ?>">
+					<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST['tprimanav'] ?>">
+					<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo $_POST['pcajacomp'] ?>">
+					<input type="hidden" id="picbf" name="picbf" value="<?php echo $_POST['picbf'] ?>">
+					<input type="hidden" id="psena" name="psena" value="<?php echo $_POST['psena'] ?>">
+					<input type="hidden" id="pesap" name="pesap" value="<?php echo $_POST['pesap'] ?>">
+					<input type="hidden" id="piti" name="piti" value="<?php echo $_POST['piti'] ?>">
+					<input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo $_POST['psalud_empleado'] ?>">
+					<input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo $_POST['psalud_empleador'] ?>">
+					<input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo $_POST['ppension_empleador'] ?>">
+					<input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo $_POST['ppension_empleado'] ?>">
+					<input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo $_POST['pbfsol'] ?>">
+					<input type="hidden" id="ptransp" name="ptransp" value="<?php echo $_POST['ptransp'] ?>">
+					<input type="hidden" id="palim" name="palim" value="<?php echo $_POST['palim'] ?>">
+					<input type="hidden" id="psalmin" name="psalmin" value="<?php echo $_POST['psalmin'] ?>">
+					<input type="hidden" id="parp" name="parp" value="<?php echo $_POST['parp'] ?>" />
+					<input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo $_POST['vigenomi'] ?>" />
+					<input type="hidden" id="fechafi" name="fechafi" value="<?php echo $_POST['fechafi'] ?>" />
 					<select name="tperiodo" id="tperiodo" onChange="validar()">
 						<option value="-1">Seleccione ....</option>
 						<?php
 						$sqlr = "Select * from humperiodos  where estado='S'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[tperiodo]) {
+							if ($row[0] == $_POST['tperiodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-								$_POST[tperiodonom] = $row[1];
-								$_POST[diasperiodo] = $row[2];
+								$_POST['tperiodonom'] = $row[1];
+								$_POST['diasperiodo'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 							}
 						}
 						?>
 					</select>
-					<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom] ?>">
+					<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST['tperiodonom'] ?>">
 					<input name="cperiodo" type="hidden" value="">
 				</td>
 				<td class="saludo1">Dias:</td>
-				<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo] ?>" size="5" readonly></td>
+				<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST['diasperiodo'] ?>" size="5" readonly></td>
 				<input name="oculto" type="hidden" value="1">
 				<td class="saludo1">CC:</td>
 				<td>
 					<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)">
-						<option value='' <?php if ('' == $_POST[cc]) echo "SELECTED" ?>>Todos</option>
+						<option value='' <?php if ('' == $_POST['cc']) echo "SELECTED" ?>>Todos</option>
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[cc]) {
+							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
@@ -323,10 +323,10 @@ ini_set('max_execution_time', 7200);
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodo]) {
+							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-								$_POST[periodonom] = $row[1];
-								$_POST[periodonom] = $row[2];
+								$_POST['periodonom'] = $row[1];
+								$_POST['periodonom'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[1]</option>";
 							}
@@ -334,19 +334,19 @@ ini_set('max_execution_time', 7200);
 						?>
 					</select>
 					<?php
-					if ($_POST[tperiodo] == '1') {
+					if ($_POST['tperiodo'] == '1') {
 						echo "  <input type='hidden' name='mesnum' value='1'>";
 					}
-					if ($_POST[tperiodo] == '2') {
+					if ($_POST['tperiodo'] == '2') {
 						echo "
 							<select name='mesnum' id='mesnum'>
 								<option value='1'";
-						if ($_POST[mesnum] == '1') {
+						if ($_POST['mesnum'] == '1') {
 							echo "selected";
 						}
 						echo ">1 Quincena</option>
 								<option value='2'";
-						if ($_POST[mesnum] == '2') {
+						if ($_POST['mesnum'] == '2') {
 							echo "selected";
 						}
 						echo ">2 Quincena</option>
@@ -1022,9 +1022,9 @@ ini_set('max_execution_time', 7200);
 				if ($totalcajacf != 0) //Caja de compensaci�n familiar 
 				{
 					$ctaconcepto = $ctacont = '';
-					$parafiscal = $_POST[pcajacomp];
-					$nomparafiscal = buscatercero($_POST[cajacomp]);
-					$nitparafiscal = $_POST[cajacomp];
+					$parafiscal = $_POST['pcajacomp'];
+					$nomparafiscal = buscatercero($_POST['cajacomp']);
+					$nitparafiscal = $_POST['cajacomp'];
 					$valparafiscal = $totalcajacf;
 					//Cuenta debito Caja de compensaci�n familiar
 					$ctacont = cuentascontables::cuentadebito_parafiscales($parafiscal, $ccosto, $vigenomina, $_POST['fechafi']);
@@ -1086,9 +1086,9 @@ ini_set('max_execution_time', 7200);
 				if ($totalicbf != 0) //ICBF
 				{
 					$ctaconcepto = $ctacont = '';
-					$parafiscal = $_POST[picbf];
-					$nomparafiscal = buscatercero($_POST[icbf]);
-					$nitparafiscal = $_POST[icbf];
+					$parafiscal = $_POST['picbf'];
+					$nomparafiscal = buscatercero($_POST['icbf']);
+					$nitparafiscal = $_POST['icbf'];
 					$valparafiscal = $totalicbf;
 					//Cuenta debito ICBF
 					$ctacont = cuentascontables::cuentadebito_parafiscales($parafiscal, $ccosto, $vigenomina, $_POST['fechafi']);
@@ -1150,9 +1150,9 @@ ini_set('max_execution_time', 7200);
 				if ($totalsena != 0) //SENA
 				{
 					$ctaconcepto = $ctacont = '';
-					$parafiscal = $_POST[psena];
-					$nitparafiscal = $_POST[sena];
-					$nomparafiscal = buscatercero($_POST[sena]);
+					$parafiscal = $_POST['psena'];
+					$nitparafiscal = $_POST['sena'];
+					$nomparafiscal = buscatercero($_POST['sena']);
 					$valparafiscal = $totalsena;
 					//Cuenta debito SENA
 					$ctacont = cuentascontables::cuentadebito_parafiscales($parafiscal, $ccosto, $vigenomina, $_POST['fechafi']);
@@ -1214,9 +1214,9 @@ ini_set('max_execution_time', 7200);
 				if ($totalinstecnicos != 0) //Institutos Tecnicos
 				{
 					$ctaconcepto = $ctacont = '';
-					$parafiscal = $_POST[piti];
-					$nitparafiscal = $_POST[iti];
-					$nomparafiscal = buscatercero($_POST[iti]);
+					$parafiscal = $_POST['piti'];
+					$nitparafiscal = $_POST['iti'];
+					$nomparafiscal = buscatercero($_POST['iti']);
 					$valparafiscal = $totalinstecnicos;
 					//Cuenta debito Inst tecnicos 
 					$ctacont = cuentascontables::cuentadebito_parafiscales($parafiscal, $ccosto, $vigenomina, $_POST['fechafi']);
@@ -1278,9 +1278,9 @@ ini_set('max_execution_time', 7200);
 				if ($totalesap != 0) //ESAP
 				{
 					$ctaconcepto = $ctacont = '';
-					$parafiscal = $_POST[pesap];
-					$nitparafiscal = $_POST[esap];
-					$nomparafiscal = buscatercero($_POST[esap]);
+					$parafiscal = $_POST['pesap'];
+					$nitparafiscal = $_POST['esap'];
+					$nomparafiscal = buscatercero($_POST['esap']);
 					$valparafiscal = $totalesap;
 					//Cuenta debito ESAP
 					$ctacont = cuentascontables::cuentadebito_parafiscales($parafiscal, $ccosto, $vigenomina, $_POST['fechafi']);
@@ -1352,23 +1352,23 @@ ini_set('max_execution_time', 7200);
 			?>
 		</div>
 		<?php
-		if ($_POST[oculto] == 2) {
-			$id = $_POST[idliq];
+		if ($_POST['oculto'] == 2) {
+			$id = $_POST['idliq'];
 			$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo='$id' AND tipo_comp='4'";
 			mysql_query($sqlr, $linkbd);
 			$sqlr = "DELETE FROM comprobante_det WHERE numerotipo='$id' AND tipo_comp='4'";
 			mysql_query($sqlr, $linkbd);
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			$lastday = mktime(0, 0, 0, $_POST[periodo], 1, $_POST[vigenomi]);
-			if ($_POST[causacion] != '2') {
+			$lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $_POST['vigenomi']);
+			if ($_POST['causacion'] != '2') {
 				$descripgen = "CAUSACION $primanom MES $meslnomina";
 			} else {
 				$descripgen = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";
 			}
 			$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
 			mysql_query($sqlr, $linkbd);
-			if ($_POST[causacion] != '2') {
+			if ($_POST['causacion'] != '2') {
 				for ($x = 0; $x < count($listacuentas); $x++) {
 					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '$_POST[vigenomi]')";
 					mysql_query($sqlr, $linkbd);

@@ -35,8 +35,8 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form name="form2" method="post">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[tobjeto] = $_GET[objeto];
+		if ($_POST['oculto'] == "") {
+			$_POST['tobjeto'] = $_GET['objeto'];
 		}
 		?>
 		<table class="inicio" align="center">
@@ -47,17 +47,17 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:4cm;'>:: Documento o Nombre:</td>
 				<td>
-					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style='width:60%;' />
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style='width:60%;' />
 					<input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 					<input type="button" name="bagregar" onClick="fagregar();" value="&nbsp;&nbsp;Agregar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST[tobjeto] ?>" />
+		<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST['tobjeto'] ?>" />
 		<div class="subpantalla" style="height:83.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[nombre] != "") {
+			if ($_POST['nombre'] != "") {
 				$crit1 = " AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '%$_POST[nombre]%' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='NOMTERCERO' OR T2.item='DOCTERCERO'))  ";
 			} else {
 				$crit1 = "";

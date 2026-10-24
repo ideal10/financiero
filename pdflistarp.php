@@ -54,7 +54,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'PERIODO: '.$_POST[fechaini].' al '.$_POST[fechafin],'T','L');
+	$this->multiCell(110.7,7,'PERIODO: '.$_POST['fechaini'].' al '.$_POST['fechafin'],'T','L');
 
 	$this->SetY(27);
     $this->Cell(161.1);
@@ -66,7 +66,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[vigencia],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['vigencia'],'0',0,'C');
 
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -169,7 +169,7 @@ $pdf->SetFont('Arial','',8);
 			 $pdf->ln(5); 
 			 $suming=0;
 			 	$pdf->SetFont('Arial','',7);
- for($x=0;$x<count($_POST[vigencias]);$x++)
+ for($x=0;$x<count($_POST['vigencias']);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -177,15 +177,15 @@ $pdf->SetFont('Arial','',8);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-		$pdf->Cell(10,4,''.$_POST[vigencias][$x],'',0,'C',1);
-		$pdf->Cell(8,4,''.$_POST[rps][$x],'',0,'C',1);
-		$pdf->Cell(10,4,''.$_POST[cdps][$x],'',0,'C',1);
-		$pdf->Cell(61.4,4,''.substr($_POST[objetos][$x],0,40),'',0,'L',1);
-		$pdf->Cell(45,4,''.substr($_POST[terceros][$x],0,60),'',0,'L',1);
-		$pdf->Cell(23,4,''.number_format($_POST[valores][$x],2,",","."),'',0,'R',1);
-		$pdf->Cell(13,4,''.$_POST[fechas][$x],'',0,'C',1);
-		$pdf->Cell(12,4,''.$_POST[contratos][$x],'',0,'C',1);		
-		$pdf->Cell(14,4,''.$_POST[estados][$x],'',1,'C',1);		
+		$pdf->Cell(10,4,''.$_POST['vigencias'][$x],'',0,'C',1);
+		$pdf->Cell(8,4,''.$_POST['rps'][$x],'',0,'C',1);
+		$pdf->Cell(10,4,''.$_POST['cdps'][$x],'',0,'C',1);
+		$pdf->Cell(61.4,4,''.substr($_POST['objetos'][$x],0,40),'',0,'L',1);
+		$pdf->Cell(45,4,''.substr($_POST['terceros'][$x],0,60),'',0,'L',1);
+		$pdf->Cell(23,4,''.number_format($_POST['valores'][$x],2,",","."),'',0,'R',1);
+		$pdf->Cell(13,4,''.$_POST['fechas'][$x],'',0,'C',1);
+		$pdf->Cell(12,4,''.$_POST['contratos'][$x],'',0,'C',1);		
+		$pdf->Cell(14,4,''.$_POST['estados'][$x],'',1,'C',1);		
 		$con=$con+1;
 	}
 	 $pdf->SetFillColor(245,245,245);
