@@ -1961,7 +1961,7 @@
 	$min = MIN($_POST['nomina']);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,pagoAbonoElectronico double, valorExcesoPagoAlimentacion double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double, apoyoEconomicoNoReembolso double, otrosPagos double,interesesCesantias double, cesantiasFondoCesantias double, auxilioCesantias double, pensionesJubilacion double, rentasTrabajoPrension double, aportesSalud double, aportesPensiones double, aporteVoluntarioRegimenIndividual double, aportesPensionesVoluntarios double, cuentasAFC double, cuentasAVC double, retencionesFuenteRentas double, iva double, retencionIva double, pagoAlimentacion double, ingresoLaboralPromedio double,nomina int(11))";
 	mysqli_query($linkbd, $sqlr);
-    for($x = 0 ; $x < count($_POST['pagoSalarios']) ; $x++)
+    for($x = 0 ; $x < count((array) $_POST['pagoSalarios']) ; $x++)
     {
 
 		//$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";

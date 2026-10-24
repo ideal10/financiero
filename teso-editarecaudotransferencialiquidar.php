@@ -555,7 +555,7 @@ $linkbd_V7->set_charset("utf8");
 
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 										<td class='saludo1'>
 											<input name='dcoding[]' class='inpnovisibles' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;'>
@@ -649,7 +649,7 @@ $linkbd_V7->set_charset("utf8");
 
 
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//AQUI INICIA LA INSERCION DE EL DETALLE TESORERIA
 
 								$sqlr = "INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo, ingreso, valor, estado, fuente, cc) VALUES (" . $_POST['idcomp'] . ", '" . $_POST['dcoding'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', '" . $_POST['dfuente'][$x] . "', '" . $_POST['dcc'][$x] . "')";

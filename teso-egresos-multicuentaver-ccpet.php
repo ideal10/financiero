@@ -850,7 +850,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$valordiferencia = $totalegreso = $totalvsuma = 0;
-				for ($x = 0; $x < count($_POST['vterceroAux']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['vterceroAux']); $x++) {
 					echo "
 							<input type='hidden' name='vterceroAux[]' value='" . $_POST['vterceroAux'][$x] . "'/>
 							<input type='hidden' name='vnterceroAux[]' value='" . $_POST['vnterceroAux'][$x] . "'/>

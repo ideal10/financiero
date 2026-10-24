@@ -78,7 +78,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i = 4;
 
-for($x = 0; $x < count($_POST['idE']); $x++ )
+for($x = 0; $x < count((array) $_POST['idE']); $x++ )
 {
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValueExplicit ("A$i", $_POST['idE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

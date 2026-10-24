@@ -531,7 +531,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							echo "<tr class='$iter'><td >
 		<input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
 		<td style='width:10%'>
@@ -574,7 +574,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 
 
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"][$x], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','4','" . $_POST['fecha'][$x] . "')";

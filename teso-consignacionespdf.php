@@ -146,7 +146,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$pdf->ln(1);
 	$con=0;
-	while ($con<count($_POST['dccs']))
+	while ($con<count((array) $_POST['dccs']))
 	{	
 		if($vv>=170)
         { 

@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 				<td width="498"><input name="nombre" type="text" value="" size="80"></td>
 
 
-				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">

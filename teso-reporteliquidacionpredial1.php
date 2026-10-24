@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -120,7 +120,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<a href="teso-recibocaja.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo" /></a>
 				<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar" />
 					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar" /></a>
-					<a href="teso-liquidapredialexcel1.php?tercero=<?php echo $_POST[tercero] ?>&fecha1=<?php echo $_POST[fecha] ?>&fecha2=<?php echo $_POST[fecha2] ?>" target="_blank"><img src="imagenes/csv.png" class="mgbt" alt="csv"></a>
+					<a href="teso-liquidapredialexcel1.php?tercero=<?php echo $_POST['tercero'] ?>&fecha1=<?php echo $_POST['fecha'] ?>&fecha2=<?php echo $_POST['fecha2'] ?>" target="_blank"><img src="imagenes/csv.png" class="mgbt" alt="csv"></a>
 					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
 					<a href="teso-informestesoreria.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
@@ -130,7 +130,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		<td colspan="3" class="tablaprin">
 			<form name="form2" method="post" action="teso-reporteliquidacionpredial1.php">
 				<?php
-				if ($_POST[conanul] == 'S') {
+				if ($_POST['conanul'] == 'S') {
 					$chkant = ' checked ';
 				}
 				?>
@@ -141,9 +141,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					</tr>
 					<tr>
 						<td class="saludo1">Fecha Inicial:</td>
-						<td><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td>
+						<td><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td>
 						<td class="saludo1">Fecha Final: </td>
-						<td><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST[fecha2] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)">
+						<td><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)">
 							<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 						</td>
 						<td class="saludo1" style="width:20%">Generar reporte con recibos anulados</td>
@@ -153,7 +153,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</td>
 						<td>
 							<input type="button" name="generar" value="Generar" onClick="document.form2.submit()">
-							<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+							<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 						</td>
 		</td>
 	</tr>
@@ -163,7 +163,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		<?php
 
 		$oculto = $_POST['oculto'];
-		if ($_POST[oculto]) {
+		if ($_POST['oculto']) {
 
 			function consultar_ingresos($cod, $v = 1)
 			{
@@ -174,8 +174,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				}
 				$data = view($sqlr);
 				foreach ($data as $key => $row) {
-					$nomb_ingresos[] = $row[nombre];
-					$cod_ingresos[] = $row[codigo];
+					$nomb_ingresos[] = $row['nombre'];
+					$cod_ingresos[] = $row['codigo'];
 				}
 				$nomb_ingresos = array_unique($nomb_ingresos);
 				$cod_ingresos = array_unique($cod_ingresos);
@@ -188,7 +188,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						$nombres .= ' - ' . $val;
 					}
 				}
-				$datos[nombre] = $nombres;
+				$datos['nombre'] = $nombres;
 				foreach ($cod_ingresos as $key => $val) {
 					if ($key == 0) {
 						$codigos .= $val;
@@ -196,28 +196,28 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						$codigos .= ' - ' . $val;
 					}
 				}
-				$datos[codigo] = $codigos;
+				$datos['codigo'] = $codigos;
 				return $datos;
 			}
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			$fechaf = $_POST[fecha];
-			$fechaf2 = $_POST[fecha2];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+			$fechaf = $_POST['fecha'];
+			$fechaf2 = $_POST['fecha2'];
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
-			if ($_POST[numero] != "")
-				$crit1 = " and tesoreciboscaja.id_recibos like '%" . $_POST[numero] . "%' ";
-			if ($_POST[nombre] != "") { //$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
+			if ($_POST['numero'] != "")
+				$crit1 = " and tesoreciboscaja.id_recibos like '%" . $_POST['numero'] . "%' ";
+			if ($_POST['nombre'] != "") { //$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
 			}
 			$sqlr = "select *from tesoliquidapredial,tesoliquidapredial_det where tesoliquidapredial.estado<>'' and tesoliquidapredial.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial order by tesoliquidapredial.idpredial ASC";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($resp);
 			$con = 1;
-			$namearch = "archivos/" . $_SESSION[usuario] . "-reporteingresos.csv";
+			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
 			$Descriptor1 = fopen($namearch, "w+");
 			fputs($Descriptor1, "No LIQUIDACION;VIGENCIA;COD CATASTRAL;TERCERO;FECHA;AVALUO;TASA;PREDIAL;INT PREDIAL;BOMBERIL;INT BOMBERIL;MEDIO AMBIENTE;INT MEDIO AMBIENTE;DESCUENTOS;TOTAL\r\n");
 			echo "<table class='inicio' align='center' >

@@ -438,7 +438,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "INSERT INTO tesoegresosnomina_cheque (id_cheque, id_egreso, estado, motivo) VALUES ('" . $_POST['ncheque'] . "', $ideg, 'S', '')";
 							mysqli_query($linkbd, $sqlr);
 
-							for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+							for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 								$sqlr = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado, ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap, tipo_mov, proyecto, idborrar, cod_fun, seccion_presupuestal, vigencia_gasto) VALUES ('$ideg', '" . $_POST['orden'] . "', '" . $_POST['tedet'][$y] . "', '" . $_POST['decuentas'][$y] . "', '" . $_POST['dencuentas'][$y] . "', '" . $_POST['derecursos'][$y] . "', '" . $_POST['deccs'][$y] . "', '" . $_POST['devalores'][$y] . "', 'S', '" . $_POST['idedescuento'][$y] . "', '" . $_POST['salariodevengado'][$y] . "', '" . $_POST['codfuente'][$y] . "', '" . $_POST['codprogramatico'][$y] . "', '" . $_POST['codbpin'][$y] . "', 'CSF', '1', '201', '" . $_POST['codproyecto'][$y] . "', '" . $_POST['codborrar'][$y] . "','" . $_POST['codigofuncionario'][$y] . "','" . $_POST['codsecpresupuestal'][$y] . "','1')";
 								mysqli_query($linkbd, $sqlr);
 							}
@@ -447,7 +447,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$ideg', '17', '$fechaf', '" . $_POST['concepto'] . "',0, '" . $_POST['valorpagar'] . "','" . $_POST['valorpagar'] . "',0,'1')";
 							mysqli_query($linkbd, $sqlr);
 							$idcomp = mysqli_insert_id($linkbd);
-							for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+							for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 								switch ($_POST['tedet'][$y]) {
 									case '':
 										break;
@@ -755,7 +755,7 @@ date_default_timezone_set("America/Bogota");
 						$totalpagos = 0;
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST['drcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['drcuentas']); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST['drubros'], $_POST['drcuentas'][$x]);
 							if ($ch == '1') {

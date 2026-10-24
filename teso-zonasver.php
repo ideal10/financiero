@@ -4,7 +4,7 @@
 	require "conversor.php";
 	$linkbd = conectar_bd();
 	session_start();
-	cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	?>
  <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -160,25 +160,25 @@
  		<td colspan="3" class="tablaprin" align="center">
  			<?php
 				$vigencia = date(Y);
-				if (isset($_GET[codigo])) {
-					$_POST[codigo] = $_GET[codigo];
+				if (isset($_GET['codigo'])) {
+					$_POST['codigo'] = $_GET['codigo'];
 				}
-				if (!empty($_POST[codigo])) {
+				if (!empty($_POST['codigo'])) {
 					$sql = "SELECT nombre,descripcion FROM zonas WHERE codigo=$_POST[codigo] ";
 					$res = mysql_query($sql, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						$_POST[nombre] = $row[0];
-						$_POST[descripcion] = $row[1];
+						$_POST['nombre'] = $row[0];
+						$_POST['descripcion'] = $row[1];
 					}
 				}
 
 				?>
  			<?php
 				//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-				if (!$_POST[oculto]) {
-					$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+				if (!$_POST['oculto']) {
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 					$fec = date("d/m/Y");
-					$_POST[vigencia] = $vigusu;
+					$_POST['vigencia'] = $vigusu;
 				}
 				?>
  			<form name="form2" method="post" action="teso-zonasver.php">
@@ -189,14 +189,14 @@
  					</tr>
  					<tr>
  						<td width="10%" class="saludo1">Codigo: </td>
- 						<td width="10%"> <input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo] ?>" style="width:90%" onKeyPress="javascript:return solonumeros(event)" readonly> </td>
+ 						<td width="10%"> <input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" style="width:90%" onKeyPress="javascript:return solonumeros(event)" readonly> </td>
  						<td width="10%" class="saludo1">Nombre:</td>
- 						<td width="15%"> <input name="nombre" id="nombre" type="text" value="<?php echo $_POST[nombre] ?>" style="width: 90%" /></td>
+ 						<td width="15%"> <input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" style="width: 90%" /></td>
  						<td width="10%" class="saludo1">Descripcion:</td>
- 						<td width="35%"><input name="descripcion" id="descripcion" type="text" value="<?php echo $_POST[descripcion] ?>" style="width: 90%" placeholder="*** Opcional" /></td>
+ 						<td width="35%"><input name="descripcion" id="descripcion" type="text" value="<?php echo $_POST['descripcion'] ?>" style="width: 90%" placeholder="*** Opcional" /></td>
  					</tr>
  				</table>
- 				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+ 				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
  				<input id="pac-input" class="controls" type="text" placeholder="Busqueda...">
  				<div id="map"></div>
  			</form>
@@ -209,7 +209,7 @@
  			</div>
 
  			<?php
-				if ($_POST[oculto] == "2") {
+				if ($_POST['oculto'] == "2") {
 					$sql = "UPDATE zonas SET nombre='$_POST[nombre]',descripcion='$_POST[descripcion]' WHERE codigo=$_POST[codigo] ";
 					$res = mysql_query($sql, $linkbd);
 					if (!$res) {

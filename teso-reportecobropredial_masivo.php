@@ -1261,7 +1261,7 @@ ini_set('max_execution_time', 100000);
 						} //****fin del while principal		
 					}
 					$xx = 0;
-					$varconta = count($_POST['dvigencias']);
+					$varconta = count((array) $_POST['dvigencias']);
 					// echo "varc-".$varconta;
 					$xy = 0;
 					$zz = 0;
@@ -1332,7 +1332,7 @@ ini_set('max_execution_time', 100000);
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$xy = 0;
-			$disc = count($_POST['dcodcatas1']);
+			$disc = count((array) $_POST['dcodcatas1']);
 			$nuevo = "";
 			$actual = "";
 			$id = $id + 1;
