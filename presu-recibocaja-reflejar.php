@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
 					while ($row = mysql_fetch_row($res)) {
 						$vigencias .= ($row[0] . "-");
 					}
-					$vigencias = utf8_decode("A�os liquidados: " . substr($vigencias, 0, -1));
+					$vigencias = mb_convert_encoding("A�os liquidados: " . substr($vigencias, 0, -1), 'ISO-8859-1');
 					$sql = "select * from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[idrecaudo] and estado='S' ";
 					$result = mysql_query($sql, $linkbd);
 					$_POST['encontro'] = "";

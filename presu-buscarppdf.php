@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -60,10 +60,10 @@
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -141,7 +141,7 @@ EOD;
 		$altini=6;
 		$ancini=60;
 		$altaux=0;
-		$cantidad_lineas=strlen(utf8_encode($r3[0]));
+		$cantidad_lineas=strlen(mb_convert_encoding($r3[0], 'UTF-8', 'ISO-8859-1'));
 		if($cantidad_lineas > $ancini)
 		{
 			$cant_espacios = $cantidad_lineas/$ancini;
@@ -154,7 +154,7 @@ EOD;
 		$pdf->Cell(20,$altura,$row[0],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$row[1],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$row[2],1,0,'C',true,0,0,false,'T','C');
-		$pdf->MultiCell(115,$altura,utf8_encode($r3[0]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(115,$altura,mb_convert_encoding($r3[0], 'UTF-8', 'ISO-8859-1'),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(45,$altura,"$ ".number_format((float)$row[6],2,",",".")." ",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(25,$altura,date('d-m-Y',strtotime($row[4])),1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(35,$altura,$estado,1,1,'C',true,0,0,false,'T','C');

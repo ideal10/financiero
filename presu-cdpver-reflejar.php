@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 						<input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 					<td style='width:45%;'>
 						<input name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "' type='hidden'>
-						<input name='dfuentes[]' value='" . utf8_decode($_POST['dfuentes'][$x]) . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
+						<input name='dfuentes[]' value='" . mb_convert_encoding($_POST['dfuentes'][$x], 'ISO-8859-1') . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 					<td style='width:13%;'>
 						<input name='dgastos[]' value='" . number_format($_POST['dgastos'][$x], 2, ".", ",") . "' type='text' style='width:100%;text-align:right;' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'>
 					</td>

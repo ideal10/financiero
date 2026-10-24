@@ -1321,9 +1321,9 @@ public function _parsepngstream($f, $file)
 			// Read transparency info
 			$t = $this->_readstream($f,$n);
 			if($ct==0)
-				$trns = [ord(substr($t,1,1))];
+				$trns = [ord(substr($t,1,1)[0])];
 			elseif($ct==2)
-				$trns = [ord(substr($t,1,1)), ord(substr($t,3,1)), ord(substr($t,5,1))];
+				$trns = [ord(substr($t,1,1)[0]), ord(substr($t,3,1)[0]), ord(substr($t,5,1)[0])];
 			else
 			{
 				$pos = strpos($t,chr(0));
@@ -1436,7 +1436,6 @@ public function _parsegif($file)
 		ob_start();
 		imagepng($im);
 		$data = ob_get_clean();
-		imagedestroy($im);
 		fwrite($f,$data);
 		rewind($f);
 		$info = $this->_parsepngstream($f,$file);
@@ -1450,7 +1449,6 @@ public function _parsegif($file)
 			$this->Error('Unable to create a temporary file');
 		if(!imagepng($im,$tmp))
 			$this->Error('Error while saving to temporary file');
-		imagedestroy($im);
 		$info = $this->_parsepng($tmp);
 		unlink($tmp);
 	}

@@ -125,7 +125,7 @@ function codifica($cadena,$cadena2)
 	$nuevacadena='';
  	for ($x=0;$x<$tam;$x++)
   	{
-		$asci=  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
+		$asci=  abs(((ord(substr($cadena,$x,1)[0])+ord(substr($cadena2,$con,1)[0]))));
 		$asci=abs($asci-255);	
    		$nuevacadena.=chr($asci);
     	if($con<($tam2-1)){$con+=1;}
@@ -141,8 +141,8 @@ function decodifica($cadena,$cadena2)
 	$nuevacadena='';
  	for ($x=0;$x<$tam;$x++)
   	{
-		$asci=abs(ord(substr($cadena,$x,1))-255);  
-		$asci=abs($asci-ord(substr($cadena2,$con,1)));
+		$asci=abs(ord(substr($cadena,$x,1)[0])-255);  
+		$asci=abs($asci-ord(substr($cadena2,$con,1)[0]));
    		$nuevacadena.=chr($asci);
       	if($con<$tam2-1){$con+=1;}
    		else{$con=0;}  

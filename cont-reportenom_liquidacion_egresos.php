@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 						if ($varidegreso == "") {
 							$varidegreso = $roweg[0];
 						} else {
-							$pos = strpos($varidegreso, $roweg[0]);
+							$pos = strpos($varidegreso, (string) $roweg[0]);
 							if ($pos !== false) {
 								$varidegreso = $varidegreso;
 							} else {

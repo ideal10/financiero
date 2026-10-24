@@ -246,9 +246,9 @@
                     foreach ($columnas as $col) {
                         $fila[] = mb_convert_encoding($row[$col] ?? "",$codificarA,$codificarDesde);
                     }
-                    fputcsv($output, $fila,$delimitador,' ');
+                    fputcsv($output, $fila,$delimitador,' ', escape: '\\');
                 } else {
-                    fputcsv($output, $row,$delimitador,' ');
+                    fputcsv($output, $row,$delimitador,' ', escape: '\\');
                 }
             }
 

@@ -589,7 +589,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$nresul = buscaNombreCuentaCCPET($_POST['cuenta'], 1);
 
 					if ($nresul != '') {
-						$_POST['ncuenta'] = utf8_decode($nresul);
+						$_POST['ncuenta'] = mb_convert_encoding($nresul, 'ISO-8859-1');
 					} else {
 						$_POST['ncuenta'] = "";
 					}

@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
 		$nresul  = buscaNombreCuentaCCPET($_POST['cuenta'], $_POST['tipocta']);
 
 		if ($nresul != '') {
-			$_POST['ncuenta'] = utf8_decode($nresul);
+			$_POST['ncuenta'] = mb_convert_encoding($nresul, 'ISO-8859-1');
 		} else {
 			$_POST['ncuenta'] = "";
 		}
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 		$nresul2 = buscaNombreFuenteCCPET($_POST['fuente']);
 
 		if ($nresul2 != '') {
-			$_POST['nfuente'] = utf8_decode($nresul2);
+			$_POST['nfuente'] = mb_convert_encoding($nresul2, 'ISO-8859-1');
 		} else {
 			$_POST['nfuente'] = "";
 		}
@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 		$nresul3 = buscaNombreClasificadorCCPET($_POST['clasificador'], $_POST['clasi']);
 
 		if ($nresul3 != '') {
-			$_POST['nclasificador'] = utf8_decode($nresul3);
+			$_POST['nclasificador'] = mb_convert_encoding($nresul3, 'ISO-8859-1');
 		} else {
 			$_POST['nclasificador'] = "";
 		}

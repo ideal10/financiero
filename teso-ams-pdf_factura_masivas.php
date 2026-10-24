@@ -77,7 +77,7 @@ class PDF extends FPDF
 
 		$this->SetY(13);
 		$this->Cell(135);
-		$this->Cell(38,5,utf8_decode('Código'),0,0,'C');
+		$this->Cell(38,5,mb_convert_encoding('Código', 'ISO-8859-1'),0,0,'C');
 
 		$this->SetY(24);
 		$this->Cell(135);
@@ -85,7 +85,7 @@ class PDF extends FPDF
 
 		$this->SetY(33.75);
 		$this->Cell(135);
-		$this->Cell(38,5,utf8_decode('Versión'),0,0,'C');
+		$this->Cell(38,5,mb_convert_encoding('Versión', 'ISO-8859-1'),0,0,'C');
 
 		//*******************************
 
@@ -148,11 +148,11 @@ class PDF extends FPDF
 		$this->Cell(0,10,'"'.$lema[0].'"',0,0,'C');
 		$this->SetFont('Arial','I',10);
 		$this->ln(5);
-		$this->Cell(0,10,''.utf8_decode($datBasicos[1]),0,0,'C');
+		$this->Cell(0,10,''.mb_convert_encoding($datBasicos[1], 'ISO-8859-1'),0,0,'C');
 		$this->ln(5);
 		$this->Cell(0,10,'Telefono '.$datBasicos[2],0,0,'C'); 
 		$this->ln(5);
-		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[0])),0,0,'C');
+		$this->Cell(0,10,mb_convert_encoding('Página Web: '.strtolower($datBasicos[0]), 'ISO-8859-1'),0,0,'C');
 		$this->ln(5);
 		$this->Cell(0,10,'E-mail: '.$correo[0],0,0,'C');
 		
@@ -179,9 +179,9 @@ $totalpagar = [];
 
 $csv = fopen($_GET['file'], 'r');
 
-fgetcsv($csv); // Saltar la linea de encabezado
+fgetcsv($csv, escape: '\\'); // Saltar la linea de encabezado
 
-while ($linea = fgetcsv($csv)) {
+while ($linea = fgetcsv($csv, escape: '\\')) {
 	array_push($dvigencias, $linea[3]);
 	array_push($dcodcatas, $linea[2]);
 	array_push($dpredial, $linea[6]);
@@ -257,9 +257,9 @@ for($v = 0; $v < $disc; $v++) {
 		$pdf->Cell(0.5);
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.date('Y'),0,'C'); 
-		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs)),0,'C');
+		$pdf->MultiCell(195,8,mb_convert_encoding('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs), 'ISO-8859-1'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.$number_formatter->format($totdeuda).' PESOS ($ '.number_format($totdeuda).'.₀₀), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
+		$pdf->MultiCell(195,4,mb_convert_encoding('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.$number_formatter->format($totdeuda).' PESOS ($ '.number_format($totdeuda).'.₀₀), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'),0,'J');	
 
 		//********************************************************************************************************************************
 
@@ -269,29 +269,29 @@ for($v = 0; $v < $disc; $v++) {
 		$pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111', '');
 		$pdf->SetFont('Arial','',8);
 		$pdf->SetY(102);
-		$pdf->Cell(50,4,utf8_decode('CÉDULA CATASTRAL'),0,0,'L');
+		$pdf->Cell(50,4,mb_convert_encoding('CÉDULA CATASTRAL', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(58,100,58,112);
-		$pdf->Cell(90,4,utf8_decode('DIRECCIÓN'),0,0,'L');
+		$pdf->Cell(90,4,mb_convert_encoding('DIRECCIÓN', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(148,100,148,124);
-		$pdf->Cell(50,4,utf8_decode('VEREDA'),0,0,'L');
+		$pdf->Cell(50,4,mb_convert_encoding('VEREDA', 'ISO-8859-1'),0,0,'L');
 		$pdf->SetY(107);
 		$pdf->Cell(50,4,$dcodcatas[$v],0,0,'L');
 		$pdf->Cell(90,4,substr(strtoupper($direccion),0,80),0,0,'L');
 		$pdf->Cell(50,4,'',0,0,'L');
 		$pdf->Line(10,112,209,112);
 		$pdf->SetY(113);
-		$pdf->Cell(80,4,utf8_decode('NOMBRE'),0,0,'L');
+		$pdf->Cell(80,4,mb_convert_encoding('NOMBRE', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(88,112,88,124);
-		$pdf->Cell(30,4,utf8_decode('CÉDULA / NIT'),0,0,'L');
+		$pdf->Cell(30,4,mb_convert_encoding('CÉDULA / NIT', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(118,112,118,124);
-		$pdf->Cell(10,4,utf8_decode('HA'),0,0,'L');
+		$pdf->Cell(10,4,mb_convert_encoding('HA', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(128,112,128,124);
-		$pdf->Cell(10,4,utf8_decode('M2'),0,0,'L');
+		$pdf->Cell(10,4,mb_convert_encoding('M2', 'ISO-8859-1'),0,0,'L');
 		$pdf->Line(138,112,138,124);
-		$pdf->Cell(10,4,utf8_decode('AC'),0,0,'L');
-		$pdf->Cell(50,4,utf8_decode('FECHA DE LIQUIDACIÓN'),0,0,'L');
+		$pdf->Cell(10,4,mb_convert_encoding('AC', 'ISO-8859-1'),0,0,'L');
+		$pdf->Cell(50,4,mb_convert_encoding('FECHA DE LIQUIDACIÓN', 'ISO-8859-1'),0,0,'L');
 		$pdf->SetY(119);
-		$pdf->Cell(80,4,utf8_decode(substr(strtoupper($ntercero),0,50)),0,0,'L');
+		$pdf->Cell(80,4,mb_convert_encoding(substr(strtoupper($ntercero),0,50), 'ISO-8859-1'),0,0,'L');
 		$pdf->Cell(30,4,$tercero,0,0,'L');
 		$pdf->Cell(10,4,$ha,0,0,'L');
 		$pdf->Cell(10,4,$m2,0,0,'L');
@@ -324,17 +324,17 @@ for($v = 0; $v < $disc; $v++) {
 		//$pdf->Line(159,108,159,168);
 		//$pdf->Line(175,108,175,168);
 		$pdf->SetY(125.5);
-		$pdf->Cell(10,4,utf8_decode('AÑO'),0,0,'C');
-		$pdf->Cell(15,4,utf8_decode('CONCEPTO'),0,0,'C');
-		$pdf->Cell(25,4,utf8_decode('AVALÚO'),0,0,'C');
-		$pdf->Cell(10,4,utf8_decode('TASA'),0,0,'C');
-		$pdf->Cell(25,4,utf8_decode('IMPUESTO'),0,0,'C');
-		$pdf->Cell(16,4,utf8_decode('INTERESES'),0,0,'C');
-		$pdf->Cell(16,4,utf8_decode('SOBRETASA'),0,0,'C');
-		$pdf->Cell(16,4,utf8_decode('INT/SOBRET'),0,0,'C');
-		$pdf->Cell(16,4,utf8_decode('BOMBEROS'),0,0,'C');
-		$pdf->Cell(16,4,utf8_decode('DESCUENTO'),0,0,'C');
-		$pdf->Cell(25,4,utf8_decode('VALOR TOTAL'),0,0,'C');
+		$pdf->Cell(10,4,mb_convert_encoding('AÑO', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(15,4,mb_convert_encoding('CONCEPTO', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(25,4,mb_convert_encoding('AVALÚO', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(10,4,mb_convert_encoding('TASA', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(25,4,mb_convert_encoding('IMPUESTO', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(16,4,mb_convert_encoding('INTERESES', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(16,4,mb_convert_encoding('SOBRETASA', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(16,4,mb_convert_encoding('INT/SOBRET', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(16,4,mb_convert_encoding('BOMBEROS', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(16,4,mb_convert_encoding('DESCUENTO', 'ISO-8859-1'),0,0,'C');
+		$pdf->Cell(25,4,mb_convert_encoding('VALOR TOTAL', 'ISO-8859-1'),0,0,'C');
 		$pdf->SetTextColor(0,0,0);
 		$pdf->RoundedRect(10, 124, 199,6.5, 0.5, '1111', '');
 
@@ -349,7 +349,7 @@ for($v = 0; $v < $disc; $v++) {
 			{
 				$interes=$dinteres1[$cont]+$dipredial[$cont];
 				$pdf->Cell(10,4,''.$dvigencias[$cont],'RL',0,'C'); //1
-				$pdf->Cell(15,4,utf8_decode('PREDIAL'),'R',0,'C'); //2
+				$pdf->Cell(15,4,mb_convert_encoding('PREDIAL', 'ISO-8859-1'),'R',0,'C'); //2
 				$pdf->Cell(25,4,''.number_format($dvaloravaluo[$cont],2),'R',0,'C'); //3
 				$pdf->Cell(10,4,''.$dtasavig[$cont].' xmil','R',0,'C');//4
 				$pdf->Cell(24,4,''.number_format($dpredial[$cont],2),'R',0,'C');//CAPITAL
@@ -393,23 +393,23 @@ for($v = 0; $v < $disc; $v++) {
 		$posy2=$pdf->GetY();
 		$pdf->SetY($posy2+5);
 		$pdf->SetFont('Arial','B',10);
-		$pdf->MultiCell(195,8,utf8_decode('RECURSOS'),0,'C');
+		$pdf->MultiCell(195,8,mb_convert_encoding('RECURSOS', 'ISO-8859-1'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 343 y siguientes del Acuerdo Municipal No.0003 de 2014.Una vez en firme el presente acto administrativo presta merito ejecutivo.'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 343 y siguientes del Acuerdo Municipal No.0003 de 2014.Una vez en firme el presente acto administrativo presta merito ejecutivo.', 'ISO-8859-1'),0,'J');
 		$pdf->SetFont('Arial','B',10);
-		$pdf->MultiCell(195,8,utf8_decode('CONSTANCIA DE NOTIFICACION'),0,'C');
+		$pdf->MultiCell(195,8,mb_convert_encoding('CONSTANCIA DE NOTIFICACION', 'ISO-8859-1'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del '.$rs.' '.strtolower($datBasicos[0]).' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaria Administrativa y Financiera -Tesorería Municipal- Alcaldía conforme al artículo No.354 Ley 1819 de 2016 y articulo No.5 Acuerdo Municipal No.017 de 2017.'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del '.$rs.' '.strtolower($datBasicos[0]).' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaria Administrativa y Financiera -Tesorería Municipal- Alcaldía conforme al artículo No.354 Ley 1819 de 2016 y articulo No.5 Acuerdo Municipal No.017 de 2017.', 'ISO-8859-1'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
-		$pdf->MultiCell(195,4,utf8_decode('Los intereses de mora se liquidarán hasta el momento del pago total, calculados de conformidad con las normas legales vigentes.'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('Los intereses de mora se liquidarán hasta el momento del pago total, calculados de conformidad con las normas legales vigentes.', 'ISO-8859-1'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
-		$pdf->MultiCell(195,4,utf8_decode('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.', 'ISO-8859-1'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
-		$pdf->MultiCell(195,4,utf8_decode('Dada en '.$rs.' a los '.strtoupper($number_formatter->format(date('d'))).' ('.(date('d')).') días del mes de '.(strftime('%B')).' de '.strtoupper($number_formatter->format(date('Y'))).' ('.(date('Y')).').'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('Dada en '.$rs.' a los '.strtoupper($number_formatter->format(date('d'))).' ('.(date('d')).') días del mes de '.(strftime('%B')).' de '.strtoupper($number_formatter->format(date('Y'))).' ('.(date('Y')).').', 'ISO-8859-1'),0,'J');
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(200,4," \n \n NOTIFIQUESE Y CUMPLASE  \n ",0,'C');	
 		$pdf->SetFont('Times','B',9);
-		$pdf->MultiCell(200,4," \n ".utf8_decode(strtoupper($teso))." \n TESORERA MUNICIPAL",0,'C');	
+		$pdf->MultiCell(200,4," \n ".mb_convert_encoding(strtoupper($teso), 'ISO-8859-1')." \n TESORERA MUNICIPAL",0,'C');	
 		//$pdf->ln(4);
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);

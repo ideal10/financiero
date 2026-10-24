@@ -206,7 +206,7 @@ EOD;
 					$pdf->SetFillColor(235,235,235);
 					if(!empty($_POST["matmetas$x"][$cont]) || !empty($_POST["matmetas1$x"][$cont]))
 					{
-						$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(utf8_decode($_POST['datoaux2'][$cont])))+1;
+						$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(mb_convert_encoding($_POST['datoaux2'][$cont], 'ISO-8859-1')))+1;
 						$modulo=$tamano%80;
 						if($modulo==$tamano)
 						{

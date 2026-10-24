@@ -861,7 +861,7 @@
                     ]
                 );
                 //Filtro los programas por sector
-                $programas = array_values(array_filter($arrProgramas,fn($pro) => strpos($pro['codigo'],$sector['codigo']) === 0));
+                $programas = array_values(array_filter($arrProgramas,fn($pro) => strpos($pro['codigo'],(string) $sector['codigo']) === 0));
                 if(!empty($programas)){
 
                     foreach ($programas as $pro) {
@@ -909,9 +909,9 @@
                             );
 
                             //Filtro los productos que pertenecen al subprograma
-                            $productos = array_values(array_filter($arrProductos,fn($e) => strpos($e['cod_producto'],$sub['codigo'])  ===0));
+                            $productos = array_values(array_filter($arrProductos,fn($e) => strpos($e['cod_producto'],(string) $sub['codigo'])  ===0));
                             foreach ($productos as $p) {
-                                $programaticos = array_values(array_filter($arrProgramatico,fn($e) => strpos($e['cod_producto'],$p['cod_producto'])  ===0));
+                                $programaticos = array_values(array_filter($arrProgramatico,fn($e) => strpos($e['cod_producto'],(string) $p['cod_producto'])  ===0));
 
                                 if(!empty($programaticos)){
                                     array_push($arbolInversion,
@@ -1178,7 +1178,7 @@
             for ($j=0; $j < $totalArbolInfo ; $j++) {
                 $info = $arbolInfo[$j];
                 $arrNiveles = array_values(array_filter(
-                    $arbolInfo,fn($e) => strpos($e['codigo'],$info['codigo'])===0
+                    $arbolInfo,fn($e) => strpos($e['codigo'],(string) $info['codigo'])===0
                 ));
                 if(!empty($arrNiveles)){
                     $totalInicial = 0;

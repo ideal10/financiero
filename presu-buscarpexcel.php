@@ -93,7 +93,7 @@ while ($row =mysql_fetch_row($resp))
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,utf8_encode($row[11]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,mb_convert_encoding($row[11], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,(float)$row[6]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,date('d-m-Y',strtotime($row[4])));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$estado);

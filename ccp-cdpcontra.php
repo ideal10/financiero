@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 		$solicitante = "";
 		$codsolicita = explode("-", $row[3]);
 		foreach ($codsolicita as &$valor) {
-			$coincidencia = strpos($solicitante, buscar_empleado($valor, 1));
+			$coincidencia = strpos($solicitante, (string) buscar_empleado($valor, 1));
 			if ($coincidencia === false) {
 				if ($solicitante == "") {
 					$solicitante = buscar_empleado($valor, 1);

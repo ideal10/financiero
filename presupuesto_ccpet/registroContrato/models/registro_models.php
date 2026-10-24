@@ -587,7 +587,7 @@
 
             return $request;
         }
-        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen) {
+        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen = null) {
             $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
             $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
 

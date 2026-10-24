@@ -310,7 +310,7 @@ ini_set('max_execution_time', 720);
 
 							while ($row = mysql_fetch_array($query)) {
 								echo "<label for='" . $row[0] . "'>";
-								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . utf8_encode($row[1]) . " ";
+								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . " ";
 								echo "</label>";
 							}
 							?>

@@ -717,9 +717,9 @@ date_default_timezone_set("America/Bogota");
 						$rowfs = mysqli_fetch_row($respfs);
 						$fondosol = 0;
 						if ($_POST['tipofondosol'] == 0) {
-							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 						} else {
-							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 						}
 						$listafondosolidaridad[] = $fondosol;
 					} else {
@@ -734,7 +734,7 @@ date_default_timezone_set("America/Bogota");
 						if ($valdeci > 5) {
 							$listaarp[] = $valorarl = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 						} else {
-							$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+							$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 						}
 					} else {
 						$listaporcentajearl[] = $listaarp[] = $valorarl = 0;
@@ -1079,9 +1079,9 @@ date_default_timezone_set("America/Bogota");
 							$fondosol = 0;
 							if ($rowic[5] != '180') {
 								if ($_POST['tipofondosol'] == 0) {
-									$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+									$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 								} else {
-									$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+									$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 								}
 							}
 							$listafondosolidaridad[] = $fondosol;
@@ -1093,7 +1093,7 @@ date_default_timezone_set("America/Bogota");
 								if ($valdeci > 5) {
 									$listaarp[] = $valorarl = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 								} else {
-									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 								}
 							} else {
 								$listaarp[] = $valorarl = 0;
@@ -1369,9 +1369,9 @@ date_default_timezone_set("America/Bogota");
 							$rowfs = mysqli_fetch_row($respfs);
 							$fondosol = 0;
 							if ($_POST['tipofondosol'] == 0) {
-								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 							} else {
-								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 							}
 							$listafondosolidaridad[] = $fondosol;
 							//calcular ARL
@@ -1381,7 +1381,7 @@ date_default_timezone_set("America/Bogota");
 								if ($valdeci > 5) {
 									$listaarp[] = $valorarl = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 								} else {
-									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 								}
 							} else {
 								$listaarp[] = $valorarl = 0;
@@ -1652,9 +1652,9 @@ date_default_timezone_set("America/Bogota");
 							$rowfs = mysqli_fetch_row($respfs);
 							$fondosol = 0;
 							if ($_POST['tipofondosol'] == 0) {
-								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 							} else {
-								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 							}
 							$listafondosolidaridad[] = $fondosol;
 						}
@@ -1666,7 +1666,7 @@ date_default_timezone_set("America/Bogota");
 								if ($valdeci > 5) {
 									$listaarp[] = $valorarl = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 								} else {
-									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+									$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 								}
 							} else {
 								$listaarp[] = $valorarl = 0;
@@ -2005,9 +2005,9 @@ date_default_timezone_set("America/Bogota");
 						$rowfs = mysqli_fetch_row($respfs);
 						$fondosol = 0;
 						if ($_POST['tipofondosol'] == 0) {
-							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 						} else {
-							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 						}
 						$listafondosolidaridad[] = $fondosol;
 					}
@@ -2020,7 +2020,7 @@ date_default_timezone_set("America/Bogota");
 							if ($valdeci > 5) {
 								$listaarp[] = $valorarl = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 							} else {
-								$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$listaarp[] = $valorarl = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 							}
 						} else {
 							$listaarp[] = $valorarl = 0;
