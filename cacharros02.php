@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 									<table class='inicio'>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							$tab = array("UTF-8", "ASCII", "Windows-1252", "ISO-8859-15", "ISO-8859-1", "ISO-8859-6", "CP1256");
+							$tab = ["UTF-8", "ASCII", "Windows-1252", "ISO-8859-15", "ISO-8859-1", "ISO-8859-6", "CP1256"];
 							$chain = "";
 							foreach ($tab as $i) {
 								foreach ($tab as $j) {

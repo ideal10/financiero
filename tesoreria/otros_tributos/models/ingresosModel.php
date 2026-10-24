@@ -7,7 +7,7 @@
     error_reporting(E_ERROR);
     class ingresosModel extends Mysql{
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function insertTesoPrecio($codigo,$precio = 0){

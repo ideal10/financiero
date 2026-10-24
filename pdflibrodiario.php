@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -93,7 +93,7 @@ while($row=mysqli_fetch_row($res))
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-13);

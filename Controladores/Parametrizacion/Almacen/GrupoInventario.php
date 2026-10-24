@@ -87,10 +87,10 @@ class GrupoInventario extends Controllers
     /* Métodos API: añade aquí setData(), getData(), etc. */
     public function getDatosInicialesCrear()
     {
-        $arrResponse = array(
+        $arrResponse = [
             "conceptos_contables" => getConceptoContable(5, 'AE'),
             "consecutivo" => searchConsec("almgrupoinv", "codigo")
-        );
+        ];
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }
 
@@ -122,10 +122,10 @@ class GrupoInventario extends Controllers
         $codigo = (int) $this->request['codigo'];
         $request = $this->model->getGrupoInventarioByCodigo($codigo);
 
-        $arrResponse = array (
+        $arrResponse =  [
             "data_grupo" => $request,
             "consecutivos" => getConsecutivos("almgrupoinv", "codigo")
-        );
+        ];
 
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }

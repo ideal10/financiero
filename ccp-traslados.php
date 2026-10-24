@@ -296,10 +296,10 @@ date_default_timezone_set("America/Bogota");
 		$_POST[cuentacontras] = 0;
 		$_POST[cuentacreditos2] = 0;
 		$_POST[cuentacontras2] = 0;
-		$_POST[dcuentas] = array();
-		$_POST[dncuentas] = array();
-		$_POST[dcontras] = array();
-		$_POST[dcreditos] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuentas] = [];
+		$_POST[dcontras] = [];
+		$_POST[dcreditos] = [];
 	}
 
 	?>
@@ -324,10 +324,10 @@ date_default_timezone_set("America/Bogota");
 	//*** contra credito
 
 	if ($_POST[chacuerdo] == '2') {
-		$_POST[dcuentas] = array();
-		$_POST[dncuetas] = array();
-		$_POST[dingresos] = array();
-		$_POST[dgastos] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuetas] = [];
+		$_POST[dingresos] = [];
+		$_POST[dgastos] = [];
 		$_POST[diferencia] = 0;
 		$_POST[cuentacontras] = 0;
 		$_POST[cuentacred] = 0;

@@ -29,7 +29,7 @@
                     if(in_array($strClave,['AMS_SCHEME','AMS_HOST','AMS_PORT'])){
                         $data['valores'][$strClave] = $strValor;
                     }
-                }catch(\RuntimeException $e){
+                }catch(\RuntimeException){
                     $data['config'][$strClave] = false;
                 }
             }
@@ -59,7 +59,7 @@
                 $arrErrores['token'] = "El token no puede contener espacios ni caracteres especiales.";
             }
             if(!empty($arrErrores)){
-                echo json_encode(array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrErrores),JSON_UNESCAPED_UNICODE);
+                echo json_encode(["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrErrores],JSON_UNESCAPED_UNICODE);
                 die();
             }
 
@@ -74,11 +74,11 @@
             }
 
             if(!$this->escribirEnv($arrCambios)){
-                echo json_encode(array("status"=>false,"msg"=>"No se pudo escribir el archivo .env."),JSON_UNESCAPED_UNICODE);
+                echo json_encode(["status"=>false,"msg"=>"No se pudo escribir el archivo .env."],JSON_UNESCAPED_UNICODE);
                 die();
             }
             // The token is returned only when it was just generated; it can't be read back later.
-            echo json_encode(array("status"=>true,"msg"=>"Configuración guardada.","inbound_token"=>$strNuevoInbound),JSON_UNESCAPED_UNICODE);
+            echo json_encode(["status"=>true,"msg"=>"Configuración guardada.","inbound_token"=>$strNuevoInbound],JSON_UNESCAPED_UNICODE);
             die();
         }
 
@@ -122,11 +122,9 @@
             $floatInicio = microtime(true);
             try{
                 (new \AMS\Client)->get('/health');
-                $arrResponse = array("ok"=>true,"message"=>"","latency_ms"=>(int)round((microtime(true)-$floatInicio)*1000));
-            }catch(\AMS\ApiException $e){
-                $arrResponse = array("ok"=>false,"message"=>$e->getMessage(),"latency_ms"=>null);
-            }catch(\RuntimeException $e){
-                $arrResponse = array("ok"=>false,"message"=>$e->getMessage(),"latency_ms"=>null);
+                $arrResponse = ["ok"=>true,"message"=>"","latency_ms"=>(int)round((microtime(true)-$floatInicio)*1000)];
+            }catch(\AMS\ApiException|\RuntimeException $e){
+                $arrResponse = ["ok"=>false,"message"=>$e->getMessage(),"latency_ms"=>null];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

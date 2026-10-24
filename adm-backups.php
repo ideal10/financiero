@@ -317,7 +317,7 @@ titlepag();
 							//$mail->AltBody = 'plano texto mirar';// Sustituir el cuerpo de texto plano con una creada manualmente
 							$mail->Body = 'plano texto mirar';
 							$mail->addAttachment('imagenes/useradd03.png');// Adjuntar un archivo de imagen
-							
+
 							//Create a new PHPMailer instance
 						$mail = new PHPMailer;
 							$mail->setFrom('soportespid@gmail.com', 'First Last');
@@ -327,7 +327,7 @@ titlepag();
 							//$mail->msgHTML(file_get_contents('contents.html'), dirname(__FILE__));
 							//$mail->AltBody = 'This is a plain-text message body';
 							$mail->addAttachment('imagenes/useradd03.png');
-							
+
 							// Enviar el mensaje, comprobar si hay errores
 							if (!$mail->send()) {echo "Mailer Error: " . $mail->ErrorInfo;} 
 							else {echo "Mensaje enviado!" ;}*/

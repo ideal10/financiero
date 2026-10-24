@@ -7,7 +7,7 @@ session_start();
 	
 date_default_timezone_set("America/Bogota");
 class PDF extends FPDF{
-	function Header(){//Cabecera de página************************************************************
+	public function Header(){//Cabecera de página************************************************************
 	  	$linkbd=conectar_bd();	
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
@@ -16,7 +16,7 @@ class PDF extends FPDF{
 		  $rs=$row[1];
 	 	}
 		$detalles='Reporte de Auxiliar de Egresos del '.$_POST[fechaini].' al '.$_POST[fechafin];
-		
+
 		//Parte Izquierda
 		$this->Image('imagenes/eng.jpg',23,10,25,25);
 		$this->SetFont('Arial','B',10);
@@ -50,11 +50,11 @@ class PDF extends FPDF{
 		$this->ln(12);
 
 	//ENCABEZADO DEL DETALLE
-	
+
 		$this->line(10,42,209,42);
 		$this->RoundedRect(10,43, 199, 5, 1,'' );
 		$this->line(10,49,209,49);
-	
+
 		$this->SetFont('Arial','B',10);
 		$this->SetY(43.5);
 		$this->Cell(1);
@@ -77,32 +77,32 @@ class PDF extends FPDF{
 		$this->Ln(2);
 	}
 
-	function Footer(){
+	public function Footer(){
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',8);
 		$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de 1',0,0,'R');  	
 	}
 
 //MULTICOLUMNA
-	var $widths;
-	var $aligns;
+	public $widths;
+	public $aligns;
 
-	function SetWidths($w){
+	public function SetWidths($w){
 		//Set the array of column widths
 		$this->widths=$w;
 	}
 
-	function SetAligns($a){
+	public function SetAligns($a){
 		//Set the array of column alignments
 		$this->aligns=$a;
 	}
 
-	function fill($f){
+	public function fill($f){
 		//juego de arreglos de relleno
 		$this->fill=$f;
 	}
 
-	function Row($data, $item){
+	public function Row($data, $item){
 		//Calculate the height of the row
 		$nb=0;
 		for($i=0;$i<count($data);$i++)
@@ -113,7 +113,7 @@ class PDF extends FPDF{
 		//Draw the cells of the row
 		for($i=0;$i<count($data);$i++){
 			$w=$this->widths[$i];
-			$a=isset($this->aligns[$i]) ? $this->aligns[$i] : 'L';
+			$a=$this->aligns[$i] ?? 'L';
 			//Save the current position
 			$x=$this->GetX();
 			$y=$this->GetY();
@@ -136,13 +136,13 @@ class PDF extends FPDF{
 		$this->Ln($h);
 	}
 
-	function CheckPageBreak($h){
+	public function CheckPageBreak($h){
 		//If the height h would cause an overflow, add a new page immediately
 		if($this->GetY()+$h>$this->PageBreakTrigger)
 			$this->AddPage($this->CurOrientation);
 		}
 
-	function NbLines($w,$txt){
+	public function NbLines($w,$txt){
 		//Computes the number of lines a MultiCell of width w will take
 		$cw=&$this->CurrentFont['cw'];
 		if($w==0)
@@ -200,8 +200,8 @@ class PDF extends FPDF{
 
 
 	//MULTICOLUMNAS CONCEPTOS
-	$pdf->SetWidths(array(1,46,15,25,15,65,30));
-	$pdf->SetAligns(array('L','L','L','L','L','L','R'));
+	$pdf->SetWidths([1,46,15,25,15,65,30]);
+	$pdf->SetAligns(['L','L','L','L','L','L','R']);
 
 	$pdf->SetFont('Times','',10);
 	if($_POST[estado]!="-1")
@@ -214,7 +214,7 @@ class PDF extends FPDF{
 		$resd=mysql_query($sqld, $linkbd);
 		$rowd =mysql_fetch_row($resd);
 		
-		$pdf->Row(array('',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format($rowd[0],2)),$cont);
+		$pdf->Row(['',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format($rowd[0],2)],$cont);
 		$cont=$cont+1;
 	}
 		

@@ -310,10 +310,10 @@ date_default_timezone_set("America/Bogota");
             <form name="form2" method="post" action="">
                 <?php
 
-                $_POST['dcuentas'] = array();
-                $_POST['dncuentas'] = array();
-                $_POST['dtcuentas'] = array();
-                $_POST['dvalores'] = array();
+                $_POST['dcuentas'] = [];
+                $_POST['dncuentas'] = [];
+                $_POST['dtcuentas'] = [];
+                $_POST['dvalores'] = [];
 
                 $sqlr = "select *from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' ";
                 //echo "s:$sqlr";
@@ -593,7 +593,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
                         $fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        $tasaintdiaria = (pow((1 + $_POST['tasamora'] / 100), (1 / 365)) - 1);
+                        $tasaintdiaria = ((1 + $_POST['tasamora'] / 100) ** (1 / 365) - 1);
                         $cuentavigencias = 0;
                         $tdescuentos = 0;
                         $sqlr = "Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral='" . $_POST['catastral'] . "' and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral order by tesoprediosavaluos.vigencia ASC";
@@ -611,8 +611,8 @@ date_default_timezone_set("America/Bogota");
                             $valoringresos = 0;
                             $sidescuentos = 0;
                             //****buscar en el concepto del ingreso *******
-                            $intereses = array();
-                            $valoringreso = array();
+                            $intereses = [];
+                            $valoringreso = [];
                             $in = 0;
                             if ($cuentavigencias > 1) {
                                 if ($_SESSION['vigencia'] == $r[0] && $_POST['descuento'] > 0) {
@@ -648,13 +648,13 @@ date_default_timezone_set("America/Bogota");
                                     if ($r3[2] == '03') {
                                         $valoringreso[0] = ceil($valorperiodo * ($r3[5] / 100));
                                         $valoringresos += ceil($valorperiodo * ($r3[5] / 100));
-                                        $intereses[0] = ceil($valoringreso[0] * (pow(1 + $tasaintdiaria, $diasd) - 1));
+                                        $intereses[0] = ceil($valoringreso[0] * ((1 + $tasaintdiaria) ** $diasd - 1));
                                         $totalintereses += $intereses[0];
                                     }
                                     if ($r3[2] == '02') {
                                         $valoringreso[1] = ceil($valorperiodo * ($r3[5] / 100));
                                         $valoringresos += ceil($valorperiodo * ($r3[5] / 100));
-                                        $intereses[1] = ceil($valoringreso[1] * (pow(1 + $tasaintdiaria, $diasd) - 1));
+                                        $intereses[1] = ceil($valoringreso[1] * ((1 + $tasaintdiaria) ** $diasd - 1));
                                         $totalintereses += $intereses[1];
                                     }
                                     if ($sidescuentos == 1 && '03' == $r3[2]) {
@@ -663,7 +663,7 @@ date_default_timezone_set("America/Bogota");
                                 }
                             }
                             $valorperiodo += $valoringresos;
-                            $ipredial = ceil($predial * (pow(1 + $tasaintdiaria, $diasd) - 1));
+                            $ipredial = ceil($predial * ((1 + $tasaintdiaria) ** $diasd - 1));
                             $totalpredial = ceil($valorperiodo + $totalintereses + $ipredial);
                             $totalpagar = ceil($totalpredial - ceil($tdescuentos));
                             $ch = esta_en_array($_POST['dselvigencias'], $r[0]);

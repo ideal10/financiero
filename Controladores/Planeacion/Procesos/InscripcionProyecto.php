@@ -126,18 +126,18 @@
                         if($request > 0){
                             if($opcion == 1){
                                 HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito.");
+                            $arrResponse = ["status"=>false,"msg"=>"Este código bpin ya se encuentra inscrito."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -151,13 +151,13 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true, 
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("plan_inscripcion_proyectos","id"),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_inscripcion_proyectos ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("plan_inscripcion_proyectos ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -187,9 +187,9 @@
 
         public function getDatosIniciales(){
             if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
-                $arrResponse = array(
+                $arrResponse = [
                     "sectores"=>getSectoresBancoProyectos(),
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -204,12 +204,12 @@
                     $request = $this->model->deleteDatos($intId);
                     if($request == 1){
                         HelperVarios::auditoria($intId, 'anular');
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
+                    $arrResponse = ["status"=>false,"msg"=>"El código que intenta eliminar no existe."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

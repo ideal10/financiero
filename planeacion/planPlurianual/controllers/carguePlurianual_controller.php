@@ -7,7 +7,7 @@
     class plurianualController extends plurianualModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -34,12 +34,12 @@
                         $id = str_replace("LE","",$lineaEstrategica);
                         if ($this->validaEjeEstrategico ($id) == 0) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en la linea estrategica en la fila $i, revise los datos del formato");
+                            $arrResponse = ["status" => false, "msg" => "Error en la linea estrategica en la fila $i, revise los datos del formato"];
                             goto salir;
                         }
                     } else {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en la abreviación en linea estrategica en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en la abreviación en linea estrategica en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
 
@@ -47,7 +47,7 @@
 
                     if ($this->validaPrograma($programaCod) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el programa en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en el programa en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
                     
@@ -153,7 +153,7 @@
 
                 if ($error == false) {
                     $this->insertData($pdtId, $data);
-                    $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                    $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

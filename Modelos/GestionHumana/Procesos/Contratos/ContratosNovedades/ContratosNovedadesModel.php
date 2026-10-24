@@ -7,7 +7,7 @@
         private $intIdMotivo;
         private $strRuta;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -107,19 +107,17 @@
                                 $requisitos = $tipo['requisitos'];
                                 for ($l=0; $l < count($requisitos)  ; $l++) {
                                     $requisito = $requisitos[$l];
-                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id'];
-                                    });
+                                    $cargoReq = array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                    && $areas['id'] == $e['funciones_id']);
                                     $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                     $requisito['checked'] = 1;
                                     $requisitos[$l] = $requisito;
                                 }
                                 $tipos[$k]['requisitos'] = $requisitos;
-                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                             }
                             $dataRequisitos[$j]['tipos'] = $tipos;
-                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                         }
                     }
                     $request[$i]['requisitos'] = $dataRequisitos;
@@ -151,7 +149,7 @@
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 0;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -175,8 +173,8 @@
             $this->intIdContrato = $arrContrato['id'];
             $this->intIdMotivo = $intIdMotivo;
             $requisitos = $arrData['cargo']['requisitos'];
-            $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
-            $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
+            $strJornada = json_encode(["jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']],JSON_UNESCAPED_UNICODE);
+            $strContrato = json_encode(["obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']],JSON_UNESCAPED_UNICODE);
             $strEstado = "";
             $return ="";
             if($this->intIdNovedad == 1){

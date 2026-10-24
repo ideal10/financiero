@@ -2,7 +2,7 @@
     class EjecucionGastosPttoModel extends Mysql {
         private $vigencia; 
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->vigencia = getVigenciaActual();
         }
@@ -492,7 +492,7 @@
             $arrFiltros['area']= isset($arrFiltros['area']) ? " AND det.area = $arrFiltros[area]" :"";
             
             if(!empty($arrFiltros['tipos'])){
-                $arrTipos = array_filter($arrFiltros['tipos'],function($e){return $e!="'2.3'";});
+                $arrTipos = array_filter($arrFiltros['tipos'],fn($e) => $e!="'2.3'");
                 $datos = implode(",",$arrTipos);
                 $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
                 $arrFiltros['tipos_otro'] = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";

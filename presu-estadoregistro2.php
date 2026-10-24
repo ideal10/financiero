@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
 			if ($_POST[oculto]) {
-				$_POST[tiporec] = array();
+				$_POST[tiporec] = [];
 				$tots = 0;
 				$sumad = 0;
 				$sumac = 0;
@@ -395,7 +395,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='titulos2' style='width: 7%;'>Numero Tipo</td>
 								<td class='titulos2' style='width: 7%;'>Tipo Comp</td>
 							</tr>";		
-							
+
 							$iter='zebra1';
 							$iter2='zebra2';
 
@@ -404,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 							while($row = mysql_fetch_row($res))
 							{
 								if ($auxNumeroTipo!=$row[0]) {
-								
+
 									$sqlr2="SELECT numerotipo, tipo_comp FROM pptocomprobante_cab WHERE numerotipo='$row[0]' AND vigencia='$vigusu' ORDER BY tipo_comp DESC";
 									$res2=mysql_query($sqlr2,$linkbd);
 									$row2=mysql_fetch_row($res2);

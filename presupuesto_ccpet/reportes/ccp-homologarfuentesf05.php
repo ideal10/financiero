@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionIngresosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -71,7 +71,7 @@
 
         $keywordFuentef05=$_POST['keywordFuentef05'];
 
-        $fuentesf05 = array();
+        $fuentesf05 = [];
 
         $sqlr = "SELECT * FROM ccpet_fuentesf05 WHERE concat_ws(' ', fuente) LIKE '%$keywordFuentef05%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);

@@ -135,9 +135,9 @@
             $altoFirma  = $data['alto'];
             $separacion = $data['separacion'];
 
-            $anchoHoja = $data['ancho_hoja'] ? $data['ancho_hoja'] : 0;
+            $anchoHoja = $data['ancho_hoja'] ?: 0;
 
-            $xInicial = $data['x'] ? $data['x'] : 25;
+            $xInicial = $data['x'] ?: 25;
             $yInicial = $data['y'] ? $data['y']+$pdf->GetY() : $pdf->GetY()+10;
             
 
@@ -215,10 +215,10 @@
             $columnas = $arr["columnas"];
             $datos = $arr["datos"];
             $nombre = $arr["nombre"];
-            $delimitador = isset($arr["delimitador"]) ? $arr["delimitador"] : ",";
+            $delimitador = $arr["delimitador"] ?? ",";
             $encabezado = $arr["encabezado"];
-            $codificarA = isset($arr["codificar_a"]) ? $arr["codificar_a"] : "UTF-8";
-            $codificarDesde = isset($arr["codificar_desde"]) ? $arr["codificar_desde"] : "UTF-8";
+            $codificarA = $arr["codificar_a"] ?? "UTF-8";
+            $codificarDesde = $arr["codificar_desde"] ?? "UTF-8";
 
             if (ob_get_length()) {
                 ob_end_clean();
@@ -245,7 +245,7 @@
                 if (!empty($columnas)) {
                     $fila = [];
                     foreach ($columnas as $col) {
-                        $fila[] = mb_convert_encoding(isset($row[$col]) ? $row[$col] : "",$codificarA,$codificarDesde);
+                        $fila[] = mb_convert_encoding($row[$col] ?? "",$codificarA,$codificarDesde);
                     }
                     fputcsv($output, $fila,$delimitador,' ');
                 } else {

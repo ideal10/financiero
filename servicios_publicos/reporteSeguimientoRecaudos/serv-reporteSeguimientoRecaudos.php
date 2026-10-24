@@ -6,7 +6,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class recaudos extends Mysql {
         
@@ -145,13 +145,13 @@
                     array_push($data, $dataTemp);
                 }
             
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "data" => $data,
                     "valorTotalModulo" => $valorTotalModulo,
                     "valorTotalCont" => $valorTotalCont,
                     "valorTotalPresu" => $valorTotalPresu
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -519,10 +519,10 @@
 
                     $valueContabilidad = $contabilidad["valueDebito"] - $contabilidad["valueCredito"];
 
-                    $arrResponse = array("status"=>true, "value_cont"=>$valueContabilidad);
+                    $arrResponse = ["status"=>true, "value_cont"=>$valueContabilidad];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Fecha de recuaudo bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"Fecha de recuaudo bloqueada"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -617,7 +617,7 @@
                                     }
                                 break;
                     
-                                case 10;
+                                case 10:
                                     if ($factura == $acuerdo["numero_factura"]) {
                                         $interesMoratorio[$det["servicioId"]] = (float) $det["valueCredito"];
                                     }    
@@ -718,10 +718,10 @@
 
                     $valueContabilidad = $contabilidad["valueDebito"] - $contabilidad["valueCredito"];
 
-                    $arrResponse = array("status"=>true, "value_cont"=>$valueContabilidad);
+                    $arrResponse = ["status"=>true, "value_cont"=>$valueContabilidad];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Fecha de acuerdo bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"Fecha de acuerdo bloqueada"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

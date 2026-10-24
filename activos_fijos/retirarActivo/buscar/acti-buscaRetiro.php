@@ -7,7 +7,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class buscaRetiros extends Mysql {
         
@@ -19,7 +19,7 @@
                 $sql_bloqueo = "SELECT valor_final AS fecha FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_inicial = '$_SESSION[cedulausu]' ORDER BY valor_final DESC";
                 $request = $this->select($sql_bloqueo);
 
-                $arrResponse = array("status"=>true, "data"=>$data, "fechaBloqueo"=>$request["fecha"]);
+                $arrResponse = ["status"=>true, "data"=>$data, "fechaBloqueo"=>$request["fecha"]];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -45,10 +45,10 @@
                         $this->update($update_estado, ['S']);
                     }
 
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada no puede realizar esta acción");
+                    $arrResponse = ["status"=>false,"msg"=>"Fecha bloqueada no puede realizar esta acción"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

@@ -11,13 +11,13 @@ $MiPDF->setPrintHeader(false);
 $MiPDF->setPrintFooter(false); 
 $MiPDF->SetDisplayMode('fullpage'); 
 $MiPDF->SetFont('vera','',7); 
-$estilo = array( 
+$estilo = [ 
     'border' => true, //colocará un borde 
     'padding'=>'auto',  //distancia entre borde y texto automatica 
     'hpadding' => 'auto', //distancia entre borde y texto automatica 
     'vpadding' => 'auto', //distancia entre borde y texto automatica 
-    'fgcolor' => array(255,0,0), ///color de barras y texto 
-    'bgcolor' =>array(255,255,0),  //color de fondo admitiria false para no asignar color 
+    'fgcolor' => [255,0,0], ///color de barras y texto 
+    'bgcolor' =>[255,255,0],  //color de fondo admitiria false para no asignar color 
     'text' => true, // incluye texto debajo de los codigod de barras 
     'font' => 'vera', 
     'fontsize' => 6, 
@@ -29,14 +29,14 @@ $estilo = array(
     'fitwidth' => true, 
     'cellfitalign' => '', 
     'stretchtext' =>1 
-); 
+]; 
 /* definimos un array con los diferentes tipos de codigos de barras */ 
-$tipos=array('C39','C39+','C39E','C39E+','C93','S25','S25+','I25','I25+','C128A','C128B','EAN2','EAN5','EAN8','EAN13','UPCA','UPCE','MSI','MSI+','POSTNET','PLANET','RMS4CC','KIX','IMB','CODABAR','CODE11','PHARMA','PHARMA2T');
+$tipos=['C39','C39+','C39E','C39E+','C93','S25','S25+','I25','I25+','C128A','C128B','EAN2','EAN5','EAN8','EAN13','UPCA','UPCE','MSI','MSI+','POSTNET','PLANET','RMS4CC','KIX','IMB','CODABAR','CODE11','PHARMA','PHARMA2T'];
 /* definimos un array con descripciones de los tipos anteriores */ 
-$descripcion=array('CODE 39 - ANSI MH10.8M-1983 - USD-3','CODE 39 + checksum','CODE 39 EXTENDED', 'CODE 39 EXTENDED + checksum', 'CODE 93 - USS-93','Standard 2 of 5','Standard 2 of 5 + checksum','Interleaved 2 of 5','Interleaved 2 of 5 + checksum','CODE 128 A','CODE 128 B','2-Digits UPC-Based Extention','5-Digits UPC-Based Extention','EAN8','EAN13','UPC-A','UPC-E','MSI (Variation of Plessey code)', 'MSI (Variation of Plessey code)   checksum','POSTNET','PLANET','RMS4CC (Royal Mail 4-state Customer Code)','KIX (Klant index - Customer index)','IMB - Intelligent Mail Barcode - USPS-B-3200','CODABAR','CODE 11','PHARMACODE','PHARMACODE TWO-TRACKS'); 
+$descripcion=['CODE 39 - ANSI MH10.8M-1983 - USD-3','CODE 39 + checksum','CODE 39 EXTENDED', 'CODE 39 EXTENDED + checksum', 'CODE 93 - USS-93','Standard 2 of 5','Standard 2 of 5 + checksum','Interleaved 2 of 5','Interleaved 2 of 5 + checksum','CODE 128 A','CODE 128 B','2-Digits UPC-Based Extention','5-Digits UPC-Based Extention','EAN8','EAN13','UPC-A','UPC-E','MSI (Variation of Plessey code)', 'MSI (Variation of Plessey code)   checksum','POSTNET','PLANET','RMS4CC (Royal Mail 4-state Customer Code)','KIX (Klant index - Customer index)','IMB - Intelligent Mail Barcode - USPS-B-3200','CODABAR','CODE 11','PHARMACODE','PHARMACODE TWO-TRACKS']; 
 /* definimos un array con valores adaptados a los diferentes tipos de codigo. De esta forma puede comprobarse si admiten solo numeros, numeros y letras, una dimensión limitada, etc */ 
 
-$valores=array('A33EC003482+','A33EC003482-','A33EC003482%','ANTONIO ALONSO','Alejandro 32 + Ramon 17','0123456789','0123456789','0123456789','0123456789','234560123456789','234560123456789','12','12345','1234567','123456789012','123456789012','123456789012','123456789012345','330061234','3300612345','123456789012345','123456789012345','KIXCODE123456','Codigo INTEL.IGENTE 1234 5678','0123456789-.:/$+','0123456789-123','578945','12345678901234'); 
+$valores=['A33EC003482+','A33EC003482-','A33EC003482%','ANTONIO ALONSO','Alejandro 32 + Ramon 17','0123456789','0123456789','0123456789','0123456789','234560123456789','234560123456789','12','12345','1234567','123456789012','123456789012','123456789012','123456789012345','330061234','3300612345','123456789012345','123456789012345','KIXCODE123456','Codigo INTEL.IGENTE 1234 5678','0123456789-.:/$+','0123456789-123','578945','12345678901234']; 
 
 $MiPDF->AddPage(); 
 /* establecemos un bucle para que escriba y posicione cada uno de los tipos de código de barras */ 

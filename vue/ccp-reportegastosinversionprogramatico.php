@@ -3,7 +3,7 @@ require '../comun.inc';
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 
@@ -209,7 +209,7 @@ if($action=='show'){
 
     $sql = "SELECT id, nombre FROM ccpproyectospresupuesto WHERE estado='S'";
     $res = mysqli_query($linkbd, $sql);
-    $proyectos = array();
+    $proyectos = [];
     
     while($row=mysqli_fetch_row($res))
     {
@@ -231,14 +231,14 @@ if($action == 'proyectoProgramatico'){
     //var_dump($_POST);
     $cont = count($_POST["proyectos"]);
     
-    $proyectos_det_indicador = array();
+    $proyectos_det_indicador = [];
     for($i = 0; $i < $cont; $i++){
 
         $cuentas_separadas = explode(",", $_POST["proyectos"][$i]);
 
         $sql = "SELECT codproyecto, id_fuente, medio_pago, rubro, subclase, subproducto, valorcsf, valorssf, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='".$cuentas_separadas[0]."'";
         $res = mysqli_query($linkbd, $sql);
-        $proyectos_det = array();
+        $proyectos_det = [];
 
         while($row=mysqli_fetch_row($res))
         {

@@ -104,9 +104,9 @@ EOD;
 	$pdf->SetHeaderMargin(46);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -117,7 +117,7 @@ EOD;
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
 	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
 	$pdf->ln(10);
-	$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
+	$meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 	
 	$pdf->cell(1);
 	$pdf->SetFillColor(230,230,230);

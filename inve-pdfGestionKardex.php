@@ -56,7 +56,7 @@
                     );
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
-                        $arrComprobantes = array(
+                        $arrComprobantes = [
                             "101"=>50,
                             "104"=>53,
                             "106"=>54,
@@ -67,7 +67,7 @@
                             "204"=>63,
                             "205"=>64,
                             "206"=>65
-                        );
+                        ];
                         for ($j=0; $j < $totalMov ; $j++) {
                             $cantidad += $movimientos[$j]['entrada'];
                             if($movimientos[$j]['salida'] > 0)$cantidad-=$movimientos[$j]['salida'];
@@ -159,8 +159,8 @@
             // Colors, line width and bold font
 
             // Header
-            $w = array(80, 70, 67.5,59.8);
-            $wh = array(20,17.5,16.8,15);
+            $w = [80, 70, 67.5,59.8];
+            $wh = [20,17.5,16.8,15];
             $totalData = count($data);
             for ($i=0; $i < $totalData; $i++) {
                 $this->SetFillColor(222, 222, 222);
@@ -334,9 +334,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

@@ -52,7 +52,7 @@
                     //Reducción
                     array_push($arrData,$arrReduccion['data']);
                     //Definitivo
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+                    array_push($arrData,[["tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo]]);
                     //Reservas
                     array_push($arrData,$arrReservas['data']);
                     //Recibos
@@ -80,11 +80,11 @@
                     //Facturas acuerdo de pago
                     array_push($arrData,$arrRecaudoFacturaAcuerdo['data']);
                     //Total consulta
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total)]);
+                    array_push($arrData,[["tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total]]);
                     //Total recaudos
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total recaudos","valor"=>$total)]);
+                    array_push($arrData,[["tipo"=>"T","comprobante"=>"Total recaudos","valor"=>$total]]);
                     //Saldo por recaudar
-                    array_push($arrData,[array("tipo"=>"T","comprobante"=>"Saldo por recaudar","valor"=>$saldo)]);
+                    array_push($arrData,[["tipo"=>"T","comprobante"=>"Saldo por recaudar","valor"=>$saldo]]);
                     $arrData = $this->fixArrayInfo($arrData);
                 return $arrData;
             }
@@ -122,7 +122,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = "serv-visualizar-acuerdoPago.php?codAcu=".$e['codigo_acuerdo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo acuerdo servicios públicos",
@@ -132,11 +132,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$e['documento']."-".$e['nombre_suscriptor'],
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectCumariboSpAntiguo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
@@ -157,7 +157,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = "serv-visualizar-recaudo.php?codRec=".$e['id_recibos'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo servicios públicos",
@@ -167,11 +167,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRecaudoFactura($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal,$cpc){
             $arrData = [];
@@ -201,7 +201,7 @@
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo servicios públicos",
@@ -211,11 +211,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRetencionOrdenPago($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -244,7 +244,7 @@
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-egresoverccpet.php?idop=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Orden Pago",
@@ -254,11 +254,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRetencionOtrosEgresos($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -286,7 +286,7 @@
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Otros Egresos",
@@ -296,11 +296,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRetencionEgresos($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -329,7 +329,7 @@
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
                     $url = "teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
@@ -339,11 +339,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectCumariboSp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -371,7 +371,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
                     $estado = "";
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "tipo"=>"D",
                         "comprobante"=>"Recaudos servicios publicos Cumaribo",
                         "consecutivo"=>$e['idrecibo'],
@@ -380,11 +380,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectTransferencias($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -413,7 +413,7 @@
                     $estado = "";
                     $url = "teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
                     $reflejar = "ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -424,11 +424,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectNotasBancarias($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -452,7 +452,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = "teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Notas bancarias",
@@ -462,11 +462,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectSinRecibo($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -498,7 +498,7 @@
                     $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
                     $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -509,11 +509,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$requestObj['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectSuperavit($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -533,7 +533,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = "teso-verSuperavit-ccpet.php?is=".$e['id'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Superavit",
@@ -543,11 +543,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRecibos($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -577,7 +577,7 @@
                     $estado = "";
                     $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = "ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -588,11 +588,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['descripcion']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectReservas($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -612,7 +612,7 @@
                 foreach ($request as $e) {
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     $url = "teso-verReservas-ccpet.php?is=".$e['id'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Reservas",
@@ -622,11 +622,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -643,7 +643,7 @@
                 foreach ($request as $e) {
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     $url = "ccp-visualizaAdicion.php?id=".$e['id_adicion'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
@@ -653,16 +653,16 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total reducción",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -679,7 +679,7 @@
                 foreach ($request as $e) {
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     $url = "ccp-visualizaAdicion.php?id=".$e['id_acuerdo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
@@ -689,16 +689,16 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total adición",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectInicial($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$vigenciaIni,$vigenciaFin){
             $arrData = [];
@@ -715,7 +715,7 @@
             AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
             $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
             $total = $request['valor'];
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"D",
                 "comprobante"=>"Presupuesto inicial",
                 "consecutivo"=>"",
@@ -724,8 +724,8 @@
                 "valor"=>$request['valor'],
                 "tercero"=>"",
                 "objeto"=>""
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
     }
 
@@ -744,12 +744,12 @@
         $arrData = $obj->getInfo();
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:F')->applyFromArray(
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                )
-            )
+                ]
+            ]
         );
         $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
@@ -846,24 +846,24 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A4:F4')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A10', 'Tipo comprobante')
         ->setCellValue('B10', "Consecutivo")

@@ -37,13 +37,13 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		header("location: index2.php");
 	} else //login correcto
 	{
-		$_SESSION["usuario"] = array();
+		$_SESSION["usuario"] = [];
 		$_SESSION["usuario"] = $user;
 		$_SESSION["perfil"] = $perf;
 		$_SESSION["idusuario"] = $idusu;
 		$_SESSION["nickusu"] = $nick;
 		$_SESSION["nivel"] = $niv;
-		$_SESSION["linksettrans"] = array();
+		$_SESSION["linksettrans"] = [];
 		if ($dirfoto == "") {
 			$dirfoto = "blanco.png";
 		}
@@ -59,7 +59,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		}
 	}
 } else {
-	$_SESSION["linksettrans"] = array();
+	$_SESSION["linksettrans"] = [];
 	$niv = $_SESSION["nivel"];
 	$sqlr = "
 		SELECT DISTINCT (T2.nom_opcion),T2.ruta_opcion,T2.niv_opcion,T2.comando

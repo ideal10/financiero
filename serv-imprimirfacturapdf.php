@@ -21,14 +21,14 @@
 	$pdf->SetFooterMargin(0);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 0);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	$style = array(
+	$style = [
 		'position' => '',
 		'align' => 'C',
 		'stretch' => false,
@@ -37,12 +37,12 @@
 		'border' => false,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => false,
 		'font' => 'helvetica',
 		'fontsize' => 8,
-		'stretchtext' => 1);
+		'stretchtext' => 1];
 	$mxcor=0;//margen de correccion horizontal
 	$mycor=1.5;//margen de correccion veritcal
 	$linkbd=conectar_bd();
@@ -108,7 +108,7 @@
 	$cod04=date("Ymd",$fechapagop);//fecha limite
 	$codtotn="($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";
 	$codtot=chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04.chr(241);
-	
+
 	//***************Bloque Informacion Inicial********************
 	//ingresar Numero factura
 	$pdf->SetFont('helvetica', '', 10);
@@ -399,7 +399,7 @@
 	//ingresar Valor Pago con Recargo
 	$pdf->Cell(3);
 	$pdf->Cell(44,0,"$".number_format($totalpagor,0,".",","),0,0,'C',FALSE);
-	
+
 	//***************CODIGOS DE BARRAS********************
 	// Standard 2 of 5
 	$pdf->Ln();

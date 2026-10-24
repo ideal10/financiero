@@ -33,7 +33,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("liquidaciones"=>$row_liquidaciones,"total"=>$totalPages);
+            return ["liquidaciones"=>$row_liquidaciones,"total"=>$totalPages];
         }
 
         public function getAllRecaudos($txt_search, $pagina_actual, $limite_pagina) {
@@ -84,7 +84,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("recaudos"=>$row_recaudos,"total"=>$totalPages,"full_data"=>$requestTotal);
+            return ["recaudos"=>$row_recaudos,"total"=>$totalPages,"full_data"=>$requestTotal];
         }
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
@@ -139,7 +139,7 @@
             $intContador = 0;
             foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
-                $totalIngresos = count(array_filter($arrIngresos,function($e){return $e!=0;}))-1;
+                $totalIngresos = count(array_filter($arrIngresos,fn($e) => $e!=0))-1;
                 $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;
@@ -198,8 +198,7 @@
                                     }
                                     //Se busca la cuenta débito la cual se comportará como crédito
                                     $arrConceptoVigencia = array_values(array_filter(
-                                        getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
-                                            return $concepto['debito'] == "S";}
+                                        getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
                                     ))[0];
                                     $arrConceptoVigencia['debito'] = "N";
                                     $arrConceptoVigencia['credito'] = "S";

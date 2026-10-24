@@ -72,9 +72,9 @@
                     $request['modal_complementos'] = $this->selectComplementarios();
                     $request['nota'] = $nota;
                     $request['max'] = $this->selectMax();
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$this->selectMax());
+                    $arrResponse = ["status"=>false,"data"=>$this->selectMax()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -86,15 +86,15 @@
                 $arrData = json_decode($data,true);
                 //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->updateData($arrData);
                     if(is_numeric($request) && $request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                     }else if($request=="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La nota bancaria con este nombre ya existe, intente con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"La nota bancaria con este nombre ya existe, intente con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

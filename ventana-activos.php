@@ -77,7 +77,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT fechareg,valor,estado FROM `acticrearact` WHERE `codigo`='$cod' and estado = 'S'";
 					$resp = mysql_query($sqlr, $linkbd);
 					$r = mysql_fetch_assoc($resp);
-					return array($r[fechareg], $r[valor], $r[estado]);
+					return [$r[fechareg], $r[valor], $r[estado]];
 				}
 
 				$crit1 = "";

@@ -104,7 +104,7 @@ class SeccionesPresupuestales extends Controllers{
                 error("Ocurrió un error al guardar la información.");
             }
 
-            $arrResponse = array("status"=>true,"msg"=>"La sección presupuestal se ha guardado correctamente.", "id" => $requestId);        
+            $arrResponse = ["status"=>true,"msg"=>"La sección presupuestal se ha guardado correctamente.", "id" => $requestId];        
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -123,10 +123,10 @@ class SeccionesPresupuestales extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -138,7 +138,7 @@ class SeccionesPresupuestales extends Controllers{
 
             $requestSeccion = $this->model->getSeccionPresupuestalById($id);
 
-            $arrResponse = array("seccion" => $requestSeccion, "consecutivos" => getConsecutivos('pptouniejecu', 'id'));
+            $arrResponse = ["seccion" => $requestSeccion, "consecutivos" => getConsecutivos('pptouniejecu', 'id')];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -171,7 +171,7 @@ class SeccionesPresupuestales extends Controllers{
                 error("Ocurrió un error al guardar la información.");
             }
 
-            $arrResponse = array("status"=>true,"msg"=>"La sección presupuestal se ha actualizado correctamente.");        
+            $arrResponse = ["status"=>true,"msg"=>"La sección presupuestal se ha actualizado correctamente."];        
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

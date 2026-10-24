@@ -110,28 +110,28 @@
                             $index++;
                         }
                     }
-                    $arrResponse = array("status"=>true,"msg"=>"Reconocimiento predial guardado");
+                    $arrResponse = ["status"=>true,"msg"=>"Reconocimiento predial guardado"];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No hay predios para reconocer");
+                    $arrResponse = ["status"=>false,"msg"=>"No hay predios para reconocer"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function selectData(){
-            $arrPredios = array();
+            $arrPredios = [];
 
             try {
-                $envRate = (new PropertyTax())->getEnvironmentalRate((int) $this->strVigencia);
+                $envRate = new PropertyTax()->getEnvironmentalRate((int) $this->strVigencia);
 
                 if ($envRate === null) {
-                    return array("predios"=>$arrPredios,"resultados"=>0);
+                    return ["predios"=>$arrPredios,"resultados"=>0];
                 }
 
-                $data = (new PropertyTax())->bulkAssessments((int) $this->strVigencia);
+                $data = new PropertyTax()->bulkAssessments((int) $this->strVigencia);
             } catch (\AMS\ApiException $e) {
                 error_log('AMS request failed in teso-reconocimientoPredial.php::selectData(): ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
-                return array("predios"=>$arrPredios,"resultados"=>0);
+                return ["predios"=>$arrPredios,"resultados"=>0];
             }
 
             //Traigo predios registrados en detalle
@@ -189,7 +189,7 @@
                 array_push($arrPredios,$fila);
             }
 
-            return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
+            return ["predios"=>$arrPredios,"resultados"=>count($arrPredios)];
         }
         public function selectConsecutivoComp(){
             $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";

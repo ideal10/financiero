@@ -8,14 +8,14 @@
 	$linkbd -> set_charset("utf8");
     ini_set('max_execution_time',9999999999);
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
     function encuentraCuentas($codigo, $tipo, $modulo) {
 
         $linkbd = conectar_v7();
-        $arrayCuentas = array();
+        $arrayCuentas = [];
         
         $query = "SELECT cuenta, cc, debito, credito FROM conceptoscontables_det WHERE codigo = '$codigo' AND tipo = '$tipo' AND modulo = '$modulo' ORDER BY debito DESC ";
         $respuesta = mysqli_query($linkbd, $query);

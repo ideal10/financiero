@@ -227,8 +227,8 @@ $scrtop = 20 * $totreg;
 			}
 			$_POST['ideliminar'] = "";
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		if ($_POST['vactodos'] == 1) {
 			$checkt = " checked";
 		} else {

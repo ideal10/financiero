@@ -29,7 +29,7 @@ try {
 
     $configuration['codigo'] = $row['codigo'] ?? null;
     $configuration['codini'] = $row['codini'] ?? null;
-} catch (\Throwable $e) {
+} catch (\Throwable) {
     // financiero database unavailable: report nulls, matching AMS's own graceful-degradation contract.
 }
 

@@ -456,8 +456,8 @@ ini_set('max_execution_time', 720);
 				if (!empty($_POST['cuenta2']))
 					$cuentaFinal = $_POST['cuenta2'];
 			}
-			$cuentaPadre = array();
-			$vectorDif = array();
+			$cuentaPadre = [];
+			$vectorDif = [];
 			cuentasAux();
 			$vectorBusqueda = explode("-", $_POST[filtros]);
 			echo "<div class='subpantallac5' style='height:60%; width:99.6%; margin-top:0px; overflow-x:scroll' id='divdet'>
@@ -599,7 +599,7 @@ ini_set('max_execution_time', 720);
 
 		function generaVectorCuenta($numCuenta, $vigencia, $fechaf, $fechaf2, $regalias, $vigenciari, $vigenciarf)
 		{
-			$ejecucionxcuenta = array();
+			$ejecucionxcuenta = [];
 			global $linkbd;
 			$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 
@@ -754,7 +754,7 @@ ini_set('max_execution_time', 720);
 
 			$totalRPEnt = 0;
 			$totalRPSal = 0;
-			$arregloRP = array();
+			$arregloRP = [];
 			$pos = 0;
 			$pos1 = 0;
 			if ($regalias == 'S') {
@@ -836,12 +836,12 @@ ini_set('max_execution_time', 720);
 					echo "";
 				else {
 					while ($row = mysql_fetch_array($result)) {
-						$arregloEgresosNom[] = @array(
+						$arregloEgresosNom[] = @[
 							"id" => "$row[3]",
 							"concepto" => "Egreso de nomina",
 							"valor" => "$row[2]",
 							"fecha" => "$row[4]"
-						);
+						];
 						$totalCxPEnt += $row[2];
 						$totalCxPSal += $row[2];
 						break;
@@ -1105,7 +1105,7 @@ ini_set('max_execution_time', 720);
 		function generaVectorTercero($cuenta)
 		{
 			global $linkbd, $vigencia, $f1, $f2;
-			$ejecucionxcuenta = array();
+			$ejecucionxcuenta = [];
 			$sql = "SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.fecha between '$f1' AND '$f2' ";
 			//echo $sql;
 			$res = mysql_query($sql, $linkbd);
@@ -1132,7 +1132,7 @@ ini_set('max_execution_time', 720);
 		function buscaCuentasHijo($cuenta)
 		{
 			global $cuentas, $linkbd, $vigencia, $f1, $f2, $cuentaPadre;
-			$arreglo = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+			$arreglo = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 			$numcuenta = strlen($cuenta);
 			if ($cuenta == "01-A.1") {
 				$cuenta = $cuenta . ".";
@@ -1236,7 +1236,7 @@ ini_set('max_execution_time', 720);
 		function generaCuenta($cuenta)
 		{
 			global $cuentas;
-			$arreglo = array($cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']);
+			$arreglo = [$cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']];
 			return $arreglo;
 		}
 
