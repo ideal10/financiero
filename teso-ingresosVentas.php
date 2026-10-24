@@ -310,7 +310,7 @@ titlepag();
 
 		$validacion = 0;
 
-		for ($i = 0; $i < count($_POST['codigoFuentes']); $i++) {
+		for ($i = 0; $i < count((array) $_POST['codigoFuentes']); $i++) {
 
 			if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
 				$validacion++;
@@ -710,7 +710,7 @@ titlepag();
 						</tr>
 
 						<?php
-						for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 							echo "
 							<tr>
 								<td class='saludo2'>
@@ -783,7 +783,7 @@ titlepag();
 				$sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
 				mysqli_query($linkbd, $sql);
 
-				for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 
 					$sqlr = "INSERT INTO tesoingresos_ventas_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '" . $_POST['codigoFuentes'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sqlr);

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -133,14 +133,14 @@ date_default_timezone_set("America/Bogota");
     <div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
       <?php
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
         $crit1 = " ";
         $crit2 = " ";
-        if ($_POST[numero] != "")
-          $crit1 = " and tesoegresosnomina.id_egreso like '%" . $_POST[numero] . "%' ";
-        if ($_POST[nombre] != "")
-          $crit2 = " and tesoegresosnomina.concepto like '%" . $_POST[nombre] . "%'  ";
+        if ($_POST['numero'] != "")
+          $crit1 = " and tesoegresosnomina.id_egreso like '%" . $_POST['numero'] . "%' ";
+        if ($_POST['nombre'] != "")
+          $crit2 = " and tesoegresosnomina.concepto like '%" . $_POST['nombre'] . "%'  ";
         //sacar el consecutivo 
         //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
         $sqlr = "select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 " . $crit1 . $crit2 . " order by tesoegresosnomina.id_egreso DESC";

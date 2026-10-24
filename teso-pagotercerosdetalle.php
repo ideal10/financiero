@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$totaldes = 0;
 						//echo "v:".$_POST[valor];
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "<tr>
 								<td class='saludo2'>
 									<input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly>
@@ -498,7 +498,7 @@ date_default_timezone_set("America/Bogota");
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//**** buscar movimientos
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$tm = strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********
 							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
@@ -920,7 +920,7 @@ date_default_timezone_set("America/Bogota");
 						// echo "<br>c...".count($_POST[mddescuentos]);
 						$retencion = $_POST['mdndescuentos'][0];
 						$acumulador = 0;
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							// echo "<br>".count($_POST[mddescuentos]);
 							if ($retencion != $_POST['mdndescuentos'][$x]) {
 								$ncheck = 'check' . $x;
@@ -960,7 +960,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 							$acumulador += round($_POST['mddesvalores'][$x], 0);
 
-							if ($x == count($_POST['mddescuentos']) - 1) {
+							if ($x == count((array) $_POST['mddescuentos']) - 1) {
 								$ncheck = 'check' . $x;
 								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
 										<td colspan = '4' >
@@ -1006,7 +1006,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd, $sqlr);
 						//echo "<br>C:".count($_POST[mddescuentos]);
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							$ncheck = 'check' . $x;
 							if (isset($_POST[$ncheck])) {
 								echo "<script>document.form2." . $ncheck . ".cheched=true;	</script>";

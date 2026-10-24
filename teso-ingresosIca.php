@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 						<tr>
 							<td class='saludo2'>
@@ -826,7 +826,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['tipo'] == 'C') //**** COMPUESTO
 				{
 					//******
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','" . $_POST['cuentaClasificadora'][$x] . "','S')";
 
 						if (!mysqli_query($linkbd, $sqlr)) {

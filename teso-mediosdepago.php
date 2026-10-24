@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -106,31 +106,31 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 			$vigencia = date(Y);
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 				$fec = date("d/m/Y");
-				$_POST[fecha] = $fec;
-				$_POST[valoradicion] = 0;
-				$_POST[valorreduccion] = 0;
-				$_POST[valortraslados] = 0;
-				$_POST[valor] = 0;
+				$_POST['fecha'] = $fec;
+				$_POST['valoradicion'] = 0;
+				$_POST['valorreduccion'] = 0;
+				$_POST['valortraslados'] = 0;
+				$_POST['valor'] = 0;
 			}
 			?>
 			<form name="form2" method="post" action="">
 				<?php //**** busca cuentas
-				if ($_POST[bcp] != '') {
-					$nresul = buscacuentapres($_POST[cuentap], 1);
+				if ($_POST['bcp'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap'], 1);
 					if ($nresul != '') {
-						$_POST[ncuentap] = $nresul;
+						$_POST['ncuentap'] = $nresul;
 					} else {
-						$_POST[ncuentap] = "";
+						$_POST['ncuentap'] = "";
 					}
 				}
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta], 1);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta'], 1);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					}
 				}
 
@@ -143,11 +143,11 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					<tr>
 						<td style="width:5%;" class="saludo1">Codigo: </td>
 						<td style="width:10%;">
-							<input name="codigo" id='codigo' type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+							<input name="codigo" id='codigo' type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 						</td>
 						<td style="width:5%;" class="saludo1">Nombre: </td>
 						<td style="width:30%;">
-							<input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" onKeyUp="return tabular(event,this)" style="width:100%;">
+							<input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;">
 						</td>
 					</tr>
 				</table>
@@ -161,30 +161,30 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<td colspan="2" style="width:60%;" valign="middle">
 
 							<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)"
-								onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+								onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
 
 							<input type="hidden" value="" name="bc"><a onClick="despliegamodal2('visible','1');" style='cursor:pointer;' title='Listado Cuentas Contables'><img src='imagenes/find02.png' style='width:20px;' />
 							</a>
 
-							<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST[ncuenta] ?>" readonly>
+							<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST['ncuenta'] ?>" readonly>
 						</td>
 					</tr>
 					<tr>
 						<td style="width:10%;" class="saludo1">Tercero:</td>
 						<td colspan="2" style="width:60%;" valign="middle">
-							<input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" style="width:10%;">
+							<input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:10%;">
 							<input type="hidden" value="0" name="bt"><a href="#" onClick="despliegamodal2('visible','2')"><img src="imagenes/find02.png" style="width:20px;"></a>
-							<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero] ?>" style="width:50%;" readonly>
+							<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width:50%;" readonly>
 							<input type="hidden" id="oculto" name="oculto" value="1">
 						</td>
 					</tr>
 				</table>
 				<?php
 				//**** busca cuenta
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta]);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta']);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 				?>
 						<script>
 							document.getElementById('tercero').focus();
@@ -193,7 +193,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</script>
 					<?php
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -203,13 +203,13 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					}
 				}
 				//**** busca cuenta
-				if ($_POST[bt] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
-					$_POST[regimen] = buscaregimen($_POST[tercero]);
+				if ($_POST['bt'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
+					$_POST['regimen'] = buscaregimen($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 						echo "<script>alert('Tercero Incorrecto o no Existe');document.getElementById('tercero').value='';document.form2.tercero.focus();</script>";
 					}
 				}
@@ -223,11 +223,11 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			</form>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == '2') {
+			if ($_POST['oculto'] == '2') {
 				$linkbd = conectar_bd();
-				if ($_POST[nombre] != "" and $_POST[codigo] != "") {
+				if ($_POST['nombre'] != "" and $_POST['codigo'] != "") {
 					$nr = "1";
-					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST[nombre]) . "','$_POST[cuenta]','$_POST[tercero]','S')";
+					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[cuenta]','$_POST[tercero]','S')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 						//	 $e =mysql_error($respquery);

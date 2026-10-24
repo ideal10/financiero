@@ -152,7 +152,7 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
-$cant = count($_POST['dcoding']) ;
+$cant = count((array) $_POST['dcoding']) ;
 if($cant < 10){
     $cant = 10;
 }

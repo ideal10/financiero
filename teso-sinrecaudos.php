@@ -562,7 +562,7 @@ titlepag();
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 							<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>
 							<input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='hidden'>
@@ -641,7 +641,7 @@ titlepag();
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND estado='S')";
 						$resi = mysqli_query($linkbd, $sqlri);
@@ -681,7 +681,7 @@ titlepag();
 
 				$idrec = mysqli_insert_id($linkbd);
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S','" . $_POST['dncc'][$x] . "','" . $_POST['dfuente'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

@@ -79,7 +79,7 @@
 	->setCellValue('E3', 'Estado');
 	
     $i=4;
-    for($xx=0; $xx<count($_POST['notaBancaria']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['notaBancaria']); $xx++)
     {
 		$estadoContrato='';
 

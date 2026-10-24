@@ -1265,7 +1265,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										<?php
 										}
 										if ($_POST['buscap'] == '1') {
-											for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+											for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 												$sqlr = "SELECT nombre FROM cuentasingresosccpetseleccionadas WHERE codigo='" . $_POST['dcuentas'][$x] . "'";
 												$res = mysqli_query($linkbd, $sqlr);
 												$row = mysqli_fetch_row($res);
@@ -1283,7 +1283,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												}
 											}
 										}
-										for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 											$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $_POST['dcuentas'][$x] . "'";
 											$res = mysqli_query($linkbd, $sqlr);
 											$row = mysqli_fetch_row($res);
@@ -1400,7 +1400,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 									$validacion = 0;
 
-									for ($i = 0; $i < count($_POST['codigoFuentes']); $i++) {
+									for ($i = 0; $i < count((array) $_POST['codigoFuentes']); $i++) {
 
 										if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
 											$validacion++;
@@ -1438,7 +1438,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									$_POST['nombreFuentes'] = array_values($_POST['nombreFuentes']);
 								}
 
-								for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 									echo "
 									<tr>
 										<td class='saludo2'>
@@ -1521,7 +1521,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
 							mysqli_query($linkbd, $sql);
 
-							for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 
 								$sqlr = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '" . $_POST['codigoFuentes'][$x] . "', 'S')";
 								mysqli_query($linkbd, $sqlr);
@@ -1552,7 +1552,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									</script>
 								";
 						} else {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								$sqlr = "INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','S', '$vigusu', '" . $_POST['cuentaClasificadora'][$x] . "' )";
 								echo $sqlr;
@@ -1571,7 +1571,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
 							mysqli_query($linkbd, $sql);
 
-							for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 
 								$sqlr = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '" . $_POST['codigoFuentes'][$x] . "', 'S')";
 								mysqli_query($linkbd, $sqlr);

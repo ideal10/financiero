@@ -216,7 +216,7 @@
 			$_POST['nomcargo'][] = $row1[1];
 		}
 	}
-	for($x = 0; $x < count($_POST['ppto']); $x++){
+	for($x = 0; $x < count((array) $_POST['ppto']); $x++){
 		$pdf->ln(20);
 		$v = $pdf->gety();
 		if($v>=251){ 

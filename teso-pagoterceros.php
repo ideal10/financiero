@@ -658,7 +658,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 				$totaldes = 0;
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					echo "
 							<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'/>
 							<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "'/>
@@ -726,7 +726,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//**** buscar movimientos
-				for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					$tm = strlen($_POST['ddescuentos'][$x]);
 					//********** RETENCIONES *********
 					if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
@@ -1183,7 +1183,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 				} //********************************
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 					echo "
 							<input type='hidden' name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "'/>
 							<input type='hidden' name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "'/>
@@ -1261,7 +1261,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 					//***busca el consecutivo del comprobante contable
 					$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['centroCosto'][$x] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . round($_POST['mddesvalores'][$x], 2) . ",0,'1','" . $_POST['vigencias'] . "')";
 						mysqli_query($linkbd, $sqlr);
 						//*** Cuenta BANCO **

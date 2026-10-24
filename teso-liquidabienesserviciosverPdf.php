@@ -231,7 +231,7 @@
     $pdf->cell(38,4,'Total: '.$total,'LTBR',0,'R',0);
     $pdf->ln(6);
 
-    if(count($_POST['ddescuentos'])!= 0)
+    if(count((array) $_POST['ddescuentos'])!= 0)
 	{
 		$y=$pdf->GetY();
 		$pdf->SetY($y);
@@ -254,7 +254,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$cont=0;
 		$pdf->ln(1);
-		for($x=0;$x<count($_POST['ddescuentos']);$x++)
+		for($x=0;$x<count((array) $_POST['ddescuentos']);$x++)
 		{
 			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}

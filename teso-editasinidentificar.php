@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['dncoding'][] = buscaingresoPorIdentificar($row[0]);
 							$_POST['dvalores'][] = $row[1];
 						}
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 												<td class='saludo1' style='width:8%;'>
 													<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -648,7 +648,7 @@ date_default_timezone_set("America/Bogota");
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
@@ -689,7 +689,7 @@ date_default_timezone_set("America/Bogota");
 					$idrec = mysqli_insert_id($linkbd);
 					//echo "Conc: $sqlr <br>";
 					//************** insercion de consignaciones **************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						if ($_POST['tipomovimiento'] == '201') {
 							$estaw = 'S';
 						} else {

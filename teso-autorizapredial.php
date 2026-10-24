@@ -1545,7 +1545,7 @@ date_default_timezone_set("America/Bogota");
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','No Se ha podido Generar la Autorizaci�n');</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dselvigencias']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dselvigencias']); $x++) {
 					$sqlr = "insert into tesoautorizapredial_det (idpredial,vigliquidada,avaluo,tasav, predial, intpredial, bomberil, intbomb, medioambiente, intmedioambiente, descuentos, totaliquidavig, estado) values ('$_POST[numpredial]', '" . $_POST['dvigencias'][$x] . "','" . $_POST['dvaloravaluo'][$x] . "','" . $_POST['dtasavig'][$x] . "', '" . $_POST['dpredial'][$x] . "', '" . $_POST['dipredial'][$x] . "', '" . $_POST['dimpuesto1'][$x] . "', '" . $_POST['dinteres1'][$x] . "', '" . $_POST['dimpuesto2'][$x] . "', '" . $_POST['dinteres2'][$x] . "', '" . $_POST['ddescuentos'][$x] . "', '" . $_POST['dhavaluos'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sqlr);
 				}

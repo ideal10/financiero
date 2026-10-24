@@ -846,7 +846,7 @@ if (!empty($arrNotificacion)) {
                                                                   $iter2=$aux; */
                                 }
 
-                                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                                for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                                     //$_POST[dcuentas][]=$row2[2];
                                     //$nombre=buscacuentaccpetgastos($row2[2]);
                                     //$_POST[dvalores][]=$row2[4];
@@ -1033,7 +1033,7 @@ if (!empty($arrNotificacion)) {
                             $_POST['totalc'] = 0;
                             $iter = 'saludo1a';
                             $iter2 = 'saludo2';
-                            for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                            for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                                 $chk = '';
                                 $sqlrCuentaCont = "SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$_POST[orden]' AND rubro = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND codigo_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'"; //echo $sqlrCuentaCont."<br>";
 
@@ -1251,7 +1251,7 @@ if (!empty($arrNotificacion)) {
                             $sqt = "SELECT *FROM tesoordenpago WHERE id_orden='$_POST[orden]' AND tipo_mov='201'";
                             $resp = mysqli_query($linkbd, $sqt);
                             $rw = mysqli_fetch_assoc($resp);
-                            for ($j = 0; $j < count($_POST['dcuentas']); $j++) {
+                            for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
                                 if ($opcion == '2') {
                                     $cantDescuentos = count($gdndescuentos);
                                     for ($x = 0; $x < $cantDescuentos; $x++) {
@@ -1448,7 +1448,7 @@ if (!empty($arrNotificacion)) {
                                 }
                             }
 
-                            $cantCuentas = count($_POST['dcuentas']);
+                            $cantCuentas = count((array) $_POST['dcuentas']);
                             $cuentaResta = 0;
                             $vigusu = $_POST['vigencia'];
                             for ($x = 0; $x < $cantCuentas; $x++) {
