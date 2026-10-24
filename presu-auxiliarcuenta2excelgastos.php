@@ -18,9 +18,9 @@ $sumapad=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 
 $linkbd=conectar_bd();
@@ -64,7 +64,7 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count($_POST[tipocomp]);$x++)
+for($x=0;$x<count($_POST['tipocomp']);$x++)
  {		 	
 	$sumapcr+=$pcr;
 	$sumapccr+=$pccr;
@@ -76,7 +76,7 @@ for($x=0;$x<count($_POST[tipocomp]);$x++)
 	$sumarp+=$row2[1];
 	$sumaop+=$row3[1];
 	$sumap+=$row4[1];	
-	printf($ft,''.$_POST[tipocomp][$x],$_POST[numcomp][$x],$_POST[fecha1][$x],$_POST[detalle][$x],$_POST[tipomov][$x],number_format(round($_POST[entrada][$x],2),2,',','.'),number_format(round($_POST[salida][$x],2),2,',','.'),number_format(round($_POST[saldo][$x],2),2,',','.'));	
+	printf($ft,''.$_POST['tipocomp'][$x],$_POST['numcomp'][$x],$_POST['fecha1'][$x],$_POST['detalle'][$x],$_POST['tipomov'][$x],number_format(round($_POST['entrada'][$x],2),2,',','.'),number_format(round($_POST['salida'][$x],2),2,',','.'),number_format(round($_POST['saldo'][$x],2),2,',','.'));	
  }
 
 ?> 

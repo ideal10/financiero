@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -146,41 +146,41 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-	$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$vigencia = $vigusu;
 	$linkbd = conectar_bd();
 	?>
 	<?php
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
-		$_POST[fecha] = $fec;
-		$_POST[valor] = 0;
-		$_POST[cuentaing] = 0;
-		$_POST[cuentagas] = 0;
-		$_POST[cuentaing2] = 0;
-		$_POST[cuentagas2] = 0;
+		$_POST['fecha'] = $fec;
+		$_POST['valor'] = 0;
+		$_POST['cuentaing'] = 0;
+		$_POST['cuentagas'] = 0;
+		$_POST['cuentaing2'] = 0;
+		$_POST['cuentagas2'] = 0;
 	}
 
 	?>
 	<?php
 	//**** busca cuenta
-	if ($_POST[bc] != '') {
-		$nresul = buscacuentapres($_POST[cuenta], $_POST[tipocta]);
+	if ($_POST['bc'] != '') {
+		$nresul = buscacuentapres($_POST['cuenta'], $_POST['tipocta']);
 		if ($nresul != '') {
-			$_POST[ncuenta] = $nresul;
+			$_POST['ncuenta'] = $nresul;
 		} else {
-			$_POST[ncuenta] = "";
+			$_POST['ncuenta'] = "";
 		}
 	}
 
-	if ($_POST[chacuerdo] == '2') {
-		$_POST[dcuentas] = [];
-		$_POST[dncuetas] = [];
-		$_POST[dingresos] = [];
-		$_POST[dgastos] = [];
-		$_POST[diferencia] = 0;
-		$_POST[cuentagas] = 0;
-		$_POST[cuentaing] = 0;
+	if ($_POST['chacuerdo'] == '2') {
+		$_POST['dcuentas'] = [];
+		$_POST['dncuetas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dgastos'] = [];
+		$_POST['diferencia'] = 0;
+		$_POST['cuentagas'] = 0;
+		$_POST['cuentaing'] = 0;
 	}
 	?>
 
@@ -193,12 +193,12 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Adicion/Reduccion</td>
 				<td><select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar2()">
-						<option value="1" <?php if ($_POST[tipomov] == '1') echo "SELECTED"; ?>>Adicion</option>
-						<option value="2" <?php if ($_POST[tipomov] == '2') echo "SELECTED"; ?>>Reduccion</option>
+						<option value="1" <?php if ($_POST['tipomov'] == '1') echo "SELECTED"; ?>>Adicion</option>
+						<option value="2" <?php if ($_POST['tipomov'] == '2') echo "SELECTED"; ?>>Reduccion</option>
 					</select>
 				</td>
 				<td width="96" class="saludo1">Fecha: </td>
-				<td width="194"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="194"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="119" class="saludo1">Acto Administrativo:</td>
 				<td width="197" valign="middle">
 					<select name="acuerdo" onChange="validar2()" onKeyUp="return tabular(event,this)">
@@ -206,50 +206,50 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$link = conectar_bd();
 						$sqlr = "Select * from pptoacuerdos where estado='S' and vigencia='" . $_SESSION["vigencia"] . "' and tipo='I'";
-						$tv = 4 + $_POST[tipomov];
+						$tv = 4 + $_POST['tipomov'];
 						$resp = mysql_query($sqlr, $link);
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[acuerdo]) {
+							if ($i == $_POST['acuerdo']) {
 								echo "SELECTED";
-								$_POST[vigencia] = $row[4];
-								$_POST[valorac] = $row[$tv];
-								$_POST[valorac2] = $row[$tv];
-								$_POST[valorac] = number_format($_POST[valorac], 2, '.', ',');
+								$_POST['vigencia'] = $row[4];
+								$_POST['valorac'] = $row[$tv];
+								$_POST['valorac2'] = $row[$tv];
+								$_POST['valorac'] = number_format($_POST['valorac'], 2, '.', ',');
 								//******subrutina para cargar el detalle del acuerdo de adiciones
-								if ($_POST[chacuerdo] == '2') {
+								if ($_POST['chacuerdo'] == '2') {
 									$sqlr2 = "select *from pptoadiciones where id_acuerdo='$i'";
 									$resp2 = mysql_query($sqlr2, $link);
 									while ($row2 = mysql_fetch_row($resp2)) {
-										$_POST[dcuentas][] = $row2[4];
+										$_POST['dcuentas'][] = $row2[4];
 										if (substr($row2[4], 0, 1) == '1') {
-											$_POST[dingresos][] = $row2[5];
-											$_POST[dgastos][] = 0;
+											$_POST['dingresos'][] = $row2[5];
+											$_POST['dgastos'][] = 0;
 											$nresul = buscacuentapres($row2[4], 1);
-											$_POST[dncuentas][] = $nresul;
+											$_POST['dncuentas'][] = $nresul;
 										} else {
 											$nresul = buscacuentapres($row2[4], 2);
-											$_POST[dncuentas][] = $nresul;
-											$_POST[dgastos][] = $row2[5];
-											$_POST[dingresos][] = 0;
+											$_POST['dncuentas'][] = $nresul;
+											$_POST['dgastos'][] = $row2[5];
+											$_POST['dingresos'][] = 0;
 										}
 									}
 									//******subrutina para cargar el detalle del acuerdo de adiciones
 									$sqlr2 = "select *from pptoreducciones where id_acuerdo='$i'";
 									$resp2 = mysql_query($sqlr2, $link);;
 									while ($row2 = mysql_fetch_row($resp2)) {
-										$_POST[dcuentas][] = $row2[4];
+										$_POST['dcuentas'][] = $row2[4];
 										if (substr($row2[4], 0, 1) == '1') {
-											$_POST[dingresos][] = $row2[5];
-											$_POST[dgastos][] = 0;
+											$_POST['dingresos'][] = $row2[5];
+											$_POST['dgastos'][] = 0;
 											$nresul = buscacuentapres($row2[4], 1);
-											$_POST[dncuentas][] = $nresul;
+											$_POST['dncuentas'][] = $nresul;
 										} else {
-											$_POST[dgastos][] = $row2[5];
-											$_POST[dingresos][] = 0;
+											$_POST['dgastos'][] = $row2[5];
+											$_POST['dingresos'][] = 0;
 											$nresul = buscacuentapres($row2[4], 2);
-											$_POST[dncuentas][] = $nresul;
+											$_POST['dncuentas'][] = $nresul;
 										}
 									}
 								} ///**** fin si cambio 
@@ -262,14 +262,14 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1">Vigencia:</td>
 				<td><input type="text" id="vigencia" name="vigencia" size="8" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia] ?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vigencia'] ?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1"><input type="hidden" value="1" name="oculto">Valor Acuerdo:</td>
-				<td><input name="valorac" type="text" value="<?php echo $_POST[valorac] ?>" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)"><input type="hidden" id="valorac2" name="valorac2" value="<?php echo $_POST[valorac2] ?>"></td>
+				<td><input name="valorac" type="text" value="<?php echo $_POST['valorac'] ?>" onKeyPress="javascript:return solonumeros(event)"
+						onKeyUp="return tabular(event,this)"><input type="hidden" id="valorac2" name="valorac2" value="<?php echo $_POST['valorac2'] ?>"></td>
 				<td class="saludo1">Finalizar</td>
-				<td><input type="checkbox" name="fin" value="<?php echo $_POST[fin] ?>" id="fin" onClick="finaliza()"></td>
+				<td><input type="checkbox" name="fin" value="<?php echo $_POST['fin'] ?>" id="fin" onClick="finaliza()"></td>
 			</tr>
 		</table>
 		<table class="inicio">
@@ -280,19 +280,19 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">Tipo</td>
 				<td>
 					<select name="tipocta" id="tipocta" onKeyUp="return tabular(event,this)" onChange="validar()">
-						<option value="1" <?php if ($_POST[tipocta] == '1') echo "SELECTED"; ?>>Ingreso</option>
-						<option value="2" <?php if ($_POST[tipocta] == '2') echo "SELECTED"; ?>>Gastos</option>
+						<option value="1" <?php if ($_POST['tipocta'] == '1') echo "SELECTED"; ?>>Ingreso</option>
+						<option value="2" <?php if ($_POST['tipocta'] == '2') echo "SELECTED"; ?>>Gastos</option>
 					</select>
 				</td>
 				<td width="119" class="saludo1">Cuenta:</td>
 				<td width="197" valign="middle"><input type="text" id="cuenta" name="cuenta" size="20" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="" name="bc" id="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=<?php echo $_POST[tipocta] ?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-				<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="80" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="" name="bc" id="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=<?php echo $_POST['tipocta'] ?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="80" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Valor:</td>
 				<td>
-					<input name="valor" type="text" value="<?php echo $_POST[valor] ?>" onKeyPress="javascript:return solonumeros(event)"
+					<input name="valor" type="text" value="<?php echo $_POST['valor'] ?>" onKeyPress="javascript:return solonumeros(event)"
 						onKeyUp="return tabular(event,this)">
 				</td>
 				<td>
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<?php
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 		?>
 			<script>
 				document.form2.fecha.focus();
@@ -311,11 +311,11 @@ date_default_timezone_set("America/Bogota");
 		?>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
+		if ($_POST['bc'] != '') {
 
-			$nresul = buscacuentapres($_POST[cuenta], $_POST[tipocta]);
+			$nresul = buscacuentapres($_POST['cuenta'], $_POST['tipocta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 		?>
 				<script>
 					document.getElementById('valor').focus();
@@ -323,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -345,36 +345,36 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2"><img src="imagenes/del.png" style="height:20px"><input type='hidden' name='elimina' id='elimina'></td>
 				</tr>
 				<?php
-				if ($_POST[elimina] != '') {
+				if ($_POST['elimina'] != '') {
 					//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
-					$posi = $_POST[elimina];
+					$posi = $_POST['elimina'];
 					$cuentagas = 0;
 					$cuentaing = 0;
 					$diferencia = 0;
-					unset($_POST[dcuentas][$posi]);
-					unset($_POST[dncuentas][$posi]);
-					unset($_POST[dgastos][$posi]);
-					unset($_POST[dingresos][$posi]);
-					$_POST[dcuentas] = array_values($_POST[dcuentas]);
-					$_POST[dncuentas] = array_values($_POST[dncuentas]);
-					$_POST[dgastos] = array_values($_POST[dgastos]);
-					$_POST[dingresos] = array_values($_POST[dingresos]);
+					unset($_POST['dcuentas'][$posi]);
+					unset($_POST['dncuentas'][$posi]);
+					unset($_POST['dgastos'][$posi]);
+					unset($_POST['dingresos'][$posi]);
+					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
+					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+					$_POST['dgastos'] = array_values($_POST['dgastos']);
+					$_POST['dingresos'] = array_values($_POST['dingresos']);
 				}
-				if ($_POST[agregadet] == '1') {
+				if ($_POST['agregadet'] == '1') {
 					$cuentagas = 0;
 					$cuentaing = 0;
 					$diferencia = 0;
-					$_POST[dcuentas][] = $_POST[cuenta];
-					$_POST[dncuentas][] = $_POST[ncuenta];
-					if ($_POST[tipocta] == '1') {
-						$_POST[dgastos][] = 0;
-						$_POST[dingresos][] = $_POST[valor];
+					$_POST['dcuentas'][] = $_POST['cuenta'];
+					$_POST['dncuentas'][] = $_POST['ncuenta'];
+					if ($_POST['tipocta'] == '1') {
+						$_POST['dgastos'][] = 0;
+						$_POST['dingresos'][] = $_POST['valor'];
 					}
-					if ($_POST[tipocta] == '2') {
-						$_POST[dingresos][] = 0;
-						$_POST[dgastos][] = $_POST[valor];
+					if ($_POST['tipocta'] == '2') {
+						$_POST['dingresos'][] = 0;
+						$_POST['dgastos'][] = $_POST['valor'];
 					}
-					$_POST[agregadet] = 0;
+					$_POST['agregadet'] = 0;
 				?>
 					<script>
 						//document.form2.cuenta.focus();	
@@ -385,25 +385,25 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
 
-					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dingresos[]' value='" . $_POST[dingresos][$x] . "' type='text' size='15'></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST[dgastos][$x] . "' type='text' size='15' onDblClick='llamarventana(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dingresos[]' value='" . $_POST['dingresos'][$x] . "' type='text' size='15'></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' type='text' size='15' onDblClick='llamarventana(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					//		 $cred= $vc[$x]*1;
-					$gas = $_POST[dgastos][$x];
-					$ing = $_POST[dingresos][$x];
+					$gas = $_POST['dgastos'][$x];
+					$ing = $_POST['dingresos'][$x];
 					//		 $cred=number_format($cred,2,".","");
 					//	 $deb=number_format($deb,2,".","");
 					$gas = $gas;
 					$ing = $ing;
 					$cuentagas = $cuentagas + $gas;
 					$cuentaing = $cuentaing + $ing;
-					$_POST[cuentagas2] = $cuentagas;
-					$_POST[cuentaing2] = $cuentaing;
+					$_POST['cuentagas2'] = $cuentagas;
+					$_POST['cuentaing2'] = $cuentaing;
 					$diferencia = $cuentaing - $cuentagas;
 					$total = number_format($total, 2, ",", "");
-					$_POST[diferencia] = number_format($diferencia, 2, ".", ",");
-					$_POST[cuentagas] = number_format($cuentagas, 2, ".", ",");
-					$_POST[cuentaing] = number_format($cuentaing, 2, ".", ",");
+					$_POST['diferencia'] = number_format($diferencia, 2, ".", ",");
+					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+					$_POST['cuentaing'] = number_format($cuentaing, 2, ".", ",");
 				}
 				echo "<tr><td >Diferencia:</td><td colspan='1'><input id='diferencia' name='diferencia' value='$_POST[diferencia]' readonly></td><td class='saludo1'><input name='cuentaing' id='cuentaing' value='$_POST[cuentaing]' readonly><input name='cuentaing2' id='cuentaing2' value='$_POST[cuentaing2]' type='hidden'></td><td class='saludo1'><input id='cuentagas' name='cuentagas' value='$_POST[cuentagas]' readonly><input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'></td></tr>";
 				?>
@@ -413,13 +413,13 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION
 	$oculto = $_POST['oculto'];
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
-		if ($_POST[acuerdo] != "") {
+		if ($_POST['acuerdo'] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			switch ($_POST[tipomov]) {
+			switch ($_POST['tipomov']) {
 				case 1:
 					//*********** ELIMINAR REEGISTROS ANTERIORES
 					$sqlr = "delete from pptoadiciones where id_acuerdo=$_POST[acuerdo]";
@@ -427,32 +427,32 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "delete from pptoreducciones where id_acuerdo=$_POST[acuerdo]";
 					mysql_query($sqlr, $linkbd);
 					//****SI SOLO SI ESTA FINALIZADO
-					if ($_POST[fin] == '1' && $_POST[diferencia] == '0' && $_POST[cuentagas] == $_POST[valorac2] && $_POST[cuentaing] == $_POST[valorac2]) {
-						$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef+$valores,saldos=saldos+$valores where cuentas='" . $_POST[dcuentas][$x] . "'";
+					if ($_POST['fin'] == '1' && $_POST['diferencia'] == '0' && $_POST['cuentagas'] == $_POST['valorac2'] && $_POST['cuentaing'] == $_POST['valorac2']) {
+						$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef+$valores,saldos=saldos+$valores where cuentas='" . $_POST['dcuentas'][$x] . "'";
 						//echo "sqlr:".$sqlr;
 						mysql_query($sqlr, $linkbd);
-						$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST[acuerdo] . "";
+						$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST['acuerdo'] . "";
 						mysql_query($sqlr, $linkbd);
 						echo "<table><tr><td class='saludo1'><center><h2>SE HA FINALIZADO EL ACUERDO</h2></center></td></tr></table>";
 					} else {
 						echo "<table><tr><td class='saludo1'><center><h2>NO SE PUEDE FINALIZAR EL DOCUMENTO SI LOS VALORES NO SON IGUALES AL ACUERDO</h2></center></td></tr></table>";
 					}
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
-						if ($_POST[dingresos][$x] == '0') {
-							$valores = $_POST[dgastos][$x];
+					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						if ($_POST['dingresos'][$x] == '0') {
+							$valores = $_POST['dgastos'][$x];
 						} else {
-							$valores = $_POST[dingresos][$x];
+							$valores = $_POST['dingresos'][$x];
 						}
-						$sqlr = "INSERT INTO pptoadiciones (id_acuerdo,fecha,vigencia,cuenta,valor,estado)VALUES ($_POST[acuerdo],'" . $fechaf . "','$_POST[vigencia]','" . $_POST[dcuentas][$x] . "', $valores,'S')";
+						$sqlr = "INSERT INTO pptoadiciones (id_acuerdo,fecha,vigencia,cuenta,valor,estado)VALUES ($_POST[acuerdo],'" . $fechaf . "','$_POST[vigencia]','" . $_POST['dcuentas'][$x] . "', $valores,'S')";
 						echo "sqlr:" . $sqlr;
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>alert('ERROR EN LA CREACION DE LA ADICION');document.form2.fecha.focus();</script>";
 						} else {
-							if ($_POST[fin] == '1' && $_POST[diferencia] == '0' && $_POST[cuentagas] == $_POST[valorac2] && $_POST[cuentaing] == $_POST[valorac2]) {
-								$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef+$valores,saldos=saldos+$valores where cuentas='" . $_POST[dcuentas][$x] . "'";
+							if ($_POST['fin'] == '1' && $_POST['diferencia'] == '0' && $_POST['cuentagas'] == $_POST['valorac2'] && $_POST['cuentaing'] == $_POST['valorac2']) {
+								$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef+$valores,saldos=saldos+$valores where cuentas='" . $_POST['dcuentas'][$x] . "'";
 								//echo "sqlr:".$sqlr;
 								mysql_query($sqlr, $linkbd);
-								$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST[acuerdo] . "";
+								$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST['acuerdo'] . "";
 								mysql_query($sqlr, $linkbd);
 								echo "<table><tr><td class='saludo1'><center><h2>SE HA FINALIZADO EL ACUERDO</h2></center></td></tr></table>";
 							} else {
@@ -470,22 +470,22 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "delete from pptoreducciones where id_acuerdo=$_POST[acuerdo]";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
-						if ($_POST[dingresos][$x] == '0') {
-							$valores = $_POST[dgastos][$x];
+					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						if ($_POST['dingresos'][$x] == '0') {
+							$valores = $_POST['dgastos'][$x];
 						} else {
-							$valores = $_POST[dingresos][$x];
+							$valores = $_POST['dingresos'][$x];
 						}
-						$sqlr = "INSERT INTO pptoreducciones (id_acuerdo,fecha,vigencia,cuenta,valor,estado)VALUES ($_POST[acuerdo],'" . $fechaf . "','$_POST[vigencia]','" . $_POST[dcuentas][$x] . "', $valores,'S')";
+						$sqlr = "INSERT INTO pptoreducciones (id_acuerdo,fecha,vigencia,cuenta,valor,estado)VALUES ($_POST[acuerdo],'" . $fechaf . "','$_POST[vigencia]','" . $_POST['dcuentas'][$x] . "', $valores,'S')";
 						//echo "sqlr:".$sqlr;
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>alert('ERROR EN LA CREACION DE LA REDUCCION');document.form2.fecha.focus();</script>";
 						} else {
-							if ($_POST[fin] == '1' && $_POST[diferencia] == '0' && $_POST[cuentagas] == $_POST[valorac2] && $_POST[cuentaing] == $_POST[valorac2]) {
-								$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef-$valores,saldos=saldos-$valores where cuentas='" . $_POST[dcuentas][$x] . "'";
+							if ($_POST['fin'] == '1' && $_POST['diferencia'] == '0' && $_POST['cuentagas'] == $_POST['valorac2'] && $_POST['cuentaing'] == $_POST['valorac2']) {
+								$sqlr = "update pptocuentaspptoinicial set pptodef=pptodef-$valores,saldos=saldos-$valores where cuentas='" . $_POST['dcuentas'][$x] . "'";
 								//echo "sqlr:".$sqlr;
 								mysql_query($sqlr, $linkbd);
-								$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST[acuerdo] . "";
+								$sqlr = "update pptoacuerdos set estado='F' WHERE id_acuerdo=" . $_POST['acuerdo'] . "";
 								mysql_query($sqlr, $linkbd);
 								echo "<table><tr><td class='saludo1'><center><h2>SE HA FINALIZADO EL ACUERDO</h2></center></td></tr></table>";
 							} else {

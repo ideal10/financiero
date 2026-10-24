@@ -53,9 +53,9 @@ require('comun.inc');
 	  		<td>%s</td>
 	  		<td>%s</td>
   		</tr>";
-	 for ($x=0;$x<count($_POST[salbas1]);$x++) 
+	 for ($x=0;$x<count($_POST['salbas1']);$x++) 
 	 {
-		 printf($ft,$x+1,$_POST[tipopension][$x],$_POST[empleado][$x],$_POST[doc_id][$x],$_POST[salbas1][$x],$_POST[diasalbas][$x],0,$_POST[totaldevini1][$x],$_POST[totalauxalim1][$x],$_POST[totalauxtra1][$x],$_POST[totalhorex1][$x],$_POST[totaldevtot1][$x],$_POST[totalsalud1][$x],$_POST[totalpension1][$x],$_POST[totalfondosolida1][$x],$_POST[totalretef1][$x],$_POST[totalotrasreducciones1][$x],$_POST[totaldeductot1][$x],$_POST[totalnetopago1][$x]);
+		 printf($ft,$x+1,$_POST['tipopension'][$x],$_POST['empleado'][$x],$_POST['doc_id'][$x],$_POST['salbas1'][$x],$_POST['diasalbas'][$x],0,$_POST['totaldevini1'][$x],$_POST['totalauxalim1'][$x],$_POST['totalauxtra1'][$x],$_POST['totalhorex1'][$x],$_POST['totaldevtot1'][$x],$_POST['totalsalud1'][$x],$_POST['totalpension1'][$x],$_POST['totalfondosolida1'][$x],$_POST['totalretef1'][$x],$_POST['totalotrasreducciones1'][$x],$_POST['totaldeductot1'][$x],$_POST['totalnetopago1'][$x]);
 	 }
 	$linkbd=conectar_bd();
 	for ($x=0;$x<6;$x++) 
@@ -73,16 +73,16 @@ require('comun.inc');
 echo "<tr></tr>";	 
 echo "<tr><td style='color:#000000; font-weight:bold;'>Codigo</td><td style='color:#000000; font-weight:bold;'>Aportes Parafiscales</td><td style='color:#000000; font-weight:bold;'>Porcentaje</td><td style='color:#000000; font-weight:bold;'>Valor</td></tr>";
 $ft="<tr><td >%s</td><td >%s</td><td >%s</td><td >%s</td></tr>";
-for($x=0;$x<count($_POST[codpara]);$x++)
+for($x=0;$x<count($_POST['codpara']);$x++)
  {
-	printf($ft,$_POST[codpara][$x],$_POST[codnpara][$x],$_POST[porpara][$x],$valparaf[$x]); 	 
+	printf($ft,$_POST['codpara'][$x],$_POST['codnpara'][$x],$_POST['porpara'][$x],$valparaf[$x]); 	 
  }
  //****rubro pptal
  echo "<tr></tr>";	 
 echo "<tr><td style='color:#000000; font-weight:bold;'>RUBRO</td><td style='color:#000000; font-weight:bold;'>NOMBRE RUBRO</td><td style='color:#000000; font-weight:bold;'>Valor</td></tr>";
  $ft="<tr><td >%s</td><td >%s</td><td >%s</td></tr>";
-for($x=0;$x<count($_POST[rubrosp]);$x++)
+for($x=0;$x<count($_POST['rubrosp']);$x++)
  {
-	printf($ft,$_POST[rubrosp][$x],$_POST[nrubrosp][$x],$_POST[vrubrosp][$x]); 	 
+	printf($ft,$_POST['rubrosp'][$x],$_POST['nrubrosp'][$x],$_POST['vrubrosp'][$x]); 	 
  }
 ?>

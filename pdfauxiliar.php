@@ -46,10 +46,10 @@ public function Header()
     $this->SetFont('Arial','B',10);
 	$this->SetY(25);
     $this->Cell(54);
-	$this->Cell(135,5,'Cuenta: '.$_POST[cuenta1].' - Cuenta: '.$_POST[cuenta2],0,0,'C');
+	$this->Cell(135,5,'Cuenta: '.$_POST['cuenta1'].' - Cuenta: '.$_POST['cuenta2'],0,0,'C');
 	$this->SetY(31);
     $this->Cell(54);
-	$this->Cell(135,5,'Desde: '.$_POST[fecha].' Hasta:'.$_POST[fecha2],0,0,'C');
+	$this->Cell(135,5,'Desde: '.$_POST['fecha'].' Hasta:'.$_POST['fecha2'],0,0,'C');
 
 
 //********************************************************************************************************************************
@@ -109,7 +109,7 @@ $con=0;
 
 
 //while ($con<15)
-while ($con<count($_POST[dcuentas]))
+while ($con<count($_POST['dcuentas']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
@@ -118,17 +118,17 @@ while ($con<count($_POST[dcuentas]))
 	}
 	
 
-    $pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(22,4,''.$_POST['dcuentas'][$con],0,0,'L',1);//descrip
 
-    $pdf->Cell(53,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
+    $pdf->Cell(53,4,substr(''.$_POST['dncuentas'][$con],0,25),0,0,'L',1);//descrip
 
-$pdf->Cell(31,4,''.number_format($_POST[dsaldoant][$con],2),0,0,'R',1);//descrip
+$pdf->Cell(31,4,''.number_format($_POST['dsaldoant'][$con],2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[ddebitos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format($_POST['ddebitos'][$con],2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[dcreditos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format($_POST['dcreditos'][$con],2),0,0,'R',1);//descrip
 
-  $pdf->Cell(31,4,''.number_format($_POST[dsaldo][$con],2),0,0,'R',1);
+  $pdf->Cell(31,4,''.number_format($_POST['dsaldo'][$con],2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;
@@ -137,10 +137,10 @@ $con=$con+1;
 $pdf->SetFont('Times','B',10);
 
 $pdf->Cell(75,5,'Total','T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldoant],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tdebito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tcredito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldofinal],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tsaldoant'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tdebito'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tcredito'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format($_POST['tsaldofinal'],2,".",","),'T',0,'R');
 
 $pdf->Output();
 ?> 

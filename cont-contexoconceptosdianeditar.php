@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
@@ -143,8 +143,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -245,8 +245,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</table>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bcp] != '') {
-			$nresul = buscacuentapres($_POST[cuentap], 2);
+		if ($_POST['bcp'] != '') {
+			$nresul = buscacuentapres($_POST['cuentap'], 2);
 			if ($nresul != '') {
 				echo "
 							<script>
@@ -295,12 +295,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
-							<input type='hidden' name='dcodigo[]' value='" . $_POST[dcodigo][$x] . "'/>
-							<input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/>
+							<input type='hidden' name='dcodigo[]' value='" . $_POST['dcodigo'][$x] . "'/>
+							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
 							<tr class='$iter'>
 								<td>" . ($x + 1) . "</td>
-								<td>" . $_POST[dcodigo][$x] . "</td>
-								<td>" . $_POST[dncuentas][$x] . "</td>";
+								<td>" . $_POST['dcodigo'][$x] . "</td>
+								<td>" . $_POST['dncuentas'][$x] . "</td>";
 					if ($x == $cdtll - 1) {
 						echo "<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>";
 					} else {
@@ -325,7 +325,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				mysql_query($sqlr, $linkbd);
 				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
 					$niddet = selconsecutivo('contexoconceptosdian_det', 'iddet');
-					$sqlr = "INSERT INTO contexoconceptosdian_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST[dcodigo][$x] . "','" . $_POST[dncuentas][$x] . "','S')";
+					$sqlr = "INSERT INTO contexoconceptosdian_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "','S')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
 					} else {

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -166,29 +166,29 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($res)) {
 									echo "<option value=$row[0] ";
 									$i = $row[0];
-									if ($i == $_POST[listaplantillas]) {
+									if ($i == $_POST['listaplantillas']) {
 										echo "SELECTED";
-										$_POST[nomarchivo] = $row[3];
-										$_POST[tituarchivo] = $row[2];
+										$_POST['nomarchivo'] = $row[3];
+										$_POST['tituarchivo'] = $row[2];
 									}
 									echo ">" . $row[1] . "</option>";
 								}
 								?>
-							</select><input type="text" name="tituarchivo" value="<?php echo $_POST[tituarchivo] ?>"><input type="text" name="nomarchivo" value="<?php echo $_POST[nomarchivo] ?>"><input type="hidden" value="1" name="oculto"></td>
+							</select><input type="text" name="tituarchivo" value="<?php echo $_POST['tituarchivo'] ?>"><input type="text" name="nomarchivo" value="<?php echo $_POST['nomarchivo'] ?>"><input type="hidden" value="1" name="oculto"></td>
 					</tr>
 				</table>
 				<?php
-				if ($_POST[elimina] != '') {
-					$posi = $_POST[elimina];
-					unset($_POST[listavariables][$posi]);
-					$_POST[listavariables] = array_values($_POST[listavariables]);
-					$_POST[elimina] = '';
+				if ($_POST['elimina'] != '') {
+					$posi = $_POST['elimina'];
+					unset($_POST['listavariables'][$posi]);
+					$_POST['listavariables'] = array_values($_POST['listavariables']);
+					$_POST['elimina'] = '';
 				}
-				if ($_POST[agregadet] == '1') {
-					$ch = esta_en_array($_POST[listavariables], $_POST[nvariable]);
+				if ($_POST['agregadet'] == '1') {
+					$ch = esta_en_array($_POST['listavariables'], $_POST['nvariable']);
 					if ($ch != '1') {
-						$_POST[listavariables][] = $_POST[nvariable];
-						$_POST[agregadet] = 0;
+						$_POST['listavariables'][] = $_POST['nvariable'];
+						$_POST['agregadet'] = 0;
 				?>
 						<script>
 							//document.form2.cuenta.focus();	
@@ -214,8 +214,8 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<?php
 						$co = 0;
-						if ($_POST[vreemplaza] == 0) {
-							$_POST[tituloplantilla] = $_POST[nomarchivo];
+						if ($_POST['vreemplaza'] == 0) {
+							$_POST['tituloplantilla'] = $_POST['nomarchivo'];
 							$sqlr = "select *from contraplantillas_vars where id_plantilla=$_POST[listaplantillas]";
 							$res = mysql_query($sqlr, $linkbd);
 							while ($row = mysql_fetch_row($res)) {
@@ -230,11 +230,11 @@ date_default_timezone_set("America/Bogota");
 								}
 							}
 						} else {
-							for ($x = 0; $x < count($_POST[listavariables]); $x++) {
+							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
 								if ($co == 0) {
 									echo "<tr>";
 								}
-								echo "<td class='saludo1'>" . $_POST[listavariables][$x] . "</td><td><input type='text' name='listavariablesv[]' value='" . $_POST[listavariablesv][$x] . "' ><input type='hidden' name='listavariables[]' value='" . $_POST[listavariables][$x] . "' ></td>";
+								echo "<td class='saludo1'>" . $_POST['listavariables'][$x] . "</td><td><input type='text' name='listavariablesv[]' value='" . $_POST['listavariablesv'][$x] . "' ><input type='hidden' name='listavariables[]' value='" . $_POST['listavariables'][$x] . "' ></td>";
 								$co += 1;
 								if ($co == 3) {
 									echo "</tr>";
@@ -245,25 +245,25 @@ date_default_timezone_set("America/Bogota");
 						}
 						?>
 						<tr>
-							<td><input type="button" name="reemplazar" value="Reemplazar Variables" onClick="reemplaza()"><input type="hidden" value="<?php echo $_POST[vreemplaza] ?>" name="vreemplaza" id="vreemplaza"></td>
+							<td><input type="button" name="reemplazar" value="Reemplazar Variables" onClick="reemplaza()"><input type="hidden" value="<?php echo $_POST['vreemplaza'] ?>" name="vreemplaza" id="vreemplaza"></td>
 						</tr>
 					</table>
 				</div>
 				<table class="inicio">
 					<?php
-					if ($_POST[nomarchivo] != '') {
-						$fich = $_POST[nomarchivo];
+					if ($_POST['nomarchivo'] != '') {
+						$fich = $_POST['nomarchivo'];
 						$contenido = fopen($fich, "r+");
 						while (!feof($contenido)) {
 							$buffer .= fgets($contenido, 4096);
 							//$datos = explode(";",$buffer);
 						}
-						$_POST[plantilla] = $buffer;
-						if ($_POST[vreemplaza] == 1) {
+						$_POST['plantilla'] = $buffer;
+						if ($_POST['vreemplaza'] == 1) {
 							// echo "P:".$_POST[plantilla];
-							for ($x = 0; $x < count($_POST[listavariables]); $x++) {
-								$busca = "@" . $_POST[listavariables][$x] . "@";
-								$_POST[plantilla] = preg_replace("/" . $busca . "/", $_POST[listavariablesv][$x], $_POST[plantilla]);
+							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+								$busca = "@" . $_POST['listavariables'][$x] . "@";
+								$_POST['plantilla'] = preg_replace("/" . $busca . "/", $_POST['listavariablesv'][$x], $_POST['plantilla']);
 							}
 						}
 					}
@@ -273,20 +273,20 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<tr>
 						<td class="saludo1">Titulo Plantilla</td>
-						<td><input id="tituloplantilla" name="tituloplantilla" type="text" size="100" value="<?php echo $_POST[tituloplantilla]; ?>"></td>
+						<td><input id="tituloplantilla" name="tituloplantilla" type="text" size="100" value="<?php echo $_POST['tituloplantilla']; ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Contenido Plantilla</td>
-						<td><textarea id="plantilla" name="plantilla" cols="100" rows="20"><?php echo $_POST[plantilla]; ?></textarea></td>
+						<td><textarea id="plantilla" name="plantilla" cols="100" rows="20"><?php echo $_POST['plantilla']; ?></textarea></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Cargar Archivo</td>
-						<td><input name="archivotexto" type="file" id="archivotexto" value="<?php echo $_POST[archivotexto] ?>" size="5"><input type="button" name="cargar" value=" Cargar " onClick="cargarotro()"><input name="cargafile" type="hidden" value=" <?php echo $_POST[cargafile] ?>"></td>
+						<td><input name="archivotexto" type="file" id="archivotexto" value="<?php echo $_POST['archivotexto'] ?>" size="5"><input type="button" name="cargar" value=" Cargar " onClick="cargarotro()"><input name="cargafile" type="hidden" value=" <?php echo $_POST['cargafile'] ?>"></td>
 					</tr>
 					<tr>
 						<td colspan="4">
 							<?php
-							if ($_POST[cargafile] == 1) {
+							if ($_POST['cargafile'] == 1) {
 								//echo "<div>mof:   ".$_POST[archivotexto]."</div>";	
 								//echo "<div>archivo:   ".$_FILES['archivotexto']['tmp_name']."</div>";	
 								if ($_FILES['archivotexto']['tmp_name']) {
@@ -300,11 +300,11 @@ date_default_timezone_set("America/Bogota");
 											$plantilla = addslashes($plantilla);
 											$plantilla = str_replace('\r', '\\r', $plantilla);
 											$plantilla = str_replace('\t', '\\t', $plantilla);
-											echo "P:" . count($_POST[listavariables]);
-											for ($x = 0; $x < count($_POST[listavariables]); $x++) {
-												$busca = "@" . $_POST[listavariables][$x] . "@";
+											echo "P:" . count($_POST['listavariables']);
+											for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+												$busca = "@" . $_POST['listavariables'][$x] . "@";
 												echo "<br>B:" . $busca;
-												$plantilla = preg_replace("/" . $busca . "/", $_POST[listavariablesv][$x], $plantilla);
+												$plantilla = preg_replace("/" . $busca . "/", $_POST['listavariablesv'][$x], $plantilla);
 											}
 											$nombre_def = "nuevo.DOC";
 											$nomnuevo = "nuevoplantilla";
@@ -332,7 +332,7 @@ EOF_RTF;
 					</tr>
 				</table>
 				<?php
-				if ($_POST[oculto] == '2') {
+				if ($_POST['oculto'] == '2') {
 					$namearch = "plantillas_contratacion/$_POST[tituloplantilla].txt";
 					$linkbd = conectar_bd();
 					$sqlr = "insert into contraplantillas (nombre_plantilla,titulo_plantilla,archivo_plantilla,estado) values ('$_POST[tituloplantilla]','$_POST[tituloplantilla]','$namearch','S')";
@@ -340,13 +340,13 @@ EOF_RTF;
 						echo "<div class='saludo1'>NO SE GUARDO LA PLANTILLA <img src='imagenes\alert.png'> $namearch " . mysql_error($linkbd) . "</div>";
 					} else {
 						$Descriptor1 = fopen($namearch, "w+");
-						fputs($Descriptor1, "" . strtoupper($_POST[tituloplantilla]) . "\r\n");
-						fputs($Descriptor1, $_POST[plantilla] . "\r\n");
+						fputs($Descriptor1, "" . strtoupper($_POST['tituloplantilla']) . "\r\n");
+						fputs($Descriptor1, $_POST['plantilla'] . "\r\n");
 						fclose($Descriptor1);
 						echo "<div class='saludo1'>PLANTILLA CREADA <img src='imagenes\confirm.png'> <a href='$namearch' target='_BLANK'>$namearch</a></div>";
 						$id = mysql_insert_id();
-						for ($x = 0; $x < count($_POST[listavariables]); $x++) {
-							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST[listavariables][$x] . "')";
+						for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST['listavariables'][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 						}
 					}

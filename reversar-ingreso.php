@@ -37,10 +37,10 @@ $linkbd = conectar_bd();
 <body>
     <form name="form2" action="" method="post">
         <?php
-        if ($_POST[oculto] == '') {
-            $_POST[numpos] = 0;
-            $_POST[numres] = 10;
-            $_POST[nummul] = 0;
+        if ($_POST['oculto'] == '') {
+            $_POST['numpos'] = 0;
+            $_POST['numres'] = 10;
+            $_POST['nummul'] = 0;
         }
         ?>
         <table class="inicio" aling="center">
@@ -51,42 +51,42 @@ $linkbd = conectar_bd();
             <tr>
                 <td class="saludo1" style="width:15%">N&uacute;mero Ingreso:</td>
                 <td>
-                    <input type="search" name="numero" value="<?php echo $_POST[numero]; ?>" />
+                    <input type="search" name="numero" value="<?php echo $_POST['numero']; ?>" />
                     <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                 </td>
             </tr>
         </table>
         <input type="hidden" name="oculto" id="oculto" value="1">
-        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
         <div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
             <?php
             $crit1 = "";
-            if ($_POST[numero] != "") {
+            if ($_POST['numero'] != "") {
                 $crit1 = " and (tesosinidentificar.id_recaudo like '%$_POST[numero]%') ";
             }
             $sqlr = "SELECT tesosinidentificar.id_recaudo, tesosinidentificar.concepto, tesosinidentificar.tercero, tesosinidentificar.fecha, tesosinidentificar.estado, tesosinidentificar.valortotal FROM tesosinidentificar WHERE tesosinidentificar.estado='S' AND tesosinidentificar.tipo_mov='201' $crit1 ";
             $resp = mysql_query($sqlr, $linkbd);
-            $_POST[numtop] = mysql_num_rows($resp);
-            $nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+            $_POST['numtop'] = mysql_num_rows($resp);
+            $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
             $cond2 = "";
-            if ($_POST[numres] != "-1") {
+            if ($_POST['numres'] != "-1") {
                 $cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
             }
             $sqlr = "SELECT tesosinidentificar.id_recaudo, tesosinidentificar.concepto, tesosinidentificar.tercero, tesosinidentificar.fecha, tesosinidentificar.estado, tesosinidentificar.valortotal, tesosinidentificar.banco, tesosinidentificar.ncuentaban FROM tesosinidentificar WHERE tesosinidentificar.estado='S' AND tesosinidentificar.tipo_mov='201' $crit1 $crit2 order by tesosinidentificar.id_recaudo desc $cond2 ";
             //echo $sqlr;
             $resp = mysql_query($sqlr, $linkbd);
             $con = 1;
-            $numcontrol = $_POST[nummul] + 1;
-            if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+            $numcontrol = $_POST['nummul'] + 1;
+            if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
                 $imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
             } else {
                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
             }
-            if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+            if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
                 $imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
                 $imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
             } else {
@@ -100,32 +100,32 @@ $linkbd = conectar_bd();
                         <td class='submenu' style='width:2cm;'>
                             <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
                                 <option value='10'";
-            if ($_POST[renumres] == '10') {
+            if ($_POST['renumres'] == '10') {
                 echo 'selected';
             }
             echo ">10</option>
                                 <option value='20'";
-            if ($_POST[renumres] == '20') {
+            if ($_POST['renumres'] == '20') {
                 echo 'selected';
             }
             echo ">20</option>
                                 <option value='30'";
-            if ($_POST[renumres] == '30') {
+            if ($_POST['renumres'] == '30') {
                 echo 'selected';
             }
             echo ">30</option>
                                 <option value='50'";
-            if ($_POST[renumres] == '50') {
+            if ($_POST['renumres'] == '50') {
                 echo 'selected';
             }
             echo ">50</option>
                                 <option value='100'";
-            if ($_POST[renumres] == '100') {
+            if ($_POST['renumres'] == '100') {
                 echo 'selected';
             }
             echo ">100</option>
                                 <option value='-1'";
-            if ($_POST[renumres] == '-1') {
+            if ($_POST['renumres'] == '-1') {
                 echo 'selected';
             }
             echo ">Todos</option>
@@ -144,7 +144,7 @@ $linkbd = conectar_bd();
             while ($row = mysql_fetch_row($resp)) {
                 $banco = '';
                 $detalle = $row[2];
-                $con2 = $con + $_POST[numpos];
+                $con2 = $con + $_POST['numpos'];
                 $banco = buscabancocn($row[7], $row[6]);
                 echo "
                     <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],'$row[1]',$row[5],$row[6],$banco)\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

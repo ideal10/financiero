@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -57,9 +57,9 @@ date_default_timezone_set("America/Bogota");
       </tr>
       <tr>
         <td class="saludo1">Codigo:</td>
-        <td><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="100" size="30" onKeyUp="return tabular(event,this)"></td>
+        <td><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="100" size="30" onKeyUp="return tabular(event,this)"></td>
         <td class="saludo1">Nombre:</td>
-        <td><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="100" onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" value="1"></td>
+        <td><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="100" onKeyUp="return tabular(event,this)"><input type="hidden" name="oculto" value="1"></td>
       </tr>
       <tr>
         <td></td>
@@ -68,11 +68,11 @@ date_default_timezone_set("America/Bogota");
   </form>
   <?php
   $oculto = $_POST['oculto'];
-  if ($_POST[oculto]) {
+  if ($_POST['oculto']) {
     $linkbd = conectar_bd();
-    if ($_POST[nombre] != "") {
+    if ($_POST['nombre'] != "") {
       $nr = "1";
-      $sqlr = "INSERT INTO pptofutcoding (codigo,nombre)VALUES ('$_POST[codigo]','" . $_POST[nombre] . "')";
+      $sqlr = "INSERT INTO pptofutcoding (codigo,nombre)VALUES ('$_POST[codigo]','" . $_POST['nombre'] . "')";
       //echo "sqlr:".$sqlr;
       if (!mysql_query($sqlr, $linkbd)) {
         echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

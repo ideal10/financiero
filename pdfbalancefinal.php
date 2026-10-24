@@ -21,11 +21,11 @@ public function Header()
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(31);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nomemp],0,0,'C'); 
+    $this->Cell(50,5,''.$_POST['nomemp'],0,0,'C'); 
 	$this->SetFont('Arial','B',8);
 	$this->SetY(35);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nit],0,0,'C'); //Cuadro Izquierda
+    $this->Cell(50,5,''.$_POST['nit'],0,0,'C'); //Cuadro Izquierda
 
 
     //*****************************************************************************************************************************
@@ -37,7 +37,7 @@ public function Header()
     $this->SetFont('Arial','B',10);
 	$this->SetY(31);
     $this->Cell(54);
-	$this->Cell(135,5,'Desde: '.$_POST[inicial].' Hasta:'.$_POST[finalf],0,0,'C');
+	$this->Cell(135,5,'Desde: '.$_POST['inicial'].' Hasta:'.$_POST['finalf'],0,0,'C');
 
 //********************************************************************************************************************************
 	$this->line(10.1,42,209,42);
@@ -98,7 +98,7 @@ $con=0;
 
 
 //while ($con<15)
-while ($con<count($_POST[dcuentas]))
+while ($con<count($_POST['dcuentas']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
@@ -107,17 +107,17 @@ while ($con<count($_POST[dcuentas]))
 	}
 	
 
-    $pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(22,4,''.$_POST['dcuentas'][$con],0,0,'L',1);//descrip
 
-    $pdf->Cell(53,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
+    $pdf->Cell(53,4,substr(''.$_POST['dncuentas'][$con],0,25),0,0,'L',1);//descrip
 
-$pdf->Cell(31,4,''.$_POST[saldoant][$con],0,0,'R',1);//descrip
+$pdf->Cell(31,4,''.$_POST['saldoant'][$con],0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.$_POST[ddebitos][$con],0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.$_POST['ddebitos'][$con],0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.$_POST[dcreditos][$con],0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.$_POST['dcreditos'][$con],0,0,'R',1);//descrip
 
-  $pdf->Cell(31,4,''.$_POST[saldofin][$con],0,0,'R',1);
+  $pdf->Cell(31,4,''.$_POST['saldofin'][$con],0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;

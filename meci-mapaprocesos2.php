@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -50,7 +50,7 @@ date_default_timezone_set("America/Bogota");
     $procesos[$row[0]][3] = $row[3];
     $procesos[$row[0]][4] = $row[4];
   }
-  $_POST[codigo] = $mx + 1;
+  $_POST['codigo'] = $mx + 1;
   ?>
   <div class="row">}
     <div class="panel panel-primary" style="margin-left: 20px;margin-right: 20px;  height: 95%"> <!-- panel panel-primary-->
