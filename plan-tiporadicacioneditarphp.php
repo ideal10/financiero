@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -93,15 +93,15 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[graidm] = $_GET[idtradica];
-			$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_RADICACION_AC' AND valor_inicial=" . $_POST[graidm];
+		if ($_POST['oculto'] == "") {
+			$_POST['graidm'] = $_GET['idtradica'];
+			$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_RADICACION_AC' AND valor_inicial=" . $_POST['graidm'];
 			$res = mysql_query($sqlr, $linkbd);
 			$rowEmp = mysql_fetch_assoc($res);
-			$_POST[granombrem] = $rowEmp[descripcion_valor];
-			$_POST[gratiempom] = $rowEmp[valor_final];
-			$_POST[gradescrm] = $rowEmp[descripcion_dominio];
-			$_POST[readjunto2] = $rowEmp[tipo];
+			$_POST['granombrem'] = $rowEmp['descripcion_valor'];
+			$_POST['gratiempom'] = $rowEmp['valor_final'];
+			$_POST['gradescrm'] = $rowEmp['descripcion_dominio'];
+			$_POST['readjunto2'] = $rowEmp['tipo'];
 		}
 		?>
 		<table class="inicio">
@@ -111,16 +111,16 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:6%">:&middot; Nombre:</td>
-				<td style="width:20%"><input type="text" name="granombrem" id="granombrem" style="width:100%" value="<?php echo $_POST[granombrem]; ?>" /></td>
+				<td style="width:20%"><input type="text" name="granombrem" id="granombrem" style="width:100%" value="<?php echo $_POST['granombrem']; ?>" /></td>
 				<td class="saludo1" style="width:12%">:&middot; Tiempo de Respuesta:</td>
-				<td style="width:7%"><input type="text" name="gratiempom" id="gratiempom" style="width:100%" value="<?php echo $_POST[gratiempom]; ?>" /></td>
+				<td style="width:7%"><input type="text" name="gratiempom" id="gratiempom" style="width:100%" value="<?php echo $_POST['gratiempom']; ?>" /></td>
 				<td class="saludo1" style="width:12%">:&middot; Requiere Adjunto:</td>
 				<td style="width:7%">
 					<select name="readjunto2" id="readjunto2">
-						<option value="S" <?php if ($_POST[readjunto2] == "S") {
+						<option value="S" <?php if ($_POST['readjunto2'] == "S") {
 												echo "SELECTED ";
 											} ?>>SI</option>
-						<option value="N" <?php if ($_POST[readjunto2] == "N") {
+						<option value="N" <?php if ($_POST['readjunto2'] == "N") {
 												echo "SELECTED ";
 											} ?>>NO</option>
 					</select>
@@ -128,13 +128,13 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%">:&middot; Descripci&oacute;n:</td>
-				<td colspan="3"><input name="gradescrm" type="text" id="gradescrm" style="width:100%" value="<?php echo $_POST[gradescrm]; ?>" /></td>
+				<td colspan="3"><input name="gradescrm" type="text" id="gradescrm" style="width:100%" value="<?php echo $_POST['gradescrm']; ?>" /></td>
 			</tr>
 		</table>
-		<input type="hidden" name="graidm" id="graidm" value="<?php echo $_POST[graidm]; ?>" />
+		<input type="hidden" name="graidm" id="graidm" value="<?php echo $_POST['graidm']; ?>" />
 		<input type="hidden" id="oculto" name="oculto" value="1">
 		<?php
-		if ($_POST[oculto2] == 2) {
+		if ($_POST['oculto2'] == 2) {
 			$sqlr = "UPDATE dominios SET  valor_final='$_POST[gratiempom]',descripcion_valor= '$_POST[granombrem]',tipo='$_POST[readjunto2]',descripcion_dominio='$_POST[gradescrm]' WHERE valor_inicial='$_POST[graidm]' AND  nombre_dominio='TIPO_RADICACION_AC'";
 			if (mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','1','Se Modifico con Exito El Tipo de Radicaci\xf3n');</script>";

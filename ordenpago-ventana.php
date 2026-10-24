@@ -46,7 +46,7 @@ require "funciones.inc";
 				<td><input name="numero" type="text" value="" size="40" onKeyPress="javascript:return solonumeros(event)">
 				</td>
 				<td><input type="submit" name="Submit" value="Buscar">
-					<input name="vigencia" type="hidden" value="<?php echo $_GET[vigencia] ?>">
+					<input name="vigencia" type="hidden" value="<?php echo $_GET['vigencia'] ?>">
 					<input name="oculto" type="hidden" value="1">
 				</td>
 			</tr>
@@ -59,8 +59,8 @@ require "funciones.inc";
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[numero] != "") {
-					$crit1 = " and (tesoordenpago.id_orden like '%" . $_POST[numero] . "%') ";
+				if ($_POST['numero'] != "") {
+					$crit1 = " and (tesoordenpago.id_orden like '%" . $_POST['numero'] . "%') ";
 				}
 				$sqlr = "select * from tesoordenpago where estado='S' " . $crit1 . " " . $crit2 . " order by id_orden";
 				$resp = mysql_query($sqlr, $linkbd);

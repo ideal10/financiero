@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -85,16 +85,16 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$sqlr = "Select * from contraanexos where id=$_GET[idproceso] ";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[codigo] = $row[0];
-				$_POST[nombre] = $row[1];
-				$_POST[estado] = $row[2];
-				$_POST[tipo] = $row[4];
+				$_POST['codigo'] = $row[0];
+				$_POST['nombre'] = $row[1];
+				$_POST['estado'] = $row[2];
+				$_POST['tipo'] = $row[4];
 			}
 		}
 		?>
@@ -105,9 +105,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Codigo:</td>
-				<td><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" size="3"></td>
+				<td><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" size="3"></td>
 				<td class="saludo1">Nombre</td>
-				<td><input name="nombre" value="<?php echo $_POST[nombre] ?>" size="50"><input type="hidden" name="oculto" value="1"></td>
+				<td><input name="nombre" value="<?php echo $_POST['nombre'] ?>" size="50"><input type="hidden" name="oculto" value="1"></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tipo</td>
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 						while ($rowEmp = mysql_fetch_row($res)) {
 							echo "<option value= " . $rowEmp[0];
 							$i = $rowEmp[0];
-							if ($i == $_POST[tipo]) {
+							if ($i == $_POST['tipo']) {
 								echo "  SELECTED";
 							}
 							echo ">" . $rowEmp[0] . " - " . $rowEmp[1] . "</option>";
@@ -128,14 +128,14 @@ date_default_timezone_set("America/Bogota");
 					</select></td>
 				<td class="saludo1">Estado</td>
 				<td> <select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 					</select></td>
 			</tr>
 		</table>
 		<?php
 		//********guardar
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "update  contraanexos set nombre='$_POST[nombre]',estado ='$_POST[estado]', fase='$_POST[tipo]' where id=$_POST[codigo]  ";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>alert('ERROR EN LA CREACION DEL ANEXO');document.form2.nombre.focus();</script>";

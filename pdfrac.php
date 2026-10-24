@@ -49,61 +49,61 @@ public function Header()
 	$this->SetFont('Arial','',10);
 	$this->SetY(37);
     $this->Cell(10);
-    $this->Cell(145,5,'Contratista: '.$_POST[contratista],1,1,'L'); 
+    $this->Cell(145,5,'Contratista: '.$_POST['contratista'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(37);
     $this->Cell(155);
-    $this->Cell(40,5,'Orden: '.$_POST[orden],1,1,'L'); 
+    $this->Cell(40,5,'Orden: '.$_POST['orden'],1,1,'L'); 
 	//*************************************************************
     $this->SetFont('Arial','',10);
 	$this->SetY(42);
     $this->Cell(10);
-	$this->Cell(185,5,'Proyecto: '.$_POST[proyecto],1,0,'L');
+	$this->Cell(185,5,'Proyecto: '.$_POST['proyecto'],1,0,'L');
 //*****************************************************************************************************************************************
 	$this->SetFont('Arial','',10);
 	$this->SetY(47);
     $this->Cell(10);
-    $this->Cell(95,5,'Bloque: '.$_POST[bloque],1,1,'L'); 
+    $this->Cell(95,5,'Bloque: '.$_POST['bloque'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(47);
     $this->Cell(105);
-    $this->Cell(90,5,'Locacion: '.$_POST[locacion],1,1,'L'); 
+    $this->Cell(90,5,'Locacion: '.$_POST['locacion'],1,1,'L'); 
 //*************************************************************
 	$this->SetFont('Arial','',10);
 	$this->SetY(52);
     $this->Cell(10);
-    $this->Cell(95,5,'Especialidad: '.$_POST[especialidad],1,1,'L'); 
+    $this->Cell(95,5,'Especialidad: '.$_POST['especialidad'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(52);
     $this->Cell(105);
-    $this->Cell(90,5,'Supervisor: '.$_POST[supervisor],1,1,'L'); 
+    $this->Cell(90,5,'Supervisor: '.$_POST['supervisor'],1,1,'L'); 
 //*************************************************************
 	$this->SetFont('Arial','',10);
 	$this->SetY(57);
     $this->Cell(10);
-    $this->Cell(95,5,'Fecha Inicial: '.$_POST[fechaini],1,1,'L'); 
+    $this->Cell(95,5,'Fecha Inicial: '.$_POST['fechaini'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(57);
     $this->Cell(105);
-    $this->Cell(90,5,'Fecha Final: '.$_POST[fechafin],1,1,'L'); 
+    $this->Cell(90,5,'Fecha Final: '.$_POST['fechafin'],1,1,'L'); 
 //*************************************************************
 	$this->SetFont('Arial','',10);
 	$this->SetY(62);
     $this->Cell(10);
-    $this->Cell(95,5,'Fecha Reporte: '.$_POST[fecharep],1,1,'L'); 
+    $this->Cell(95,5,'Fecha Reporte: '.$_POST['fecharep'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(62);
     $this->Cell(105);
-    $this->Cell(90,5,'% Avance: '.$_POST[avance],1,1,'L'); 
+    $this->Cell(90,5,'% Avance: '.$_POST['avance'],1,1,'L'); 
 //*************************************************************
 	$this->SetFont('Arial','',10);
 	$this->SetY(67);
     $this->Cell(10);
-    $this->Cell(95,5,'Permisos Relacionados: '.$_POST[otrel],1,1,'L'); 
+    $this->Cell(95,5,'Permisos Relacionados: '.$_POST['otrel'],1,1,'L'); 
 	$this->SetFont('Arial','',10);
 	$this->SetY(67);
     $this->Cell(105);
-    $this->Cell(90,5,'OT Relacionados: '.$_POST[permrel],1,1,'L'); 
+    $this->Cell(90,5,'OT Relacionados: '.$_POST['permrel'],1,1,'L'); 
 //*************** actividades**********************************************
 	$this->SetFont('Arial','B',10);
 	$this->SetY(73);
@@ -135,19 +135,19 @@ $pdf=new PDF('P','mm','Letter');
 //$pdf->AliasNbPages();
 $pdf->AddPage();
 		$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION[acts]);$x++)
+	for ($x=0;$x<=count($_SESSION['acts']);$x++)
 	{
-	if ($_SESSION[acts][$x-1]!='')
+	if ($_SESSION['acts'][$x-1]!='')
 	{
     $pdf->SetY(73+($x*5));
     $pdf->Cell(10);
     $pdf->Cell(15,5,$x,1,1,'C');//v/u
     $pdf->SetY(73+($x*5));
     $pdf->Cell(25);
-    $pdf->Cell(155,5,$_SESSION[acts][$x-1],1,1,'L');//codigo
+    $pdf->Cell(155,5,$_SESSION['acts'][$x-1],1,1,'L');//codigo
     $pdf->SetY(73+($x*5));
     $pdf->Cell(180);
-    $pdf->Cell(15,5,ucwords(strtolower($_SESSION[horacts][$x-1])),1,1,'C');//descrip
+    $pdf->Cell(15,5,ucwords(strtolower($_SESSION['horacts'][$x-1])),1,1,'C');//descrip
 		}
 		}
 //*************** personal **************
@@ -170,22 +170,22 @@ $posiciony=(74+($x*5));
 	$pdf->Cell(15,5,'HORAS',1,0,'C','L');
 	//************************************
 			$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION[personal]);$x++)
+	for ($x=0;$x<=count($_SESSION['personal']);$x++)
 	{
-	if ($_SESSION[personal][$x-1]!='')
+	if ($_SESSION['personal'][$x-1]!='')
 	{
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(10);
     $pdf->Cell(15,5,$x,1,1,'C');//v/u
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(25);
-    $pdf->Cell(155,5,$_SESSION[personal][$x-1],1,1,'L');//codigo
+    $pdf->Cell(155,5,$_SESSION['personal'][$x-1],1,1,'L');//codigo
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(135);
-    $pdf->Cell(45,5,ucwords(strtolower($_SESSION[cargos][$x-1])),1,1,'C');//descrip
+    $pdf->Cell(45,5,ucwords(strtolower($_SESSION['cargos'][$x-1])),1,1,'C');//descrip
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(180);
-    $pdf->Cell(15,5,ucwords(strtolower($_SESSION[horapers][$x-1])),1,1,'C');//descrip
+    $pdf->Cell(15,5,ucwords(strtolower($_SESSION['horapers'][$x-1])),1,1,'C');//descrip
 		}
 		}
 $posiciony=($posiciony+1+($x*5));
@@ -207,22 +207,22 @@ $posiciony=($posiciony+1+($x*5));
 	$pdf->Cell(15,5,'CANT',1,0,'C','L');
 	//************************************
 			$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION[materiales]);$x++)
+	for ($x=0;$x<=count($_SESSION['materiales']);$x++)
 	{
-	if ($_SESSION[materiales][$x-1]!='')
+	if ($_SESSION['materiales'][$x-1]!='')
 	{
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(10);
     $pdf->Cell(15,5,$x,1,1,'C');//v/u
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(25);
-    $pdf->Cell(155,5,$_SESSION[materiales][$x-1],1,1,'L');//codigo
+    $pdf->Cell(155,5,$_SESSION['materiales'][$x-1],1,1,'L');//codigo
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(155);
-    $pdf->Cell(25,5,ucwords(strtolower($_SESSION[unidades][$x-1])),1,1,'C');//descrip
+    $pdf->Cell(25,5,ucwords(strtolower($_SESSION['unidades'][$x-1])),1,1,'C');//descrip
     $pdf->SetY($posiciony+($x*5));
     $pdf->Cell(180);
-    $pdf->Cell(15,5,ucwords(strtolower($_SESSION[cants][$x-1])),1,1,'C');//descrip
+    $pdf->Cell(15,5,ucwords(strtolower($_SESSION['cants'][$x-1])),1,1,'C');//descrip
 		}
 		}
 $posiciony=($posiciony+1+($x*5));
@@ -234,7 +234,7 @@ $posiciony=($posiciony+5);
 	$pdf->SetFont('Arial','',9);
 	$pdf->SetY($posiciony);
     $pdf->Cell(10);
-    $pdf->Cell(185,10,$_POST[notificaciones],1,1,'C','L'); 
+    $pdf->Cell(185,10,$_POST['notificaciones'],1,1,'C','L'); 
 $posiciony=($posiciony+11);
 	$pdf->SetFont('Arial','B',11);
 	$pdf->SetY($posiciony);
@@ -249,11 +249,11 @@ $posiciony=($posiciony+5);
 	$pdf->SetFont('Arial','',10);
 	$pdf->SetY($posiciony);
     $pdf->Cell(10);
-    $pdf->Cell(95,5,'Nombre: '.$_POST[nomcontra],1,1,'L','L'); 
+    $pdf->Cell(95,5,'Nombre: '.$_POST['nomcontra'],1,1,'L','L'); 
 	$pdf->SetFont('Arial','',10);
 	$pdf->SetY($posiciony);
     $pdf->Cell(105);
-    $pdf->Cell(90,5,'Nombre: '.$_POST[nombmante],1,1,'L','L'); 
+    $pdf->Cell(90,5,'Nombre: '.$_POST['nombmante'],1,1,'L','L'); 
 $posiciony=($posiciony+5);
 	$pdf->SetFont('Arial','',10);
 	$pdf->SetY($posiciony);
@@ -267,11 +267,11 @@ $posiciony=($posiciony+5);
 	$pdf->SetFont('Arial','',10);
 	$pdf->SetY($posiciony);
     $pdf->Cell(10);
-    $pdf->Cell(95,5,'Cargo: '.$_POST[cargocontra],1,1,'L','L'); 
+    $pdf->Cell(95,5,'Cargo: '.$_POST['cargocontra'],1,1,'L','L'); 
 	$pdf->SetFont('Arial','',10);
 	$pdf->SetY($posiciony);
     $pdf->Cell(105);
-    $pdf->Cell(90,5,'Cargo: '.$_POST[cargomante],1,1,'L','L'); 
+    $pdf->Cell(90,5,'Cargo: '.$_POST['cargomante'],1,1,'L','L'); 
 	//*************************************************************
 $pdf->Output();
 ?> 

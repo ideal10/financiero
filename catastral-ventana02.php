@@ -54,20 +54,20 @@ $linkbd = conectar_bd();
 		<div class="subpantalla" style="height:78.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[nombre] != "") {
-					$crit1 = " and (tesopredios.nombrepropietario  like '%" . $_POST[nombre] . "%') ";
+				if ($_POST['nombre'] != "") {
+					$crit1 = " and (tesopredios.nombrepropietario  like '%" . $_POST['nombre'] . "%') ";
 				}
-				if ($_POST[documento] != "") {
+				if ($_POST['documento'] != "") {
 					$crit2 = " and tesopredios.cedulacatastral like '%$_POST[documento]%' ";
 				}
-				if ($_POST[direccion] != "") {
-					$crit3 = " and (tesopredios.direccion  like '%" . $_POST[direccion] . "%') ";
+				if ($_POST['direccion'] != "") {
+					$crit3 = " and (tesopredios.direccion  like '%" . $_POST['direccion'] . "%') ";
 				}
-				if ($_POST[cedula] != "") {
-					$crit4 = " and (tesopredios.documento  like '%" . $_POST[cedula] . "%') ";
+				if ($_POST['cedula'] != "") {
+					$crit4 = " and (tesopredios.documento  like '%" . $_POST['cedula'] . "%') ";
 				}
 				$sqlr = "select *from tesopredios where tesopredios.estado='S' $crit1 $crit2 $crit3 $crit4 order by TESOPREDIOS.CEDULACATASTRAL, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
 				$resp = mysql_query($sqlr, $linkbd);

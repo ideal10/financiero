@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -153,79 +153,79 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	$linkbd = conectar_bd();
 	?>
 	<?php
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$linkbd = conectar_bd();
 		$sqlr = "Select *from acticlasificacion where codigo=$_GET[is]";
 		$res = mysql_query($sqlr, $linkbd);
 		//echo $sqlr;
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[numero] = $row[0];
-			$_POST[nombre] = $row[1];
-			$_POST[deprecia] = $row[2];
-			$_POST[agedep] = $row[3];
-			$_POST[estado] = $row[4];
+			$_POST['numero'] = $row[0];
+			$_POST['nombre'] = $row[1];
+			$_POST['deprecia'] = $row[2];
+			$_POST['agedep'] = $row[3];
+			$_POST['estado'] = $row[4];
 			$chk = "";
-			if ($_POST[deprecia] == 'S')
+			if ($_POST['deprecia'] == 'S')
 				$chk = 'checked';
 		}
 		$sqlr = "Select *from acticlasificacion_det where codigo=$_GET[is]";
 		$res = mysql_query($sqlr, $linkbd);
 		//echo $sqlr;
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[dcuentasdeb][] = $row[2];
-			$_POST[dcuentascred][] = $row[3];
-			$_POST[dcuentasact][] = $row[4];
-			$_POST[dcuentasper][] = $row[5];
-			$_POST[dncuentasdeb][] = buscacuenta($row[2]);
-			$_POST[dncuentascred][] = buscacuenta($row[3]);
-			$_POST[dncuentasact][] = buscacuenta($row[4]);
-			$_POST[dncuentasper][] = buscacuenta($row[5]);
-			$_POST[dccs][] = $row[6];
-			$_POST[estado] = $row[7];
+			$_POST['dcuentasdeb'][] = $row[2];
+			$_POST['dcuentascred'][] = $row[3];
+			$_POST['dcuentasact'][] = $row[4];
+			$_POST['dcuentasper'][] = $row[5];
+			$_POST['dncuentasdeb'][] = buscacuenta($row[2]);
+			$_POST['dncuentascred'][] = buscacuenta($row[3]);
+			$_POST['dncuentasact'][] = buscacuenta($row[4]);
+			$_POST['dncuentasper'][] = buscacuenta($row[5]);
+			$_POST['dccs'][] = $row[6];
+			$_POST['estado'] = $row[7];
 		}
 	}
 	?>
 	<form name="form2" method="post" action="acti-editarclasificacion.php">
 		<?php //**** busca cuenta
-		if ($_POST[bcd] == '1') {
-			$nresul = buscacuenta($_POST[cuentadeb]);
+		if ($_POST['bcd'] == '1') {
+			$nresul = buscacuenta($_POST['cuentadeb']);
 			if ($nresul != '') {
-				$_POST[ncuentadeb] = $nresul;
+				$_POST['ncuentadeb'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
-		if ($_POST[bccr] == '1') {
-			$nresul = buscacuenta($_POST[cuentacred]);
+		if ($_POST['bccr'] == '1') {
+			$nresul = buscacuenta($_POST['cuentacred']);
 			if ($nresul != '') {
-				$_POST[ncuentacred] = $nresul;
+				$_POST['ncuentacred'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
-		if ($_POST[bca] == '1') {
-			$nresul = buscacuenta($_POST[cuentact]);
+		if ($_POST['bca'] == '1') {
+			$nresul = buscacuenta($_POST['cuentact']);
 			if ($nresul != '') {
-				$_POST[ncuentact] = $nresul;
+				$_POST['ncuentact'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
-		if ($_POST[bcp] == '1') {
-			$nresul = buscacuenta($_POST[cuentaper]);
+		if ($_POST['bcp'] == '1') {
+			$nresul = buscacuenta($_POST['cuentaper']);
 			if ($nresul != '') {
-				$_POST[ncuentaper] = $nresul;
+				$_POST['ncuentaper'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		//**** busca centro costo
-		if ($_POST[bcc] == '1') {
-			$nresul = buscacentro($_POST[cc]);
+		if ($_POST['bcc'] == '1') {
+			$nresul = buscacentro($_POST['cc']);
 			if ($nresul != '') {
-				$_POST[ncc] = $nresul;
+				$_POST['ncc'] = $nresul;
 			} else {
-				$_POST[ncc] = "";
+				$_POST['ncc'] = "";
 			}
 		}
 		?>
@@ -237,15 +237,15 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			<tr>
 				<td width="119" class="saludo1">Codigo:</td>
 				<td width="197" valign="middle"><input type="text" id="numero" name="numero" size="10" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero'] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
 				<td width="119" class="saludo1">Nombre:</td>
 				<td width="197" valign="middle"><input type="text" id="nombre" name="nombre" size="80"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre'] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
 				<td class="saludo1">No Deprecia:</td>
 				<td><input name="deprecia" type="checkbox" value="S" <?php echo $chk; ?> onClick="deprec()"></td>
 				<td class="saludo1">A&ntilde;os Depreciacion:</td>
 				<td colspan="2" valign="middle"><input type="text" id="agedep" name="agedep" size="3" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[agedep] ?>" onClick="document.getElementById('agedep').focus();document.getElementById('agedep').select();"></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['agedep'] ?>" onClick="document.getElementById('agedep').focus();document.getElementById('agedep').select();"></td>
 			</tr>
 		</table>
 		<table class="inicio">
@@ -255,12 +255,12 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			<tr>
 				<td class="saludo1">Cuenta Activos:</td>
 				<td valign="middle"><input type="text" id="cuentact" name="cuentact" size="6" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(3)" value="<?php echo $_POST[cuentact] ?>" onClick="document.getElementById('cuentact').focus();document.getElementById('cuentact').select();"><input type="hidden" value="0" name="bca"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentact&nobjeto=ncuentact','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td><input name="ncuentact" type="text" id="ncuentact" value="<?php echo $_POST[ncuentact] ?>" size="70" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(3)" value="<?php echo $_POST['cuentact'] ?>" onClick="document.getElementById('cuentact').focus();document.getElementById('cuentact').select();"><input type="hidden" value="0" name="bca"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentact&nobjeto=ncuentact','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input name="ncuentact" type="text" id="ncuentact" value="<?php echo $_POST['ncuentact'] ?>" size="70" readonly></td>
 				<td class="saludo1">Cuenta Perdida:</td>
 				<td valign="middle"><input type="text" id="cuentaper" name="cuentaper" size="6" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(4)" value="<?php echo $_POST[cuentaper] ?>" onClick="document.getElementById('cuentaper').focus();document.getElementById('cuentaper').select();"><input type="hidden" value="0" name="bcp"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentaper&nobjeto=ncuentaper','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td><input id="ncuentaper" name="ncuentaper" type="text" value="<?php echo $_POST[ncuentaper] ?>" size="70" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(4)" value="<?php echo $_POST['cuentaper'] ?>" onClick="document.getElementById('cuentaper').focus();document.getElementById('cuentaper').select();"><input type="hidden" value="0" name="bcp"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentaper&nobjeto=ncuentaper','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input id="ncuentaper" name="ncuentaper" type="text" value="<?php echo $_POST['ncuentaper'] ?>" size="70" readonly></td>
 			</tr>
 			<tr>
 
@@ -275,7 +275,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
-							if ($i == $_POST[cc]) {
+							if ($i == $_POST['cc']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -283,10 +283,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						?>
 					</select>
 				</td>
-				<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"><input type="hidden" name="oculto" value="<?php echo $_POST[oculto] ?>"> </td>
+				<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"><input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>"> </td>
 			</tr>
 			<?php
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 			?>
 				<script>
 					//document.form2.cc.focus();
@@ -294,17 +294,17 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 			}
 
-			if ($_POST[bcd] == '1') {
-				$nresul = buscacuenta($_POST[cuentadeb]);
+			if ($_POST['bcd'] == '1') {
+				$nresul = buscacuenta($_POST['cuentadeb']);
 				if ($nresul != '') {
-					$_POST[ncuentadeb] = $nresul;
+					$_POST['ncuentadeb'] = $nresul;
 				?>
 					<script>
 						document.getElementById('cuentacred').focus();
 					</script>
 				<?php
 				} else {
-					$_POST[ncuentadeb] = "";
+					$_POST['ncuentadeb'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta Debito");
@@ -313,17 +313,17 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				}
 			}
-			if ($_POST[bccr] == '1') {
-				$nresul = buscacuenta($_POST[cuentacred]);
+			if ($_POST['bccr'] == '1') {
+				$nresul = buscacuenta($_POST['cuentacred']);
 				if ($nresul != '') {
-					$_POST[ncuentacred] = $nresul;
+					$_POST['ncuentacred'] = $nresul;
 				?>
 					<script>
 						document.getElementById('cuentact').focus();
 					</script>
 				<?php
 				} else {
-					$_POST[ncuentacred] = "";
+					$_POST['ncuentacred'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta Credito");
@@ -332,17 +332,17 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				}
 			}
-			if ($_POST[bca] == '1') {
-				$nresul = buscacuenta($_POST[cuentact]);
+			if ($_POST['bca'] == '1') {
+				$nresul = buscacuenta($_POST['cuentact']);
 				if ($nresul != '') {
-					$_POST[ncuentact] = $nresul;
+					$_POST['ncuentact'] = $nresul;
 				?>
 					<script>
 						document.getElementById('cuentaper').focus();
 					</script>
 				<?php
 				} else {
-					$_POST[ncuentact] = "";
+					$_POST['ncuentact'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta Activo");
@@ -351,17 +351,17 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				}
 			}
-			if ($_POST[bcp] == '1') {
-				$nresul = buscacuenta($_POST[cuentaper]);
+			if ($_POST['bcp'] == '1') {
+				$nresul = buscacuenta($_POST['cuentaper']);
 				if ($nresul != '') {
-					$_POST[ncuentaper] = $nresul;
+					$_POST['ncuentaper'] = $nresul;
 				?>
 					<script>
 						document.getElementById('cc').focus();
 					</script>
 				<?php
 				} else {
-					$_POST[ncuentaper] = "";
+					$_POST['ncuentaper'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta Perdida");
@@ -371,10 +371,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				}
 			}
 			//*** centro  costo
-			if ($_POST[bcc] == '1') {
-				$nresul = buscacentro($_POST[cc]);
+			if ($_POST['bcc'] == '1') {
+				$nresul = buscacentro($_POST['cc']);
 				if ($nresul != '') {
-					$_POST[ncc] = $nresul;
+					$_POST['ncc'] = $nresul;
 				?>
 					<script>
 						document.getElementById('cuenta').focus();
@@ -382,7 +382,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					</script>
 				<?php
 				} else {
-					$_POST[ncc] = "";
+					$_POST['ncc'] = "";
 				?>
 					<script>
 						alert("Centro de Costos Incorrecto");
@@ -414,44 +414,44 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				</tr>
 				<?php
 				//echo "<br>posic:".$_POST[elimina];	 
-				if ($_POST[elimina] != '') {
-					$posi = $_POST[elimina];
+				if ($_POST['elimina'] != '') {
+					$posi = $_POST['elimina'];
 					//echo "<br>posic:".$_POST[elimina];
-					unset($_POST[dcuentasdeb][$posi]);
-					unset($_POST[dncuentasdeb][$posi]);
-					unset($_POST[dcuentascred][$posi]);
-					unset($_POST[dncuentascred][$posi]);
-					unset($_POST[dcuentasper][$posi]);
-					unset($_POST[dncuentasper][$posi]);
-					unset($_POST[dcuentasact][$posi]);
-					unset($_POST[dncuentasact][$posi]);
-					unset($_POST[dccs][$posi]);
-					$_POST[dcuentasdeb] = array_values($_POST[dcuentasdeb]);
-					$_POST[dncuentasdeb] = array_values($_POST[dncuentasdeb]);
-					$_POST[dcuentascred] = array_values($_POST[dcuentascred]);
-					$_POST[dncuentascred] = array_values($_POST[dncuentascred]);
-					$_POST[dcuentasper] = array_values($_POST[dcuentasper]);
-					$_POST[dncuentasper] = array_values($_POST[dncuentasper]);
-					$_POST[dcuentasact] = array_values($_POST[dcuentasact]);
-					$_POST[dncuentasact] = array_values($_POST[dncuentasact]);
+					unset($_POST['dcuentasdeb'][$posi]);
+					unset($_POST['dncuentasdeb'][$posi]);
+					unset($_POST['dcuentascred'][$posi]);
+					unset($_POST['dncuentascred'][$posi]);
+					unset($_POST['dcuentasper'][$posi]);
+					unset($_POST['dncuentasper'][$posi]);
+					unset($_POST['dcuentasact'][$posi]);
+					unset($_POST['dncuentasact'][$posi]);
+					unset($_POST['dccs'][$posi]);
+					$_POST['dcuentasdeb'] = array_values($_POST['dcuentasdeb']);
+					$_POST['dncuentasdeb'] = array_values($_POST['dncuentasdeb']);
+					$_POST['dcuentascred'] = array_values($_POST['dcuentascred']);
+					$_POST['dncuentascred'] = array_values($_POST['dncuentascred']);
+					$_POST['dcuentasper'] = array_values($_POST['dcuentasper']);
+					$_POST['dncuentasper'] = array_values($_POST['dncuentasper']);
+					$_POST['dcuentasact'] = array_values($_POST['dcuentasact']);
+					$_POST['dncuentasact'] = array_values($_POST['dncuentasact']);
 
-					$_POST[dccs] = array_values($_POST[dccs]);
+					$_POST['dccs'] = array_values($_POST['dccs']);
 				}
 
-				if ($_POST[agregadet] == '1') {
+				if ($_POST['agregadet'] == '1') {
 					$cuentacred = 0;
 					$cuentadeb = 0;
 					$diferencia = 0;
-					$_POST[dcuentasdeb][] = $_POST[cuentadeb];
-					$_POST[dncuentasdeb][] = $_POST[ncuentadeb];
-					$_POST[dcuentascred][] = $_POST[cuentacred];
-					$_POST[dncuentascred][] = $_POST[ncuentacred];
-					$_POST[dcuentasact][] = $_POST[cuentact];
-					$_POST[dncuentasact][] = $_POST[ncuentact];
-					$_POST[dcuentasper][] = $_POST[cuentaper];
-					$_POST[dncuentasper][] = $_POST[ncuentaper];
-					$_POST[dccs][] = $_POST[cc];
-					$_POST[agregadet] = 0;
+					$_POST['dcuentasdeb'][] = $_POST['cuentadeb'];
+					$_POST['dncuentasdeb'][] = $_POST['ncuentadeb'];
+					$_POST['dcuentascred'][] = $_POST['cuentacred'];
+					$_POST['dncuentascred'][] = $_POST['ncuentacred'];
+					$_POST['dcuentasact'][] = $_POST['cuentact'];
+					$_POST['dncuentasact'][] = $_POST['ncuentact'];
+					$_POST['dcuentasper'][] = $_POST['cuentaper'];
+					$_POST['dncuentasper'][] = $_POST['ncuentaper'];
+					$_POST['dccs'][] = $_POST['cc'];
+					$_POST['agregadet'] = 0;
 				?>
 					<script>
 						//document.form2.cuenta.focus();	
@@ -460,8 +460,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST[dcuentasdeb]); $x++) {
-					echo "<tr><td class='saludo2'  ><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='1'></td><td class='saludo2'><input name='dcuentasdeb[]' value='" . $_POST[dcuentasdeb][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasdeb[]' value='" . $_POST[dncuentasdeb][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentascred[]' value='" . $_POST[dcuentascred][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentascred[]' value='" . $_POST[dncuentascred][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasact[]' value='" . $_POST[dcuentasact][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasact[]' value='" . $_POST[dncuentasact][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasper[]' value='" . $_POST[dcuentasper][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasper[]' value='" . $_POST[dncuentasper][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+				for ($x = 0; $x < count($_POST['dcuentasdeb']); $x++) {
+					echo "<tr><td class='saludo2'  ><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='1'></td><td class='saludo2'><input name='dcuentasdeb[]' value='" . $_POST['dcuentasdeb'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasdeb[]' value='" . $_POST['dncuentasdeb'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentascred[]' value='" . $_POST['dcuentascred'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentascred[]' value='" . $_POST['dncuentascred'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasact[]' value='" . $_POST['dcuentasact'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasact[]' value='" . $_POST['dncuentasact'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasper[]' value='" . $_POST['dcuentasper'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasper[]' value='" . $_POST['dncuentasper'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 				}
 				?>
 				<tr></tr>
@@ -471,10 +471,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	</form>
 	<?php
 	//********** GUARDAR EL COMPROBANTE ***********
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "update acticlasificacion set  codigo='$_POST[numero]',nombre='$_POST[nombre]', deprecia='$_POST[deprecia]',  agedep=$_POST[agedep], estado='S' where codigo='$_POST[numero]'";
 		if (!mysql_query($sqlr, $linkbd)) {
@@ -483,8 +483,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito La Clasificacion <img src='imagenes\confirm.png' ></center></td></tr></table>";
 			$sqlr = "delete from acticlasificacion_det where codigo='$_POST[numero]'";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST[dccs]); $x++) {
-				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST[dcuentasdeb][$x] . "','" . $_POST[dcuentascred][$x] . "', '" . $_POST[dcuentasact][$x] . "', '" . $_POST[dcuentasper][$x] . "','" . $_POST[dccs][$x] . "','S')";
+			for ($x = 0; $x < count($_POST['dccs']); $x++) {
+				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST['dcuentasdeb'][$x] . "','" . $_POST['dcuentascred'][$x] . "', '" . $_POST['dcuentasact'][$x] . "', '" . $_POST['dcuentasper'][$x] . "','" . $_POST['dccs'][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);
 			}
 		}
