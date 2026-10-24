@@ -47,20 +47,20 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('K2', 'Estratos o Rangos Avaluo');
 
 $con=4;
-while ($con<count($_POST[codcath])+4) 
+while ($con<count((array) $_POST['codcath'])+4) 
 {
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue("A".$con, $con-3)
-	->setCellValueExplicit("B".$con, $_POST[codcath][$con-4], PHPExcel_Cell_DataType::TYPE_STRING)
-	->setCellValue("C".$con, $_POST[avaluoh][$con-4])
-	->setCellValue("D".$con, $_POST[documeh][$con-4])
-	->setCellValue("E".$con, $_POST[propieh][$con-4])
-	->setCellValue("F".$con, $_POST[direcch][$con-4])
-	->setCellValue("G".$con, $_POST[hah][$con-4])
-	->setCellValue("H".$con, $_POST[mt2h][$con-4])
-	->setCellValue("I".$con, $_POST[areconh][$con-4])
-	->setCellValue("J".$con, $_POST[tipoh][$con-4])
-	->setCellValue("K".$con, $_POST[estrath][$con-4]);
+	->setCellValueExplicit("B".$con, $_POST['codcath'][$con-4], PHPExcel_Cell_DataType::TYPE_STRING)
+	->setCellValue("C".$con, $_POST['avaluoh'][$con-4])
+	->setCellValue("D".$con, $_POST['documeh'][$con-4])
+	->setCellValue("E".$con, $_POST['propieh'][$con-4])
+	->setCellValue("F".$con, $_POST['direcch'][$con-4])
+	->setCellValue("G".$con, $_POST['hah'][$con-4])
+	->setCellValue("H".$con, $_POST['mt2h'][$con-4])
+	->setCellValue("I".$con, $_POST['areconh'][$con-4])
+	->setCellValue("J".$con, $_POST['tipoh'][$con-4])
+	->setCellValue("K".$con, $_POST['estrath'][$con-4]);
 	$objPHPExcel->getActiveSheet()->getStyle('E'.$con)->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
 	$con=$con+1;
 }

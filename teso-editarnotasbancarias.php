@@ -18,7 +18,7 @@ $scrtop = 26 * $totreg;
 
 $mensaje = '';
 //Validar si tiene permisos para modificar este documento
-$user = @$_SESSION[cedulausu];
+$user = @$_SESSION['cedulausu'];
 $permisoUsuario = new PermisoMovimientoControllers(@$user);
 //Funcion que consulta a la tabla de permisos con el ususario y nos trae estado "T"
 $permisoUsuario->getPermisos();
@@ -42,14 +42,14 @@ $centroCosto = $centroDeCosto->cc;
 
 //se instancia la clase Notas Bancarias para generar consecutivo
 $notaBancaria = new NotasBancariasController();
-$dataNotaBancariaCab = $notaBancaria->buscarNotaBancaria(@$_GET[idr]);
+$dataNotaBancariaCab = $notaBancaria->buscarNotaBancaria(@$_GET['idr']);
 $arrayFecha = explode("-", $dataNotaBancariaCab[0]["fecha"]);
-@$_POST[fecha] = $arrayFecha[2] . "/" . $arrayFecha[1] . "/" . $arrayFecha[0];
-@$_POST[concepto] = $dataNotaBancariaCab[0]["concepto"];
-@$_POST[maximo] = $notaBancaria->generarConsecutivo();
-@$_POST[minimo] = $notaBancaria->generarConsecutivoMin();
+@$_POST['fecha'] = $arrayFecha[2] . "/" . $arrayFecha[1] . "/" . $arrayFecha[0];
+@$_POST['concepto'] = $dataNotaBancariaCab[0]["concepto"];
+@$_POST['maximo'] = $notaBancaria->generarConsecutivo();
+@$_POST['minimo'] = $notaBancaria->generarConsecutivoMin();
 
-@$_POST[numeroNota] = @$_GET[idr];
+@$_POST['numeroNota'] = @$_GET['idr'];
 
 //se instancia la clase que consulta los gastos bancarios
 $gastoBancario = new GastoBancarioController();
@@ -187,7 +187,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                             <?php
                             for ($x = 0; $x < count($movimientos); $x++) {
                                 $codigoMov = $movimientos[$x]['id'] . $movimientos[$x]['codigo'];
-                                if ($codigoMov == @$_POST[tipoMovimiento]) {
+                                if ($codigoMov == @$_POST['tipoMovimiento']) {
                                     echo "<option value='" . $codigoMov . "' SELECTED>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
                                 } else {
                                     echo "<option value='" . $codigoMov . "'>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
@@ -209,12 +209,12 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                                 <button type="button" class="btn btn-primary containerBotonAtrasBoton" name="eliminar" id="eliminar" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $altura; ?>)"><i class="fas fa-arrow-alt-circle-left"></i></button>
                             </div>
                             <div class="col-6 containerCenter">
-                                <input type="text" name="numeroNota" id="numeroNota" class="form-control input__num1" aria-describedby="basic-addon1" value="<?php echo @$_POST[numeroNota]; ?>" readonly>
+                                <input type="text" name="numeroNota" id="numeroNota" class="form-control input__num1" aria-describedby="basic-addon1" value="<?php echo @$_POST['numeroNota']; ?>" readonly>
                             </div>
                             <div class="col-2 containerBotonAdelante">
                                 <button type="button" class="btn btn-primary" name="eliminar" id="eliminar" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $altura; ?>)"><i class="fas fa-arrow-alt-circle-right"></i></button>
-                                <input type="hidden" value="<?php echo @$_POST[maximo] ?>" name="maximo" id="maximo">
-                                <input type="hidden" value="<?php echo @$_POST[minimo] ?>" name="minimo" id="minimo">
+                                <input type="hidden" value="<?php echo @$_POST['maximo'] ?>" name="maximo" id="maximo">
+                                <input type="hidden" value="<?php echo @$_POST['minimo'] ?>" name="minimo" id="minimo">
                             </div>
 
                         </div>
@@ -223,7 +223,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                         </div>
                         <div class="col-2 container--crear__datos container row">
                             <div class="col-9">
-                                <input type="text" name="fecha" value="<?php echo @$_POST[fecha]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                             </div>
                             <div class="col-2 container--crear__datos--a">
                                 <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a>
@@ -237,7 +237,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                                 <option value="-1">Seleccione...</option>
                                 <?php
                                 for ($xx = 0; $xx < count($centroCosto); $xx++) {
-                                    if ($centroCosto[$xx]['id_cc'] == @$_POST[cc]) {
+                                    if ($centroCosto[$xx]['id_cc'] == @$_POST['cc']) {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "' SELECTED>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
                                     } else {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "'>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
@@ -252,7 +252,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                             <label for="" class="col-form-label label1">Concepto:</label>
                         </div>
                         <div class="col-5 container--crear__datos">
-                            <input type="text" name="concepto" id="concepto" class="form-control" value="<?php echo @$_POST[concepto]; ?>" placeholder="Objeto de la nota bancaria">
+                            <input type="text" name="concepto" id="concepto" class="form-control" value="<?php echo @$_POST['concepto']; ?>" placeholder="Objeto de la nota bancaria">
                         </div>
                         <div class="col-2 subtitulos--label">
                             <label for="" class="col-form-label label1">Doc. Banco:</label>
@@ -268,7 +268,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                         <div class="col-2 container--crear__datos">
                             <div class="row">
                                 <div class="col-10">
-                                    <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST[cuentaBancaria]; ?>" aria-describedby="basic-addon1" readonly>
+                                    <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST['cuentaBancaria']; ?>" aria-describedby="basic-addon1" readonly>
                                 </div>
                                 <div class="col-2 container--crear__datos--a" id="buscaCuenta">
                                     <a onClick="despliegamodal2('visible','1');" tittle="Cuenta Bancaria"><img src='imagenes/find02.png' style='width:20px;' /></a>
@@ -276,7 +276,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                             </div>
                         </div>
                         <div class="col-7">
-                            <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST[nbanco]; ?>" readonly>
+                            <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST['nbanco']; ?>" readonly>
                         </div>
                     </div>
                     <div class="container row">

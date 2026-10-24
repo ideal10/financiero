@@ -626,7 +626,7 @@ titlepag();
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<tr>
 								<td class='saludo2'>
@@ -694,7 +694,7 @@ titlepag();
 
 			//Tipo compuesto	
 			if ($_POST['tipo'] == 'C') {
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlr = "INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,fuente)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','" . $_POST['cuentaClasificadora'][$x] . "','S','" . $_POST['dfuentes'][$x] . "')";
 					mysqli_query($linkbd, $sqlr);
 				}

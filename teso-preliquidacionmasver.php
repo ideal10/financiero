@@ -52,7 +52,7 @@
 	}
 	$pdf->setBarcode(date('Y-m-d H:i:s'));
 	$linkbd=conectar_bd();
-	$codigopre=$_GET[codimpre];
+	$codigopre=$_GET['codimpre'];
 	$sqlr1="SELECT numinicial,numfinal,fecha,fechades FROM tesopreliquidacion_gen WHERE codpregen='$codigopre'";
 	$resp1 = mysql_query($sqlr1,$linkbd);
 	$row1 =mysql_fetch_row($resp1);
@@ -107,7 +107,7 @@
 		$pdf->SetY(47);
 		$pdf->Cell(50,4,$row2[2],0,0,'L');
 		$pdf->Cell(90,4,substr(strtoupper($row2[6]),0,80),0,0,'L');
-		$pdf->Cell(50,4,$_POST[vereda],0,0,'L');
+		$pdf->Cell(50,4,$_POST['vereda'],0,0,'L');
 		$pdf->Line(10,53,200,53);
 		$pdf->SetY(54);
 		$pdf->Cell(80,4,utf8_encode('NOMBRE'),0,0,'L');

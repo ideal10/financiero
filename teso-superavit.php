@@ -378,7 +378,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['dgastos'][] = $val4;
 						}
 					}
-					echo count($_POST['dcuentas']);
+					echo count((array) $_POST['dcuentas']);
 				}
 				echo "
 						<script>
@@ -437,7 +437,7 @@ date_default_timezone_set("America/Bogota");
 			<input type='hidden' name='elimina' id='elimina'>
 			<?php
 			//echo "<TR><TD>t :".$_POST[dcuentas][0]."</TD></TR>";
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				echo "
 						<tr>
 							<td class='saludo2'>
@@ -507,7 +507,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado el Superavit con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					}
 					//echo count($_POST[dcuentas]);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST['dcuentas'][$x] . "','','Superavit','" . $_POST['dgastos'][$x] . "',0,'1','$_POST[vigencia]',24,$_POST[numero],1,'','','$fechaf')";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "insert into pptosuperavit_detalle (vigencia,consvigencia,cuenta,valor,estado) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "'," . $_POST['dgastos'][$x] . ",'S')";

@@ -379,7 +379,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
                             <tr class='$iter' style='text-transform:uppercase'>
@@ -413,7 +413,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>alert('ERROR EN LA CREACION DEL ANEXO');</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					//ECHO $_POST[dnvars][$x];
 					if ($_POST['estadosub'][$x] == "T") {
 						$sqlr = "insert into teso_clasificapredios(codigo,nombre,estado,id_rango,nom_rango) values ('" . $_POST['codigo'] . "','" . $_POST['nombre'] . "','S','" . $_POST['dids'][$x] . "','" . $_POST['dnvars'][$x] . "') ";
