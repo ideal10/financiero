@@ -21,6 +21,11 @@
             "ams/Helpers.php"
         ]
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Tools\\Rector\\": "tools/rector/"
+        }
+    },
     "require-dev": {
         "rector/rector": "^2.7"
     }

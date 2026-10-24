@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php73\Rector\ConstFetch\SensitiveConstantNameRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
+use Tools\Rector\QuoteBareWordArrayKeyRector;
 
 /**
  * Upgrades the legacy codebase to PHP 8.5 syntax and semantics.
@@ -55,6 +56,7 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__.'/rector.php',
+        __DIR__.'/tools/rector',
         // Per-environment, gitignored credentials files.
         __DIR__.'/zxy.inc.php',
         __DIR__.'/zzz.php',
@@ -73,5 +75,22 @@ return RectorConfig::configure()
     ])
     ->withFileExtensions(['php', 'inc'])
     ->withPhpSets(php85: true)
+    // Constants defined by shared includes, so a bare word with one of these
+    // names in another file is a real constant. Names a file defines itself
+    // are detected by the rule.
+    ->withConfiguredRule(QuoteBareWordArrayKeyRector::class, [
+        // dirs.php
+        'ROOT_PATH', 'CONTROLLERS_PATH', 'MODELS_PATH', 'VENDOR_PATH',
+        // Librerias/core/Helpers.php
+        'ESTADOS', 'BASE_URL', 'CANT_BTNS', 'URL',
+        // funciones.inc
+        'URL_LEGACY', 'BASE_URL_LEGACY',
+        // ams/Helpers.php
+        'AMS_API_PATH',
+        // Modelos/Tesoreria/{Predial,Industria}/Contabilidad*Shared.php
+        'PREDIAL_TIPO_COMP_RECIBO_CAJA', 'PREDIAL_CENTRO_COSTO', 'PREDIAL_CAMPO_POR_CONCEPTO',
+        'ICA_TIPO_COMP_RECIBO_CAJA', 'ICA_TIPO_RECIBO', 'ICA_CENTRO_COSTO',
+        'ICA_SECCION_PRESUPUESTAL_DEFECTO', 'ICA_TOLERANCIA_REDONDEO',
+    ])
     // Legacy pages run to thousands of lines; give each worker room.
     ->withParallel(timeoutSeconds: 600, maxNumberOfProcess: 16, jobSize: 10);
