@@ -47,9 +47,9 @@ class SeguimientoPaa extends Controllers{
         if(checkPermiso("r", "almacen/informes/seguimiento/paa")) {
             $vigencias = getVigencias("N");
 
-            $arrResponse = array(
+            $arrResponse = [
                 "vigencias" => $vigencias
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -59,9 +59,9 @@ class SeguimientoPaa extends Controllers{
             $vigencia = $_POST['vigencia'];
             $dataPlan = $this->model->getDataPlanAnualAdquisicion($vigencia);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $dataPlan
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

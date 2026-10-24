@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
 				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 				</td>
@@ -281,10 +281,10 @@ date_default_timezone_set("America/Bogota");
 						$cond = "";
 					$sqlr2 = "Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf, pptocuentas.regalias, dominios.tipo from pptocuentas, dominios where dominios.descripcion_valor=pptocuentas.clasificacion AND dominios.nombre_dominio='CLASIFICACION_RUBROS' AND (dominios.tipo='I') and (pptocuentas.vigencia='" . $vigusu . "' or  pptocuentas.vigenciaf='" . $vigusu . "') $cond ORDER BY pptocuentas.cuenta ASC ";
 					//echo $sqlr2;
-					$pctas = array();
-					$tpctas = array();
-					$pctasvig1 = array();
-					$pctasvig2 = array();
+					$pctas = [];
+					$tpctas = [];
+					$pctasvig1 = [];
+					$pctasvig2 = [];
 					$rescta = mysql_query($sqlr2, $linkbd);
 					while ($row = mysql_fetch_row($rescta)) {
 						$pctas[] = $row[0];
@@ -579,10 +579,10 @@ date_default_timezone_set("America/Bogota");
 						$cond = "";
 					$sqlr2 = "Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf, dominios.tipo from pptocuentas, dominios where dominios.descripcion_valor=pptocuentas.clasificacion AND dominios.nombre_dominio='CLASIFICACION_RUBROS' AND (dominios.tipo='I') and (pptocuentas.vigencia='" . $vigusu . "' or  pptocuentas.vigenciaf='" . $vigusu . "') $cond ORDER BY pptocuentas.cuenta ASC ";
 					//echo "$sqlr2";
-					$pctas = array();
-					$tpctas = array();
-					$pctasvig1 = array();
-					$pctasvig2 = array();
+					$pctas = [];
+					$tpctas = [];
+					$pctasvig1 = [];
+					$pctasvig2 = [];
 					$rescta = mysql_query($sqlr2, $linkbd);
 					while ($row = mysql_fetch_row($rescta)) {
 						$pctas[] = $row[0];

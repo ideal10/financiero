@@ -175,8 +175,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST[ntercero] = "";
 			}
 		}
-		if (!isset($_POST[vautorizadoh]))
-			$_POST[vautorizadoh] = 0;
+		$_POST[vautorizadoh] ??= 0;
 		?>
 		<table class="inicio" align="center">
 			<tr>

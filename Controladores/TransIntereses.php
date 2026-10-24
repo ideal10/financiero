@@ -72,7 +72,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['mes']) || empty($_POST['vigencia'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $intMes = intval($_POST['mes']);
@@ -90,15 +90,15 @@
                         if($request > 0){
                             if($opcion == 1){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",13,"Crear",$request,"Intereses","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("trans_auditoria","trans_funciones_id",13,"Editar",$intConsecutivo,"Intereses","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request == "existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Ya existe el interés para el mes y vigencia seleccionada.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ya existe el interés para el mes y vigencia seleccionada."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -108,9 +108,9 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "vigencias"=>$this->model->selectVigencias()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -120,9 +120,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("interes","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("interes","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("interes","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("interes","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -141,7 +141,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -16,11 +16,11 @@
 				$out['datosproceso'] = $datosproceso;
 			}break;
 			case 'buscaTM':{
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT id, codigo, descripcion FROM tipo_movdocumentos WHERE codigo = '01' AND modulo = '3'";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$idcod = $row[0].$row[1];
 					array_push($datos, $row[0]);//id
 					array_push($datos, $row[1]);//codigo
@@ -31,11 +31,11 @@
 				$out['datosproceso'] = $datosproceso;
 			}break;
 			case 'buscaCC':{
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S' AND entidad = 'S'";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					array_push($datos, $row[0]);//id
 					array_push($datos, $row[1]);//nombre
 					array_push($datosproceso, $datos);
@@ -46,11 +46,11 @@
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$cc = $_POST['cc'];
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT codigo, nombre, tipo FROM tesogastosbancarios WHERE estado = 'S'";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$varaux = "$row[2] - $row[0]";
 
 					$sqlcon = "SELECT concepto FROM tesogastosbancarios_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesogastosbancarios_det WHERE codigo = '$row[0]' AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S') AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S'";
@@ -77,7 +77,7 @@
 				$out['datosproceso'] = $datosproceso;
 			}break;
 			case 'buscaCU':{
-				$datosproceso = array();
+				$datosproceso = [];
 				if($_POST['cuenta'] != ''){
 					$crit1="AND TB3.nombre LIKE '%".$_POST['cuenta']."%'";
 				}else{
@@ -90,7 +90,7 @@
 				WHERE TB2.estado='S' $crit1 ORDER BY TB3.cuenta, TB1.cedulanit";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					array_push($datos, $row[0]);//razon social
 					array_push($datos, $row[1]);//nombre cuenta
 					array_push($datos, $row[2]);//cuenta contable
@@ -102,7 +102,7 @@
 				$out['datosproceso'] = $datosproceso;
 			}break;
 			case 'vCuenta':{
-				$datosproceso = array();
+				$datosproceso = [];
 				$ntercero = $codigo = $doctercero = '';
 				$sql = "SELECT cuenta, tercero FROM tesobancosctas WHERE ncuentaban = '".$_POST['cuenta']."'";
 				$res = mysqli_query($linkbd, $sql);
@@ -199,7 +199,7 @@
 				}
 			}break;
 			case 'vNotas':{
-				$datosproceso = array();
+				$datosproceso = [];
 				if($_POST['vnnotas'] != ''){
 					$condi = "id_comp = '".$_POST['vnnotas']."'";
 				}else{
@@ -210,7 +210,7 @@
 				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE $condi ORDER BY id_comp DESC";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$sqldet = "SELECT SUM(valor) FROM tesonotasbancarias_det WHERE 	id_notabancab = '$row[0]'";
 					$resdet = mysqli_query($linkbd, $sqldet);
 					$rowdet = mysqli_fetch_row($resdet);
@@ -246,7 +246,7 @@
 				$out['datosproceso'] = $valida;
 			}break;
 			case 'inicioEditar':{
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT fecha, estado, concepto, tipo_mov FROM tesonotasbancarias_cab WHERE id_comp = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd, $sql);
 				$row = mysqli_fetch_row($res);
@@ -265,11 +265,11 @@
 			case 'cargaDT':{
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT id_notabandet, docban, cc, tercero, gastoban, valor, estado, tipo_mov, ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$sql1 = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.tipo, TB1.cedulanit
 					FROM terceros AS TB1
 					INNER JOIN tesobancosctas AS TB2 ON TB2.tercero = TB1.cedulanit
@@ -318,7 +318,7 @@
 				$out['datosproceso'] = $datosproceso;
 			}break;
 			case 'nbMyMr':{
-				$datosproceso = array();
+				$datosproceso = [];
 				$sql = "SELECT MAX(id_comp), MIN(id_comp) FROM tesonotasbancarias_cab";
 				$res = mysqli_query($linkbd, $sql);
 				$row = mysqli_fetch_row($res);

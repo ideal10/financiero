@@ -15,22 +15,22 @@
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
 	
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 
-    $styleArray = array(
-		"font"  => array(
+    $styleArray = [
+		"font"  => [
 		"bold" => false,
-		"color" => array("rgb" => "FF0000"),
+		"color" => ["rgb" => "FF0000"],
 		"size"  => 12,
 		"name" => "Verdana"
-		));
+		]];
 
     $tablaPorServicio = 1;
     $tot = 0;
@@ -43,7 +43,7 @@
         $cont+=1;
         
         if($serv != $_POST['servicio'][$ij]){
-            
+
             if($tablaPorServicio == 0){
                 $tot = 1;
             }

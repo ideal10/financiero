@@ -37,11 +37,11 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A1:A2')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:G3')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
@@ -54,14 +54,14 @@
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('22C6CB');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-			'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+			'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);

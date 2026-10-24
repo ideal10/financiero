@@ -422,9 +422,9 @@ date_default_timezone_set("America/Bogota");
                                     unset($_POST['dcoding']);
                                     unset($_POST['dncoding']);
                                     unset($_POST['dvalores']);
-                                    $_POST['dcoding'] = array();
-                                    $_POST['dncoding'] = array();
-                                    $_POST['dvalores'] = array();
+                                    $_POST['dcoding'] = [];
+                                    $_POST['dncoding'] = [];
+                                    $_POST['dvalores'] = [];
 
                                     $_POST['trec'] = 'PREDIAL';
 
@@ -472,9 +472,9 @@ date_default_timezone_set("America/Bogota");
                                 break;
                             case 2: //***********INDUSTRIA Y COMERCIO
                                 {
-                                    $_POST['dcoding'] = array();
-                                    $_POST['dncoding'] = array();
-                                    $_POST['dvalores'] = array();
+                                    $_POST['dcoding'] = [];
+                                    $_POST['dncoding'] = [];
+                                    $_POST['dvalores'] = [];
                                     $_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 
                                     $sqlr = "select *from tesoindustria where tesoindustria.id_industria=$_POST[idrecaudo] and 2=$_POST[tiporec]";
@@ -493,9 +493,9 @@ date_default_timezone_set("America/Bogota");
                                 {
                                     $_POST['trec'] = 'OTROS RECAUDOS';
                                     $sqlr = "Select *from tesoreciboscaja_det where tesoreciboscaja_det.id_recibos=$_POST[idcomp]";
-                                    $_POST['dcoding'] = array();
-                                    $_POST['dncoding'] = array();
-                                    $_POST['dvalores'] = array();
+                                    $_POST['dcoding'] = [];
+                                    $_POST['dncoding'] = [];
+                                    $_POST['dvalores'] = [];
                                     $res = mysqli_query($linkbd, $sqlr);
                                     while ($row = mysqli_fetch_row($res)) {
                                         $_POST['dcoding'][] = $row[2];

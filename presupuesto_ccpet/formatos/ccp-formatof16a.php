@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -92,7 +92,7 @@
             $nombreFuente = buscafuenteccpet($row['fuente']);
             
 
-            $det = array();
+            $det = [];
             
             array_push($det, $rubro);
             array_push($det, $row['consvigencia']);
@@ -112,7 +112,7 @@
     if($action == 'vigenciasDelGasto'){
         $sql = "SELECT * FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
         $res = mysqli_query($linkbd, $sql);
-        $vigenciasDelGasto = array();
+        $vigenciasDelGasto = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($vigenciasDelGasto, $row);

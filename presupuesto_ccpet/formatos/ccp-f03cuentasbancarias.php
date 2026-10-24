@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -24,7 +24,7 @@
         $crit2 = '';
 
 
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
 
@@ -73,7 +73,7 @@
             $saldoLibro = 0;	
             $rowbook = mysqli_fetch_row($resbook);
             $saldoLibro = round($rowbook[1], 2);
-            
+
             $sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = '$row[cuenta]' AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
             $resp1 = mysqli_query($linkbd, $sqlr1);
             $row1 = mysqli_fetch_row($resp1);
@@ -82,12 +82,12 @@
             $sqlrDest = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[cuenta]'";
             $respDest = mysqli_query($linkbd, $sqlrDest);
             $rowDest = mysqli_fetch_row($respDest);
-            
+
             $comas = [",", ";"];
 
             $nombreTercero = buscatercero($row['tercero']);
 
-            $det = array();
+            $det = [];
             array_push($det, $nombreTercero);
             array_push($det, $row['cuenta']);
             array_push($det, $row['ncuentaban']);
@@ -98,7 +98,7 @@
             array_push($det, $saldoLibro);
 
             array_push($contratos, $det);
-            
+
             /* array_push($contratos, $row); */
         }
         $out['contratos'] = $contratos;
@@ -107,7 +107,7 @@
     if($action == 'vigenciasDelGasto'){
         $sql = "SELECT * FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
         $res = mysqli_query($linkbd, $sql);
-        $vigenciasDelGasto = array();
+        $vigenciasDelGasto = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($vigenciasDelGasto, $row);

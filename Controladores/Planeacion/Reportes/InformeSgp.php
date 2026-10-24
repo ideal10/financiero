@@ -52,7 +52,7 @@ class InformeSgp extends Controllers{
     public function getDatosInicialBuscar() {
         if(checkPermiso("r")) {
             $pdts = $this->model->getAllPdtActivos();
-            $arrResponse = array("pdts" => $pdts);
+            $arrResponse = ["pdts" => $pdts];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }else{
             header("location: ".URL);
@@ -64,7 +64,7 @@ class InformeSgp extends Controllers{
         if(checkPermiso("r")) {
             $pdtId = $_POST['pdt_id'];
             $lineaEstrategicaId = $_POST['linea_estrategica_id'];
-            $arrResponse = array("lineas_estrategicas" => $this->model->getLineasEstrategicasEnUso($pdtId));
+            $arrResponse = ["lineas_estrategicas" => $this->model->getLineasEstrategicasEnUso($pdtId)];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         } else{
             header("location: ".URL);
@@ -77,7 +77,7 @@ class InformeSgp extends Controllers{
             $pdtId = $_POST['pdt_id'];
             $vigencia = $_POST['vigencia'];
             $request = $this->model->getDataInforme($pdtId);
-            $arrResponse = array("datos_reporte" => $request);
+            $arrResponse = ["datos_reporte" => $request];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         } else{
             header("location: ".URL);

@@ -61,7 +61,7 @@
             //dep($sql);exit;
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalData = count($arrData);
-            $tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+            $tipos=['Predial','Industria y Comercio','Otros Recaudos'];
             for ($i=0; $i < $totalData ; $i++) {
                 $idRecaudo = $arrData[$i]['id_recaudo'];
 
@@ -69,16 +69,16 @@
                 if($arrData[$i]['tipo']==2){$sqlrt="select tercero from tesoindustria where $idRecaudo=tesoindustria.id_industria";}
                 if($arrData[$i]['tipo']==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$idRecaudo";}
                 $tercero = mysqli_query($this->linkbd,$sqlrt)->fetch_assoc()['tercero'];
-                $arrData[$i]['tercero'] = array(
+                $arrData[$i]['tercero'] = [
                     "documento"=>$tercero,
                     "nombre"=>$this->selectTercero($tercero)
-                );
+                ];
                 $arrData[$i]['tipo'] = $tipos[$arrData[$i]['tipo']-1];
                 $arrData[$i]['valor'] = '$'.number_format($arrData[$i]['valor'],0,",",".");
             }
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesosinreciboscaja WHERE estado !='' $s")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectHistorial($search="",$currentPage=1){
@@ -105,7 +105,7 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recibos like '$search%'")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectTercero($documento){

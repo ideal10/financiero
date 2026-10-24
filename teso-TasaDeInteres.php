@@ -21,14 +21,14 @@
             $vigenciasDeuda = 0;
             $primeraVigenciaVencida = 0;
             $primerMesVencido = 0;
-            
-            
+
+
             $difInfor = $this->diferenciaEntreFechas($this->fechaVencimiento, $this->fechaPago);
             //var_dump($difInfor);
             $fechaDiv = explode('-',$this->fechaVencimiento);
             $primeraVigenciaVencida = $fechaDiv[0];
             $primerMesVencido = $fechaDiv[1];
-            
+
             $vigenciasDeuda = $difInfor->y;
             $mesesPorVigencia = 0;
             $interesPorVigencia = 0;
@@ -37,7 +37,7 @@
              * @param int $primeraVigenciaVencida 
              */
             $interesPorVigencia = $this->tasasDeInteresMensuales($primeraVigenciaVencida);
-            
+
             /**
              * se recorre los años que se calcularon en la la funcion diferencia entre fechas
              */
@@ -62,7 +62,7 @@
                 }
                 //$primeraVigenciaVencida+=1;
             }
-            
+
             /**
              * se recorre los meses que se calcularon en la la funcion diferencia entre fechas
              */
@@ -132,12 +132,12 @@
         private function calcularInteres($dias1,$tasaInteres1)
         {
             //$this->tasaInteres = $this->tasasDeInteresMensuales(2017);
-            
+
             $interesDiario = $this->calcularInteresDiario($tasaInteres1);
             $this->interes = $dias1 * ($interesDiario/100) * $this->valorBase;
             return $this->interes;
         }
-        
+
         /**
          * retorna el interes diario 
          * @param double $tasaInteresMensual
@@ -171,8 +171,8 @@
             }
             return $mesesInteres;
         }
-        
-        
+
+
         public function getInteresesAcumulados()
         {
             return round($this->interesAcumulado);

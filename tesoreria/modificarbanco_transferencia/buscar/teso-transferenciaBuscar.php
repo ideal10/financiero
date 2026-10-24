@@ -56,15 +56,15 @@
             $totalData = count($arrData);
             for ($i=0; $i < $totalData ; $i++) {
                 $id = $arrData[$i]['id_recaudo'];
-                $arrData[$i]['tercero'] = array(
+                $arrData[$i]['tercero'] = [
                     "documento"=>$arrData[$i]['tercero'],
                     "nombre"=>$this->selectTercero($arrData[$i]['tercero'])
-                );
+                ];
                 $arrData[$i]['valor'] = '$'.number_format($arrData[$i]['valortotal'],0,",",".");
             }
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorecaudotransferencia WHERE estado !='' $s")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectHistorial($search="",$currentPage=1){
@@ -91,7 +91,7 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recaudo like '$search%'")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectTercero($documento){

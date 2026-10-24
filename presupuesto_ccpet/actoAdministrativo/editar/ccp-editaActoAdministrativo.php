@@ -6,7 +6,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -17,7 +17,7 @@
     if ($action == "traerDatos") {
 
         $actoId = $_POST['actoId'];
-        $actoAdministrativo = array();
+        $actoAdministrativo = [];
         
         $sqlAcuerdo = "SELECT * FROM ccpetacuerdos WHERE id_acuerdo = $actoId";
         $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));

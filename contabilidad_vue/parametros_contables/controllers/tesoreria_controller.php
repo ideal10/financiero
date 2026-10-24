@@ -7,10 +7,10 @@
 
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "cuentas"=>$this->selectCuentas(),
                     "centros"=>$this->selectCentroCostos()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -19,7 +19,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['nombre']) || empty($_POST['data'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $intId = strClean($_POST['consecutivo']);
                         $intModulo = intval(strClean($_POST['modulo']));
@@ -42,18 +42,18 @@
                                 $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
                                 // if($request_det > 0){
                                     if($option == 1){
-                                        $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request);
+                                        $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request];
                                     }else{
-                                        $arrResponse = array("status"=>true,"msg"=>"Los datos se han actualizado correctamente.");
+                                        $arrResponse = ["status"=>true,"msg"=>"Los datos se han actualizado correctamente."];
                                     }
                                 // }
                                 // else{
                                 //     $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en el detalle.");
                                 // }
                             }else if($request=="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, pruebe con otro.");
+                                $arrResponse = ["status"=>false,"msg"=>"El nombre ya existe, pruebe con otro."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo."];
                             }
                         // }else{
                         //     $arrResponse = array("status"=>false,"msg"=>"El concepto no puede guardarse sin cuentas contables.");
@@ -80,15 +80,15 @@
                 $intModulo = intval(strClean($_POST['modulo']));
                 $request = $this->selectInfo($id,$strTipo,$intModulo);
                 if(!empty($request)){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>$this->selectConsecutivos($strTipo,$intModulo),
                         "cuentas"=>$this->selectCuentas(),
                         "centros"=>$this->selectCentroCostos()
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo($strTipo,$intModulo));
+                    $arrResponse = ["status"=>false,"consecutivo"=>$this->selectConsecutivo($strTipo,$intModulo)];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

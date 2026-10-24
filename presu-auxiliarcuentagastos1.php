@@ -371,7 +371,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<br> RP o Registro Presupuestal <br>";
 				$totalRPEnt = 0;
 				$totalRPSal = 0;
-				$arregloRP = array();
+				$arregloRP = [];
 				$i = 0;
 				$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N' OR T.estado='R') AND TD.cuentap=$numCuenta AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNP.cuenta=$numCuenta AND HNR.vigencia=$vigencia AND HNP.estado='P' AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.cuenta=$numCuenta AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.vigencia=$vigencia  AND NOT(R.estado='N' OR R.estado='R') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 				$result = mysql_query($queryTraslados, $linkbd);
@@ -438,12 +438,12 @@ date_default_timezone_set("America/Bogota");
 						echo "";
 					else {
 						while ($row = mysql_fetch_array($result)) {
-							$arregloEgresosNom[] = @array(
+							$arregloEgresosNom[] = @[
 								"id" => "$row[3]",
 								"concepto" => "Egreso de nomina",
 								"valor" => "$row[2]",
 								"fecha" => "$row[4]"
-							);
+							];
 
 							echo "CxP No. <b>$row[0]</b> <br>";
 							echo "Fecha  <br>";

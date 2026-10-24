@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "paa" => $this->get_plan_compras(),
                     "responsables" => $this->get_responsables_paa(),
                     "fechaMax" => $this->get_fecha_max(),
@@ -20,7 +20,7 @@
                     "politicasPublicas" => $this->get_politicas_publicas(),
                     "sectorial_gasto"=>$this->get_detalles_sectorial(),
                     "configBasica"=>$this->get_config_basica(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -29,9 +29,9 @@
         public function getTipoGastos() {
             if (!empty($_SESSION)) {
                 $tipoPresupuesto = $_POST['tipo_presupuesto'];
-                $arrResponse = array(
+                $arrResponse = [
                     "tipoGastos" => $this->get_tipos_gastos($tipoPresupuesto)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
         }
@@ -41,9 +41,9 @@
                 $tipoPresupuesto = $_POST["tipoPresupuesto"];
                 if ($tipoPresupuesto == 1 || $tipoPresupuesto == 4 || $tipoPresupuesto == 5) {
                     $tipoGasto = $_POST["tipoGasto"] != "" ? $_POST["tipoGasto"] : 0;
-                    $arrResponse = array("cuentas" => $this->get_cuentas_ccpet_funcionamiento($tipoGasto));
+                    $arrResponse = ["cuentas" => $this->get_cuentas_ccpet_funcionamiento($tipoGasto)];
                 } else {
-                    $arrResponse = array("cuentas" => $this->get_cuentas_ccpet_inversion());
+                    $arrResponse = ["cuentas" => $this->get_cuentas_ccpet_inversion()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -58,7 +58,7 @@
                 $medioPago = $_POST["medioPago"];
                 $vigGasto = $_POST["vigGasto"];
                 $request = $this->get_rubros_presupuestales_funcionamiento($dependencia, $area, $medioPago, $vigGasto, $tipoGasto);
-                $arrResponse = array("data" => $request);
+                $arrResponse = ["data" => $request];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -67,7 +67,7 @@
         public function cpc() {
             if (!empty($_SESSION)) {
                 $cuenta = $_POST["cuenta"];
-                $arrResponse = array("cpc" => $this->get_cpc($cuenta));
+                $arrResponse = ["cpc" => $this->get_cpc($cuenta)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -105,7 +105,7 @@
                         "meta"=>$_POST['meta'],
                     ];
                 }
-                $arrResponse = array("saldo" => $this->search_saldo($data));
+                $arrResponse = ["saldo" => $this->search_saldo($data)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -132,9 +132,9 @@
                 if ($resp > 0) {
                     $detalles = json_decode($_POST['detalles'],true);
                     $this->create_det($resp, $detalles);
-                    $arrResponse = array("status" => true, "msg" => "Guardado exitoso", "id" => $resp);
+                    $arrResponse = ["status" => true, "msg" => "Guardado exitoso", "id" => $resp];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -155,9 +155,9 @@
                 if ($resp > 0) {
                     /* $detalles = json_decode($_POST['detalles'],true);
                     $this->create_det($resp, $detalles); */
-                    $arrResponse = array("status" => true, "msg" => "Actualizado exitoso", "id" => $resp);
+                    $arrResponse = ["status" => true, "msg" => "Actualizado exitoso", "id" => $resp];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error en actualizacion");
+                    $arrResponse = ["status" => false, "msg" => "Error en actualizacion"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -171,9 +171,9 @@
                 $searchEstado = $_POST['search_estado'];
                 $limitePagina = (int) $_POST['limite_pagina'];
                 $paginaActual = (int) $_POST['pagina_actual'];
-                $arrResponse = array(
+                $arrResponse = [
                     "arr_data" => $this->search_data($searchObjeto, $searchConsecutivo, $searchEstado, $limitePagina, $paginaActual)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -193,9 +193,9 @@
                 $id = $_POST["id"];
                 $resp = $this->anula_solicitud($id);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Anulado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Anulado con exito"];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error al anular");
+                    $arrResponse = ["status" => false, "msg" => "Error al anular"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -210,7 +210,7 @@
                 $dataDet = $this->get_data_det($id);
                 $valorTotal = $this->sum_total_det($id);
                 $consecutivos = $this->get_consecutivos();
-                $arrResponse = array("consecutivos" => $consecutivos, "cabecera" => $dataCab, "detalle" => $dataDet, "total" => $valorTotal);
+                $arrResponse = ["consecutivos" => $consecutivos, "cabecera" => $dataCab, "detalle" => $dataDet, "total" => $valorTotal];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();

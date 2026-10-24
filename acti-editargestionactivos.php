@@ -599,7 +599,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						}
 						$sql = "SELECT tipo_mov FROM acticrearact where codigo=$_POST[orden] ORDER BY tipo_mov";
 						$resultMov = mysqli_query($linkbd, $sql);
-						$movimientos = array();
+						$movimientos = [];
 						$movimientos["101"]["nombre"] = "101-Documento de Creacion";
 						$movimientos["101"]["estado"] = "";
 						$movimientos["301"]["nombre"] = "301-Reversion Total";

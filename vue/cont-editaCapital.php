@@ -3,7 +3,7 @@
     $linkbd = conectar_v7();
     $linkbd->set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -15,7 +15,7 @@
 
         $codigoBuscar = $_GET['codigo'];
 
-        $numeroMax = array();
+        $numeroMax = [];
 
         $sqlr = 'SELECT nombre FROM conceptoscontables WHERE tipo=\'F4\' ';
 
@@ -42,7 +42,7 @@
 
         $tipo = $_GET['tipogf'];
 
-        $conceptos = array();
+        $conceptos = [];
 		
 		$sqlr = 'SELECT fechainicial, debito, credito, cc FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F4\'';
 		
@@ -50,10 +50,10 @@
 
 		$row = mysqli_fetch_assoc($res);
 
-		$fecha = array();
-		$tipoPago1 = array();
-		$tipoPago2 = array();
-		$centroCosto = array();
+		$fecha = [];
+		$tipoPago1 = [];
+		$tipoPago2 = [];
+		$centroCosto = [];
 
 		$fec = explode("-",  $row['fechainicial']);
         $fechaExplode = $fec[2].'/'.$fec[1].'/'.$fec[0];
@@ -75,14 +75,14 @@
 
         $resS = mysqli_query($linkbd, $sqlrS);
 
-        $centroCostos = array();
+        $centroCostos = [];
 
         while($rowS = mysqli_fetch_row($resS))
         {
             array_push($centroCostos, $rowS);
         }
 
-        $destinoCompras = array();
+        $destinoCompras = [];
 
         $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
         $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
@@ -106,8 +106,8 @@
 		
         $res = mysqli_query($linkbd, $sqlr);
 
-		$datosFuncionamiento = array();
-        $datosCredito = array();
+		$datosFuncionamiento = [];
+        $datosCredito = [];
         $cont = 0;
         
 		while($row = mysqli_fetch_assoc($res))
@@ -147,7 +147,7 @@
 		
         $res = mysqli_query($linkbd, $sqlr);
 
-		$datosFuncionamiento2 = array();
+		$datosFuncionamiento2 = [];
         $cont = 0;
         
 		while($row = mysqli_fetch_assoc($res))
@@ -198,7 +198,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
@@ -217,7 +217,7 @@
 
         $fecha = "$fech[3]-$fech[2]-$fech[1]";
 
-        $cuentas = array();
+        $cuentas = [];
 
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
@@ -244,7 +244,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
@@ -261,7 +261,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
 
-        $cuentas = array();
+        $cuentas = [];
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);

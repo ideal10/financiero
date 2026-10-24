@@ -49,9 +49,9 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
                 if(empty($arrData['cabecera'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
-                    $rutas = array("comercio"=>"","inscripcion"=>"","documento"=>"","rut"=>"");
+                    $rutas = ["comercio"=>"","inscripcion"=>"","documento"=>"","rut"=>""];
                     if($_FILES){
                         if(isset($_FILES['pdf_comercio']))$rutas['comercio']='comercio_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
                         if(isset($_FILES['pdf_inscripcion']))$rutas['inscripcion']='inscripcion_'.$arrData['cabecera']['consecutivo'].'_'.bin2hex(random_bytes(6)).'.pdf';
@@ -65,11 +65,11 @@
                         if($rutas['inscripcion'] !="")uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
                         if($rutas['documento'] !="")uploadFile($_FILES['pdf_documento'],$rutas['documento']);
                         if($rutas['rut'] !="")uploadFile($_FILES['pdf_rut'],$rutas['rut']);
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                     }else if($request=="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

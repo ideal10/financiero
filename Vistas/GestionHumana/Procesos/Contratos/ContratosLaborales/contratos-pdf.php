@@ -95,11 +95,11 @@
         $strNombreTercero = strtoupper($arrTercero['nombre']);
         $intJornada = $arrData['jornada'];
         $strDireccion = strtoupper($request['direccion']);
-        $arrTipoContrato = array(
+        $arrTipoContrato = [
             1=>"Contrato laboral termino indefinido",
             2=>"Contrato laboral termino fijo",
             3=>"Contrato obra o labor",
-        );
+        ];
         $strTipoContrato = $arrTipoContrato[$arrData['contrato']];
         $labor = $arrData['contrato'] == 3 ? " donde desempeñará las labores de la obra o labor contratada ".strtoupper($arrData['labor']) : "";
         $encabezado = 'Entre las partes, por un lado '.strtoupper($strRepresentante).', representante legal de '.$strRazon.'
@@ -117,8 +117,8 @@
         array_push($arrShowClausulas,$clausula1);
 
 
-        $arrObligacionesEmpleador = array_filter($arrData['obligaciones'],function($e){return $e['type']==1;});
-        $arrObligacionesEmpleado = array_filter($arrData['obligaciones'],function($e){return $e['type']==2;});
+        $arrObligacionesEmpleador = array_filter($arrData['obligaciones'],fn($e) => $e['type']==1);
+        $arrObligacionesEmpleado = array_filter($arrData['obligaciones'],fn($e) => $e['type']==2);
 
         $clausula2 = 'Obligaciones de las partes. <br><br>1. Del empleador <ol style="list-style-type:lower-alpha">';
         foreach ($arrObligacionesEmpleador as $data) {
@@ -197,9 +197,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

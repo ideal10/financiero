@@ -34,7 +34,7 @@
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
 			$this->SetX(58);  //Posicion Numero Nit
@@ -52,7 +52,7 @@
 				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){$mov="DOCUMENTO DE REVERSION";}
 			}
 			$this->SetFont('helvetica','B',10);
-            
+
 			$this->Cell(200,7,$mov,'T',0,'C',false,0,1); 
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(27);
@@ -64,7 +64,7 @@
 			$this->SetY(36);
 			$this->SetX(253);                                      //  Posicion Vigencia 
 			$this->Cell(35,5," VIGENCIA: ".$_POST[vigencia],0,0,'L');
-			
+
 			//------------------ META PDM -----------------------------------
 			$this->SetFont('times','B',12);
 			$this->SetY(44);
@@ -93,7 +93,7 @@
             $this->Cell(36,5,'INDICADOR PRODUCTO',1,0,'C',false,0,0,false,'T','C');
             $this->Cell(36,5,'POLÍTICA PÚBLICA',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(32,5,'VALOR',1,1,'C',false,0,0,false,'T','C');
-			
+
 		}
 
 		public function Footer() 
@@ -125,12 +125,12 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			//$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-	
+
     //----------------------------------------------------------------------
-    
+
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -144,9 +144,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 
@@ -157,7 +157,7 @@ EOD;
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	
+
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST[vigencia]."'";
 	$res = mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_assoc($res))
@@ -196,10 +196,10 @@ EOD;
 		$altini=6;
 		$ancini=60;
 		$altaux=0;
-        
+
 		$colst01=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]));
 		$colst02=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dnServProduct][$con]));
-		
+
         if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -212,7 +212,7 @@ EOD;
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->SetFont('times','',9);
-        
+
         $pdf->MultiCell(30,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[codVigenciag][$con].' - '.$_POST[nomVigenciag][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(25,$altura,"  ".$_POST[dcuentas][$con],1,0,'C',true,0,0,false,'T','C');
         //$pdf->Cell(25,$altura,"  ".$_POST[dfuentes][$con],1,0,'L',true,0,0,false,'T','C');
@@ -236,7 +236,7 @@ EOD;
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST[letras]." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
-	
+
 	for($x=0;$x<count($_POST[ppto]);$x++)
 	{
 		$pdf->ln(20);

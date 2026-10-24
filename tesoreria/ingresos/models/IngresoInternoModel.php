@@ -18,13 +18,13 @@
         private $strFechaFinal;
         private $isSsf;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
         public function anularComprobanteCab($id, $tipo_comp = 25){
             $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? AND tipo_comp = ?";
-            $arrData = array($id, $tipo_comp);
+            $arrData = [$id, $tipo_comp];
             return $this->update($sql, $arrData);
         }
 
@@ -461,7 +461,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$request,"full_data"=>$requesFull,"total"=>$totalPages);
+            return ["data"=>$request,"full_data"=>$requesFull,"total"=>$totalPages];
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
