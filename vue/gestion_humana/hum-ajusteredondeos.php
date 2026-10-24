@@ -11,11 +11,11 @@
 		switch ($accion){
 			case 'datosiniciales':{
 				$numnomina = $_GET['numnomina'];
-				$datosfuncionarios = array();
+				$datosfuncionarios = [];
 				$sql = "SELECT tipopago, detalle, cedulanit, idfuncionario, salud, saludemp, totalsalud, pension, pensionemp, totalpension, fondosolid, arp, cajacf, sena, icbf, instecnicos, esap, retefte, totaldeduc, netopagar, id FROM humnomina_det WHERE id_nom = '$numnomina' ORDER BY idfuncionario, tipopago";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_assoc($res)){
-					$datos = array();
+					$datos = [];
 					$nombrefun = itemfuncionarios($row['idfuncionario'],'7');
 					array_push($datos, $row['tipopago']);
 					array_push($datos, $row['detalle']);
@@ -50,7 +50,7 @@
 				}
 				//Calcular nuevamente presupuesto
 				$numnomina = $_GET['numnomina'];
-				$pfcp = array();
+				$pfcp = [];
 				$sqlrtp = "SELECT * FROM humparametrosliquida";
 				$resptp = mysqli_query($linkbd,$sqlrtp);
 				$rowtp = mysqli_fetch_row($resptp);
@@ -299,17 +299,17 @@
 						$pfcp[$cuentafuente]+=$rowt[9];
 					}
 				}
-				$valindicadorc = array();
-				$valbpinc = array();
-				$secpresu = array();
-				$rubrosp = array();
-				$nrubrosp = array();
-				$fuente = array();
-				$nomproyecto = array();
-				$numproyecto = array();
-				$vrubrosp = array();
-				$vsaldo = array();
-				$nproyecto = array();
+				$valindicadorc = [];
+				$valbpinc = [];
+				$secpresu = [];
+				$rubrosp = [];
+				$nrubrosp = [];
+				$fuente = [];
+				$nomproyecto = [];
+				$numproyecto = [];
+				$vrubrosp = [];
+				$vsaldo = [];
+				$nproyecto = [];
 				foreach($pfcp as $k => $valrubros){
 					$datoscuenta = explode('<_>', $k);
 					$ncta = nombrecuentapresu($datoscuenta[1]);

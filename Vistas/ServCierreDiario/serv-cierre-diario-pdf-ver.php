@@ -137,9 +137,9 @@ $arrDetalle = $data["arr_data"];
     $pdf->SetFooterMargin(17);// set margins
     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+    if (@file_exists(__DIR__.'/lang/spa.php'))
     {
-        require_once(dirname(__FILE__).'/lang/spa.php');
+        require_once(__DIR__.'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }
     $pdf->AddPage();
@@ -249,12 +249,12 @@ $arrDetalle = $data["arr_data"];
             $pdf->MultiCell(25,$height,formatNum($data['valor_pago'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,$data['medio_pago'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,$data['num_banco'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-            
+
             $pdf->ln();
             $fill = !$fill;
         }
     }
-   
+
 
 
     $pdf->Output($strFileName.'.pdf', 'I');

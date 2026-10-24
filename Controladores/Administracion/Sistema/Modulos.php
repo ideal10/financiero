@@ -105,17 +105,17 @@
                         if($request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
                             if($opcion == 1){
-                                $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                                $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id"=>$request];
                             }else{
-                                $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                                $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                             }
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El nombre ya existe, intente con otro.');
+                            $arrResponse = ["status" => false, "msg" => 'El nombre ya existe, intente con otro.'];
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
+                            $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -139,9 +139,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("modulos","id"));
+                        $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("modulos","id")];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("modulos ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("modulos ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -156,12 +156,12 @@
                     if(!empty($request)){ 
                         $request = $this->model->deleteDatos($intId);
                         if($request > 0 || $request =="ok"){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos eliminados");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos eliminados"];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo"];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha encontrado ninguna información.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha encontrado ninguna información."];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

@@ -37,12 +37,12 @@
                     $arrData = json_decode($data,true);
                     $request = $this->updateGrupo($arrData);
                     if(is_numeric($request) && $request>0){
-                        $arrResponse = array("status"=>true,"msg"=>"Grupo de inventario actualizado.");
+                        $arrResponse = ["status"=>true,"msg"=>"Grupo de inventario actualizado."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se pudo actualizar, intentelo de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se pudo actualizar, intentelo de nuevo."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -16,7 +16,7 @@ class AcuerdoDoceModel extends Mysql
     private int $tipoComprobante = 39;
     private string $motivoAcuerdo;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -142,11 +142,11 @@ class AcuerdoDoceModel extends Mysql
             $this->update($sqlFactura, ["A"]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Acuerdo de pago realizado con exito", "id" => $requestId);
+            return ["status" => true, "msg" => "Acuerdo de pago realizado con exito", "id" => $requestId];
 
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
@@ -217,7 +217,7 @@ class AcuerdoDoceModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        return ["data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
     }
 
     public function anulaAcuerdo(int $consecutivo, int $numeroFactura)
@@ -235,10 +235,10 @@ class AcuerdoDoceModel extends Mysql
             $this->update($sqlComprobanteCab, ['0']);
 
             $this->commit();
-            return array("status" => true, "msg" => "Factura anulada con exito");
+            return ["status" => true, "msg" => "Factura anulada con exito"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 

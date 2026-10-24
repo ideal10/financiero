@@ -115,7 +115,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[vigenciai] = $row[0];
 			$_POST[vigenciaf] = $row[1];
 		}
-		$tiponom = array();
+		$tiponom = [];
 		?>
 		<table class="inicio" align="center">
 			<tr>
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST[padre] = $_POST[arrpad][($i - 1)];
 				$sqlp = "select codigo from presuplandesarrollo where padre='$_POST[padre]' AND vigencia='$_POST[vigenciai]' AND vigenciaf='$_POST[vigenciaf]' order by codigo";
 
-				$consec = array();
+				$consec = [];
 				$i = 0;
 				$resp = mysql_query($sqlp, $linkbd);
 				if (mysql_num_rows($resp) != 0) {

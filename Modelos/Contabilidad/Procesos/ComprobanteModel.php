@@ -2,7 +2,7 @@
 
 class ComprobanteModel extends Mysql {
     public $nivelCuenta;
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->nivelCuenta = $this->nivelCuentasAuxiliar();
     }
@@ -40,7 +40,7 @@ class ComprobanteModel extends Mysql {
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row,"total"=>$totalPages);
+        return ["data"=>$row,"total"=>$totalPages];
     }
 
     public function getNameCuentaContable($cuenta) {
@@ -49,12 +49,12 @@ class ComprobanteModel extends Mysql {
 
         if (!empty($row)) {
             if ($row['tipo'] == 'Auxiliar' || $row['tipo'] == 'AUXILIAR') {
-                $arrResponse = array("status" => true, "nombre" => $row['nombre']);
+                $arrResponse = ["status" => true, "nombre" => $row['nombre']];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Este número de cuenta no es auxiliar");
+                $arrResponse = ["status" => false, "msg" => "Este número de cuenta no es auxiliar"];
             }
         } else {
-            $arrResponse = array("status" => false, "msg" => "Este número de cuenta no existe");
+            $arrResponse = ["status" => false, "msg" => "Este número de cuenta no existe"];
         }
 
         return $arrResponse;
@@ -83,7 +83,7 @@ class ComprobanteModel extends Mysql {
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row,"total"=>$totalPages);
+        return ["data"=>$row,"total"=>$totalPages];
     }
 
     public function existeCuentaContable($cuenta) {
@@ -141,7 +141,7 @@ class ComprobanteModel extends Mysql {
             }
         }
 
-        $arrResponse = array("status" => $status, "consecutivo" => $consecutivo);
+        $arrResponse = ["status" => $status, "consecutivo" => $consecutivo];
 
         return $arrResponse;
     }

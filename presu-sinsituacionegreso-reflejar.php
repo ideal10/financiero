@@ -208,9 +208,9 @@ session_start();
 					$_POST[idrecaudo] = $r[1];
 				}
 			}
-			$_POST[dcoding] = array();
-			$_POST[dncoding] = array();
-			$_POST[dvalores] = array();
+			$_POST[dcoding] = [];
+			$_POST[dncoding] = [];
+			$_POST[dvalores] = [];
 			$sqlr = "select * from tesossfegreso_cab WHERE id_orden='$_POST[idcomp]'";
 			$res = mysql_query($sqlr, $linkbd);
 

@@ -9,7 +9,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -64,7 +64,7 @@
         $fechaFin = $fecha[3]."-".$fecha[2]."-".$fecha[1];
         $intFiltro = intval($_POST['filtro']);
 
-        $rps = array();
+        $rps = [];
 
 
         $filtroCondicion = "";

@@ -17,7 +17,7 @@
                 $sql_cuentas = "SELECT cuenta, nombre FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND LENGTH(cuenta) = 9 AND estado = 'S' ORDER BY cuenta ASC";
                 $cuentas = $this->select_all($sql_cuentas);
 
-                $arrResponse = array("status"=>true, "consecutivo"=>$consecutivo, "cuentasnicsp"=>$cuentas);
+                $arrResponse = ["status"=>true, "consecutivo"=>$consecutivo, "cuentasnicsp"=>$cuentas];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -80,7 +80,7 @@
                     }
                 }
     
-                $arrResponse = array("status"=>true, "activos"=>$data);
+                $arrResponse = ["status"=>true, "activos"=>$data];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -172,10 +172,10 @@
                         $this->insert($sql_det_cont, $value_credito);
                     }
 
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }
                 else {
-                    $arrResponse = array("status"=>true, "msgError"=>"Fecha bloqueada");
+                    $arrResponse = ["status"=>true, "msgError"=>"Fecha bloqueada"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -191,7 +191,7 @@
                 $sql_bloqueo = "SELECT valor_final AS fecha FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_inicial = '$_SESSION[cedulausu]' ORDER BY valor_final DESC";
                 $request = $this->select($sql_bloqueo);
 
-                $arrResponse = array("status"=>true, "fecha_bloqueo"=>$request["fecha"], "depreciaciones"=>$depreciaciones);
+                $arrResponse = ["status"=>true, "fecha_bloqueo"=>$request["fecha"], "depreciaciones"=>$depreciaciones];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -210,10 +210,10 @@
                     $this->update($update_depreciacion, ["N"]);
                     $this->update($update_contabilidad, ["0"]);
 
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }
                 else {
-                    $arrResponse = array("status"=>false, "msgError"=>"Fecha bloqueada");
+                    $arrResponse = ["status"=>false, "msgError"=>"Fecha bloqueada"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -228,7 +228,7 @@
                 $sql_depreciacion_det = "SELECT placa, nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic, saldo FROM acti_deprecia_inicial_det WHERE codigo = $consecutivo";
                 $depreciaciones = $this->select($sql_depreciacion);
                 $depreciaciones_det = $this->select_all($sql_depreciacion_det);
-                $arrResponse = array("status"=>true, "dataCab"=>$depreciaciones, "dataDet"=>$depreciaciones_det);
+                $arrResponse = ["status"=>true, "dataCab"=>$depreciaciones, "dataDet"=>$depreciaciones_det];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

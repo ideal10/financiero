@@ -197,13 +197,13 @@ $vigfin = $_GET['vigfin'];
 			$_POST[ctipo] = tipos_pd($_POST[tipo]);
 			$_POST[tabgroup1] = 1;
 
-			$_POST[cuentaselim] = array();
-			$_POST[vigenciaelim] = array();
-			$_POST[dcuentas] = array();
-			$_POST[dcfuentes] = array();
-			$_POST[dgastos] = array();
-			$_POST[vigenciafun] = array();
-			$_POST[dfuentes] = array();
+			$_POST[cuentaselim] = [];
+			$_POST[vigenciaelim] = [];
+			$_POST[dcuentas] = [];
+			$_POST[dcfuentes] = [];
+			$_POST[dgastos] = [];
+			$_POST[vigenciafun] = [];
+			$_POST[dfuentes] = [];
 			$sqlr = "select cuenta,valor,vigencia from  planfuentes where  meta='$_POST[meta]' and vigencia='$_POST[vigenciai]' ORDER BY CUENTA ";
 			//echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
@@ -270,13 +270,13 @@ $vigfin = $_GET['vigfin'];
 			}
 		}
 
-		$medi = array();
+		$medi = [];
 		if (count($_POST[mmetas]) > 0) {
 			for ($i = 0; $i < count($_POST[mmetas]); $i++) {
 				$medi[$i] = $_POST[mmetas][$i];
 			}
 		}
-		$cuanti = array();
+		$cuanti = [];
 		if (count($_POST[vmetas]) > 0) {
 			for ($i = 0; $i < count($_POST[vmetas]); $i++) {
 				$cuanti[$i] = $_POST[vmetas][$i];

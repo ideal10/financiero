@@ -182,18 +182,18 @@ session_start();
 			}
 			//*********** cuenta origen va al credito y la destino al debito
 			if (!$_POST['oculto']) {
-				$_POST['dccs'] = array();
-				$_POST['dccs2'] = array();
-				$_POST['dconsig'] = array();
-				$_POST['dbancos'] = array();
-				$_POST['dnbancos'] = array();
-				$_POST['dbancos2'] = array();
-				$_POST['dnbancos2'] = array();
-				$_POST['dcbs'] = array();
-				$_POST['dcbs2'] = array();
-				$_POST['dcts'] = array();
-				$_POST['dcts2'] = array();
-				$_POST['dvalores'] = array();
+				$_POST['dccs'] = [];
+				$_POST['dccs2'] = [];
+				$_POST['dconsig'] = [];
+				$_POST['dbancos'] = [];
+				$_POST['dnbancos'] = [];
+				$_POST['dbancos2'] = [];
+				$_POST['dnbancos2'] = [];
+				$_POST['dcbs'] = [];
+				$_POST['dcbs2'] = [];
+				$_POST['dcts'] = [];
+				$_POST['dcts2'] = [];
+				$_POST['dvalores'] = [];
 
 
 				//$sqlr="select *from tesotraslados_cab, tesotraslados,terceros,tesobancosctas   where tesotraslados_cab.estado='S' and	tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban= tesotraslados.ncuentaban1 and tesotraslados_cab.id_consignacion= tesotraslados.id_trasladocab and tesobancosctas.estado='S' and tesotraslados_cab.id_comp=$_GET[idr]";

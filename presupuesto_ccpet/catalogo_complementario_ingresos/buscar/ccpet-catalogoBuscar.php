@@ -52,7 +52,7 @@
 
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM ccpet_catalogocomp_ingresos $s")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;
         }
     }

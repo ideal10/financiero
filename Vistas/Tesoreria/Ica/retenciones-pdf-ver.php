@@ -124,9 +124,9 @@
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();
@@ -363,7 +363,7 @@
             
             // Dibujar cada firma
             foreach($posiciones as $index => $pos) {
-                $firma = isset($firmas[$index]) ? $firmas[$index] : null;
+                $firma = $firmas[$index] ?? null;
                 
                 $nombre = !empty($firma) ? ucwords(strtolower($firma['nombre'] ?? '')) : "_______________";
                 $cargo = !empty($firma) ? ucfirst(strtolower($firma['cargo'] ?? '')) : "_______________";

@@ -205,7 +205,7 @@
 						</tr>";
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+				$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 				$namearch = "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");

@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['nombre'] != '') { // Buscar por nombre
 
-			$nombredividido = array();
+			$nombredividido = [];
 			$nombredividido = explode(" ", $_POST['nombre']);
 
 			for ($i = 0; $i < count($nombredividido); $i++) {

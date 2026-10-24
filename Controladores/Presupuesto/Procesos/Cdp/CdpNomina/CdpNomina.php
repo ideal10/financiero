@@ -31,10 +31,10 @@
 		/* crear */
 		public function get() {
 			if (!empty($_SESSION)) {
-				$arrResponse = array(
+				$arrResponse = [
 					"tiposDeMovimiento" => $this->model->get_tiposDeMovimiento(),
 					"solicitudes" => $this->model->get_solicitudes()
-				);
+				];
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
 			}
 			die();
@@ -43,9 +43,9 @@
 			if (!empty($_SESSION)) {
 				$nomina = $_POST['nomina'];
 				$vigenCDP = $_POST['vigencia'];
-				$arrResponse = array(
+				$arrResponse = [
 					"dataSolicitud" => $this->model->get_data_solicitud($nomina,$vigenCDP)
-				);
+				];
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
 			}
 			die();
@@ -57,9 +57,9 @@
 				$programatico = $_POST['programatico'];
 				$cuentaPresu = $_POST['cuentaPresu'];
 				$meta = $_POST['meta'];
-				$arrResponse = array(
+				$arrResponse = [
 					"dataFuentes" => $this->model->get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu,$meta)
-				);
+				];
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
 			}
 			die();
@@ -122,14 +122,14 @@
 					$id = $this->model->insert_cab($cab, $itemsR, $itemsG);
 	
 					if ($id > 0) {
-						$arrResponse = array( "status" => true, "msg" => "Guardado exitoso!", "id" => $id);
+						$arrResponse = [ "status" => true, "msg" => "Guardado exitoso!", "id" => $id];
 					} else {
-						$arrResponse = array( "status" => false, "msg" => "Error en guardado!");
+						$arrResponse = [ "status" => false, "msg" => "Error en guardado!"];
 					}
 					$this->model->commit();
 				} catch (Exception $e) {
 					$this->model->rollback();
-					$arrResponse = array( "status" => false, "msg" => "Error en guardado!" ,"error"=>$e->getMessage());
+					$arrResponse = [ "status" => false, "msg" => "Error en guardado!" ,"error"=>$e->getMessage()];
 				}
 				
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    

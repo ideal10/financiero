@@ -16,7 +16,7 @@
         private $intPaginas;
         private $intPaginaNow;
         private $strBuscar;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -72,7 +72,7 @@
                     $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
             }
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -80,7 +80,7 @@
                 "full_data"=>$requestFull,
                 "total_records"=>$totalRecords,
                 "estados"=>getFiltroEstados("trans_sin_recaudos_cab")
-            );
+            ];
             return $arrResponse;
         }
         public function selectIngresosTramites(){

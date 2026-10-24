@@ -53,14 +53,14 @@
 		->getStartColor()
 		->setARGB('22C6CB');
 		
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 			'style' => Border::BORDER_THIN,
-			'color' => array('argb' => 'FF000000'),
-			)
-		),
-		);
+			'color' => ['argb' => 'FF000000'],
+			]
+		],
+		];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:L1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:L2')->applyFromArray($borders);	
 	$objPHPExcel->getActiveSheet()->getStyle('O1:P1')->applyFromArray($borders);
@@ -152,7 +152,7 @@
 	while($row = mysqli_fetch_array($res)){
 		$itera1.=($row[5].",");
 	}
-	$arregloMod=Array(substr($itera1,0,strlen($itera1)-1));
+	$arregloMod=[substr($itera1,0,strlen($itera1)-1)];
 
 
 	$sql="Select * from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio IS NOT NULL order by valor_inicial asc";
@@ -170,8 +170,8 @@
 		$i++;
 	}
 	$objPHPExcel->getActiveSheet()->getStyle('R'.$i.':S'.$i)->applyFromArray($borders);
-	$arregloVig=Array(substr($itera,0,strlen($itera)-1));
-	$arregloOpc=Array("SI,NO");
+	$arregloVig=[substr($itera,0,strlen($itera)-1)];
+	$arregloOpc=["SI,NO"];
 	$sql="Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv order by CAST(codigo AS SIGNED INTEGER) asc";
 	$rest=mysqli_query($linkbd,$sql);
 	$numtot=mysqli_num_rows($rest);

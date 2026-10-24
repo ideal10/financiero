@@ -256,7 +256,7 @@ error_reporting(0);
 			</tr>
 			<tr>
 				<td width="15%" class="saludo1">Fecha Inicial:</td>
-				<td width="14%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="7" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="14%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="7" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="15%" class="saludo1">Fecha Final: </td>
 				<td width="14%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="7" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
@@ -495,8 +495,8 @@ error_reporting(0);
 				if (!empty($_POST['cuenta2']))
 					$cuentaFinal = $_POST['cuenta2'];
 			}
-			$cuentaPadre = array();
-			$vectorDif = array();
+			$cuentaPadre = [];
+			$vectorDif = [];
 			cuentasAux();
 			$vectorBusqueda = explode("-", $_POST[filtros]);
 			echo "<div class='subpantallac5' style='height:60%; width:99.6%; margin-top:0px; overflow-x:scroll' id='divdet'>
@@ -784,7 +784,7 @@ error_reporting(0);
 		function generaVectorTercero($cuenta)
 		{
 			global $linkbd, $vigencia, $f1, $f2;
-			$ejecucionxcuenta = array();
+			$ejecucionxcuenta = [];
 			$sql = "SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.fecha between '$f1' AND '$f2' ";
 			//echo $sql;
 			$res = mysql_query($sql, $linkbd);
@@ -806,7 +806,7 @@ error_reporting(0);
 		function buscaCuentasHijo($cuenta)
 		{
 			global $cuentas, $linkbd, $vigencia, $f1, $f2, $cuentaPadre;
-			$arreglo = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+			$arreglo = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 			$numcuenta = strlen($cuenta);
 
 			if ($cuenta == "01-A.1") {
@@ -875,7 +875,7 @@ error_reporting(0);
 		function generaCuenta($cuenta)
 		{
 			global $cuentas;
-			$arreglo = array($cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']);
+			$arreglo = [$cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']];
 			return $arreglo;
 		}
 

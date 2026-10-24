@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
 						<td>
 							<select name="nivel" id="nivel">
 								<?php
-								$niveles = array();
+								$niveles = [];
 								$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 								// echo $sqlr;
 								$resp = mysqli_query($linkbd, $sqlr);

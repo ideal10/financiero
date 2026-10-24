@@ -77,9 +77,9 @@
         //Metodos
         public function getInitialData() {
             if(!empty($_SESSION)){
-                $arrResponse = array(     
+                $arrResponse = [     
                     "bodegas" => $this->model->getBodegas()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -103,10 +103,10 @@
                 }
                 $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
                 
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $request["data"],
                     "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -121,10 +121,10 @@
                 $requestArea = $this->model->getArea($vigRp, $codRp);
                 $requestSaldoRp = $this->model->getSaldoRp($vigRp, $codRp, $idDestinoCompra);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "area" => $requestArea,
                     "saldo" => $requestSaldoRp
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -147,10 +147,10 @@
                 }
                 $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
                 
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $request["data"],
                     "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -162,9 +162,9 @@
                 $request = $this->model->selectArticulo($codArt);
 
                 if (!empty($request)) {
-                    $arrResponse = array("status" => true, "articulo" => $request);  
+                    $arrResponse = ["status" => true, "articulo" => $request];  
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Articulo no ha sido encontrado");  
+                    $arrResponse = ["status" => false, "msg" => "Articulo no ha sido encontrado"];  
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -209,7 +209,7 @@
 
                 } catch (Exception $e) {
                     $this->model->eliminaKardex($idCabecera);
-                    $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage());    
+                    $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage()];    
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

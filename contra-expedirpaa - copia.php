@@ -574,8 +574,8 @@ date_default_timezone_set("America/Bogota");
 
 				</tr>
 				<?php
-				$arreglo = array();
-				$resultante = array();
+				$arreglo = [];
+				$resultante = [];
 				$sql = "SELECT cp.* FROM contraplancompras cp WHERE cp.codplan='$_POST[codadquisicion]' AND cp.estado='S' ";
 				$res = mysql_query($sql, $linkbd);
 				$row = mysql_fetch_row($res);

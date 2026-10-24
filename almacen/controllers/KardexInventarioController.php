@@ -6,9 +6,9 @@
     class KardexInventarioController extends Kardex{
         public function getInitialData() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "bodegas" => $this->getAllBodegas(),
-                );  
+                ];  
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -20,15 +20,15 @@
                 $request = $this->getNameArticulo($cod_articulo);
                 
                 if ($request["status"]) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "nombre" => $request["nombre"]
-                    );  
+                    ];  
                 } else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Codigo de articulo no encontrado!"
-                    );  
+                    ];  
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -46,9 +46,9 @@
                 ];
 
                 $request = $this->getDataKardexNoContable($form);
-                $arrResponse = array(
+                $arrResponse = [
                     "kardex" => $request
-                );  
+                ];  
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

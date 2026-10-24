@@ -371,7 +371,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						//$cobrorc=array();
 						$cobrorc = buscaing_cobrorecibo($vigusu);
 						//echo "RC:".$cobrorc[0];
-						$detalles = array();
+						$detalles = [];
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
 						$sqlr = "SELECT tesosinreciboscaja.id_recibos, tesosinreciboscaja.fecha, tesosinreciboscaja.id_recaudo,tesosinreciboscaja_det.ingreso,tesosinreciboscaja_det.valor, tesosinreciboscaja.id_recaudo, tesosinrecaudos.concepto FROM tesosinreciboscaja, tesosinreciboscaja_det, tesosinrecaudos WHERE tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo AND  tesosinreciboscaja.id_recibos=tesosinreciboscaja_det.id_recibos AND tesosinreciboscaja.estado='S' AND tesosinreciboscaja.fecha = '" . $fechab . "' ORDER BY tesosinreciboscaja.id_recibos";
@@ -441,7 +441,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						$con = 1;
 
 
-						$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+						$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 
 						//echo "<br>".$sqlr;
 						//$cd=0;
@@ -639,9 +639,9 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 			echo "</table>";
 
 			$cv = count($detalles);
-			$acumula = array();
-			$nombresi = array();
-			$calculando = array();
+			$acumula = [];
+			$nombresi = [];
+			$calculando = [];
 			for ($y = 0; $y < $cv; $y++) {
 				$compara = $detalles[$y][0];
 				if (!esta_en_array($acumula, $compara)) {

@@ -7,7 +7,7 @@ class CargosAdicionalesModel extends Mysql
     private $valorTotal;
     private $estado;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -54,7 +54,7 @@ class CargosAdicionalesModel extends Mysql
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data" => $row, "total" => $totalPages);
+        return ["data" => $row, "total" => $totalPages];
     }
 
     public function getUlimoPeriodoLiquidado()
@@ -159,10 +159,10 @@ class CargosAdicionalesModel extends Mysql
             }
 
             $this->commit();
-            return array("status" => true, "msg" => "Cargos adicionales guardado con exito", "id" => $requestId);
+            return ["status" => true, "msg" => "Cargos adicionales guardado con exito", "id" => $requestId];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
