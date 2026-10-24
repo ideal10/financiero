@@ -42,12 +42,12 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$crit1 = "";
 			$crit2 = "";
-			if ($_POST[nradicacion] != "") {
+			if ($_POST['nradicacion'] != "") {
 				$crit1 = "AND rad.codigobarras like'%$_POST[nradicacion]%' ";
 			}
-			if ($_POST[documento] != "")
+			if ($_POST['documento'] != "")
 				$crit2 = "  ";
-			$sqlr = "SELECT res.*,rad.numeror,rad.fechalimite,rad.descripcionr,rad.codigobarras,rad.estado FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=codigobarras AND res.usuariocon='" . $_SESSION[cedulausu] . "'" . $crit1 . $crit2 . "  ORDER BY res.codigo ASC";
+			$sqlr = "SELECT res.*,rad.numeror,rad.fechalimite,rad.descripcionr,rad.codigobarras,rad.estado FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=codigobarras AND res.usuariocon='" . $_SESSION['cedulausu'] . "'" . $crit1 . $crit2 . "  ORDER BY res.codigo ASC";
 			$res = mysql_query($sqlr, $linkbd);
 			$iter = 'saludo1';
 			$iter2 = 'saludo2';

@@ -18,7 +18,7 @@ class PDF extends FPDF{
 		  $nit=$row[0];
 		  $rs=$row[1];
 	 	}
-		$detalles='Relación Descuentos de Nómina periodo laborado '.$_POST[pdfmes].' del '.$_POST[pdfvigen];
+		$detalles='Relación Descuentos de Nómina periodo laborado '.$_POST['pdfmes'].' del '.$_POST['pdfvigen'];
 
 		//Parte Izquierda
 		$this->Image('imagenes/eng.jpg',23,10,25,25);
@@ -53,13 +53,13 @@ class PDF extends FPDF{
 		$this->Cell(37.8,14,'','TL',0,'L');
 		$this->SetY(27);
 		$this->Cell(162);
-		$this->Cell(35,5,'NUMERO : '.$_POST[pdfidnom],0,0,'L');
+		$this->Cell(35,5,'NUMERO : '.$_POST['pdfidnom'],0,0,'L');
 		$this->SetY(31);
 		$this->Cell(162);
-		$this->Cell(35,5,'MES: '.$_POST[pdfmes],0,0,'L');
+		$this->Cell(35,5,'MES: '.$_POST['pdfmes'],0,0,'L');
 		$this->SetY(35);
 		$this->Cell(162);
-		$this->Cell(35,5,'VIGENCIA: '.$_POST[pdfvigen],0,0,'L');
+		$this->Cell(35,5,'VIGENCIA: '.$_POST['pdfvigen'],0,0,'L');
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$this->MultiCell(105.7,4,'',0,'L');		
@@ -180,7 +180,7 @@ class PDF extends FPDF{
 }
 	$linkbd=conectar_bd();	
 	//Creación del objeto de la clase heredada
-	$nresul=buscatercero($_POST[pdftercero]);
+	$nresul=buscatercero($_POST['pdftercero']);
 	$pdf=new PDF('P','mm','Letter'); 
 	$pdf->AliasNbPages();
 	$pdf->AddPage();
@@ -192,7 +192,7 @@ class PDF extends FPDF{
 	$pdf->cell(125);
 	$pdf->cell(27,8,'TOTAL A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 42 ,48, 6, 1,'');
-	$pdf->cell(45,8,'$'.number_format($_POST[pdftotalpago],2),0,0,'R',0);
+	$pdf->cell(45,8,'$'.number_format($_POST['pdftotalpago'],2),0,0,'R',0);
 	$pdf->ln(10);
 	
 	$pdf->SetFillColor(255,255,255);
@@ -206,17 +206,17 @@ class PDF extends FPDF{
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35,5,'C.C. o NIT: ',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(50,5,''.$_POST[pdftercero],0,1,'L',1);
+	$pdf->cell(50,5,''.$_POST['pdftercero'],0,1,'L',1);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->cell(0.2);
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35,5,'Días Laborales: ',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(80,5,''.$_POST[pdfdiaslab],0,0,'L',1);
+	$pdf->cell(80,5,''.$_POST['pdfdiaslab'],0,0,'L',1);
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35,5,'Salario Básico: ',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(49,5,'$ '.number_format($_POST[pdfsalbasico],2),0,1,'L',1);
+	$pdf->cell(49,5,'$ '.number_format($_POST['pdfsalbasico'],2),0,1,'L',1);
 	$pdf->cell(0.2); 
 	$pdf->RoundedRect(10, 49 ,199 , 12, 1,'' );
 	$pdf->ln(6);	
@@ -248,13 +248,13 @@ class PDF extends FPDF{
 	$suming=0;
 	$sumegr=0;
 
-	$pdf->Row(['','Salario Básico','$'.number_format($_POST[pdfsalbasico],2),'$'.number_format(0,2)],0);
-	$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format($_POST[pdfsalud],2)],5);
-	$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format($_POST[pdfpension],2)],6);
-	$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($_POST[pdffondos],2)],7);
-	$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($_POST[pdfrete],2)],8);
-	$suming=$_POST[pdfdeveng]+$_POST[pdfauxali]+$_POST[pdfauxtran]+$_POST[pdfhorax];
-	$sumegr=$_POST[pdfsalud]+$_POST[pdfpension]+$_POST[pdffondos]+$_POST[pdfrete];
+	$pdf->Row(['','Salario Básico','$'.number_format($_POST['pdfsalbasico'],2),'$'.number_format(0,2)],0);
+	$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format($_POST['pdfsalud'],2)],5);
+	$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format($_POST['pdfpension'],2)],6);
+	$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($_POST['pdffondos'],2)],7);
+	$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($_POST['pdfrete'],2)],8);
+	$suming=$_POST['pdfdeveng']+$_POST['pdfauxali']+$_POST['pdfauxtran']+$_POST['pdfhorax'];
+	$sumegr=$_POST['pdfsalud']+$_POST['pdfpension']+$_POST['pdffondos']+$_POST['pdfrete'];
 	$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$_POST[pdfidnom]' AND hp.cedulanit='$_POST[pdftercero]' AND hr.id=hp.id ORDER BY hr.id";
 	$resp = mysql_query($sqlr,$linkbd);
 	$cont=1;

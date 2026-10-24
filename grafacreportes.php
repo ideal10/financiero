@@ -63,7 +63,7 @@ class PDF extends FPDF{
 
 	//parametrizar grafico
 	$datay=[];
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql1="SELECT COUNT(planacresponsables.codradicacion) FROM planacresponsables INNER JOIN planacradicacion ON planacresponsables.codradicacion=planacradicacion.numeror WHERE planacradicacion.fechar >= '$_POST[fecini]' AND planacradicacion.fechalimite >= '$_POST[fecfin]' AND planacresponsables.estado = 'A'";
 	}
 	else{
@@ -74,7 +74,7 @@ class PDF extends FPDF{
 	$totasig=$row1[0];
 	$datay[0]=$totasig;
 	//CONTESTADOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql2="SELECT COUNT(DISTINCT(p1.codradicacion)) FROM planacresponsables AS p1, planacradicacion AS p2 WHERE p2.fechar >= '$_POST[fecini]' AND p2.fechalimite >= '$_POST[fecfin]' AND p1.codradicacion=p2.numeror AND p1.fechares<=p2.fechalimite AND p1.estado='C'";
 	}
 	else{
@@ -85,7 +85,7 @@ class PDF extends FPDF{
 	$totcon=$row2[0];
 	$datay[1]=$totcon;
 	//CONTESTADOS VENCIDOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql3="SELECT COUNT(DISTINCT(p1.codradicacion)) FROM planacresponsables AS p1, planacradicacion AS p2 WHERE p2.fechar >= '$_POST[fecini]' AND p2.fechalimite >= '$_POST[fecfin]' AND p1.codradicacion=p2.numeror AND p1.fechares>p2.fechalimite AND p1.estado='C'";
 	}
 	else{
@@ -96,7 +96,7 @@ class PDF extends FPDF{
 	$totcven=$row3[0];
 	$datay[2]=$totcven;
 	//VENCIDOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql4="SELECT COUNT(planacresponsables.codradicacion) FROM planacresponsables INNER JOIN planacradicacion ON planacresponsables.codradicacion=planacradicacion.numeror WHERE planacradicacion.fechar >= '$_POST[fecini]' AND planacradicacion.fechalimite < '$_POST[fecfin]' AND planacresponsables.estado = 'A'";
 	}
 	else{

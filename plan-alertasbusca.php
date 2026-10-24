@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -89,7 +89,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<form name="form1" method="post" action="plan-alertasbusca.php">
 		<table class="inicio" align="center">
 			<tr>
-				<td class="titulos" colspan="2">:: Buscar Recordatorios Programados por: <?php $nresul = buscaresponsable($_SESSION[cedulausu]);
+				<td class="titulos" colspan="2">:: Buscar Recordatorios Programados por: <?php $nresul = buscaresponsable($_SESSION['cedulausu']);
 																							echo $nresul; ?> </td>
 				<td width="14%" class="cerrar"><a href="plan-principal.php">Cerrar</a></td>
 			</tr>
@@ -97,16 +97,16 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<td width="11%" class="saludo1">Seleccionar Estado:</td>
 				<td>
 					<select id="tinforme" name="tinforme" class="elementosmensaje" style="width:30%" onKeyUp="return tabular(event,this)" onChange="cargarinforme();">
-						<option onChange="" value="0" <?php if ($_POST[tinforme] == "0") {
+						<option onChange="" value="0" <?php if ($_POST['tinforme'] == "0") {
 															echo " SELECTED";
 														} ?>>Seleccione....</option>
-						<option onChange="" value="1" <?php if ($_POST[tinforme] == "1") {
+						<option onChange="" value="1" <?php if ($_POST['tinforme'] == "1") {
 															echo " SELECTED";
 														} ?>>Recordatorios Vigentes</option>
-						<option onChange="" value="2" <?php if ($_POST[tinforme] == "2") {
+						<option onChange="" value="2" <?php if ($_POST['tinforme'] == "2") {
 															echo " SELECTED";
 														} ?>>Recordatorios Vencidos</option>
-						<option onChange="" value="3" <?php if ($_POST[tinforme] == "3") {
+						<option onChange="" value="3" <?php if ($_POST['tinforme'] == "3") {
 															echo " SELECTED";
 														} ?>>Recordatorios Cumplidos</option>
 					</select>

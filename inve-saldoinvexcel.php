@@ -27,7 +27,7 @@ $objPHPExcel-> getActiveSheet ()
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 //----Cuerpo de Documento----
-if($_POST[tip]=='1')
+if($_POST['tip']=='1')
     $titulo=" - Entrada";
 else
     $titulo=" - Salida";
@@ -71,18 +71,18 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 $tot=0;
-for($x=0;$x<count($_POST[codUNSPSC]);$x++)
+for($x=0;$x<count($_POST['codUNSPSC']);$x++)
 {               
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[codUNSPSC][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[codart][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombreArt][$x]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[unprinart][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[disponible][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['codUNSPSC'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['codart'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombreArt'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['unprinart'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['disponible'][$x]);
     
     //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
     $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
     $i+=1;
-    $tot=$tot+$_POST[valtotal][$x];
+    $tot=$tot+$_POST['valtotal'][$x];
 }
 
 //----Propiedades de la hoja

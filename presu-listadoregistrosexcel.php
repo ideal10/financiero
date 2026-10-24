@@ -45,20 +45,20 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('J2', 'SALDO A PAGAR')
 			->setCellValue('K2', 'CONTRATO');
 
-$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 $i=3;
 $crit1='';
 $crit2='';
 $crit3='';
 $crit4='';
 $crit5='';
-if ($_POST[vigencia]!=""){$crit1=" and pptorp.vigencia ='$_POST[vigencia]' ";}
-if ($_POST[numero]!=""){$crit2=" and pptorp.consvigencia like '%$_POST[numero]%' ";}
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+if ($_POST['vigencia']!=""){$crit1=" and pptorp.vigencia ='$_POST[vigencia]' ";}
+if ($_POST['numero']!=""){$crit2=" and pptorp.consvigencia like '%$_POST[numero]%' ";}
+if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" and pptorp.fecha between '$fechai' and '$fechaf'  ";
 }
