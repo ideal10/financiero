@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -17,7 +17,7 @@
     
     if ($action == "rangos") {
         
-        $tiposConsumo = array();
+        $tiposConsumo = [];
 
         $sqlTipoConsumos = "SELECT id, consumo, rango_inicial, rango_final FROM srv_rango_consumo ORDER BY id ASC";
         $resTipoConsumos = mysqli_query($linkbd, $sqlTipoConsumos);

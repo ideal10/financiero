@@ -10,7 +10,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
       //Parte Izquierda
     $this->Image('imagenes/eng.jpg',18,12,38,20);
@@ -21,14 +21,14 @@ function Header()
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(31);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nomemp],0,0,'C'); 
+    $this->Cell(50,5,''.$_POST['nomemp'],0,0,'C'); 
 	$this->SetFont('Arial','B',8);
 	$this->SetY(35);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nit],0,0,'C'); //Cuadro Izquierda
-	
+    $this->Cell(50,5,''.$_POST['nit'],0,0,'C'); //Cuadro Izquierda
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -36,21 +36,21 @@ function Header()
     $this->Cell(149,31,'',0,1,'C'); 
 	$this->SetY(8);
     $this->Cell(50.1);
-    $this->Cell(149,25,''.$_POST[doc],0,0,'C'); 
+    $this->Cell(149,25,''.$_POST['doc'],0,0,'C'); 
     $this->SetFont('Arial','B',10);
 	$this->SetY(29);
     $this->Cell(161.1);
 	$this->Cell(37.8,12,'','TL',0,'L');
 	$this->SetY(30);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA F.: '.$_POST[vigencia],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA F.: '.$_POST['vigencia'],0,0,'L');
 	$this->SetY(34);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA:  '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA:  '.$_POST['fecha'],0,0,'L');
 	$this->SetY(29);
 	$this->Cell(50.2);
-	$this->MultiCell(110.7,4,'Acto Administrativo: '.$_POST[acto],'T','L');		
-	
+	$this->MultiCell(110.7,4,'Acto Administrativo: '.$_POST['acto'],'T','L');		
+
 
 
 //********************************************************************************************************************************
@@ -72,14 +72,14 @@ function Header()
 			$this->SetY(43);
         	$this->Cell(167.1);
 			$this->Cell(32,5,'GASTOS',0,1,'C');
-		
+
 			$this->line(10.1,49,209,49);
 				$this->ln(2);
-			
+
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);
@@ -117,17 +117,17 @@ while ($con<15)
 	}
 	
 
-    $pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(22,4,''.$_POST['dcuentas'][$con],0,0,'L',1);//descrip
 
-    $pdf->Cell(73,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
+    $pdf->Cell(73,4,substr(''.$_POST['dncuentas'][$con],0,25),0,0,'L',1);//descrip
 
-    $pdf->Cell(8,4,substr(''.$_POST[balan][2],0,4),0,0,'R',1);//descrip
+    $pdf->Cell(8,4,substr(''.$_POST['balan'][2],0,4),0,0,'R',1);//descrip
 
-    $pdf->Cell(32,4,substr(''.$_POST[balan][3],0,28),0,0,'L',1);//descrip
+    $pdf->Cell(32,4,substr(''.$_POST['balan'][3],0,28),0,0,'L',1);//descrip
 
-    $pdf->Cell(32,4,''.$_POST[dingresos][4],0,0,'R',1);//descrip
+    $pdf->Cell(32,4,''.$_POST['dingresos'][4],0,0,'R',1);//descrip
 
-    $pdf->Cell(32,4,''.$_POST[dgastos][5],0,0,'R',1);
+    $pdf->Cell(32,4,''.$_POST['dgastos'][5],0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;
@@ -140,16 +140,16 @@ $con=$con+1;
 	$pdf->cell(103,5,'','T',0,'R');
 	$pdf->cell(32,5,'Total','T',0,'R');
 
-	$pdf->cell(32,5,''.$_POST[vting],'T',0,'R');
+	$pdf->cell(32,5,''.$_POST['vting'],'T',0,'R');
 
-	$pdf->cell(32,5,''.$_POST[vtgas],'T',0,'R');
+	$pdf->cell(32,5,''.$_POST['vtgas'],'T',0,'R');
 		
 	$pdf->ln(10);
 	$pdf->SetLineWidth(0.2);
 	
 	$v=$pdf->gety();
 	$pdf->RoundedRect(10, $v-1, 199, 10, 1.2,'' );
-	$pdf->MultiCell(199,4,'SON: '.$_POST[letras],0,'L');
+	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
 	$pdf->ln(20);
 	$pdf->cell(60);
 	$pdf->Cell(80,5,'PAGADOR','T',0,'C');

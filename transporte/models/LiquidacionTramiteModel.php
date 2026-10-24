@@ -21,7 +21,7 @@
         private $intPaginas;
         private $intPaginaNow;
         private $strBuscar;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -74,7 +74,7 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
                 }
             }
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectIngresosTramites(){

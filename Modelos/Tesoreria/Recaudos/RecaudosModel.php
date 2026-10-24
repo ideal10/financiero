@@ -39,7 +39,7 @@ class RecaudosModel extends Mysql {
         ],
     ];
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
     
@@ -122,7 +122,7 @@ class RecaudosModel extends Mysql {
                 $intConsecutivo,
                 $strFecha,
                 $arrFecha[0],
-                isset($arrBanco["tercero"]) ? $arrBanco["tercero"] : $arrBanco["cuenta_banco"],
+                $arrBanco["tercero"] ?? $arrBanco["cuenta_banco"],
                 $arrBanco["cuenta_banco"],
                 $liquidacion["concepto"],
                 $liquidacion["tercero"],
@@ -411,12 +411,12 @@ class RecaudosModel extends Mysql {
 
         $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
 
-        $arrResponse = array(
+        $arrResponse = [
             "data"=>$request,
             "start_page"=>$startPage,
             "limit_page"=>$limitPages,
             "total_pages"=>$totalPages,
-        );
+        ];
 
         return $arrResponse;
     }
@@ -495,12 +495,12 @@ class RecaudosModel extends Mysql {
 
         $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
 
-        $arrResponse = array(
+        $arrResponse = [
             "data"=>$request,
             "start_page"=>$startPage,
             "limit_page"=>$limitPages,
             "total_pages"=>$totalPages,
-        );
+        ];
 
         return $arrResponse;
     }

@@ -139,28 +139,28 @@
                             }
 
                             if (!$autorizado) {
-                                $arrResponse = array("status"=>false,"msg"=>"No tiene permisos para realizar esta acción.");
+                                $arrResponse = ["status"=>false,"msg"=>"No tiene permisos para realizar esta acción."];
                             } else if ($request === "existe") {
-                                $arrResponse = array("status"=>false,"msg"=>"Este proyecto ya cuenta con una inscripción activa en el cuatrenio.");
+                                $arrResponse = ["status"=>false,"msg"=>"Este proyecto ya cuenta con una inscripción activa en el cuatrenio."];
                             } else if ($request === "bloqueado") {
-                                $arrResponse = array("status"=>false,"msg"=>"No es posible modificar una inscripción anulada o que ya tiene certificados expedidos.");
+                                $arrResponse = ["status"=>false,"msg"=>"No es posible modificar una inscripción anulada o que ya tiene certificados expedidos."];
                             } else if ($request > 0 || $request === true) {
                                 if ($opcion == 1) {
                                     HelperVarios::auditoria($request, 'crear');
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 } else {
                                     HelperVarios::auditoria($intConsecutivo, 'editar');
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                                 }
                             } else {
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                             }
                         } catch (Exception $e) {
                             error_log("InscripcionProyecto::guardar error: " . $e->getMessage());
-                            $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la inscripción. Intente nuevamente.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar la inscripción. Intente nuevamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 }
@@ -174,13 +174,13 @@
                     $intId = intval($_POST['codigo'] ?? 0);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("plan_inscripcion_proyectos","id"),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>max(0, searchConsec("plan_inscripcion_proyectos","id")-1));
+                        $arrResponse = ["status"=>false,"consecutivo"=>max(0, searchConsec("plan_inscripcion_proyectos","id")-1)];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -210,9 +210,9 @@
 
         public function getDatosIniciales(){
             if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
-                $arrResponse = array(
+                $arrResponse = [
                     "sectores"=>getSectoresBancoProyectos(),
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -226,19 +226,19 @@
                     $request = $this->model->deleteDatos($intId);
                     if($request === true || $request === 1){
                         HelperVarios::auditoria($intId, 'anular');
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                     }else if($request === "con_certificado"){
-                        $arrResponse = array("status"=>false,"msg"=>"No es posible anular esta inscripción porque tiene certificados de proyecto expedidos.");
+                        $arrResponse = ["status"=>false,"msg"=>"No es posible anular esta inscripción porque tiene certificados de proyecto expedidos."];
                     }else if($request === "ya_anulado"){
-                        $arrResponse = array("status"=>false,"msg"=>"Esta inscripción ya se encuentra anulada.");
+                        $arrResponse = ["status"=>false,"msg"=>"Esta inscripción ya se encuentra anulada."];
                     }else if($request === "no_existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El código que intenta anular no existe.");
+                        $arrResponse = ["status"=>false,"msg"=>"El código que intenta anular no existe."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."];
                     }
                 } catch (Exception $e) {
                     error_log("InscripcionProyecto::changeEstado error: " . $e->getMessage());
-                    $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al anular la inscripción. Intente nuevamente.");
+                    $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al anular la inscripción. Intente nuevamente."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

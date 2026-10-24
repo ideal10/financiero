@@ -35,19 +35,19 @@
                         $propietarios = $request['vigencia'] !== null
                             ? $this->selectPropietarios($request['id'],$request['vigencia'])
                             : [];
-                        $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
+                        $arrResponse = ["status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios];
                     }else{
-                        $arrResponse = array("status"=>false);
+                        $arrResponse = ["status"=>false];
                     }
-                } catch (\AMS\ApiException $e) {
-                    $arrResponse = array("status"=>false,"error"=>true,"msg"=>"No se pudo consultar el predio en AMS, intente de nuevo.");
+                } catch (\AMS\ApiException) {
+                    $arrResponse = ["status"=>false,"error"=>true,"msg"=>"No se pudo consultar el predio en AMS, intente de nuevo."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function selectData($search) {
-            $response = (new PropertyTax())->searchProperties($search);
+            $response = new PropertyTax()->searchProperties($search);
             $property = $response['data'][0] ?? null;
 
             if (!$property) {
@@ -76,7 +76,7 @@
             ];
         }
         public function selectPropietarios($id, $year) {
-            $owners = (new PropertyTax())->getPropertyOwners($id, (int) $year);
+            $owners = new PropertyTax()->getPropertyOwners($id, (int) $year);
 
             return array_map(fn($o) => [
                 'nombre' => $o['name'],

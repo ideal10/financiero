@@ -6,7 +6,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -48,7 +48,7 @@
             $cond = "WHERE consecutivo = $numero";
         }
 
-        $actos = array();
+        $actos = [];
         
         $sqlActos = "SELECT * FROM ccpetacuerdos $cond ORDER BY id_acuerdo DESC";
         $resActos = mysqli_query($linkbd, $sqlActos);

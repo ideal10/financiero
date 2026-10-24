@@ -48,15 +48,15 @@ function ponprefijo(pref,opc,valor){
     </table> </form>
       <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto])
+if($_POST['oculto'])
 {
 $linkbd=conectar_bd();
 $crit1=" ";
 $crit2=" ";
-if ($_POST[numero]!="")
-$crit1=" and humnivelsalarial.id_nivel like '%".$_POST[numero]."%' ";
-if ($_POST[nombre]!="")
-$crit2=" and humnivelsalarial.nombre like '%".$_POST[nombre]."%'  ";
+if ($_POST['numero']!="")
+$crit1=" and humnivelsalarial.id_nivel like '%".$_POST['numero']."%' ";
+if ($_POST['nombre']!="")
+$crit2=" and humnivelsalarial.nombre like '%".$_POST['nombre']."%'  ";
 //sacar el consecutivo 
 	$sqlr="select *from humnivelsalarial where humnivelsalarial.estado<>''".$crit1.$crit2." order by humnivelsalarial.id_nivel";
 	// echo "<div><div>sqlr:".$sqlr."</div></div>";

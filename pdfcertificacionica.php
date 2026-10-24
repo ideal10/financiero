@@ -114,14 +114,14 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+	if (@file_exists(__DIR__.'/lang/spa.php'))
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	$meses = array("", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
+	$meses = ["", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";

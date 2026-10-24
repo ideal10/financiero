@@ -10,7 +10,7 @@
 	{
 
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{	
     		$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -36,7 +36,7 @@
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
+
 			//*****************************************************************************************************************************
 			$this->SetFont('Helvetica','B',14);
 			$this->SetY(12);
@@ -53,7 +53,7 @@
 			$this->SetY(35);
 			$this->Cell(54);
 			$this->Cell(200,5,'Desde: '.$_POST['fecha'].' Hasta:'.$_POST['fecha2'],0,0,'C');
-	
+
 			//********************************************************************************************************************************
 			$this->line(10.1,42,269,42);
 			$this->RoundedRect(10,43, 260, 9, 1.2,'' );	
@@ -90,7 +90,7 @@
 			//***********************************************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 
 			$this->SetY(-15);
@@ -112,9 +112,9 @@
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	

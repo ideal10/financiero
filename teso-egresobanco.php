@@ -477,15 +477,15 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['oculto'] != '') {
 
 								$totaldes = 0;
-								$_POST['dndescuentos'] = array();
-								$_POST['ddescuentos'] = array();
-								$_POST['dporcentajes'] = array();
-								$_POST['ddesvalores'] = array();
+								$_POST['dndescuentos'] = [];
+								$_POST['ddescuentos'] = [];
+								$_POST['dporcentajes'] = [];
+								$_POST['ddesvalores'] = [];
 
-								$gdndescuentos = array();
-								$gddescuentos = array();
-								$gdporcentajes = array();
-								$gddesvalores = array();
+								$gdndescuentos = [];
+								$gddescuentos = [];
+								$gdporcentajes = [];
+								$gddesvalores = [];
 								$sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
 
 								$resd = mysql_query($sqlr, $linkbd);
@@ -603,10 +603,10 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totalc'] = 0;
 				$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[orden] and estado='S' and tipo_mov='201'";
 				// echo $sqlr;
-				$dcuentas[] = array();
-				$dncuentas[] = array();
-				$_POST['drecursos'] = array();
-				$_POST['dnrecursos'] = array();
+				$dcuentas[] = [];
+				$dncuentas[] = [];
+				$_POST['drecursos'] = [];
+				$_POST['dnrecursos'] = [];
 				$resp2 = mysql_query($sqlr, $linkbd);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';

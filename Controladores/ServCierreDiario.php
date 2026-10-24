@@ -112,12 +112,12 @@
                 $totalBanco = $this->model->getTotal($fecha, 'banco');
                 $total = $totalCaja + $totalBanco;
 
-                $arrResponse = array(     
+                $arrResponse = [     
                     "arr_recaudos" => $result,
                     "total_caja" => $totalCaja,
                     "total_banco" => $totalBanco,
                     "total" => $total
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -141,9 +141,9 @@
                 $request = $this->model->insertCierreDiario($params);
                 
                 if ($request > 0) {
-                    $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request);
+                    $arrResponse = ["status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request];
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                    $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -161,17 +161,17 @@
                     $arrRecaudos = array_merge($recaudos, $acuerdos);
 
                     if (!empty($request)) {
-                        $arrResponse = array(     
+                        $arrResponse = [     
                             "status" => true,
                             "data" => $request,
                             "consecutivos" => getConsecutivos('srv_cierre_diario', 'id'),
                             "arr_recaudos" => $arrRecaudos
-                        );
+                        ];
                     } else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Información no encontrada"
-                        );
+                        ];
                     }
                     
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -198,10 +198,10 @@
                         $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                     }
                     $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                    $arrResponse = array(
+                    $arrResponse = [
                         "data" => $request["data"], "total_row" => $request["total_row"],
                         "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas
-                    );
+                    ];
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

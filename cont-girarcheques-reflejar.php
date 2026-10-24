@@ -231,8 +231,8 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from admbloqueoanio";
 			$res = mysqli_query($linkbd, $sqlr);
-			$_POST['anio'] = array();
-			$_POST['bloqueo'] = array();
+			$_POST['anio'] = [];
+			$_POST['bloqueo'] = [];
 			while ($row = mysqli_fetch_row($res)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
@@ -618,16 +618,16 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				if ($_POST['oculto'] != '2') {
 					$totaldes = 0;
-					$_POST['dndescuentos'] = array();
-					$_POST['ddescuentos'] = array();
-					$_POST['dporcentajes'] = array();
-					$_POST['ddesvalores'] = array();
-					$_POST['codigos'] = array();
+					$_POST['dndescuentos'] = [];
+					$_POST['ddescuentos'] = [];
+					$_POST['dporcentajes'] = [];
+					$_POST['ddesvalores'] = [];
+					$_POST['codigos'] = [];
 
-					$gdndescuentos = array();
-					$gddescuentos = array();
-					$gdporcentajes = array();
-					$gddesvalores = array();
+					$gdndescuentos = [];
+					$gddescuentos = [];
+					$gdporcentajes = [];
+					$gddesvalores = [];
 					$cr = 0;
 					$sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
 
@@ -687,8 +687,8 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select *from tesoordenpago_det where id_orden=$_POST[orden]  AND tipo_mov='201'";
 			//echo $sqlr;
-			$dcuentas[] = array();
-			$dncuentas[] = array();
+			$dcuentas[] = [];
+			$dncuentas[] = [];
 			$resp2 = mysqli_query($linkbd, $sqlr);
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 	{
 		$linkbd = conectar_v7();
 		$linkbd->set_charset("utf8");
-		$arreglocuenta = array();
+		$arreglocuenta = [];
 		$total = 0;
 		for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
 			$dd = $_POST['ddescuentos'][$x];

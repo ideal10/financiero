@@ -9,7 +9,7 @@ use Illuminate\Support\Arr;
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -19,9 +19,9 @@ use Illuminate\Support\Arr;
 
     if ($action == "datosIniciales") {
 
-        $usuarios = array(
+        $usuarios = [
 
-        );
+        ];
 
         $sqlClientes = "SELECT id, cod_usuario, id_tercero, cod_catastral, id_barrio, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);

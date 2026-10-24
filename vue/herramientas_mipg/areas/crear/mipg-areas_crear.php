@@ -26,17 +26,17 @@
 			if(!empty($_SESSION)){
 				if($_POST){
 					if(empty($_POST['codigo']) || empty($_POST['nombre'])){
-						$arrResponse = array("status"=>false,"msg"=>"Error de datos");
+						$arrResponse = ["status"=>false,"msg"=>"Error de datos"];
 					}else{
 						$intCodigo = $_POST['codigo'];
 						$strNombre = ucwords(replaceChar(strClean($_POST['nombre'])));
-						$request = $this->insertData(array("codigo"=>$intCodigo,"nombre"=>$strNombre));
+						$request = $this->insertData(["codigo"=>$intCodigo,"nombre"=>$strNombre]);
 						if(is_numeric($request) && $request> 0 ){
-							$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+							$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 						}else if($request =="existe"){
-							$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+							$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 						}else{
-							$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+							$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 						}
 					}
 				}

@@ -9,7 +9,7 @@
         private $intMenu;
         private $intSeccion;
         private $intConsecutivo;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar,$selectModulo, $selectMenu){
@@ -70,7 +70,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectDatos(int $intConsecutivo){

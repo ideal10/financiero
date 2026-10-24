@@ -187,7 +187,7 @@
         public function save(){
             if(!empty($_SESSION)){
                 if($_POST){
-                    $arrResponse = array("status"=>true,"msg"=>"Guardado");
+                    $arrResponse = ["status"=>true,"msg"=>"Guardado"];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -199,18 +199,18 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
+                        $arrData['recibo'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 101))[0];
                         if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                            $arrData['reversado'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 301))[0];
                         }
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$arrData,
                             "ingresos"=>$this->model->selectIngresosTramites(),
                             "consecutivos"=>getConsecutivos("trans_sin_recaudos_cab","id_recaudo")
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_sin_recaudos_cab ","id_recaudo")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_sin_recaudos_cab ","id_recaudo")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -219,9 +219,9 @@
         }
         public function getInitialData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "ingresos"=>$this->model->selectIngresosTramites()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -232,9 +232,9 @@
                     $intCodigo = intval($_POST['codigo']);
                     $request = $this->model->selectIngreso($intCodigo);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request);
+                        $arrResponse = ["status"=>true,"data"=>$request];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados");
+                        $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -271,7 +271,7 @@
         public function changeData(){
             if(!empty($_SESSION)){
                 if($_POST){
-                    $arrResponse = array("status"=>true,"msg"=>"La liquidación se anuló correctamente.");
+                    $arrResponse = ["status"=>true,"msg"=>"La liquidación se anuló correctamente."];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }

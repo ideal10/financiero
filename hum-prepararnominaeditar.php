@@ -137,8 +137,8 @@ date_default_timezone_set("America/Bogota");
 			$_POST['anauxalim'] = $row[4];
 			$_POST['anauxtrans'] = $row[5];
 		}
-		$vtiponum = array();
-		$vtiponom = array();
+		$vtiponum = [];
+		$vtiponom = [];
 		$vtiponum = explode('<->', $_POST['tiponum']);
 		$vtiponom = explode('<->', $_POST['tiponom']);
 		if ($_POST['datodel01'] != "") {

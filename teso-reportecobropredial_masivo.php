@@ -232,9 +232,9 @@ ini_set('max_execution_time', 100000);
 		$sqlr = "select *from tesotasainteres where vigencia='$vigusu'";
 		$res = mysqli_query($linkbd, $sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
-		$errorcar = array();
-		$errorvig = array();
+		$tasam = [];
+		$errorcar = [];
+		$errorvig = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -328,7 +328,7 @@ ini_set('max_execution_time', 100000);
 		$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 		$res = mysqli_query($linkbd, $sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -337,7 +337,7 @@ ini_set('max_execution_time', 100000);
 		$sqlr = "select * from tesotasainteres where vigencia='$vigusu'";
 		$res = mysqli_query($linkbd, $sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -628,8 +628,8 @@ ini_set('max_execution_time', 100000);
 							$valoringresos = 0;
 							$sidescuentos = 0;
 							//****buscar en el concepto del ingreso *******
-							$intereses = array();
-							$valoringreso = array();
+							$intereses = [];
+							$valoringreso = [];
 							$in = 0;
 
 							$intereses[0] = 0;
@@ -683,8 +683,8 @@ ini_set('max_execution_time', 100000);
 									$valoringresos = 0;
 									$sidescuentos = 0;
 									//****buscar en el concepto del ingreso *******
-									$intereses = array();
-									$valoringreso = array();
+									$intereses = [];
+									$valoringreso = [];
 									$in = 0;
 
 									if ($cuentavigencias > 1) {

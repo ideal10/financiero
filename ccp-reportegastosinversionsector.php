@@ -6,7 +6,7 @@ require 'funciones.inc';
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>" />
+		<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>" />
 		<table class="inicio ancho">
 			<tr>
 				<td class="titulos" colspan="5">.: Sector:</td>

@@ -63,7 +63,7 @@
                     $tipo = $hojaColumnas->getCell("A$i")->getValue();
                     $this->insertColumnaExogena($nombre,$tipo);
                 }
-                $arrResponse = array("status"=>true,"msg"=>"El archivo ha sido cargado correctamente correctamente.");
+                $arrResponse = ["status"=>true,"msg"=>"El archivo ha sido cargado correctamente correctamente."];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

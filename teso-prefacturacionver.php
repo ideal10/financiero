@@ -289,15 +289,15 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 			$vigencia = $_SESSION['vigencia'];
-			$_POST['codcatastral']  = array();
-			$_POST['terceros'] = array();
-			$_POST['nterceros'] = array();
-			$_POST['predial'] = array();
-			$_POST['ambiental'] = array();
-			$_POST['bomberil'] = array();
-			$_POST['total'] = array();
-			$_POST['rangovig'] = array();
-			$_POST['tipo'] = array();
+			$_POST['codcatastral']  = [];
+			$_POST['terceros'] = [];
+			$_POST['nterceros'] = [];
+			$_POST['predial'] = [];
+			$_POST['ambiental'] = [];
+			$_POST['bomberil'] = [];
+			$_POST['total'] = [];
+			$_POST['rangovig'] = [];
+			$_POST['tipo'] = [];
 			if (isset($_GET['codigo'])) {   //Si existe codigo en URL, lo asigna a la variables POST
 				$_POST['codigo'] = $_GET['codigo'];
 			}

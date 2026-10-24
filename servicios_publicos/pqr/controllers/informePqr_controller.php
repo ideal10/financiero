@@ -9,7 +9,7 @@
         public function getData() {
             if (!empty($_SESSION)) {
         
-                $arrResponse = array("status" => true, "servicios" => $this->servicios());
+                $arrResponse = ["status" => true, "servicios" => $this->servicios()];
         
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -22,7 +22,7 @@
                     $fechaIni = $_POST["fechaIni"];
                     $fechaFin = $_POST["fechaFin"];
 
-                    $arrResponse = array("status" => true, "data" => $this->searchDataInforme($servicio, $fechaIni, $fechaFin));
+                    $arrResponse = ["status" => true, "data" => $this->searchDataInforme($servicio, $fechaIni, $fechaFin)];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

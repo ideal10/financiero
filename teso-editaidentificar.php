@@ -352,7 +352,7 @@ titlepag();
 											$sql = "SELECT tipo_mov FROM tesoidentificar where id=$_POST[idcomp] ORDER BY tipo_mov";
 
 											$resultMov = mysqli_query($linkbd, $sql);
-											$movimientos = array();
+											$movimientos = [];
 											$movimientos["201"]["nombre"] = "201-Documento de Creacion";
 											$movimientos["201"]["estado"] = "";
 											$movimientos["401"]["nombre"] = "401-Reversion Total";

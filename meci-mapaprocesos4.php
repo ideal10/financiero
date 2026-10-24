@@ -28,8 +28,8 @@ date_default_timezone_set("America/Bogota");
 
 <body>
 	<?php
-	$procesos[] = array();
-	$tprocesos[] = array();
+	$procesos[] = [];
+	$tprocesos[] = [];
 	$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' ORDER BY valor_final";
 	$resp = mysqli_query($linkbd, $sqlr);
 	while ($row = mysqli_fetch_row($resp)) {

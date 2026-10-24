@@ -355,14 +355,14 @@
 
 					$sqlr = "SELECT * FROM tesopagotercerosvigant_det WHERE id_pago = '$id_pago'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$_POST['mddescuentos'] = array();
-					$_POST['mtdescuentos'] = array();
-					$_POST['mddesvalores'] = array();
-					$_POST['mddesvalores2'] = array();
-					$_POST['mdndescuentos'] = array();
-					$_POST['ddescuentos'] = array();
-					$_POST['dcc'] = array();
-					$_POST['mdctas'] = array();
+					$_POST['mddescuentos'] = [];
+					$_POST['mtdescuentos'] = [];
+					$_POST['mddesvalores'] = [];
+					$_POST['mddesvalores2'] = [];
+					$_POST['mdndescuentos'] = [];
+					$_POST['ddescuentos'] = [];
+					$_POST['dcc'] = [];
+					$_POST['mdctas'] = [];
 					while ($r = mysqli_fetch_row($res)) {
 						$_POST['dtdescuentos'][] = $r[2];
 						$_POST['dfvalores'][] = number_format($r[3], 2);
@@ -379,10 +379,10 @@
 						}
 						$_POST['ddescuentos'][] = $r[2] . '-' . $r[1];
 					}
-					$_POST['ddescuentosRet'] = array();// guarda codigo
-					$_POST['dndescuentosRet'] = array();
-					$_POST['dporcentajes'] = array();// guarda el porcentaje
-					$_POST['ddesvaloresRet'] = array();// guarda el valor
+					$_POST['ddescuentosRet'] = [];// guarda codigo
+					$_POST['dndescuentosRet'] = [];
+					$_POST['dporcentajes'] = [];// guarda el porcentaje
+					$_POST['ddesvaloresRet'] = [];// guarda el valor
 
 					$sqlr = "SELECT id_retencion, valor FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '$id_pago'";
 					$res = mysqli_query($linkbd, $sqlr);
@@ -424,7 +424,7 @@
 			</div>
 			<form name="form2" method="post" action="" enctype="multipart/form-data">
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				?>
 
 				<div class="container">

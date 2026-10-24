@@ -182,9 +182,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->SetFillColor(255,255,255);
@@ -305,8 +305,8 @@
         WHERE det.id_solicitud_cdp = '$solicitudCdpId' GROUP BY codigo_sectorial, codigo_gasto";
         if($codSector == 19){
             $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
-            $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
-            $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,function($e){return $e['sectorial_gasto'] != 0;}));
+            $arrCodigoSectorial = array_values(array_filter($arrRequest,fn($e) => $e['sectorial_detalle'] != 0));
+            $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,fn($e) => $e['sectorial_gasto'] != 0));
         }else if($codSector == 22){
             $arrCodigoSectorial = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
         }
@@ -702,7 +702,7 @@
                     //$nombreRubro = $nombres[$key]['bpim'];
                     $nombreRubro = $nombres[$d['bpin']];
                 }else{
-                    
+
                     $sector = substr($codIndicador, 0, 2);
                     $codPrograma = substr($codIndicador, 0, 4);
                     $programa = substr($codIndicador, 2, 2);
@@ -711,14 +711,14 @@
                     $subPrograma = $row_programa["codigo_subprograma"];
                     $producto = substr($codIndicador, 4, 3);
                     $indicador = substr($codIndicador, 7, 2);
-                
+
                     $nombreBpin = $nombres[$d['bpin']];
                     $nombreMeta = $nombres[$d['meta']];
-                    
+
                     $nombreFuente = $nombres[$d['codFuente']];
 
                     $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[codFuente] $nombreFuente";
-                    
+
                     if ($d['meta'] == "") {
                         $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[codFuente]";
                     } else {
@@ -749,14 +749,12 @@
         foreach ($rubroAcumulado as $item) {
             $codigo      = $item[0];
             $descripcion = $item[1];
-            $valor       = (double)$item[2];
+            $valor       = (float) $item[2];
 
-            if (!isset($resultado[$codigo])) {
-                $resultado[$codigo] = [
-                    'descripcion' => $descripcion,
-                    'total'       => 0
-                ];
-            }
+            $resultado[$codigo] ??= [
+                'descripcion' => $descripcion,
+                'total'       => 0
+            ];
 
             $resultado[$codigo]['total'] += $valor;
         }

@@ -28,14 +28,14 @@ $objPHPExcel->getActiveSheet()
     ->setARGB('22C6CB');
 
 
-$borders = array(
-      'borders' => array(
-        'allborders' => array(
+$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 
 $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
 $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);

@@ -8,7 +8,7 @@ use Illuminate\Contracts\Auth\Guard;
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Auth\Guard;
     if ($action == 'datosFormulario') {
         
         $consecutivo = $_GET['conse'];
-        $datosCab =  array();
+        $datosCab =  [];
 
 
         //Cabecera
@@ -44,14 +44,14 @@ use Illuminate\Contracts\Auth\Guard;
         $out['datosCab'] = $datosCab;
 
 
-        $datosDet = array();
+        $datosDet = [];
         $maxVersion = ultimaVersionGastosCCPET();
 
         $sqlDet = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, destino_compra, cuenta_debito, valor FROM alm_entrada_servicio_det WHERE consecutivo = '$consecutivo'";
         $resDet = mysqli_query($linkbd, $sqlDet);
         while ($rowDet = mysqli_fetch_row($resDet)) {
 
-            $datos = array();
+            $datos = [];
 
             $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDet[0]";
             $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
@@ -107,7 +107,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $out['datosDet'] = $datosDet;
 
-        $articulos = array();
+        $articulos = [];
 
         $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor, marca, modelo, serial FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
@@ -121,14 +121,14 @@ use Illuminate\Contracts\Auth\Guard;
 
     if ($action == 'articulos') {
         
-        $articulos = array();
+        $articulos = [];
 
         $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
         $resArt = mysqli_query($linkbd, $sqlArt);
         while ($rowArt = mysqli_fetch_row($resArt)) {
             
             //crear array que se va limpiando
-            $datos = array();
+            $datos = [];
 
             //concatena el codigo del articulo
             $cod = $rowArt[3].$rowArt[0];
@@ -148,14 +148,14 @@ use Illuminate\Contracts\Auth\Guard;
     if ($action == 'filtraArticulo') {
 
         $keywordArt = $_POST['keywordArt'];
-        $articulos = array();
+        $articulos = [];
 
         $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
         $resArt = mysqli_query($linkbd, $sqlArt);
         while ($rowArt = mysqli_fetch_row($resArt)) {
             
             //crear array que se va limpiando
-            $datos = array();
+            $datos = [];
 
             //concatena el codigo del articulo
             $cod = $rowArt[3].$rowArt[0];

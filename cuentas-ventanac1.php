@@ -32,10 +32,10 @@ require "funciones.inc";
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		$_POST[tobjeto] = $_GET[objeto];
-		$_POST[tnobjeto] = $_GET[nobjeto];
-		$_POST[fecha] = $_GET[fecha];
-		$nfecha = cambiar_fecha($_POST[fecha]);
+		$_POST['tobjeto'] = $_GET['objeto'];
+		$_POST['tnobjeto'] = $_GET['nobjeto'];
+		$_POST['fecha'] = $_GET['fecha'];
+		$nfecha = cambiar_fecha($_POST['fecha']);
 		$anio = date('Y', strtotime($nfecha));
 		?>
 		<table class="inicio" align="center">
@@ -52,8 +52,8 @@ require "funciones.inc";
 					<input name="oculto" type="hidden" id="oculto" value="1">
 					<input type="submit" name="Submit" value="Buscar">
 					<input name="oculto" type="hidden" value="1">
-					<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-					<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+					<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+					<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 				</td>
 			</tr>
 		</table>
@@ -74,7 +74,7 @@ require "funciones.inc";
 						$linkbd = conectar_bd();
 						$crit1 = " ";
 						$crit2 = " ";
-						$cond = " cuenta like'%" . $_POST[numero] . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%'";
+						$cond = " cuenta like'%" . $_POST['numero'] . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%'";
 						$sqlr = "SELECT distinct * from cuentasnicsp where" . $cond . " order by cuenta";
 						//sacar el consecutivo 
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
@@ -104,7 +104,7 @@ require "funciones.inc";
 						$linkbd = conectar_bd();
 						$crit1 = " ";
 						$crit2 = " ";
-						$cond = " cuenta like'%" . $_POST[numero] . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%'";
+						$cond = " cuenta like'%" . $_POST['numero'] . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%'";
 						$sqlr = "SELECT distinct * from cuentas where" . $cond . " order by cuenta";
 						//sacar el consecutivo 
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";

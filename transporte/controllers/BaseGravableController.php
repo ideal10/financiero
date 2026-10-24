@@ -46,7 +46,7 @@
                             $modelo = $sheet->getCell($colModelo."3")->getValue();
                             $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
                             if($modelo!="" && $valor!=""){
-                                $data = array(
+                                $data = [
                                     "id"=>$id,
                                     "tipo"=>$arrTablas[0]['id'],
                                     "clase"=>$arrTablas[1]['id'],
@@ -58,7 +58,7 @@
                                     "modelo"=>$modelo,
                                     "valor"=>$valor,
                                     "vigencia"=>$intVigencia
-                                );
+                                ];
                                 array_push($arrData,$data);
                             }
                             $colModelo++;
@@ -106,7 +106,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -116,12 +116,12 @@
             if(!empty($_SESSION)){
                 $objPHPExcel = new PHPExcel();
                 $objPHPExcel->getActiveSheet()->getStyle('A:AG')->applyFromArray(
-                    array(
-                        'alignment' => array(
+                    [
+                        'alignment' => [
                             'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                             'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                        )
-                    )
+                        ]
+                    ]
                 );
                 $objPHPExcel->getProperties()
                 ->setCreator("IDEAL 10")
@@ -132,14 +132,14 @@
                 ->setKeywords("usuarios phpexcel")
                 ->setCategory("reportes");
 
-                $borders = array(
-                    'borders' => array(
-                        'allborders' => array(
+                $borders = [
+                    'borders' => [
+                        'allborders' => [
                             'style' => PHPExcel_Style_Border::BORDER_THIN,
-                        'color' => array('argb' => 'FF000000'),
-                        )
-                    ),
-                );
+                        'color' => ['argb' => 'FF000000'],
+                        ]
+                    ],
+                ];
 
                 $objPHPExcel->setActiveSheetIndex(0)
                     ->mergeCells('A1:AG1')
@@ -183,17 +183,17 @@
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('A1:AG1')
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('I2:AG2')
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('A3:AG3')
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A1:AG1")

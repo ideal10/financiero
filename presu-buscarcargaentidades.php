@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -100,16 +100,16 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<select name="trimestre" id="trimestre">
 						<option value="">Seleccione...</option>
-						<option value="1" <?php if ($_POST[trimestre] == "1") {
+						<option value="1" <?php if ($_POST['trimestre'] == "1") {
 												echo "SELECTED";
 											} ?>>Enero-Marzo</option>
-						<option value="2" <?php if ($_POST[trimestre] == "2") {
+						<option value="2" <?php if ($_POST['trimestre'] == "2") {
 												echo "SELECTED";
 											} ?>>Abril-Junio</option>
-						<option value="3" <?php if ($_POST[trimestre] == "3") {
+						<option value="3" <?php if ($_POST['trimestre'] == "3") {
 												echo "SELECTED";
 											} ?>>Julio-Septiembre</option>
-						<option value="4" <?php if ($_POST[trimestre] == "4") {
+						<option value="4" <?php if ($_POST['trimestre'] == "4") {
 												echo "SELECTED";
 											} ?>>Octubre-Diciembre</option>
 					</select>
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM pptouniejecu WHERE estado='S' AND entidad='N'";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[cc]) {
+							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[0] - $row[1]</option>";
@@ -150,12 +150,12 @@ date_default_timezone_set("America/Bogota");
 				$crit2 = " ";
 				$crit3 = " ";
 
-				if ($_POST[trimestre] != "")
-					$crit1 = " and entidadesgastos.trimestre like '%" . $_POST[trimestre] . "%' ";
-				if ($_POST[cc] != "")
+				if ($_POST['trimestre'] != "")
+					$crit1 = " and entidadesgastos.trimestre like '%" . $_POST['trimestre'] . "%' ";
+				if ($_POST['cc'] != "")
 					$crit2 = " and entidadesgastos.unidad like '%$_POST[cc]%' ";
-				if ($_POST[vigencia] != "")
-					$crit3 = " and entidadesgastos.vigencia like '%" . $_POST[vigencia] . "%' ";
+				if ($_POST['vigencia'] != "")
+					$crit3 = " and entidadesgastos.vigencia like '%" . $_POST['vigencia'] . "%' ";
 
 				$sqlr = "select *from entidadesgastos where entidadesgastos.cuenta!=''" . $crit1 . $crit2 . $crit3 . " GROUP BY fecha,unidad";
 				$resp = mysql_query($sqlr, $linkbd);

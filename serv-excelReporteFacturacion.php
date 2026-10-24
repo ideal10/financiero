@@ -39,26 +39,26 @@
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 
-    $borders2 = array(
-		'borders' => array(
-			'allborders' => array(
+    $borders2 = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-        'font' => array(
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+        'font' => [
             'bold' => true
-        ),
-	);
+        ],
+	];
 
 	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)

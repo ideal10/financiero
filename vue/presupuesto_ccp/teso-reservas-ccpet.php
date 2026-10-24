@@ -2,7 +2,7 @@
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action="show";
 
@@ -13,7 +13,7 @@
     if($action == "show")
     {
         //Creacion de variables
-        $acuerdos = array();   
+        $acuerdos = [];   
         $consecutivo;
 
         $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0 AND vigencia='".$_GET['vig']."'";  
@@ -79,7 +79,7 @@
 			case 'buscarAcuerdos':
             {
                 $id_acuerdo=$_GET['acuerdo'];
-                $codigos = array();
+                $codigos = [];
 
                 $sqlAdicion = "SELECT cuenta, fuente, codigo_vigenciag, medio_pago, valor FROM ccpet_adiciones WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia AND tipo_cuenta = 'I' ";    
                 $resAdicion = mysqli_query($linkbd, $sqlAdicion);

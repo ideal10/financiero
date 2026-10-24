@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -116,9 +116,9 @@ date_default_timezone_set("America/Bogota");
   </div>
   <form name="form2" method="post">
     <?php
-    $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-    if ($_POST[oculto] == "") {
-      $_POST[contdet] = 0;
+    $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+    if ($_POST['oculto'] == "") {
+      $_POST['contdet'] = 0;
     }
     ?>
     <table class="inicio">
@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
       <tr>
         <td class="saludo1" style="width:8%">Codigo:</td>
         <td style="width:10%;">
-          <input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:80%;" readonly>
+          <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:80%;" readonly>
         </td>
         <td class="saludo1" style="width:8%;">Nombre:</td>
         <td>
@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
             $sqlrClase = "SELECT * FROM acti_clase WHERE estado='S'";
             $respClase = mysql_query($sqlrClase, $linkbd);
             while ($rowClase = mysql_fetch_row($respClase)) {
-              if ($_POST[nombre] == $rowClase[0]) {
+              if ($_POST['nombre'] == $rowClase[0]) {
                 echo "<option value='$rowClase[0]' selected>:. $rowClase[1]</option>";
               } else {
                 echo "<option value='$rowClase[0]'>:. $rowClase[1]</option>";
@@ -157,15 +157,15 @@ date_default_timezone_set("America/Bogota");
       <tr>
         <td class="saludo1" style="width:8%">Nombre:</td>
         <td>
-          <input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST[nombredet]; ?>" style="width:54.5%;">
+          <input type="text" name="nombredet" id="nombredet" value="<?php echo $_POST['nombredet']; ?>" style="width:54.5%;">
           <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()">
         </td>
       </tr>
     </table>
     <input type="hidden" name="oculto" value="1" />
     <input type="hidden" value="0" name="agregadet">
-    <input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST[contdet]; ?>">
-    <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST[elimina]; ?>">
+    <input type="hidden" name="contdet" id="contdet" value="<?php echo $_POST['contdet']; ?>">
+    <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST['elimina']; ?>">
     <div class="subpantalla" style="height:56%; width:99.6%; overflow-x:hidden;">
       <table class="inicio">
         <tr>
@@ -177,22 +177,22 @@ date_default_timezone_set("America/Bogota");
           <td class="titulos2"><img src="imagenes/del.png"></td>
         </tr>
         <?php
-        if ($_POST[elimina] != '') {
-          $posi = $_POST[elimina];
-          unset($_POST[dids][$posi]);
-          unset($_POST[dnvars][$posi]);
-          unset($_POST[dadjs][$posi]);
-          $_POST[dids] = array_values($_POST[dids]);
-          $_POST[dnvars] = array_values($_POST[dnvars]);
-          $_POST[dadjs] = array_values($_POST[dadjs]);
+        if ($_POST['elimina'] != '') {
+          $posi = $_POST['elimina'];
+          unset($_POST['dids'][$posi]);
+          unset($_POST['dnvars'][$posi]);
+          unset($_POST['dadjs'][$posi]);
+          $_POST['dids'] = array_values($_POST['dids']);
+          $_POST['dnvars'] = array_values($_POST['dnvars']);
+          $_POST['dadjs'] = array_values($_POST['dadjs']);
           echo "<script>document.form2.elimina.value='';</script>";
         }
-        if ($_POST[agregadet] == '1') {
+        if ($_POST['agregadet'] == '1') {
           if (true) {
-            $_POST[dids][] = $_POST[iddet];
-            $_POST[dnvars][] = $_POST[nombredet];
-            $_POST[dadjs][] = $_POST[adjuntodet];
-            $_POST[agregadet] = 0;
+            $_POST['dids'][] = $_POST['iddet'];
+            $_POST['dnvars'][] = $_POST['nombredet'];
+            $_POST['dadjs'][] = $_POST['adjuntodet'];
+            $_POST['agregadet'] = 0;
             echo "
                             <script>
                               document.form2.nombredet.value=''; 
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
         }
         $iter = 'saludo1';
         $iter2 = 'saludo2';
-        for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+        for ($x = 0; $x < count($_POST['dnvars']); $x++) {
           $sqlr = "SELECT MAX(id) FROM acti_grupo WHERE id_clase='$_POST[codigo]'";
           $resp = mysql_query($sqlr, $linkbd);
           $row = mysql_fetch_row($resp);
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
                                     <input class='inpnovisibles' name='dids[]' value='" . ($placa) . "' type='text' size='5' readonly>
                                 </td>
                                 <td>
-                                    <input class='inpnovisibles' name='dnvars[]' value='" . $_POST[dnvars][$x] . "' type='text' size='80' readonly>
+                                    <input class='inpnovisibles' name='dnvars[]' value='" . $_POST['dnvars'][$x] . "' type='text' size='80' readonly>
                                 </td>
                                 <td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                             </tr>";
@@ -232,17 +232,17 @@ date_default_timezone_set("America/Bogota");
     </div>
     <?php
     //********guardar
-    if ($_POST[oculto] == "2") {
+    if ($_POST['oculto'] == "2") {
       //echo "Guarda";
-      for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+      for ($x = 0; $x < count($_POST['dnvars']); $x++) {
         $sqlr = "SELECT MAX(id) FROM acti_grupo WHERE id_clase='$_POST[codigo]'";
         $resp = mysql_query($sqlr, $linkbd);
         $row = mysql_fetch_row($resp);
         $id = $row[0] + 1;
         if ($id < 10) {
-          $sqlr = "INSERT into acti_grupo (id,id_clase,nombre,placa) values ('$id','$_POST[codigo]','" . $_POST[dnvars][$x] . "','00$id')";
+          $sqlr = "INSERT into acti_grupo (id,id_clase,nombre,placa) values ('$id','$_POST[codigo]','" . $_POST['dnvars'][$x] . "','00$id')";
         } else if ($id < 100) {
-          $sqlr = "INSERT into acti_grupo (id,id_clase,nombre,placa) values ('$id','$_POST[codigo]','" . $_POST[dnvars][$x] . "','0$id')";
+          $sqlr = "INSERT into acti_grupo (id,id_clase,nombre,placa) values ('$id','$_POST[codigo]','" . $_POST['dnvars'][$x] . "','0$id')";
         }
         mysql_query($sqlr, $linkbd);
       }

@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuenta1'] = '1';
 					$_POST['cuenta2'] = '9999999999999';
 					$horaini = date('h:i:s');
-					$niveles = array();
+					$niveles = [];
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 					$resp = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($resp)) {
@@ -324,8 +324,8 @@ date_default_timezone_set("America/Bogota");
 					$rescta = mysqli_query($linkbd, $sqlr2);
 					$i = 0;
 					//echo $sqlr2;
-					$pctas = array();
-					$pctasb[] = array();
+					$pctas = [];
+					$pctasb[] = [];
 					while ($row = mysqli_fetch_row($rescta)) {
 						$pctas[] = $row[0];
 						$pctasb["$row[0]"][0] = $row[0];
@@ -482,7 +482,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['tdebito'] = 0;
 					$_POST['tcredito'] = 0;
 					$_POST['tsaldofinal'] = 0;
-					$cuentachipno = array();
+					$cuentachipno = [];
 					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");

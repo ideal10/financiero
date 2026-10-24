@@ -332,10 +332,10 @@ date_default_timezone_set("America/Bogota");
         }
 
         if (!$_POST['oculto']) {
-            $_POST['sinConta'] = array();
-            $_POST['cuentaDebito'] = array();
-            $_POST['cuentaCredito'] = array();
-            $_POST['escogerCuenta'] = array();
+            $_POST['sinConta'] = [];
+            $_POST['cuentaDebito'] = [];
+            $_POST['cuentaCredito'] = [];
+            $_POST['escogerCuenta'] = [];
 
             $sqlr = "select *from cuentapagar where estado='S' ";
             $res = mysqli_query($linkbd_V7, $sqlr);
@@ -380,13 +380,13 @@ date_default_timezone_set("America/Bogota");
                     $_POST['medioDePago'] = '-1';
             }
             $_POST['idcomp'] = $consec;
-            $_POST['dcuentas'] = array();
-            $_POST['dvalores'] = array();
-            $_POST['dncuentas'] = array();
-            $_POST['sector'] = array();
-            $_POST['nombreSector'] = array();
-            $_POST['productoServicio'] = array();
-            $_POST['nombreProductoServicio'] = array();
+            $_POST['dcuentas'] = [];
+            $_POST['dvalores'] = [];
+            $_POST['dncuentas'] = [];
+            $_POST['sector'] = [];
+            $_POST['nombreSector'] = [];
+            $_POST['productoServicio'] = [];
+            $_POST['nombreProductoServicio'] = [];
             $indicadorProducto = '';
 
             $sqlr = "select * from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
@@ -417,10 +417,10 @@ date_default_timezone_set("America/Bogota");
         }
 
         if ($_POST['oculto'] == '1') {
-            $_POST['sinConta'] = array();
-            $_POST['cuentaDebito'] = array();
-            $_POST['cuentaCredito'] = array();
-            $_POST['escogerCuenta'] = array();
+            $_POST['sinConta'] = [];
+            $_POST['cuentaDebito'] = [];
+            $_POST['cuentaCredito'] = [];
+            $_POST['escogerCuenta'] = [];
 
             $sqlr = " select cuenta_deb, cuenta_cred, rubro from tesoordenpago_cuenta where id_orden=$_POST[idcomp] and tipo_mov='201' and estado='S'";
             $res = mysqli_query($linkbd_V7, $sqlr);
@@ -434,13 +434,13 @@ date_default_timezone_set("America/Bogota");
                 }
             }
 
-            $_POST['dcuentas'] = array();
-            $_POST['dvalores'] = array();
-            $_POST['dncuentas'] = array();
-            $_POST['sector'] = array();
-            $_POST['nombreSector'] = array();
-            $_POST['productoServicio'] = array();
-            $_POST['nombreProductoServicio'] = array();
+            $_POST['dcuentas'] = [];
+            $_POST['dvalores'] = [];
+            $_POST['dncuentas'] = [];
+            $_POST['sector'] = [];
+            $_POST['nombreSector'] = [];
+            $_POST['productoServicio'] = [];
+            $_POST['nombreProductoServicio'] = [];
             $indicadorProducto = '';
             $sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
             $res = mysqli_query($linkbd_V7, $sqlr);
@@ -466,13 +466,13 @@ date_default_timezone_set("America/Bogota");
         }
 
         if ($_POST['oculto'] == '2') {
-            $_POST['dcuentas'] = array();
-            $_POST['dvalores'] = array();
-            $_POST['dncuentas'] = array();
-            $_POST['sector'] = array();
-            $_POST['nombreSector'] = array();
-            $_POST['productoServicio'] = array();
-            $_POST['nombreProductoServicio'] = array();
+            $_POST['dcuentas'] = [];
+            $_POST['dvalores'] = [];
+            $_POST['dncuentas'] = [];
+            $_POST['sector'] = [];
+            $_POST['nombreSector'] = [];
+            $_POST['productoServicio'] = [];
+            $_POST['nombreProductoServicio'] = [];
             $indicadorProducto = '';
             $sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
             $res = mysqli_query($linkbd_V7, $sqlr);
@@ -652,28 +652,28 @@ date_default_timezone_set("America/Bogota");
                 <div class="content" style="overflow-x:hidden; height:250px">
                     <?php
                     //*** busca contenido del rp
-                    $_POST['dcuentas'] = array();
-                    $_POST['dvaloresoc'] = array();
-                    $_POST['dncuentas'] = array();
-                    $_POST['dvigenciaGasto'] = array();
-                    $_POST['dseccion_presupuestal'] = array();
-                    $_POST['dtipo_gasto'] = array();
-                    $_POST['ddivipola'] = array();
-                    $_POST['dchip'] = array();
-                    $_POST['rubros'] = array();
-                    $_POST['inicios'] = array();
-                    $_POST['drecursos'] = array();
-                    $_POST['productoServicio'] = array();
-                    $_POST['indicador_producto'] = array();
-                    $_POST['medio_pago'] = array();
-                    $_POST['bpim'] = array();
-                    $_POST['dnrecursos'] = array();
-                    $_POST['sector'] = array();
-                    $_POST['dcuentasCheck'] = array();
-                    $_POST['nombreSector'] = array();
+                    $_POST['dcuentas'] = [];
+                    $_POST['dvaloresoc'] = [];
+                    $_POST['dncuentas'] = [];
+                    $_POST['dvigenciaGasto'] = [];
+                    $_POST['dseccion_presupuestal'] = [];
+                    $_POST['dtipo_gasto'] = [];
+                    $_POST['ddivipola'] = [];
+                    $_POST['dchip'] = [];
+                    $_POST['rubros'] = [];
+                    $_POST['inicios'] = [];
+                    $_POST['drecursos'] = [];
+                    $_POST['productoServicio'] = [];
+                    $_POST['indicador_producto'] = [];
+                    $_POST['medio_pago'] = [];
+                    $_POST['bpim'] = [];
+                    $_POST['dnrecursos'] = [];
+                    $_POST['sector'] = [];
+                    $_POST['dcuentasCheck'] = [];
+                    $_POST['nombreSector'] = [];
 
                     if ($_POST['vari'] != '3') {
-                        $_POST['inicios'] = array();
+                        $_POST['inicios'] = [];
                     }
                     $sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
                     $res = mysqli_query($linkbd_V7, $sqlr);
@@ -1014,7 +1014,7 @@ date_default_timezone_set("America/Bogota");
                     mysqli_query($linkbd_V7, $sqlr);
                     $idcomp = $_POST['idcomp'];
                     //******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-                    $arreglocuenta = array();
+                    $arreglocuenta = [];
                     for ($j = 0; $j < count($_POST['dcuentas']); $j++) {
                         if ($opcion == "1") {
                             $cantDescuentos = count($_POST['dndescuentos']);

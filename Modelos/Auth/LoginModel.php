@@ -6,7 +6,7 @@
         private $intVigencia;
         private $intIdRol;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->intVigencia = date("Y");
         }
@@ -140,7 +140,7 @@
                         ]);
                     }
                 }
-            } catch (Exception $e) { }
+            } catch (Exception) { }
         }
     }
 ?>

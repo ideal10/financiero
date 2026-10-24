@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -106,9 +106,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">.: Codigo:</td>
-				<td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:99%;" onBlur="valcodigo();"></td>
+				<td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:99%;" onBlur="valcodigo();"></td>
 				<td class="saludo1" style="width:10%;">.: Nombre Comprobante:</td>
-				<td style="width:30%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style="width:99.5%"></td>
+				<td style="width:30%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:99.5%"></td>
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">.: Categoria:</td>
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
-							if ($i == $_POST[cat]) {
+							if ($i == $_POST['cat']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -133,10 +133,10 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1" style="width:8%;">.: Activo:</td>
 				<td>
 					<select name="estado" id="estado" style="">
-						<option value="S" <?php if ($_POST[estado] == 'S') {
+						<option value="S" <?php if ($_POST['estado'] == 'S') {
 												echo "SELECTED";
 											} ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') {
+						<option value="N" <?php if ($_POST['estado'] == 'N') {
 												echo "SELECTED";
 											} ?>>NO</option>
 					</select>
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" value="1">
 		<input type="hidden" name="valfocus" id="valfocus" value="1" />
 		<?php
-		if ($_POST[oculto] == "8") {
+		if ($_POST['oculto'] == "8") {
 			$sqlr = "SELECT * FROM pptotipo_comprobante WHERE codigo='$_POST[codigo]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($res);
@@ -157,8 +157,8 @@ date_default_timezone_set("America/Bogota");
 								document.getElementById('valfocus').value='2';
 							</script>";
 		}
-		if ($_POST[oculto] == "2") {
-			if ($_POST[nombre] != "") {
+		if ($_POST['oculto'] == "2") {
+			if ($_POST['nombre'] != "") {
 				$mxa = selconsecutivo('pptotipo_comprobante', 'id_tipo');
 				$sqlr = "INSERT INTO pptotipo_comprobante (id_tipo,nombre,estado,codigo,fijo) VALUES ('mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','N')";
 				if (!mysql_query($sqlr, $linkbd)) {

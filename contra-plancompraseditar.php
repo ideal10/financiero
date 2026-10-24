@@ -285,15 +285,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['serviciosName'] = "";
 		}
 		if ($_POST['oculto'] == '11') {
-			$_POST['dproductos'] = array();
-			$_POST['dproductos'] = array();
-			$_POST['dclasificador'] = array();
-			$_POST['adqproductos'][] = array();
-			$_POST['adqindice'] = array();
-			$_POST['adqdescripcion'] = array();
-			$_POST['adqfecha2'] = array();
-			$_POST['adqprodtodos'] = array();
-			$_POST['dtipos'] = array();
+			$_POST['dproductos'] = [];
+			$_POST['dproductos'] = [];
+			$_POST['dclasificador'] = [];
+			$_POST['adqproductos'][] = [];
+			$_POST['adqindice'] = [];
+			$_POST['adqdescripcion'] = [];
+			$_POST['adqfecha2'] = [];
+			$_POST['adqprodtodos'] = [];
+			$_POST['dtipos'] = [];
 		}
 		//**** busca cuenta
 		if ($_POST['bc'] == '1') {

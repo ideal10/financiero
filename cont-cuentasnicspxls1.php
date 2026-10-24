@@ -40,14 +40,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'Item')
@@ -63,9 +63,9 @@
 		$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$xx", $_POST['item'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$xx", $_POST['cuenta'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[descripcion][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[tipo][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[estado][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['descripcion'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['tipo'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['estado'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("F$xx", $_POST['naturaleza'][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
         $objPHPExcel->getActiveSheet()->getStyle("A$xx:F$xx")->applyFromArray($borders);
             

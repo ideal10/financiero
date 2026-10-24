@@ -12,7 +12,7 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
-			if($_POST[nomdep]!=""){$titulo1="Listado $_POST[nomdep]";}
+			if($_POST['nomdep']!=""){$titulo1="Listado $_POST[nomdep]";}
 			else{$titulo1="Listado General";}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -32,7 +32,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(190,7," $titulo1.",'T',0,'L',false,0,1); 
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+			if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 			{
 				$this->SetY(34);
 				$this->SetX(62);
@@ -95,20 +95,20 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$linkbd=conectar_bd();
 	$crit1="";
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 	{
 		$crit1="AND concat_ws(' ', TB2.nombre1, TB2.nombre2, TB2.apellido1, TB2.apellido2, TB2.razonsocial, TB2.cedulanit) LIKE '%$_POST[nombre]%'";
 	}
-	if($_POST[dependencias]!='')
+	if($_POST['dependencias']!='')
 	{
 		$sqlr="SELECT concat_ws(' ', TB2.apellido1, TB2.apellido2, TB2.nombre1, TB2.nombre2, TB2.razonsocial), TB1.* FROM terceros_nomina TB1, terceros TB2, planestructura_terceros TB3, planaccargos TB4, planacareas TB5 WHERE TB1.estado='S' AND TB1.cedulanit=TB2.cedulanit $crit1 AND TB3.cedulanit=TB1.cedulanit AND TB3.codcargo=TB4.codcargo AND TB4.dependencia=TB5.codarea AND TB5.codarea='$_POST[dependencias]' ORDER BY TB2.apellido1,TB2.apellido2,TB2.nombre1,TB2.nombre2, TB2.razonsocial";
 	}
@@ -138,7 +138,7 @@ EOD;
 		$ancini=21;
 		$altini=6;
 		$coti=0;
-		$datosn = array(utf8_encode($row[0]), utf8_encode($nomniv), utf8_encode($nomeps), utf8_encode($nomarp), utf8_encode($nomafp), utf8_encode($nomfce));
+		$datosn = [utf8_encode($row[0]), utf8_encode($nomniv), utf8_encode($nomeps), utf8_encode($nomarp), utf8_encode($nomafp), utf8_encode($nomfce)];
 		for ($xx = 0; $xx <= 5; $xx++)
 		{
 			$cantidad_lineas= strlen($datosn[$xx]);
@@ -162,7 +162,7 @@ EOD;
 		$pdf->MultiCell(45,$altura,$datosn[5],1,'L',true,1,'','',true,0,false,true,0,'T',false);
 		$cont++;
 	}
-	
-	
+
+
 	$pdf->Output('reptercerosnomina.pdf', 'I');//Close and output PDF document
 ?>

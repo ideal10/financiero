@@ -286,7 +286,7 @@ function getPaginacionTercerosCuin(string $campoBusqueda, int $limitePagina, int
     $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-    return array("data"=>$row,"total"=>$totalPages);
+    return ["data"=>$row,"total"=>$totalPages];
 }
 
 function getPttoEstadoRubro($parametros) {
@@ -629,7 +629,7 @@ function getPttoParametroRubro($tipo){
         $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
         $request = $con->select($sql);
         if(empty($request)){ $request = []; }
-    } catch (\Throwable $th) {
+    } catch (\Throwable) {
         $request = [];
     }
     return $request;

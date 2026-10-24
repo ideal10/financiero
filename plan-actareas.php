@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -152,37 +152,37 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" enctype="multipart/form-data">
 		<script>
-			activapoli("<?php echo $_POST[estadopo]; ?>")
+			activapoli("<?php echo $_POST['estadopo']; ?>")
 		</script>
 		<?php
 		$linkbd = conectar_bd();
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(id) FROM callistadoc";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$mxa = $row[0];
 			}
 			$mxa++;
-			$_POST[idarchivo] = $mxa;
+			$_POST['idarchivo'] = $mxa;
 			$sqlr = "SELECT depto,mnpio FROM configbasica";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
-			$_POST[coddane] = $row[0] . $row[1];
+			$_POST['coddane'] = $row[0] . $row[1];
 		}
-		if ($_POST[ocul2] == "") {
+		if ($_POST['ocul2'] == "") {
 			$mx = 0;
-			$sqlr = "SELECT MAX(id) FROM calgestiondoc where proceso='" . $_POST[preprocesoid] . "' AND documento='" . $_POST[predocumentoid] . "'";
+			$sqlr = "SELECT MAX(id) FROM calgestiondoc where proceso='" . $_POST['preprocesoid'] . "' AND documento='" . $_POST['predocumentoid'] . "'";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$mx = $row[0];
 			}
 			$mx++;
 
-			if ($_POST[preproceso] == "") {
-				$_POST[preproceso] = "000";
+			if ($_POST['preproceso'] == "") {
+				$_POST['preproceso'] = "000";
 			}
-			if ($_POST[predocumento] == "") {
-				$_POST[predocumento] = "00";
+			if ($_POST['predocumento'] == "") {
+				$_POST['predocumento'] = "00";
 			}
 			$conc = "";
 			if ($mx < 100) {
@@ -191,23 +191,23 @@ date_default_timezone_set("America/Bogota");
 			if ($mx < 10) {
 				$conc = $conc . "0";
 			}
-			$_POST[codigo] = $conc . $mx;
+			$_POST['codigo'] = $conc . $mx;
 			$bandera = false;
-			if ($_POST[predocumento] != "00") {
-				if ($_POST[predocumento] == "PO") {
-					if ($_POST[politicas] != "") {
+			if ($_POST['predocumento'] != "00") {
+				if ($_POST['predocumento'] == "PO") {
+					if ($_POST['politicas'] != "") {
 						$bandera = true;
 					}
 				} else {
 					$bandera = true;
 				}
 			}
-			$_POST[codigospid] = $_POST[preproceso] . "-" . $_POST[coddane] . "-" . $_POST[predocumento] . "-" . $_POST[codigo];
-			if ($_POST[preproceso] != "000" && $bandera) {
-				if ($_POST[politicas] == "") {
-					$sqlr = "SELECT * FROM calgestiondoc where estado='S' AND proceso='" . $_POST[preprocesoid] . "' AND documento='" . $_POST[predocumentoid] . "'";
+			$_POST['codigospid'] = $_POST['preproceso'] . "-" . $_POST['coddane'] . "-" . $_POST['predocumento'] . "-" . $_POST['codigo'];
+			if ($_POST['preproceso'] != "000" && $bandera) {
+				if ($_POST['politicas'] == "") {
+					$sqlr = "SELECT * FROM calgestiondoc where estado='S' AND proceso='" . $_POST['preprocesoid'] . "' AND documento='" . $_POST['predocumentoid'] . "'";
 				} else {
-					$sqlr = "SELECT * FROM calgestiondoc where estado='S' AND proceso='" . $_POST[preprocesoid] . "' AND documento='" . $_POST[predocumentoid] . "' AND politicas='" . $_POST[politicas] . "'";
+					$sqlr = "SELECT * FROM calgestiondoc where estado='S' AND proceso='" . $_POST['preprocesoid'] . "' AND documento='" . $_POST['predocumentoid'] . "' AND politicas='" . $_POST['politicas'] . "'";
 				}
 				$resp = mysql_query($sqlr, $linkbd);
 				$ntr = mysql_num_rows($resp);
@@ -227,30 +227,30 @@ date_default_timezone_set("America/Bogota");
 					$_POST[responsable]=$row2[5];
 					$_POST[nomarch]=$row2[6];
 					$_POST[arcori]=$row2[6];*/
-					$nresul = buscaresponsable($_POST[responsable]);
+					$nresul = buscaresponsable($_POST['responsable']);
 					if ($nresul != '') {
-						$_POST[nresponsable] = $nresul;
+						$_POST['nresponsable'] = $nresul;
 					} else {
-						$_POST[nresponsable] = "";
+						$_POST['nresponsable'] = "";
 					}
 					$archivo = "informacion/calidad_documental/cambios/" . $row2[9];
 					$handle = fopen($archivo, "r"); // Abris el archivo
 					$contenido = fread($handle, filesize($archivo)); //Lees el archivo
 					fclose($archivo);
-					$_POST[tcambios] = $contenido;
+					$_POST['tcambios'] = $contenido;
 				} else {;
-					$_POST[idanterior] = "";
-					$_POST[titulofmt] = "";
-					$_POST[codigoet] = "";
-					$_POST[versionanta] = "";
-					$_POST[versionantb] = "";
-					$_POST[fechapro] = "";
-					$_POST[responsable] = "";
-					$_POST[nomarch] = "";
-					$_POST[nresponsable] = "";
-					$_POST[tcambios] = "";
-					$_POST[arcori] = "";
-					if ($_POST[predocumento] != "PO") {
+					$_POST['idanterior'] = "";
+					$_POST['titulofmt'] = "";
+					$_POST['codigoet'] = "";
+					$_POST['versionanta'] = "";
+					$_POST['versionantb'] = "";
+					$_POST['fechapro'] = "";
+					$_POST['responsable'] = "";
+					$_POST['nomarch'] = "";
+					$_POST['nresponsable'] = "";
+					$_POST['tcambios'] = "";
+					$_POST['arcori'] = "";
+					if ($_POST['predocumento'] != "PO") {
 						$sqlr = "SELECT MAX(idarchivo) FROM calgestiondoc where proceso='$_POST[preprocesoid]' AND documento='$_POST[predocumentoid]'";
 					} else {
 						$sqlr = "SELECT MAX(idarchivo) FROM calgestiondoc where proceso='$_POST[preprocesoid]' AND documento='$_POST[predocumentoid]' AND politicas='$_POST[politicas]'";
@@ -276,9 +276,9 @@ date_default_timezone_set("America/Bogota");
 						$_POST[arcori]=$row2[6];*/
 						$nresul = buscaresponsable($row2[5]);
 						if ($nresul != '') {
-							$_POST[nresponsable] = $nresul;
+							$_POST['nresponsable'] = $nresul;
 						} else {
-							$_POST[nresponsable] = "";
+							$_POST['nresponsable'] = "";
 						}
 						/*$sqlr3="SELECT * FROM calgestiondoc where codigospid='".$row2[1]."'";
 						$resp3 = mysql_query($sqlr3,$linkbd);
@@ -291,21 +291,21 @@ date_default_timezone_set("America/Bogota");
 						$handle = fopen($archivo, "r"); // Abris el archivo
 						$contenido = fread($handle, filesize($archivo)); //Lees el archivo
 						fclose($archivo);
-						$_POST[tcambios] = $contenido;
+						$_POST['tcambios'] = $contenido;
 					}
 				}
 			}
 		}
-		if ($_POST[bres] == '1') {
-			$nresul = buscaresponsable($_POST[responsable]);
+		if ($_POST['bres'] == '1') {
+			$nresul = buscaresponsable($_POST['responsable']);
 			if ($nresul != '') {
-				$_POST[nresponsable] = $nresul;
+				$_POST['nresponsable'] = $nresul;
 			} else { ?><script>
 					alert("No existe o est\xe1 vinculado un funcionario con este documento")
-				</script><?php $_POST[nresponsable] = "";
+				</script><?php $_POST['nresponsable'] = "";
 						}
 
-						$_POST[bres] = "";
+						$_POST['bres'] = "";
 					}
 							?>
 		<table class="inicio">
@@ -324,9 +324,9 @@ date_default_timezone_set("America/Bogota");
 						while ($rowEmp = mysql_fetch_assoc($res)) {
 							echo "<option  value= " . $rowEmp['id'] . "-" . $rowEmp['prefijo'];
 							$i = $rowEmp['id'] . "-" . $rowEmp['prefijo'];
-							if ($i == $_POST[procesos]) {
+							if ($i == $_POST['procesos']) {
 								echo "  SELECTED";
-								$_POST[octradicacion] = $rowEmp['nombre'];
+								$_POST['octradicacion'] = $rowEmp['nombre'];
 							}
 							echo ">" . $rowEmp['id'] . " - " . $rowEmp['nombre'] . " </option>";
 						}
@@ -343,9 +343,9 @@ date_default_timezone_set("America/Bogota");
 						while ($rowEmp = mysql_fetch_assoc($res)) {
 							echo "<option value= " . $rowEmp['id'] . "-" . $rowEmp['prefijo'];
 							$i = $rowEmp['id'] . "-" . $rowEmp['prefijo'];
-							if ($i == $_POST[tdocumento]) {
+							if ($i == $_POST['tdocumento']) {
 								echo "  SELECTED";
-								$_POST[octradicacion] = $rowEmp['nombre'];
+								$_POST['octradicacion'] = $rowEmp['nombre'];
 							}
 							echo ">" . $rowEmp['id'] . " - " . $rowEmp['nombre'] . "</option>";
 						}
@@ -353,8 +353,8 @@ date_default_timezone_set("America/Bogota");
 					</select>
 				</td>
 				<td style="width:22%" colspan="2">
-					<select id="politicas" name="politicas" class="elementosmensaje" style=" <?php if ($_POST[estadopo] != '') {
-																									echo ('width:100%; visibility:' . $_POST[estadopo] . ';');
+					<select id="politicas" name="politicas" class="elementosmensaje" style=" <?php if ($_POST['estadopo'] != '') {
+																									echo ('width:100%; visibility:' . $_POST['estadopo'] . ';');
 																								} else {
 																									echo ('width:100%; visibility:hidden;');
 																								} ?>" onKeyUp="return tabular(event,this)" onChange="document.form2.ocul2.value='';document.form2.submit();">
@@ -365,9 +365,9 @@ date_default_timezone_set("America/Bogota");
 						while ($rowEmp = mysql_fetch_assoc($res)) {
 							echo "<option value= " . $rowEmp['valor_inicial'];
 							$i = $rowEmp['valor_inicial'];
-							if ($i == $_POST[politicas]) {
+							if ($i == $_POST['politicas']) {
 								echo "  SELECTED";
-								$_POST[octradicacion] = $rowEmp['descripcion_valor'];
+								$_POST['octradicacion'] = $rowEmp['descripcion_valor'];
 							}
 							echo ">" . $rowEmp['valor_inicial'] . " - " . $rowEmp['descripcion_valor'] . "</option>";
 						}
@@ -377,11 +377,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">T&iacute;tulo:</td>
-				<td><input id="titulofmt" type="text" name="titulofmt" style="width:95%" value="<?php echo $_POST[titulofmt] ?>"></td>
+				<td><input id="titulofmt" type="text" name="titulofmt" style="width:95%" value="<?php echo $_POST['titulofmt'] ?>"></td>
 				<td class="saludo1" style="width:8%">C&oacute;digo SPID:</td>
-				<td> <input id="codigospid" name="codigospid" type="text" value="<?php echo $_POST[codigospid] ?>" style="width:95%" readonly></td>
+				<td> <input id="codigospid" name="codigospid" type="text" value="<?php echo $_POST['codigospid'] ?>" style="width:95%" readonly></td>
 				<td class="saludo1">C&oacute;digo Alt:</td>
-				<td><input id="codigoet" type="text" name="codigoet" style="width:100%" value="<?php echo $_POST[codigoet] ?>"></td>
+				<td><input id="codigoet" type="text" name="codigoet" style="width:100%" value="<?php echo $_POST['codigoet'] ?>"></td>
 			</tr>
 		</table>
 		<table class="inicio">
@@ -390,16 +390,16 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Aprobaci&oacute;n:</td>
-				<td style="width:10%"><input name="fechapro" type="date" style="width:95%" value="<?php echo $_POST[fechapro] ?>"></td>
+				<td style="width:10%"><input name="fechapro" type="date" style="width:95%" value="<?php echo $_POST['fechapro'] ?>"></td>
 				<td class="saludo1">Responsable:</td>
-				<td style="width:10%"><input id="responsable" type="text" name="responsable" style="width:100%" onKeyPress="return solonumeros(event);" onKeyUp="return tabular(event,this)" onBlur="buscares(event)" value="<?php echo $_POST[responsable] ?>" onClick="document.getElementById('responsable').focus(); document.getElementById('responsable').select();"></td>
+				<td style="width:10%"><input id="responsable" type="text" name="responsable" style="width:100%" onKeyPress="return solonumeros(event);" onKeyUp="return tabular(event,this)" onBlur="buscares(event)" value="<?php echo $_POST['responsable'] ?>" onClick="document.getElementById('responsable').focus(); document.getElementById('responsable').select();"></td>
 
 				<td colspan="2" style="width:25%">
 					<a href="#" onClick="despliegamodal2('visible');" style="width:25%"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
-					<input name="nresponsable" type="text" value="<?php echo $_POST[nresponsable] ?>" style=" width:88.5% " readonly>
+					<input name="nresponsable" type="text" value="<?php echo $_POST['nresponsable'] ?>" style=" width:88.5% " readonly>
 				</td>
 				<td class="saludo1">Plantilla</td>
-				<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST[nomarch] ?>" readonly></td>
+				<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'] ?>" readonly></td>
 				<td>
 					<div class='upload'>
 						<input type="file" name="plantillaad" onChange="document.form2.submit();" />
@@ -410,16 +410,16 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Versi&oacute;n:</td>
 				<td>
-					<input name="versiona" type="text" style="width:25; text-align:right;" value="<?php echo $_POST[versiona] ?>" onKeyPress="return solonumeros(event);">.<input name="versionb" type="text" style="width:25%;" value="<?php echo $_POST[versionb] ?>" onKeyPress="return solonumeros(event);">
+					<input name="versiona" type="text" style="width:25; text-align:right;" value="<?php echo $_POST['versiona'] ?>" onKeyPress="return solonumeros(event);">.<input name="versionb" type="text" style="width:25%;" value="<?php echo $_POST['versionb'] ?>" onKeyPress="return solonumeros(event);">
 				</td>
 				<td class="saludo1">Versi&oacute;n Anterior:</td>
 				<td>
-					<input id="versionanta" name="versionanta" type="text" style="width:25%; text-align:right;" onkeypress="return solonumeros(event);" value="<?php echo $_POST[versionanta] ?>" readonly>.<input id="versionantb" name="versionantb" type="text" style="width:25%" onkeypress="return solonumeros(event);" value="<?php echo $_POST[versionantb] ?>" readonly>
+					<input id="versionanta" name="versionanta" type="text" style="width:25%; text-align:right;" onkeypress="return solonumeros(event);" value="<?php echo $_POST['versionanta'] ?>" readonly>.<input id="versionantb" name="versionantb" type="text" style="width:25%" onkeypress="return solonumeros(event);" value="<?php echo $_POST['versionantb'] ?>" readonly>
 				</td>
 				<td class="saludo1" style="width:10%">Mejora o Cambio:</td>
 				<td><input type="checkbox" name="mejcam" id="mejcam" <?php if (isset($_REQUEST['mejcam'])) {
 																			echo "checked";
-																		} ?> value="<?php echo $_POST[mejcam] ?>" /></td>
+																		} ?> value="<?php echo $_POST['mejcam'] ?>" /></td>
 			</tr>
 
 		</table>
@@ -428,29 +428,29 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos">Descripci&oacute;n, mejoras y cambios realizados</td>
 			</tr>
 			<tr>
-				<td style="height:150px;"><textarea id="tcambios" name="tcambios" style="width:100%; height:100%; resize:none;"><?php echo $_POST[tcambios] ?></textarea></td>
+				<td style="height:150px;"><textarea id="tcambios" name="tcambios" style="width:100%; height:100%; resize:none;"><?php echo $_POST['tcambios'] ?></textarea></td>
 			</tr>
 		</table>
-		<input name="preproceso" type="hidden" value="<?php echo $_POST[preproceso] ?>">
-		<input name="preprocesoid" type="hidden" value="<?php echo $_POST[preprocesoid] ?>">
-		<input name="predocumento" type="hidden" value="<?php echo $_POST[predocumento] ?>">
-		<input name="predocumentoid" type="hidden" value="<?php echo $_POST[predocumentoid] ?>">
-		<input name="coddane" type="hidden" value="<?php echo $_POST[coddane] ?>">
-		<input name="codigo" type="hidden" value="<?php echo $_POST[codigo] ?>">
-		<input name="idarchivo" type="hidden" value="<?php echo $_POST[idarchivo] ?>">
-		<input name="idanterior" type="hidden" value="<?php echo $_POST[idanterior] ?>">
-		<input name="idarchivoant" type="hidden" value="<?php echo $_POST[idarchivoant] ?>">
-		<input name="estadopo" type="hidden" value="<?php echo $_POST[estadopo] ?>">
-		<input type="hidden" name="bres" value="<?php echo $_POST[bres] ?>">
-		<input id="cargat" name="cargat" type="hidden" value="<?php echo $_POST[cargat] ?>">
-		<input id="arcori" name="arcori" type="hidden" value="<?php echo $_POST[arcori] ?>">
+		<input name="preproceso" type="hidden" value="<?php echo $_POST['preproceso'] ?>">
+		<input name="preprocesoid" type="hidden" value="<?php echo $_POST['preprocesoid'] ?>">
+		<input name="predocumento" type="hidden" value="<?php echo $_POST['predocumento'] ?>">
+		<input name="predocumentoid" type="hidden" value="<?php echo $_POST['predocumentoid'] ?>">
+		<input name="coddane" type="hidden" value="<?php echo $_POST['coddane'] ?>">
+		<input name="codigo" type="hidden" value="<?php echo $_POST['codigo'] ?>">
+		<input name="idarchivo" type="hidden" value="<?php echo $_POST['idarchivo'] ?>">
+		<input name="idanterior" type="hidden" value="<?php echo $_POST['idanterior'] ?>">
+		<input name="idarchivoant" type="hidden" value="<?php echo $_POST['idarchivoant'] ?>">
+		<input name="estadopo" type="hidden" value="<?php echo $_POST['estadopo'] ?>">
+		<input type="hidden" name="bres" value="<?php echo $_POST['bres'] ?>">
+		<input id="cargat" name="cargat" type="hidden" value="<?php echo $_POST['cargat'] ?>">
+		<input id="arcori" name="arcori" type="hidden" value="<?php echo $_POST['arcori'] ?>">
 		<input type="hidden" name="oculto" value="1">
 		<input type="hidden" name="ocul2" value="1">
 		<?php
 		//********guardar
-		if ($_POST[oculto] == "2") {
-			if ($_POST[idanterior] != "") {
-				$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE id='" . $_POST[idanterior] . "' AND proceso='" . $_POST[preprocesoid] . "' AND documento='" . $_POST[predocumentoid] . "' AND politicas='" . $_POST[politicas] . "'";
+		if ($_POST['oculto'] == "2") {
+			if ($_POST['idanterior'] != "") {
+				$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE id='" . $_POST['idanterior'] . "' AND proceso='" . $_POST['preprocesoid'] . "' AND documento='" . $_POST['predocumentoid'] . "' AND politicas='" . $_POST['politicas'] . "'";
 				mysql_query($sqlr, $linkbd);
 			}
 			$sqlr = "INSERT INTO calgestiondoc (id,proceso,documento,politicas,codigospid,codigoalt,titulo,idarchivo,estado) VALUES ('$_POST[codigo]', '$_POST[preprocesoid]','$_POST[predocumentoid]','$_POST[politicas]','$_POST[codigospid]','$_POST[codigoet]','$_POST[titulofmt]','$_POST[idarchivo]', 'S') ";
@@ -463,29 +463,29 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$checkmejora = 0;
 				}
-				if ($_POST[versiona] != "" && $_POST[versionb] != "") {
-					$vers1 = $_POST[versiona] . "." . $_POST[versionb];
+				if ($_POST['versiona'] != "" && $_POST['versionb'] != "") {
+					$vers1 = $_POST['versiona'] . "." . $_POST['versionb'];
 				} else {
 					$vers1 = "";
 				}
-				if ($_POST[versionanta] != "" && $_POST[versionantb] != "") {
-					$vers2 = $_POST[versionanta] . "." . $_POST[versionantb];
+				if ($_POST['versionanta'] != "" && $_POST['versionantb'] != "") {
+					$vers2 = $_POST['versionanta'] . "." . $_POST['versionantb'];
 				} else {
 					$vers2 = "";
 				}
-				$trozos = explode(".", $_POST[nomarch]);
+				$trozos = explode(".", $_POST['nomarch']);
 				$extension = end($trozos);
-				$nomar = $_POST[codigospid] . "." . $extension;
-				if ($_POST[arcori] == $_POST[nomarch]) {
+				$nomar = $_POST['codigospid'] . "." . $extension;
+				if ($_POST['arcori'] == $_POST['nomarch']) {
 					$dircarga = "informacion/calidad_documental/documentos/";
 				} else {
 					$dircarga = "informacion/calidad_documental/temp/";
 				}
-				copy($dircarga . $_POST[nomarch], ("informacion/calidad_documental/documentos/" . $nomar));
-				$sqlr2 = "INSERT INTO callistadoc(id,codigospid,version,versionant,fechaprov,idresponsable,nomarchivo,estado,fechamejora,cambios,mejocam) VALUES ('$_POST[idarchivo]', '$_POST[codigospid]','$vers1','$vers2','$_POST[fechapro]','$_POST[responsable]','$nomar','S','', '" . $_POST[codigospid] . ".txt','" . $checkmejora . "')";
+				copy($dircarga . $_POST['nomarch'], ("informacion/calidad_documental/documentos/" . $nomar));
+				$sqlr2 = "INSERT INTO callistadoc(id,codigospid,version,versionant,fechaprov,idresponsable,nomarchivo,estado,fechamejora,cambios,mejocam) VALUES ('$_POST[idarchivo]', '$_POST[codigospid]','$vers1','$vers2','$_POST[fechapro]','$_POST[responsable]','$nomar','S','', '" . $_POST['codigospid'] . ".txt','" . $checkmejora . "')";
 				mysql_query($sqlr2, $linkbd);
 				//combertir en .txt	el textarea	
-				$ar = fopen("informacion/calidad_documental/cambios/" . $_POST[codigospid] . ".txt", "w+") or die("Problemas en la creacion");
+				$ar = fopen("informacion/calidad_documental/cambios/" . $_POST['codigospid'] . ".txt", "w+") or die("Problemas en la creacion");
 				fputs($ar, $_REQUEST['tcambios']);
 				fputs($ar, "\n");
 				fclose($ar);

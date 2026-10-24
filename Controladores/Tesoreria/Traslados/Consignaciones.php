@@ -200,9 +200,9 @@
                 
                 if(!empty($request)){
                     if(!checkBlock($_SESSION['cedulausu'], $request['fecha'] )){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>false,
-                            "msg"=>"No es posible anular, la fecha está bloqueada."); 
+                            "msg"=>"No es posible anular, la fecha está bloqueada."]; 
                     } else{
                         try {
 
@@ -211,20 +211,20 @@
                             $response = $this->model->deleteDatos($id);
                             HelperVarios::auditoria($id, 'anular');
 
-                            $arrResponse = array (
+                            $arrResponse =  [
                                 "status" => true,
                                 "msg" =>"La consignacion se anuló correctamente."
-                            );
+                            ];
 
                             $this->model->commit();
 
                         } catch (Exception $e) {
                             $this->model->rollback();
-                            $arrResponse = array (
+                            $arrResponse =  [
                                 "status" => false,
                                 "msg"=> "Ha ocurrido un error, intente de nuevo.",
                                 "error"=>$e->getMessage()
-                            );
+                            ];
                         }
                     }
 
@@ -240,17 +240,17 @@
                 $request = $this->model->selectDato($id); 
 
                 if(!empty($request)){
-                    $arrResponse = array (
+                    $arrResponse =  [
                         "status" => true,
                         "data" =>$request,
                         "consecutivos" => $this-> model->selectConsecutivos()
-                    );
+                    ];
                 
                 }else{
-                    $arrResponse = array (
+                    $arrResponse =  [
                     "status" => false,
                     "msg"=> "No se encontro la información",
-                    );
+                    ];
                 }   
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -269,9 +269,9 @@
                 $id_consignacioncab=$_POST['id_consignacioncab'];
 
                 if(!checkBlock($_SESSION['cedulausu'], $fecha )){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>false,
-                        "msg"=>"No es posible actualizar, la fecha está bloqueada.");
+                        "msg"=>"No es posible actualizar, la fecha está bloqueada."];
    
                 }else{
 
@@ -288,20 +288,20 @@
                         
                         $request = $this->model->updateCabecera($arrData); 
                         HelperVarios::auditoria($id, 'editar');
-                        $arrResponse = array (
+                        $arrResponse =  [
                             "status" => true,
                             "msg" =>"Datos actualizados."
-                        );
+                        ];
     
                         $this->model->commit();
     
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array (
+                        $arrResponse =  [
                             "status" => false,
                             "msg"=> "Ha ocurrido un error, intente de nuevo.",
                             "error"=>$e->getMessage()
-                        );
+                        ];
                     }      
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

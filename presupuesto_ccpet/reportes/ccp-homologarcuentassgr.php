@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionGastosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -168,7 +168,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasSGR = array();
+        $cuentasSGR = [];
 
         $sqlr = "SELECT * FROM cuentassgr WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
@@ -196,7 +196,7 @@
 
         $keywordFuente=$_POST['keywordFuente'];
 
-        $fuentesSGR = array();
+        $fuentesSGR = [];
 
         $sqlr = "SELECT * FROM sgr_f_financiacion WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordFuente%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
@@ -224,7 +224,7 @@
 
         $keywordTipoRecurso=$_POST['keywordTipoRecurso'];
 
-        $tiposRecursosSGR = array();
+        $tiposRecursosSGR = [];
 
         $sqlr = "SELECT * FROM sgr_tipos_recursos WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTipoRecurso%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
@@ -252,7 +252,7 @@
 
         $keywordTercero=$_POST['keywordTercero'];
 
-        $tercerosSGR = array();
+        $tercerosSGR = [];
 
         $sqlr = "SELECT * FROM sgr_terceros WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTercero%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);

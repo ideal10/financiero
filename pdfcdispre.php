@@ -32,7 +32,7 @@
 				$this->MultiCell(100,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
 			$this->SetX(58);
 			$this->SetFont('helvetica','B',11);
 			$this->Cell(142,10,"$nit",0,0,'C');
@@ -59,7 +59,7 @@
 			$this->SetY(36);
 			$this->SetX(162.5);
 			$this->Cell(35,5," VIGENCIA: ".$_POST['vigencia'],0,0,'L');
-			
+
 			//-----------------------------------------------------
 			$this->SetFont('times','B',12);
 			$this->SetY(44);
@@ -83,7 +83,7 @@
 			$this->Cell(53,5,'RUBRO',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(53,5,'RECURSO',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(34,5,'VALOR',1,1,'C',false,0,0,false,'T','C');
-			
+
 			}
 		public function Footer() 
 		{
@@ -115,10 +115,10 @@
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			//$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-		
+
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -132,9 +132,9 @@
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -145,7 +145,7 @@
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	
+
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='6' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd, $sqlr);
 	while($row=mysqli_fetch_assoc($res))
@@ -212,7 +212,7 @@
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	$pdf->MultiCell(190,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false);
-	
+
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(14);

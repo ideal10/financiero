@@ -41,9 +41,9 @@
                     $request['consecutivo'] = $this->selectMax();
                     $request['datos'] = $data;
                     $request['cuentas'] = $this->selectCuentas();
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$this->selectMax());
+                    $arrResponse = ["status"=>false,"data"=>$this->selectMax()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -54,13 +54,13 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
                 if(empty($arrData['viejo']['ncuentaban']) || empty($arrData['nuevo']['ncuentaban']) || empty($arrData['razon'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->updateData($arrData);
                     if(is_numeric($request) && $request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -97,10 +97,10 @@
             if(!empty($request)){
                 $request['estado'] = $request['estado'] =="S" ? "Activo" : "Inactivo";
                 $id = $request['id_recaudo'];
-                $request['tercero'] = array(
+                $request['tercero'] = [
                     "documento"=>$request['tercero'],
                     "nombre"=>$this->selectTercero($request['tercero'])
-                );
+                ];
                 $request['detalle'] = $this->selectDatosDetalle($id);
                 $request['valor'] = '$'.number_format($request['valortotal'],0,",",".");
             }

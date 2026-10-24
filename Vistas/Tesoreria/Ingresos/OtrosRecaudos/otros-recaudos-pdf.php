@@ -156,8 +156,8 @@ if(!empty($arrCab)){
     $pdf->SetFooterMargin(17);// set margins
     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
-        require_once(dirname(__FILE__).'/lang/spa.php');
+    if (@file_exists(__DIR__.'/lang/spa.php')){
+        require_once(__DIR__.'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }
 
@@ -285,7 +285,7 @@ if(!empty($arrCab)){
     $pdf->Cell(40, 4, 'HASTA', 0, 0, 'C');
     $pdf->Cell(40, 4, $arrCab['fecha'], 0, 0, 'C');
     $pdf->Cell(40, 4, '$'.$arrCab['valortotal'], 0, 0, 'C');
-    $pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+    $pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
     // EAN 13
     $pdf->ln(4);
     //$pdf->Cell(0, 0, 'EAN 13', 0, 1);
@@ -297,7 +297,7 @@ if(!empty($arrCab)){
 
     $pdf->Line(10, 160, 200, 160);
     //*****************************************************************************************************************************
-    $pdf->SetLineStyle(array('width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+    $pdf->SetLineStyle(['width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
     $pdf->SetFont('dejavusans', '', 6);
     $pdf->SetY(210);
     $pdf->Cell(190, 5, $rs, 0, 0, 'C');
@@ -333,7 +333,7 @@ if(!empty($arrCab)){
     $pdf->Cell(40, 4, '$'.$arrCab['valortotal'], 0, 0, 'C');
     //*****************************************************************************************************************************
     // EAN 13
-    $pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+    $pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
     $pdf->Line(10, 215, 200, 215);
     $pdf->ln(5);
     //$pdf->Cell(0, 0, 'EAN 13', 0, 1);

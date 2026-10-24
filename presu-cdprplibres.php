@@ -7,7 +7,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -59,13 +59,13 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
 				<td style="width:25%;">
 					<select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
-						<option value="" <?php if ($_POST[tipocomprobante] == '') {
+						<option value="" <?php if ($_POST['tipocomprobante'] == '') {
 												echo "selected";
 											} ?>> Seleccion Tipo Comprobante</option>
-						<option value="6" <?php if ($_POST[tipocomprobante] == '6') {
+						<option value="6" <?php if ($_POST['tipocomprobante'] == '6') {
 												echo "selected";
 											} ?>> Disponibilidad</option>
-						<option value="7" <?php if ($_POST[tipocomprobante] == '7') {
+						<option value="7" <?php if ($_POST['tipocomprobante'] == '7') {
 												echo "selected";
 											} ?>> Registro</option>
 					</select>

@@ -11,7 +11,7 @@
 	class PDF extends FPDF
 	{
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{
     		$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -37,7 +37,7 @@
 			$this->SetY(15);
 			$this->Cell(50.1);
 			$this->Cell(200,5,'NIT: '.$nit,0,0,'C'); //Cuadro Izquierda
-	
+
 			//*****************************************************************************************************************************
 			$this->SetFont('Arial','B',12);
 			$this->SetY(15);
@@ -50,8 +50,8 @@
 			$this->SetY(35);
 			$this->Cell(50.1);
 			$this->Cell(200,5,'VIGENCIA: '.$_POST['anio'],0,0,'C');
-	
-	
+
+
 			//********************************************************************************************************************************
 			$this->line(10.1,42,269,42);
 			$this->RoundedRect(10,43, 260, 5, 1.2,'' );	
@@ -67,8 +67,8 @@
 			$this->Cell(25,5,'Saldo Anterior deb',0,0,'C');
 			$this->Cell(10.1);
 			$this->Cell(25,5,'Saldo Anterior Cred',0,0,'C');
-			
-			
+
+
         	$this->Cell(5);
 			$this->Cell(25,5,'Debitos',0,0,'C');
         	$this->Cell(5);
@@ -83,7 +83,7 @@
 			//***********************************************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',10);

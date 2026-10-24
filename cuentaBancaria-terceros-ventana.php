@@ -77,7 +77,7 @@ date_default_timezone_set("America/Bogota");
                     $crit3="AND id_orden LIKE '%$_POST[obligacion]%'";
                 } */
 
-			$cuentasBanco = array();
+			$cuentasBanco = [];
 
 			$sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = '$_POST[tercero]'";
 			$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));

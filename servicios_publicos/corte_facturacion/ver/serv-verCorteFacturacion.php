@@ -29,9 +29,9 @@
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             if(!empty($request)){
-                $arrResponse = array("status"=>true,"data"=>$request);
+                $arrResponse = ["status"=>true,"data"=>$request];
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"No hay datos");
+                $arrResponse = ["status"=>false,"msg"=>"No hay datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

@@ -30,7 +30,7 @@
 			$this->Line(240, 25, 240, 41);
 			$this->SetY(27);
 			$this->SetX(242);
-			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION[cedulausu]),10,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION['cedulausu']),10,0,'L');
 			$this->SetY(33);
 			$this->SetX(242);
 			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');
@@ -80,9 +80,9 @@
 	$pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
 	$pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
 	$pdf->SetAutoPageBreak(TRUE, 15);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();// add a page

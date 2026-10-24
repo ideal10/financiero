@@ -122,9 +122,9 @@ date_default_timezone_set("America/Bogota");
 
 			//echo  "oc".$_POST[oculto];
 			if ($_POST['oculto'] == "") {
-				$_POST['dcuentas'] = array();
-				$_POST['dncuentas'] = array();
-				$_POST['dtipos'] = array();
+				$_POST['dcuentas'] = [];
+				$_POST['dncuentas'] = [];
+				$_POST['dtipos'] = [];
 				$sqlr = "select * from  contexogenaconce_cab where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
 				while ($row = mysqli_fetch_row($res)) {
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 						//echo "numero ".$numctas;
 						$co = "saludo1";
 						$co2 = "saludo2";
-						$tipos = array('', 'Debito', 'Credito', 'Saldos');
+						$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 						for ($x = 0; $x < $numctas; $x++) {
 							echo "<tr><td class='$co'><input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'> " . $_POST['dcuentas'][$x] . "</td><td class='$co'><input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'> " . $_POST['dncuentas'][$x] . "</td><td class='$co'><input type='hidden' name='dtipos[]' value='" . $_POST['dtipos'][$x] . "'> " . $tipos[$_POST['dtipos'][$x]] . "</td><td class='$co'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$aux = $co;

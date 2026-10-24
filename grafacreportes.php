@@ -7,7 +7,7 @@ require('comun.inc');
 require"funciones.inc";
 session_start();
 class PDF extends FPDF{
-	function Header(){//Cabecera de página************************************************************
+	public function Header(){//Cabecera de página************************************************************
 	  	$linkbd=conectar_bd();	
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
@@ -51,7 +51,7 @@ class PDF extends FPDF{
 		$this->ln(12);
 	}
 
-	function Footer(){
+	public function Footer(){
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',8);
 		$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de 1',0,0,'R');  	
@@ -62,8 +62,8 @@ class PDF extends FPDF{
 	unlink('grafico.png');
 
 	//parametrizar grafico
-	$datay=array();
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	$datay=[];
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql1="SELECT COUNT(planacresponsables.codradicacion) FROM planacresponsables INNER JOIN planacradicacion ON planacresponsables.codradicacion=planacradicacion.numeror WHERE planacradicacion.fechar >= '$_POST[fecini]' AND planacradicacion.fechalimite >= '$_POST[fecfin]' AND planacresponsables.estado = 'A'";
 	}
 	else{
@@ -74,7 +74,7 @@ class PDF extends FPDF{
 	$totasig=$row1[0];
 	$datay[0]=$totasig;
 	//CONTESTADOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql2="SELECT COUNT(DISTINCT(p1.codradicacion)) FROM planacresponsables AS p1, planacradicacion AS p2 WHERE p2.fechar >= '$_POST[fecini]' AND p2.fechalimite >= '$_POST[fecfin]' AND p1.codradicacion=p2.numeror AND p1.fechares<=p2.fechalimite AND p1.estado='C'";
 	}
 	else{
@@ -85,7 +85,7 @@ class PDF extends FPDF{
 	$totcon=$row2[0];
 	$datay[1]=$totcon;
 	//CONTESTADOS VENCIDOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql3="SELECT COUNT(DISTINCT(p1.codradicacion)) FROM planacresponsables AS p1, planacradicacion AS p2 WHERE p2.fechar >= '$_POST[fecini]' AND p2.fechalimite >= '$_POST[fecfin]' AND p1.codradicacion=p2.numeror AND p1.fechares>p2.fechalimite AND p1.estado='C'";
 	}
 	else{
@@ -96,7 +96,7 @@ class PDF extends FPDF{
 	$totcven=$row3[0];
 	$datay[2]=$totcven;
 	//VENCIDOS
-	if(($_POST[fecini]!="")&&($_POST[fecfin]!="")){
+	if(($_POST['fecini']!="")&&($_POST['fecfin']!="")){
 		$sql4="SELECT COUNT(planacresponsables.codradicacion) FROM planacresponsables INNER JOIN planacradicacion ON planacresponsables.codradicacion=planacradicacion.numeror WHERE planacradicacion.fechar >= '$_POST[fecini]' AND planacradicacion.fechalimite < '$_POST[fecfin]' AND planacresponsables.estado = 'A'";
 	}
 	else{
@@ -106,7 +106,7 @@ class PDF extends FPDF{
 	$row4=mysql_fetch_array($res4);
 	$totven=$row4[0];
 	$datay[3]=$totven;
-	$leyenda=array('A - Asignados ['.$totasig.']','C - Contestados ['.$totcon.']','CV - Contestados Vencidos ['.$totcven.']','V - Vencidos ['.$totven.']');	
+	$leyenda=['A - Asignados ['.$totasig.']','C - Contestados ['.$totcon.']','CV - Contestados Vencidos ['.$totcven.']','V - Vencidos ['.$totven.']'];	
 	// pintar grafico
 	$graph = new PieGraph(450,350);
 

@@ -44,10 +44,10 @@
                 if ($id > 0) {
                     $this->insertEjes($id, $ejes);
                     $this->insertBpins($id, $bpins);
-                    $arrResponse = array("status" => true, "msg" => "Iniciativa SGR guardada con exito", "id" => $id);
+                    $arrResponse = ["status" => true, "msg" => "Iniciativa SGR guardada con exito", "id" => $id];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardar, vuelva intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardar, vuelva intentar"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -57,7 +57,7 @@
         public function checkBpin() {
             if (!empty($_SESSION)) {
                 $bpin = (int) $_POST["bpin"];
-                $arrResponse = array("cantidad" => $this->searchBpin($bpin));
+                $arrResponse = ["cantidad" => $this->searchBpin($bpin)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -67,7 +67,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->getDataSearch());    
+                $arrResponse = ["status" => true, "data" => $this->getDataSearch()];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -112,10 +112,10 @@
                 if ($result > 0) {
                     $this->insertEjes($id, $ejes);
                     $this->insertBpins($id, $bpins);
-                    $arrResponse = array("status" => true, "msg" => "Iniciativa SGR actualizada con exito");
+                    $arrResponse = ["status" => true, "msg" => "Iniciativa SGR actualizada con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardar, vuelva intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardar, vuelva intentar"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

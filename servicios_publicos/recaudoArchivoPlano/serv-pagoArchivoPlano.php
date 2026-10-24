@@ -10,7 +10,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -106,7 +106,7 @@
                         }
                     break;
         
-                    case 10;
+                    case 10:
                         if ($factura == $numFactura) {
                             $interesMoratorio[$rowDet[0]] = (float) $rowDet[2];
                         }    
@@ -361,7 +361,7 @@
             
             $consecutivo = $pago[0];
             $numFactura = (int) $pago[1];
-            $valorPago = (double) $pago[2];
+            $valorPago = (float) $pago[2];
 
             $sqlCortesDet = "SELECT id_cliente AS clienteId, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $numFactura";
             $rowCortesDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCortesDet));

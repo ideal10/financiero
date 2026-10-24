@@ -14,7 +14,7 @@
     $maxVersion = ultimaVersionGastosCCPET();
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
 
     $action = "show";
@@ -54,7 +54,7 @@
 
     if($action == 'cargarDestinosDeCompra'){
 
-        $destinosDeCompra = array();
+        $destinosDeCompra = [];
 
         $sqlr = "SELECT * FROM almdestinocompra WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -67,7 +67,7 @@
 
     if($action == 'cargarCdps'){
 
-        $cdps = array();
+        $cdps = [];
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
         $stmt = mysqli_prepare($linkbd, "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = ? AND tipo_mov = '201' AND estado != 'C' AND estado != 'N'");
@@ -90,7 +90,7 @@
 
     if($action == 'cargarRegContratos'){
 
-        $regContratos = array();
+        $regContratos = [];
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
         //$sqlr = "SELECT TB1.* FROM ccp_registro_contrato AS TB1 LEFT JOIN ccpetcdp AS TB2 ON TB1.cdp = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB2.estado != 'C' WHERE TB1.estado != 'N' AND TB1.vigencia = '$vigencia'";
@@ -154,7 +154,7 @@
 
     if($action == 'cargarRps'){
 
-        $rps = array();
+        $rps = [];
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT consvigencia, vigencia, detalle, fecha FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
@@ -177,7 +177,7 @@
 
         $keywordCdp=$_POST['keywordCdp'];
 
-        $cdps = array();
+        $cdps = [];
         $fecha = $_GET['fecha'];
         $vigencia = $_GET['vigencia'];
 
@@ -239,9 +239,9 @@
         $consvigencia = $_GET['consvigencia'];
         $fechaf = $_GET['fecha'];
         $conSaldo = false;
-        $cdpCab = array();
-        $cdpDet = array();
-        $valorReg = array();
+        $cdpCab = [];
+        $cdpDet = [];
+        $valorReg = [];
         $fecha = '';
 
         $sqlr = "SELECT consvigencia, fecha, solicita, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
@@ -275,9 +275,9 @@
         $consvigencia = $_GET['consvigencia'];
         $fechaf = $_GET['fecha'];
         $conSaldo = false;
-        $rpCab = array();
-        $rpDet = array();
-        $valorReg = array();
+        $rpCab = [];
+        $rpDet = [];
+        $valorReg = [];
         $fecha = '';
         $tercero = [];
 
@@ -337,7 +337,7 @@
     if ($action == "buscaBancoTercero") {
 
         $documento = $_GET['tercero'];
-        $cuentasBanco = array();
+        $cuentasBanco = [];
 
         $sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = '$documento'";
         $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
@@ -346,7 +346,7 @@
         $resCuentasTercero = mysqli_query($linkbd, $sqlCuentasTercero);
         while ($rowCuentasTercero = mysqli_fetch_row($resCuentasTercero)) {
 
-            $datos = array();
+            $datos = [];
 
             $sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentasTercero[1]'";
             $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));

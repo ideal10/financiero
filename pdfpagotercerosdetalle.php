@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
@@ -37,9 +37,9 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -52,42 +52,42 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,20,'RETENCIONES A TERCEROS DETALLADO',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','I',10);
-	
+
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,''.strtoupper($_POST[concepto]),'T','L');
+	$this->multiCell(110.7,7,''.strtoupper($_POST['concepto']),'T','L');
 	    $this->SetFont('Arial','B',10);
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
-	
+
 	$this->SetY(27);
     $this->Cell(162);
-	$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+	$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 	$this->SetY(31);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 	$this->SetY(35);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA: '.$_SESSION[vigencia],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA: '.$_SESSION['vigencia'],0,0,'L');
 
 	$this->SetY(27);
 	$this->Cell(50.2);
 
 	$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 //********************************************************************************************************************************
 //	$this->line(10.1,42,209,42);
 //	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
 	$this->SetFont('times','B',10);
 				$this->ln(12);
-			
+
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);
@@ -109,17 +109,17 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format($_POST[valorpagar],2),0,'C');
+$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
 
 $pdf->ln(10);
 
- $meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
+ $meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 $pdf->SetFillColor(255,255,255);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'MES:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.$meses[$_POST[mes]],0,0,'L',1);
+$pdf->cell(40,5,''.$meses[$_POST['mes']],0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
@@ -130,15 +130,15 @@ $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,'$'.number_format($_POST[valorpagar],2),0,0,'L',1);
+$pdf->cell(40,5,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[retenciones],2),0,0,'L',1);
+$pdf->cell(35,5,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(38,5,'$'.number_format($_POST[valorpagar],2),0,1,'L',1);
+$pdf->cell(38,5,'$'.number_format($_POST['valorpagar'],2),0,1,'L',1);
 
 $pdf->RoundedRect(10, 54 ,199 , 13, 2,'');
 
@@ -170,7 +170,7 @@ $pdf->SetFont('Arial','B',10);
 $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
- for($x=0;$x<count($_POST[mddescuentos]);$x++)
+ for($x=0;$x<count($_POST['mddescuentos']);$x++)
 			  {		 
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -178,10 +178,10 @@ $pdf->SetFont('Arial','',8);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-		$pdf->Cell(70,4,''.$_POST[mddescuentos][$x].' '.$_POST[mdndescuentos][$x],'',0,'L',1);
-		$pdf->Cell(56,4,''.$_POST[mnbancos][$x],'',0,'L',1);				
-		$pdf->Cell(31,4,''.$_POST[mctanbancos][$x],'',0,'L',1);						
-		$pdf->Cell(41,4,'$'.$_POST[mddesvalores2][$x],'',1,'R',1);				
+		$pdf->Cell(70,4,''.$_POST['mddescuentos'][$x].' '.$_POST['mdndescuentos'][$x],'',0,'L',1);
+		$pdf->Cell(56,4,''.$_POST['mnbancos'][$x],'',0,'L',1);				
+		$pdf->Cell(31,4,''.$_POST['mctanbancos'][$x],'',0,'L',1);						
+		$pdf->Cell(41,4,'$'.$_POST['mddesvalores2'][$x],'',1,'R',1);				
 		$con=$con+1;
    }
 $pdf->ln(8);

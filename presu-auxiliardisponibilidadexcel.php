@@ -27,7 +27,7 @@
     $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', $rs." - ".$nit);
     
     $objPHPExcel->getActiveSheet()->mergeCells('A2:L2');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE DISPONIBILIDADES - Periodo: '.$_POST[fechaini].' - '.$_POST[fechafin]);
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE DISPONIBILIDADES - Periodo: '.$_POST['fechaini'].' - '.$_POST['fechafin']);
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1:A2')->getFont();
 	$objFont->setName('Courier New'); 
@@ -53,14 +53,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A3:L3')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A3', 'FECHA')

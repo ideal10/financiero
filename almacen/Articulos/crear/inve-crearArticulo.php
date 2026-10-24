@@ -37,7 +37,7 @@
         }
         public function save(string $codigo,string $nombre, string $codunspsc,string $grupoinven,string $estado,string $medida){
             if(empty($codigo) || empty($nombre) || empty($grupoinven) || empty($estado) || empty($estado)){
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }else{
 
                 $this->strCodigoArticulo = $codigo;
@@ -55,9 +55,9 @@
                     $sql="INSERT INTO almarticulos_det (id_det,articulo,unidad,factor,principal)  
                     VALUES ('$strConsecutivo','$strCodigo','$this->strUnidadMedida', 1, 1)";
                     $request = mysqli_query($this->linkbd,$sql);
-                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo");
+                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -100,12 +100,12 @@
                     )->fetch_assoc();
                 }
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"msg"=>"Datos encontrados","data"=>$request);
+                    $arrResponse = ["status"=>true,"msg"=>"Datos encontrados","data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados");
+                    $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

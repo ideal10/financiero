@@ -42,7 +42,7 @@ try {
     $parameters['clearance_certificate_signer_name'] = $firmaPazYSalvo['funcionario'] ?? null;
     $parameters['clearance_certificate_signer_title'] = $firmaPazYSalvo['titulo'] ?? null;
     $parameters['ica_minimum_wage_floor'] = isset($tesoParametros['tmindustria']) ? (float) $tesoParametros['tmindustria'] : null;
-} catch (\Throwable $e) {
+} catch (\Throwable) {
     // financiero database unavailable: report nulls, matching AMS's own graceful-degradation contract.
 }
 

@@ -50,14 +50,14 @@
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
     $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A2', 'ITEM')
@@ -73,8 +73,8 @@
     $crit1=" ";
     $crit2=" ";
 
-    if ($_POST[normativa]!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
-    if ($_POST[catenormativa]!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
+    if ($_POST['normativa']!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
+    if ($_POST['catenormativa']!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
     $sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1.$crit2." ORDER BY id DESC";
     $resp = mysql_query($sqlr,$linkbd);
     $con=1;

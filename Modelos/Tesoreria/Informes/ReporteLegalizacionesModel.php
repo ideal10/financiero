@@ -2,7 +2,7 @@
 
 class ReporteLegalizacionesModel extends Mysql
 {
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -51,11 +51,7 @@ class ReporteLegalizacionesModel extends Mysql
         ";
         $rowReporte = $this->select_all($sqlReporte);
 
-        $rowReporte = array_map(function ($row) {
-            return array_map(function ($value) {
-                return $value ?? '';
-            }, $row);
-        }, $rowReporte);
+        $rowReporte = array_map(fn($row) => array_map(fn($value) => $value ?? '', $row), $rowReporte);
 
         return $rowReporte;
     }

@@ -19,7 +19,7 @@
             if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
                 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
@@ -47,7 +47,7 @@
 
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
@@ -74,7 +74,7 @@
             if(checkPermiso("w","planeacion/procesos/modificacion-proyecto/crear")){
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
                 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
@@ -103,7 +103,7 @@
 
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
@@ -128,7 +128,7 @@
 
         public function pdf($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                [$modificacion, $acto, $tipoModificacion] = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
@@ -157,7 +157,7 @@
 
         public function excel($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                [$modificacion, $acto, $tipoModificacion] = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
@@ -247,16 +247,14 @@
                         }
 
                         foreach ($planDetalle as $plan) {
-                            $det = array_values(array_filter($detalle,function($e) use($plan){
-                                return $e['dependencia'] == $plan['dependencia'] &&
-                                $e['vigencia'] == $plan['vigencia'] && 
-                                $e['medio_pago'] == $plan['medio_pago'] &&
-                                $e['fuente']['codigo'] == $plan['fuente']['codigo'] &&
-                                $e['bpin'] == $plan['bpin'] &&
-                                $e['indicador'] == $plan['indicador'] && 
-                                $e['meta'] == $plan['meta']  &&
-                                $e['cuenta']['codigo'] == $plan['cuenta']['codigo'];
-                            }));
+                            $det = array_values(array_filter($detalle,fn($e) => $e['dependencia'] == $plan['dependencia'] &&
+                            $e['vigencia'] == $plan['vigencia'] && 
+                            $e['medio_pago'] == $plan['medio_pago'] &&
+                            $e['fuente']['codigo'] == $plan['fuente']['codigo'] &&
+                            $e['bpin'] == $plan['bpin'] &&
+                            $e['indicador'] == $plan['indicador'] && 
+                            $e['meta'] == $plan['meta']  &&
+                            $e['cuenta']['codigo'] == $plan['cuenta']['codigo']));
 
                             if(empty($det)){
                                 $plan['tipo_gasto'] = $plan['tipo_gasto'] == 3 ? "Inversion" : $plan['tipo_gasto'];
@@ -292,7 +290,7 @@
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $base = array_values(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion))[0];
 
                 $con = connectBase($base['base'],$base['usuario']);
                 $filtros['con'] = $con;
@@ -350,7 +348,7 @@
             checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $base = array_values(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion))[0];
                 $con = connectBase($base['base'],$base['usuario']);
                 $dependencias = getSeccionesPresupuestales("","",$con);
                 echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);
@@ -425,13 +423,13 @@
                 }
     
                 if(!empty($arrErrores)){
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle];
                 }else{
                     try {
                         $this->model->beginTransaction();
 
                         $this->model->insertDatos($data);
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 
                         if($tipoModificacion == 1){
                             $info = [
@@ -465,7 +463,7 @@
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar modificaciones presupuestales: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

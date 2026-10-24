@@ -20,7 +20,7 @@ class LiquidacionescxpModel extends Mysql{
 
     public function anularComprobanteCab($id){
         $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 11";
-        $arrData = array($id);
+        $arrData = [$id];
         return $this->update($sql, $arrData);   
     }
 
@@ -145,7 +145,7 @@ class LiquidacionescxpModel extends Mysql{
         
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"saldo"=>$totalPages,"full_data"=>$requestFullData);
+        return ["data"=>$request,"saldo"=>$totalPages,"full_data"=>$requestFullData];
     }
 }
 

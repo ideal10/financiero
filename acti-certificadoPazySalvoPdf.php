@@ -130,9 +130,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->SetFillColor(255,255,255);
@@ -152,10 +152,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetFont('Helvetica','',12);
         $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(190,40,"El suscrito almacenista de $rs hace constar que el señor/a $data[nombre], identificado con el documento de identidad No. $data[documento], quien se desempeño como responsable de activos de esta entidad, se encuentra a paz y salvo con $rs en relación con los equipos y mobiliarios devolutivo que estuvieron bajo su responsabilidad para el cumplimiento de sus funciones.","",'L',true,0,'','',true,0,false,true,0,'M',true);
-        
+
         $pdf->ln();
         $pdf->ln();
-		
+
 		$sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
         $row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
 

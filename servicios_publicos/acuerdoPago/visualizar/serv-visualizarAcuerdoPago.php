@@ -7,7 +7,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class searchAcuerdo extends Mysql {
         

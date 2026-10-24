@@ -21,14 +21,14 @@
 	$pdf->SetFooterMargin(0);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 0);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	$style = array(
+	$style = [
 		'position' => '',
 		'align' => 'C',
 		'stretch' => false,
@@ -37,12 +37,12 @@
 		'border' => false,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => false,
 		'font' => 'helvetica',
 		'fontsize' => 8,
-		'stretchtext' => 1);
+		'stretchtext' => 1];
 	$mxcor=0;//margen de correccion horizontal
 	$mycor=1.5;//margen de correccion veritcal
 	$linkbd=conectar_bd();
@@ -50,24 +50,24 @@
 	$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
 	$diaplazo=$row[0];
 	$observaciones=$row[1];
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
 	$fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$fechapagop=$fechaimp+($diaplazo*24*60*60);
-	$nfactura=$_POST[idfactura];
-	$totalpago=$_POST[totalrec];
-	$estadofac=$_POST[estadofac];
-	$ruta=$_POST[rutafa];
-	$cedcatastral=$_POST[codcat];
-	$codsuscriptor=$_POST[codusu];
-	$ciclo=$_POST[cortefac];
-	$nomsuscriptor=$_POST[nomusu];
-	$direccion=$_POST[direcc];
-	$barrio=$_POST[barriofa];
-	$uso=strtoupper($_POST[usofac]);
-	$estrato=$_POST[estfac];
+	$nfactura=$_POST['idfactura'];
+	$totalpago=$_POST['totalrec'];
+	$estadofac=$_POST['estadofac'];
+	$ruta=$_POST['rutafa'];
+	$cedcatastral=$_POST['codcat'];
+	$codsuscriptor=$_POST['codusu'];
+	$ciclo=$_POST['cortefac'];
+	$nomsuscriptor=$_POST['nomusu'];
+	$direccion=$_POST['direcc'];
+	$barrio=$_POST['barriofa'];
+	$uso=strtoupper($_POST['usofac']);
+	$estrato=$_POST['estfac'];
 	$nmedidor="";
-	$vmes=$_POST[mesini];
-	$vmesf=$_POST[mesfin];
+	$vmes=$_POST['mesini'];
+	$vmesf=$_POST['mesfin'];
 	$lecactual="";//Ingresar Lectura Actual
 	$lecanterior="";//Ingresar Lectura Anteriror
 	$consumo=$lecactual-$lecanterior;//Ingresar El Consumo
@@ -80,16 +80,16 @@
 	$u6consumo6="";//Ultimo Seis consumos, Consumo 6
 	$promediocom=(($u6consumo1+$u6consumo2+$u6consumo3+$u6consumo4+$u6consumo5+$u6consumo6)/6);
 	$pageen="CAJA";//PAGUESE EN 
-	$fecimpresion=date('d-m-Y',strtotime($_POST[fecha]));//Ingresar Fecha de Impresion
+	$fecimpresion=date('d-m-Y',strtotime($_POST['fecha']));//Ingresar Fecha de Impresion
 	$fecpagoopt=date("d-m-Y",$fechapagop);//Ingresar Fecha de Pago Oportuno
 	$pagorecargo=date("d-m-Y",$fechapagop);//Ingresar Pago con Recargo
-	$sumafactura=$_POST[totaltarifa];
-	$sumasubsidios=$_POST[totalsub];
-	$totaldeudant=$_POST[totalsald];
-	$totalsobrecos=$_POST[totalcontr];
+	$sumafactura=$_POST['totaltarifa'];
+	$sumasubsidios=$_POST['totalsub'];
+	$totaldeudant=$_POST['totalsald'];
+	$totalsobrecos=$_POST['totalcontr'];
 	//echo "$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos";
 	//$totalpagor=$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos;//Ingresar Total a Pagar con Recargo
-	$totalpagor=$_POST[totalrec];
+	$totalpagor=$_POST['totalrec'];
 	$sqlr="SELECT codigo,codini,cuenta,tipocuenta,codbanco,cheques FROM codigosbarras WHERE estado='S' AND tipo='03'";
 	$res=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($res);
@@ -108,7 +108,7 @@
 	$cod04=date("Ymd",$fechapagop);//fecha limite
 	$codtotn="($cod00)$cod01(8020)$cod02(3900)$cod03(96)$cod04";
 	$codtot=chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04.chr(241);
-	
+
 	//***************Bloque Informacion Inicial********************
 	//ingresar Numero factura
 	$pdf->SetFont('helvetica', '', 10);
@@ -223,24 +223,24 @@
 	$saltoy=1;
 	//otros cobros
 	$totalsubsidios=$totalotros=0;
-	for($con=0;$con<count($_POST[varcodigos]);$con++)
+	for($con=0;$con<count($_POST['varcodigos']);$con++)
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);
-		$pdf->Cell(14,0,"".$_POST[varcodigos][$con],0,0,'L',false,0,0,false,'T','C');
-		$pdf->Cell(42,0,$_POST[varconceptos][$con],0,0,'L',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[vartarifas][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varsubsidios][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varcontribuciones][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varvaloresreales][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$totalsubsidios+=$_POST[varsubsidios][$con];
-		$totalotros+=$_POST[varcontribuciones][$con];
+		$pdf->Cell(14,0,"".$_POST['varcodigos'][$con],0,0,'L',false,0,0,false,'T','C');
+		$pdf->Cell(42,0,$_POST['varconceptos'][$con],0,0,'L',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format($_POST['vartarifas'][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format($_POST['varsubsidios'][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format($_POST['varcontribuciones'][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format($_POST['varvaloresreales'][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$totalsubsidios+=$_POST['varsubsidios'][$con];
+		$totalotros+=$_POST['varcontribuciones'][$con];
 		$saltoy=$saltoy+3.5;
-		switch ($_POST[varcodigos][$con]) 
+		switch ($_POST['varcodigos'][$con]) 
 		{
-			case "01": $totalacueducto=$_POST[vartarifas][$con];break;
-			case "02": $totalalcanta=$_POST[vartarifas][$con];break;
-			case "03": $totalaseo=$_POST[vartarifas][$con];break;
+			case "01": $totalacueducto=$_POST['vartarifas'][$con];break;
+			case "02": $totalalcanta=$_POST['vartarifas'][$con];break;
+			case "03": $totalaseo=$_POST['vartarifas'][$con];break;
 		}
 	}  
 	//if($intereses>0){$totalotros=$intereses;}
@@ -399,7 +399,7 @@
 	//ingresar Valor Pago con Recargo
 	$pdf->Cell(3);
 	$pdf->Cell(44,0,"$".number_format($totalpagor,0,".",","),0,0,'C',FALSE);
-	
+
 	//***************CODIGOS DE BARRAS********************
 	// Standard 2 of 5
 	$pdf->Ln();

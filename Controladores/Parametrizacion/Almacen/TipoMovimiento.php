@@ -77,10 +77,10 @@
         //Metodos
         public function getInitialData() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "tipo_comprobantes" => $this->model->selectAllTipoComprobantes(3),
                     "tipo_comprobantes_rev" => $this->model->selectAllTipoComprobantesRev(3),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -91,10 +91,10 @@
                 if ($_POST) {
                     $tipoMovimiento = $_POST["tipo_movimiento"];
                     $request = $this->model->selectCodigoTipoMovimiento($tipoMovimiento);
-                    $arrResponse = array(
+                    $arrResponse = [
                         "codigo" => $request["codigo"],
                         "codigo_rev" => $request["codigo_rev"]
-                    );
+                    ];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -123,10 +123,10 @@
 
                         $this->model->insertTipoMovimiento($paramsRev);
 
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request);
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request];
 
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -142,11 +142,11 @@
                     $request = $this->model->selectTipoMovimientoView($id);
                     $request_rev = $this->model->selectTipoMovimientoRev($request["codigo"]+200);
 
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "data_rev" => $request_rev
-                    );
+                    ];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -173,10 +173,10 @@
 
                         $this->model->updateTipoMovimiento($paramsRev);
 
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso actualizado con exito"];
 
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -187,9 +187,9 @@
 
         public function getSearch() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "arr_data" => $this->model->selectAllTipoMovimientos()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

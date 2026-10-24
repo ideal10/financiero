@@ -12,7 +12,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 			<div class="subpantalla">
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST[oculto] == 2) {
+				if ($_POST['oculto'] == 2) {
 					$linkbd = conectar_bd();
 					$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 					$resp = mysql_query($sqlr, $linkbd);
@@ -178,12 +178,12 @@ date_default_timezone_set("America/Bogota");
 					$resp = mysql_query($sqlr, $linkbd);
 				}
 
-				if ($_POST[oculto]) {
+				if ($_POST['oculto']) {
 					$linkbd = conectar_bd();
 					$crit1 = " ";
 					$crit2 = " ";
-					if ($_POST[numero] != "")
-						$crit1 = " and humnomina.id_nom like '%" . $_POST[numero] . "%' ";
+					if ($_POST['numero'] != "")
+						$crit1 = " and humnomina.id_nom like '%" . $_POST['numero'] . "%' ";
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 					$sqlr = "select *from humnomina where humnomina.estado!=''" . $crit1 . " order by humnomina.id_nom";
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";

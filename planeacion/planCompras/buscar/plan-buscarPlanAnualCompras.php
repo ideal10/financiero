@@ -35,10 +35,10 @@
                 ORDER BY PAA.id ASC";
                 $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $data,
                     "responsables" => $this->filtraCargos($vigActual)
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -62,9 +62,9 @@
             if ($rowSolicitudCdp['total'] == 0) {
                 $sql = "UPDATE contraplancompras SET estado = 'N' WHERE id = $id";
                 mysqli_query($this->linkbd, $sql);
-                $arrResponse = array("status" => true, "msg" => "Plan anual de adquisiciones eliminado con exito");
+                $arrResponse = ["status" => true, "msg" => "Plan anual de adquisiciones eliminado con exito"];
             } else {
-                $arrResponse = array("status" => false, "msg" => "El PAA con codigo $codigo se encuentra en uso en alguna solicitud de CDP");
+                $arrResponse = ["status" => false, "msg" => "El PAA con codigo $codigo se encuentra en uso en alguna solicitud de CDP"];
             }
             
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

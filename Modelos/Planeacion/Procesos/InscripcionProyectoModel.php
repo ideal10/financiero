@@ -3,7 +3,7 @@
         private $intConsecutivo;
         private $arrData;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -176,7 +176,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages + 1);
-            return array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
         }
 
         public function selectDatos(int $intConsecutivo){
@@ -203,7 +203,7 @@
             if(!empty($request)){
                 $idBpin = intval($request['banco_proyecto_id']);
                 $resProyecto = getPaginacionBancoProyectos(1, 1, "", "", "", false, true, $idBpin);
-                $arrProyecto = isset($resProyecto['data'][0]) ? $resProyecto['data'][0] : [];
+                $arrProyecto = $resProyecto['data'][0] ?? [];
 
                 if (empty($arrProyecto)) {
                     return [];

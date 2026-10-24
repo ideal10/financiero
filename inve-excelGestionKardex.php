@@ -54,7 +54,7 @@
                     );
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
-                        $arrComprobantes = array(
+                        $arrComprobantes = [
                             "101"=>50,
                             "104"=>53,
                             "106"=>54,
@@ -65,7 +65,7 @@
                             "204"=>63,
                             "205"=>64,
                             "206"=>65
-                        );
+                        ];
                         for ($j=0; $j < $totalMov ; $j++) {
                             $cantidad += $movimientos[$j]['entrada'];
                             if($movimientos[$j]['salida'] > 0)$cantidad-=$movimientos[$j]['salida'];
@@ -108,12 +108,12 @@
         $request = $obj->selectMovimientos($_GET['articulo'],$_GET['bodega'],$_GET['fecha_inicial'],$_GET['fecha_final']);
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                )
-            )
+                ]
+            ]
         );
         $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
@@ -147,24 +147,24 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:P3')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         $objPHPExcel->getActiveSheet()->getStyle('A1:P1')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A2:P2')->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle('A3:P3')->applyFromArray($borders);
@@ -180,7 +180,7 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("E3:P3")
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("E3:H3")
         -> getFill ()
@@ -253,15 +253,15 @@
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowHead:D$rowHead")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("E$rowHead:P$rowHead")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowSubH:P$rowSubH")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
 
             $objPHPExcel->getActiveSheet()->getStyle("A$rowHead:P$rowHead")->getFont()->getColor()->setRGB("ffffff");
             $objPHPExcel->getActiveSheet()->getStyle("A$rowHead:P$rowHead")->getFont()->setBold(true);
@@ -289,31 +289,31 @@
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("F$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("H$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("K$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("J$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("L$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("M$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("N$rowMov")
                 -> getAlignment ()
-                -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER));
+                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
 
                 if($arrMov[$j]['estado_contable'] == 2){
                     $objPHPExcel-> getActiveSheet ()
@@ -354,12 +354,12 @@
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowMov")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
 
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("O$rowMov")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
 
             if($request[$i]['cantidad_total'] < 0){
                 $objPHPExcel-> getActiveSheet ()

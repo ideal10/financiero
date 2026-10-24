@@ -14,7 +14,7 @@
         private $intPaginaNow;
         private $intInicio;
         private $intVigencia;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -122,7 +122,7 @@
                 $request[$i]['vehiculos'] = implode(",",$arrTempDet);
 
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectTipos(){
             $sql = "SELECT * FROM trans_caracterizacion_tipo ORDER BY nombre ASC";

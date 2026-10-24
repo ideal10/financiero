@@ -29,17 +29,17 @@
         public function setData(){
             if(!empty($_SESSION)){
                 if(empty($_POST['data'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrData = json_decode($_POST['data'],true);
                     if(!is_array($arrData)){
-                        $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios.");
+                        $arrResponse = ["status"=>false,"msg"=>"Todos los campos con (*) son obligatorios."];
                     }else{
                         $request = $this->model->insertData($arrData);
                         if(is_numeric($request) && $request> 0 ){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
                         }
                     }
                 }
@@ -49,14 +49,14 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "variables_pago"=>$this->model->selectVariables(),
                     "variables_parafiscales"=>$this->model->selectParafiscales(),
                     "terceros" =>$this->model->selectTerceros(),
                     "horas"=>$this->model->selectHorasMensuales(),
                     "data"=>$this->model->selectData(),
                     "variables_Retencion"=>$this->model->selectRetenciones()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();

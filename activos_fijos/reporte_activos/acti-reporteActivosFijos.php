@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -32,7 +32,7 @@
 
     if ($action == "datosIniciales") {
 
-        $clases = array();
+        $clases = [];
 
         $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
@@ -46,7 +46,7 @@
 
     if ($action == 'buscarGrupos') {
 
-        $grupos = array();
+        $grupos = [];
 
         $clase = $_GET['clase'];
 
@@ -64,7 +64,7 @@
 
         $clase = $_GET['clase'];
         $grupo = $_GET['grupo'];
-        $tipos = array();
+        $tipos = [];
         
         $sqlr = "SELECT codigo, nombre FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S' ";
 		$resp = mysqli_query($linkbd,$sqlr);
@@ -131,7 +131,7 @@
             $filtroTipo = "";
         }
 
-        $activos = array();
+        $activos = [];
         $depreciaciones = [];
 
         $sqlDep = "SELECT numacti, SUM(valcredito) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND valcredito != 0 AND cuenta != '' AND estado = '1' GROUP BY numacti";
@@ -151,7 +151,7 @@
         $totalRespuesta = mysqli_num_rows($resActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos) ) {
             
-            $datosActi = array();
+            $datosActi = [];
 
             $fechaRegistro = date("d/m/Y", strtotime($rowActivos[2]));
             $fechaCompra = date("d/m/Y", strtotime($rowActivos[3]));
@@ -240,7 +240,7 @@
                     $totalDepreciado = $valorDepreciado;
                     $totalCorreccion = $valorCorrecion;
                     $totalValorPorDepreciar = $valorPorDepreciar;
-                    $datosActi = array();
+                    $datosActi = [];
                 }
             }
             else {
@@ -278,7 +278,7 @@
 
             if ($cantidad == $totalRespuesta) {
 
-                $datosActi = array();
+                $datosActi = [];
 
                 array_push($datosActi, ""); //placa
                 array_push($datosActi, ""); //nombre

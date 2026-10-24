@@ -143,9 +143,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			<form name="form1" method="post" enctype="multipart/form-data">
 				<?php
 				if ($_POST['oculto'] != '') {
-					$_POST['dproductos'] = array();
-					$_POST['dproductos'] = array();
-					$_POST['dtipos'] = array();
+					$_POST['dproductos'] = [];
+					$_POST['dproductos'] = [];
+					$_POST['dtipos'] = [];
 				}
 				?>
 				<table class="inicio">

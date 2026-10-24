@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodos]) {
+							if ($row[0] == $_POST['periodos']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 								$_POST['nperiodo'] = $row[0];
 								$_POST['periodo'] = $row[1];
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['cuenta1'] = '1';
 				$_POST['cuenta2'] = '9999999999999';
 				$horaini = date('h:i:s');
-				$niveles = array();
+				$niveles = [];
 				$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 				$resp = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($resp)) {
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//TRIMESTRE Y VIGENCIA CHIP
-				$arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+				$arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
 				if ($_POST['nperiodo'] != "") {
 					if ($_POST['nperiodo'] > 1) {
 						$trimchip = $_POST['nperiodo'] - 1;
@@ -303,8 +303,8 @@ date_default_timezone_set("America/Bogota");
 				$sqlr2 = "select distinct cuenta from cuentasaldos where trimestre='$trimchip' and vigencia='$vigchip' order by cuenta ";
 				$rescta = mysql_query($sqlr2, $linkbd);
 				$i = 0;
-				$pctas = array();
-				$pctasb[] = array();
+				$pctas = [];
+				$pctasb[] = [];
 				while ($row = mysql_fetch_row($rescta)) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][4] = '';
 				}
 				mysql_free_result($rescta);
-				$tam = $niveles[$_POST[nivel] - 1];
+				$tam = $niveles[$_POST['nivel'] - 1];
 				//echo "tc:".count($pctas);
 				//******MOVIMIENTOS PERIODO
 				$sqlr3 = "SELECT DISTINCT
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 						$pctasb["$row[0]"][4] = $row[2];
 					}
 				}
-				for ($y = 0; $y < $_POST[nivel]; $y++) {
+				for ($y = 0; $y < $_POST['nivel']; $y++) {
 					$lonc = count($pctasb);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
@@ -433,11 +433,11 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "select id,cuenta, nombrecuenta, sum(saldoinicial), sum(debito), sum(credito), sum(saldofinal), fecha from usr_session group by cuenta order by cuenta";
 				$res = mysql_query($sqlr, $linkbd);
-				$_POST[tsaldoant] = 0;
-				$_POST[tdebito] = 0;
-				$_POST[tcredito] = 0;
-				$_POST[tsaldofinal] = 0;
-				$cuentachipno = array();
+				$_POST['tsaldoant'] = 0;
+				$_POST['tdebito'] = 0;
+				$_POST['tcredito'] = 0;
+				$_POST['tsaldofinal'] = 0;
+				$cuentachipno = [];
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
 				while ($row = mysql_fetch_row($res)) {
@@ -452,12 +452,12 @@ date_default_timezone_set("America/Bogota");
 					}
 					$negrilla = "style='font-weight:bold'";
 					//echo $row[1]."<br>";
-					if ($niveles[$_POST[nivel] - 1] == strlen($row[1]) || strlen($row[1]) == 7) {
+					if ($niveles[$_POST['nivel'] - 1] == strlen($row[1]) || strlen($row[1]) == 7) {
 						$negrilla = " ";
-						$_POST[tsaldoant] += $row[3];
-						$_POST[tdebito] += $row[4];
-						$_POST[tcredito] += $row[5];
-						$_POST[tsaldofinal] += $row[6];
+						$_POST['tsaldoant'] += $row[3];
+						$_POST['tdebito'] += $row[4];
+						$_POST['tcredito'] += $row[5];
+						$_POST['tsaldofinal'] += $row[6];
 					}
 					$sqlc = "select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
 
@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 					<tr></tr>
 					<tr class='$co' style='background-color:#33FFC4;'>
 							<td colspan='2'></td>
-							<td class='$co' style='background-color:#33FFC4;' align='right'>" . number_format($_POST[tsaldoant], 2, ".", ",") . "
+							<td class='$co' style='background-color:#33FFC4;' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "
 								<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 							</td>
 							<td class='$co' style='background-color:#33FFC4;' align='right'>

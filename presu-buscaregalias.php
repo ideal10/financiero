@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
 			</script>";
 	$gidcta = $_GET['idcta'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -157,11 +157,11 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" action="presu-buscaregalias.php">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[iddeshff] = 0;
-			$_POST[tabgroup1] = 1;
+		if ($_POST['oculto'] == "") {
+			$_POST['iddeshff'] = 0;
+			$_POST['tabgroup1'] = 1;
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -182,41 +182,41 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos" colspan="9">:: Buscar .: Comprobantes de Ingreso por Regalias</td>
 				<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
 				<input type="hidden" name="oculto" id="oculto" value="1">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Vigencia:</td>
-				<td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td class="saludo1">Codigo:</td>
-				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td class="saludo1">Fecha Inicial: </td>
-				<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
 				<td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>
-		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST[iddesh]; ?>" />
+		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh']; ?>" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
 		$crit1 = " ";
 		$crit2 = " ";
 		$crit3 = " ";
 		$crit4 = " ";
 		$crit5 = " ";
-		if ($_POST[vigencia] != "") {
+		if ($_POST['vigencia'] != "") {
 			$crit1 = " AND TB1.vigencia ='$_POST[vigencia]' ";
 		} else {
 			$crit1 = " AND TB1.vigencia ='$vigusu' ";
 		}
-		if ($_POST[numero] != "") {
+		if ($_POST['numero'] != "") {
 			$crit2 = " AND TB1.codigo like '%$_POST[numero]%' ";
 		}
-		if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+		if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fecha);
 			$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$crit3 = " AND TB1.fecha between '$fechai' and '$fechaf'  ";
 		}
@@ -232,7 +232,7 @@ date_default_timezone_set("America/Bogota");
 					$ntr = mysql_num_rows($resp);
 
 					$con = 1;
-					if ($_POST[iddeshff] == 1) {
+					if ($_POST['iddeshff'] == 1) {
 						$tff01 = 9;
 						$tff02 = 10;
 					} else {
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 					$ntr = mysql_num_rows($resp);
 
 					$con = 1;
-					if ($_POST[iddeshff] == 1) {
+					if ($_POST['iddeshff'] == 1) {
 						$tff01 = 9;
 						$tff02 = 10;
 					} else {
@@ -389,7 +389,7 @@ date_default_timezone_set("America/Bogota");
 	</form>
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('¿Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

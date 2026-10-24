@@ -9,7 +9,7 @@
         private $strFechaInicial;
         private $strFechaFinal;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectNiveles(){
@@ -41,7 +41,7 @@
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
             }
-            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
+            return ["data"=>$arrCriterio,"str_data"=>$strCriterio];
         }
         public function genCentros($arrCentros){
             $result = "";
@@ -77,7 +77,7 @@
             if($intAgregado != 1 && $intExterno != 1){
                 $arrBases = [$arrBases[0]];
             }else if($intExterno == 1){
-                $arrBases = array_filter($arrBases,function($e) use($strCentro){ return $e['codigo'] == $strCentro; });
+                $arrBases = array_filter($arrBases,fn($e) => $e['codigo'] == $strCentro);
             }
             foreach($arrBases as $base){
                 $con = connectBase($base['base'], $base['usuario']);

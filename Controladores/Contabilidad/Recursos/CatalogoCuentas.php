@@ -105,9 +105,7 @@ class CatalogoCuentas extends Controllers
             $nivelesCuenta = $this->model->getNivelesCuentas();
             if ($this->model->existeCuenta($cuenta) == 0) {
                 $totalDigitos = strlen($cuenta);
-                $nivel = array_filter($nivelesCuenta, function ($nivel) use ($totalDigitos) {
-                    return $nivel['posiciones'] == $totalDigitos;
-                });
+                $nivel = array_filter($nivelesCuenta, fn($nivel) => $nivel['posiciones'] == $totalDigitos);
 
                 if (!empty($nivel)) {
                     $nivel = array_values($nivel); // Reinicia los índices
@@ -126,18 +124,18 @@ class CatalogoCuentas extends Controllers
                         //revisar cuenta mayor
                         $cuentaMayor = substr($cuenta, 0, $totalDigitos - $digitos);
                         if ($this->model->existeCuenta($cuentaMayor) > 0) {
-                            $arrResponse = array("status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo);
+                            $arrResponse = ["status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo];
                         } else {
-                            $arrResponse = array("status" => false, "msg" => "No tiene una cuenta mayor creada");
+                            $arrResponse = ["status" => false, "msg" => "No tiene una cuenta mayor creada"];
                         }
                     } else {
-                        $arrResponse = array("status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo);
+                        $arrResponse = ["status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo];
                     }
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "La cantidad de digitos no concuerda para una cuenta contable");
+                    $arrResponse = ["status" => false, "msg" => "La cantidad de digitos no concuerda para una cuenta contable"];
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "Esta cuenta contable ya ha sido creada");
+                $arrResponse = ["status" => false, "msg" => "Esta cuenta contable ya ha sido creada"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -157,9 +155,9 @@ class CatalogoCuentas extends Controllers
 
             $request = $this->model->insertCuentaContable($arrDatos);
             if ($request) {
-                $arrResponse = array("status" => true, "msg" => "Guardado de cuenta contable se realizo con exito");
+                $arrResponse = ["status" => true, "msg" => "Guardado de cuenta contable se realizo con exito"];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Error en el guardado de la cuenta contable");
+                $arrResponse = ["status" => false, "msg" => "Error en el guardado de la cuenta contable"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -170,7 +168,7 @@ class CatalogoCuentas extends Controllers
     public function getInitialSearch()
     {
         if (!empty($_SESSION)) {
-            $arrResponse = array("naturalezas" => $this->model->getNaturalezas(), "estados" => $this->model->getEstados());
+            $arrResponse = ["naturalezas" => $this->model->getNaturalezas(), "estados" => $this->model->getEstados()];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -194,12 +192,12 @@ class CatalogoCuentas extends Controllers
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page" => $startPage,
                 "limit_page" => $limitPages,
                 "total_pages" => $total_paginas
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -214,16 +212,16 @@ class CatalogoCuentas extends Controllers
             if ($tipo == 0) {
                 $request = $this->model->cambiarEstado($cuenta);
                 if ($request) {
-                    $arrResponse = array("status" => true);
+                    $arrResponse = ["status" => true];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error al poder desactivar cuenta contable");
+                    $arrResponse = ["status" => false, "msg" => "Error al poder desactivar cuenta contable"];
                 }
             } else if ($tipo == 1) {
                 $request = $this->model->eliminarCuenta($cuenta);
                 if ($request) {
-                    $arrResponse = array("status" => true);
+                    $arrResponse = ["status" => true];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "La cuenta ha sido usada en comprobantes o en parametrizaciones");
+                    $arrResponse = ["status" => false, "msg" => "La cuenta ha sido usada en comprobantes o en parametrizaciones"];
                 }
             }
 
@@ -238,9 +236,9 @@ class CatalogoCuentas extends Controllers
             $cuenta = strClean($_POST['cuenta']);
             $request = $this->model->getViewCuentaContable($cuenta);
             if (!empty($request)) {
-                $arrResponse = array("status" => true, "data" => $request);
+                $arrResponse = ["status" => true, "data" => $request];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Información de cuenta contable no encontrada");
+                $arrResponse = ["status" => false, "msg" => "Información de cuenta contable no encontrada"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -258,9 +256,9 @@ class CatalogoCuentas extends Controllers
             ];
             $request = $this->model->updateCuentaContable($arrDatos);
             if ($request) {
-                $arrResponse = array("status" => true, "msg" => "Actualización de cuenta contable se realizo con exito");
+                $arrResponse = ["status" => true, "msg" => "Actualización de cuenta contable se realizo con exito"];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Error en actualización de la cuenta contable");
+                $arrResponse = ["status" => false, "msg" => "Error en actualización de la cuenta contable"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

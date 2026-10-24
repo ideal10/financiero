@@ -316,7 +316,7 @@ class Liquidaciones extends Controllers{
             $errores = validator()->validate($validar)->getErrors();
 
             if(!empty($errores)){
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
             }else{
                 $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
                 $intCausacion = strClean($_POST['causacion']);
@@ -387,7 +387,7 @@ class Liquidaciones extends Controllers{
                             $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
                             HelperVarios::auditoria($intConsecutivo, 'crear',"",$info);
 
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intConsecutivo);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$intConsecutivo];
                         }else if($intConsecutivo != 0 && checkPermiso("u",$this->rutas[$strTipoLiquidacion])){
                             $request = $this->model->selectDato($intConsecutivo,$strTipoLiquidacion);
                             if($request["estado"] == "S"){
@@ -407,20 +407,20 @@ class Liquidaciones extends Controllers{
                                 $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
                                 HelperVarios::auditoria($intConsecutivo, 'editar',"",$info);
 
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Este documento está anulado o pagado, no se puede actualizar.","errores"=>[]);
+                                $arrResponse = ["status"=>false,"msg"=>"Este documento está anulado o pagado, no se puede actualizar.","errores"=>[]];
                             }
                         }
 
                         $this->model->commit();
                     }catch (\Throwable $th) {
                         $this->model->rollBack();
-                        $arrResponse = array("status" => false, "msg" => 'Ha ocurrido un error, intentelo de nuevo.');
+                        $arrResponse = ["status" => false, "msg" => 'Ha ocurrido un error, intentelo de nuevo.'];
                         error_log("Error liquidación de ingresos internos: " . $th->getMessage() . " en " . $th->getFile() . ":" . $th->getLine());
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."];
                 }
 
             }
@@ -495,22 +495,22 @@ class Liquidaciones extends Controllers{
                                 $info
                             );
 
-                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos reflejados."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]);
+                            $arrResponse = ["status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]];
                         }
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"No es posible reflejar, la fecha está bloqueada.");
+                $arrResponse = ["status"=>false,"msg"=>"No es posible reflejar, la fecha está bloqueada."];
             }
         }else{
-            $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados.");
+            $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados."];
         }
         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         die();
@@ -574,15 +574,15 @@ class Liquidaciones extends Controllers{
                 $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
                 $request = $this->model->selectDato($id,$strTipoLiquidacion);
                 if(isset($request["id_recaudo"])){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "secciones"=>getSeccionesPresupuestales(),
                         "ingresos"=>HelperTesoreria::getParametrosIngresos(),
                         "consecutivos"=>getConsecutivos($tabla,"id_recaudo"),
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($tabla,"id_recaudo")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec($tabla,"id_recaudo")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -627,21 +627,21 @@ class Liquidaciones extends Controllers{
                                 
                                 $this->model->deleteDatos($id,$strTipoLiquidacion);
                                 HelperVarios::auditoria($id, 'anular',"",$info);
-                                $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"La liquidaciòn ya se encuentra anulada o pagada.");
+                                $arrResponse = ["status"=>false,"msg"=>"La liquidaciòn ya se encuentra anulada o pagada."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                            $arrResponse = ["status"=>false,"msg"=>"El registro que intenta anular no existe."];
                         }
     
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

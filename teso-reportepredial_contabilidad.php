@@ -211,7 +211,7 @@ session_start();
 				//echo $sqlr;
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$tasam = array();
+				$tasam = [];
 				$tasam[0] = $r[6];
 				$tasam[1] = $r[7];
 				$tasam[2] = $r[8];
@@ -400,10 +400,10 @@ session_start();
 							if ($_POST['tipov'] != "") {
 								$criterio3 = " and tesoprediosavaluos.pago='$_POST[tipov]'";
 							}
-							$_POST['dcuentas'] = array();
-							$_POST['dncuentas'] = array();
-							$_POST['dtcuentas'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcuentas'] = [];
+							$_POST['dncuentas'] = [];
+							$_POST['dtcuentas'] = [];
+							$_POST['dvalores'] = [];
 							$linkbd = conectar_bd();
 							$sqlr = "SELECT * FROM `tesoparametros` ";
 							// echo "s:$sqlr";
@@ -479,8 +479,8 @@ session_start();
 									$valoringresos = 0;
 									$sidescuentos = 0;
 									//****buscar en el concepto del ingreso *******
-									$intereses = array();
-									$valoringreso = array();
+									$intereses = [];
+									$valoringreso = [];
 									$in = 0;
 									if ($cuentavigencias > 1) {
 										if ($vigusu == $r[0] && $_POST['descuento'] > 0) {

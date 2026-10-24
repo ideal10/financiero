@@ -79,7 +79,7 @@ class DbDialect
                     $this->pdo->exec("PRAGMA busy_timeout = {$ms}");
                     break;
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Si el usuario BD no posee permisos sobre variables de sesión, continuar.
         }
     }
@@ -111,7 +111,7 @@ class DbDialect
                 $st->execute([$safeName]);
                 return ((int)$st->fetchColumn()) >= 0;
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Si el motor/usuario restringe el lock de BD, el file lock de Migrator actúa como respaldo.
             return true;
         }
@@ -134,7 +134,7 @@ class DbDialect
                 $st = $this->pdo->prepare("EXEC sp_releaseapplock @Resource = ?, @LockOwner = 'Session'");
                 $st->execute([$safeName]);
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // El candado de sesión también se libera al finalizar la conexión PDO.
         }
     }
@@ -152,7 +152,7 @@ class DbDialect
                 default:
                     return 'sqlite';
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return 'default';
         }
     }

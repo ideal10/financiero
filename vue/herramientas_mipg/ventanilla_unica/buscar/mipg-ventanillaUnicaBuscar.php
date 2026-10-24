@@ -90,9 +90,9 @@
 		}
 		public function iniDependencias(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"dependencias" =>$this->selectDependencias()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -107,9 +107,9 @@
 				$request = $this->insertData();
 				if(is_numeric($request) && $request > 0 ){
 					$radicado = $_POST['id_radicacion'];
-					$arrResponse = array("status" => true, "msg" => "Radicacion N° $radicado Anulada.");
+					$arrResponse = ["status" => true, "msg" => "Radicacion N° $radicado Anulada."];
 				} else {
-					$arrResponse = array("status" => false, "msg" => "Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status" => false, "msg" => "Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
 			}

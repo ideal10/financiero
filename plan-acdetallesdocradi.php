@@ -53,7 +53,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 		</tr>";
 	}
 $tabla.='</table>';
-$data_row = array('detalle'=>$tabla);
+$data_row = ['detalle'=>$tabla];
 header('Content-Type: application/json');
 echo json_encode($data_row);
 ?>

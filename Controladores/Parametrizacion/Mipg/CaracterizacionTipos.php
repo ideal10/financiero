@@ -84,7 +84,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['nombre'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $strNombre = ucfirst(replaceChar(strClean($_POST['nombre'])));
                         $intOrden = intval($_POST['orden']);
@@ -101,15 +101,15 @@
                         if($request > 0){
                             if($opcion == 1){
                                 insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Crear",$request);
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Editar",$intConsecutivo);
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este tipo de requisito ya existe, pruebe con otro.");
+                            $arrResponse = ["status"=>false,"msg"=>"Este tipo de requisito ya existe, pruebe con otro."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -123,9 +123,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrResponse = array("funciones"=>$this->model->selectFunciones(),"status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_caracterizacion_tipo","id"));
+                        $arrResponse = ["funciones"=>$this->model->selectFunciones(),"status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_caracterizacion_tipo","id")];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_caracterizacion_tipo ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_caracterizacion_tipo ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -147,9 +147,9 @@
                     $request = $this->model->updateStatus($id,$estado);
                     if($request == 1){
                         insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Editar estado",$id);
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

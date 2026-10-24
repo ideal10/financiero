@@ -11,7 +11,7 @@
 	{
 
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -110,7 +110,7 @@
 			//************************	***********************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',7);
@@ -390,7 +390,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='S' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
-	$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+	$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
 	while ($row =mysqli_fetch_row($resp))
 	{
 		/* $num='0';
@@ -461,7 +461,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='N' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
-	$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+	$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
 	while ($row =mysqli_fetch_row($resp))
 	{
 		if ($con%2==0)

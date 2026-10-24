@@ -34,12 +34,12 @@
                     return null;
                 }
                 $detalle = $this->selectDetalle($request['codigo_catastro']);
-                $arrResponse = array("data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
+                $arrResponse = ["data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios];
                 return $arrResponse;
             }
         }
         public function selectData($search) {
-            $response = (new PropertyTax())->searchProperties($search);
+            $response = new PropertyTax()->searchProperties($search);
             $property = $response['data'][0] ?? null;
 
             if (!$property) {
@@ -100,7 +100,7 @@
             return $request;
         }
         public function selectPropietarios($id, $year) {
-            $owners = (new PropertyTax())->getPropertyOwners($id, (int) $year);
+            $owners = new PropertyTax()->getPropertyOwners($id, (int) $year);
 
             return array_map(fn($o) => [
                 'nombre' => $o['name'],
@@ -168,9 +168,9 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','B',7);
             // Header
-            $w = array(15, 15, 13,15,16,13,20,10,15,15,15,20,20,15,20,20,20,20);
-            $arrEstado = array("S"=>"Por pagar","P"=>"Pago","N"=>"Anulado");
-            $header =array(
+            $w = [15, 15, 13,15,16,13,20,10,15,15,15,20,20,15,20,20,20,20];
+            $arrEstado = ["S"=>"Por pagar","P"=>"Pago","N"=>"Anulado"];
+            $header =[
                 "No liquidación",
                 "Fecha liquidación",
                 "Recibo",
@@ -188,7 +188,7 @@
                 "Descuentos",
                 "Total liquidado",
                 "Estado"
-            );
+            ];
             $num_headers = count($header);
             $this->SetFillColor(153,221,255);
             for ($i=0; $i < $num_headers; $i++) {
@@ -302,9 +302,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

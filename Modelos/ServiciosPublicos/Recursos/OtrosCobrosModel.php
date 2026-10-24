@@ -11,7 +11,7 @@ class OtrosCobrosModel extends Mysql {
     private $cpc;
     private $estado;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -132,7 +132,7 @@ class OtrosCobrosModel extends Mysql {
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row,"total"=>$totalPages);
+        return ["data"=>$row,"total"=>$totalPages];
     }
 
     public function updateEstadoOtroCobro(int $id, string $estado) {

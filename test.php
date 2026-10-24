@@ -10,11 +10,11 @@ session_start();
     <script language="JavaScript">
     function camEnviar(){
 		<?php
-if($_GET[cc]!="")
+if($_GET['cc']!="")
 {
-		$_SESSION[otro]=$_GET[cc];
+		$_SESSION['otro']=$_GET['cc'];
 	}
-$nombref=$_SESSION[otro];
+$nombref=$_SESSION['otro'];
 			  $filename = "fotos/$nombref.jpg";
   			  $filename2 = "equivida-hc/fotos/$nombref.jpg";
 		 ?>
@@ -74,8 +74,8 @@ $nombref=$_SESSION[otro];
 </div>
 <p>
 
-<input type="hidden" id="oculto" value="<?php echo $_GET[cc]?>">
-<div class="saludo1">  <button onClick="camGrabar(); return false;" id='btnGrabar' value="<?php echo $_GET[cc]?>">Grabar</button>
+<input type="hidden" id="oculto" value="<?php echo $_GET['cc']?>">
+<div class="saludo1">  <button onClick="camGrabar(); return false;" id='btnGrabar' value="<?php echo $_GET['cc']?>">Grabar</button>
   <button onClick="camCancelar(); return false;" id='btnCancelar' style='display:none'>Cancelar</button>
   <button onClick="camEnviar(); return false" id='btnEnviar' style='display:none'>Enviar</button>
  </div>

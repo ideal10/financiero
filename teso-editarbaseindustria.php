@@ -616,20 +616,20 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			if (!$_POST['oculto']) {
-				$_POST['numMatriculaDet'] = array();
-				$_POST['fechaMatriculaDet'] = array();
-				$_POST['razonSocialDet'] = array();
-				$_POST['direccionEstablecimientoDet'] = array();
-				$_POST['fechaInicioDet'] = array();
-				$_POST['valorActivoDet'] = array();
-				$_POST['localDet'] = array();
-				$_POST['ciiuDet'] = array();
-				$_POST['nciiuDet'] = array();
-				$_POST['nuMatriculaCiiuDet'] = array();
-				$_POST['estadoDet'] = array();
-				$_POST['estadociiuDet'] = array();
-				$_POST['idDet'] = array();
-				$_POST['idciiuDet'] = array();
+				$_POST['numMatriculaDet'] = [];
+				$_POST['fechaMatriculaDet'] = [];
+				$_POST['razonSocialDet'] = [];
+				$_POST['direccionEstablecimientoDet'] = [];
+				$_POST['fechaInicioDet'] = [];
+				$_POST['valorActivoDet'] = [];
+				$_POST['localDet'] = [];
+				$_POST['ciiuDet'] = [];
+				$_POST['nciiuDet'] = [];
+				$_POST['nuMatriculaCiiuDet'] = [];
+				$_POST['estadoDet'] = [];
+				$_POST['estadociiuDet'] = [];
+				$_POST['idDet'] = [];
+				$_POST['idciiuDet'] = [];
 				$sqlr = "SELECT matricula, fechamatricula, razonsocial, direccion, fechainicio, local, valoractivos, estado, id FROM tesoestablecimiento WHERE matricula='" . $_POST['id'] . "'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				while ($row = mysqli_fetch_row($resp)) {

@@ -94,9 +94,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -105,7 +105,7 @@ EOD;
 	$linkbd=conectar_bd();
 	$totalrec=0;
 	$crips01="";
-	if($_POST[cdc]!=""){$crips01="AND T2.ingreso='$_POST[cdc]'";}
+	if($_POST['cdc']!=""){$crips01="AND T2.ingreso='$_POST[cdc]'";}
 	$sqlr="SELECT MONTH(T1.fecha),T2.ingreso, SUM(T2.valor) FROM servreciboscaja T1, servreciboscaja_det T2 WHERE T1.id_recibos=T2.id_recibos AND (T1.tipo='4' OR T1.tipo='5') AND YEAR(T1.fecha)='$_POST[vigencia]' AND (CAST(MONTH(T1.fecha) as UNSIGNED) BETWEEN $_POST[mesini] AND $_POST[mesfin]) $crips01 GROUP BY MONTH(T1.fecha),T2.ingreso ORDER BY CAST(MONTH(T1.fecha) as UNSIGNED)";
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp))

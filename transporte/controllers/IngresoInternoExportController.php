@@ -36,9 +36,9 @@
                     $pdf->SetFooterMargin(17);// set margins
                     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
                     // set some language-dependent strings (optional)
-                    if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+                    if (@file_exists(__DIR__.'/lang/spa.php'))
                     {
-                        require_once(dirname(__FILE__).'/lang/spa.php');
+                        require_once(__DIR__.'/lang/spa.php');
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
@@ -107,13 +107,11 @@
 
                     foreach ($arrDet as $item) {
                         $codigo = $item['codigo_ingreso'];
-                        if (!isset($agrupadoPorCodigo[$codigo])) {
-                            $agrupadoPorCodigo[$codigo] = [
-                                'codigo_ingreso' => $codigo,
-                                'nombre_ingreso' => $item['nombre'],
-                                'valor' => 0
-                            ];
-                        }
+                        $agrupadoPorCodigo[$codigo] ??= [
+                            'codigo_ingreso' => $codigo,
+                            'nombre_ingreso' => $item['nombre'],
+                            'valor' => 0
+                        ];
                         $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
                     }
 

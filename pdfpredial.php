@@ -39,7 +39,7 @@
 			//************************************
 			$this->SetY(28);
 			$this->Cell(180,20,'Liquidación No. '.$_POST['idpredial'],0,0,'R'); 
-			
+
 	//************************	***********************************************************************************************************
 		}
 		//Pie de pagina
@@ -148,7 +148,7 @@
 	$pdf->setBarcode(date('Y-m-d H:i:s'));
 
 	// define barcode style
-	$style = array(
+	$style = [
 		'position' => 'C',
 		'align' => 'C',
 		'stretch' => false,
@@ -157,13 +157,13 @@
 		'border' => false,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => false,
 		'font' => 'helvetica',
 		'fontsize' => 8,
 		'stretchtext' => 1
-	);
+	];
 	$pdf->AddPage();
 
 //********************************************************************************************************************************
@@ -425,7 +425,7 @@
 	$pdf->Cell(40,4,$fecha,0,0,'C');
 	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
-	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+	$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 	$pdf->ln(4);
 	$posy=$pdf->GetY();
 	$pdf->write1DBarcode($codtot, 'C128', '', '', 160, 18, 0.25, $style, 'N');
@@ -435,7 +435,7 @@
 	$pdf->Cell(190,2,'Copia Banco',0,1,'C');
 	$pdf->Line(10,160,200,160);
 	//*****************************************************************************************************************************
-	$pdf->SetLineStyle(array('width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+	$pdf->SetLineStyle(['width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 	$pdf->SetFont('dejavusans','',6);
 	$pdf->SetY(218);
 	$pdf->Cell(190,5,$rs,0,0,'C'); 
@@ -470,7 +470,7 @@
 	$pdf->Cell(40,4,$fecha,0,0,'C');
 	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
-	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+	$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 	$pdf->Line(10,215,200,215);
 	$pdf->ln(5);
 	$pdf->write1DBarcode($codtot,'C128', '', '', 160, 18, 0.25, $style, 'N');
@@ -481,7 +481,7 @@
 	//*****************************************************************************************************************************
 	if(count($_POST['dselvigencias']) > 10){
 		$pdf->AddPage();
-		$pdf->SetLineStyle(array('width' => 0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+		$pdf->SetLineStyle(['width' => 0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 		$pdf->ln(5);
 		$pdf->RoundedRect(10, 41, 190, 24, 1.2, '1111', '');
 		$pdf->SetFont('dejavusans','',8);
@@ -598,7 +598,7 @@
 		}
 		$pdf->SetTextColor(0,0,0);
 		$pdf->SetY(74);
-		
+
 		for($x=10; $x<count($_POST['dselvigencias']); $x++){	
 			$cont=0;
 			while($cont<count($_POST['dvigencias'])){
@@ -672,7 +672,7 @@
 			$pdf->SetFont('dejavusans','',7);
 			$pdf->Cell(190,4,'CUENTA CORRIENTE: '.$row[0].' - '.$row[1].'',0,1,'C');
 		}
-		
+
 		//*****************************************************************************************************************************
 		
 	}

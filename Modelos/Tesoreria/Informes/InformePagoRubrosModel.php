@@ -4,7 +4,7 @@ class InformePagoRubrosModel extends Mysql {
     private $datos = [];
     private $filtros = [];
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -138,18 +138,16 @@ class InformePagoRubrosModel extends Mysql {
                 }
             }
 
-            if(!isset($cuentas[$llaveBanco])){
-                $cuentas[$llaveBanco] = [
-                    "nombre" =>$arrRubro["nombre"],
-                    "codigo"=>$arrRubro["codigo"],
-                ];
-            }
+            $cuentas[$llaveBanco] ??= [
+                "nombre" =>$arrRubro["nombre"],
+                "codigo"=>$arrRubro["codigo"],
+            ];
         }
         foreach($llaves as $val){
         }
 
         foreach($cuentas as $key => $val){
-            $detalle = array_filter($this->datos,function($d) use($key){return $key == $d["key"]; });
+            $detalle = array_filter($this->datos,fn($d) => $key == $d["key"]);
             $total = 0;
             foreach($detalle as $det){
                 $total += $det["valor"];

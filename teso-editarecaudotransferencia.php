@@ -577,9 +577,9 @@ $linkbd_v7->set_charset("utf8");
 
 								<?php
 								$totaldes = 0;
-								$_POST['dcuenta'] = array();
-								$_POST['ncuenta'] = array();
-								$_POST['rvalor'] = array();
+								$_POST['dcuenta'] = [];
+								$_POST['ncuenta'] = [];
+								$_POST['rvalor'] = [];
 
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';

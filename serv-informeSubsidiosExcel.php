@@ -27,14 +27,14 @@
 		->setKeywords("SP")
 		->setCategory("SERVICIOS PUBLICOS");
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+                'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
 
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE DE SUBSIDIOS');

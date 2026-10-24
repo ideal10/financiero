@@ -464,12 +464,12 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallac4">
 			<?php
 			//*** busca contenido del rp
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dvalores'] = array();
-			$_POST['rubros'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dvalores'] = [];
+			$_POST['rubros'] = [];
 			if ($_POST['vari'] != '3') {
-				$_POST['inicios'] = array();
+				$_POST['inicios'] = [];
 			}
 			$sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 			$res = mysqli_query($linkbd, $sqlr);
@@ -599,7 +599,7 @@ date_default_timezone_set("America/Bogota");
 				//*** if de control de guardado
 				//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 				$cc = $_POST['cc'];
-				$arreglocuenta = array();
+				$arreglocuenta = [];
 				for ($j = 0; $j < count($_POST['dvalores']); $j++) {
 					if ($opcion == "1") {
 						$valneto = 0;
@@ -757,7 +757,7 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 									//CONCEPTO DE PAGO******
-									$cuentas = array();
+									$cuentas = [];
 
 									if ($_POST['destcompra'] == '01') {
 										$sqlrVal = "SELECT SUM(almg_det.valortotal) FROM almginventario almg, almginventario_det almg_det WHERE almg.codmov='$_POST[rp]' AND almg.consec=almg_det.codigo AND almg.tipomov='1'";

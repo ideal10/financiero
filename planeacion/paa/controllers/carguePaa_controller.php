@@ -7,7 +7,7 @@
     class paaController extends paaModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("vigencias" => $this->getVigencias());
+                $arrResponse = ["vigencias" => $this->getVigencias()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -84,10 +84,10 @@
                     foreach ($arrCodigos as $codigo) {
                         if (!preg_match('/^\d{8}$/', $codigo)) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en el código $codigo en la fila $i, debe tener 8 digitos");
+                            $arrResponse = ["status" => false, "msg" => "Error en el código $codigo en la fila $i, debe tener 8 digitos"];
                             goto salir;
                         }
-                        
+
                         // if ($this->existe_producto($codigo) == 0) {
                         //     $error = true;
                         //     $arrResponse = array("status" => false, "msg" => "Error en el código $codigo en la fila $i, no se encuentra en el catalogo como un producto");
@@ -107,7 +107,7 @@
                     $modalidad = strtoupper($hojaDatos->getCell("E$i")->getValue());
                     if ($this->existe_modalidad($modalidad) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en la modalidad de selección en la fila $i, revisa el formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en la modalidad de selección en la fila $i, revisa el formato"];
                         goto salir;
                     }
                     $codModalidad = $this->search_cod_modalidad($modalidad);
@@ -115,7 +115,7 @@
                     $fuente = strtoupper($hojaDatos->getCell("F$i")->getValue());
                     if ($this->existe_fuente($fuente) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en la fuente de recursos en la fila $i, revisa el formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en la fuente de recursos en la fila $i, revisa el formato"];
                         goto salir;
                     }
                     $codFuente = $this->search_cod_fuente($fuente);
@@ -133,7 +133,7 @@
                     
                     if ($requiereVigFuturas != "SI" && $requiereVigFuturas != "NO") {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en requiere vigencias futuras en la fila $i, revisa el formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en requiere vigencias futuras en la fila $i, revisa el formato"];
                         goto salir;
                     }
 
@@ -142,7 +142,7 @@
 
                     if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "NO SOLICITADAS" && $statusVigenciasFuturas != "SOLICITADAS" && $statusVigenciasFuturas != "APROBADAS") {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en estado de solicitud de vigencias futuras en la fila $i, revisa el formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en estado de solicitud de vigencias futuras en la fila $i, revisa el formato"];
                         goto salir;
                     }
 
@@ -169,7 +169,7 @@
 
                 if ($error == false) {
                     $this->createPaa($data, $fecha, $vigencia);
-                    $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                    $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

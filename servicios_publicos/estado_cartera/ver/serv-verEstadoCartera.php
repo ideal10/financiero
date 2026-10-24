@@ -76,15 +76,15 @@
                         FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
                         
                         $request['movimientos'] = $this->calcMovimientos($request['movimientos']);
-                        $arrResponse = array("status"=>true,"data"=>$request);
+                        $arrResponse = ["status"=>true,"data"=>$request];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El usuario está inactivo, inténtelo de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"El usuario está inactivo, inténtelo de nuevo."];
                     }
                 }else{  
-                    $arrResponse = array("status"=>false,"msg"=>"El usuario no existe, inténtelo de nuevo.");
+                    $arrResponse = ["status"=>false,"msg"=>"El usuario no existe, inténtelo de nuevo."];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

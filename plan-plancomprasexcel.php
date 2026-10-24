@@ -7,12 +7,12 @@
 	$linkbd = conectar_v7();
     $objPHPExcel = new PHPExcel();
 	$objPHPExcel->getActiveSheet()->getStyle('A:I')->applyFromArray(
-		array(
-			'alignment' => array(
+		[
+			'alignment' => [
 				'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
 				'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-			)
-		)
+			]
+		]
 	);
     $objPHPExcel->getProperties()
 	->setCreator("IDEAL 10")
@@ -46,11 +46,11 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A1:A2')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:j3')
 	-> getAlignment ()
-	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
@@ -63,14 +63,14 @@
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('22C6CB');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-			'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+			'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
@@ -99,7 +99,7 @@
 		$duracion = "$value[duracionest] meses y $value[dias] dias";
 		// Normalizar responsable: eliminar saltos de línea y colapsar espacios múltiples
 		$responsable = $value['contacto_respon'];
-		$responsable = str_replace(array("\r", "\n"), ' ', $responsable);
+		$responsable = str_replace(["\r", "\n"], ' ', $responsable);
 		$responsable = preg_replace('/\s+/', ' ', $responsable);
 		$responsable = trim($responsable);
 

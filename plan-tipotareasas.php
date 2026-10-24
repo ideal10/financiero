@@ -146,7 +146,7 @@ if (!checkPermisoLegacy("w", "plan-tipotareabuscar.php")) {
 												echo "SELECTED ";
 											} ?>>NO</option>
 					</select>
-					<input type="hidden" id="vrespuesta" name="vrespuesta" value="<?php echo $_POST[vrespuesta]; ?>" />
+					<input type="hidden" id="vrespuesta" name="vrespuesta" value="<?php echo $_POST['vrespuesta']; ?>" />
 				</td>
 				<td class="saludo1" style="width:4cm">:&middot; Tiempo de Respuesta:</td>
 				<td><input type="text" name="gratiempo" id="gratiempo" style="width:100%" value="<?php echo @$_POST['gratiempo']; ?>" title="D�as" <?php echo @$_POST['vrespuesta']; ?> /></td>

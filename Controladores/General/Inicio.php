@@ -34,9 +34,7 @@
                 $arrModulo = $this->model->selectModulo($params);
                 if(!empty($arrModulo)){
                     $id = $arrModulo['id_modulo'];
-                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e)use($id){
-                        return $id == $e['id'];
-                    }))[0] ;
+                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']))[0] ;
 
                     $_SESSION['permisos']['modulo'] = $id;
                     $_SESSION['modulo'] = $arrModulo;
@@ -64,14 +62,12 @@
                         
                         $strComando = strtoupper(strClean($_POST['shortcut']));
                         $arrOpciones = $_SESSION['opciones'];
-                        $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
-                            return $strComando == $e['comando'];
-                        }))[0];
+                        $arrOpcion = array_values(array_filter($arrOpciones,fn($e) => $strComando == $e['comando']))[0];
 
                         if(!empty($arrOpcion) && $arrOpcion['r']){
-                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']);
+                            $arrResponse = ["login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']];
                         }else{
-                            $arrResponse = array("login"=>$_SESSION['login'],"status"=>false,"msg"=>"Ruta no encontrada");
+                            $arrResponse = ["login"=>$_SESSION['login'],"status"=>false,"msg"=>"Ruta no encontrada"];
                         }
                         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                     }

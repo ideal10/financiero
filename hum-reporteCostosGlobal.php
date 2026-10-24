@@ -191,9 +191,7 @@ date_default_timezone_set("America/Bogota");
 								$datos[$cargoId]['nomCargo'] = $row1['nombrecargo'];
 								$datos[$cargoId]['tipoCargo'] = $row1['tipo'];
 								$datos[$cargoId]['gradoCargo'] = $row1['grado'];
-								if (!isset($datos[$cargoId]['total'])) {
-									$datos[$cargoId]['total'] = 0;
-								}
+								$datos[$cargoId]['total'] ??= 0;
 								$bandera = 0;
 								$sql2 = "SELECT det.tipo, det.tercero, det.valordevengado, det.cc FROM tesoegresosnomina_det AS det 
 										INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
@@ -207,80 +205,58 @@ date_default_timezone_set("America/Bogota");
 										case '01':
 										case '02':
 										case '45':
-											if (!isset($datos[$cargoId]['salario'])) {
-												$datos[$cargoId]['salario'] = 0;
-											}
+											$datos[$cargoId]['salario'] ??= 0;
 											$datos[$cargoId]['salario'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '03':
-											if (!isset($datos[$cargoId]['gastosR'])) {
-												$datos[$cargoId]['gastosR'] = 0;
-											}
+											$datos[$cargoId]['gastosR'] ??= 0;
 											$datos[$cargoId]['gastosR'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '04':
-											if (!isset($datos[$cargoId]['auxAlimentacion'])) {
-												$datos[$cargoId]['auxAlimentacion'] = 0;
-											}
+											$datos[$cargoId]['auxAlimentacion'] ??= 0;
 											$datos[$cargoId]['auxAlimentacion'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '05':
-											if (!isset($datos[$cargoId]['auxTransporte'])) {
-												$datos[$cargoId]['auxTransporte'] = 0;
-											}
+											$datos[$cargoId]['auxTransporte'] ??= 0;
 											$datos[$cargoId]['auxTransporte'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '06':
-											if (!isset($datos[$cargoId]['primaServicios'])) {
-												$datos[$cargoId]['primaServicios'] = 0;
-											}
+											$datos[$cargoId]['primaServicios'] ??= 0;
 											$datos[$cargoId]['primaServicios'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '07':
-											if (!isset($datos[$cargoId]['boniServicios'])) {
-												$datos[$cargoId]['boniServicios'] = 0;
-											}
+											$datos[$cargoId]['boniServicios'] ??= 0;
 											$datos[$cargoId]['boniServicios'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '15':
-											if (!isset($datos[$cargoId]['primaNavidad'])) {
-												$datos[$cargoId]['primaNavidad'] = 0;
-											}
+											$datos[$cargoId]['primaNavidad'] ??= 0;
 											$datos[$cargoId]['primaNavidad'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '16':
-											if (!isset($datos[$cargoId]['primaVacaciones'])) {
-												$datos[$cargoId]['primaVacaciones'] = 0;
-											}
+											$datos[$cargoId]['primaVacaciones'] ??= 0;
 											$datos[$cargoId]['primaVacaciones'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '17':
-											if (!isset($datos[$cargoId]['viaticos'])) {
-												$datos[$cargoId]['viaticos'] = 0;
-											}
+											$datos[$cargoId]['viaticos'] ??= 0;
 											$datos[$cargoId]['viaticos'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '27':
-											if (!isset($datos[$cargoId]['cesantias'])) {
-												$datos[$cargoId]['cesantias'] = 0;
-											}
+											$datos[$cargoId]['cesantias'] ??= 0;
 											$datos[$cargoId]['cesantias'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '40':
 										case '41':
-											if (!isset($datos[$cargoId]['vacaciones'])) {
-												$datos[$cargoId]['vacaciones'] = 0;
-											}
+											$datos[$cargoId]['vacaciones'] ??= 0;
 											$datos[$cargoId]['vacaciones'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
@@ -291,23 +267,17 @@ date_default_timezone_set("America/Bogota");
 													$datos[$cargoId]['indemVacaciones'] += $row2['valordevengado'];
 													$bandera = 1;break; */
 										case '42':
-											if (!isset($datos[$cargoId]['boniEspecialRecre'])) {
-												$datos[$cargoId]['boniEspecialRecre'] = 0;
-											}
+											$datos[$cargoId]['boniEspecialRecre'] ??= 0;
 											$datos[$cargoId]['boniEspecialRecre'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '43':
-											if (!isset($datos[$cargoId]['boniGestionTerri'])) {
-												$datos[$cargoId]['boniGestionTerri'] = 0;
-											}
+											$datos[$cargoId]['boniGestionTerri'] ??= 0;
 											$datos[$cargoId]['boniGestionTerri'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
 										case '47':
-											if (!isset($datos[$cargoId]['boniDireccion'])) {
-												$datos[$cargoId]['boniDireccion'] = 0;
-											}
+											$datos[$cargoId]['boniDireccion'] ??= 0;
 											$datos[$cargoId]['boniDireccion'] += $row2['valordevengado'];
 											$bandera = 1;
 											break;
@@ -417,9 +387,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'>0</td>
 								<td style='text-align:right;'>0</td>
 							</tr>";
-							uasort($datos, function ($a, $b) {
-								return strcmp($a['tipoCargo'], $b['tipoCargo']);
-							});
+							uasort($datos, fn($a, $b) => strcmp($a['tipoCargo'], $b['tipoCargo']));
 							$cargoIni = '';
 							foreach ($datos as $cargoId => $info) {
 								$tipoCargo = ($info['tipoCargo'] ?? 'N/A');
