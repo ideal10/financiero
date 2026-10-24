@@ -9,15 +9,15 @@
 	//*****las variables con los contenidos***********
 	//**********pdf*******
 	$linkbd=conectar_bd();
-	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST[codid]."'";
+	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codid']."'";
 	$res=mysql_query($sqlr,$linkbd);
 	$row =mysql_fetch_row($res);
-	$copi=$_GET[copi];
+	$copi=$_GET['copi'];
 	if($copi!=1)
 	{
 		if($row[0]=="")
 		{
-			$sqlr2="UPDATE contrasoladquisiciones SET codcdp='S' WHERE codsolicitud='".$_POST[codid]."'";
+			$sqlr2="UPDATE contrasoladquisiciones SET codcdp='S' WHERE codsolicitud='".$_POST['codid']."'";
 			mysql_query($sqlr2,$linkbd);
 		}
 	}
@@ -62,15 +62,15 @@
 			$this->Cell(161.1);
 			$this->SetY(28.5);
 			$this->Cell(60);
-			$this->Cell(35,5,'NUMERO : '.$_POST[codigot],0,0,'L');
+			$this->Cell(35,5,'NUMERO : '.$_POST['codigot'],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(60);
-			$this->Cell(35,5,'VIGENCIA : '.$_POST[ovigencia],0,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.$_POST['ovigencia'],0,0,'L');
 			$this->SetY(28.5);
 			$this->Cell(130);
 			$this->Cell(35,5,'FECHA ELABORACION:',0,0,'L');
 			$this->Cell(10);
-			$fecha2=date("d-m-Y",strtotime($_POST[fechat]));
+			$fecha2=date("d-m-Y",strtotime($_POST['fechat']));
 			$this->Cell(35,5,$fecha2,0,0,'L');
 			$this->SetY(35);
 			$this->Cell(130);
@@ -128,13 +128,13 @@
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);   
 	$con=0;
-	while ($con<count($_POST[sdocumento]))
+	while ($con<count($_POST['sdocumento']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else{$pdf->SetFillColor(245,245,245);}
-		$pdf->Cell(45,4,'   '.number_format($_POST[sdocumento][$con].'    ',0,".",","),0,0,'L',TRUE);
-		$pdf->Cell(84.5,4,substr('           '.$_POST[snombre][$con],0,40),0,0,'L',TRUE);
-		$pdf->Cell(85,4,substr(''.$_POST[sndependencia][$con],0,40),0,0,'L',TRUE);
+		$pdf->Cell(45,4,'   '.number_format($_POST['sdocumento'][$con].'    ',0,".",","),0,0,'L',TRUE);
+		$pdf->Cell(84.5,4,substr('           '.$_POST['snombre'][$con],0,40),0,0,'L',TRUE);
+		$pdf->Cell(85,4,substr(''.$_POST['sndependencia'][$con],0,40),0,0,'L',TRUE);
 		$pdf->ln(4);	
 		$con=$con+1;
 	}
@@ -142,7 +142,7 @@
 	$pdf->line(10,$posy+1,209,$posy+1);
 	$pdf->ln(5);
 	//********************************************************************************************************************************
-	$tamletras=strlen($_POST[letras]);
+	$tamletras=strlen($_POST['letras']);
 	if($tamletras<80){$adicion=0;}
 	else{$adicion=5;} 
 	$pdf->SetFont('arial','',10);
@@ -161,7 +161,7 @@
 	$pdf->SetY($posy+1);
     $pdf->Cell(23);
 	$pdf->SetFillColor(235,235,235);
-	$pdf->cell(80,5,'$ '.number_format($_POST[cuentagas],2),1,0,'C',TRUE);
+	$pdf->cell(80,5,'$ '.number_format($_POST['cuentagas'],2),1,0,'C',TRUE);
 	$pdf->ln(10);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
@@ -169,7 +169,7 @@
 	$pdf->Cell(21,5,'Letras:',0,1,'L');
 	$pdf->SetY($posy+1);
     $pdf->Cell(23);
-	$pdf->MultiCell(170,5,$_POST[letras],1,'J',TRUE);
+	$pdf->MultiCell(170,5,$_POST['letras'],1,'J',TRUE);
 	$pdf->ln(5);
 	//********************************************************************************************************************************
 	$pdf->SetFont('Arial','B',10);
@@ -180,7 +180,7 @@
 	$pdf->SetFont('arial','',10);
 	$pdf->SetY($posy+6);
     $pdf->Cell(0.1);
-	$pdf->MultiCell(199,5,$_POST[descripciont],1,'J',TRUE);
+	$pdf->MultiCell(199,5,$_POST['descripciont'],1,'J',TRUE);
 	$pdf->ln(2);
 	//********************************************************************************************************************************
 	$pdf->SetFont('Arial','B',10);
@@ -192,26 +192,26 @@
 	$pdf->SetAutoPageBreak(true,20);
 	$pdf->ln(4);
 	$con=0;
-	$_POST[contador]=0;
+	$_POST['contador']=0;
 	$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo=$codigo AND vigencia=$vigusu";
 	$result=mysql_query($sql,$linkbd);
 	$rowc = mysql_fetch_row($result);
-    $_POST[contador]=$rowc[0]+1;
+    $_POST['contador']=$rowc[0]+1;
 	
-	while ($con<count($_POST[dcuentas]))
+	while ($con<count($_POST['dcuentas']))
 	{	
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+1); 
 		$pdf->RoundedRect(10,$posy+1, 199, 5, 1,'' );
 		$pdf->SetFont('Arial','B',9);
-		if($_POST[dtipogastos][$con]==2 || $_POST[dtipogastos][$con]==3)
+		if($_POST['dtipogastos'][$con]==2 || $_POST['dtipogastos'][$con]==3)
 		{
 			$pdf->SetY($posy+1);
 			$pdf->Cell(1);
 			$pdf->Cell(17,5.5,'FUNCIONAMIEMTO',0,1,'L');
 			$pdf->SetY($posy+1.2); 
 			$pdf->Cell(34);
-			if($_POST[dtipogastos][$con]==2){$pdf->Cell(4,4.5,'X',1,1,'L');}
+			if($_POST['dtipogastos'][$con]==2){$pdf->Cell(4,4.5,'X',1,1,'L');}
 			else {$pdf->Cell(4,4.5,'',1,1,'L');}
 			$pdf->SetY($posy+1);
 			$pdf->Cell(50.1);
@@ -224,7 +224,7 @@
 			$pdf->Cell(34,5.5,'REGALIAS',0,1,'L');
 			$pdf->SetY($posy+1.2); 
 			$pdf->Cell(120);
-			if($_POST[dtipogastos][$con]==3){$pdf->Cell(4,4.5,'X',1,1,'L');}
+			if($_POST['dtipogastos'][$con]==3){$pdf->Cell(4,4.5,'X',1,1,'L');}
 			else {$pdf->Cell(4,4.5,'',1,1,'L');}
 			$pdf->SetFont('Arial','',9);
 			$posy=$pdf->GetY();
@@ -239,26 +239,26 @@
 			$pdf->Cell(30,4.5,'PROYECTO',1,1,'C');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(30.1);
-			$pdf->Cell(67,4.5,' '.$_POST[dcuentas][$con],1,1,'L'); 
+			$pdf->Cell(67,4.5,' '.$_POST['dcuentas'][$con],1,1,'L'); 
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dncuentas][$con],0,115))),1,1,'L');
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dncuentas'][$con],0,115))),1,1,'L');
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dfuentes][$con],0,115))),1,1,'L'); 
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dfuentes'][$con],0,115))),1,1,'L'); 
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dnomproyec][$con],0,115))),1,1,'L');
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dnomproyec'][$con],0,115))),1,1,'L');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(97);
 			$pdf->Cell(30,4.5,'VALOR',1,1,'C');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(127);
-			$pdf->Cell(72,4.5,' $'.number_format($_POST[dgastos][$con],2,".",","),1,1,'L');	
+			$pdf->Cell(72,4.5,' $'.number_format($_POST['dgastos'][$con],2,".",","),1,1,'L');	
 			$pdf->ln(14);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+1);
 		}
 		else
 		{
-			$bussubprograma=buscapadreplan($_POST[dmetas][$con]);
+			$bussubprograma=buscapadreplan($_POST['dmetas'][$con]);
 			$busprograma=buscapadreplan($bussubprograma[0]);
 			$bussector=buscapadreplan($busprograma[0]);
 			$buseje=buscapadreplan($bussector[0]);
@@ -302,7 +302,7 @@
                          	
                             $pdf->Cell(0.1);
 							$pdf->SetFillColor(235,235,235);
-							for($x=0;$x<$_POST[contador]; $x++){
+							for($x=0;$x<$_POST['contador']; $x++){
 		
 									  if(!empty($_POST["matmetas$x"][$cont])){
 										    $pdf->Cell(0.1);
@@ -325,14 +325,14 @@
 
 			$pdf->SetY($posy+1);
 			$pdf->Cell(30.1);
-			$pdf->Cell(67,4.5,' '.$_POST[dcuentas][$con],1,1,'L'); 
+			$pdf->Cell(67,4.5,' '.$_POST['dcuentas'][$con],1,1,'L'); 
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dncuentas][$con],0,115))),1,1,'L');
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dncuentas'][$con],0,115))),1,1,'L');
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dfuentes][$con],0,115))),1,1,'L');
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dfuentes'][$con],0,115))),1,1,'L');
 			$pdf->Cell(30.1);
-			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST[dnomproyec][$con],0,115))),1,1,'L');
-			for($x=0;$x<$_POST[contador]; $x++){
+			$pdf->Cell(169,4.5,' '.ucfirst(strtolower(substr($_POST['dnomproyec'][$con],0,115))),1,1,'L');
+			for($x=0;$x<$_POST['contador']; $x++){
 				for ($y=0;$y<$cont;$y++)
                        {
 						  if(!empty($_POST["matmetas$x"][$y])){
@@ -346,7 +346,7 @@
 			$pdf->Cell(30,4.5,'VALOR',1,1,'L');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(127);
-			$pdf->Cell(72,4.5,' $'.number_format($_POST[dgastos][$con],2,".",","),1,1,'L');	
+			$pdf->Cell(72,4.5,' $'.number_format($_POST['dgastos'][$con],2,".",","),1,1,'L');	
 			$pdf->ln(36.5);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+1);

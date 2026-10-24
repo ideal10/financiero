@@ -32,7 +32,7 @@ date_default_timezone_set("America/Bogota");
 	<table id='ventanamensaje1' class='inicio'>
 		<tr>
 			<td class='saludo1'>
-				<center><?php echo $_GET[titulos]; ?><img src='imagenes\confirm.png'></center>
+				<center><?php echo $_GET['titulos']; ?><img src='imagenes\confirm.png'></center>
 			</td>
 		</tr>
 	</table>

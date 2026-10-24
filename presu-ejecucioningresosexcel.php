@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 
 $linkbd=conectar_bd();
@@ -42,7 +42,7 @@ while($row=mysql_fetch_row($res))
 			<tr>
 				<td colspan='13' style='color:#000000; font-weight:bold;background-color:#ccddee' align='center' >Ejecucion Presupuestal de INGRESOS - Periodo: $_POST[fecha] - $_POST[fecha2]</td>
 			</tr>";
-		if(!empty($_POST[regalias])){
+		if(!empty($_POST['regalias'])){
 			echo "
 			<tr>
 				<td style='color:#000000; font-weight:bold;background-color:#0066FF'>RUBRO</td>
@@ -139,7 +139,7 @@ while($row=mysql_fetch_row($res))
   	
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count($_POST[codcuenta]);$x++)
+for($x=0;$x<count($_POST['codcuenta']);$x++)
  {		 	
 	$sumapcr+=$pcr;
 	$sumapccr+=$pccr;
@@ -153,16 +153,16 @@ for($x=0;$x<count($_POST[codcuenta]);$x++)
 	$sumaop+=$row3[1];
 	$sumap+=$row4[1];
 
-	if(!empty($_POST[regalias])){
-		if($_POST[tcodcuenta][$x]=='Auxiliar' || $_POST[tcodcuenta][$x]=='auxiliar')	 
-	printf($ft,$_POST[codcuenta][$x],strtoupper($_POST[nomcuenta][$x]),$_POST[fuente][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[picuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[padcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[predcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdefcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vantcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vmescuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vtotcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vsalcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vporcuenta][$x]));
+	if(!empty($_POST['regalias'])){
+		if($_POST['tcodcuenta'][$x]=='Auxiliar' || $_POST['tcodcuenta'][$x]=='auxiliar')	 
+	printf($ft,$_POST['codcuenta'][$x],strtoupper($_POST['nomcuenta'][$x]),$_POST['fuente'][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['picuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['padcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['predcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdefcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vantcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vmescuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vtotcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vsalcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vporcuenta'][$x]));
 	else
-	printf($ftn,$_POST[codcuenta][$x],strtoupper($_POST[nomcuenta][$x]),$_POST[fuente][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[picuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[padcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[predcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdefcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vantcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vmescuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vtotcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vsalcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vporcuenta][$x]));
+	printf($ftn,$_POST['codcuenta'][$x],strtoupper($_POST['nomcuenta'][$x]),$_POST['fuente'][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['picuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['padcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['predcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdefcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vantcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vmescuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vtotcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vsalcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vporcuenta'][$x]));
 	}else{
-		if($_POST[tcodcuenta][$x]=='Auxiliar' || $_POST[tcodcuenta][$x]=='auxiliar')	 
-	printf($ft,$_POST[codcuenta][$x],strtoupper($_POST[nomcuenta][$x]),$_POST[fuente][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[picuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[padcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[predcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdefcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vantcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vmescuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vtotcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vsalcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vporcuenta][$x]));
+		if($_POST['tcodcuenta'][$x]=='Auxiliar' || $_POST['tcodcuenta'][$x]=='auxiliar')	 
+	printf($ft,$_POST['codcuenta'][$x],strtoupper($_POST['nomcuenta'][$x]),$_POST['fuente'][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['picuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['padcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['predcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdefcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vantcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vmescuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vtotcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vsalcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vporcuenta'][$x]));
 	else
-	printf($ftn,$_POST[codcuenta][$x],strtoupper($_POST[nomcuenta][$x]),$_POST[fuente][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[picuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[padcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[predcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[pdefcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vantcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vmescuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vtotcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vsalcuenta][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST[vporcuenta][$x]));
+	printf($ftn,$_POST['codcuenta'][$x],strtoupper($_POST['nomcuenta'][$x]),$_POST['fuente'][$x],str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['picuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['padcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['predcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['pdefcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vantcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vmescuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vtotcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vsalcuenta'][$x]),str_replace($_SESSION["spdecimal"],$_SESSION["spmillares"],$_POST['vporcuenta'][$x]));
 	}
 	
  }

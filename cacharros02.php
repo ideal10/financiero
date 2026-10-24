@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -120,8 +120,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '2':	//**********para cuadrar centro de costo en egresos nomina
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT tercero,id_det FROM tesoegresosnomina_det WHERE id_egreso = '$xy' AND tipo='01'";
 								$res1 = mysql_query($sql1, $linkbd);
@@ -156,8 +156,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '4':	//**********para cuadrar centro de costo en egresos nomina descuentos
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT ndes,id_det FROM tesoegresosnomina_det WHERE id_egreso = '$xy' AND tipo='DS'";
 								$res1 = mysql_query($sql1, $linkbd);
@@ -171,8 +171,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '5':	//**********para llenar valordebangado en egreso de nomina
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT tipo,valor,id_det FROM tesoegresosnomina_det WHERE id_egreso = '$xy'";
 								$res1 = mysql_query($sql1, $linkbd);
@@ -205,8 +205,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '6':	//**********para Listado de Activos - depreciar
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT id,placa FROM actidepactivo_det WHERE id_dep = '$xy'";
 								$res1 = mysql_query($sql1, $linkbd);
@@ -239,8 +239,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '7':	//**********para cuadrar cuenta de presupuestal egresos nomina
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT T1.id_det,T1.cc,T1.tipo,T2.vigencia,T1.ndes FROM tesoegresosnomina_det T1 INNER JOIN tesoegresosnomina T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_egreso = '$xy'";
 								$res1 = mysql_query($sql1, $linkbd);
@@ -317,16 +317,16 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '10':	//**********Verificar formato para eñes y tildes PDF
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 							}
 						}
 						break;
 					case '11':	//**********corregir cuanta presupuestal en el egreso de nomina
 						{
-							$facini = $_POST[varini];
-							$facfin = $_POST[varfin];
+							$facini = $_POST['varini'];
+							$facfin = $_POST['varfin'];
 							for ($xy = $facini; $xy <= $facfin; $xy++) {
 								$sql1 = "SELECT T1.id_det,T1.tipo,T1.cc,T1.ndes,T2.vigencia FROM tesoegresosnomina_det T1 JOIN tesoegresosnomina T2 ON T2.id_egreso=T1.id_egreso WHERE T1.id_egreso = '$xy'";
 								$res1 = mysql_query($sql1, $linkbd);

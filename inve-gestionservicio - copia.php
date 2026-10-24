@@ -7,7 +7,7 @@ require "validaciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 
 	function validacion01()
 	{
-		if (($_POST[estsemaforo4] == "2")) {
+		if (($_POST['estsemaforo4'] == "2")) {
 			$val01 = "";
 		} else {
 			$val01 = "disabled";
@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
 	}
 	function eliminarDir($carpeta)
 	{
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$carpeta2 = "informacion/gestion_contratos/" . $vigusu . "/" . $carpeta;
 		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
 			//echo $archivos_carpeta;
@@ -518,28 +518,28 @@ date_default_timezone_set("America/Bogota");
 		$cmamarillo = 'imagenes/sema_amarilloON.jpg';
 		$cmverde = 'imagenes/sema_verdeON.jpg';
 		//**************************************************************************************
-		if (($_POST[estsemaforo1] == "3") || ($_POST[estsemaforo1] == "2")) {
+		if (($_POST['estsemaforo1'] == "3") || ($_POST['estsemaforo1'] == "2")) {
 			if (isset($_REQUEST['finaliza'])) {
-				$_POST[estsemaforo1] = "3";
-				$_POST[blgeneral1] = "readonly";
-				$_POST[blgeneral2] = "disabled";
+				$_POST['estsemaforo1'] = "3";
+				$_POST['blgeneral1'] = "readonly";
+				$_POST['blgeneral2'] = "disabled";
 			} else {
-				$_POST[estsemaforo1] = "2";
-				$_POST[blgeneral1] = "";
-				$_POST[blgeneral2] = "";
+				$_POST['estsemaforo1'] = "2";
+				$_POST['blgeneral1'] = "";
+				$_POST['blgeneral2'] = "";
 			}
 		}
 		//**************************************************************************************
-		echo $_POST[estsemaforo3] == "3";
-		if (($_POST[estsemaforo3] == "3") || ($_POST[estsemaforo3] == "2")) {
+		echo $_POST['estsemaforo3'] == "3";
+		if (($_POST['estsemaforo3'] == "3") || ($_POST['estsemaforo3'] == "2")) {
 			if (isset($_REQUEST['finalizac'])) {
-				$_POST[estsemaforo3] = "3";
-				$_POST[blgeneralc1] = "readonly";
-				$_POST[blgeneralc2] = "disabled";
+				$_POST['estsemaforo3'] = "3";
+				$_POST['blgeneralc1'] = "readonly";
+				$_POST['blgeneralc2'] = "disabled";
 			} else {
-				$_POST[estsemaforo3] = "2";
-				$_POST[blgeneralc1] = "";
-				$_POST[blgeneralc2] = "";
+				$_POST['estsemaforo3'] = "2";
+				$_POST['blgeneralc1'] = "";
+				$_POST['blgeneralc2'] = "";
 			}
 		}
 		//**************************************************************************************
@@ -548,36 +548,36 @@ date_default_timezone_set("America/Bogota");
 		$result = mysql_query($sql, $linkbd);
 		$row = mysql_fetch_row($result);
 		$max = $row[0];
-		$_POST[codigo] = $max + 1;
+		$_POST['codigo'] = $max + 1;
 
-		if ($_POST[oculto] == "") {
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia] = $vigusu;
-			$_POST[vigcontra] = $vigusu;
+		if ($_POST['oculto'] == "") {
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia'] = $vigusu;
+			$_POST['vigcontra'] = $vigusu;
 			$sqlr = "select max(idproceso) from contraprocesos ";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
 			//$_POST[nproceso]=$row[0];	 
-			$_POST[estsemaforo1] = "0";
-			$_POST[estsemaforo2] = "0";
-			$_POST[estsemaforo3] = "1";
-			$_POST[estsemaforo4] = "0";
-			$_POST[pesactiva] = "1";
-			$_POST[anticipo] = "n";
-			$_POST[valacti] = "disabled";
-			$_POST[valantio] = 0;
-			$_POST[valcontrao] = 0;
-			$_POST[plazoo1] = 0;
-			$_POST[plazoo2] = 0;
-			$_POST[finfasblo] = "disabled";
-			$_POST[finfasbloc] = "disabled";
-			$_POST[blgeneral1] = "";
-			$_POST[blgeneral2] = "";
-			$_POST[botguardar] = "1";
+			$_POST['estsemaforo1'] = "0";
+			$_POST['estsemaforo2'] = "0";
+			$_POST['estsemaforo3'] = "1";
+			$_POST['estsemaforo4'] = "0";
+			$_POST['pesactiva'] = "1";
+			$_POST['anticipo'] = "n";
+			$_POST['valacti'] = "disabled";
+			$_POST['valantio'] = 0;
+			$_POST['valcontrao'] = 0;
+			$_POST['plazoo1'] = 0;
+			$_POST['plazoo2'] = 0;
+			$_POST['finfasblo'] = "disabled";
+			$_POST['finfasbloc'] = "disabled";
+			$_POST['blgeneral1'] = "";
+			$_POST['blgeneral2'] = "";
+			$_POST['botguardar'] = "1";
 			$rutax = "informacion/gestion_contratos/" . $vigusu;
-			$ruta = "informacion/gestion_contratos/" . $vigusu . "/" . $_POST[nproceso];
+			$ruta = "informacion/gestion_contratos/" . $vigusu . "/" . $_POST['nproceso'];
 
-			if (($vigusu != "") && ($_POST[nproceso] != "")) {
+			if (($vigusu != "") && ($_POST['nproceso'] != "")) {
 				if (!file_exists($ruta)) {
 					if (!file_exists($ruta)) {
 						mkdir($rutax);
@@ -585,23 +585,23 @@ date_default_timezone_set("America/Bogota");
 					mkdir($ruta);
 				} //Se ha creado el directorio en la ruta
 				else {
-					eliminarDir($_POST[nproceso]);
+					eliminarDir($_POST['nproceso']);
 					mkdir($ruta);
 				} // " ya existe el directorio en la ruta ";
 			}
-			$_POST[rutaad] = $ruta . "/";
-			$_POST[oculto] = "0";
+			$_POST['rutaad'] = $ruta . "/";
+			$_POST['oculto'] = "0";
 		} else {
-			if ($_POST[estsemaforo1] == "0") {
-				$_POST[estsemaforo1] = "1";
+			if ($_POST['estsemaforo1'] == "0") {
+				$_POST['estsemaforo1'] = "1";
 			}
 		}
-		if (($_POST[pesactiva] == "3") || ($_POST[solcompra] != "")) {
-			if ($_POST[estsemaforo3] == "0") {
-				$_POST[estsemaforo3] = "1";
+		if (($_POST['pesactiva'] == "3") || ($_POST['solcompra'] != "")) {
+			if ($_POST['estsemaforo3'] == "0") {
+				$_POST['estsemaforo3'] = "1";
 			}
 		}
-		switch ($_POST[estsemaforo1]) {
+		switch ($_POST['estsemaforo1']) {
 			case "0":
 				$p1luzcem1 = $cmrojo;
 				$p1luzcem2 = $cmoff;
@@ -619,7 +619,7 @@ date_default_timezone_set("America/Bogota");
 				$p1luzcem3 = $cmverde;
 				break;
 		}
-		switch ($_POST[estsemaforo2]) {
+		switch ($_POST['estsemaforo2']) {
 			case "0":
 				$p2luzcem1 = $cmrojo;
 				$p2luzcem2 = $cmoff;
@@ -631,7 +631,7 @@ date_default_timezone_set("America/Bogota");
 				$p2luzcem3 = $cmoff;
 				break;
 			case "2":
-				if ($_POST[nregpresu] != '') {
+				if ($_POST['nregpresu'] != '') {
 					$p2luzcem1 = $cmoff;
 					$p2luzcem2 = $cmoff;
 					$p2luzcem3 = $cmverde;
@@ -642,7 +642,7 @@ date_default_timezone_set("America/Bogota");
 				$p2luzcem3 = $cmoff;
 				break;
 		}
-		switch ($_POST[estsemaforo3]) {
+		switch ($_POST['estsemaforo3']) {
 			case "0":
 				$p3luzcem1 = $cmrojo;
 				$p3luzcem2 = $cmoff;
@@ -660,7 +660,7 @@ date_default_timezone_set("America/Bogota");
 				$p3luzcem3 = $cmverde;
 				break;
 		}
-		switch ($_POST[estsemaforo4]) {
+		switch ($_POST['estsemaforo4']) {
 			case "0":
 				$p4luzcem1 = $cmrojo;
 				$p4luzcem2 = $cmoff;
@@ -678,7 +678,7 @@ date_default_timezone_set("America/Bogota");
 				break;
 		}
 		//*****************************************************************
-		switch ($_POST[pesactiva]) {
+		switch ($_POST['pesactiva']) {
 			case "1":
 				$check1 = "checked";
 				$check2 = "";
@@ -705,92 +705,92 @@ date_default_timezone_set("America/Bogota");
 				break;
 		}
 		//*****************************************************************
-		if ($_POST[solcompra] != "") {
+		if ($_POST['solcompra'] != "") {
 			$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solcompra]'";
 			$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
-			$_POST[concepto] = strtoupper($row[2]);
-			$_POST[obcontra] = strtoupper($row[2]);
+			$_POST['concepto'] = strtoupper($row[2]);
+			$_POST['obcontra'] = strtoupper($row[2]);
 			$codsolicita = explode("-", $row[3]);
-			$xx = count($_POST[sdocumento]);
+			$xx = count($_POST['sdocumento']);
 			for ($posi = 0; $posi < $xx; $posi++) {
-				unset($_POST[sdocumento][0]);
-				unset($_POST[snombre][0]);
-				unset($_POST[sidependencian][0]);
-				unset($_POST[sndependencia][0]);
-				$_POST[sdocumento] = array_values($_POST[sdocumento]);
-				$_POST[snombre] = array_values($_POST[snombre]);
-				$_POST[sidependencian] = array_values($_POST[sidependencian]);
-				$_POST[sndependencia] = array_values($_POST[sndependencia]);
+				unset($_POST['sdocumento'][0]);
+				unset($_POST['snombre'][0]);
+				unset($_POST['sidependencian'][0]);
+				unset($_POST['sndependencia'][0]);
+				$_POST['sdocumento'] = array_values($_POST['sdocumento']);
+				$_POST['snombre'] = array_values($_POST['snombre']);
+				$_POST['sidependencian'] = array_values($_POST['sidependencian']);
+				$_POST['sndependencia'] = array_values($_POST['sndependencia']);
 			}
 			foreach ($codsolicita as &$valor) {
 				$nresul = buscatercerod($valor);
-				$_POST[sdocumento][] = $valor;
-				$_POST[snombre][] = $nresul[0];
-				$_POST[sidependencia][] = $nresul[2];
-				$_POST[sndependencia][] = $nresul[1];
+				$_POST['sdocumento'][] = $valor;
+				$_POST['snombre'][] = $nresul[0];
+				$_POST['sidependencia'][] = $nresul[2];
+				$_POST['sndependencia'][] = $nresul[1];
 			}
 			unset($valor);
 			$sqlrcdp = "select distinct * from pptocdp where pptocdp.vigencia='$row[9]' and pptocdp.consvigencia='$row[6]' ";
 			$cont = 0;
 			$rowcdp = mysql_fetch_row(mysql_query($sqlrcdp, $linkbd));
-			$_POST[numerocdp] = $rowcdp[2];
+			$_POST['numerocdp'] = $rowcdp[2];
 			$modfecha1 = date("d-m-Y", strtotime($rowcdp[3]));
-			$_POST[fechacdp] = $modfecha1;
-			$_POST[estadocdp] = $rowcdp[5];
+			$_POST['fechacdp'] = $modfecha1;
+			$_POST['estadocdp'] = $rowcdp[5];
 			switch ($rowcdp[5]) {
 				case "S":
-					$_POST[estadoccdp] = 'DISPONIBLE';;
+					$_POST['estadoccdp'] = 'DISPONIBLE';;
 					break;
 				case "C":
-					$_POST[estadoccdp] = 'CON REGISTRO';
+					$_POST['estadoccdp'] = 'CON REGISTRO';
 					break;
 				case "N":
-					$_POST[estadoccdp] = 'ANULADO';
+					$_POST['estadoccdp'] = 'ANULADO';
 					break;
 			}
 			$sqlrrp = "SELECT consvigencia,valor FROM pptorp WHERE idcdp='$rowcdp[2]' AND vigencia='$row[9]'";
 			$rowrp = mysql_fetch_row(mysql_query($sqlrrp, $linkbd));
-			$_POST[nregpresu] = $rowrp[0];
-			$_POST[vregpresu] = $rowrp[1];
+			$_POST['nregpresu'] = $rowrp[0];
+			$_POST['vregpresu'] = $rowrp[1];
 			$cuentagas = 0;
 			$cuentaing = 0;
 			$diferencia = 0;
-			$t = count($_POST[dcuentas]);
+			$t = count($_POST['dcuentas']);
 			for ($x = 0; $x < $t; $x++) {
-				unset($_POST[dcuentas][$x]);
-				unset($_POST[dtgastos][$x]);
-				unset($_POST[dtipogastos][$x]);
-				unset($_POST[dncuentas][$x]);
-				unset($_POST[dgastos][$x]);
-				unset($_POST[dcfuentes][$x]);
-				unset($_POST[dfuentes][$x]);
-				unset($_POST[dmetas][$x]);
-				unset($_POST[dnmetas][$x]);
-				unset($_POST[dconproyec][$x]);
-				unset($_POST[dcodproyec][$x]);
-				unset($_POST[dnomproyec][$x]);
+				unset($_POST['dcuentas'][$x]);
+				unset($_POST['dtgastos'][$x]);
+				unset($_POST['dtipogastos'][$x]);
+				unset($_POST['dncuentas'][$x]);
+				unset($_POST['dgastos'][$x]);
+				unset($_POST['dcfuentes'][$x]);
+				unset($_POST['dfuentes'][$x]);
+				unset($_POST['dmetas'][$x]);
+				unset($_POST['dnmetas'][$x]);
+				unset($_POST['dconproyec'][$x]);
+				unset($_POST['dcodproyec'][$x]);
+				unset($_POST['dnomproyec'][$x]);
 			}
-			$_POST[dtgastos] = array_values($_POST[dtgastos]);
-			$_POST[dcuentas] = array_values($_POST[dcuentas]);
-			$_POST[dtipogastos] = array_values($_POST[dtipogastos]);
-			$_POST[dncuentas] = array_values($_POST[dncuentas]);
-			$_POST[dgastos] = array_values($_POST[dgastos]);
-			$_POST[dfuentes] = array_values($_POST[dfuentes]);
-			$_POST[dcfuentes] = array_values($_POST[dcfuentes]);
-			$_POST[dmetas] = array_values($_POST[dmetas]);
-			$_POST[dnmetas] = array_values($_POST[dnmetas]);
-			$_POST[dconproyec] = array_values($_POST[dconproyec]);
-			$_POST[dcodproyec] = array_values($_POST[dcodproyec]);
-			$_POST[dnomproyec] = array_values($_POST[dnomproyec]);
+			$_POST['dtgastos'] = array_values($_POST['dtgastos']);
+			$_POST['dcuentas'] = array_values($_POST['dcuentas']);
+			$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
+			$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+			$_POST['dgastos'] = array_values($_POST['dgastos']);
+			$_POST['dfuentes'] = array_values($_POST['dfuentes']);
+			$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+			$_POST['dmetas'] = array_values($_POST['dmetas']);
+			$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+			$_POST['dconproyec'] = array_values($_POST['dconproyec']);
+			$_POST['dcodproyec'] = array_values($_POST['dcodproyec']);
+			$_POST['dnomproyec'] = array_values($_POST['dnomproyec']);
 			$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[solcompra]'";
 			$res3 = mysql_query($sqlr3, $linkbd);
 			$contador1 = 0;
 			while ($row3 = mysql_fetch_row($res3)) {
 				$contador1 = $contador1 + 1;
-				$_POST[dcuentas][] = $row3[3];
+				$_POST['dcuentas'][] = $row3[3];
 				$tipo = substr($row3[3], 0, 1);
 				$nresul = buscacuentapres($row3[3], $tipo);
-				$_POST[dncuentas][] = $nresul;
+				$_POST['dncuentas'][] = $nresul;
 				$ind = substr($row3[3], 0, 1);
 				if ($ind == 2) {
 					$sqlr4 = "select nombre from pptofutfuentefunc where codigo='$row3[4]'";
@@ -801,126 +801,126 @@ date_default_timezone_set("America/Bogota");
 					$res4 = mysql_query($sqlr4, $linkbd);
 					$row4 = mysql_fetch_row($res4);
 				}
-				$_POST[dtipogastos][] = $row3[1];
+				$_POST['dtipogastos'][] = $row3[1];
 				if ($row3[1] == "2") {
-					$_POST[dtgastos][] = "Funcionamiento";
+					$_POST['dtgastos'][] = "Funcionamiento";
 				} elseif ($row3[1] == "3") {
-					$_POST[dtgastos][] = "Deuda";
+					$_POST['dtgastos'][] = "Deuda";
 				} else {
-					$_POST[dtgastos][] = "Inversion";
+					$_POST['dtgastos'][] = "Inversion";
 				}
-				$_POST[dfuentes][] = $row4[0];
-				$_POST[dcfuentes][] = $row3[4];
-				$_POST[dgastos][] = $row3[5];
+				$_POST['dfuentes'][] = $row4[0];
+				$_POST['dcfuentes'][] = $row3[4];
+				$_POST['dgastos'][] = $row3[5];
 				$sqlr5 = "select nombre from presuplandesarrollo where codigo='$row3[2]'";
 				$res5 = mysql_query($sqlr5, $linkbd);
 				$row5 = mysql_fetch_row($res5);
-				$_POST[dmetas][] = $row3[2];
-				$_POST[dnmetas][] = $row5[0];
-				$_POST[dconproyec][] = $row3[7];
+				$_POST['dmetas'][] = $row3[2];
+				$_POST['dnmetas'][] = $row5[0];
+				$_POST['dconproyec'][] = $row3[7];
 				$sqlr6 = "select codigo, nombre from planproyectos where consecutivo='$row3[7]'";
 				$res6 = mysql_query($sqlr6, $linkbd);
 				$row6 = mysql_fetch_row($res6);
-				$_POST[dcodproyec][] = $row6[0];
-				$_POST[dnomproyec][] = $row6[1];
+				$_POST['dcodproyec'][] = $row6[0];
+				$_POST['dnomproyec'][] = $row6[1];
 			}
 		}
 		//*****************************************************************
-		if ($_POST[bctercero] == '1') {
-			$nresul = buscatercerod($_POST[tercero]);
+		if ($_POST['bctercero'] == '1') {
+			$nresul = buscatercerod($_POST['tercero']);
 			if ($nresul[0] != '') {
-				$_POST[ntercero] = $nresul[0];
-				$_POST[dependencia] = $nresul[1];
-				$_POST[iddependencia] = $nresul[2];
+				$_POST['ntercero'] = $nresul[0];
+				$_POST['dependencia'] = $nresul[1];
+				$_POST['iddependencia'] = $nresul[2];
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 				echo "<script>despliegamodalm('visible','2','Documento Supervisor Incorrecto o no Existe');document.form2.tercero.focus();</script>";
 			}
 		}
 		//*****************************************************************
-		if ($_POST[bcrealizado] == '1') {
-			$nresul = buscatercerod($_POST[realizado]);
+		if ($_POST['bcrealizado'] == '1') {
+			$nresul = buscatercerod($_POST['realizado']);
 			if ($nresul[0] != '') {
-				$_POST[nrealizado] = $nresul[0];
-				$_POST[drealizado] = $nresul[1];
-				$_POST[idrealizado] = $nresul[2];
+				$_POST['nrealizado'] = $nresul[0];
+				$_POST['drealizado'] = $nresul[1];
+				$_POST['idrealizado'] = $nresul[2];
 			} else {
-				$_POST[nrealizado] = "";
+				$_POST['nrealizado'] = "";
 				echo "<script>despliegamodalm('visible','2','Documento Incorrecto o no Existe');document.form2.realizado.focus();</script>";
 			}
 		}
 		//*****************************************************************
-		if ($_POST[bcrevisado] == '1') {
-			$nresul = buscatercerod($_POST[revisado]);
+		if ($_POST['bcrevisado'] == '1') {
+			$nresul = buscatercerod($_POST['revisado']);
 			if ($nresul[0] != '') {
-				$_POST[nrevisado] = $nresul[0];
-				$_POST[drevisado] = $nresul[1];
-				$_POST[idrevisado] = $nresul[2];
+				$_POST['nrevisado'] = $nresul[0];
+				$_POST['drevisado'] = $nresul[1];
+				$_POST['idrevisado'] = $nresul[2];
 			} else {
-				$_POST[nrevisado] = "";
+				$_POST['nrevisado'] = "";
 				echo "<script>despliegamodalm('visible','2','Documento Incorrecto o no Existe');document.form2.realizado.focus();</script>";
 			}
 		}
 		//*****************************************************************
-		if ($_POST[bcfirmado] == '1') {
-			$nresul = buscatercerod($_POST[firmado]);
+		if ($_POST['bcfirmado'] == '1') {
+			$nresul = buscatercerod($_POST['firmado']);
 			if ($nresul[0] != '') {
-				$_POST[nfirmado] = $nresul[0];
-				$_POST[dfirmado] = $nresul[1];
-				$_POST[idfirmado] = $nresul[2];
+				$_POST['nfirmado'] = $nresul[0];
+				$_POST['dfirmado'] = $nresul[1];
+				$_POST['idfirmado'] = $nresul[2];
 			} else {
-				$_POST[nfirmado] = "";
+				$_POST['nfirmado'] = "";
 				echo "<script>despliegamodalm('visible','2','Documento Incorrecto o no Existe');document.form2.realizado.focus();</script>";
 			}
 		}
 		//**************************************************************************************
-		if ($_POST[bcontratista] == '1') {
-			$nresul = buscatercero($_POST[idcontratista]);
+		if ($_POST['bcontratista'] == '1') {
+			$nresul = buscatercero($_POST['idcontratista']);
 			if ($nresul != '') {
-				$_POST[ncontratista] = $nresul;
+				$_POST['ncontratista'] = $nresul;
 			} else {
-				$_POST[ncontratista] = "";
+				$_POST['ncontratista'] = "";
 				echo "<script>despliegamodalm('visible','2','Documento Contratista Incorrecto o no Existe');document.form2.idcontratista.focus();</script>";
 			}
 		}
 		//**************************************************************************************
-		if (($_POST[estsemaforo2] == "2") && (($_POST[estsemaforo1] == "2") || ($_POST[estsemaforo1] == "3"))) {
-			$_POST[finfasblo] = "";
+		if (($_POST['estsemaforo2'] == "2") && (($_POST['estsemaforo1'] == "2") || ($_POST['estsemaforo1'] == "3"))) {
+			$_POST['finfasblo'] = "";
 		} else {
-			$_POST[finfasblo] = "disabled";
+			$_POST['finfasblo'] = "disabled";
 		}
 		//**************************************************************************************
-		if (($_POST[estsemaforo1] == "3") && ($_POST[estsemaforo2] == "2") && ($_POST[estsemaforo4] == "2") && (($_POST[estsemaforo3] == "2") || ($_POST[estsemaforo3] == "3"))) {
-			$_POST[finfasbloc] = "";
+		if (($_POST['estsemaforo1'] == "3") && ($_POST['estsemaforo2'] == "2") && ($_POST['estsemaforo4'] == "2") && (($_POST['estsemaforo3'] == "2") || ($_POST['estsemaforo3'] == "3"))) {
+			$_POST['finfasbloc'] = "";
 		} else {
-			$_POST[finfasbloc] = "disabled";
+			$_POST['finfasbloc'] = "disabled";
 		}
 		$sql = "SELECT cc.fecha_inicio,cc.fecha_terminacion,t.nombre1,t.nombre2,t.apellido1,t.apellido2,cp.objeto,cc.rp,rp.valor,cc.valor_anticipo,cc.valor_contrato,cc.fechaliquidacion,cc.num_pagos,cc.modalidad,cc.submodalidad FROM contracontrato as cc,contraprocesos as cp,terceros as t,pptorp as rp WHERE cc.id_contrato=cp.idproceso AND cp.estado='S' AND cp.idproceso=$_POST[nproceso] AND t.cedulanit=cc.supervisor AND rp.consvigencia=cc.rp AND cp.vigencia=rp.vigencia";
 		//echo $sql;
 		$result = mysql_query($sql, $linkbd);
 		$cons = mysql_fetch_row($result);
-		$_POST[fechai] = $cons[0];
-		$_POST[fechat] = $cons[1];
-		$_POST[tercero] = $cons[2] . " " . $cons[3] . " " . $cons[4] . " " . $cons[5];
-		$_POST[obcontra] = $cons[6];
-		$_POST[nregpresu] = $cons[7];
-		$_POST[vregpresu] = $cons[8];
-		$_POST[valanti] = $cons[9];
-		$_POST[valcontra] = $cons[10];
-		$_POST[fechal] = $cons[11];
-		$_POST[npagos] = $cons[12];
-		$_POST[modalidad] = $cons[13];
-		$_POST[smodalidad] = $cons[14];
+		$_POST['fechai'] = $cons[0];
+		$_POST['fechat'] = $cons[1];
+		$_POST['tercero'] = $cons[2] . " " . $cons[3] . " " . $cons[4] . " " . $cons[5];
+		$_POST['obcontra'] = $cons[6];
+		$_POST['nregpresu'] = $cons[7];
+		$_POST['vregpresu'] = $cons[8];
+		$_POST['valanti'] = $cons[9];
+		$_POST['valcontra'] = $cons[10];
+		$_POST['fechal'] = $cons[11];
+		$_POST['npagos'] = $cons[12];
+		$_POST['modalidad'] = $cons[13];
+		$_POST['smodalidad'] = $cons[14];
 
 		?>
-		<input type="hidden" name="botguardar" id="botguardar" value="<?php echo $_POST[botguardar]; ?>">
-		<input type="hidden" name="finfasblo" id="finfasblo" value="<?php echo $_POST[finfasblo]; ?>">
-		<input type="hidden" name="finfasbloc" id="finfasbloc" value="<?php echo $_POST[finfasbloc]; ?>">
-		<input type="hidden" name="blgeneral1" id="blgeneral1" value="<?php echo $_POST[blgeneral1]; ?>">
-		<input type="hidden" name="blgeneral2" id="blgeneral2" value="<?php echo $_POST[blgeneral2]; ?>">
-		<input type="hidden" name="blgeneralc1" id="blgeneralc1" value="<?php echo $_POST[blgeneralc1]; ?>">
-		<input type="hidden" name="blgeneralc2" id="blgeneralc2" value="<?php echo $_POST[blgeneralc2]; ?>">
-		<input type="hidden" name="actachivo" id="actachivo" value="<?php echo $_POST[actachivo]; ?>">
+		<input type="hidden" name="botguardar" id="botguardar" value="<?php echo $_POST['botguardar']; ?>">
+		<input type="hidden" name="finfasblo" id="finfasblo" value="<?php echo $_POST['finfasblo']; ?>">
+		<input type="hidden" name="finfasbloc" id="finfasbloc" value="<?php echo $_POST['finfasbloc']; ?>">
+		<input type="hidden" name="blgeneral1" id="blgeneral1" value="<?php echo $_POST['blgeneral1']; ?>">
+		<input type="hidden" name="blgeneral2" id="blgeneral2" value="<?php echo $_POST['blgeneral2']; ?>">
+		<input type="hidden" name="blgeneralc1" id="blgeneralc1" value="<?php echo $_POST['blgeneralc1']; ?>">
+		<input type="hidden" name="blgeneralc2" id="blgeneralc2" value="<?php echo $_POST['blgeneralc2']; ?>">
+		<input type="hidden" name="actachivo" id="actachivo" value="<?php echo $_POST['actachivo']; ?>">
 		<input type="hidden" name="ocultoa1" id="ocultoa1" value="1">
 		<div class="tabscontra" style="height:75.6%; width:99.6%">
 
@@ -936,15 +936,15 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:3%">Codigo:</td>
-							<td style="width:9%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]; ?>" style="width:80%" readonly></td>
+							<td style="width:9%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']; ?>" style="width:80%" readonly></td>
 							<td class="saludo1" style="width:7%">N&deg; Proceso:</td>
-							<td style="width:12%"><input type="text" name="nproceso" id="nproceso" value="<?php echo $_POST[nproceso]; ?>" style="width:40%" <?php echo $_POST[blgeneralc1]; ?> onBlur="actualizardatos()"> <input type="hidden" value="0" name="bop">&nbsp;<a onClick="despliegamodal2('visible','1');" style="cursor:pointer;" title="Listado Procesos"><img src="imagenes/find02.png" style="width:20px;" /></a></td>
+							<td style="width:12%"><input type="text" name="nproceso" id="nproceso" value="<?php echo $_POST['nproceso']; ?>" style="width:40%" <?php echo $_POST['blgeneralc1']; ?> onBlur="actualizardatos()"> <input type="hidden" value="0" name="bop">&nbsp;<a onClick="despliegamodal2('visible','1');" style="cursor:pointer;" title="Listado Procesos"><img src="imagenes/find02.png" style="width:20px;" /></a></td>
 
 
 
 							<td class="saludo1" style="width:6%">Finalizar Fase:</td>
 							<td style="width:10%">
-								<div class="c1"><input type="checkbox" id="finalizac" name="finalizac" onChange="validafinalizar()" <?php if ($_POST[finalizac] != "") {
+								<div class="c1"><input type="checkbox" id="finalizac" name="finalizac" onChange="validafinalizar()" <?php if ($_POST['finalizac'] != "") {
 																																		echo "checked";
 																																	} ?> /><label for="finalizac" id="t1"></label></div>
 							</td>
@@ -952,46 +952,46 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1">Fecha Inicio:</td>
 							<td>
-								<input name="fechai" id="fechai" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechai');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
+								<input name="fechai" id="fechai" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechai');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
 
 							</td>
 							<td class="saludo1">Fecha Terminaci&oacute;n:</td>
 							<td>
-								<input name="fechat" id="fechat" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fechat]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechat');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
+								<input name="fechat" id="fechat" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fechat']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechat');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
 
 							</td>
 							<td class="saludo1">Supervisor:</td>
 							<td>
-								<input id="tercero" name="tercero" type="text" value="<?php echo $_POST[tercero] ?>" style="width:100%" onKeyUp="return tabular(event,this)" onBlur="<?php if ($_POST[blgeneralc1] == "") {
+								<input id="tercero" name="tercero" type="text" value="<?php echo $_POST['tercero'] ?>" style="width:100%" onKeyUp="return tabular(event,this)" onBlur="<?php if ($_POST['blgeneralc1'] == "") {
 																																															echo "buscater(event);";
-																																														} ?>" onFocus="" <?php echo $_POST[blgeneralc1]; ?>>
+																																														} ?>" onFocus="" <?php echo $_POST['blgeneralc1']; ?>>
 
 							</td>
 
 						</tr>
 						<tr>
 							<td class="saludo1">Objeto:</td>
-							<td colspan="3"><input type="text" name="obcontra" id="obcontra" value="<?php echo $_POST[obcontra]; ?>" style="width:89%" <?php echo $_POST[blgeneralc1]; ?>></td>
+							<td colspan="3"><input type="text" name="obcontra" id="obcontra" value="<?php echo $_POST['obcontra']; ?>" style="width:89%" <?php echo $_POST['blgeneralc1']; ?>></td>
 							<td class="saludo1">Acta de Finalizacion:</td>
-							<td><input type="text" name="acta" id="acta" value="<?php echo $_POST[acta]; ?>" style="width:90%" readonly>
+							<td><input type="text" name="acta" id="acta" value="<?php echo $_POST['acta']; ?>" style="width:90%" readonly>
 								<div class='upload' style="float:right;">
-									<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST[archivotexto] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
+									<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST['archivotexto'] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
 								</div>
 							</td>
 						</tr>
 
 						<tr>
 							<td class="saludo1">Reg. Presupuestal:</td>
-							<td><input type="text" name="nregpresu" id="nregpresu" value="<?php echo $_POST[nregpresu]; ?>" style="width:85%" readonly></td>
+							<td><input type="text" name="nregpresu" id="nregpresu" value="<?php echo $_POST['nregpresu']; ?>" style="width:85%" readonly></td>
 							<td class="saludo1">valor:</td>
 							<td>
-								<input type="text" name="vmregpresu" id="vmregpresu" value="<?php echo "$" . number_format($_POST[vregpresu], 2); ?>" style="width:85%" readonly>
-								<input type="hidden" name="vregpresu" id="vregpresu" value="<?php echo $_POST[vregpresu]; ?>" style="width:100%">
+								<input type="text" name="vmregpresu" id="vmregpresu" value="<?php echo "$" . number_format($_POST['vregpresu'], 2); ?>" style="width:85%" readonly>
+								<input type="hidden" name="vregpresu" id="vregpresu" value="<?php echo $_POST['vregpresu']; ?>" style="width:100%">
 							</td>
 							<td class="saludo1">Valor Anticipo:</td>
 							<td>
-								<input type="hidden" name="valantio" id="valantio" value="<?php echo $_POST[valantio]; ?>">
-								<input type="text" name="valanti" id="valanti" value="<?php echo $_POST[valanti]; ?>" style="width:100%;text-align:right; " data-a-sign="$" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('valantio','valanti');return tabular(event,this);" />
+								<input type="hidden" name="valantio" id="valantio" value="<?php echo $_POST['valantio']; ?>">
+								<input type="text" name="valanti" id="valanti" value="<?php echo $_POST['valanti']; ?>" style="width:100%;text-align:right; " data-a-sign="$" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('valantio','valanti');return tabular(event,this);" />
 
 							</td>
 
@@ -1001,26 +1001,26 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1">Valor Total:</td>
 							<td>
-								<input type="hidden" name="valcontrao" id="valcontrao" value="<?php echo $_POST[valcontrao]; ?>" />
-								<input type="text" name="valcontra" id="valcontra" value="<?php echo $_POST[valcontra] ?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valcontrao','valcontra');return tabular(event,this);" style='text-align:right;width:85%' />
+								<input type="hidden" name="valcontrao" id="valcontrao" value="<?php echo $_POST['valcontrao']; ?>" />
+								<input type="text" name="valcontra" id="valcontra" value="<?php echo $_POST['valcontra'] ?>" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valcontrao','valcontra');return tabular(event,this);" style='text-align:right;width:85%' />
 							</td>
 							<td class="saludo1">Fecha Liquidaci&oacute;n:</td>
 							<td>
-								<input name="fechal" id="fechal" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST[fechal]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechal');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
+								<input name="fechal" id="fechal" type="text" title="DD/MM/YYYY" style="width:75%;" value="<?php echo $_POST['fechal']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fechal');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;cursor:pointer;" style="width:20px;"></a>
 							</td>
 							<td class="saludo1">N&deg; Pagos:</td>
 							<td colspan="1">
-								<input type="text" name="npagosv" id="npagosv" value="<?php $unidtx = convertir($_POST[npagos]);
+								<input type="text" name="npagosv" id="npagosv" value="<?php $unidtx = convertir($_POST['npagos']);
 																						if ($unidtx == "UN") {
 																							echo "UN PAGO";
 																						} else {
 																							echo $unidtx . " PAGOS";
-																						} ?>" style="width:100%" onBlur="<?php if ($_POST[blgeneralc1] == "") {
+																						} ?>" style="width:100%" onBlur="<?php if ($_POST['blgeneralc1'] == "") {
 																																echo "validar2('vpagos');";
-																															} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
+																															} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST['blgeneralc1'] == "") {
 																																																	echo "document.getElementById('npagosv').value='';";
-																																																} ?>" <?php echo $_POST[blgeneralc1]; ?>>
-								<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST[npagos]; ?>" style="width:100%">
+																																																} ?>" <?php echo $_POST['blgeneralc1']; ?>>
+								<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST['npagos']; ?>" style="width:100%">
 							</td>
 						</tr>
 
@@ -1035,7 +1035,7 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos2" style="text-align:center">Liberar</td>
 						</tr>
 						<?php
-						for ($i = 0; $i < $_POST[npagos]; $i++) {
+						for ($i = 0; $i < $_POST['npagos']; $i++) {
 							$check = "";
 							if ($_POST["pago$i"] != "") {
 								$check = "checked";
@@ -1073,30 +1073,30 @@ date_default_timezone_set("America/Bogota");
 				<div class="content" style="overflow-x:hidden">
 					<?php
 					//************************************************************************************************
-					if (is_uploaded_file($_FILES['uploads2']['tmp_name'][$_POST[actachivo]])) {
-						if ($_POST[namearc2][$_POST[actachivo]] != "") {
-							$nomar = $_POST[rutaad] . $_POST[namearc2][$_POST[actachivo]];
+					if (is_uploaded_file($_FILES['uploads2']['tmp_name'][$_POST['actachivo']])) {
+						if ($_POST['namearc2'][$_POST['actachivo']] != "") {
+							$nomar = $_POST['rutaad'] . $_POST['namearc2'][$_POST['actachivo']];
 							unlink($nomar);
 						}
-						$_POST[namearc2][$_POST[actachivo]] = $_FILES['uploads2']['name'][$_POST[actachivo]];
-						$nomar = $_FILES['uploads2']['name'][$_POST[actachivo]];
-						copy($_FILES['uploads2']['tmp_name'][$_POST[actachivo]], $_POST[rutaad] . $nomar);
+						$_POST['namearc2'][$_POST['actachivo']] = $_FILES['uploads2']['name'][$_POST['actachivo']];
+						$nomar = $_FILES['uploads2']['name'][$_POST['actachivo']];
+						copy($_FILES['uploads2']['tmp_name'][$_POST['actachivo']], $_POST['rutaad'] . $nomar);
 					}
 					//**************************************************************************************
-					if ($_POST[ocultoa1] == "2") {
-						$_POST[namearc2] = [];
-						$_POST[idanex2] = [];
-						$_POST[nanex2] = [];
-						$_POST[obliga2] = [];
+					if ($_POST['ocultoa1'] == "2") {
+						$_POST['namearc2'] = [];
+						$_POST['idanex2'] = [];
+						$_POST['nanex2'] = [];
+						$_POST['obliga2'] = [];
 						$sqlr = "SELECT contramodalidadanexos.idanexo,contraanexos.nombre, contramodalidadanexos.obligatorio  FROM contramodalidadanexos, contraanexos where contramodalidadanexos.idmodalidad = '$_POST[modalidad]' and contramodalidadanexos.idpadremod = '$_POST[smodalidad]' and contramodalidadanexos.fase='3' and contramodalidadanexos.idanexo=contraanexos.id";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($rowEmp = mysql_fetch_row($res)) {
-							$_POST[namearc2][] = "";
-							$_POST[idanex2][] = $rowEmp[0];
-							$_POST[nanex2][] = $rowEmp[1];
-							$_POST[obliga2][] = $rowEmp[2];
+							$_POST['namearc2'][] = "";
+							$_POST['idanex2'][] = $rowEmp[0];
+							$_POST['nanex2'][] = $rowEmp[1];
+							$_POST['obliga2'][] = $rowEmp[2];
 						}
-						$_POST[ocultoa1] = "1";
+						$_POST['ocultoa1'] = "1";
 					}
 					?>
 					<table class="inicio">
@@ -1114,7 +1114,7 @@ date_default_timezone_set("America/Bogota");
 									while ($rowEmp = mysql_fetch_row($res)) {
 										echo "<option value= " . $rowEmp[0];
 										$i = $rowEmp[0];
-										if ($i == $_POST[modalidad]) {
+										if ($i == $_POST['modalidad']) {
 											echo "  SELECTED";
 										}
 										echo ">" . $rowEmp[0] . " - " . $rowEmp[2] . "</option>";
@@ -1132,7 +1132,7 @@ date_default_timezone_set("America/Bogota");
 									while ($rowEmp = mysql_fetch_row($res)) {
 										echo "<option value= " . $rowEmp[0];
 										$i = $rowEmp[0];
-										if ($i == $_POST[smodalidad]) {
+										if ($i == $_POST['smodalidad']) {
 											echo "  SELECTED";
 										}
 										echo ">" . $rowEmp[0] . " - " . $rowEmp[2] . "</option>";
@@ -1153,20 +1153,20 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST[namearc2]); $xy++) {
+						for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										 <tr class='$fila'>
 										 	<td>$cont1</td>
-											<td style='width:10%'><input type='text' class='inpnovisibles' name='idanex2[]' style='width:95%' value='" . $_POST[idanex2][$xy] . "' readonly></td>
-											<td style='width:30%'><input type='text' class='inpnovisibles' name='nanex2[]' style='width:95%' value='" . $_POST[nanex2][$xy] . "' readonly></td>
+											<td style='width:10%'><input type='text' class='inpnovisibles' name='idanex2[]' style='width:95%' value='" . $_POST['idanex2'][$xy] . "' readonly></td>
+											<td style='width:30%'><input type='text' class='inpnovisibles' name='nanex2[]' style='width:95%' value='" . $_POST['nanex2'][$xy] . "' readonly></td>
 											<td style='width:40%'>
-												<input type='text' name='namearc2[]' style='width:95%' value='" . $_POST[namearc2][$xy] . "' readonly>
+												<input type='text' name='namearc2[]' style='width:95%' value='" . $_POST['namearc2'][$xy] . "' readonly>
 												<div class='custom-input-file'>
 													<input class='input-file' style='width:5%' type='file' name='uploads2[]'  onClick='valnumarchivo($xy);' onchange='validar();'><img src='imagenes/attach.png'> 
 												</div>
 											</td>
-											<td><input type='text' class='inpnovisibles' name='obliga2[]' style='width:95%' value='" . $_POST[obliga2][$xy] . "' readonly></td>
+											<td><input type='text' class='inpnovisibles' name='obliga2[]' style='width:95%' value='" . $_POST['obliga2'][$xy] . "' readonly></td>
 										</tr>";
 							$aux = $fila;
 							$fila = $fila2;
@@ -1185,51 +1185,51 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="valacti" id="valacti" value="<?php echo $_POST[valacti]; ?>">
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST[rutaad]; ?>">
-		<input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST[pesactiva]; ?>">
+		<input type="hidden" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>">
+		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad']; ?>">
+		<input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST['pesactiva']; ?>">
 		<input type="hidden" name="bctercero" id="bctercero" value="0">
 		<input type="hidden" name="bcrealizado" id="bcrealizado" value="0">
 		<input type="hidden" name="bcrevisado" id="bcrevisado" value="0">
 		<input type="hidden" name="bcfirmado" id="bcfirmado" value="0">
 		<input type="hidden" name="bcontratista" id="bcontratista" value="0">
-		<input type="hidden" name="estsemaforo1" id="estsemaforo1" value="<?php echo $_POST[estsemaforo1]; ?>">
-		<input type="hidden" name="estsemaforo2" id="estsemaforo2" value="<?php echo $_POST[estsemaforo2]; ?>">
-		<input type="hidden" name="estsemaforo3" id="estsemaforo3" value="<?php echo $_POST[estsemaforo3]; ?>">
-		<input type="hidden" name="estsemaforo4" id="estsemaforo4" value="<?php echo $_POST[estsemaforo4]; ?>">
+		<input type="hidden" name="estsemaforo1" id="estsemaforo1" value="<?php echo $_POST['estsemaforo1']; ?>">
+		<input type="hidden" name="estsemaforo2" id="estsemaforo2" value="<?php echo $_POST['estsemaforo2']; ?>">
+		<input type="hidden" name="estsemaforo3" id="estsemaforo3" value="<?php echo $_POST['estsemaforo3']; ?>">
+		<input type="hidden" name="estsemaforo4" id="estsemaforo4" value="<?php echo $_POST['estsemaforo4']; ?>">
 		<?php
 		//*** ingreso
 
-		if ($_POST[bin] == '1') {
-			$nresul = buscaingreso($_POST[codingreso]);
+		if ($_POST['bin'] == '1') {
+			$nresul = buscaingreso($_POST['codingreso']);
 			if ($nresul != '') {
-				$_POST[ningreso] = $nresul;
+				$_POST['ningreso'] = $nresul;
 				echo "<script>document.getElementById('valor').focus();document.getElementById('valor').select();</script>";
 			} else {
-				$_POST[codingreso] = "";
+				$_POST['codingreso'] = "";
 				echo "<script>despliegamodalm('visible','3','Codigo Ingresos Incorrecto');document.form2.codingreso.focus();</script>";
 			}
 		}
 		//******GUARDADO FASES 
-		if ($_POST[oculto] == 2) {
+		if ($_POST['oculto'] == 2) {
 			if (isset($_REQUEST['finaliza'])) {
 				$cfinaliza = 1;
 			} else {
 				$cfinaliza = 0;
 			}
 			$linkbd = conectar_bd();
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			if ($_POST[estsemaforo1] == "1") {
+			if ($_POST['estsemaforo1'] == "1") {
 				$sqlr = "insert into contraprocesos (idproceso,fecha,vigencia,objeto,modalidad,submodalidad,clasecontrato,nomproyecto,contrato,solicita,dependencia,estado,codsolicitud, activo)values('$_POST[nproceso]','$fechaf','$_POST[vigencia]','$_POST[concepto]','$_POST[modalidad]','$_POST[smodalidad]','$_POST[clasecontrato]','','','','','S','$_POST[solcompra]','$cfinaliza')";
 				$mensaje = "Se Almacenaron los Datos Precontractuales con Exito";
 				$sqlrsef = "INSERT INTO contraestadosemf (idcontrato,sem1,sem2,sem3,sem4) VALUES ('$_POST[nproceso]', '2', '$_POST[estsemaforo2]','$_POST[estsemaforo3]','$_POST[estsemaforo4]')";
 				//echo $sqlr;
 			} else {
-				if ($_POST[solcompra] != "") {
-					$solicompra = $_POST[solcompra];
+				if ($_POST['solcompra'] != "") {
+					$solicompra = $_POST['solcompra'];
 				} else {
-					$solicompra = $_POST[solcomprao];
+					$solicompra = $_POST['solcomprao'];
 				}
 				$sqlr = "UPDATE contraprocesos SET  fecha='$fechaf',vigencia='$_POST[vigencia]',objeto='$_POST[concepto]', modalidad='$_POST[modalidad]',submodalidad='$_POST[smodalidad]',clasecontrato='$_POST[clasecontrato]',codsolicitud='$solicompra', activo='$cfinaliza' WHERE idproceso='$_POST[nproceso]'";
 				$mensaje = "Se Modificaron los Datos Precontractuales con Exito";
@@ -1262,20 +1262,20 @@ date_default_timezone_set("America/Bogota");
 
 					}
 					//************************************************************************************************
-					if ($_POST[oculto] == 3) {
+					if ($_POST['oculto'] == 3) {
 						$conta1 = 0;
 						$conta2 = 0;
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='1'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST[namearc]); $xy++) {
-							if ($_POST[obliga][$xy] == "S") {
+						for ($xy = 0; $xy < count($_POST['namearc']); $xy++) {
+							if ($_POST['obliga'][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}
-							if ($_POST[namearc][$xy] != "") {
-								$sqlr = "insert into  contraprocesos_anexos (proceso,id_fase,id_anexo,adjunto,estado) values ('$_POST[nproceso]','1','" . $_POST[idanex][$xy] . "','" . $_POST[namearc][$xy] . "','S')";
+							if ($_POST['namearc'][$xy] != "") {
+								$sqlr = "insert into  contraprocesos_anexos (proceso,id_fase,id_anexo,adjunto,estado) values ('$_POST[nproceso]','1','" . $_POST['idanex'][$xy] . "','" . $_POST['namearc'][$xy] . "','S')";
 								mysql_query($sqlr, $linkbd);
-								if ($_POST[obliga][$xy] == "S") {
+								if ($_POST['obliga'][$xy] == "S") {
 									$conta2 = $conta2 + 1;
 								}
 							}
@@ -1288,31 +1288,31 @@ date_default_timezone_set("America/Bogota");
 						echo "<script>parent.despliegamodalm('visible','1','Se Almacenaron los Anexos Precontractuales con Exito');</script>";
 					}
 					//************************************************************************************************
-					if ($_POST[oculto] == 4) {
-						if ($_POST[solcompra] != "") {
-							$solicompra = $_POST[solcompra];
+					if ($_POST['oculto'] == 4) {
+						if ($_POST['solcompra'] != "") {
+							$solicompra = $_POST['solcompra'];
 						} else {
-							$solicompra = $_POST[solcomprao];
+							$solicompra = $_POST['solcomprao'];
 						}
 						if (isset($_REQUEST['finalizac'])) {
 							$cfinalizac = 1;
 						} else {
 							$cfinalizac = 0;
 						}
-						$totalplazo = $_POST[plazoo1] . "/" . $_POST[plazoo2];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechareg], $fecha);
+						$totalplazo = $_POST['plazoo1'] . "/" . $_POST['plazoo2'];
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechareg'], $fecha);
 						$fecharegf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechai], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechai'], $fecha);
 						$fechaif = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechat], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechat'], $fecha);
 						$fechatf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechasus], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechasus'], $fecha);
 						$fechasusf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechal], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechal'], $fecha);
 						$fechalf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechacto], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechacto'], $fecha);
 						$fechactof = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						if ($_POST[estsemaforo3] == "1") {
+						if ($_POST['estsemaforo3'] == "1") {
 							$sqlr = "INSERT INTO contracontrato (id_contrato,numcontrato,vigencia,fecha_registro,rp,contratista,supervisor, valor_contrato,modalidad,submodalidad,tipo_contrato,num_pagos,objeto,realizo,reviso,firmo,regimen_contra,origenppto,fecha_suscripcion, tipo_vincu_super,plazo_ejecu,numero_unidades,anticipo,valor_anticipo,fiducia_anticipo,fecha_inicio,fecha_terminacion,publi_secop, num_acto,fecha_acto,codsolicitud,fechaliquidacion,activo) VALUES ('$_POST[nproceso]','$_POST[ncontra]','$_POST[vigcontra]', '$fecharegf','$_POST[nregpresu]','$_POST[idcontratista]','$_POST[tercero]','$_POST[valcontrao]','$_POST[modalidad]', '$_POST[smodalidad]','$_POST[clasecontrato]','$_POST[npagos]','$_POST[obcontra]','$_POST[realizado]','$_POST[revisado]', '$_POST[firmado]','$_POST[regcontra]','$_POST[origenppto]','$fechasusf','$_POST[tipvinsup]','$totalplazo','$_POST[nunidades]', '$_POST[anticipo]','$_POST[valantio]','$_POST[antificucia]','$fechaif','$fechatf','$_POST[codsecod]','$_POST[numacto]', '$fechactof','$solicompra','$fechalf','$cfinalizac')";
 							$mensaje = "Se Almacenaron los Datos del Contrato con Exito";
 						} else {
@@ -1331,20 +1331,20 @@ date_default_timezone_set("America/Bogota");
 			</script><?php
 					}
 					//************************************************************************************************
-					if ($_POST[oculto] == 5) {
+					if ($_POST['oculto'] == 5) {
 						$conta1 = 0;
 						$conta2 = 0;
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='2'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST[namearc2]); $xy++) {
-							if ($_POST[obliga2][$xy] == "S") {
+						for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
+							if ($_POST['obliga2'][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}
-							if ($_POST[namearc2][$xy] != "") {
-								$sqlr = "insert into  contraprocesos_anexos (proceso,id_fase,id_anexo,adjunto,estado) values ('$_POST[nproceso]','2','" . $_POST[idanex2][$xy] . "','" . $_POST[namearc2][$xy] . "','S')";
+							if ($_POST['namearc2'][$xy] != "") {
+								$sqlr = "insert into  contraprocesos_anexos (proceso,id_fase,id_anexo,adjunto,estado) values ('$_POST[nproceso]','2','" . $_POST['idanex2'][$xy] . "','" . $_POST['namearc2'][$xy] . "','S')";
 								mysql_query($sqlr, $linkbd);
-								if ($_POST[obliga2][$xy] == "S") {
+								if ($_POST['obliga2'][$xy] == "S") {
 									$conta2 = $conta2 + 1;
 								}
 							}

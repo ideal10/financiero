@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -96,12 +96,12 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 			$sqlr = "select *from DOMINIOS where NOMBRE_DOMINIO='VIGENCIA_RG' and tipo='S'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {
-				$_POST[vigenciaacti] = $r[0];
-				$_POST[vigenciaactf] = $r[1];
+				$_POST['vigenciaacti'] = $r[0];
+				$_POST['vigenciaactf'] = $r[1];
 			}
 		}
 		?>
@@ -112,18 +112,18 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:5cm;">Vigencia Activa:</td>
-				<td colspan="3"><input name="vigenciaacti" type="text" id="vigenciaacti" size="5" value="<?php echo $_POST[vigenciaacti] ?>" readonly>&nbsp;-&nbsp;<input name="vigenciaactf" type="text" id="vigenciaactf" size="5" value="<?php echo $_POST[vigenciaactf] ?>" readonly></td>
+				<td colspan="3"><input name="vigenciaacti" type="text" id="vigenciaacti" size="5" value="<?php echo $_POST['vigenciaacti'] ?>" readonly>&nbsp;-&nbsp;<input name="vigenciaactf" type="text" id="vigenciaactf" size="5" value="<?php echo $_POST['vigenciaactf'] ?>" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:5cm;">Nueva Vigencia Inicial:</td>
-				<td style="width:15%;"><input name="vigenciai" type="text" id="vigenciai" size="5" value="<?php echo $_POST[vigenciai] ?>" onKeyPress="javascript:return solonumeros(event)"></td>
+				<td style="width:15%;"><input name="vigenciai" type="text" id="vigenciai" size="5" value="<?php echo $_POST['vigenciai'] ?>" onKeyPress="javascript:return solonumeros(event)"></td>
 				<td class="saludo1" style="width:5cm;">Nueva Vigencia Final:</td>
-				<td><input name="vigenciaf" type="text" id="vigenciaf" size="5" value="<?php echo $_POST[vigenciaf] ?>" onKeyPress="javascript:return solonumeros(event)"></td>
+				<td><input name="vigenciaf" type="text" id="vigenciaf" size="5" value="<?php echo $_POST['vigenciaf'] ?>" onKeyPress="javascript:return solonumeros(event)"></td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
-		if ($_POST[oculto] == 2) {
+		if ($_POST['oculto'] == 2) {
 			$sqlr = "select count(*) from dominios where nombre_dominio='VIGENCIA_RG' and  ('$_POST[vigenciai]' between valor_inicial and valor_final or '$_POST[vigenciaf]' between valor_inicial and valor_final)";
 			$resp = mysql_query($sqlr, $linkbd);
 			$nreg = mysql_fetch_row($resp);
