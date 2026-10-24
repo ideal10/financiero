@@ -23,61 +23,61 @@
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
 	{
-		$_POST[nomina][]=$row[3];
+		$_POST['nomina'][]=$row[3];
 		if($row[0] == '5001')
 		{
-			$_POST[salarios][]=$row[2];
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
-			$_POST[terceros1][] = $row[1];
+			$_POST['salarios'][]=$row[2];
+			$_POST['viaticos'][]=0;
+			$_POST['cesantias'][]=0;
+			$_POST['prestaciones'][]=0;
+			$_POST['otrospagos'][]=0;
+			$_POST['terceros1'][] = $row[1];
 		}
 		if($row[0] == '5055')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=$row[2];
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
-			$_POST[terceros1][] = $row[1];
+			$_POST['salarios'][]=0;
+			$_POST['viaticos'][]=$row[2];
+			$_POST['cesantias'][]=0;
+			$_POST['prestaciones'][]=0;
+			$_POST['otrospagos'][]=0;
+			$_POST['terceros1'][] = $row[1];
 		}
 		if($row[0] == '5090')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=$row[2];
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
-			$_POST[terceros1][] = $row[1];
+			$_POST['salarios'][]=0;
+			$_POST['viaticos'][]=0;
+			$_POST['cesantias'][]=$row[2];
+			$_POST['prestaciones'][]=0;
+			$_POST['otrospagos'][]=0;
+			$_POST['terceros1'][] = $row[1];
 		}
 		if($row[0] == '5091')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=$row[2];
-			$_POST[otrospagos][]=0;
-			$_POST[terceros1][] = $row[1];
+			$_POST['salarios'][]=0;
+			$_POST['viaticos'][]=0;
+			$_POST['cesantias'][]=0;
+			$_POST['prestaciones'][]=$row[2];
+			$_POST['otrospagos'][]=0;
+			$_POST['terceros1'][] = $row[1];
 		}
 		if($row[0] == '5092')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
-			$_POST[otrosPagos][]=$row[2];
-			$_POST[terceros1][] = $row[1];
+			$_POST['salarios'][]=0;
+			$_POST['viaticos'][]=0;
+			$_POST['cesantias'][]=0;
+			$_POST['prestaciones'][]=0;
+			$_POST['otrosPagos'][]=$row[2];
+			$_POST['terceros1'][] = $row[1];
 		}
 	}
-	$max = MAX($_POST[nomina]);
-	$min = MIN($_POST[nomina]);
+	$max = MAX($_POST['nomina']);
+	$min = MIN($_POST['nomina']);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),salarios double,viaticos double,cesantias double,prestaciones double,otrospagos double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
-    for($x = 0 ; $x < count($_POST[salarios]) ; $x++)
+    for($x = 0 ; $x < count($_POST['salarios']) ; $x++)
     {
 
-		$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";
+		$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST['terceros1'][$x]."','".$_POST['salarios'][$x]."','".$_POST['viaticos'][$x]."','".$_POST['cesantias'][$x]."','".$_POST['prestaciones'][$x]."','".$_POST['otrosPagos'][$x]."','".$_POST['nomina'][$x]."')";
 		//echo "hola".$_POST[terceros1][$x];
 		mysql_query($sqlr,$linkbd);
 	}
@@ -154,7 +154,7 @@
 	$objPHPExcel->setActiveSheetIndex(0);
 	// Se modifican los encabezados del HTTP para indicar que se envia un archivo de Excel.
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST[vigencias].'.xlsx"');
+	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST['vigencias'].'.xlsx"');
 	header('Cache-Control: max-age=0');
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	$objWriter->save('php://output');

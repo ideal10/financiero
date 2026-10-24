@@ -157,7 +157,7 @@ session_start();
 				<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" alt="Guardar" title="Guardar" /></a>
 				<a href="teso-buscasuperavit.php" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" border="0" title="Buscar" /></a>
 				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" class="mgbt" title="Nueva ventana"></a>
-				<a href="#" <?php if ($_POST[oculto] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" alt="Imprimir" title="Imprimir"></a>
+				<a href="#" <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" alt="Imprimir" title="Imprimir"></a>
 				<a href="teso-buscasuperavit.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
 		</tr>
@@ -167,20 +167,20 @@ session_start();
 			<?php
 			//$vigencia=date(Y);
 			$linkbd = conectar_bd();
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia] = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
 			<?php
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 				$link = conectar_bd();
 				$sqlr = "select * from pptosuperavit where vigencia=$_POST[vigencia] and consvigencia=$_GET[id]";
 				$res = mysql_query($sqlr, $link);
 				//echo $sqlr;
 				$r = mysql_fetch_row($res);
-				$_POST[numero] = $r[1];
-				$_POST[fecha] = $r[2];
-				$_POST[objeto] = $r[5];
+				$_POST['numero'] = $r[1];
+				$_POST['fecha'] = $r[2];
+				$_POST['objeto'] = $r[5];
 			}
 
 			?>
@@ -193,21 +193,21 @@ session_start();
 					<tr>
 						<td class="saludo1" style="width:5%;">Vigencia:</td>
 						<td style="width:5%;">
-							<input style="width:100%;" type="text" name="vigencia" value="<?php echo $_POST[vigencia] ?>" readonly>
+							<input style="width:100%;" type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" readonly>
 						</td>
 						<td class="saludo1" style="width:5%;">Numero:</td>
 						<td style="width:8%;">
-							<input style="width:100%;" name="numero" type="text" id="numero" value="<?php echo $_POST[numero] ?>" readonly>
+							<input style="width:100%;" name="numero" type="text" id="numero" value="<?php echo $_POST['numero'] ?>" readonly>
 						</td>
 						<td class="saludo1" style="width:5%;">Fecha: </td>
 						<td>
-							<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
+							<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
 						</td>
 					</tr>
 					<tr>
 						<td class="saludo1">Objeto:</td>
 						<td style="width:100%;" colspan="6">
-							<input name="objeto" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[objeto] ?>" style="width:60%">
+							<input name="objeto" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['objeto'] ?>" style="width:60%">
 						</td>
 					</tr>
 				</table>
@@ -245,10 +245,10 @@ session_start();
 			<?php
 			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			if ($_POST['oculto'] == '2') {
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
+				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {
 					$linkbd = conectar_bd();
 					$sqlr = "select count(*) from pptocdp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero]";
@@ -275,10 +275,10 @@ session_start();
 						} else {
 							echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado el CDP con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 						}
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
-							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST[dcuentas][$x] . "','','Superavit','" . $_POST[dgastos][$x] . "',0,'1','$_POST[vigencia]',23,$_POST[numero],1,'','','$fechaf')";
+						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST['dcuentas'][$x] . "','','Superavit','" . $_POST['dgastos'][$x] . "',0,'1','$_POST[vigencia]',23,$_POST[numero],1,'','','$fechaf')";
 							mysql_query($sqlr, $linkbd);
-							$sqlr = "insert into pptosuperavit_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado) values('$_POST[vigencia]','$_POST[numero]','" . $_POST[dcuentas][$x] . "','" . $_POST[dcfuentes][$x] . "'," . $_POST[dgastos][$x] . ",'S'," . $_POST[dgastos][$x] . ",0)";
+							$sqlr = "insert into pptosuperavit_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dcfuentes'][$x] . "'," . $_POST['dgastos'][$x] . ",'S'," . $_POST['dgastos'][$x] . ",0)";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					} else {

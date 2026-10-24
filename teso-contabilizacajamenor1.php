@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:10%;">.: C&oacute;digo Caja Menor:</td>
-				<td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:100%;" readonly /></td>
+				<td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:100%;" readonly /></td>
 				<td class="saludo1" style="width:12%;">.: Fecha:</td>
 				<td style="width:8%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /><input type="hidden" name="chacuerdo" value="1"></td>
 				<td style="width:12%;" class="saludo1">.: Tercero:</td>

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -108,7 +108,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add2.png" /></a><a class="mgbt"><img src="imagenes/guardad.png" /><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
+			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add2.png" /></a><a class="mgbt"><img src="imagenes/guardad.png" /><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="teso-buscarecibocaja-rg.php">
@@ -125,13 +125,13 @@ date_default_timezone_set("America/Bogota");
 				<td width="498"><input name="nombre" type="text" value="" size="80"></td>
 
 
-				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:67.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == 2) {
+			if ($_POST['oculto'] == 2) {
 				$linkbd = conectar_bd();
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -169,13 +169,13 @@ date_default_timezone_set("America/Bogota");
 			?>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[numero] != "")
-					$crit1 = " and tesoreciboscaja.id_recibos like '%" . $_POST[numero] . "%' ";
-				if ($_POST[nombre] != "") { //$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
+				if ($_POST['numero'] != "")
+					$crit1 = " and tesoreciboscaja.id_recibos like '%" . $_POST['numero'] . "%' ";
+				if ($_POST['nombre'] != "") { //$crit2=" and tesorecaudos.concepto like '%".$_POST[nombre]."%'  ";}
 				}
 				$sqlr = "select *from tesoreciboscaja where tesoreciboscaja.estado<>'' " . $crit1 . $crit2 . " order by tesoreciboscaja.id_recibos DESC";
 				// echo "<div><div>sqlr:".$sqlr."</div></div>";
@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
-				$namearch = "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
 
