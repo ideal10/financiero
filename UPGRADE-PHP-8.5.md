@@ -1,7 +1,7 @@
 # PHP 8.5 upgrade inventory
 
 What is left to do on `chore/upgrade-php-8.5` before financiero can run in
-production on PHP 8.5. Numbers come from Rector 2.7 (`rector.php`), PHPStan 2
+production on PHP 8.5. Numbers (except where a section is marked done) come from Rector 2.7 (`rector.php`), PHPStan 2
 level 0 and a token-based scan (strings and comments excluded) of the 5,000
 tracked `*.php`/`*.inc` files, taken on 2026-10-24 after the commits listed in
 [Done](#done).
@@ -23,9 +23,10 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(rector): …` | `rector.php` for PHP 8.5 (parallel, first-party allowlist, 3 unsafe rules skipped). |
 | `style: …` | 17 style-only Rector rules, 2,041 files (listed in `.git-blame-ignore-revs`). |
 | `fix(ams): …` | `AMS\Client` reads error responses from Guzzle 8's `ResponseException`. |
-| `fix(comun): keep PHP 7.4 mysqli error reporting…` | `mysqli_report(MYSQLI_REPORT_OFF)` in `comun.inc` (blocker 3). |
-| `build(rector): add a rule that quotes…` / `fix: quote bare-word array keys…` | Blocker 2. |
 | `build(composer): remove unused…` | Dropped `illuminate/database`, `geekcom/phpjasper`, `nesbot/carbon`, `picqer/php-barcode-generator`, the two `conexion.php` Eloquent bootstraps (hardcoded DB credentials) and the orphan `inve-gestioninventarioentrada1.php` that required one. |
+| `fix(comun): keep PHP 7.4 mysqli error reporting…` | `mysqli_report(MYSQLI_REPORT_OFF)` in `comun.inc` (blocker 3). |
+| `build(rector): add a rule that quotes…`, `fix: quote bare-word array keys…` | Blocker 2. |
+| `refactor: …`, `fix: replace removed ereg()…`, `build(rector): skip…` | Blocker 4. |
 
 ## Blockers
 
@@ -97,28 +98,25 @@ would silently undo that. Pages that do not include `comun.inc` still get the
 strict default. Next step: opt modules into strict mode as they get proper
 error handling.
 
-### 4. Remaining Rector rules (484 files)
+### 4. Remaining Rector rules: done
 
-`vendor/bin/rector process --dry-run` with `rector.php` still reports these
-behavior-changing rules. Apply them in their own commit after reviewing the
-risky ones:
+`vendor/bin/rector process --dry-run` reports nothing left. Applied in four
+reviewed passes, one commit each:
 
-| Rule | Files | Notes |
-|---|---:|---|
-| `EregToPregMatchRector` | 164 | `ereg*()` was removed in PHP 7.0; 257 of the 272 `ereg` files are dead generation. Check the generated regex delimiters/escaping. |
-| `Utf8DecodeEncodeToMbConvertEncodingRector` | 154 | `utf8_encode/decode` deprecated in 8.2. Equivalent conversion. |
-| `StrStartsWithRector` / `StrContainsRector` / `StrEndsWithRector` | 69 / 28 / 7 | Differs only for an empty needle (`str_contains($h, '')` is `true`, `strpos` was `false`). |
-| `ArrayFirstLastRector` | 64 | `reset()`/`end()` → `array_first()`/`array_last()` (8.5). Unsafe where code relies on the moved internal pointer (`current()`, `next()`, `each()` afterwards). |
-| `RoundingModeEnumRector` | 26 | `PHP_ROUND_*` → `RoundingMode::*` (8.4). Equivalent. |
-| `RandomFunctionRector` | 25 | `rand()` → `random_int()`, `mt_*` renames. Only cache-busting/IDs seen. |
-| `AddEscapeArgumentRector` | 16 | Explicit `escape` for `fgetcsv`/`fputcsv` (8.4 deprecation). Equivalent. |
-| `FunctionFirstClassCallableRector` | 15 | `'fn'` string callables → `fn(...)`. Breaks code that inspects the callable as a string. |
-| `ReturnNeverTypeRector` | 11 | Adds `: never`. Throws if the function can actually return. |
-| 16 smaller rules | 1–7 each | `BinaryOpBetweenNumberAndString`, `OptionalParametersAfterRequired`, `Php4Constructor`, … |
+| Commit | Rules | Files |
+|---|---|---:|
+| `refactor: replace PHP 8.x deprecated calls…` | `utf8_*` → `mb_convert_encoding`, `RoundingMode`, `fgetcsv`/`fputcsv` escape, `ord()`, `imagedestroy()`, `Pdo\Mysql`, optional-before-required params, `AssignArrayToString`, … | 293 |
+| `refactor: use str_starts_with/…` | `StrStartsWith` / `StrContains` / `StrEndsWith` | 124 |
+| `fix: replace removed ereg()/split()…` | `EregToPregMatch` (only literal date regexes and `/`/`-` splits) | 280 |
+| `refactor: apply the remaining PHP 8.x Rector rules` | `BinaryOpBetweenNumberAndString`, `array_first()`, `random_int()`, first-class callables, `<=>`, `array_all/any()`, promotion/readonly | 120 |
 
-Three rules are permanently skipped in `rector.php` because they break this
-codebase (see the comments there): `SensitiveConstantNameRector`,
-`RemoveExtraParametersRector`, `ChangeSwitchToMatchRector`.
+Skipped permanently in `rector.php` (see the comments there):
+`SensitiveConstantNameRector`, `RemoveExtraParametersRector`,
+`ChangeSwitchToMatchRector`, `ReturnNeverTypeRector`, and
+`ForeachToArrayAnyRector` for the `array_any()` polyfill.
+
+Pre-existing, unrelated to Rector: `plan-indicadores.php` (dead `mysql_*`
+generation) does not compile (`$rv[]` used for reading, line 153).
 
 ### 5. Loaders pointing at paths that no longer exist
 
