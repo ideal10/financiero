@@ -93,13 +93,15 @@ around `false` (`if (!$res)`, `or die(...)`, or no check at all), so any query
 that used to fail quietly becomes an uncaught exception. 18,666
 `mysqli_query()` calls in 1,739 files (1,685 live).
 
-Only the 8 `api/*.php` endpoints set the mode explicitly (they want strict).
-Suggested transition: call `mysqli_report(MYSQLI_REPORT_OFF)` in the shared
-connection helpers in `comun.inc` (`conectar_v7()`, `db_v8()`,
-`conectar_Multi()`) to keep PHP 7.4 behavior, then opt modules into strict
-mode as they get proper error handling. Note `conectar_v7()`'s
-`if (!$conexion) die(...)` also stops working under strict mode, because
-`mysqli_connect()` throws first.
+**Done (transition):** `comun.inc` calls `mysqli_report(MYSQLI_REPORT_OFF)`
+at include time, restoring PHP 7.4 behavior for every page that includes it
+(this also keeps the `if (!$conexion) die(...)` checks in `conectar_v7()` and
+`conectar_Multi()` working). It is deliberately not inside the connection
+helpers: the 8 `api/*.php` endpoints switch to strict mode *after* including
+`comun.inc` and *before* calling `conectar_v7()`, and a call inside the helper
+would silently undo that. Pages that do not include `comun.inc` still get the
+strict default. Next step: opt modules into strict mode as they get proper
+error handling.
 
 ### 4. Remaining Rector rules (484 files)
 
