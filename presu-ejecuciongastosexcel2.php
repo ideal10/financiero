@@ -89,48 +89,48 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST[cuenta]);$x++)
+for($x=0;$x<count($_POST['cuenta']);$x++)
 {		 		
 	
-	if($_POST[tipo][$x]=='Mayor'){
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[cuenta][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST[nombre][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[fuente][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[pid][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[adc][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[red][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST[cred][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST[contra][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST[ppto][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST[cdpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(10,$i,$_POST[rpd][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(11,$i,$_POST[cxpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(12,$i,$_POST[rpd][$x]-$_POST[cxpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(13,$i,$_POST[egd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(14,$i,$_POST[cxpd][$x]-$_POST[egd][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(15,$i,$_POST[ppto][$x]-$_POST[cdpd][$x]);
+	if($_POST['tipo'][$x]=='Mayor'){
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fuente'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['pid'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['adc'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['red'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['cred'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['contra'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['ppto'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST['cdpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(10,$i,$_POST['rpd'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(11,$i,$_POST['cxpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(12,$i,$_POST['rpd'][$x]-$_POST['cxpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(13,$i,$_POST['egd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(14,$i,$_POST['cxpd'][$x]-$_POST['egd'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(15,$i,$_POST['ppto'][$x]-$_POST['cdpd'][$x]);
 	
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
 	$objPHPExcel->getActiveSheet()->getStyle("D$i:P$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 	$objPHPExcel-> getActiveSheet ()-> getStyle ("A$i:L$i")-> getFont()-> setBold ( true );
 	}else{
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[cuenta][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST[nombre][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST[fuente][$x]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[pid][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[adc][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[red][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST[cred][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST[contra][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST[ppto][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST[cdpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(10,$i,$_POST[rpd][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(11,$i,$_POST[cxpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(12,$i,$_POST[rpd][$x]-$_POST[cxpd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(13,$i,$_POST[egd][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(14,$i,$_POST[cxpd][$x]-$_POST[egd][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(15,$i,$_POST[ppto][$x]-$_POST[cdpd][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST['fuente'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['pid'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['adc'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['red'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['cred'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['contra'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['ppto'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST['cdpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(10,$i,$_POST['rpd'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(11,$i,$_POST['cxpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(12,$i,$_POST['rpd'][$x]-$_POST['cxpd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(13,$i,$_POST['egd'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(14,$i,$_POST['cxpd'][$x]-$_POST['egd'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(15,$i,$_POST['ppto'][$x]-$_POST['cdpd'][$x]);
 	
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);

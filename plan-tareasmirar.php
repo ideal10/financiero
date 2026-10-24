@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -40,39 +40,39 @@ date_default_timezone_set("America/Bogota");
     </table>
     <form name="form2" id="form2" method="post" enctype="multipart/form-data">
         <?php
-        if ($_POST[oculto] == "") {
-            $_POST[oculid] = $_GET[id];
-            $sqlr = "SELECT * FROM planacradicacion WHERE numeror = '" . $_POST[oculid] . "'";
+        if ($_POST['oculto'] == "") {
+            $_POST['oculid'] = $_GET['id'];
+            $sqlr = "SELECT * FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "'";
             $row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
-            $_POST[nradicado] = $row[1];
-            $_POST[fecharad] = date("d-m-Y", strtotime($row[2]));
-            $_POST[horarad] = date("h:i a", strtotime($row[3]));
+            $_POST['nradicado'] = $row[1];
+            $_POST['fecharad'] = date("d-m-Y", strtotime($row[2]));
+            $_POST['horarad'] = date("h:i a", strtotime($row[3]));
             $sqlrtp = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_RADICACION_AC' AND valor_inicial=$row[5]";
             $rowtp = mysql_fetch_row(mysql_query($sqlrtp, $linkbd));
-            $_POST[tradicacion] = $rowtp[0];
-            $_POST[fechares] = date("d-m-Y", strtotime($row[6]));
-            $_POST[raddescri] = $row[8];
-            $_POST[trescrito] = $row[9];
-            $_POST[trtelefono] = $row[10];
-            $_POST[trcorreo] = $row[11];
-            $_POST[mararcori] = $row[19];
-            $sqlrar = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '" . $_POST[oculid] . "' ORDER BY idarchivoad ASC";
+            $_POST['tradicacion'] = $rowtp[0];
+            $_POST['fechares'] = date("d-m-Y", strtotime($row[6]));
+            $_POST['raddescri'] = $row[8];
+            $_POST['trescrito'] = $row[9];
+            $_POST['trtelefono'] = $row[10];
+            $_POST['trcorreo'] = $row[11];
+            $_POST['mararcori'] = $row[19];
+            $sqlrar = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '" . $_POST['oculid'] . "' ORDER BY idarchivoad ASC";
             $resar = mysql_query($sqlrar, $linkbd);
             while ($rowar = mysql_fetch_row($resar)) {
-                $_POST[nomarchivo][] = $rowar[0];
+                $_POST['nomarchivo'][] = $rowar[0];
             }
-            $sqlres = "SELECT usuariocon,estado FROM planacresponsables WHERE codradicacion = '" . $_POST[oculid] . "' ORDER BY codigo ASC";
+            $sqlres = "SELECT usuariocon,estado FROM planacresponsables WHERE codradicacion = '" . $_POST['oculid'] . "' ORDER BY codigo ASC";
             $resre = mysql_query($sqlres, $linkbd);
             while ($rowre = mysql_fetch_row($resre)) {
-                $_POST[docres][] = $rowre[0];
-                $_POST[nomdes][] = buscaresponsable($rowre[0]);
-                $_POST[estadoes][] = $rowre[1];
+                $_POST['docres'][] = $rowre[0];
+                $_POST['nomdes'][] = buscaresponsable($rowre[0]);
+                $_POST['estadoes'][] = $rowre[1];
             }
-            $_POST[tabgroup1] = 1;
-            $_POST[oculto] = "0";
+            $_POST['tabgroup1'] = 1;
+            $_POST['oculto'] = "0";
         }
         //*****************************************************************
-        switch ($_POST[tabgroup1]) {
+        switch ($_POST['tabgroup1']) {
             case 1:
                 $check1 = 'checked';
                 break;
@@ -87,7 +87,7 @@ date_default_timezone_set("America/Bogota");
                 break;
         }
         ?>
-        <input type="hidden" name="mararcori" id="mararcori" value="<?php echo $_POST[mararcori]; ?>">
+        <input type="hidden" name="mararcori" id="mararcori" value="<?php echo $_POST['mararcori']; ?>">
         <div class="tabsmeci" style="height:76.5%; width:99.6%">
             <div class="tab">
                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>
@@ -100,34 +100,34 @@ date_default_timezone_set("America/Bogota");
                         </tr>
                         <tr>
                             <td width="13%" class="saludo1" style="width:9%">:&middot; N&deg; de Tarea:</td>
-                            <td style="width:12%"><input type="text" name="nradicado" id="nradicado" style="width:100%" value="<?php echo $_POST[nradicado] ?>" readonly></td>
+                            <td style="width:12%"><input type="text" name="nradicado" id="nradicado" style="width:100%" value="<?php echo $_POST['nradicado'] ?>" readonly></td>
                             <td class="saludo1" style="width:6%">:&middot; Fecha:</td>
-                            <td style="width:10.5%"> <input type="text" name="fecharad" id="fecharad" style="width:100%" value="<?php echo $_POST[fecharad]; ?>" readonly></td>
+                            <td style="width:10.5%"> <input type="text" name="fecharad" id="fecharad" style="width:100%" value="<?php echo $_POST['fecharad']; ?>" readonly></td>
                             <td class="saludo1" style="width:5%">:&middot; Hora:</td>
-                            <td style="width:9%"><input type="text" name="horarad" id="horarad" style="width:100%" value="<?php echo $_POST[horarad]; ?>" readonly></td>
+                            <td style="width:9%"><input type="text" name="horarad" id="horarad" style="width:100%" value="<?php echo $_POST['horarad']; ?>" readonly></td>
                         </tr>
                         <tr>
                             <td class="saludo1" style="width:10%">:&middot;Tipo de Tarea:</td>
-                            <td colspan="3"><input type="text" name="tradicacion" id="tradicacion" style="width:100%" value="<?php echo $_POST[tradicacion]; ?>" readonly></td>
+                            <td colspan="3"><input type="text" name="tradicacion" id="tradicacion" style="width:100%" value="<?php echo $_POST['tradicacion']; ?>" readonly></td>
                             <td class="saludo1" style="width:8%">:&middot; Fecha L&iacute;mite:</td>
-                            <td colspan="2"><input type="text" name="fechares" id="fechares" style="width:100%" value="<?php echo $_POST[fechares] ?>" readonly></td>
+                            <td colspan="2"><input type="text" name="fechares" id="fechares" style="width:100%" value="<?php echo $_POST['fechares'] ?>" readonly></td>
                         </tr>
                         <tr>
                             <td class="saludo1">:&middot; Descripci&oacute;n:</td>
-                            <td colspan="9"><input id="raddescri" name="raddescri" type="text" style="width:100%" value="<?php echo $_POST[raddescri] ?>" readonly></td>
+                            <td colspan="9"><input id="raddescri" name="raddescri" type="text" style="width:100%" value="<?php echo $_POST['raddescri'] ?>" readonly></td>
                         </tr>
                         <tr>
                             <td class="saludo1">:&middot; Modo de Respuesta :</td>
                             <td class="saludo2" colspan="3">
-                                <input type="checkbox" name="trescrito" <?php if ($_POST[trescrito] != 0) {
+                                <input type="checkbox" name="trescrito" <?php if ($_POST['trescrito'] != 0) {
                                                                             echo "checked";
                                                                         } ?> value="escr" id="trescrito" class="defaultcheckbox" disabled />Escrita &nbsp;&nbsp;&nbsp;&nbsp;
-                                <input readonly type="checkbox" name="trtelefono" <?php if ($_POST[trtelefono] != 0) {
+                                <input readonly type="checkbox" name="trtelefono" <?php if ($_POST['trtelefono'] != 0) {
                                                                                         echo "checked";
-                                                                                    } ?> value="<?php echo $_POST[trtelefono] ?>" id="trtelefono" class="defaultcheckbox" disabled />Telef&oacute;nica &nbsp;&nbsp; &nbsp;&nbsp;
-                                <input type="checkbox" name="trcorreo" <?php if ($_POST[trcorreo] != 0) {
+                                                                                    } ?> value="<?php echo $_POST['trtelefono'] ?>" id="trtelefono" class="defaultcheckbox" disabled />Telef&oacute;nica &nbsp;&nbsp; &nbsp;&nbsp;
+                                <input type="checkbox" name="trcorreo" <?php if ($_POST['trcorreo'] != 0) {
                                                                             echo "checked";
-                                                                        } ?> value="<?php echo $_POST[trcorreo] ?>" id="trcorreo" class="defaultcheckbox" disabled />Correo Electr&oacute;nico
+                                                                        } ?> value="<?php echo $_POST['trcorreo'] ?>" id="trcorreo" class="defaultcheckbox" disabled />Correo Electr&oacute;nico
                             </td>
                         </tr>
                     </table>
@@ -153,14 +153,14 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST[docres]);
+                        $tam = count($_POST['docres']);
                         for ($x = 0; $x < $tam; $x++) {
-                            if ($_POST[mararcori] == $_POST[docres][$x]) {
+                            if ($_POST['mararcori'] == $_POST['docres'][$x]) {
                                 $marcador = 'checked';
                             } else {
                                 $marcador = '';
                             }
-                            switch ($_POST[estadoes][$x]) {
+                            switch ($_POST['estadoes'][$x]) {
                                 case "C":
                                     $imgsem = "src='imagenes/sema_verdeON.jpg' title='Contestada'";
                                     $imgtip = "src='imagenes/escritura.png' title='Responder'";
@@ -185,9 +185,9 @@ date_default_timezone_set("America/Bogota");
                             echo "
                                         <tr class='$iter'>
                                             <td>$con</td>
-                                            <td><input class='inpnovisibles type='text' name='docres[]' value='" . $_POST[docres][$x] . "' style='width:100%;' readonly></td>
-                                            <td><input class='inpnovisibles type='text' name='nomdes[]' value='" . $_POST[nomdes][$x] . "' style='width:100%;' readonly></td>
-                                            <input type='hidden' name='estadoes[]' value='" . $_POST[estadoes][$x] . "'>
+                                            <td><input class='inpnovisibles type='text' name='docres[]' value='" . $_POST['docres'][$x] . "' style='width:100%;' readonly></td>
+                                            <td><input class='inpnovisibles type='text' name='nomdes[]' value='" . $_POST['nomdes'][$x] . "' style='width:100%;' readonly></td>
+                                            <input type='hidden' name='estadoes[]' value='" . $_POST['estadoes'][$x] . "'>
                                             <td style='text-align:center;'><img " . $imgtip . " style='width:20px'/></td>
 											 <td><input type='radio' name='docorig' class='defaultradio' $marcador disabled /></td>
                                             <td style='text-align:center;'><img " . $imgsem . " style='width:20px'/></td>
@@ -219,13 +219,13 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST[nomarchivo]);
+                        $tam = count($_POST['nomarchivo']);
                         for ($x = 0; $x < $tam; $x++) {
                             echo "
                                         <tr class='$iter'>
                                             <td>$con</td>
-                                            <td><input class='inpnovisibles type='text' name='nomarchivo[]' value='" . $_POST[nomarchivo][$x] . "' style='width:100%;' readonly></td>
-                                            <td style='text-align:center;'>" . traeico($_POST[nomarchivo][$x]) . "</td>
+                                            <td><input class='inpnovisibles type='text' name='nomarchivo[]' value='" . $_POST['nomarchivo'][$x] . "' style='width:100%;' readonly></td>
+                                            <td style='text-align:center;'>" . traeico($_POST['nomarchivo'][$x]) . "</td>
                                         </tr>";
                             $aux = $iter;
                             $iter = $iter2;
@@ -237,8 +237,8 @@ date_default_timezone_set("America/Bogota");
                 </div>
             </div>
         </div>
-        <input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid] ?>">
-        <input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST[oculto] ?>">
+        <input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST['oculid'] ?>">
+        <input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST['oculto'] ?>">
     </form>
 </body>
 

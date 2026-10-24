@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 $fec = date("d/m/Y");
@@ -60,7 +60,7 @@ if (!isset($_SESSION["usuario"])) {
 		$linkset[$x] = "";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($roww = mysql_fetch_row($res)) {
-			$_SESSION[linkmod][$roww[1]] .= $roww[2];
+			$_SESSION['linkmod'][$roww[1]] .= $roww[2];
 		}
 	}
 }
@@ -139,30 +139,30 @@ function modificar_acentos($cadena)
 	<div style="float:left;margin-top:5%; width:40%;">
 		<table>
 			<tr style="width:33%;">
-				<td style="width:33%;"><a href="<?php echo $_SESSION[linkmod][1]; ?>" accesskey="1"><img src="imagenes/contabilidad.png" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style="width:100%;"></a></td>
-				<td style="width:33%;"><a href="<?php echo $_SESSION[linkmod][8]; ?>"><img src="imagenes/contratacion.png" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'" style="width:100%;"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][2]; ?>"><img src="imagenes/nomina.png" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'" style="width:100%;"></a></td>
+				<td style="width:33%;"><a href="<?php echo $_SESSION['linkmod'][1]; ?>" accesskey="1"><img src="imagenes/contabilidad.png" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style="width:100%;"></a></td>
+				<td style="width:33%;"><a href="<?php echo $_SESSION['linkmod'][8]; ?>"><img src="imagenes/contratacion.png" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'" style="width:100%;"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][2]; ?>"><img src="imagenes/nomina.png" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'" style="width:100%;"></a></td>
 			</tr>
 			<tr>
-				<td><a href="<?php echo $_SESSION[linkmod][9]; ?>"><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][3]; ?>"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][7]; ?>"><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][9]; ?>"><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][3]; ?>"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][7]; ?>"><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
 			</tr>
 			<tr>
-				<td><a href="<?php echo $_SESSION[linkmod][4]; ?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][0]; ?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][5]; ?>"><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][4]; ?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][0]; ?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][5]; ?>"><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
 			</tr>
 			<tr>
-				<td><a href="<?php echo $_SESSION[linkmod][6]; ?>"><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
-				<td><a href="<?php echo $_SESSION[linkmod][10]; ?>"><img src="imagenes/mantenimiento.png" alt="mantenimiento" onMouseOut="src='imagenes/mantenimiento.png'" onMouseOver="src='imagenes/mantenimiento2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][6]; ?>"><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
+				<td><a href="<?php echo $_SESSION['linkmod'][10]; ?>"><img src="imagenes/mantenimiento.png" alt="mantenimiento" onMouseOut="src='imagenes/mantenimiento.png'" onMouseOver="src='imagenes/mantenimiento2.png'"></a></td>
 				<td><a href="index2.php"><img src="imagenes/salir.png" alt="salir" onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
 			</tr>
 			<tr>
 				<td valign="top" colspan="3" style="width:100%;">
 					<div class="inicio" style=" width:98.4%;"><img src="imagenes/soluciones.png" alt="soluciones estrategicas integrales" style=" width:55%;">
 						<?php
-						echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: " . vigencia_usuarios($_SESSION[cedulausu]) . " <img src='imagenes\confirm.png'> ::::</label>";
+						echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: " . vigencia_usuarios($_SESSION['cedulausu']) . " <img src='imagenes\confirm.png'> ::::</label>";
 						anularprediales();
 						?>
 						<li style="vertical-align:bottom; line-height: 25px; float:right"><a href="#">Ir a: <input id="atajos" name="atajos" type="search" size="11" placeholder="Digite atajo..." onKeyPress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
@@ -227,14 +227,14 @@ function modificar_acentos($cadena)
 				ainevento[acontarmen] = ('<?php $sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
 											$res3 = mysql_query($sqlr3, $linkbd);
 											$temensa = mysql_fetch_assoc($res3);
-											$texmensaje = $temensa[descripcion_valor];
+											$texmensaje = $temensa['descripcion_valor'];
 											echo modificar_acentos($texmensaje); ?>');
 				aindescripc[acontarmen] = '<?php echo ($desevento); ?>';
 				ainprioridad[acontarmen] = '<?php echo ($prioeven); ?>';
 				acolorprio[acontarmen] = '<?php $sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
 											$res2 = mysql_query($sqlr2, $linkbd);
 											$colmensa = mysql_fetch_assoc($res2);
-											$colorevento = $colmensa[valor_final];
+											$colorevento = $colmensa['valor_final'];
 											echo $colorevento; ?>';
 				acontarmen++;
 			}
@@ -321,7 +321,7 @@ function modificar_acentos($cadena)
 		<div id="ventanamodal">
 			<a href="javascript:despliegamodal('hidden');" style="position: absolute; left: 810px; top: 8px; z-index: 100;"><img src="imagenes/exit.png" alt="cerrar" width=27 height=27>Cerrar</a>
 			<form id="nuevomen" name="nuevomen" method="post">
-				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST[idoculto] ?>">
+				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST['idoculto'] ?>">
 				<div id="formdesplegable">
 					<script>
 						function cargarpagina() {

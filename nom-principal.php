@@ -63,7 +63,7 @@ else
 	 $res=mysql_query($sqlr,$link);
 	while($roww=mysql_fetch_row($res))
     {
-	 $_SESSION[linkset][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'</a></li>';
+	 $_SESSION['linkset'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'</a></li>';
 	}  
  }
 }
@@ -79,7 +79,7 @@ else
 	 $res=mysql_query($sqlr,$link);
 	while($roww=mysql_fetch_row($res))
     {
-	 $_SESSION[linksetno][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'</a></li>';
+	 $_SESSION['linksetno'][$roww[2]].='<li> <a onClick="location.href=\''.$roww[1].'\'" style="cursor:pointer;">'.$roww[0].'</a></li>';
 //	 echo "<br>".$_SESSION[linkset][$roww[2]];
 	}
  }	
@@ -98,16 +98,16 @@ else
 //This credit MUST stay intact for use
 var linksets=new Array()
 var linkset2=new Array()
-linksets= '<?php echo $_SESSION[linkset][0]; ?>';
+linksets= '<?php echo $_SESSION['linkset'][0]; ?>';
 linkset2[0]=linksets;
 //alert("mensaje"+linkset2[0]);
-linksets= '<?php echo $_SESSION[linkset][1]; ?>';
+linksets= '<?php echo $_SESSION['linkset'][1]; ?>';
 linkset2[1]=linksets
-linksets= '<?php echo $_SESSION[linkset][2]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][2]; ?>'
 linkset2[2]=linksets
-linksets= '<?php echo $_SESSION[linkset][3]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][3]; ?>'
 linkset2[3]=linksets
-linksets= '<?php echo $_SESSION[linkset][4]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][4]; ?>'
 linkset2[4]=linksets
 </script>
 <script>
@@ -147,7 +147,7 @@ function genrep(idfac)
 		</div>
         </td>
         <td rowspan="2"><img src="imagenes/logoconta.png">
-		<table class="inicio"><tr ><td  class="saludo1" width="73px">Usuario: </td><td><?php echo $_SESSION[usuario]?></td>    	<td class="saludo1">Perfil: </td><td><?php echo $_SESSION["perfil"];?></td></tr>
+		<table class="inicio"><tr ><td  class="saludo1" width="73px">Usuario: </td><td><?php echo $_SESSION['usuario']?></td>    	<td class="saludo1">Perfil: </td><td><?php echo $_SESSION["perfil"];?></td></tr>
 		  <tr><td  class="saludo1" width="73px">Fecha ingreso:</td><td> <?php echo " ".$fec=date("Y-m-d");?> </td> <td  class="saludo1">Hora Ingreso: </td><td><?php $hora=time();echo " ".date ( "h:i:s" , $hora ); $hora=date ( "h:i:s" , $hora )?></td></tr>
 		  		  <tr>    </tr>
 		  <tr>   </tr>
@@ -158,10 +158,10 @@ function genrep(idfac)
   </tr>
 
 <tr><td colspan="2" class="tablaprin2">
-<div id="maestros" style="display:none"><div id="menu2"><ul><li>Archivos Maestros >> </li><script>document.write('<?php echo $_SESSION[linksetno][1];?>')</script></ul></div></div>
-<div id="procesos" style="display:none"><div id="menu2"><ul><li>Procesos >> </li><script>document.write('<?php echo $_SESSION[linksetno][2];?>')</script></ul></div></div>
-<div id="herram" style="display:none"><div id="menu2"><ul><li>Herramientas >> </li><script>document.write('<?php echo $_SESSION[linksetno][3];?>')</script></ul></div></div>
-<div id="repor" style="display:none"><div id="menu2"><ul><li>Informes >> </li><script>document.write('<?php echo $_SESSION[linksetno][4];?>')</script></ul></div></div>
+<div id="maestros" style="display:none"><div id="menu2"><ul><li>Archivos Maestros >> </li><script>document.write('<?php echo $_SESSION['linksetno'][1];?>')</script></ul></div></div>
+<div id="procesos" style="display:none"><div id="menu2"><ul><li>Procesos >> </li><script>document.write('<?php echo $_SESSION['linksetno'][2];?>')</script></ul></div></div>
+<div id="herram" style="display:none"><div id="menu2"><ul><li>Herramientas >> </li><script>document.write('<?php echo $_SESSION['linksetno'][3];?>')</script></ul></div></div>
+<div id="repor" style="display:none"><div id="menu2"><ul><li>Informes >> </li><script>document.write('<?php echo $_SESSION['linksetno'][4];?>')</script></ul></div></div>
 </td></tr>
 <tr><td colspan="2" class="tablaprin">  <br /><br />
   <table width="50%"  class="tablaprin" align="center"   >
