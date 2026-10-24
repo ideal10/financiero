@@ -14,7 +14,9 @@ if (! function_exists('ams_load_env')) {
 
         $loaded = true;
 
-        \Dotenv\Dotenv::create(__DIR__ . '/..', '.env')->safeLoad();
+        // "Unsafe" = also putenv(), as phpdotenv 3's create() did, so
+        // getenv() keeps seeing these values alongside $_ENV/$_SERVER.
+        \Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . '/..', '.env')->safeLoad();
     }
 }
 
