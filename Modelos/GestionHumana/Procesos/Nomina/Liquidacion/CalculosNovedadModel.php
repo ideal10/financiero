@@ -148,7 +148,7 @@
                     $strDocumento = $nov['documento'];
                     $strMes = $nov['mes'];
                     
-                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,fn($e) => $e['documento'] == $strDocumento))[0]['porcentaje_fijo'];
+                    $porcentajeFijo = array_first(array_filter($arrPorcentajes,fn($e) => $e['documento'] == $strDocumento))['porcentaje_fijo'];
     
                     $dependiente = array_values(array_filter($arrRetencionesGen,fn($e) => $e['documento'] == $strDocumento));
                     $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];

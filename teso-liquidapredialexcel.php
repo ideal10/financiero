@@ -138,7 +138,7 @@
 			$intbomberil = $row['intbomb']-$rowDesc[1];
 			$intambiental = $row['intmedioambiente']-$rowDesc[2];
 			$tasa=$predial*1000/$row2[0];
-			if(round($tasa)=='')
+			if(round($tasa)==0.0)
 			{
 				$tasa=$row['tasav'];
 			}

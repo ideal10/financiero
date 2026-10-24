@@ -111,7 +111,7 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM planaccargos ORDER BY codcargo ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,fn($e) => $e['codcargo'] == $this->intId))[0];
+			$data = array_first(array_filter($request,fn($e) => $e['codcargo'] == $this->intId));
 
             $sqlReq = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
             FROM planaccargos_requisitos pr

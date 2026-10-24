@@ -1390,7 +1390,7 @@
         $base = 0;
         $resultado = 0;
         foreach ($provisiones as $pro) {
-            $valor = array_values(array_filter($pagos,fn($e) => $e['tipo_pago'] == $pro))[0]['total'];
+            $valor = array_first(array_filter($pagos,fn($e) => $e['tipo_pago'] == $pro))['total'];
             if(in_array($pro,$arrDoceava)){
                 $valor = $valor/12;
             }
@@ -1890,13 +1890,9 @@
         }
         return $arrModulos;
     }
-    function array_every(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if(!$callback($e)){
-                return false;
-            }
-        }
-        return true;
+    function array_every(array $arr, callable $callback)
+    {
+        return array_all($arr, fn($e) => $callback($e));
     }
 
     // PHP 8.4+ ships a native array_any() with the same result for these one-argument callbacks.

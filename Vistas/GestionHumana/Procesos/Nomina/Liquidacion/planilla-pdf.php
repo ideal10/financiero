@@ -337,7 +337,7 @@
         $arrData = [];
         for ($i=0; $i < $totalFilas ; $i++) {
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_values(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")))[0];
+            $arrFilaEmpleado = array_first(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")));
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
                 "documento"=>$arrFilaEmpleado['documento'],
@@ -371,7 +371,7 @@
             //Pagos
             for ($j=0; $j < $totalColumnas; $j++) {
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $e['valor_neto'] != 0))[0];
+                $arrColumnaEmpleado = array_first(array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $e['valor_neto'] != 0));
                 $arrColumnaValor = array_values(array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0));
                 foreach($arrColumnaValor as $det){
                     $intTotalSaludEmpresa +=$det['valor_salud_empresa'];

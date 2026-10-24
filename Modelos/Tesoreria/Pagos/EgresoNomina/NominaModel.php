@@ -352,7 +352,7 @@
 
             }
 
-            $datos = array_map("unserialize",array_unique(array_map("serialize",$datos)));
+            $datos = array_map(unserialize(...),array_unique(array_map(serialize(...),$datos)));
             return $datos;
         }
 

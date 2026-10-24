@@ -45,7 +45,7 @@
                         for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
                             $modelo = $sheet->getCell($colModelo."3")->getValue();
                             $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
-                            if($modelo!="" && $valor!=""){
+                            if($modelo!="" && $valor!=0.0){
                                 $data = [
                                     "id"=>$id,
                                     "tipo"=>$arrTablas[0]['id'],

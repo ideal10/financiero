@@ -74,7 +74,7 @@ $title = $opts['title'];
 $urlPrefix = trim($opts['url-prefix'], '/');
 $rutasFile = preg_replace('/\.php$/i', '', $opts['rutas']);
 $modulo = $opts['modulo'];
-$pages = array_map('trim', explode(',', $opts['pages'] ?? 'crear,buscar,ver'));
+$pages = array_map(trim(...), explode(',', $opts['pages'] ?? 'crear,buscar,ver'));
 $pages = array_values(array_filter($pages));
 if ($pages === []) {
     $pages = ['crear', 'buscar', 'ver'];
@@ -216,7 +216,7 @@ function run_destroy(string $baseDir, array $opts): void
     $namespace = trim(str_replace('\\', '/', $opts['namespace']), '/');
     $class = $opts['class'];
     $rutasFile = preg_replace('/\.php$/i', '', $opts['rutas']);
-    $pages = array_map('trim', explode(',', $opts['pages'] ?? 'crear,buscar,ver'));
+    $pages = array_map(trim(...), explode(',', $opts['pages'] ?? 'crear,buscar,ver'));
     $pages = array_values(array_filter($pages));
     if ($pages === []) {
         $pages = ['crear', 'buscar', 'ver'];
