@@ -17,7 +17,7 @@
 				$nit=$row[0];
 				$rs=$row[1];
 			}
-			
+
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -40,7 +40,7 @@
 			$this->Cell(251,12,"INFORME DE PRESUPUESTO INICIAL",'T',0,'C'); 
 
 			$this->SetFont('helvetica','B',6);
-			
+
 			$this->SetY(10);
 			$this->SetX(257);
 			$this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
@@ -158,8 +158,8 @@
     
     
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-        require_once(dirname(__FILE__).'/lang/eng.php');
+    if (@file_exists(__DIR__.'/lang/eng.php')) {
+        require_once(__DIR__.'/lang/eng.php');
         $pdf->setLanguageArray($l);
     }
     
@@ -176,7 +176,7 @@
     $pdf->ColoredTable($principal);
 
     // column titles
-    $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
+    $header = ['Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)'];
     
     // close and output PDF document
     $pdf->Output("informe_presupuesto_inicial_ingresos.pdf", 'I');

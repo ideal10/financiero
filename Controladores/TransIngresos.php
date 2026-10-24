@@ -192,7 +192,7 @@
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $arrCabecera = $arrData['cabecera'];
                         $arrDetalle = $arrData['detalle'];
@@ -212,36 +212,36 @@
                             if(is_numeric($request) && $request > 0){
                                 if($opcion == 1){
                                     insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                 }else{
                                     insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                 }
                                 if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
                                     $request = $this->model->insertFuentesRecaudo($id,$arrCabecera,$arrDetalle);
                                     if(is_numeric($request) && $request > 0){
                                         if($opcion == 1){
                                             insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                         }else{
                                             insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                         }
                                     }else{
                                         if($opcion == 1){
                                             insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                         }else{
                                             insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                         }
                                     }
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
+                                $arrResponse = ["status"=>false,"msg"=>"Error en ingreso detalle"];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en ingreso cabecera"];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -290,8 +290,8 @@
                                         $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                     }
                                 }
-                                $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                                $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                                $seccion = array_values(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']))[0];
+                                $fuente = array_values(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']))[0];
                                 $concepto = explode("-",$arrDetalles[$i]['concepto']);
                                 $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                                 $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
@@ -344,7 +344,7 @@
                         $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                     }
                     $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                    $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                    $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -356,7 +356,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
@@ -376,36 +376,36 @@
                         if(is_numeric($request) && $request > 0){
                             if($opcion == 1){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                             }else{
                                 insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                             }
                             if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
                                 $request = $this->model->insertFuentesSancion($id,$arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     if($opcion == 1){
                                         insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                     }else{
                                         insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                     }
                                 }else{
                                     if($opcion == 1){
                                         insertAuditoria("trans_auditoria","trans_funciones_id",16,"Crear",$id,"Tramites servicios tyt","trans_funciones");
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                     }else{
                                         insertAuditoria("trans_auditoria","trans_funciones_id",16,"Editar",$id,"Tramites servicios tyt","trans_funciones");
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                     }
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en ingreso detalle"];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
+                        $arrResponse = ["status"=>false,"msg"=>"Error en ingreso cabecera"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -453,8 +453,8 @@
                                         $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                     }
                                 }
-                                $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                                $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                                $seccion = array_values(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']))[0];
+                                $fuente = array_values(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']))[0];
                                 $concepto = explode("-",$arrDetalles[$i]['concepto']);
                                 $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                                 $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
@@ -506,7 +506,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

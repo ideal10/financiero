@@ -2,7 +2,7 @@
 require '../comun.inc';
 $linkbd = conectar_v7();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 
@@ -13,7 +13,7 @@ if(isset($_GET['action'])){
 if($action == 'show'){
     $sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado='S'";
     $res=mysqli_query($linkbd,$sql);
-    $unidades = array();
+    $unidades = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -29,7 +29,7 @@ if($action=='searchUnidad'){
     $sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado='S' AND nombre like '%$keywordUnidad%'";
     
     $res=mysqli_query($linkbd,$sql);
-    $unidades = array();
+    $unidades = [];
 
     while($row=mysqli_fetch_row($res))
     {

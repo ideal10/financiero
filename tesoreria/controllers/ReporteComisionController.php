@@ -16,7 +16,7 @@
                 $arrDevolucion = $this->selectDevolucion($strFechaInicial,$strFechaFinal,$strCodigo,$strDocumento);
                 $arrData = $this->orderData($arrLegalizacion,$arrDevolucion,$arrObligaciones);
                 $html = $this->getHtml($arrData);
-                $arrResponse = array("data"=>$arrData,"html"=>$html);
+                $arrResponse = ["data"=>$arrData,"html"=>$html];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -75,8 +75,8 @@
         public function orderData($arrLegalizacion,$arrDevolucion,$arrObligaciones){
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
-                $arrLega = array_values(array_filter($arrLegalizacion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
-                $arrDevo = array_values(array_filter($arrDevolucion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrLega = array_values(array_filter($arrLegalizacion,fn($e) => $data['obligacion'] == $e['obligacion']));
+                $arrDevo = array_values(array_filter($arrDevolucion,fn($e) => $data['obligacion'] == $e['obligacion']));
                 $arrDet = [];
                 $totalValor = 0;
                 $totalPorcentaje = 0;
@@ -101,7 +101,7 @@
                 $data['detalle'] = $arrDet;
                 array_push($arrNewData,$data);
             }
-            usort($arrNewData,function($a,$b){return $a['obligacion'] > $b['obligacion'];});
+            usort($arrNewData,fn($a, $b) => $a['obligacion'] > $b['obligacion']);
             return $arrNewData;
         }
     }

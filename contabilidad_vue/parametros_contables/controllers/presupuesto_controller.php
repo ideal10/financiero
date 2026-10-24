@@ -9,12 +9,12 @@
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
                 $modulo = $_POST["modulo"];
-                $arrResponse = array(
+                $arrResponse = [
                     "consecutivo" => $this->get_consec($tipo, $modulo),
                     "cuentasCredito" => $this->get_cuentas_credito(),
                     "destinosCompras" => $this->get_destinos_compra(),
                     "centrosCostos" => $this->get_centros_costos(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -23,9 +23,9 @@
         public function get_debito() {
             if (!empty($_SESSION)) {
                 $destinoCompra = $_POST["codDestino"];
-                $arrResponse = array(
+                $arrResponse = [
                     "cuentasDebito" => $this->get_cuentas_debito($destinoCompra)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -42,10 +42,10 @@
                 $this->create_programacion($nombre, $tipo, $arrCredito, $arrDebito, $modulo);
 
                 
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "msg" => "Guardado realizado con exito" 
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -57,9 +57,9 @@
             if (!empty($_SESSION)) {
                 $tipo = $_POST["tipo"];
                 $modulo = $_POST["modulo"];
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $this->get_search($tipo, $modulo)
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -71,7 +71,7 @@
                 $tipo = $_POST["tipo"];
                 $modulo = $_POST["modulo"];
                 $cod = $_POST["cod"];
-                $arrResponse = array(
+                $arrResponse = [
                     "nombre" => $this->get_data_cab($tipo, $cod, $modulo),
                     "arrCredito" => $this->get_arr_credito($tipo, $cod, $modulo),
                     "arrDebito" => $this->get_arr_debito($tipo, $cod, $modulo),
@@ -79,7 +79,7 @@
                     "cuentasCredito" => $this->get_cuentas_credito(),
                     "destinosCompras" => $this->get_destinos_compra(),
                     "centrosCostos" => $this->get_centros_costos(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -96,10 +96,10 @@
 
                 $this->update_programacion($codigo, $nombre, $tipo, $arrCredito, $arrDebito, $modulo);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "msg" => "Guardado realizado con exito" 
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();

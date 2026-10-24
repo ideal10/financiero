@@ -156,8 +156,8 @@ date_default_timezone_set("America/Bogota");
 			$vigencia = $vigusu;
 			$sqlr = "select * from admbloqueoanio";
 			$res = mysqli_query($linkbd, $sqlr);
-			$_POST['anio'] = array();
-			$_POST['bloqueo'] = array();
+			$_POST['anio'] = [];
+			$_POST['bloqueo'] = [];
 			while ($row = mysqli_fetch_row($res)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
@@ -327,9 +327,9 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantalla">
 					<?php
 					$sqlr = "select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idcomp] ";
-					$_POST['dcoding'] = array();
-					$_POST['dncoding'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcoding'] = [];
+					$_POST['dncoding'] = [];
+					$_POST['dvalores'] = [];
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {
 						$_POST['dcoding'][] = $row[2];

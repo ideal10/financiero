@@ -10,7 +10,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
       //Parte Izquierda
     $this->Image('imagenes/eng.jpg',18,12,38,20);
@@ -26,12 +26,12 @@ function Header()
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$_POST['nit'],0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
-	
+
 	$this->SetY(10);
     $this->Cell(50.1);
     $this->Cell(149,31,'',0,1,'C'); 
@@ -76,11 +76,11 @@ function Header()
 	$this->Cell(40,5,'VALOR',0,1,'C');
 	$this->line(10.1,49,209,49);
 	$this->ln(2);
-			
+
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);

@@ -47,19 +47,19 @@
                 $arrData = json_decode($data,true);
                 //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
                     $arrRegistro = $arrCabecera['registro'];
                     if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro'])
                     || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de información acto.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de información acto."];
                     }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
                     || empty($arrCabecera['descripcion'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de cabecera.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de cabecera."];
                     }else if(empty($arrDetalle)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de artículos.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de artículos."];
                     }else{
                         /**********CABECERA***********/
                         $arrDate = explode("/",$arrCabecera['fecha']);
@@ -157,23 +157,23 @@
                                         $request = mysqli_query(
                                             $this->linkbd,
                                             "UPDATE almactoajusteent SET valorsaldo = $intSaldo WHERE consecutivo = $intIdrp");
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
+                                        $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente"];
                                     }else{
                                         $total = $arrRegistro['total'];
                                         $request = mysqli_query(
                                             $this->linkbd,
                                             "UPDATE almactoajusteent SET valorsaldo = $total WHERE consecutivo = $intIdrp");
 
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente");
+                                        $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente"];
                                     }
                                 }else{
-                                    $arrResponse = array("status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad.");
+                                    $arrResponse = ["status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad."];
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada.");
+                            $arrResponse = ["status"=>false,"msg"=>"Fecha bloqueada."];
                         }
                     }
                 }

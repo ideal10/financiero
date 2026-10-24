@@ -5,27 +5,27 @@
     
     class serviciosModel extends Mysql {
         public $rangos;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
-            $this->rangos = array(
-                array(
+            $this->rangos = [
+                [
                     "nameRango" => "Consumo basico",
                     "rangoInicial" => 0,
                     "rangoFinal" => 16
-                ),
+                ],
 
-                array(
+                [
                     "nameRango" => "Consumo complementario",
                     "rangoInicial" => 17,
                     "rangoFinal" => 32
-                ),
+                ],
 
-                array(
+                [
                     "nameRango" => "Consumo suntuario",
                     "rangoInicial" => 33,
                     "rangoFinal" => 99999
-                )
-            );
+                ]
+            ];
         }
 
         public function servicios() {

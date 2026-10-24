@@ -13,9 +13,9 @@
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 	$pdf->SetAutoPageBreak(TRUE, 15);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -45,7 +45,7 @@
 	else {$marca2="";}
 	if ($_POST['trcorreo'] == 1){$marca3="checked";}
 	else {$marca3="";}
-	$styleline = array('width' => 0.3, 'cap' => 'butt', 'join' => 'miter', 'dash' => '10,5', 'phase' => 0, 'color' => array(0, 0, 0));
+	$styleline = ['width' => 0.3, 'cap' => 'butt', 'join' => 'miter', 'dash' => '10,5', 'phase' => 0, 'color' => [0, 0, 0]];
 	//------------PRIMER COMPROVANTE------------------------	
 	$pdf->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 	$pdf->SetFont('helvetica','B',8);

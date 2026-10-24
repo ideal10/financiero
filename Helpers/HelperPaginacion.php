@@ -127,14 +127,14 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
                 "total_pages"=>$totalPages,
                 "programas"=>getProgramasBancoProyectos($strSector),
                 "sectores"=>getSectoresBancoProyectos()
-            );
+            ];
             return $arrResponse;
         }
 
@@ -202,7 +202,7 @@
             }
 
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -266,7 +266,7 @@
             }
 
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -320,7 +320,7 @@
             }
 
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -353,7 +353,7 @@
             }
 
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -413,7 +413,7 @@
                 if(!empty($requestTerceros)){
                     $terceros = array_unique(array_column($requestTerceros,'documento'));
                     foreach ($terceros as $tercero) {
-                        $detalleTercero = array_values(array_filter($requestTerceros,function($e)use($tercero){return $tercero == $e['documento'];}));
+                        $detalleTercero = array_values(array_filter($requestTerceros,fn($e) => $tercero == $e['documento']));
                         $total = 0;
                         foreach ($detalleTercero as $val) {
                             $total+=$val['valor'];
@@ -442,7 +442,7 @@
             }
 
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -472,7 +472,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -555,7 +555,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -664,7 +664,7 @@
             $arrProgramas = $con->select_all("SELECT DISTINCT codigo, nombre FROM ccpetprogramas WHERE SUBSTR(codigo,1,2) = '$strSector'");
             $arrProductos = $con->select_all("SELECT DISTINCT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE SUBSTR(cod_producto,1,4) = '$strPrograma'");
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -672,7 +672,7 @@
                 "sectores"=>$arrSectores,
                 "programas"=>$arrProgramas,
                 "productos"=>$arrProductos
-            );
+            ];
             return $arrResponse;
         }
 
@@ -689,7 +689,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = isset($filtro['con']) ? $filtro['con'] : getConexion();
+            $con = $filtro['con'] ?? getConexion();
             $sql = "SELECT
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -772,7 +772,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -791,7 +791,7 @@
             }
 
 
-            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
+            $con = $filtros['con'] ?? getConexion();
             $sql = "SELECT 
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -881,7 +881,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -913,7 +913,7 @@
                 $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
-            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
+            $con = $filtros['con'] ?? getConexion();
             $sql = "SELECT DISTINCT
             cpp.id,
             cpp.codigo,
@@ -1162,7 +1162,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -1170,7 +1170,7 @@
                 "sectores"=>getSectoresBancoProyectos(),
                 "programas"=>getProgramasBancoProyectos(),
                 "productos"=>getProductosBancoProyectos(),
-            );
+            ];
             return $arrResponse;
         }
 
@@ -1199,7 +1199,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -1234,7 +1234,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -1269,7 +1269,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -1303,12 +1303,12 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
         public static function rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
-            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
+            $con = $filtros['con'] ?? getConexion();
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -1430,7 +1430,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -1438,7 +1438,7 @@
                 "sectores"=>getSectoresBancoProyectos(),
                 "programas"=>getProgramasBancoProyectos(),
                 "productos"=>getProductosBancoProyectos(),
-            );
+            ];
             return $arrResponse;
         }
 
@@ -1477,7 +1477,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
     }

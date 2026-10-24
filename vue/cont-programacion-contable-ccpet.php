@@ -7,7 +7,7 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $maxVersion = ultimaVersionGastosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 
@@ -29,9 +29,9 @@ if($action == 'show'){
                 ORDER BY id ASC";
     //$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
     $res = mysqli_query($linkbd,$sql);
-    $gastos = array();
-    $valorPorCuenta = array();
-    $valorPorCuentaNom = array();
+    $gastos = [];
+    $valorPorCuenta = [];
+    $valorPorCuentaNom = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -136,7 +136,7 @@ if($action == 'buscarClasificadores'){
     $res1 = mysqli_query($linkbd, $sql1); 
     //echo $sql1;
     //var_dump($sql);
-    $codigosDet = array();
+    $codigosDet = [];
 
 
     while ($row1 = mysqli_fetch_row($res1)) 
@@ -236,7 +236,7 @@ if($action == 'buscarClasificadoresNom'){
     $res1 = mysqli_query($linkbd, $sql1); 
     //echo $sql1;
     //var_dump($sql);
-    $codigosDet = array();
+    $codigosDet = [];
 
 
     while ($row1 = mysqli_fetch_row($res1)) 
@@ -320,7 +320,7 @@ if($action=='searchFuente'){
     $keywordFuente=$_POST['keywordFuente'];
     $sql="SELECT * FROM conceptoscontables WHERE nombre LIKE '%$keywordFuente%' AND tipo = '$tipo2' ";
     $res=mysqli_query($linkbd,$sql);//echo $sql;
-    $codigosDet = array();
+    $codigosDet = [];
 
 	while($row=mysqli_fetch_row($res))
     {

@@ -580,13 +580,13 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['brp'] == '1') {
 							//$_POST[brp]=0;
 							//*** busca contenido del rp
-							$_POST['dcuentas'] = array();
-							$_POST['dncuentas'] = array();
-							$_POST['dvalores'] = array();
-							$_POST['dvaloresoc'] = array();
-							$_POST['drecursos'] = array();
-							$_POST['rubros'] = array();
-							$_POST['dnrecursos'] = array();
+							$_POST['dcuentas'] = [];
+							$_POST['dncuentas'] = [];
+							$_POST['dvalores'] = [];
+							$_POST['dvaloresoc'] = [];
+							$_POST['drecursos'] = [];
+							$_POST['rubros'] = [];
+							$_POST['dnrecursos'] = [];
 							$sqlr = "select *from pptorp_detalle where pptorp_detalle.consvigencia=(select pptorp.consvigencia from pptorp where consvigencia=" . $_POST['rp'] . " and pptorp.vigencia=$_POST[vigencia] ) and pptorp_detalle.vigencia=$_POST[vigencia]";
 							$res = mysql_query($sqlr, $linkbd);
 							while ($r = mysql_fetch_row($res)) {

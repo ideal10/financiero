@@ -17,12 +17,12 @@
                     $strFechaFinal = $_POST['fecha_final'];
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:W')->applyFromArray(
-                        array(
-                            'alignment' => array(
+                        [
+                            'alignment' => [
                                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                            )
-                        )
+                            ]
+                        ]
                     );
                     $objPHPExcel->getProperties()
                     ->setCreator("IDEAL 10")
@@ -50,21 +50,21 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A3')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A2")
                     -> getFill ()
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-                    $borders = array(
-                        'borders' => array(
-                            'allborders' => array(
+                    $borders = [
+                        'borders' => [
+                            'allborders' => [
                                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                            'color' => array('argb' => 'FF000000'),
-                            )
-                        ),
-                    );
+                            'color' => ['argb' => 'FF000000'],
+                            ]
+                        ],
+                    ];
                     $totalInicial = 0;
                     $totalAdicion = 0;
                     $totalReduccion = 0;
@@ -168,7 +168,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row")
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
@@ -204,7 +204,7 @@
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
-                    $objPHPExcel-> getActiveSheet () -> getStyle ("A$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("A$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
@@ -236,7 +236,7 @@
                     ->setCellValue("W$row", formatNum($totalSaldo));
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:W$row")
                     -> getFill ()
@@ -271,7 +271,7 @@
                     ->setCellValue("W$row", formatNum($funcionamientoSaldo));
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:W$row")
                     -> getFill ()
@@ -306,7 +306,7 @@
                     ->setCellValue("W$row", formatNum($inversionSaldo));
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:W$row")
                     -> getFill ()
@@ -329,7 +329,7 @@
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row")
                         -> getAlignment ()
-                        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                         $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->setBold(true);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
@@ -365,7 +365,7 @@
                         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
-                        $objPHPExcel-> getActiveSheet () -> getStyle ("A$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                        $objPHPExcel-> getActiveSheet () -> getStyle ("A$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->getColor()->setRGB("ffffff");
@@ -401,7 +401,7 @@
                         ->setCellValue("W$row", formatNum($arbol['total']['total_saldo']));
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:W$row")
                         -> getFill ()
@@ -440,7 +440,7 @@
                         ->setCellValue("W$row", formatNum($arbol['funcionamiento']['total_saldo']));
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:W$row")
                         -> getFill ()
@@ -479,7 +479,7 @@
                         ->setCellValue("W$row", formatNum($arbol['total']['total_saldo']));
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                        $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:W$row")
                         -> getFill ()
@@ -518,8 +518,8 @@
                             ->setCellValue("W$row", formatNum($info['total_saldo']));
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->getFont()->setBold(true);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                            $objPHPExcel-> getActiveSheet () -> getStyle ("F$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-                            $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                            $objPHPExcel-> getActiveSheet () -> getStyle ("F$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                            $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                             $objPHPExcel-> getActiveSheet ()
                             -> getStyle ("A$row:W$row")
                             -> getFill ()
@@ -557,9 +557,9 @@
                                     ->setCellValue("V$row", formatNum($cuentasPorPagar))
                                     ->setCellValue("W$row", formatNum($det['saldo']));
                                     $objPHPExcel->getActiveSheet()->getStyle("A$row:W$row")->applyFromArray($borders);
-                                    $objPHPExcel-> getActiveSheet () -> getStyle ("B$row:C$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-                                    $objPHPExcel-> getActiveSheet () -> getStyle ("F$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-                                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+                                    $objPHPExcel-> getActiveSheet () -> getStyle ("B$row:C$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                                    $objPHPExcel-> getActiveSheet () -> getStyle ("F$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                                    $objPHPExcel-> getActiveSheet () -> getStyle ("J$row:W$row") -> getAlignment () -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
                                     if(round($det['saldo']) < 0 || round($det['disponibilidad']) < round($det['compromisos']) ||
                                         round($det['compromisos']) < round($det['obligacion']) || round($det['obligacion']) < round($det['egreso'])
                                         ){

@@ -33,7 +33,7 @@
 					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
 					$res=mysqli_query($linkbd,$sql);
 					$fila=mysqli_fetch_row($res);
-					
+
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
@@ -58,7 +58,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			
+
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
@@ -82,7 +82,7 @@
 				$dirweb=utf8_encode(strtoupper($row[3]));
 				$coemail=utf8_encode(strtoupper($row[2]));
 			}
-			
+
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
@@ -108,14 +108,14 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	
+
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
@@ -141,7 +141,7 @@ EOD;
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->RoundedRect(10, 52.5 ,195 , 19, 2,'1111');
-	
+
 	$pdf->ln(14);	
 	$pdf->Cell(156,6,'DESCRIPCION ','B',0,'C',false,'',0,false,'T','C');
 	$pdf->Cell(39,6,'VALOR ','LB',1,'C',false,'',1,false,'T','C');
@@ -181,7 +181,7 @@ EOD;
 	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );
 	$pdf->ln(5);
 
-	
+
 	$aux=$pdf->Gety();
 	$pdf->SetFont('helvetica','',10);
 	$pdf->Cell(35,6,'CUENTA ',1,0,'C',false,'',0,false,'T','C');

@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['numpos'] = 0;
 				$_POST['nummul'] = 0;
 			}
-			isset($_POST['fecha']) ? $_POST['fecha'] : date('d/m/Y', strtotime('first day of this month')); 
+			$_POST['fecha'] ?? date('d/m/Y', strtotime('first day of this month')); 
 		}
 	?>
 	<form name="form2" method="post" action="cont-reflejarRetencionIca.php">
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:30%"><input type="serch" name="nombre" id="nombre" style="width:95%" value="<?php echo $_POST['nombre'] ?>" /></td>
 				<td class="saludo1" style="width:2cm;">Fecha inicial:</td>
 				<td style="width:10%;">
-					<input name="fecha" type="text" value="<?php echo isset($_POST['fecha']) ? $_POST['fecha'] : date('d/m/Y', strtotime('first day of this month')); ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="" />&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" />
+					<input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?? date('d/m/Y', strtotime('first day of this month')); ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="" />&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" />
 				</td>
 				<td class="saludo1" style="width:2cm;">Fecha final:</td>
 				<td style="width:10%;">

@@ -16,7 +16,7 @@ class GastosInicialModel extends Mysql {
     private $politicaPublica;
     private $idEntidad;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 

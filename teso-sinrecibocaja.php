@@ -363,11 +363,11 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] && $_POST['encontro'] == '1') {
 				$_POST['trec'] = 'OTROS RECAUDOS';
 				// echo $_POST[tcobrorecibo];
-				$_POST['dcoding'] = array();
-				$_POST['dncc'] = array();
-				$_POST['dncoding'] = array();
-				$_POST['dvalores'] = array();
-				$_POST['dfuentes'] = array();
+				$_POST['dcoding'] = [];
+				$_POST['dncc'] = [];
+				$_POST['dncoding'] = [];
+				$_POST['dvalores'] = [];
+				$_POST['dfuentes'] = [];
 				$sqlr = "select * from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo] and estado ='S'";
 				$res = mysqli_query($linkbd, $sqlr);
 				while ($row = mysqli_fetch_row($res)) {

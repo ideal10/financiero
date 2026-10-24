@@ -681,15 +681,15 @@ if (validarComision($_POST['tercero'])) {
 	//*********** cuenta origen va al credito y la destino al debito
 	$maxVersion = ultimaVersionGastosCCPET();
 	if (!$_POST['oculto']) {
-		$_POST['sinConta'] = array();
-		$_POST['cuentaDebito'] = array();
-		$_POST['cuentaCredito'] = array();
-		$_POST['escogerCuenta'] = array();
-		$_POST['contabiliza'] = array();
+		$_POST['sinConta'] = [];
+		$_POST['cuentaDebito'] = [];
+		$_POST['cuentaCredito'] = [];
+		$_POST['escogerCuenta'] = [];
+		$_POST['contabiliza'] = [];
 
-		$_POST['valauto'] = array();
-		$_POST['salauto'] = array();
-		$_POST['agrega'] = array();
+		$_POST['valauto'] = [];
+		$_POST['salauto'] = [];
+		$_POST['agrega'] = [];
 		$_POST['selectipo'] = "rp";
 		$sqlr = "select *from cuentapagar where estado='S' ";
 		$res = mysqli_query($linkbd_V7, $sqlr);
@@ -1227,31 +1227,31 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							if ($_POST['brp'] == '1') {
 								//$_POST[brp]=0;
 								//*** busca contenido del rp
-								$_POST['dcuentas'] = array();
-								$_POST['dregalias'] = array();
-								$_POST['dncuentas'] = array();
-								$_POST['dvigenciaGasto'] = array();
-								$_POST['dtipo_gasto'] = array();
-								$_POST['ddivipola'] = array();
-								$_POST['dchip'] = array();
-								$_POST['darea'] = array();
-								$_POST['ddetallesectorial'] = array();
-								$_POST['dmeta'] = array();
-								$_POST['dseccion_presupuestal'] = array();
-								$_POST['dnombreseccion_presupuestal'] = array();
-								$_POST['dvalores'] = array();
-								$_POST['dvaloresoc'] = array();
-								$_POST['drecursos'] = array();
-								$_POST['productoServicio'] = array();
-								$_POST['nombreProductoServicio'] = array();
-								$_POST['indicador_producto'] = array();
-								$_POST['bpim'] = array();
-								$_POST['medio_pago'] = array();
-								$_POST['rubros'] = array();
-								$_POST['dnrecursos'] = array();
-								$_POST['sector'] = array();
-								$_POST['nombreSector'] = array();
-								$_POST['inicios'] = array();
+								$_POST['dcuentas'] = [];
+								$_POST['dregalias'] = [];
+								$_POST['dncuentas'] = [];
+								$_POST['dvigenciaGasto'] = [];
+								$_POST['dtipo_gasto'] = [];
+								$_POST['ddivipola'] = [];
+								$_POST['dchip'] = [];
+								$_POST['darea'] = [];
+								$_POST['ddetallesectorial'] = [];
+								$_POST['dmeta'] = [];
+								$_POST['dseccion_presupuestal'] = [];
+								$_POST['dnombreseccion_presupuestal'] = [];
+								$_POST['dvalores'] = [];
+								$_POST['dvaloresoc'] = [];
+								$_POST['drecursos'] = [];
+								$_POST['productoServicio'] = [];
+								$_POST['nombreProductoServicio'] = [];
+								$_POST['indicador_producto'] = [];
+								$_POST['bpim'] = [];
+								$_POST['medio_pago'] = [];
+								$_POST['rubros'] = [];
+								$_POST['dnrecursos'] = [];
+								$_POST['sector'] = [];
+								$_POST['nombreSector'] = [];
+								$_POST['inicios'] = [];
 								$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=" . $_POST['rp'] . " and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' AND ccpetrp_detalle.valor > 0";
 								$res = mysqli_query($linkbd_V7, $sqlr); //echo $sqlr;
 								while ($r = mysqli_fetch_row($res)) {
@@ -2163,29 +2163,29 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 				if ($_POST['cxp'] != '') {
 					if ($_POST['tipomovimiento'] == '201') {
-						$_POST['dcuentas'] = array();
-						$_POST['dvigenciaGasto'] = array();
-						$_POST['dseccion_presupuestal'] = array();
-						$_POST['dnombreseccion_presupuestal'] = array();
-						$_POST['dtipo_gasto'] = array();
-						$_POST['ddivipola'] = array();
-						$_POST['dchip'] = array();
-						$_POST['darea'] = array();
-						$_POST['ddetallesectorial'] = array();
-						$_POST['dmeta'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['dvaloresoc'] = array();
-						$_POST['drecursos'] = array();
-						$_POST['rubros'] = array();
-						$_POST['dnrecursos'] = array();
-						$_POST['productoServicio'] = array();
-						$_POST['nombreProductoServicio'] = array();
-						$_POST['indicador_producto'] = array();
-						$_POST['bpim'] = array();
-						$_POST['sector'] = array();
-						$_POST['nombreSector'] = array();
-						$_POST['medio_pago'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dvigenciaGasto'] = [];
+						$_POST['dseccion_presupuestal'] = [];
+						$_POST['dnombreseccion_presupuestal'] = [];
+						$_POST['dtipo_gasto'] = [];
+						$_POST['ddivipola'] = [];
+						$_POST['dchip'] = [];
+						$_POST['darea'] = [];
+						$_POST['ddetallesectorial'] = [];
+						$_POST['dmeta'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['dvaloresoc'] = [];
+						$_POST['drecursos'] = [];
+						$_POST['rubros'] = [];
+						$_POST['dnrecursos'] = [];
+						$_POST['productoServicio'] = [];
+						$_POST['nombreProductoServicio'] = [];
+						$_POST['indicador_producto'] = [];
+						$_POST['bpim'] = [];
+						$_POST['sector'] = [];
+						$_POST['nombreSector'] = [];
+						$_POST['medio_pago'] = [];
 						$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201'  and ccpetrp_detalle.valor > 0";
 
 						$res = mysqli_query($linkbd_V7, $sqlr);
@@ -2228,19 +2228,19 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					} else if ($_POST['tipomovimiento'] == '401') {
 						//$_POST[brp]=0;
 						//*** busca contenido del rp
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dcc'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['dfuentes'] = array();
-						$_POST['dnfuentes'] = array();
-						$_POST['dproductosServicios'] = array();
-						$_POST['dnproductosServicios'] = array();
-						$_POST['dindicadorProducto'] = array();
-						$_POST['dmedioPago'] = array();
-						$_POST['dvigenciaGasto'] = array();
-						$_POST['dbpim'] = array();
-						$_POST['dseccionPresupuestal'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dcc'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['dfuentes'] = [];
+						$_POST['dnfuentes'] = [];
+						$_POST['dproductosServicios'] = [];
+						$_POST['dnproductosServicios'] = [];
+						$_POST['dindicadorProducto'] = [];
+						$_POST['dmedioPago'] = [];
+						$_POST['dvigenciaGasto'] = [];
+						$_POST['dbpim'] = [];
+						$_POST['dseccionPresupuestal'] = [];
 
 
 

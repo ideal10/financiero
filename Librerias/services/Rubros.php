@@ -16,7 +16,7 @@
         
 
         public function __construct($params=[]){
-            $this->estadoRubro = isset($params["estado_rubro"]) ? $params["estado_rubro"] : false;
+            $this->estadoRubro = $params["estado_rubro"] ?? false;
             parent::__construct();
             $this->parametros = $this->getParametroRubro();
             $this->setConfiguracion();
@@ -423,7 +423,7 @@
                         
                     ]; 
                 }
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = [];
             }
             return $request;

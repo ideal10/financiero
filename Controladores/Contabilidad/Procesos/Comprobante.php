@@ -139,7 +139,7 @@ class Comprobante extends Controllers{
     --------------------------- */
     public function getInitialData() {
         if(!empty($_SESSION)) {
-            $arrResponse = array("tipo_comprobantes" => getAllTipoComprobantes('', 'N'), "centro_costos" => getAllCentroCostos(), "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu']));
+            $arrResponse = ["tipo_comprobantes" => getAllTipoComprobantes('', 'N'), "centro_costos" => getAllCentroCostos(), "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -149,7 +149,7 @@ class Comprobante extends Controllers{
         if(!empty($_SESSION)) {
             $tipoComprobante = strClean($_POST['tipo_comprobante']);
             $consecutivo = $this->model->getConsecutivoComprobante($tipoComprobante);
-            $arrResponse = array("consecutivo" => $consecutivo);    
+            $arrResponse = ["consecutivo" => $consecutivo];    
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();   
@@ -167,10 +167,10 @@ class Comprobante extends Controllers{
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -197,10 +197,10 @@ class Comprobante extends Controllers{
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -212,9 +212,9 @@ class Comprobante extends Controllers{
             $dataTercero = getTercero($documento);
     
             if (!empty($dataTercero)) {
-                $arrResponse = array("status" => true, "nombre" => $dataTercero['nombre']);
+                $arrResponse = ["status" => true, "nombre" => $dataTercero['nombre']];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Este tercero no esta creado en el sistema");
+                $arrResponse = ["status" => false, "msg" => "Este tercero no esta creado en el sistema"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -242,21 +242,21 @@ class Comprobante extends Controllers{
                 $requestCuenta = $this->model->existeCuentaContable($cuenta);
                 if (empty($requestCuenta)) {
                     $error = true;
-                    $arrResponse = array("status" => false, "msg" => "La cuenta $cuenta en la fila $i no existe en el catálogo de cuentas o no corresponde a una cuenta auxiliar. Por favor, verifique la información e intente nuevamente.");
+                    $arrResponse = ["status" => false, "msg" => "La cuenta $cuenta en la fila $i no existe en el catálogo de cuentas o no corresponde a una cuenta auxiliar. Por favor, verifique la información e intente nuevamente."];
                     goto salir;
                 }
 
                 $requestTercero = getTercero($tercero);
                 if (empty($requestTercero)) {
                     $error = true;
-                    $arrResponse = array("status" => false, "msg" => "El tercero $tercero en la fila $i no existe en la base de datos de terceros del sistema. Por favor, verifique la información e intente nuevamente.");
+                    $arrResponse = ["status" => false, "msg" => "El tercero $tercero en la fila $i no existe en la base de datos de terceros del sistema. Por favor, verifique la información e intente nuevamente."];
                     goto salir;
                 }
 
                 $requestCentroCosto = $this->model->existeCentroCosto($centroCosto);
                 if (empty($requestCentroCosto)) {
                     $error = true;
-                    $arrResponse = array("status" => false, "msg" => "El centro de costo $centroCosto en la fila $i no esta creado en el sistema. Por favor, verifique la información e intente nuevamente.");
+                    $arrResponse = ["status" => false, "msg" => "El centro de costo $centroCosto en la fila $i no esta creado en el sistema. Por favor, verifique la información e intente nuevamente."];
                     goto salir;
                 }
 
@@ -283,7 +283,7 @@ class Comprobante extends Controllers{
 
             if ($error == false) {
                 //Se genera un error en las validaciones
-                $arrResponse = array("status" => true, "data" => $data);
+                $arrResponse = ["status" => true, "data" => $data];
             }
 
             salir:
@@ -307,12 +307,12 @@ class Comprobante extends Controllers{
     
                 if ($requestSave['status']) {
                     $categoria = $this->model->getCategoriaComprobante($arrCab['tipo_comprobante']);
-                    $arrResponse = array("status" => true, "msg" => "Comprobante contable guardado con exito!", "categoria" => $categoria, "consecutivo" => $requestSave['consecutivo']);
+                    $arrResponse = ["status" => true, "msg" => "Comprobante contable guardado con exito!", "categoria" => $categoria, "consecutivo" => $requestSave['consecutivo']];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error al guardar el comprobante");
+                    $arrResponse = ["status" => false, "msg" => "Error al guardar el comprobante"];
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "La fecha seleccionada se encuentra bloqueada por el administrador");
+                $arrResponse = ["status" => false, "msg" => "La fecha seleccionada se encuentra bloqueada por el administrador"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -322,7 +322,7 @@ class Comprobante extends Controllers{
 
     public function getInitialSearch() {
         if (!empty($_SESSION)) {
-            $arrResponse = array("categorias" => $this->model->getAllCategorias(), "centro_costos" => getAllCentroCostos());
+            $arrResponse = ["categorias" => $this->model->getAllCategorias(), "centro_costos" => getAllCentroCostos()];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -331,7 +331,7 @@ class Comprobante extends Controllers{
     public function tipoComprobantes() {
         if (!empty($_SESSION)) {
             $categoria = $_POST['categoria'];
-            $arrResponse = array("tipo_comprobantes" => getAllTipoComprobantes($categoria));
+            $arrResponse = ["tipo_comprobantes" => getAllTipoComprobantes($categoria)];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -348,10 +348,10 @@ class Comprobante extends Controllers{
                 $revComprobante = $this->model->existeRevComprobante($tipoComprobante, $arrCabecera['numerotipo']);
                 $arrItems = $this->model->getDetalleComprobante($tipoComprobante, $arrCabecera['numerotipo']);
                 $consecutivos = $this->model->getAllConsecs($tipoComprobante);
-                $arrResponse = array("status" => true, "arr_cabecera" => $arrCabecera, "arr_items" => $arrItems, "consecutivos" => $consecutivos, "rev_comprobante" => $revComprobante, "fijo" => $bloqueEditar);
+                $arrResponse = ["status" => true, "arr_cabecera" => $arrCabecera, "arr_items" => $arrItems, "consecutivos" => $consecutivos, "rev_comprobante" => $revComprobante, "fijo" => $bloqueEditar];
             }
             else {
-                $arrResponse = array("status" => false);
+                $arrResponse = ["status" => false];
             }
             
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -371,15 +371,15 @@ class Comprobante extends Controllers{
                 if ($this->model->deleteComprobanteDet($tipoComprobante, $consecutivo)) {
                     if ($this->model->insertComprobanteDet($tipoComprobante, $consecutivo, $fecha, $items)) {
                         $this->model->updateComprobanteCab($tipoComprobante, $consecutivo, $fecha, $concepto);
-                        $arrResponse = array("status" => true, "msg" => "Comprobante actualizado con exito!");    
+                        $arrResponse = ["status" => true, "msg" => "Comprobante actualizado con exito!"];    
                     } else {
-                        $arrResponse = array("status" => false, "msg" => "Error al actualizar comprobante");    
+                        $arrResponse = ["status" => false, "msg" => "Error al actualizar comprobante"];    
                     }
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error al actualizar comprobante");
+                    $arrResponse = ["status" => false, "msg" => "Error al actualizar comprobante"];
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!");
+                $arrResponse = ["status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!"];
             }
             
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -395,12 +395,12 @@ class Comprobante extends Controllers{
 
             if (checkBlock($_SESSION['cedulausu'], $fecha)) {
                 if ($this->model->anulaComprobante($tipoComprobante, $consecutivo)) {
-                    $arrResponse = array("status" => true, "msg" => "Comprobante anulado con exito!");    
+                    $arrResponse = ["status" => true, "msg" => "Comprobante anulado con exito!"];    
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error al anular comprobante");    
+                    $arrResponse = ["status" => false, "msg" => "Error al anular comprobante"];    
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!");
+                $arrResponse = ["status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

@@ -39,7 +39,7 @@ class MYPDF extends TCPDF {
 		//************************************
 		$this->SetY(28);
 		$this->Cell(180,20,utf8_encode('Reserva No. ').$_POST[codigo],0,0,'R'); 
-		
+
 //************************	***********************************************************************************************************
 	}
 //Pie de página
@@ -81,7 +81,7 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 $pdf->setBarcode(date('Y-m-d H:i:s'));
 
 // define barcode style
-$style = array(
+$style = [
 	'position' => 'C',
 	'align' => 'C',
 	'stretch' => false,
@@ -90,13 +90,13 @@ $style = array(
 	'border' => false,
 	'hpadding' => 'auto',
 	'vpadding' => 'auto',
-	'fgcolor' => array(0,0,0),
+	'fgcolor' => [0,0,0],
 	'bgcolor' => false, //array(255,255,255),
 	'text' => false,
 	'font' => 'helvetica',
 	'fontsize' => 8,
 	'stretchtext' => 1
-);
+];
 $pdf->AddPage();
 
 //********************************************************************************************************************************

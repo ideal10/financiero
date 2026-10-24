@@ -25,7 +25,7 @@
         private $intValorTotal;
         private $intValorDevengado;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -43,7 +43,7 @@
             $this->strConcepto = $arrNomina['descripcion'];
 
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
-            $arrCab = array_filter($arrLiquidacion,function($e){return $e['type'] == "total";});
+            $arrCab = array_filter($arrLiquidacion,fn($e) => $e['type'] == "total");
 
             foreach ($arrCab as $cab) {
                 $this->intValorTotal = $cab['total_neto'];
@@ -90,7 +90,7 @@
                     $arrPtto = $det['presupuesto'];
 
                     if(empty($arrPtto)){
-                        $arrPtto = array(
+                        $arrPtto = [
                             "cuentaPresu"=>"",
                             "centroCosto"=>$det['centro_costo'],
                             "fuente"=>"",
@@ -98,7 +98,7 @@
                             "proyecto"=>"",
                             "seccionPresu"=>"",
                             "meta"=>"",
-                        );
+                        ];
                     }
 
                     $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
@@ -119,7 +119,7 @@
                             $arrPtto['centroCosto'],
                             $det['valor_neto'],
                             "S",
-                            isset($det['id_descuento']) ? $det['id_descuento'] : 0,
+                            $det['id_descuento'] ?? 0,
                             isset($det['id_descuento']) ? $det['valor_neto'] : $det['total'],
                             $arrPtto['fuente'],
                             $arrPtto['programatico'],
@@ -156,8 +156,8 @@
                         }else{
                             $strConcepto = $det['nombre_tipo'];
                             $strTercero = $det['documento_entidad'];
-                            $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
-                            $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
+                            $arrConceptos[0] = ["debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']];
+                            $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                             $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
                             $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
 
@@ -186,7 +186,7 @@
                                 $ptto['centroCosto'],
                                 $valor,
                                 "S",
-                                isset($det['id_descuento']) ? $det['id_descuento'] : 0,
+                                $det['id_descuento'] ?? 0,
                                 isset($det['id_descuento']) ? $valor : $total,
                                 $ptto['fuente'],
                                 $ptto['programatico'],
@@ -216,8 +216,8 @@
                             }else{
                                 $strConcepto = $det['nombre_tipo'];
                                 $strTercero = $det['documento_entidad'];
-                                $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
-                                $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
+                                $arrConceptos[0] = ["debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']];
+                                $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                                 $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
                                 $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
                                 $this->update($sqlUpdateDesc,['P']);
@@ -254,7 +254,7 @@
             $this->intValorTotal = $intValorTotal;
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
 
-            $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
+            $arrDet = array_filter($arrLiquidacion,fn($e) => $e['type'] == "det");
             //Guardo egreso
             $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -281,7 +281,7 @@
                 //Guardo detalle del egreso
                 $arrPtto = $det['presupuesto'];
                 if(empty($arrPtto)){
-                    $arrPtto = array(
+                    $arrPtto = [
                         "cuentaPresu"=>"",
                         "centroCosto"=>"",
                         "fuente"=>"",
@@ -289,7 +289,7 @@
                         "proyecto"=>"",
                         "seccionPresu"=>"",
                         "meta"=>"",
-                    );
+                    ];
                 }
 
                 $arrCont = $det['contabilidad'];
@@ -326,7 +326,7 @@
                         $arrPtto['centroCosto'],
                         $det['valor_neto'],
                         "S",
-                        isset($det['cod_para']) ? $det['cod_para'] : "",
+                        $det['cod_para'] ?? "",
                         $det['valor_neto'],
                         $arrPtto['fuente'],
                         $arrPtto['programatico'],
@@ -511,7 +511,7 @@
                     $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
                 }
             }
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -519,7 +519,7 @@
                 "full_data"=>$requestFull,
                 "total_records"=>$totalRecords,
                 "estados"=>getFiltroEstados("tesoegresosnomina")
-            );
+            ];
             return $arrResponse;
         }
 

@@ -6,7 +6,7 @@
     class ReporteController extends ReporteModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array("fuentes"=>$this->selectFuentes_1());
+                $arrResponse = ["fuentes"=>$this->selectFuentes_1()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -32,19 +32,19 @@
             die();
         }
         public function orderData($arrData,$intVigenciaGasto){
-            $arrGastos = array(
+            $arrGastos = [
                 1=>"1 - Vigencia actual",
                 2=>"2 - Reservas",
                 3=>"3 - Cuentas por pagar",
                 4=>"4 - Vigencias futuras - vigencia actual",
                 5=>"5 - Vigencias futuras - reservas",
                 6=>"6 - Vigencias futuras - cuentas por pagar",
-            );
+            ];
             $arrTempFuentes = array_values(array_unique(array_column($arrData,"llave")));
             $arrTempData = [];
             foreach ($arrTempFuentes as $data) {
                 array_push($arrTempData,
-                    array_values(array_filter($arrData,function($e)use($data){return $data==$e['llave'];}))
+                    array_values(array_filter($arrData,fn($e) => $data==$e['llave']))
                 );
             }
             $arrData = $arrTempData;
@@ -86,7 +86,7 @@
                 }else if($intVigenciaGasto == 0){
                     $strNombreVigencia = "Todos";
                 }
-                array_push($arrTempData,array(
+                array_push($arrTempData,[
                     "nombre"=>$data[0]['nombre'],
                     "codigo"=>$data[0]['codigo'],
                     "codigo_vigencia"=>$data[0]['vigencia'],
@@ -110,9 +110,9 @@
                     "pago"=>$pagos,
                     "diferencia"=>$diferencia,
                     "diferencia_estado"=>$diferencia >= 0 ? 1 : 0
-                ));
+                ]);
             }
-            $arrData = array_values(array_filter($arrTempData,function($e){return $e['codigo_vigencia']!="";}));
+            $arrData = array_values(array_filter($arrTempData,fn($e) => $e['codigo_vigencia']!=""));
             return $arrData;
         }
     }

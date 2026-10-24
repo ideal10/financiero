@@ -305,9 +305,9 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantalla">
 					<?php
 					$sqlr = "select *from tesosinrecaudossp_det where tesosinrecaudossp_det.id_recaudo=$_POST[idcomp]";
-					$_POST['dcoding'] = array();
-					$_POST['dncoding'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcoding'] = [];
+					$_POST['dncoding'] = [];
+					$_POST['dvalores'] = [];
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {
 						$_POST['dcoding'][] = $row[2];

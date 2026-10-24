@@ -12,7 +12,7 @@
         private $intPaginaNow;
         private $intInicio;
         private $strPlaca;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -82,8 +82,7 @@
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
                                 $arrConceptoVigencia = array_values(array_filter(
-                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
-                                        return $concepto['debito'] == "S";}
+                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
                                 ))[0];
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
@@ -164,8 +163,7 @@
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
                                 $arrConceptoVigencia = array_values(array_filter(
-                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),function($concepto){
-                                        return $concepto['debito'] == "S";}
+                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
                                 ))[0];
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
@@ -477,7 +475,7 @@
                 $request[$i]['nombre_tercero'] = $tercero['nombre'];
                 $request[$i]['celular'] = $tercero['celular'];
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectSearch(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strPlaca,string $strDocumento){
             $this->intPaginas = $intPaginas;
@@ -527,7 +525,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            return array("data"=>$request,"total"=>$totalPages,"full_data"=>$requestTotal);
+            return ["data"=>$request,"total"=>$totalPages,"full_data"=>$requestTotal];
         }
     }
 ?>

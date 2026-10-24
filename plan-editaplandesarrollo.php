@@ -132,13 +132,13 @@ $vigfin = $_GET['vigfin'];
 			$_POST[tipo] = $_GET[tipo];
 			$_POST[ctipo] = tipos_pd($_POST[tipo]);
 		}
-		$medi = array();
+		$medi = [];
 		if (count($_POST[mmetas]) > 0) {
 			for ($i = 0; $i < count($_POST[mmetas]); $i++) {
 				$medi[$i] = $_POST[mmetas][$i];
 			}
 		}
-		$cuanti = array();
+		$cuanti = [];
 		if (count($_POST[vmetas]) > 0) {
 			for ($i = 0; $i < count($_POST[vmetas]); $i++) {
 				$cuanti[$i] = $_POST[vmetas][$i];

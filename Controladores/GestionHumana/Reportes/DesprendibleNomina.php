@@ -81,9 +81,9 @@
                     $strCodigo = strClean($_POST['codigo']);
                     $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request);
+                        $arrResponse = ["status"=>true,"data"=>$request];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No hay datos");
+                        $arrResponse = ["status"=>false,"msg"=>"No hay datos"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -107,7 +107,7 @@
                     $totalIngresos=0;
                     $totalFondo=0;
                     $arrIngresos = [];
-                    $detalle = array_values(array_filter($request,function($e)use($nomina){return $nomina == $e['id_nom'];}));
+                    $detalle = array_values(array_filter($request,fn($e) => $nomina == $e['id_nom']));
                     
                     $arrDescuentos = $this->model->selectDescuentos($intId,$nomina);
                     foreach ($arrDescuentos as $desc) {$totalDescuentos+=$desc['total'];}
@@ -120,29 +120,29 @@
                         $totalIngresos+=$det['total'];
                         if($det['tipo_pago'] == "01"){$totalDias+=$det['dias'];}
                         if($det['total'] > 0){
-                            array_push($arrIngresos,array(
+                            array_push($arrIngresos,[
                                 "nombre"=>$det['descripcion'],
                                 "total"=>$det['total'],
-                            ));
+                            ]);
                         }
                     }
                     if($totalSalud > 0){
-                        array_push($arrDescuentos,array(
+                        array_push($arrDescuentos,[
                             "nombre"=>"APORTE A SALUD",
                             "total"=>$totalSalud,
-                        ));
+                        ]);
                     }
                     if($totalPension > 0){
-                        array_push($arrDescuentos,array(
+                        array_push($arrDescuentos,[
                             "nombre"=>"APORTE A PENSIÓN",
                             "total"=>$totalPension,
-                        ));
+                        ]);
                     }
                     if($totalFondo > 0){
-                        array_push($arrDescuentos,array(
+                        array_push($arrDescuentos,[
                             "nombre"=>"FSP",
                             "total"=>$totalFondo,
-                        ));
+                        ]);
                     }
                     /* if($totalRetencion > 0){
                         array_push($arrDescuentos,array(
@@ -154,7 +154,7 @@
                     $totalGeneralIngresos +=$totalIngresos;
                     $totalGeneralDescuentos +=$totalDescuentos;
 
-                    array_push($arrLiquidacion,array(
+                    array_push($arrLiquidacion,[
                         "titulo"=>"Nómina No. ".$detalle[0]['id_nom']." mes de ".$detalle[0]['mes']." del ".$detalle[0]['vigencia'],
                         "descripcion"=>$detalle[0]['concepto'],
                         "ingresos"=>is_array($arrIngresos) ? $arrIngresos : [],
@@ -162,7 +162,7 @@
                         "total_descuentos"=>$totalDescuentos,
                         "total_ingresos"=>$totalIngresos,
                         "total_neto"=>$totalIngresos-$totalDescuentos,
-                    ));
+                    ]);
                 }
                 $arrTercero = [
                     "nombre"=>$request[0]['documento'],
@@ -173,7 +173,7 @@
                     "total_descuentos"=>$totalGeneralDescuentos,
                     "neto"=>$totalGeneralIngresos-$totalGeneralDescuentos
                 ];
-                $arrResponse = array("data"=>$arrLiquidacion,"tercero"=>$arrTercero);
+                $arrResponse = ["data"=>$arrLiquidacion,"tercero"=>$arrTercero];
             }
             return $arrResponse;
         }

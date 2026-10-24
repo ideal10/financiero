@@ -6,7 +6,7 @@ require '../funciones.inc';
 $linkbd = conectar_v7();
 $maxVersion = ultimaVersionIngresosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 $codigo = "";
 
 
@@ -25,7 +25,7 @@ if ($action == 'get_codigos') {
     $codigo = $_POST['codigo'];
     $sql = "SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' AND version = '$maxVersion' ORDER BY codigo ASC";
     $res = mysqli_query($linkbd, $sql);
-    $codes = array();
+    $codes = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($codes, $row);
@@ -37,7 +37,7 @@ if ($action == 'get_codigos') {
 if ($action == 'show') {
     $sql = "SELECT * FROM cuentasingresosccpet_cab ORDER BY cuentasingresosccpet_cab.id_clasificador ASC";
     $res = mysqli_query($linkbd, $sql);
-    $clasificadores = array();
+    $clasificadores = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($clasificadores, $row);
@@ -68,7 +68,7 @@ if ($action == 'search') {
     $keyword = $_POST['keyword'];
     $sql = "SELECT * FROM cuentasingresosccpet_cab WHERE concat_ws(' ', nombre) LIKE '%$keyword%'";
     $res = mysqli_query($linkbd, $sql);
-    $clasificadores = array();
+    $clasificadores = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($clasificadores, $row);
@@ -82,7 +82,7 @@ if ($action == 'search_clasificador_det') {
     $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC";
     // $sql = "SELECT * FROM cuentasingresosccpet_det WHERE concat_ws(' ', id_clasificador) LIKE $id_clasificador ORDER BY id_cuentasingreso ASC";
     $res = mysqli_query($linkbd, $sql);
-    $clasificadores_det = array();
+    $clasificadores_det = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($clasificadores_det, $row);

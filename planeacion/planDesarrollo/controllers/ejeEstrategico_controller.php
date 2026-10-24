@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -26,10 +26,10 @@
 
                 $resp = $this->insertEje($data);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Guardado con exito", "id" => $resp);
+                    $arrResponse = ["status" => true, "msg" => "Guardado con exito", "id" => $resp];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -40,7 +40,7 @@
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->getSearchEje());
+                $arrResponse = ["status" => true, "data" => $this->getSearchEje()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -50,7 +50,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
-                $arrResponse = array("status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->getEje($id), "planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->getEje($id), "planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -70,10 +70,10 @@
                 $resp = $this->updateEje($data, $id);
 
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Guardado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Guardado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -86,10 +86,10 @@
                 $id = (int) $_POST["id"];
                 $resp = $this->changeStatus($id);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Eliminado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Eliminado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentarlo");
+                    $arrResponse = ["status" => false, "msg" => "Error, vuelva a intentarlo"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

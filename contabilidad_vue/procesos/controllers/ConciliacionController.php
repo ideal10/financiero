@@ -6,9 +6,9 @@
 	class ConciliacionController extends ConciliacionModel{
 		public function getData(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"cuentas"=>$this->selectCuentas()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -16,7 +16,7 @@
 		public function generate(){
 			if(!empty($_SESSION)){
 				if(empty($_POST['fecha_inicial']) || empty($_POST['fecha_final']) || empty($_POST['cuenta'])){
-					$arrResponse = array("status"=>false,"msg"=>"Error de datos");
+					$arrResponse = ["status"=>false,"msg"=>"Error de datos"];
 				}else{
 					$strFechaInicial = strClean($_POST['fecha_inicial']);
 					$strFechaFinal = strClean($_POST['fecha_final']);
@@ -114,7 +114,7 @@
 						$strFecha2 = strtotime($b['fecha']);
 						return $strFecha1 > $strFecha2;
 					});
-					$arrData = array (
+					$arrData =  [
 						"saldo_extracto"=>$saldoExtracto,
 						"diferencia"=>$diferencia,
 						"saldo_inicial"=>$intSaldoInicial,
@@ -127,8 +127,8 @@
 						"total_credito"=>$totalCredito,
 						"saldo_extracto_calculado"=>$intSaldoCalculado,
 						"data"=>$arrFilterData
-					);
-					$arrResponse = array("status"=>true,"data"=>$arrData);
+					];
+					$arrResponse = ["status"=>true,"data"=>$arrData];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
@@ -140,11 +140,11 @@
 				$json = json_decode($raw, true);
 
 				if(empty($json['fecha_inicial']) || empty($json['fecha_final']) || empty($json['cuenta']) ){
-					$arrResponse = array("status"=>false,"msg"=>"Error de datos");
+					$arrResponse = ["status"=>false,"msg"=>"Error de datos"];
 				}else{
 					$arrData = $json['data'];
 					if(!is_array($arrData)){
-						$arrResponse = array("status"=>false,"msg"=>"Los datos no son válidos.");
+						$arrResponse = ["status"=>false,"msg"=>"Los datos no son válidos."];
 					}else{
 						$strFechaInicial = strClean($json['fecha_inicial']);
 						$arrFechaInicial = explode("-",$strFechaInicial);
@@ -162,10 +162,10 @@
 							if(!empty($arrData)){
 								$this->insertDet($arrData,$strFechaInicial,$strFechaFinal);
 							}
-							$arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+							$arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
 
 						}else{
-							$arrResponse = array("status"=>false,"msg"=>"Error en la cabecera");
+							$arrResponse = ["status"=>false,"msg"=>"Error en la cabecera"];
 						}
 					}
 					echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -180,12 +180,12 @@
 				$numComp = $_POST["numComp"];
 				$fechaf = $_POST["fecha"];
 				$tipoNota = $_POST["tipoNota"];
-				$arrData = array(
+				$arrData = [
 					"status"=>true,
 					"notas"=>$this->selectNotas($cuenta, $tipoComp, $numComp, $fechaf, $tipoNota)
-				);
+				];
 			} else {
-				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
+				$arrData = ["status"=>false,"msg"=>"Error con la Sesión"];
 			}
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
@@ -211,12 +211,12 @@
 				}
 				$request = $this->insertNotas($tipoComp, $fechaf, $cuenta, $numComp, $nomComp, $registro, $tipoNota, $tipomov, $valor, $fechaaux);
 				if($request > 0){
-					$arrData = array("status"=>true,"msg"=>"Nota guardada");
+					$arrData = ["status"=>true,"msg"=>"Nota guardada"];
 				}else{
-					$arrData = array("status"=>false,"msg"=>"Error al guardar Nota");
+					$arrData = ["status"=>false,"msg"=>"Error al guardar Nota"];
 				}
 			} else {
-				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
+				$arrData = ["status"=>false,"msg"=>"Error con la Sesión"];
 			}
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
@@ -226,12 +226,12 @@
 				$numID = $_POST["numID"];
 				$request = $this->delNotas($numID);
 				if($request > 0){
-					$arrData = array("status"=>true,"msg"=>"Nota guardada");
+					$arrData = ["status"=>true,"msg"=>"Nota guardada"];
 				}else{
-					$arrData = array("status"=>false,"msg"=>"Error al guardar Nota");
+					$arrData = ["status"=>false,"msg"=>"Error al guardar Nota"];
 				}
 			} else {
-				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
+				$arrData = ["status"=>false,"msg"=>"Error con la Sesión"];
 			}
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
@@ -240,11 +240,11 @@
 			$strFechaInicial = strClean($_POST['fecha_inicial']);
 			$strFechaFinal = strClean($_POST['fecha_final']);
 			$strCuenta = strClean($_POST['cuenta']);
-			$arrData = array(
+			$arrData = [
 				"status"=>true,
 				"extractos"=>$this->selectExtracto($strFechaInicial, $strFechaFinal, $strCuenta),
 				"arrExtractos"=>$this->dataExtractos($strFechaInicial, $strFechaFinal, $strCuenta)
-			);
+			];
 			if (!empty($arrData['extractos']['archivo']) ) {
 
 				$extracto = $arrData['extractos']['archivo'];
@@ -273,12 +273,12 @@
 				$numID = $_POST["numID"];
 				$request = $this->delExtracto($numID);
 				if($request > 0){
-					$arrData = array("status"=>true,"msg"=>"Extracto Eliminado");
+					$arrData = ["status"=>true,"msg"=>"Extracto Eliminado"];
 				}else{
-					$arrData = array("status"=>false,"msg"=>"Error al intentar eliminar extracto");
+					$arrData = ["status"=>false,"msg"=>"Error al intentar eliminar extracto"];
 				}
 			} else {
-				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
+				$arrData = ["status"=>false,"msg"=>"Error con la Sesión"];
 			}
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
@@ -311,12 +311,12 @@
 					$this->montarArchivo($_FILES['pdf_extracto'], $ruta_descarga, $extracto);
 
 					$this->infoArchivo($consec, $strCuenta, $extracto, $intValorSaldo, $strFechaInicial, $strFechaFinal, $strUsuario, $strFechahoy, $intValorSaldoCalculado, $intValorSaldoDiferencia);
-					$arrData = array("status"=>true,"msg"=>"Extracto guardado");
+					$arrData = ["status"=>true,"msg"=>"Extracto guardado"];
 				} else {
-					$arrData = array("status"=>false,"msg"=>"No se guardo el extracto");
+					$arrData = ["status"=>false,"msg"=>"No se guardo el extracto"];
 				}
 			} else {
-				$arrData = array("status"=>false,"msg"=>"No se guardo el extracto");
+				$arrData = ["status"=>false,"msg"=>"No se guardo el extracto"];
 			}
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();

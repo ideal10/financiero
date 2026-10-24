@@ -3,7 +3,7 @@
     require '../../validaciones.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action="show";
 
@@ -18,12 +18,12 @@
                 //var_dump($_GET);
                 $acuerdo =$_GET['acuerdo'];
 
-                $ingresosCodigos = array();
-                $nombreRubro = array();
-                $nombreFuente = array();
-                $nombreVigenciaGasto = array();
-                $nombrePoliticaPublica = array();
-                $nombreClasificador = array();
+                $ingresosCodigos = [];
+                $nombreRubro = [];
+                $nombreFuente = [];
+                $nombreVigenciaGasto = [];
+                $nombrePoliticaPublica = [];
+                $nombreClasificador = [];
 
                 $sqlReduccionIngresos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '1%' ORDER BY id ";
                 $resReduccionIngresos = mysqli_query($linkbd,$sqlReduccionIngresos);
@@ -113,13 +113,13 @@
 
                 //Llenado de Gastos
 
-                $gastosCodigos = array();
-                $nombreRubro = array();
-                $nombreFuente = array();
-                $nombreVigencia = array();
-                $nombrePolitica = array();
-                $nombreMeta = array();
-                $nombreClasificador = array();
+                $gastosCodigos = [];
+                $nombreRubro = [];
+                $nombreFuente = [];
+                $nombreVigencia = [];
+                $nombrePolitica = [];
+                $nombreMeta = [];
+                $nombreClasificador = [];
                 
                 $sqlReduccionGastos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '2%' ORDER BY id ";
                 $resReduccionGastos = mysqli_query($linkbd, $sqlReduccionGastos);
@@ -247,8 +247,8 @@
 
                 $sqlProyectosProductos = "SELECT sector,programa,subprograma,producto,indicador,valortotal FROM ccpproyectospresupuesto_productos WHERE codproyecto = $id AND estado = 'S'";
                 $resProyectosProductos = mysqli_query($linkbd,$sqlProyectosProductos);
-                $codigos = array();
-                $nombres = array();
+                $codigos = [];
+                $nombres = [];
                 while($rowProyectosProductos = mysqli_fetch_row($resProyectosProductos))
                 {
                     $sqlNombres = "SELECT S.nombre,P.nombre,P.nombre_subprograma,U.nombre,PR.producto,PR.indicador_producto FROM ccpetsectores S, ccpetprogramas P, pptouniejecu U, ccpetproductos PR WHERE S.codigo = $rowProyectosProductos[0] AND P.codigo = $rowProyectosProductos[1] AND P.codigo_subprograma = $rowProyectosProductos[2] AND U.id_cc = '$unidadEjercutora' AND PR.cod_producto = $rowProyectosProductos[3] AND PR.codigo_indicador = $rowProyectosProductos[4] ";
@@ -262,8 +262,8 @@
                 }
 
                 $sqlPresupuesto = "SELECT rubro,medio_pago,valorcsf,valorssf,clasificacion,subclase,subproducto,id_fuente,indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = $id ";
-                $presupuestoGasto = array();
-                $nombresCCPET = array();
+                $presupuestoGasto = [];
+                $nombresCCPET = [];
                 $resPresupuesto = mysqli_query($linkbd,$sqlPresupuesto);
                 while($rowPresupuesto = mysqli_fetch_row($resPresupuesto))
                 {
@@ -1151,7 +1151,7 @@
             {
                 $sql = "SELECT codigo,nombre,tipo FROM cuentasccpet WHERE codigo NOT LIKE '%2.3%' ";
                 $res = mysqli_query($linkbd,$sql);
-                $codigos = array();
+                $codigos = [];
                 while($row = mysqli_fetch_row($res))
                 {
                     array_push($codigos, $row);
@@ -1171,7 +1171,7 @@
                 $numidecla=count($idclasificador);
                 if($numidecla > 0)
                 {
-                    $codigos = array();
+                    $codigos = [];
                     for($x=0;$x < $numidecla;$x++)
                     {
                         if($idclasificador[$x]!='')
@@ -1224,7 +1224,7 @@
 			{
 				$sql="SELECT * FROM ccpet_metapdm ORDER BY id";
 				$res=mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -1236,7 +1236,7 @@
                 {
                     $sqlProyectos = "SELECT id,nombre,descripcion,valortotal,idunidadej,codigo,vigencia FROM ccpproyectospresupuesto WHERE estado = 'S' ORDER BY id ";
                     $resProyectos = mysqli_query($linkbd,$sqlProyectos);
-                    $codigos = array();
+                    $codigos = [];
     
                     while($rowProyectos = mysqli_fetch_row($resProyectos))
                     {

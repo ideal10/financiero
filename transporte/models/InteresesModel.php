@@ -15,7 +15,7 @@
         private $intPaginaNow;
         private $intInicio;
         private $arrMeses;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->arrMeses = [
                 1=>"Enero",
@@ -96,7 +96,7 @@
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['mes'] = $this->arrMeses[$request[$i]['mes']];
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectVigencias(){
             $sql = "SELECT vigencia FROM interes GROUP BY vigencia ORDER BY vigencia DESC";

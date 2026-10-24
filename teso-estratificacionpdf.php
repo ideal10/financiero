@@ -7,7 +7,7 @@
    	date_default_timezone_set("America/Bogota");
 	class PDF extends FPDF
 	{
-		function Header()
+		public function Header()
 		{	
   			$linkbd=conectar_bd();	
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
@@ -41,7 +41,7 @@
 			$this->MultiCell(105.7,4,'',0,'L');		
 			$this->SetFont('times','B',10);
 		}
-		function Footer()
+		public function Footer()
 		{
 			$totalineas=count((array) $_POST['codcath']);
 			$ntotap=ceil($totalineas / 30);

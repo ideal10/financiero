@@ -38,7 +38,7 @@ if (!isset($_SESSION["usuario"])) {
 		//login correcto
 		session_start();
 		$_SESSION["vigencia"] = $vigencia;
-		$_SESSION["usuario"] = array();
+		$_SESSION["usuario"] = [];
 		//session_register("usuario");
 		//$usuario=array();
 		$_SESSION["usuario"] = $user;
@@ -54,7 +54,7 @@ if (!isset($_SESSION["usuario"])) {
 		//$nivel="";
 		//$nivel=$niv;
 		//$_SESSION["linkset"]=array();
-		$_SESSION["linkmod"] = array();
+		$_SESSION["linkmod"] = [];
 		if ($dirfoto == "") {
 			$_SESSION["fotousuario"] = "imagenes/usuario_on.png";
 		} else {

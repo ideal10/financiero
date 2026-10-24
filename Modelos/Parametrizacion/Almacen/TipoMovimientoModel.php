@@ -1,6 +1,6 @@
 <?php
     class TipoMovimientoModel extends Mysql {
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -30,7 +30,7 @@
 
             $codigoRev = $codigo + 200;
 
-            return array("codigo"=>$codigo,"codigo_rev"=>$codigoRev);
+            return ["codigo"=>$codigo,"codigo_rev"=>$codigoRev];
         }
 
         public function insertTipoMovimiento($params) {

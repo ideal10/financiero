@@ -15,7 +15,7 @@
             meta => codigo de meta
             */
 
-            $con = isset($parametros['con']) ? $parametros['con'] : getConexion();
+            $con = $parametros['con'] ?? getConexion();
             $inicial = 0;
             $adicion = 0;
             $reduccion = 0;
@@ -321,15 +321,15 @@
             $id = $data['id'];
             $vigencia = $data['vigencia'];
             $fecha = $data['fecha'];
-            $cuenta = isset($data['cuenta']) ? $data['cuenta'] : "%";
-            $fuente = isset($data['fuente']) ? $data['fuente'] : "%";
-            $cpc = isset($data['cpc']) ? $data['cpc'] : "%";
-            $indicador = isset($data['indicador']) ? $data['indicador'] : "%";
-            $bpin = isset($data['bpin']) ? $data['bpin'] : "%";
-            $dependencia = isset($data['dependencia']) ? $data['dependencia'] : "%";
-            $medioPago = isset($data['medio_pago']) ? $data['medio_pago'] : "%";
-            $vigenciaGasto = isset($data['vigencia_gasto']) ? $data['vigencia_gasto'] : "%";
-            $detalleSectorial = isset($data['detalle_sectorial']) ? $data['detalle_sectorial'] : "%";
+            $cuenta = $data['cuenta'] ?? "%";
+            $fuente = $data['fuente'] ?? "%";
+            $cpc = $data['cpc'] ?? "%";
+            $indicador = $data['indicador'] ?? "%";
+            $bpin = $data['bpin'] ?? "%";
+            $dependencia = $data['dependencia'] ?? "%";
+            $medioPago = $data['medio_pago'] ?? "%";
+            $vigenciaGasto = $data['vigencia_gasto'] ?? "%";
+            $detalleSectorial = $data['detalle_sectorial'] ?? "%";
             
             $con = getConexion();
             $sql = "SELECT fx_ccpet_saldodisponibilidad(
@@ -386,7 +386,7 @@
                     ]; 
                     $request = $request[$tipo];
                 }
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = [];
             }
             return $request;

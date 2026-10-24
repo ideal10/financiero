@@ -9,7 +9,7 @@
 	class MYPDF extends TCPDF 
 	{
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{	
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -70,7 +70,7 @@
 			$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Helvetica','I',10);

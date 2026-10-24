@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -34,7 +34,7 @@
             $crit2 = "AND TB2.codigo_vigenciag = '$vigenciaDelGasto'";
         }
 
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
         $critNumContrato = '';
@@ -223,7 +223,7 @@
             $rowFecha = mysqli_fetch_assoc($resFecha);
             $fechaCdp = $rowFecha['fecha'];
 
-            $det = array();
+            $det = [];
             array_push($det, $row['consvigencia']);
             array_push($det, $rubro);
             array_push($det, str_replace($comas, "", $nombreRubro));
@@ -251,7 +251,7 @@
     if($action == 'vigenciasDelGasto'){
         $sql = "SELECT * FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
         $res = mysqli_query($linkbd, $sql);
-        $vigenciasDelGasto = array();
+        $vigenciasDelGasto = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($vigenciasDelGasto, $row);
