@@ -14,7 +14,7 @@
 	$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells('A1:U1')
 		->mergeCells('A2:U2')
-  		->setCellValue('A1', 'ACTIVO FIJO'.$_POST[orden])
+  		->setCellValue('A1', 'ACTIVO FIJO'.$_POST['orden'])
      	->setCellValue('A2', 'INFORMACION GENERAL');
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
@@ -85,50 +85,50 @@
 	
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray([utf8_encode('Placa'),utf8_encode('Clase'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Prototipo'),utf8_encode('Area'),'Ubicacion',utf8_encode('Centro Costos'),utf8_encode('Disposicion'),utf8_encode('Fecha Activacion'),'Nombre','Referencia','Modelo',utf8_encode('Serial'),'Unidad de Medida','Fecha Compra','Depreciacion','Estado','Foto','Ficha','Valor'],NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	//**************************************************************************************************************************************
 	$cont=4;
-	for ($x=0;$x< count($_POST[dclase]);$x++)
+	for ($x=0;$x< count($_POST['dclase']);$x++)
 	{
 		
 		$link=conectar_bd();
-		$sqlr="SELECT * from acti_clase where estado='S' and id='".$_POST[dclase][$x]."'";
+		$sqlr="SELECT * from acti_clase where estado='S' and id='".$_POST['dclase'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row =mysql_fetch_row($resp);
 
-		$sqlr="SELECT * from acti_grupo where estado='S' and id_clase='".$_POST[dclase][$x]."' and id='".$_POST[dgrupo][$x]."'";
+		$sqlr="SELECT * from acti_grupo where estado='S' and id_clase='".$_POST['dclase'][$x]."' and id='".$_POST['dgrupo'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row1 =mysql_fetch_row($resp);
 
-		$sqlr="SELECT * from acti_tipo_cab where estado='S' and id='".$_POST[dtipo][$x]."'";
+		$sqlr="SELECT * from acti_tipo_cab where estado='S' and id='".$_POST['dtipo'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row2 =mysql_fetch_row($resp);
 
-		$sqlr="SELECT * from acti_prototipo where estado='S' and id='".$_POST[dproto][$x]."'";
+		$sqlr="SELECT * from acti_prototipo where estado='S' and id='".$_POST['dproto'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row3 =mysql_fetch_row($resp);
 
-		$sqlr="Select * from planacareas where planacareas.estado='S' and codarea='".$_POST[darea][$x]."'";
+		$sqlr="Select * from planacareas where planacareas.estado='S' and codarea='".$_POST['darea'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row4 =mysql_fetch_row($resp);
 
-		$sqlr="Select * from actiubicacion where estado='S' and id_cc='".$_POST[dubi][$x]."'";
+		$sqlr="Select * from actiubicacion where estado='S' and id_cc='".$_POST['dubi'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row5 =mysql_fetch_row($resp);
 
-		$sqlr="select *from centrocosto where estado='S' and id_cc='".$_POST[dccs][$x]."'";
+		$sqlr="select *from centrocosto where estado='S' and id_cc='".$_POST['dccs'][$x]."'";
 		$resp = mysql_query($sqlr,$link);
 		$row6 =mysql_fetch_row($resp);
 
-		$sqlr="select estadoactivo from acticrearact_det where codigo='".$_POST[orden]."' and tipo_mov='101'";
+		$sqlr="select estadoactivo from acticrearact_det where codigo='".$_POST['orden']."' and tipo_mov='101'";
 		$resp = mysql_query($sqlr,$link);
 		$row7 =mysql_fetch_row($resp);
 
 		$objWorksheet = $objPHPExcel->getActiveSheet();
-		$objWorksheet->fromArray([$_POST[dplaca][$x],$_POST[dclase][$x].' - '.$row[1],$_POST[dgrupo][$x].' - '.$row1[2],$_POST[dtipo][$x].' - '.$row2[1],$_POST[dproto][$x].' - '.$row3[1],$_POST[darea][$x].' - '.$row4[1],$_POST[dubi][$x].' - '.$row5[1],$_POST[dccs][$x]." - ".$row6[1],$_POST[ddispo][$x],$_POST[dfecact][$x],$_POST[dnombre][$x],$_POST[dref][$x],$_POST[dmodelo][$x],$_POST[dserial][$x],$_POST[dumed][$x],$_POST[dfecom][$x],$_POST[danio][$x],$_POST[destado][$x],$_POST[dfoto][$x],$_POST[dficha][$x],$_POST[dvalor][$x]],NULL,"A$cont");
+		$objWorksheet->fromArray([$_POST['dplaca'][$x],$_POST['dclase'][$x].' - '.$row[1],$_POST['dgrupo'][$x].' - '.$row1[2],$_POST['dtipo'][$x].' - '.$row2[1],$_POST['dproto'][$x].' - '.$row3[1],$_POST['darea'][$x].' - '.$row4[1],$_POST['dubi'][$x].' - '.$row5[1],$_POST['dccs'][$x]." - ".$row6[1],$_POST['ddispo'][$x],$_POST['dfecact'][$x],$_POST['dnombre'][$x],$_POST['dref'][$x],$_POST['dmodelo'][$x],$_POST['dserial'][$x],$_POST['dumed'][$x],$_POST['dfecom'][$x],$_POST['danio'][$x],$_POST['destado'][$x],$_POST['dfoto'][$x],$_POST['dficha'][$x],$_POST['dvalor'][$x]],NULL,"A$cont");
 		
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:U$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
@@ -145,7 +145,7 @@
 		$objPHPExcel->getActiveSheet()-> getStyle ("A3:U3")-> getFont ()-> setBold ( true );
 		
 		$cont=$cont+1;
-		$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
+		$valact=str_replace(',','.',str_replace('.','',$_POST['dvalor'][$x]));
 		$gtotal+=$valact;
 	}
 	$objPHPExcel-> getActiveSheet ()

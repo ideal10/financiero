@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -227,86 +227,86 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="inve-ajusteentradaedita.php">
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
-		<input type="hidden" id="valortotal" name="valortotal" value="<?php echo $_POST[valortotal]; ?>" />
+		<input type="hidden" id="valortotal" name="valortotal" value="<?php echo $_POST['valortotal']; ?>" />
 
 		<?php
-		if ($_GET[codi] != "") {
-			$_POST[codigo] = $_GET[codi];
-			$_POST[ncomp] = $_GET[codi];
+		if ($_GET['codi'] != "") {
+			$_POST['codigo'] = $_GET['codi'];
+			$_POST['ncomp'] = $_GET['codi'];
 			$total = 0;
-			$_POST[totalinv] = 0;
+			$_POST['totalinv'] = 0;
 		}
 
 		//if ($_POST[oculto]=="")
 		//{
-		unset($_POST[agcodigo]);
-		unset($_POST[agtercerop]);
-		unset($_POST[agntercerop]);
-		unset($_POST[agcargop]);
-		$_POST[agcodigo] = array_values($_POST[agcodigo]);
-		$_POST[agtercerop] = array_values($_POST[agtercerop]);
-		$_POST[agntercerop] = array_values($_POST[agntercerop]);
-		$_POST[agcargop] = array_values($_POST[agcargop]);
+		unset($_POST['agcodigo']);
+		unset($_POST['agtercerop']);
+		unset($_POST['agntercerop']);
+		unset($_POST['agcargop']);
+		$_POST['agcodigo'] = array_values($_POST['agcodigo']);
+		$_POST['agtercerop'] = array_values($_POST['agtercerop']);
+		$_POST['agntercerop'] = array_values($_POST['agntercerop']);
+		$_POST['agcargop'] = array_values($_POST['agcargop']);
 
 		$sqlr = "SELECT MAX(id) FROM almactoajustesal";
 		$resp = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($resp);
-		$_POST[maximo] = $r[0];
+		$_POST['maximo'] = $r[0];
 
 		$sqlr = "SELECT * FROM almactoajustesal WHERE id='$_POST[ncomp]'";
 		//echo $sqlr;
 		$resp = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($resp);
 
-		$_POST[fecha] = date('d/m/Y', strtotime($row[1]));
-		$_POST[tercero] = $row[2];
-		$_POST[centrocosto] = $row[10];
-		$_POST[ntercero] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[3]);
-		$_POST[valort] = $row[4];
-		$_POST[ciudad] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[5]);
-		$_POST[lugarfi] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[6]);
-		$_POST[motivo] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[7]);
-		$_POST[otdetalles] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[8]);
-		$_POST[estadogn] = $row[9];
+		$_POST['fecha'] = date('d/m/Y', strtotime($row[1]));
+		$_POST['tercero'] = $row[2];
+		$_POST['centrocosto'] = $row[10];
+		$_POST['ntercero'] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[3]);
+		$_POST['valort'] = $row[4];
+		$_POST['ciudad'] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[5]);
+		$_POST['lugarfi'] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[6]);
+		$_POST['motivo'] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[7]);
+		$_POST['otdetalles'] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[8]);
+		$_POST['estadogn'] = $row[9];
 		$sqlr = "SELECT id,documento,nombre,cargo FROM almactoajustesalpartici WHERE idacto='$_POST[ncomp]' AND estado='S'";
 		$resp = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($resp)) {
-			$_POST[agcodigo][] = $row[0];
-			$_POST[agtercerop][] = $row[1];
-			$_POST[agntercerop][] = $row[2];
-			$_POST[agcargop][] = $row[3];
+			$_POST['agcodigo'][] = $row[0];
+			$_POST['agtercerop'][] = $row[1];
+			$_POST['agntercerop'][] = $row[2];
+			$_POST['agcargop'][] = $row[3];
 		}
 		$sqlr = "SELECT id,codigo,descripcion,unumedida,cantidad,valor FROM almactoajustesalarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
 		$resp = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($resp)) {
-			$_POST[agcodigoart][] = $row[1];
-			$_POST[agdescripcion][] = $row[2];
-			$_POST[agunimedida][] = $row[3];
-			$_POST[agcantidad][] = $row[4];
-			$_POST[agvalor][] = $row[5];
-			$_POST[agvalortotal][] = $row[5] * $row[4];
+			$_POST['agcodigoart'][] = $row[1];
+			$_POST['agdescripcion'][] = $row[2];
+			$_POST['agunimedida'][] = $row[3];
+			$_POST['agcantidad'][] = $row[4];
+			$_POST['agvalor'][] = $row[5];
+			$_POST['agvalortotal'][] = $row[5] * $row[4];
 		}
-		$_POST[partielimina] = "";
-		$_POST[articelimina] = "";
-		$_POST[tabgroup1] = 1;
+		$_POST['partielimina'] = "";
+		$_POST['articelimina'] = "";
+		$_POST['tabgroup1'] = 1;
 		//}
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
-		if ($_POST[bt] == '2') {
-			$nresul = buscatercero($_POST[tercerop]);
+		if ($_POST['bt'] == '2') {
+			$nresul = buscatercero($_POST['tercerop']);
 			if ($nresul != '') {
-				$_POST[ntercerop] = $nresul;
+				$_POST['ntercerop'] = $nresul;
 			} else {
-				$_POST[ntercerop] = "";
+				$_POST['ntercerop'] = "";
 			}
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -322,30 +322,30 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">.: Consecutivo:</td>
-				<input type="hidden" name="ncomp" value="<?php echo $_POST[ncomp] ?>" />
-				<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" />
-				<td style="width:10%;"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">&nbsp;<input type="text" id="codigo" name="codigo" style="width:60%; text-align:center" value="<?php echo $_POST[codigo] ?>" readonly />&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut" /></td>
+				<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp'] ?>" />
+				<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" />
+				<td style="width:10%;"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">&nbsp;<input type="text" id="codigo" name="codigo" style="width:60%; text-align:center" value="<?php echo $_POST['codigo'] ?>" readonly />&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut" /></td>
 				<td class="saludo1" style="width:9%;">.: Fecha Registro:</td>
-				<td style="width:13%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
+				<td style="width:13%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
 				<td class="saludo1" style="width:10%;">.: Tercero:</td>
-				<td style="width:12%;"><input type="text" id="tercero" name="tercero" style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')" />&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros" /></td>
-				<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
+				<td style="width:12%;"><input type="text" id="tercero" name="tercero" style="width:80%; text-align:center" value="<?php echo $_POST['tercero'] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')" />&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros" /></td>
+				<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST['ntercero'] ?>" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Valor Total:</td>
-				<td><input type="text" id="valort" name="valort" style="width:100%;" value="<?php echo $_POST[valort] ?>" /></td>
+				<td><input type="text" id="valort" name="valort" style="width:100%;" value="<?php echo $_POST['valort'] ?>" /></td>
 				<td class="saludo1">.: Ciudad:</td>
-				<td><input type="text" id="ciudad" name="ciudad" style="width:100%;" value="<?php echo $_POST[ciudad] ?>" /></td>
+				<td><input type="text" id="ciudad" name="ciudad" style="width:100%;" value="<?php echo $_POST['ciudad'] ?>" /></td>
 				<td class="saludo1">.: Lugar f&iacute;sico:</td>
-				<td colspan="2"><input type="text" id="lugarfi" name="lugarfi" style="width:100%;" value="<?php echo $_POST[lugarfi] ?>" /></td>
+				<td colspan="2"><input type="text" id="lugarfi" name="lugarfi" style="width:100%;" value="<?php echo $_POST['lugarfi'] ?>" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Motivo:</td>
-				<td colspan="6"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[motivo] ?>" /></td>
+				<td colspan="6"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['motivo'] ?>" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Otros Detalles:</td>
-				<td colspan="6"><input type="text" id="otdetalles" name="otdetalles" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[otdetalles] ?>" /></td>
+				<td colspan="6"><input type="text" id="otdetalles" name="otdetalles" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['otdetalles'] ?>" /></td>
 			</tr>
 		</table>
 		<div class="tabscontra" style="height:54%; width:99.6%">
@@ -356,13 +356,13 @@ date_default_timezone_set("America/Bogota");
 					<table class='inicio' align='center' width='99%'>
 						<tr>
 							<td class="saludo1" style="width:10%;">.: Terceros:</td>
-							<td style="width:12%;"><input type="text" id="tercerop" name="tercerop" style="width:80%; text-align:center;" value="<?php echo $_POST[tercerop] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('02')" />&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercerop','ntercerop'); " class="icobut" title="Lista de Terceros" /></td>
-							<td style="width:40%;"><input type="text" id="ntercerop" name="ntercerop" style="width:100%; text-align:center;" value="<?php echo $_POST[ntercerop] ?>" readonly /></td>
+							<td style="width:12%;"><input type="text" id="tercerop" name="tercerop" style="width:80%; text-align:center;" value="<?php echo $_POST['tercerop'] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('02')" />&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercerop','ntercerop'); " class="icobut" title="Lista de Terceros" /></td>
+							<td style="width:40%;"><input type="text" id="ntercerop" name="ntercerop" style="width:100%; text-align:center;" value="<?php echo $_POST['ntercerop'] ?>" readonly /></td>
 							<td><em class="botonflecha" onClick="agregardetalle('01')">Agregar</em></td>
 						</tr>
 						<tr>
 							<td class="saludo1">.: Cargo</td>
-							<td colspan="2"><input type="text" id="cargop" name="cargop" style="width:100%;" value="<?php echo $_POST[cargop] ?>" /></td>
+							<td colspan="2"><input type="text" id="cargop" name="cargop" style="width:100%;" value="<?php echo $_POST['cargop'] ?>" /></td>
 						</tr>
 					</table>
 					<div class="subpantalla" style="height:79%; width:99.5%;overflow-x:hidden;">
@@ -378,30 +378,30 @@ date_default_timezone_set("America/Bogota");
 								<td class="titulos2" style="width:5%;">Eliminar</td>
 							</tr>
 							<?php
-							if ($_POST[tipoelimina] == '1') {
-								$posi = $_POST[elimina];
-								if ($_POST[partielimina] == "") {
-									$_POST[partielimina] = $_POST[agcodigo][$posi];
+							if ($_POST['tipoelimina'] == '1') {
+								$posi = $_POST['elimina'];
+								if ($_POST['partielimina'] == "") {
+									$_POST['partielimina'] = $_POST['agcodigo'][$posi];
 								} else {
-									$_POST[partielimina] = "<->" . $_POST[agcodigo][$posi];
+									$_POST['partielimina'] = "<->" . $_POST['agcodigo'][$posi];
 								}
-								unset($_POST[agcodigo][$posi]);
-								unset($_POST[agtercerop][$posi]);
-								unset($_POST[agntercerop][$posi]);
-								unset($_POST[agcargop][$posi]);
-								$_POST[agcodigo] = array_values($_POST[agcodigo]);
-								$_POST[agtercerop] = array_values($_POST[agtercerop]);
-								$_POST[agntercerop] = array_values($_POST[agntercerop]);
-								$_POST[agcargop] = array_values($_POST[agcargop]);
-								$_POST[elimina] = '';
-								$_POST[tipoelimina] = '';
+								unset($_POST['agcodigo'][$posi]);
+								unset($_POST['agtercerop'][$posi]);
+								unset($_POST['agntercerop'][$posi]);
+								unset($_POST['agcargop'][$posi]);
+								$_POST['agcodigo'] = array_values($_POST['agcodigo']);
+								$_POST['agtercerop'] = array_values($_POST['agtercerop']);
+								$_POST['agntercerop'] = array_values($_POST['agntercerop']);
+								$_POST['agcargop'] = array_values($_POST['agcargop']);
+								$_POST['elimina'] = '';
+								$_POST['tipoelimina'] = '';
 							}
-							if ($_POST[agregadet] == '01') {
-								$_POST[agcodigo][] = "N";
-								$_POST[agtercerop][] = $_POST[tercerop];
-								$_POST[agntercerop][] = $_POST[ntercerop];
-								$_POST[agcargop][] = $_POST[cargop];
-								$_POST[agregadet] = 0;
+							if ($_POST['agregadet'] == '01') {
+								$_POST['agcodigo'][] = "N";
+								$_POST['agtercerop'][] = $_POST['tercerop'];
+								$_POST['agntercerop'][] = $_POST['ntercerop'];
+								$_POST['agcargop'][] = $_POST['cargop'];
+								$_POST['agregadet'] = 0;
 								echo "
 										<script>
 											document.getElementById('tercerop').value='';
@@ -411,18 +411,18 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST[agtercerop]);
+							$conparti = count($_POST['agtercerop']);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
-										<input type='hidden' name='agcodigo[]' value='" . $_POST[agcodigo][$x] . "'/>
-										<input type='hidden' name='agtercerop[]' value='" . $_POST[agtercerop][$x] . "'/>
-										<input type='hidden' name='agntercerop[]' value='" . $_POST[agntercerop][$x] . "'/>
-										<input type='hidden' name='agcargop[]' value='" . $_POST[agcargop][$x] . "'/>
+										<input type='hidden' name='agcodigo[]' value='" . $_POST['agcodigo'][$x] . "'/>
+										<input type='hidden' name='agtercerop[]' value='" . $_POST['agtercerop'][$x] . "'/>
+										<input type='hidden' name='agntercerop[]' value='" . $_POST['agntercerop'][$x] . "'/>
+										<input type='hidden' name='agcargop[]' value='" . $_POST['agcargop'][$x] . "'/>
 										<tr class='$iter'>
 											<td>" . ($x + 1) . "</td>
-											<td>" . $_POST[agtercerop][$x] . "</td>
-											<td>" . $_POST[agntercerop][$x] . "</td>
-											<td >" . $_POST[agcargop][$x] . "</td>
+											<td>" . $_POST['agtercerop'][$x] . "</td>
+											<td>" . $_POST['agntercerop'][$x] . "</td>
+											<td >" . $_POST['agcargop'][$x] . "</td>
 											<td style='text-align:center;' onclick=\"eliminar($x,'2')\"><img src='imagenes/del.png' class='icoop'></td>
 										</tr>";
 								$aux = $iter;
@@ -444,11 +444,11 @@ date_default_timezone_set("America/Bogota");
 								Articulo:
 							</td>
 							<td style="width:10%;">
-								<input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar1('1');" style="width:80%" />&nbsp;<img class="icobut" src="imagenes/find02.png" title="Lista de Articulos" onClick="despliegamodal2('visible','3')" />
-								<input type="hidden" name="unsart" id="unsart" value="<?php echo $_POST[unsart] ?>" />
+								<input type="text" name="articulo" id="articulo" value="<?php echo $_POST['articulo'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar1('1');" style="width:80%" />&nbsp;<img class="icobut" src="imagenes/find02.png" title="Lista de Articulos" onClick="despliegamodal2('visible','3')" />
+								<input type="hidden" name="unsart" id="unsart" value="<?php echo $_POST['unsart'] ?>" />
 							</td>
 							<td colspan="2">
-								<input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo] ?>" style="width:100%;text-transform:uppercase" readonly />
+								<input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST['narticulo'] ?>" style="width:100%;text-transform:uppercase" readonly />
 							</td>
 							<td class="saludo1" style="width:10%;">.: Unidad de Medida:</td>
 							<?php
@@ -456,17 +456,17 @@ date_default_timezone_set("America/Bogota");
 							$resp = view($sqlr);
 
 							?>
-							<td style="width:20%;"><input type="text" id="unimedida" name="unimedida" style="width:100%;" value="<?php echo  $resp[0][unidad]; ?>" readonly /></td>
+							<td style="width:20%;"><input type="text" id="unimedida" name="unimedida" style="width:100%;" value="<?php echo  $resp[0]['unidad']; ?>" readonly /></td>
 							<td><em class="botonflecha" onClick="agregardetalle('02')">Agregar</em></td>
 						</tr>
 						<tr>
 							<td class="saludo1">.: Cantidad:</td>
-							<td style="width:10%;"><input type="text" id="cantidad" name="cantidad" style="width:100%;" value="<?php echo $_POST[cantidad]; ?>" onKeyPress="javascript:return solonumeros(event)" /></td>
+							<td style="width:10%;"><input type="text" id="cantidad" name="cantidad" style="width:100%;" value="<?php echo $_POST['cantidad']; ?>" onKeyPress="javascript:return solonumeros(event)" /></td>
 							<td class="saludo1" style="width:7%;">.: Valor:</td>
-							<td><input type="text" id="valor" name="valor" style="width:100%;" value="<?php echo $_POST[valor]; ?>" onKeyPress="javascript:return solonumeros(event)" /></td>
+							<td><input type="text" id="valor" name="valor" style="width:100%;" value="<?php echo $_POST['valor']; ?>" onKeyPress="javascript:return solonumeros(event)" /></td>
 							<td class="saludo1">.: Total en Inventario:</td>
 							<td>
-								<input type="text" id="totalinv" name="totalinv" style="width:100%;" value="<?php echo $_POST[totalinv]; ?>" onKeyPress="javascript:return solonumeros(event)" readonly />
+								<input type="text" id="totalinv" name="totalinv" style="width:100%;" value="<?php echo $_POST['totalinv']; ?>" onKeyPress="javascript:return solonumeros(event)" readonly />
 							</td>
 						</tr>
 					</table>
@@ -486,34 +486,34 @@ date_default_timezone_set("America/Bogota");
 								<td class="titulos2" style="width:5%;">Eliminar</td>
 							</tr>
 							<?php
-							if ($_POST[tipoelimina] == '2') {
-								$posi = $_POST[elimina];
-								unset($_POST[agcodigoart][$posi]);
-								unset($_POST[agdescripcion][$posi]);
-								unset($_POST[agunimedida][$posi]);
-								unset($_POST[agcantidad][$posi]);
-								unset($_POST[agvalor][$posi]);
-								unset($_POST[agvalortotal][$posi]);
+							if ($_POST['tipoelimina'] == '2') {
+								$posi = $_POST['elimina'];
+								unset($_POST['agcodigoart'][$posi]);
+								unset($_POST['agdescripcion'][$posi]);
+								unset($_POST['agunimedida'][$posi]);
+								unset($_POST['agcantidad'][$posi]);
+								unset($_POST['agvalor'][$posi]);
+								unset($_POST['agvalortotal'][$posi]);
 
-								$_POST[agcodigoart] = array_values($_POST[agcodigoart]);
-								$_POST[agdescripcion] = array_values($_POST[agdescripcion]);
-								$_POST[agunimedida] = array_values($_POST[agunimedida]);
-								$_POST[agcantidad] = array_values($_POST[agcantidad]);
-								$_POST[agvalor] = array_values($_POST[agvalor]);
-								$_POST[agvalortotal] = array_values($_POST[agvalortotal]);
+								$_POST['agcodigoart'] = array_values($_POST['agcodigoart']);
+								$_POST['agdescripcion'] = array_values($_POST['agdescripcion']);
+								$_POST['agunimedida'] = array_values($_POST['agunimedida']);
+								$_POST['agcantidad'] = array_values($_POST['agcantidad']);
+								$_POST['agvalor'] = array_values($_POST['agvalor']);
+								$_POST['agvalortotal'] = array_values($_POST['agvalortotal']);
 
-								$_POST[elimina] = '';
-								$_POST[tipoelimina] = '';
+								$_POST['elimina'] = '';
+								$_POST['tipoelimina'] = '';
 							}
-							if ($_POST[agregadet] == '02') {
-								$_POST[agcodigoart][] = $_POST[articulo];
-								$_POST[agdescripcion][] = $_POST[narticulo];
-								$_POST[agunimedida][] = $_POST[unimedida];
-								$_POST[agcantidad][] = $_POST[cantidad];
-								$_POST[agvalor][] = $_POST[valor];
-								$_POST[agvalortotal][] = ($_POST[cantidad] * $_POST[valor]);
+							if ($_POST['agregadet'] == '02') {
+								$_POST['agcodigoart'][] = $_POST['articulo'];
+								$_POST['agdescripcion'][] = $_POST['narticulo'];
+								$_POST['agunimedida'][] = $_POST['unimedida'];
+								$_POST['agcantidad'][] = $_POST['cantidad'];
+								$_POST['agvalor'][] = $_POST['valor'];
+								$_POST['agvalortotal'][] = ($_POST['cantidad'] * $_POST['valor']);
 
-								$_POST[agregadet] = 0;
+								$_POST['agregadet'] = 0;
 								echo "
 										<script>
 											document.getElementById('articulo').value='';
@@ -526,26 +526,26 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST[agdescripcion]);
+							$conparti2 = count($_POST['agdescripcion']);
 							for ($x = 0; $x < $conparti2; $x++) {
-								$total += ($_POST[agvalortotal][$x]);
+								$total += ($_POST['agvalortotal'][$x]);
 								echo "
-										<input type='hidden' name='agcodigoart[]' value='" . $_POST[agcodigoart][$x] . "'/>
-										<input type='hidden' name='agdescripcion[]' value='" . $_POST[agdescripcion][$x] . "'/>
-										<input type='hidden' name='agunimedida[]' value='" . $_POST[agunimedida][$x] . "'/>
-										<input type='hidden' name='agcantidad[]' value='" . $_POST[agcantidad][$x] . "'/>
-										<input type='hidden' name='agvalor[]' value='" . $_POST[agvalor][$x] . "'/>
-										<input type='hidden' name='agvalortotal[]' value='" . $_POST[agvalortotal][$x] . "'/>";
+										<input type='hidden' name='agcodigoart[]' value='" . $_POST['agcodigoart'][$x] . "'/>
+										<input type='hidden' name='agdescripcion[]' value='" . $_POST['agdescripcion'][$x] . "'/>
+										<input type='hidden' name='agunimedida[]' value='" . $_POST['agunimedida'][$x] . "'/>
+										<input type='hidden' name='agcantidad[]' value='" . $_POST['agcantidad'][$x] . "'/>
+										<input type='hidden' name='agvalor[]' value='" . $_POST['agvalor'][$x] . "'/>
+										<input type='hidden' name='agvalortotal[]' value='" . $_POST['agvalortotal'][$x] . "'/>";
 
 								echo "
 										<tr class='$iter'>
 											<td>" . ($x + 1) . "</td>
-											<td>" . $_POST[agcodigoart][$x] . "</td>
-											<td>" . $_POST[agdescripcion][$x] . "</td>
-											<td>" . $_POST[agunimedida][$x] . "</td>
-											<td>" . $_POST[agcantidad][$x] . "</td>
-											<td>" . $_POST[agvalor][$x] . "</td>
-											<td>" . $_POST[agvalortotal][$x] . "</td>
+											<td>" . $_POST['agcodigoart'][$x] . "</td>
+											<td>" . $_POST['agdescripcion'][$x] . "</td>
+											<td>" . $_POST['agunimedida'][$x] . "</td>
+											<td>" . $_POST['agcantidad'][$x] . "</td>
+											<td>" . $_POST['agvalor'][$x] . "</td>
+											<td>" . $_POST['agvalortotal'][$x] . "</td>
 											<td style='text-align:center;' onclick=\"eliminar($x,'3')\"><img src='imagenes/del.png' class='icoop'></td>
 										</tr>";
 								$aux = $iter;
@@ -569,31 +569,31 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="agregadet" id="agregadet" value="0" />
 		<input type='hidden' name='elimina' id='elimina' value="" />
 		<input type='hidden' name='tipoelimina' id='tipoelimina' value="" />
-		<input type='hidden' name='partielimina' id='partielimina' value="<?php echo $_POST[partielimina]; ?>" />
-		<input type='hidden' name='articelimina' id='articelimina' value="<?php echo $_POST[articelimina]; ?>" />
-		<input type='hidden' name='estadogn' id='estadogn' value="<?php echo $_POST[estadogn]; ?>" />
+		<input type='hidden' name='partielimina' id='partielimina' value="<?php echo $_POST['partielimina']; ?>" />
+		<input type='hidden' name='articelimina' id='articelimina' value="<?php echo $_POST['articelimina']; ?>" />
+		<input type='hidden' name='estadogn' id='estadogn' value="<?php echo $_POST['estadogn']; ?>" />
 		<input type='hidden' name='bt' id='bt' value="" />
 		<?php
-		if ($_POST[oculto] == "2") {
-			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha], $fecha);
+		if ($_POST['oculto'] == "2") {
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlr = "UPDATE almactoajustesal SET fecha='$fechaf',doctercero='$_POST[tercero]',nomtercero='$_POST[ntercero]', valortotal='$_POST[valort]',ciudad='$_POST[ciudad]',lugarfisico='$_POST[lugarfi]',motivo='$_POST[motivo]',otrosdetalles='$_POST[otdetalles]' WHERE id='$_POST[codigo]'";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agtercerop]);
+				$contx = count($_POST['agtercerop']);
 				for ($x = 0; $x < $contx; $x++) {
-					if ($_POST[agcodigo][$x] == "N") {
+					if ($_POST['agcodigo'][$x] == "N") {
 						$consp = selconsecutivo('almactoajustesalpartici', 'id');
-						$sqlr = "INSERT INTO almactoajustesalpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$_POST[codigo]','" . $_POST[agtercerop][$x] . "','" . $_POST[agntercerop][$x] . "','" . $_POST[agcargop][$x] . "','S')";
+						$sqlr = "INSERT INTO almactoajustesalpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$_POST[codigo]','" . $_POST['agtercerop'][$x] . "','" . $_POST['agntercerop'][$x] . "','" . $_POST['agcargop'][$x] . "','S')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							$cont = $cont + 1;
 						}
 					}
 				}
-				if ($_POST[partielimina] != "") {
-					$nuparti = explode('<->', $_POST[partielimina]);
+				if ($_POST['partielimina'] != "") {
+					$nuparti = explode('<->', $_POST['partielimina']);
 					for ($x = 0; $x < count($nuparti); $x++) {
 						$sqlr = "UPDATE almactoajustesalpartici SET estado='N' WHERE id='$nuparti[$x]'";
 						if (!mysql_query($sqlr, $linkbd)) {
@@ -602,18 +602,18 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST[agdescripcion]);
+				$contx = count($_POST['agdescripcion']);
 				for ($x = 0; $x < $contx; $x++) {
-					if ($_POST[agcodigo][$x] == "N") {
+					if ($_POST['agcodigo'][$x] == "N") {
 						$consa = selconsecutivo('almactoajustesalarticu', 'id');
-						$sqlr = "INSERT INTO almactoajustesalarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estado) VALUES ('$consa','$_POST[codigo]','" . $_POST[agcodigoart][$x] . "','" . $_POST[agdescripcion][$x] . "','" . $_POST[agunimedida][$x] . "','" . $_POST[agcantidad][$x] . "','" . $_POST[agvalor][$x] . "','S')";
+						$sqlr = "INSERT INTO almactoajustesalarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estado) VALUES ('$consa','$_POST[codigo]','" . $_POST['agcodigoart'][$x] . "','" . $_POST['agdescripcion'][$x] . "','" . $_POST['agunimedida'][$x] . "','" . $_POST['agcantidad'][$x] . "','" . $_POST['agvalor'][$x] . "','S')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							$cont2 = $cont2 + 1;
 						}
 					}
 				}
-				if ($_POST[articelimina] != "") {
-					$nuarti = explode('<->', $_POST[articelimina]);
+				if ($_POST['articelimina'] != "") {
+					$nuarti = explode('<->', $_POST['articelimina']);
 					for ($x = 0; $x < count($nuarti); $x++) {
 						$sqlr = "UPDATE almactoajustesalarticu SET estado='N' WHERE id='$nuarti[$x]'";
 						if (!mysql_query($sqlr, $linkbd)) {

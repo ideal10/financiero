@@ -6,7 +6,7 @@ require 'funciones.inc';
 require 'validaciones.inc';
 session_start();
 $linkbd = conectar_v7();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 error_reporting(E_ALL);
 ini_set('display_errors', '1');

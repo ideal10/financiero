@@ -30,8 +30,8 @@ function ponprefijo(pref,opc){
 </head>
 <body >
 <?php
-if(!$_POST[tipo])
-$_POST[tipo]=$_GET[ti];
+if(!$_POST['tipo'])
+$_POST['tipo']=$_GET['ti'];
 ?>
   <form action="" method="post" enctype="multipart/form-data" name="form1">
   <table class="inicio">
@@ -44,7 +44,7 @@ $_POST[tipo]=$_GET[ti];
 				<tr >
 				  <td class="saludo1" >:&middot; Numero Cuenta:</td>
 				  <td  colspan="3"><input name="numero" type="text" size="30" >
-				  <input name="tipo" type="hidden" id="tipo" value="<?php echo $_POST[tipo]?>" >
+				  <input name="tipo" type="hidden" id="tipo" value="<?php echo $_POST['tipo']?>" >
 			      <input name="oculto" type="hidden" id="oculto" value="1" >
 			      <input type="submit" name="Submit" value="Buscar" >
 			      </td>
@@ -67,17 +67,17 @@ $_POST[tipo]=$_GET[ti];
     </tr>
 <?php
 $oculto=$_POST['oculto'];
-$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
+$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
 //echo $oculto;
 if($oculto!="")
 {
 $link=conectar_bd();
-$cond=" (cuenta like'%".$_POST[numero]."%' or nombre like '%".strtoupper($_POST[numero])."%')";
-if($_POST[tipo]=='1')
+$cond=" (cuenta like'%".$_POST['numero']."%' or nombre like '%".strtoupper($_POST['numero'])."%')";
+if($_POST['tipo']=='1')
  $sqlr="Select distinct * from pptocuentas where  (clasificacion='ingresos') and".$cond."  and (vigencia=".$vigusu." or vigenciaf=".$vigusu.") order by cuenta";
- if($_POST[tipo]=='2')
+ if($_POST['tipo']=='2')
  $sqlr="Select distinct * from pptocuentas where  (clasificacion<>'ingresos') and ".$cond."  and (vigencia=".$vigusu." or  vigenciaf=".$vigusu.") order by cuenta";
- if($_POST[tipo]=='')
+ if($_POST['tipo']=='')
  $sqlr="Select distinct * from pptocuentas where  vigencia=".$vigusu." OR VIGENCIAF=".$vigusu." order by cuenta";
 //     $sqlr="select * from pptocuentas where cuenta='$cuenta' and tipo='Auxiliar' and left(cuenta,1)='R' and (vigencia=".$vigusu." or  1>=(select count(*) from  pptovigsgr where vigenciainicial=$vigusu or vigenciafinal=$vigusu)) ";
 //echo $sqlr;
@@ -104,7 +104,7 @@ if ($r[2]=='Auxiliar')
          $co2=$aux;
 		 $i=1+$i;
    		}
-$_POST[oculto]="";
+$_POST['oculto']="";
 }
 ?></table>
 </div>

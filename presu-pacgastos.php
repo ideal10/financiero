@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" action="presu-pacgastos.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		?>
 		<table align="center" class="inicio">
 			<tr>
@@ -89,13 +89,13 @@ date_default_timezone_set("America/Bogota");
 
 		</table>
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia] = $vigusu;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia'] = $vigusu;
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 1);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 1);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 		?>
 				<script>
 					document.form2.fecha.focus();
@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -118,7 +118,7 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$meses = [];
 				$niveles = [];
 				$linkbd = conectar_bd();
@@ -146,9 +146,9 @@ date_default_timezone_set("America/Bogota");
 				$sumapred = 0;
 				$sumapcr = 0;
 				$sumapccr = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where TIPO='Auxiliar' and CLASIFICACION<>'ingresos' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') order by cuenta";
 				//echo "$sqlr2";

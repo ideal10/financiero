@@ -5,10 +5,10 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
-$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];
@@ -133,8 +133,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -193,15 +193,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			return $retorno;
 		}
 		$estilo = "";
-		if ($_POST[oculto] == '2') //**********guardar la configuracion de la cuenta
+		if ($_POST['oculto'] == '2') //**********guardar la configuracion de la cuenta
 		{
 			$link = conectar_bd();
 			//*******verificacion de si tiene auxiliares debajo
 			//		   echo $sqlr;
 			//**** actualizacion de la cuenta
-			actualizaUnidad($_POST[codigo], $_POST[unidad]);
-			if ($_POST[regalias] == 'S') {
-				$arrvig = explode('-', $_POST[vigenciarg]);
+			actualizaUnidad($_POST['codigo'], $_POST['unidad']);
+			if ($_POST['regalias'] == 'S') {
+				$arrvig = explode('-', $_POST['vigenciarg']);
 				$vigi = trim($arrvig[0]);
 				$vigf = trim($arrvig[1]);
 				$sqlr = "update pptocuentas  set nombre='$_POST[nombre]', tipo='$_POST[tipo]',sidefclas='$_POST[cgrclas]',sidefrecur='$_POST[cgrrecu]',sideftercero='$_POST[cgrtercero]',sideforigen='$_POST[cgrorigen]',sidefdest='$_POST[cgrdest]', sideffondos='$_POST[cgrsituacion]' ,futcoding='$_POST[futcoding]',codconficontable='$_POST[concecont]', futsituacion='$_POST[situacion]' , clasificacion='$_POST[clasificacion]', futdest='$_POST[destinesp]', regalias='$_POST[regalias]', vigenciarg='$_POST[vigenciarg]', vigencia='$vigi', vigenciaf='$vigf',unidad='$_POST[unidad]' where  cuenta='$_POST[codigo]' and (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "')";
@@ -212,10 +212,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$result = mysql_query($sq, $linkbd);
 				$ro = mysql_fetch_row($result);
 				if ($ro[0] != '') {
-					$srl = "UPDATE futparametros SET codigo='" . $_POST[fondosalud] . "' WHERE cuenta='$_POST[codigo]'";
+					$srl = "UPDATE futparametros SET codigo='" . $_POST['fondosalud'] . "' WHERE cuenta='$_POST[codigo]'";
 					mysql_query($srl, $linkbd);
 				} else {
-					$srl = "INSERT INTO futparametros(cuenta,codigo,vigencia) VALUES ('$_POST[codigo]','" . $_POST[fondosalud] . "','" . $vigusu . "')";
+					$srl = "INSERT INTO futparametros(cuenta,codigo,vigencia) VALUES ('$_POST[codigo]','" . $_POST['fondosalud'] . "','" . $vigusu . "')";
 					mysql_query($srl, $linkbd);
 				}
 			}
@@ -237,7 +237,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 
 		// echo "Oc:$_POST[oculto] -";
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 			$link = conectar_bd();
 			$sqlr = "Select * from pptocuentas  where estado='S'  and (left(cuenta,1)='1' OR left(cuenta,2)='R1') and vigencia='" . $vigusu . "'  order by cuenta"; //echo  $sqlr;
 			//echo "Oc:$_POST[oculto] -".$sqlr;
@@ -247,119 +247,119 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			while ($row = mysql_fetch_row($resp)) {
 				$valor = $row[0];
 				$copia[] = $valor;
-				$_POST[todascuentas][] = $valor;
+				$_POST['todascuentas'][] = $valor;
 				echo "<input type='hidden' name='todascuentas[]' value='$valor'>";
 			}
 			//	echo "<br>Tama�o:".count($_POST[todascuentas]);		
 			//	echo "<br>Tama�o2:".count($copia);					
-			$npos = pos_en_array($_POST[todascuentas], $_GET[idcta]);
+			$npos = pos_en_array($_POST['todascuentas'], $_GET['idcta']);
 			//  echo "<br>posicion:".$npos;
-			$_POST[maximo] = count($_POST[todascuentas]);
-			$_POST[ncomp] = $npos;
+			$_POST['maximo'] = count($_POST['todascuentas']);
+			$_POST['ncomp'] = $npos;
 			//	  echo "<br>maximo:".count($_POST[todascuentas]);
 			$sqlr = "Select * from pptocuentas  where estado='S' and cuenta='$_GET[idcta]' and (vigencia='" . $vigusu . "' or vigenciaf=$vigusu) order by cuenta";
 			//echo $sqlr;
 			$resp = mysql_query($sqlr, $link);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[codigo] = $row[0];
-				$_POST[nombre] = $row[1];
-				$_POST[tipo] = $row[2];
-				$_POST[tipoanterior] = $_GET[tipo];
-				$_POST[estado] = $row[3];
-				$_POST[cgrclas] = $row[4];
-				$_POST[cgrclasnom] = "";
-				$_POST[cgrrecu] = $row[5];
-				$_POST[cgrrecunomb] = "";
-				$_POST[cgrorigen] = $row[6];
-				$_POST[cgrorigennom] = "";
-				$_POST[cgrdest] = $row[7];
-				$_POST[cgrdestnom] = "";
-				$_POST[cgrtercero] = $row[8];
-				$_POST[cgrterceronom] = "";
-				$_POST[cgrsituacion] = $row[12];
-				$_POST[cgrsituacionnom] = "";
-				$_POST[futcoding] = $row[13];
-				$_POST[futcodingnom] = "";
-				$_POST[futrecurso] = $row[17];
-				$_POST[futrecursonom] = "";
-				$_POST[futdependencia] = $row[15];
-				$_POST[futdependencianom] = "";
-				$_POST[concecont] = $row[22];
-				$_POST[concecontnom] = "";
-				$_POST[situacion] = $row[19];
-				$_POST[clasificacion] = $row[29];
-				$_POST[regalias] = $row[37];
-				$_POST[vigenciarg] = $row[38];
-				$_POST[unidad] = $row[39];
+				$_POST['codigo'] = $row[0];
+				$_POST['nombre'] = $row[1];
+				$_POST['tipo'] = $row[2];
+				$_POST['tipoanterior'] = $_GET['tipo'];
+				$_POST['estado'] = $row[3];
+				$_POST['cgrclas'] = $row[4];
+				$_POST['cgrclasnom'] = "";
+				$_POST['cgrrecu'] = $row[5];
+				$_POST['cgrrecunomb'] = "";
+				$_POST['cgrorigen'] = $row[6];
+				$_POST['cgrorigennom'] = "";
+				$_POST['cgrdest'] = $row[7];
+				$_POST['cgrdestnom'] = "";
+				$_POST['cgrtercero'] = $row[8];
+				$_POST['cgrterceronom'] = "";
+				$_POST['cgrsituacion'] = $row[12];
+				$_POST['cgrsituacionnom'] = "";
+				$_POST['futcoding'] = $row[13];
+				$_POST['futcodingnom'] = "";
+				$_POST['futrecurso'] = $row[17];
+				$_POST['futrecursonom'] = "";
+				$_POST['futdependencia'] = $row[15];
+				$_POST['futdependencianom'] = "";
+				$_POST['concecont'] = $row[22];
+				$_POST['concecontnom'] = "";
+				$_POST['situacion'] = $row[19];
+				$_POST['clasificacion'] = $row[29];
+				$_POST['regalias'] = $row[37];
+				$_POST['vigenciarg'] = $row[38];
+				$_POST['unidad'] = $row[39];
 			}
 		}
-		if ($_POST[oculto] == '1') {
-			foreach ($_POST[todascuentas] as $va) {
+		if ($_POST['oculto'] == '1') {
+			foreach ($_POST['todascuentas'] as $va) {
 				echo "<input type='hidden' name='todascuentas[]' value='$va'>";
 			}
 		}
-		if ($_POST[oculto] == '3' || $_POST[oculto] == '2') {
-			foreach ($_POST[todascuentas] as $va) {
+		if ($_POST['oculto'] == '3' || $_POST['oculto'] == '2') {
+			foreach ($_POST['todascuentas'] as $va) {
 				echo "<input type='hidden' name='todascuentas[]' value='$va'>";
 			}
 
 			$link = conectar_bd();
-			$npos = $_POST[ncomp];
-			$sqlr = "SELECT codigo FROM futparametros WHERE cuenta='" . $_POST[todascuentas][$npos] . "' AND vigencia='" . $vigusu . "' ORDER BY cuenta";
+			$npos = $_POST['ncomp'];
+			$sqlr = "SELECT codigo FROM futparametros WHERE cuenta='" . $_POST['todascuentas'][$npos] . "' AND vigencia='" . $vigusu . "' ORDER BY cuenta";
 			$result = mysql_query($sqlr, $link);
 			while ($row = mysql_fetch_row($result)) {
-				$_POST[fondosalud] = $row[0];
-				$_POST[fondosaludnombre] = "";
+				$_POST['fondosalud'] = $row[0];
+				$_POST['fondosaludnombre'] = "";
 			}
-			$sqlr = "Select * from pptocuentas  where estado='S' and cuenta='" . $_POST[todascuentas][$npos] . "' and (vigencia='" . $vigusu . "' or vigenciaf=$vigusu) order by cuenta";
+			$sqlr = "Select * from pptocuentas  where estado='S' and cuenta='" . $_POST['todascuentas'][$npos] . "' and (vigencia='" . $vigusu . "' or vigenciaf=$vigusu) order by cuenta";
 			//echo $sqlr;
 			$resp = mysql_query($sqlr, $link);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[codigo] = $row[0];
-				$_POST[nombre] = $row[1];
-				$_POST[tipo] = $row[2];
+				$_POST['codigo'] = $row[0];
+				$_POST['nombre'] = $row[1];
+				$_POST['tipo'] = $row[2];
 				//$_POST[tipoanterior]=$_GET[tipo];
-				$_POST[estado] = $row[3];
-				$_POST[cgrclas] = $row[4];
-				$_POST[cgrclasnom] = "";
-				$_POST[cgrrecu] = $row[5];
-				$_POST[cgrrecunomb] = "";
-				$_POST[cgrdest] = $row[7];
-				$_POST[cgrdestnom] = "";
-				$_POST[cgrorigen] = $row[6];
-				$_POST[cgrorigennom] = "";
-				$_POST[cgrtercero] = $row[8];
-				$_POST[cgrterceronom] = "";
-				$_POST[cgrsituacion] = $row[12];
-				$_POST[cgrsituacionnom] = "";
-				$_POST[futcoding] = $row[13];
-				$_POST[futcodingnom] = "";
-				$_POST[futrecurso] = $row[17];
-				$_POST[futrecursonom] = "";
-				$_POST[futdependencia] = $row[15];
-				$_POST[futdependencianom] = "";
-				$_POST[concecont] = $row[22];
-				$_POST[concecontnom] = "";
-				$_POST[situacion] = $row[19];
-				$_POST[destinesp] = $row[36];
-				$_POST[regalias] = $row[37];
-				$_POST[vigenciarg] = $row[38];
-				$_POST[unidad] = $row[39];
+				$_POST['estado'] = $row[3];
+				$_POST['cgrclas'] = $row[4];
+				$_POST['cgrclasnom'] = "";
+				$_POST['cgrrecu'] = $row[5];
+				$_POST['cgrrecunomb'] = "";
+				$_POST['cgrdest'] = $row[7];
+				$_POST['cgrdestnom'] = "";
+				$_POST['cgrorigen'] = $row[6];
+				$_POST['cgrorigennom'] = "";
+				$_POST['cgrtercero'] = $row[8];
+				$_POST['cgrterceronom'] = "";
+				$_POST['cgrsituacion'] = $row[12];
+				$_POST['cgrsituacionnom'] = "";
+				$_POST['futcoding'] = $row[13];
+				$_POST['futcodingnom'] = "";
+				$_POST['futrecurso'] = $row[17];
+				$_POST['futrecursonom'] = "";
+				$_POST['futdependencia'] = $row[15];
+				$_POST['futdependencianom'] = "";
+				$_POST['concecont'] = $row[22];
+				$_POST['concecontnom'] = "";
+				$_POST['situacion'] = $row[19];
+				$_POST['destinesp'] = $row[36];
+				$_POST['regalias'] = $row[37];
+				$_POST['vigenciarg'] = $row[38];
+				$_POST['unidad'] = $row[39];
 			}
 		}
 
-		if ($_POST[oculto] == '1' || $_POST[oculto] == '' || $_POST[oculto] == '3' || $_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '1' || $_POST['oculto'] == '' || $_POST['oculto'] == '3' || $_POST['oculto'] == '2') {
 			$link = conectar_bd();
 			//*******verificacion de si tiene auxiliares debajo
-			$sqlr = "select count(*) from pptocuentas where $_POST[codigo]=left(cuenta," . strlen($_POST[codigo]) . ") (vigencia=" . $vigusu . " or vigenciaf=$vigusu)";
+			$sqlr = "select count(*) from pptocuentas where $_POST[codigo]=left(cuenta," . strlen($_POST['codigo']) . ") (vigencia=" . $vigusu . " or vigenciaf=$vigusu)";
 			$resp = mysql_query($sqlr, $link);
 			//		   echo $sqlr;
 			while ($row = mysql_fetch_row($resp)) {
 				$numero = $row[0];
 			}
-			if ($numero > 1 && $_POST[tipoanterior] == 'Mayor' && 'Auxiliar' == $_POST[tipo]) {
+			if ($numero > 1 && $_POST['tipoanterior'] == 'Mayor' && 'Auxiliar' == $_POST['tipo']) {
 				echo "<script>alert('No se puede pasar a Auxiliar, existen cuentas dependiendo de esta cuenta ')</script>";
-				$_POST[tipo] = $_POST[tipoanterior];
+				$_POST['tipo'] = $_POST['tipoanterior'];
 			}
 			if ($uni != null && !empty($uni)) {
 				$estilo = "style='background-color: #4FC3F7 !important' ";
@@ -376,24 +376,24 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<a href="#" onClick="atrasc()">
 							<img src="imagenes/back.png" alt="anterior" align="absmiddle">
 						</a>
-						<input name="ncomp" type="hidden" style="width:60%;" value="<?php echo $_POST[ncomp] ?>">
-						<input id="codigo" name="codigo" type="text" size="15" value="<?php echo $_POST[codigo] ?>" readonly>
+						<input name="ncomp" type="hidden" style="width:60%;" value="<?php echo $_POST['ncomp'] ?>">
+						<input id="codigo" name="codigo" type="text" size="15" value="<?php echo $_POST['codigo'] ?>" readonly>
 						<a href="#" onClick="adelante()">
 							<img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 						<input type="hidden" value="a" name="atras">
 						<input type="hidden" value="s" name="siguiente">
-						<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
+						<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
 						<input name="oculto" type="hidden" id="oculto" value="1">
-						<input name="tipoanterior" type="hidden" id="tipoanterior" value="<?php echo $_POST[tipoanterior] ?>">
+						<input name="tipoanterior" type="hidden" id="tipoanterior" value="<?php echo $_POST['tipoanterior'] ?>">
 					</td>
 					<td class="saludo1">Nombre:</td>
-					<td><input name="nombre" type="text" size="70" value="<?php echo $_POST[nombre] ?>"></td>
+					<td><input name="nombre" type="text" size="70" value="<?php echo $_POST['nombre'] ?>"></td>
 
 					<td class="saludo1">Tipo:</td>
 					<td>
 						<select name="tipo" onChange="document.form2.submit();">
-							<option value="Auxiliar" <?php if ($_POST[tipo] == 'Auxiliar') echo "SELECTED" ?>>Auxiliar</option>
-							<option value="Mayor" <?php if ($_POST[tipo] == 'Mayor') echo "SELECTED" ?>>Mayor</option>
+							<option value="Auxiliar" <?php if ($_POST['tipo'] == 'Auxiliar') echo "SELECTED" ?>>Auxiliar</option>
+							<option value="Mayor" <?php if ($_POST['tipo'] == 'Mayor') echo "SELECTED" ?>>Mayor</option>
 							</option>
 						</select>
 					</td>
@@ -406,7 +406,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							while ($row = mysql_fetch_row($resp)) {
 								$i = $row[2];
 								echo "<option value='$row[2]' ";
-								if (0 == strcmp($i, $_POST[clasificacion])) {
+								if (0 == strcmp($i, $_POST['clasificacion'])) {
 									echo "SELECTED";
 								}
 								echo " >" . strtoupper($row[2]) . "</option>";
@@ -417,12 +417,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<td class="saludo1">Regal&iacute;as:</td>
 					<td>
 						<select name="regalias" id="regalias" onChange="document.form2.submit()">
-							<option value="N" <?php if ($_POST[regalias] == 'N') echo "SELECTED" ?>>N</option>
-							<option value="S" <?php if ($_POST[regalias] == 'S') echo "SELECTED" ?>>S</option>
+							<option value="N" <?php if ($_POST['regalias'] == 'N') echo "SELECTED" ?>>N</option>
+							<option value="S" <?php if ($_POST['regalias'] == 'S') echo "SELECTED" ?>>S</option>
 						</select>
 					</td>
 					<?php
-					if ($_POST[regalias] == 'S') {
+					if ($_POST['regalias'] == 'S') {
 						echo '<td class="saludo1">Vigencia:</td>
 						<td>
 							<select name="vigenciarg" id="vigenciarg">';
@@ -439,9 +439,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<td>
 						<select name="unidad" onChange="document.form2.submit();" <?php echo $estilo ?>>
 							<option value="">Sin parametrizar</option>
-							<option value="central" <?php if ($_POST[unidad] == 'central') echo "SELECTED" ?>>Central</option>
-							<option value="concejo" <?php if ($_POST[unidad] == 'concejo') echo "SELECTED" ?>>Concejo</option>
-							<option value="personeria" <?php if ($_POST[unidad] == 'personeria') echo "SELECTED" ?>>Personeria</option>
+							<option value="central" <?php if ($_POST['unidad'] == 'central') echo "SELECTED" ?>>Central</option>
+							<option value="concejo" <?php if ($_POST['unidad'] == 'concejo') echo "SELECTED" ?>>Concejo</option>
+							<option value="personeria" <?php if ($_POST['unidad'] == 'personeria') echo "SELECTED" ?>>Personeria</option>
 							</option>
 						</select>
 					</td>
@@ -449,7 +449,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			</table>
 			<?php
-			if ($_POST[tipo] == 'Auxiliar') {
+			if ($_POST['tipo'] == 'Auxiliar') {
 			?>
 				<div class="subpantallap">
 					<table class="inicio" width="99%">
@@ -467,9 +467,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrclas]) {
+										if ($i == $_POST['cgrclas']) {
 											echo "SELECTED";
-											$_POST[cgrclasnom] = $row[1];
+											$_POST['cgrclasnom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -477,7 +477,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Codigo nombre:</td>
-							<td><input name="cgrclasnom" type="text" size="80" value="<?php echo $_POST[cgrclasnom] ?>"></td>
+							<td><input name="cgrclasnom" type="text" size="80" value="<?php echo $_POST['cgrclasnom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Recurso :</td>
@@ -490,9 +490,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrrecu]) {
+										if ($i == $_POST['cgrrecu']) {
 											echo "SELECTED";
-											$_POST[cgrrecunom] = $row[1];
+											$_POST['cgrrecunom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -500,7 +500,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Recurso nombre:</td>
-							<td><input name="cgrrecunom" type="text" size="80" value="<?php echo $_POST[cgrrecunom] ?>"></td>
+							<td><input name="cgrrecunom" type="text" size="80" value="<?php echo $_POST['cgrrecunom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Origen:</td>
@@ -513,9 +513,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrorigen]) {
+										if ($i == $_POST['cgrorigen']) {
 											echo "SELECTED";
-											$_POST[cgrorigennom] = $row[1];
+											$_POST['cgrorigennom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -523,7 +523,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Origen nombre:</td>
-							<td><input name="cgrorigennom" type="text" size="80" value="<?php echo $_POST[cgrorigennom] ?>"></td>
+							<td><input name="cgrorigennom" type="text" size="80" value="<?php echo $_POST['cgrorigennom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Destinacion:</td>
@@ -536,9 +536,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrdest]) {
+										if ($i == $_POST['cgrdest']) {
 											echo "SELECTED";
-											$_POST[cgrdestnom] = $row[1];
+											$_POST['cgrdestnom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -546,7 +546,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Destinacion nombre:</td>
-							<td><input name="cgrdestnom" type="text" size="80" value="<?php echo $_POST[cgrdestnom] ?>"></td>
+							<td><input name="cgrdestnom" type="text" size="80" value="<?php echo $_POST['cgrdestnom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Tercero:</td>
@@ -559,9 +559,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrtercero]) {
+										if ($i == $_POST['cgrtercero']) {
 											echo "SELECTED";
-											$_POST[cgrterceronom] = $row[1];
+											$_POST['cgrterceronom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -569,7 +569,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Tercero nombre:</td>
-							<td><input name="cgrterceronom" type="text" size="80" value="<?php echo $_POST[cgrterceronom] ?>"></td>
+							<td><input name="cgrterceronom" type="text" size="80" value="<?php echo $_POST['cgrterceronom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Situacion Fondos:</td>
@@ -582,9 +582,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[cgrsituacion]) {
+										if ($i == $_POST['cgrsituacion']) {
 											echo "SELECTED";
-											$_POST[cgrsituacionnom] = $row[1];
+											$_POST['cgrsituacionnom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -592,7 +592,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Situacion Fondos nombre:</td>
-							<td><input name="cgrsituacionnom" type="text" size="80" value="<?php echo $_POST[cgrsituacionnom] ?>"></td>
+							<td><input name="cgrsituacionnom" type="text" size="80" value="<?php echo $_POST['cgrsituacionnom'] ?>"></td>
 						</tr>
 					</table>
 					<table class="inicio" width="99%">
@@ -610,9 +610,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($resp)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[futcoding]) {
+										if ($i == $_POST['futcoding']) {
 											echo "SELECTED";
-											$_POST[futcodingnom] = $row[1];
+											$_POST['futcodingnom'] = $row[1];
 										}
 										echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 									}
@@ -620,14 +620,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Cod nombre:</td>
-							<td><input name="futcodingnom" type="text" size="80" value="<?php echo $_POST[futcodingnom] ?>"></td>
+							<td><input name="futcodingnom" type="text" size="80" value="<?php echo $_POST['futcodingnom'] ?>"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Situacion de Fondos:</td>
 							<td><select name="situacion" id="situacion" onChange="document.form2.submit();">
 									<option value="-1">Seleccione ....</option>
-									<option value="C" <?php if ($_POST[situacion] == 'C') echo "SELECTED" ?>>Con Situacion</option>
-									<option value="S" <?php if ($_POST[situacion] == 'S') echo "SELECTED" ?>>Sin Situacion</option>
+									<option value="C" <?php if ($_POST['situacion'] == 'C') echo "SELECTED" ?>>Con Situacion</option>
+									<option value="S" <?php if ($_POST['situacion'] == 'S') echo "SELECTED" ?>>Sin Situacion</option>
 								</select>
 							</td>
 						</tr>
@@ -635,8 +635,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<td class="saludo1">Destinacion Especifica:</td>
 							<td><select name="destinesp" id="destinesp" onChange="document.form2.submit();">
 									<option value="-1">Seleccione ....</option>
-									<option value="TRUE" <?php if ($_POST[destinesp] == 'TRUE') echo "SELECTED" ?>>Con Destinacion Especifica</option>
-									<option value="FALSE" <?php if ($_POST[destinesp] == 'FALSE') echo "SELECTED" ?>>Sin Destinacion Especifica</option>
+									<option value="TRUE" <?php if ($_POST['destinesp'] == 'TRUE') echo "SELECTED" ?>>Con Destinacion Especifica</option>
+									<option value="FALSE" <?php if ($_POST['destinesp'] == 'FALSE') echo "SELECTED" ?>>Sin Destinacion Especifica</option>
 								</select>
 							</td>
 						</tr>
@@ -650,9 +650,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									while ($row = mysql_fetch_row($result)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
-										if ($i == $_POST[fondosalud]) {
+										if ($i == $_POST['fondosalud']) {
 											echo "SELECTED";
-											$_POST[fondosaludnombre] = $row[1];
+											$_POST['fondosaludnombre'] = $row[1];
 										}
 										echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 									}
@@ -660,7 +660,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</select>
 							</td>
 							<td class="saludo1">Fondo Salud Ejecucion Nombre:</td>
-							<td><input name="fondosaludnombre" type="text" size="80" value="<?php echo $_POST[fondosaludnombre] ?>"></td>
+							<td><input name="fondosaludnombre" type="text" size="80" value="<?php echo $_POST['fondosaludnombre'] ?>"></td>
 
 						</tr>
 					</table>

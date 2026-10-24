@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 sesion();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -112,34 +112,34 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if (!$_POST[oculto]) {
-			$_POST[pagopara] = 'N';
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if (!$_POST['oculto']) {
+			$_POST['pagopara'] = 'N';
 			$consec = selconsecutivo('humincapacidades', 'id_inca');
-			$_POST[idcomp] = $consec;
-			$_POST[fecha] = date("Y-m-d");
+			$_POST['idcomp'] = $consec;
+			$_POST['fecha'] = date("Y-m-d");
 			$sqlr = "select indiceinca from admfiscales where vigencia='$vigusu'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {
-				$_POST[indiceinca] = $r[0];
+				$_POST['indiceinca'] = $r[0];
 			}
-			$_POST[vigenciat] = $vigusu;
+			$_POST['vigenciat'] = $vigusu;
 		}
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 				$sqlr = "select terceros_nomina.cargo, humnivelsalarial.nombre, humnivelsalarial.valor, terceros_nomina.fondopensionestipo from terceros_nomina inner join humnivelsalarial on terceros_nomina.cargo=humnivelsalarial.id_nivel where terceros_nomina.cedulanit='$_POST[tercero]'";
 				$resp2 = mysql_query($sqlr, $linkbd);
 				$row2 = mysql_fetch_row($resp2);
-				$_POST[salbas] = $row2[2];
+				$_POST['salbas'] = $row2[2];
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 		$pf[] = [];
 		$pfcp = [];
-		if ($_POST[vactodos] == 1) {
+		if ($_POST['vactodos'] == 1) {
 			$checkt = " checked";
 		} else {
 			$checkt = " ";
@@ -152,24 +152,24 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3.5cm;">No Incapacidad:</td>
-				<td style="width:12%"><input name="idcomp" type="text" value="<?php echo $_POST[idcomp] ?>" style="width:98%;" readonly /></td>
+				<td style="width:12%"><input name="idcomp" type="text" value="<?php echo $_POST['idcomp'] ?>" style="width:98%;" readonly /></td>
 				<td class="saludo1" style="width:4cm;">Fecha Registro:</td>
-				<td style="width:12%"><input type="date" name="fecha" value="<?php echo $_POST[fecha] ?>" style="width:98%;" readonly /></td>
+				<td style="width:12%"><input type="date" name="fecha" value="<?php echo $_POST['fecha'] ?>" style="width:98%;" readonly /></td>
 				<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
-				<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST[vigenciat]; ?>" style="width:100%;" readonly /></td>
+				<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat']; ?>" style="width:100%;" readonly /></td>
 				<td rowspan="6" colspan="2" style="background:url(imagenes/incapacidad.png); background-repeat:no-repeat; background-position:center; background-size: 60% 100%;"></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tercero:</td>
-				<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" style="width:80%;" />&nbsp;&nbsp;<img class="icobut" src="imagenes/find02.png" title="Listado Terceros" onClick="despliegamodal2('visible');" /></td>
-				<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero] ?>" style="width: 100%;" readonly /></td>
+				<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:80%;" />&nbsp;&nbsp;<img class="icobut" src="imagenes/find02.png" title="Listado Terceros" onClick="despliegamodal2('visible');" /></td>
+				<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width: 100%;" readonly /></td>
 				<input type="hidden" name="bt" id="bt" value="0" />
 			</tr>
 			<tr>
 				<td class="saludo1">Cod Incapacidad EPS:</td>
-				<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST[incaeps] ?>" style="width:98%;" /></td>
+				<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps'] ?>" style="width:98%;" /></td>
 				<td class="saludo1">Cod Incapacidad Ant. EPS:</td>
-				<td><input name="incaepsant" type="text" value="<?php echo $_POST[incaepsant] ?>" style="width:98%;" /></td>
+				<td><input name="incaepsant" type="text" value="<?php echo $_POST['incaepsant'] ?>" style="width:98%;" /></td>
 				<td class="saludo1">Tipo Incapacidad:</td>
 				<td>
 					<select name="tipoinca" id="tipoinca" onChange="" style="width:100%;">
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from dominios where tipo='S' and nombre_dominio LIKE 'LICENCIAS' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[1] == $_POST[tipoinca]) {
+							if ($row[1] == $_POST['tipoinca']) {
 								echo "<option value='$row[1]' SELECTED>$row[0]</option>";
 							} else {
 								echo "<option value='$row[1]'>$row[0]</option>";
@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Salario Basico:</td>
-				<td><input type="text" name="salbas" value="<?php echo $_POST[salbas] ?>" style="width:98%;" readonly /></td>
+				<td><input type="text" name="salbas" value="<?php echo $_POST['salbas'] ?>" style="width:98%;" readonly /></td>
 				<td class="saludo1">Mes:</td>
 				<td>
 					<select name="periodo" id="periodo" onChange="validar()" style="width:98%;">
@@ -199,10 +199,10 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodo]) {
+							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-								$_POST[periodonom] = $row[1];
-								$_POST[periodonom] = $row[2];
+								$_POST['periodonom'] = $row[1];
+								$_POST['periodonom'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[1]</option>";
 							}
@@ -211,38 +211,38 @@ date_default_timezone_set("America/Bogota");
 					</select>
 				</td>
 				<?php
-				if (!$_POST[oculto]) {
-					$_POST[diast] = [];
-					$_POST[devengado] = [];
-					$_POST[empleados] = [];
+				if (!$_POST['oculto']) {
+					$_POST['diast'] = [];
+					$_POST['devengado'] = [];
+					$_POST['empleados'] = [];
 				}
 				$sqlr = "select *from admfiscales where vigencia='$vigusu'";
 				$resp = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($resp)) {
-					$_POST[balim] = $row[7];
-					$_POST[btrans] = $row[8];
-					$_POST[bfsol] = $row[6];
-					$_POST[alim] = $row[5];
-					$_POST[transp] = $row[4];
-					$_POST[salmin] = $row[3];
-					$_POST[cajacomp] = $row[13];
-					$_POST[icbf] = $row[10];
-					$_POST[sena] = $row[11];
-					$_POST[esap] = $row[14];
-					$_POST[iti] = $row[12];
+					$_POST['balim'] = $row[7];
+					$_POST['btrans'] = $row[8];
+					$_POST['bfsol'] = $row[6];
+					$_POST['alim'] = $row[5];
+					$_POST['transp'] = $row[4];
+					$_POST['salmin'] = $row[3];
+					$_POST['cajacomp'] = $row[13];
+					$_POST['icbf'] = $row[10];
+					$_POST['sena'] = $row[11];
+					$_POST['esap'] = $row[14];
+					$_POST['iti'] = $row[12];
 				}
 				?>
 				<input type="hidden" name="diaini" value="1" \>
 				<td class="saludo1">Dias Incapacidad:</td>
-				<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo] ?>" onBlur="validar()" style="width:100%;" /></td>
+				<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST['diasperiodo'] ?>" onBlur="validar()" style="width:100%;" /></td>
 			</tr>
 			<tr>
-				<input type="hidden" name="indiceinca" id="indiceinca" value="<?php echo $_POST[indiceinca] ?>" />
+				<input type="hidden" name="indiceinca" id="indiceinca" value="<?php echo $_POST['indiceinca'] ?>" />
 				<input type="hidden" name="oculto" value="1" />
-				<input type="hidden" name="salmin" value="<?php echo $_POST[salmin] ?>" />
+				<input type="hidden" name="salmin" value="<?php echo $_POST['salmin'] ?>" />
 				<input type="hidden" name="pagopara" id="pafopara" value="N" />
 				<td class="saludo1">Dias Descontados:</td>
-				<td><input type="text" name="diasdescontados" id="diasdescontados" value="<?php echo $_POST[diasdescontados] ?>" onBlur="validar()" style="width:98%;"></td>
+				<td><input type="text" name="diasdescontados" id="diasdescontados" value="<?php echo $_POST['diasdescontados'] ?>" onBlur="validar()" style="width:98%;"></td>
 				<td class="saludo1">Incapacidad (%):</td>
 				<td>
 					<select name="porcinca" id="porcinca" onChange="validar()" style="width:98%;">
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from dominios where tipo='S' and nombre_dominio LIKE 'LICENCIAS_PORCENTAJE' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[porcinca]) {
+							if ($row[0] == $_POST['porcinca']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]%</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0]%</option>";
@@ -262,20 +262,20 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<?php
 				//**calculo incapacidad
-				$diasalmin = ($_POST[salmin] / 30);
-				$porcentaje = str_replace(".", ",", $_POST[porcinca]);
-				$diasi = ($_POST[salbas] / 30);
+				$diasalmin = ($_POST['salmin'] / 30);
+				$porcentaje = str_replace(".", ",", $_POST['porcinca']);
+				$diasi = ($_POST['salbas'] / 30);
 				$diainca = ($porcentaje / 100) * $diasi;
 				if ($diainca > $diasalmin) {
-					$_POST[valinca] = round($diainca * ($_POST[diasperiodo] - $_POST[diasdescontados]), 0);
+					$_POST['valinca'] = round($diainca * ($_POST['diasperiodo'] - $_POST['diasdescontados']), 0);
 					$valdia = $diainca;
 				} else {
-					$_POST[valinca] = round($diasalmin * ($_POST[diasperiodo] - $_POST[diasdescontados]), 0);
+					$_POST['valinca'] = round($diasalmin * ($_POST['diasperiodo'] - $_POST['diasdescontados']), 0);
 					$valdia = $diasalmin;
 				}
 				?>
 				<td class="saludo1">Valor Incapacidad:</td>
-				<td><input type="text" name="valinca" value="<?php echo $_POST[valinca] ?>" style="width:100%;" readonly></td>
+				<td><input type="text" name="valinca" value="<?php echo $_POST['valinca'] ?>" style="width:100%;" readonly></td>
 			</tr>
 		</table>
 		<table class="iniciop">
@@ -292,11 +292,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<?php
 			//******calculo meses ****
-			$mesini = $_POST[periodo];
+			$mesini = $_POST['periodo'];
 			$vigenciaini = $vigusu;
-			$diainicial = $_POST[diaini];
-			$diasdesc = $_POST[diasdescontados];
-			$totaldias = $_POST[diasperiodo];
+			$diainicial = $_POST['diaini'];
+			$diasdesc = $_POST['diasdescontados'];
+			$totaldias = $_POST['diasperiodo'];
 			$saldodias = $totaldias;
 			$nmeses = 0;
 			$periodo = 30;
@@ -333,12 +333,12 @@ date_default_timezone_set("America/Bogota");
 			?>
 		</table>
 		<?php
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 				echo "
 			  			<script>
 							alert('Tercero Incorrecto o no Existe');								
@@ -347,17 +347,17 @@ date_default_timezone_set("America/Bogota");
 			  			</script>";
 			}
 		}
-		if ($_POST[oculto] == 2) {
-			if ($_POST[tipoinca] == "EG") {
-				$_POST[pagopara] = "S";
+		if ($_POST['oculto'] == 2) {
+			if ($_POST['tipoinca'] == "EG") {
+				$_POST['pagopara'] = "S";
 			}
 			$sqlr = "insert into humincapacidades(incaeps_ant,incanueva,fecha,tercero,dia_ini,dias_inca,mes,vigencia,tipo_inca, indicador,ajustar_nov,pagar_parafiscales,diasdesc_inca,valordiainca,valorinca,estado) values ('$_POST[incaepsant]','$_POST[incaeps]','$_POST[fecha]','$_POST[tercero]','$_POST[diaini]','$_POST[diasperiodo]', '$_POST[periodo]','$vigusu','$_POST[tipoinca]','$_POST[porcinca]','N','$_POST[pagopara]','$_POST[diasdescontados]', '$diainca','$_POST[valinca]','S')";
 			if (mysql_query($sqlr, $linkbd)) {
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Incapacidad Almacenada Exitosamente<img src='imagenes\confirm.png'></center></td></tr></table>";
 				$idinca = mysql_insert_id();
-				$detalle = count($_POST[mesinc]);
+				$detalle = count($_POST['mesinc']);
 				for ($y = 0; $y < $detalle; $y++) {
-					$sqlr = "insert into humincapacidades_det (id_inca,mes,vigencia,dias,diasdesc,valor,estado) values ('$idinca','" . $_POST[mesinc][$y] . "','" . $_POST[viginc][$y] . "','" . $_POST[diasinc][$y] . "', '" . $_POST[diasdescinc][$y] . "','" . $_POST[valorinc][$y] . "','S')";
+					$sqlr = "insert into humincapacidades_det (id_inca,mes,vigencia,dias,diasdesc,valor,estado) values ('$idinca','" . $_POST['mesinc'][$y] . "','" . $_POST['viginc'][$y] . "','" . $_POST['diasinc'][$y] . "', '" . $_POST['diasdescinc'][$y] . "','" . $_POST['valorinc'][$y] . "','S')";
 					mysql_query($sqlr, $linkbd);
 				}
 			} else {

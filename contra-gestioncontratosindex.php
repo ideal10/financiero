@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -124,19 +124,19 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post">
 		<?php
-		if ($_POST[indindex] == "") {
-			$_POST[indindex] = $_GET[ind];
-			$_POST[codid] = $_GET[codid];
+		if ($_POST['indindex'] == "") {
+			$_POST['indindex'] = $_GET['ind'];
+			$_POST['codid'] = $_GET['codid'];
 			$cmoff = 'imagenes/sema_rojoOFF.jpg';
 			$cmrojo = 'imagenes/sema_rojoON.jpg';
 			$cmamarillo = 'imagenes/sema_amarilloON.jpg';
 			$cmverde = 'imagenes/sema_verdeON.jpg';
 
-			if ($_POST[indindex] == 1) {
-				$_POST[conven1] = "contra-soladquisiciones1.php";
-				$_POST[conven3] = "contra-soladquisiciones2.php";
-				$_POST[conven4] = "contra-soladquisiciones3.php";
-				$_POST[conven2] = "contra-soladquisicionescdpver.php?codcdp=0";
+			if ($_POST['indindex'] == 1) {
+				$_POST['conven1'] = "contra-soladquisiciones1.php";
+				$_POST['conven3'] = "contra-soladquisiciones2.php";
+				$_POST['conven4'] = "contra-soladquisiciones3.php";
+				$_POST['conven2'] = "contra-soladquisicionescdpver.php?codcdp=0";
 				$check1 = "checked";
 				$p1luzcem1 = $cmrojo;
 				$p1luzcem2 = $cmoff;
@@ -145,10 +145,10 @@ date_default_timezone_set("America/Bogota");
 				$p2luzcem2 = $cmoff;
 				$p2luzcem3 = $cmoff;
 			}
-			if ($_POST[indindex] == 2) {
+			if ($_POST['indindex'] == 2) {
 
 				$linkbd = conectar_bd();
-				$sqlr = "SELECT codcdp,vigencia FROM contrasoladquisiciones WHERE codsolicitud='" . $_POST[codid] . "'";
+				$sqlr = "SELECT codcdp,vigencia FROM contrasoladquisiciones WHERE codsolicitud='" . $_POST['codid'] . "'";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
 				if ($row[0] == "") {
@@ -158,7 +158,7 @@ date_default_timezone_set("America/Bogota");
 					$p2luzcem1 = $cmrojo;
 					$p2luzcem2 = $cmoff;
 					$p2luzcem3 = $cmoff;
-					$_POST[conven2] = "contra-soladquisicionescdpver.php?codcdp=0";
+					$_POST['conven2'] = "contra-soladquisicionescdpver.php?codcdp=0";
 					$actiblo = "";
 				} elseif ($row[0] == "S") {
 					$p1luzcem1 = $cmoff;
@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 					$p2luzcem1 = $cmoff;
 					$p2luzcem2 = $cmamarillo;
 					$p2luzcem3 = $cmoff;
-					$_POST[conven2] = "contra-soladquisicionescdpver.php?codcdp=0";
+					$_POST['conven2'] = "contra-soladquisicionescdpver.php?codcdp=0";
 					$actiblo = "";
 				} else {
 					$p1luzcem1 = $cmoff;
@@ -176,10 +176,10 @@ date_default_timezone_set("America/Bogota");
 					$p2luzcem1 = $cmoff;
 					$p2luzcem2 = $cmoff;
 					$p2luzcem3 = $cmverde;
-					$_POST[conven2] = "contra-soladquisicionescdpver.php?is=" . $row[0] . "&vig=" . $row[1];
+					$_POST['conven2'] = "contra-soladquisicionescdpver.php?is=" . $row[0] . "&vig=" . $row[1];
 					$actiblo = "readonly";
 				}
-				$_POST[conven1] = "contra-soladquisicioneseditar.php?codid=" . $_POST[codid] . "&bloqueo=" . $actiblo;
+				$_POST['conven1'] = "contra-soladquisicioneseditar.php?codid=" . $_POST['codid'] . "&bloqueo=" . $actiblo;
 				$check1 = "checked";
 			}
 		}
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?> onClick="cambiobotones1()">
 				<label for="tab-1"><img src="<?php echo $p1luzcem1; ?>" width="16" height="16"><img src="<?php echo $p1luzcem2; ?>" width="16" height="16"><img src="<?php echo $p1luzcem3; ?>" width="16" height="16">Datos Prescontractuales</label>
 				<div class="content" style="overflow:hidden">
-					<IFRAME src="<?php echo $_POST[conven1]; ?>" name="venguardar" marginWidth=0 marginHeight=0 frameBorder=0 id="venguardar" frameSpacing=0 style=" width:100%; height:100%;">
+					<IFRAME src="<?php echo $_POST['conven1']; ?>" name="venguardar" marginWidth=0 marginHeight=0 frameBorder=0 id="venguardar" frameSpacing=0 style=" width:100%; height:100%;">
 					</IFRAME>
 				</div>
 			</div>
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check1; ?> onClick="cambiobotones1()">
 				<label for="tab-2"><img src="<?php echo $p1luzcem1; ?>" width="16" height="16"><img src="<?php echo $p1luzcem2; ?>" width="16" height="16"><img src="<?php echo $p1luzcem3; ?>" width="16" height="16">Datos Prescontractuales</label>
 				<div class="content" style="overflow:hidden">
-					<IFRAME src="<?php echo $_POST[conven3]; ?>" name="venguardar" marginWidth=0 marginHeight=0 frameBorder=0 id="venguardar" frameSpacing=0 style=" width:100%; height:100%;">
+					<IFRAME src="<?php echo $_POST['conven3']; ?>" name="venguardar" marginWidth=0 marginHeight=0 frameBorder=0 id="venguardar" frameSpacing=0 style=" width:100%; height:100%;">
 					</IFRAME>
 				</div>
 			</div>
@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check2; ?> onClick="cambiobotones2()">
 				<label for="tab-3"><img src="<?php echo $p2luzcem1; ?>" width="16" height="16"><img src="<?php echo $p2luzcem2; ?>" width="16" height="16"><img src="<?php echo $p2luzcem3; ?>" width="16" height="16"> Anexos Precontractuales</label>
 				<div class="content">
-					<IFRAME src="<?php echo $_POST[conven2]; ?>" name="venvercdp" marginWidth=0 marginHeight=0 frameBorder=0 id="venvercdp" frameSpacing=0 style=" width:100%; height:100%;">
+					<IFRAME src="<?php echo $_POST['conven2']; ?>" name="venvercdp" marginWidth=0 marginHeight=0 frameBorder=0 id="venvercdp" frameSpacing=0 style=" width:100%; height:100%;">
 					</IFRAME>
 
 				</div>
@@ -219,12 +219,12 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 
-		<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST[indindex]; ?>">
-		<input type="hidden" name="codid" id="codid" value="<?php echo $_POST[codid]; ?>">
-		<input type="hidden" name="conven1" id="conven1" value="<?php echo $_POST[conven1]; ?>">
-		<input type="hidden" name="conven2" id="conven2" value="<?php echo $_POST[conven2]; ?>">
-		<input type="hidden" name="conven3" id="conven3" value="<?php echo $_POST[conven3]; ?>">
-		<input type="hidden" name="conven4" id="conven4" value="<?php echo $_POST[conven4]; ?>">
+		<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST['indindex']; ?>">
+		<input type="hidden" name="codid" id="codid" value="<?php echo $_POST['codid']; ?>">
+		<input type="hidden" name="conven1" id="conven1" value="<?php echo $_POST['conven1']; ?>">
+		<input type="hidden" name="conven2" id="conven2" value="<?php echo $_POST['conven2']; ?>">
+		<input type="hidden" name="conven3" id="conven3" value="<?php echo $_POST['conven3']; ?>">
+		<input type="hidden" name="conven4" id="conven4" value="<?php echo $_POST['conven4']; ?>">
 	</form>
 </body>
 

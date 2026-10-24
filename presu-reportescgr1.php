@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -45,34 +45,34 @@ date_default_timezone_set("America/Bogota");
 			$informes[5] = "543";
 			$informes[6] = "544";
 			?>
-			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a></td>
+			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a></td>
 		</tr>
 	</table>
 </body>
 <form name="form2" method="post" action="presu-reportescgr1.php">
 	<?php
-	$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$linkbd = conectar_bd();
-	if ($_POST[bc] != '') {
-		$nresul = buscacuentapres($_POST[cuenta], 2);
+	if ($_POST['bc'] != '') {
+		$nresul = buscacuentapres($_POST['cuenta'], 2);
 		if ($nresul != '') {
-			$_POST[ncuenta] = $nresul;
+			$_POST['ncuenta'] = $nresul;
 			$linkbd = conectar_bd();
 			$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[valor] = $row[5];
-			$_POST[valor2] = $row[5];
+			$_POST['valor'] = $row[5];
+			$_POST['valor2'] = $row[5];
 		} else {
-			$_POST[ncuenta] = "";
+			$_POST['ncuenta'] = "";
 		}
 	}
 	$sqlr = "select *from configbasica where estado='S'";
 	$res = mysql_query($sqlr, $linkbd);
 	while ($row = mysql_fetch_row($res)) {
-		$_POST[nitentidad] = $row[0];
-		$_POST[entidad] = $row[1];
-		$_POST[codent] = $row[8];
+		$_POST['nitentidad'] = $row[0];
+		$_POST['entidad'] = $row[1];
+		$_POST['codent'] = $row[8];
 	}
 	?>
 	<table align="center" class="inicio">
@@ -85,12 +85,12 @@ date_default_timezone_set("America/Bogota");
 			<td>
 				<select name="reporte" id="reporte">
 					<option value="-1">Seleccione ....</option>
-					<option value="1" <?php if ($_POST[reporte] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE INGRESOS</option>
-					<option value="2" <?php if ($_POST[reporte] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE INGRESOS</option>
-					<option value="3" <?php if ($_POST[reporte] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE GASTOS - VIGENCIA ACTUAL</option>
-					<option value="4" <?php if ($_POST[reporte] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE GASTOS - RESERVAS</option>
-					<option value="5" <?php if ($_POST[reporte] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE GASTOS - VIGENCIA ACTUAL</option>
-					<option value="6" <?php if ($_POST[reporte] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE GASTOS - RESERVAS</option>
+					<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE INGRESOS</option>
+					<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE INGRESOS</option>
+					<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE GASTOS - VIGENCIA ACTUAL</option>
+					<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE GASTOS - RESERVAS</option>
+					<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE GASTOS - VIGENCIA ACTUAL</option>
+					<option value="6" <?php if ($_POST['reporte'] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE GASTOS - RESERVAS</option>
 				</select>
 			</td>
 			<td class='saludo1'>
@@ -103,20 +103,20 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 					$resp = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($resp)) {
-						if ($row[0] == $_POST[periodos]) {
+						if ($row[0] == $_POST['periodos']) {
 							echo "<option value=$row[0] SELECTED>$row[2]</option>";
-							$_POST[periodo] = $row[1];
-							$_POST[cperiodo] = $row[2];
+							$_POST['periodo'] = $row[1];
+							$_POST['cperiodo'] = $row[2];
 						} else {
 							echo "<option value=$row[0]>$row[2]</option>";
 						}
 					}
 					?>
-				</select><input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-				<input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+				</select><input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+				<input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
 			</td>
 			<td class="saludo3" style="width:11%;">Codigo Entidad</td>
-			<td><input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
+			<td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>">
 				<input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto">
 			</td>
 		</tr>
@@ -124,16 +124,16 @@ date_default_timezone_set("America/Bogota");
 	<?php
 
 	//**** busca cuenta
-	if ($_POST[bc] != '') {
-		$nresul = buscacuentapres($_POST[cuenta], 2);
+	if ($_POST['bc'] != '') {
+		$nresul = buscacuentapres($_POST['cuenta'], 2);
 		if ($nresul != '') {
-			$_POST[ncuenta] = $nresul;
+			$_POST['ncuenta'] = $nresul;
 
 			$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu . " and vigenciaf=$vigusu";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[valor] = $row[5];
-			$_POST[valor2] = $row[5];
+			$_POST['valor'] = $row[5];
+			$_POST['valor2'] = $row[5];
 	?>
 			<script>
 				document.form2.fecha.focus();
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 			</script>
 		<?php
 		} else {
-			$_POST[ncuenta] = "";
+			$_POST['ncuenta'] = "";
 		?>
 			<script>
 				alert("Cuenta Incorrecta");
@@ -156,17 +156,17 @@ date_default_timezone_set("America/Bogota");
 		$oculto = $_POST['oculto'];
 		$iter = "zebra1";
 		$iter2 = "zebra2";
-		if ($_POST[oculto]) {
-			switch ($_POST[reporte]) {
+		if ($_POST['oculto']) {
+			switch ($_POST['reporte']) {
 				case 1: //programacion de ingresos -------------------------------------------------------------------------------------------------------
-					$mes1 = substr($_POST[periodo], 1, 2);
-					$mes2 = substr($_POST[periodo], 3, 2);
-					$_POST[fecha] = '01' . '/' . $mes1 . '/' . $vigusu;
-					$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+					$mes1 = substr($_POST['periodo'], 1, 2);
+					$mes2 = substr($_POST['periodo'], 3, 2);
+					$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $vigusu;
+					$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$iter = "zebra1";
 					$iter2 = "zebra2";

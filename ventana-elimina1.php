@@ -13,13 +13,13 @@ require"funciones.inc";
 <body style="overflow:hidden"></br></br>
   <table id='ventanamensaje1' class='inicio'>
   	<tr>
-    	<td class='saludo1' style="text-align:center;width:100%"><img src='imagenes\intera.jpg' height="16px;"> <?php echo $_GET[titulos];?> <img src='imagenes\interc.jpg' height="16px;"></td>
+    	<td class='saludo1' style="text-align:center;width:100%"><img src='imagenes\intera.jpg' height="16px;"> <?php echo $_GET['titulos'];?> <img src='imagenes\interc.jpg' height="16px;"></td>
     </tr>
   </table>
   <table>
   	<tr>
     	<td style="text-align:center">
-        	<input type="button" name="aceptar" id="aceptar" value="   Aceptar   " onClick='parent.respuestaconsulta("<?php echo $_GET[idresp];?>", "<?php echo $_GET[variable];?>");parent.despliegamodalm("hidden");' />
+        	<input type="button" name="aceptar" id="aceptar" value="   Aceptar   " onClick='parent.respuestaconsulta("<?php echo $_GET['idresp'];?>", "<?php echo $_GET['variable'];?>");parent.despliegamodalm("hidden");' />
         	<input type="button" name="cancelar" id="cancelar" value="   Cancelar   " onClick='parent.despliegamodalm("hidden");' />
      	</td>
     </tr>

@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -54,8 +54,8 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" id="oculto" value="1">
-		<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-		<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+		<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+		<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 		<div class="subpantalla" style="height:78.5%; width:99.3%; overflow-x:hidden;">
 			<table class="inicio">
 				<tr>
@@ -70,21 +70,21 @@ date_default_timezone_set("America/Bogota");
 					<td style='width:6%'>Estado</td>
 				</tr>
 				<?php
-				$placa = str_replace('.', '', $_GET[placa]);
+				$placa = str_replace('.', '', $_GET['placa']);
 				function Buscar_datos($cod)
 				{
 					global $linkbd;
 					$sqlr = "SELECT fechareg,valor,estado FROM `acticrearact` WHERE `codigo`='$cod' and estado = 'S'";
 					$resp = mysql_query($sqlr, $linkbd);
 					$r = mysql_fetch_assoc($resp);
-					return [$r[fechareg], $r[valor], $r[estado]];
+					return [$r['fechareg'], $r['valor'], $r['estado']];
 				}
 
 				$crit1 = "";
 				$crit2 = "";
 
 
-				if ($_POST[numero] != '') {
+				if ($_POST['numero'] != '') {
 					$sqlr = "SELECT `codigo`,`nombre`,`placa`,`cc` FROM `acticrearact_det` WHERE `codigo`='$_POST[numero]'";
 				} else {
 					$sqlr = "SELECT `codigo`,`nombre`,`placa`,`cc` FROM `acticrearact_det` WHERE `placa` LIKE '$placa%'";
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
 				while ($r = mysql_fetch_assoc($resp)) {
-					$data = Buscar_datos($r[codigo]);
+					$data = Buscar_datos($r['codigo']);
 					echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[codigo]','$data[0]','$r[nombre]','$data[1]','$data[2]','$r[placa]','$r[cc]')\">";
 					echo "
                                 <td>$i</td>

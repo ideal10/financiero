@@ -12,7 +12,7 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
-			if($_POST[nomdep]!=""){$titulo1="Listado $_POST[nomdep]";}
+			if($_POST['nomdep']!=""){$titulo1="Listado $_POST[nomdep]";}
 			else{$titulo1="Listado General";}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -32,7 +32,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(190,7," $titulo1.",'T',0,'L',false,0,1); 
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+			if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 			{
 				$this->SetY(34);
 				$this->SetX(62);
@@ -104,11 +104,11 @@ EOD;
 	$pdf->AddPage();
 	$linkbd=conectar_bd();
 	$crit1="";
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 	{
 		$crit1="AND concat_ws(' ', TB2.nombre1, TB2.nombre2, TB2.apellido1, TB2.apellido2, TB2.razonsocial, TB2.cedulanit) LIKE '%$_POST[nombre]%'";
 	}
-	if($_POST[dependencias]!='')
+	if($_POST['dependencias']!='')
 	{
 		$sqlr="SELECT concat_ws(' ', TB2.apellido1, TB2.apellido2, TB2.nombre1, TB2.nombre2, TB2.razonsocial), TB1.* FROM terceros_nomina TB1, terceros TB2, planestructura_terceros TB3, planaccargos TB4, planacareas TB5 WHERE TB1.estado='S' AND TB1.cedulanit=TB2.cedulanit $crit1 AND TB3.cedulanit=TB1.cedulanit AND TB3.codcargo=TB4.codcargo AND TB4.dependencia=TB5.codarea AND TB5.codarea='$_POST[dependencias]' ORDER BY TB2.apellido1,TB2.apellido2,TB2.nombre1,TB2.nombre2, TB2.razonsocial";
 	}

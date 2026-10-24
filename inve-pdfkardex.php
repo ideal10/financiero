@@ -27,16 +27,16 @@
 			$this->SetX(62);
 			$this->Cell(190,17,'KARDEX ALMACEN',0,0,'C'); 
 			$this->SetFont('helvetica','I',10);
-			if ($_POST[bodega]!="-1"){$bodegas=$_POST[nbodegas];}
+			if ($_POST['bodega']!="-1"){$bodegas=$_POST['nbodegas'];}
 			else {$bodegas="Todas";}
-			if ($_POST[narticulo]!=""){$articulos=$_POST[narticulo];}
+			if ($_POST['narticulo']!=""){$articulos=$_POST['narticulo'];}
 			else {$articulos="Todos";}
 			$this->SetY(27);
 			$this->SetX(62);
-			$this->Cell(190,7," Fecha Inicial: ".date('d-m-Y',strtotime($_POST[fechain]))."   Bodega: $bodegas",'T',0,'L',false,0,1); 
+			$this->Cell(190,7," Fecha Inicial: ".date('d-m-Y',strtotime($_POST['fechain']))."   Bodega: $bodegas",'T',0,'L',false,0,1); 
 			$this->SetY(34);
 			$this->SetX(62);
-			$this->Cell(190,7," Fecha Final: ".date('d-m-Y',strtotime($_POST[fechafi]))."   Artículo: $articulos 	",0,0,'L',false,0,1); 
+			$this->Cell(190,7," Fecha Final: ".date('d-m-Y',strtotime($_POST['fechafi']))."   Artículo: $articulos 	",0,0,'L',false,0,1); 
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(252);
@@ -95,14 +95,14 @@ EOD;
 	$linkbd=conectar_bd();
 	$crit1="";
 	$crit2="";
-	$fecha1=explode("-",date('d-m-Y',strtotime($_POST[fechain])));
-	$fecha2=explode("-",date('d-m-Y',strtotime($_POST[fechafi])));
+	$fecha1=explode("-",date('d-m-Y',strtotime($_POST['fechain'])));
+	$fecha2=explode("-",date('d-m-Y',strtotime($_POST['fechafi'])));
 	$fecha1g=gregoriantojd($fecha1[1],$fecha1[0],$fecha1[2]);
 	$fecha2g=gregoriantojd($fecha2[1],$fecha2[0],$fecha2[2]);
-	if($_POST[narticulo]!=""){$crit1="AND CONCAT(almarticulos.grupoinven,almarticulos.codigo) = '$_POST[articulo]'";}
-	if($_POST[bodega]!="-1")
+	if($_POST['narticulo']!=""){$crit1="AND CONCAT(almarticulos.grupoinven,almarticulos.codigo) = '$_POST[articulo]'";}
+	if($_POST['bodega']!="-1")
 	{
-		if($_POST[narticulo]!=""){$crit2="AND almginventario_det.bodega = '$_POST[bodega]'";}
+		if($_POST['narticulo']!=""){$crit2="AND almginventario_det.bodega = '$_POST[bodega]'";}
 		else {$crit2="AND almginventario_det.bodega = '$_POST[bodega]'";}
 	}
 	$sqlr="SELECT almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre FROM almarticulos INNER JOIN (almginventario_det INNER JOIN almginventario ON CONCAT(almginventario_det.codigo,almginventario_det.tipomov)=CONCAT(almginventario.consec,almginventario.tipomov)) ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almginventario_det.codart $crit1 $crit2  GROUP BY almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre ORDER BY grupoinven ASC, codigo ASC";

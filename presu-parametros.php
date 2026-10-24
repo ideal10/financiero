@@ -113,30 +113,30 @@ date_default_timezone_set("America/Bogota");
 			<form name="form2" method="post">
 				<?php
 				$linkbd = conectar_bd();
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-				if ($_POST[oculto] == "") {
-					$_POST[diacorte] = 1;
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+				if ($_POST['oculto'] == "") {
+					$_POST['diacorte'] = 1;
 					$sqlr = "Select * from  pptoparametros";
 					// echo $sqlr;
 					$resp = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($resp)) {
-						$_POST[tercero] = $row[1];
-						$_POST[ntercero] = $row[2];
-						$_POST[agepres] = $row[2];
+						$_POST['tercero'] = $row[1];
+						$_POST['ntercero'] = $row[2];
+						$_POST['agepres'] = $row[2];
 					}
 				}
-				if ($_POST[bt] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
-					$_POST[regimen] = buscaregimen($_POST[tercero]);
+				if ($_POST['bt'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
+					$_POST['regimen'] = buscaregimen($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
-						if ($_POST[regimen] == 1)
-							$_POST[iva] = round($_POST[valor] - $_POST[valor] / (1.16), 1);
+						$_POST['ntercero'] = $nresul;
+						if ($_POST['regimen'] == 1)
+							$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.16), 1);
 						else
-							$_POST[iva] = 0;
-						$_POST[base] = $_POST[valor] - $_POST[iva];
+							$_POST['iva'] = 0;
+						$_POST['base'] = $_POST['valor'] - $_POST['iva'];
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 					}
 				}
 				?>
@@ -148,19 +148,19 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1">Presupuesto:</td>
 						<td>
-							<input id="tercero" name="tercero" type="text" value="<?php echo $_POST[tercero] ?>" size="15" onKeyUp="return tabular(event,this)"><a href="#" onClick="mypop=window.open('tercerosgral-ventana.php?vigencia=<?php echo $_SESSION[vigencia] ?>&objeto=tercero&nobjeto=ntercero','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" size="40" onKeyUp="return tabular(event,this)">
+							<input id="tercero" name="tercero" type="text" value="<?php echo $_POST['tercero'] ?>" size="15" onKeyUp="return tabular(event,this)"><a href="#" onClick="mypop=window.open('tercerosgral-ventana.php?vigencia=<?php echo $_SESSION['vigencia'] ?>&objeto=tercero&nobjeto=ntercero','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" size="40" onKeyUp="return tabular(event,this)">
 							<input type="hidden" value="0" name="oculto">
 						</td>
 					</tr>
 				</table>
 				<?php
-				if ($_POST[bt] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
-					$_POST[regimen] = buscaregimen($_POST[tercero]);
+				if ($_POST['bt'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
+					$_POST['regimen'] = buscaregimen($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 				?>
 						<script>
 							alert("Tercero Incorrecto o no Existe")
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				?>
 				<?php
-				$oculto = $_POST[oculto];
+				$oculto = $_POST['oculto'];
 				if ($oculto == "2") {
 					$linkbd = conectar_bd();
 					$sqlr = "delete from pptoparametros";

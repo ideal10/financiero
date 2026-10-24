@@ -32,8 +32,8 @@ require "funciones.inc";
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		$_POST[tobjeto] = $_GET[objeto];
-		$_POST[tnobjeto] = $_GET[nobjeto];
+		$_POST['tobjeto'] = $_GET['objeto'];
+		$_POST['tnobjeto'] = $_GET['nobjeto'];
 		?>
 		<table class="inicio" align="center">
 			<tr>
@@ -47,7 +47,7 @@ require "funciones.inc";
 				<td colspan="3"><input name="numero" type="text" size="30">
 					<input name="oculto" type="hidden" id="oculto" value="1">
 					<input type="submit" name="Submit" value="Buscar">
-					<input name="oculto" type="hidden" value="1"><input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+					<input name="oculto" type="hidden" value="1"><input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 				</td>
 			</tr>
 		</table>
@@ -68,7 +68,7 @@ require "funciones.inc";
 					$linkbd = conectar_bd();
 					$crit1 = " ";
 					$crit2 = " ";
-					$cond = " cuenta like'%" . $_POST[numero] . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%'";
+					$cond = " cuenta like'%" . $_POST['numero'] . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%'";
 					$sqlr = "SELECT distinct * from cuentasnicsp where" . $cond . " order by cuenta";
 					//sacar el consecutivo 
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";

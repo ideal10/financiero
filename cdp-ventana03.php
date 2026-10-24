@@ -34,11 +34,11 @@ $linkbd = conectar_bd();
 <body>
 	<form name="form2" action="" method="post">
 		<?php
-		if ($_POST[oculto] == '') {
-			$_POST[vigencia] = $_GET[vigencia];
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		if ($_POST['oculto'] == '') {
+			$_POST['vigencia'] = $_GET['vigencia'];
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		}
 		?>
 		<table class="inicio" style="width:99.4%;">
@@ -50,27 +50,27 @@ $linkbd = conectar_bd();
 			<tr>
 				<td class="saludo1" style="width:3.5cm;">:: Numero CDP:</td>
 				<td>
-					<input type="search" name="numero" value="<?php echo $_POST[numero]; ?>" />
+					<input type="search" name="numero" value="<?php echo $_POST['numero']; ?>" />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia] ?>" />
+		<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" />
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
 			<?php
 			$linkbd = conectar_bd();
-			$vigusu = $_GET[vigencia];
+			$vigusu = $_GET['vigencia'];
 			$con = 1;
 
-			if ($_POST[vigencia] != "")
+			if ($_POST['vigencia'] != "")
 				$crit1 = " and pptocdp.vigencia ='$_POST[vigencia]' ";
 			else
 				$crit1 = " and pptocdp.vigencia ='$vigusu' ";
-			if ($_POST[numero] != "")
+			if ($_POST['numero'] != "")
 				$crit2 = " and pptocdp.consvigencia like '%$_POST[numero]%' ";
 			echo "<table class='inicio' align='center'><tr><td colspan='7' class='titulos'>.: Resultados Busqueda:</td></tr>
 					<tr><td colspan='7'>Certificado Disponibilidad Presupuestal Encontrados: $ntr</td></tr>

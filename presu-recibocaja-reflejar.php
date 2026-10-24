@@ -10,7 +10,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -107,26 +107,26 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="codrec" id="codrec" value="<?php echo $_POST[codrec]; ?>" />
+		<input type="hidden" name="codrec" id="codrec" value="<?php echo $_POST['codrec']; ?>" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[cuentacaja] = $row[0];
+			$_POST['cuentacaja'] = $row[0];
 		}
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[cobrorecibo] = $row[0];
-				$_POST[vcobrorecibo] = $row[1];
-				$_POST[tcobrorecibo] = $row[2];
+				$_POST['cobrorecibo'] = $row[0];
+				$_POST['vcobrorecibo'] = $row[1];
+				$_POST['tcobrorecibo'] = $row[2];
 			}
 		}
 		//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-		if ($_GET[idrecibo] != "") {
+		if ($_GET['idrecibo'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idrecibo];</script>";
 		}
 		//if ($_POST[codrec]!="")
@@ -137,12 +137,12 @@ date_default_timezone_set("America/Bogota");
 		}
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[maximo] = $r[0];
-		if (!$_POST[oculto]) {
+		$_POST['maximo'] = $r[0];
+		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
-			$_POST[vigencia] = $vigencia;
-			if ($_POST[codrec] != "" || $_GET[idrecibo] != "")
-				if ($_POST[codrec] != "") {
+			$_POST['vigencia'] = $vigencia;
+			if ($_POST['codrec'] != "" || $_GET['idrecibo'] != "")
+				if ($_POST['codrec'] != "") {
 					$sqlr = "select id_recibos,id_recaudo from  tesoreciboscaja where id_recibos='$_POST[codrec]'";
 				} else {
 					$sqlr = "select id_recibos,id_recaudo from  tesoreciboscaja where id_recibos='$_GET[idrecibo]'";
@@ -153,31 +153,31 @@ date_default_timezone_set("America/Bogota");
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
 			//$_POST[maximo]=$r[0];
-			$_POST[ncomp] = $r[0];
-			$_POST[idcomp] = $r[0];
-			$_POST[idrecaudo] = $r[1];
+			$_POST['ncomp'] = $r[0];
+			$_POST['idcomp'] = $r[0];
+			$_POST['idrecaudo'] = $r[1];
 		}
-		if ($_POST[codrec] != "") {
+		if ($_POST['codrec'] != "") {
 			$sqlr = "select * from tesoreciboscaja where id_recibos='$_POST[codrec]'";
 		} else {
 			$sqlr = "select * from tesoreciboscaja where id_recibos='$_POST[idcomp]'";
 		}
 		$res = mysql_query($sqlr, $linkbd);
 		while ($r = mysql_fetch_row($res)) {
-			$_POST[tiporec] = $r[10];
-			$_POST[idrecaudo] = $r[4];
-			$_POST[ncomp] = $r[0];
-			$_POST[modorec] = $r[5];
-			$_POST[vigencia] = $r[3];
+			$_POST['tiporec'] = $r[10];
+			$_POST['idrecaudo'] = $r[4];
+			$_POST['ncomp'] = $r[0];
+			$_POST['modorec'] = $r[5];
+			$_POST['vigencia'] = $r[3];
 		}
 		?>
-		<input type="hidden" name="cobrorecibo" value="<?php echo $_POST[cobrorecibo] ?>">
-		<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST[vcobrorecibo] ?>">
-		<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST[tcobrorecibo] ?>">
-		<input type="hidden" name="encontro" value="<?php echo $_POST[encontro] ?>">
-		<input type="hidden" name="codcatastral" value="<?php echo $_POST[codcatastral] ?>">
+		<input type="hidden" name="cobrorecibo" value="<?php echo $_POST['cobrorecibo'] ?>">
+		<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST['vcobrorecibo'] ?>">
+		<input type="hidden" name="tcobrorecibo" value="<?php echo $_POST['tcobrorecibo'] ?>">
+		<input type="hidden" name="encontro" value="<?php echo $_POST['encontro'] ?>">
+		<input type="hidden" name="codcatastral" value="<?php echo $_POST['codcatastral'] ?>">
 		<?php
-		switch ($_POST[tiporec]) {
+		switch ($_POST['tiporec']) {
 			case 1:
 				$sql = "SELECT FIND_IN_SET($_POST[idcomp],recibo),idacuerdo FROM tesoacuerdopredial ";
 				$result = mysql_query($sql, $linkbd);
@@ -191,8 +191,8 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				if ($val > 0) {
-					$_POST[tipo] = "1";
-					$_POST[idrecaudo] = $compro;
+					$_POST['tipo'] = "1";
+					$_POST['idrecaudo'] = $compro;
 					$sqlr = "select vigencia from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo]  ";
 					$res = mysql_query($sqlr, $linkbd);
 					$vigencias = "";
@@ -202,64 +202,64 @@ date_default_timezone_set("America/Bogota");
 					$vigencias = utf8_decode("A�os liquidados: " . substr($vigencias, 0, -1));
 					$sql = "select * from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[idrecaudo] and estado='S' ";
 					$result = mysql_query($sql, $linkbd);
-					$_POST[encontro] = "";
+					$_POST['encontro'] = "";
 					while ($row = mysql_fetch_row($result)) {
-						$_POST[cuotas] = $row[10] + 1;
-						$_POST[tcuotas] = $row[4];
-						$_POST[codcatastral] = $row[1];
-						if ($_POST[concepto] == "") {
-							$_POST[concepto] = $vigencias . ' Cod Catastral No ' . $row[1];
+						$_POST['cuotas'] = $row[10] + 1;
+						$_POST['tcuotas'] = $row[4];
+						$_POST['codcatastral'] = $row[1];
+						if ($_POST['concepto'] == "") {
+							$_POST['concepto'] = $vigencias . ' Cod Catastral No ' . $row[1];
 						}
-						$_POST[valorecaudo] = $row[7];
-						$_POST[totalc] = $row[7];
-						$_POST[tercero] = $row[13];
-						$_POST[encontro] = 1;
+						$_POST['valorecaudo'] = $row[7];
+						$_POST['totalc'] = $row[7];
+						$_POST['tercero'] = $row[13];
+						$_POST['encontro'] = 1;
 					}
 					$sqlr1 = "select nombrepropietario from tesopredios where cedulacatastral='$_POST[codcatastral]' and estado='S'";
 					$resul = mysql_query($sqlr1, $linkbd);
 					$row1 = mysql_fetch_row($resul);
-					$_POST[ntercero] = $row1[0];
-					if ($_POST[ntercero] == '') {
+					$_POST['ntercero'] = $row1[0];
+					if ($_POST['ntercero'] == '') {
 						$sqlr2 = "select *from tesopredios where cedulacatastral='" . $row[1] . "' ";
 						$resc = mysql_query($sqlr2, $linkbd);
 						$rowc = mysql_fetch_row($resc);
-						$_POST[ntercero] = $rowc[6];
+						$_POST['ntercero'] = $rowc[6];
 					}
 				} else {
-					$_POST[tipo] = "2";
-					$sqlr = "select *from tesoliquidapredial, tesoreciboscaja where tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.estado !=''  and tesoreciboscaja.id_recibos=" . $_POST[idcomp];
-					$_POST[encontro] = "";
+					$_POST['tipo'] = "2";
+					$sqlr = "select *from tesoliquidapredial, tesoreciboscaja where tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.estado !=''  and tesoreciboscaja.id_recibos=" . $_POST['idcomp'];
+					$_POST['encontro'] = "";
 					//echo $sqlr."<br>";
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						$_POST[codcatastral] = $row[1];
+						$_POST['codcatastral'] = $row[1];
 						//$_POST[idcomp]=$row[19];	
-						$_POST[idrecaudo] = $row[25];
-						$_POST[fecha] = $row[23];
-						$_POST[vigencia] = $row[3];
-						$_POST[concepto] = $row[17] . ' Cod Catastral No ' . $row[1];
-						$_POST[valorecaudo] = $row[8];
-						$_POST[totalc] = $row[8];
-						$_POST[tercero] = $row[4];
-						$_POST[modorec] = $row[24];
-						$_POST[banco] = $row[25];
+						$_POST['idrecaudo'] = $row[25];
+						$_POST['fecha'] = $row[23];
+						$_POST['vigencia'] = $row[3];
+						$_POST['concepto'] = $row[17] . ' Cod Catastral No ' . $row[1];
+						$_POST['valorecaudo'] = $row[8];
+						$_POST['totalc'] = $row[8];
+						$_POST['tercero'] = $row[4];
+						$_POST['modorec'] = $row[24];
+						$_POST['banco'] = $row[25];
 						if ($row[28] == 'S') {
-							$_POST[estadoc] = 'ACTIVO';
+							$_POST['estadoc'] = 'ACTIVO';
 						}
 						if ($row[28] == 'N') {
-							$_POST[estadoc] = 'ANULADO';
+							$_POST['estadoc'] = 'ANULADO';
 						}
 						$sqlr1 = "select nombrepropietario from tesopredios where cedulacatastral='$_POST[codcatastral]' and estado='S'";
 						$resul = mysql_query($sqlr1, $linkbd);
 						$row1 = mysql_fetch_row($resul);
-						$_POST[ntercero] = $row1[0];
-						if ($_POST[ntercero] == '') {
+						$_POST['ntercero'] = $row1[0];
+						if ($_POST['ntercero'] == '') {
 							$sqlr2 = "select *from tesopredios where cedulacatastral='" . $row[1] . "' ";
 							$resc = mysql_query($sqlr2, $linkbd);
 							$rowc = mysql_fetch_row($resc);
-							$_POST[ntercero] = $rowc[6];
+							$_POST['ntercero'] = $rowc[6];
 						}
-						$_POST[encontro] = 1;
+						$_POST['encontro'] = 1;
 					}
 				}
 
@@ -268,74 +268,74 @@ date_default_timezone_set("America/Bogota");
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
 				//$_POST[idcomp]=$row[0];
-				$_POST[estadoc] = $row[9];
-				$_POST[fecha] = $row[2];
-				if ($_POST[estadoc] == 'N') {
-					$_POST[estado] = "ANULADO";
+				$_POST['estadoc'] = $row[9];
+				$_POST['fecha'] = $row[2];
+				if ($_POST['estadoc'] == 'N') {
+					$_POST['estado'] = "ANULADO";
 				} else {
-					$_POST[estado] = "ACTIVO";
+					$_POST['estado'] = "ACTIVO";
 				}
-				$_POST[modorec] = $row[5];
-				$_POST[banco] = $row[7];
+				$_POST['modorec'] = $row[5];
+				$_POST['banco'] = $row[7];
 				break;
 
 			case 2:
 				$sqlr = "SELECT * FROM tesoindustria WHERE id_industria=$_POST[idrecaudo] AND 2=$_POST[tiporec]";
-				$_POST[encontro] = "";
+				$_POST['encontro'] = "";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[concepto] = "Liquidacion Industria y Comercio avisos y tableros - " . $row[3];
-					$_POST[valorecaudo] = $row[6];
-					$_POST[totalc] = $row[6];
-					$_POST[tercero] = $row[5];
-					$_POST[ntercero] = buscatercero($row[5]);
-					$_POST[encontro] = 1;
+					$_POST['concepto'] = "Liquidacion Industria y Comercio avisos y tableros - " . $row[3];
+					$_POST['valorecaudo'] = $row[6];
+					$_POST['totalc'] = $row[6];
+					$_POST['tercero'] = $row[5];
+					$_POST['ntercero'] = buscatercero($row[5]);
+					$_POST['encontro'] = 1;
 				}
 				$sqlr = "select *from tesoreciboscaja where  id_recibos=$_POST[idcomp] ";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[fecha] = $row[2];
-				$_POST[estadoc] = $row[9];
+				$_POST['fecha'] = $row[2];
+				$_POST['estadoc'] = $row[9];
 				if ($row[9] == 'N') {
-					$_POST[estado] = "ANULADO";
-					$_POST[estadoc] = '0';
+					$_POST['estado'] = "ANULADO";
+					$_POST['estadoc'] = '0';
 				} else {
-					$_POST[estadoc] = '1';
-					$_POST[estado] = "ACTIVO";
+					$_POST['estadoc'] = '1';
+					$_POST['estado'] = "ACTIVO";
 				}
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
-				$_POST[fecha] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-				$_POST[modorec] = $row[5];
-				$_POST[banco] = $row[7];
+				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
+				$_POST['modorec'] = $row[5];
+				$_POST['banco'] = $row[7];
 				break;
 			case 3:
 				$sqlr = "SELECT * FROM tesorecaudos where tesorecaudos.id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
-				$_POST[encontro] = "";
+				$_POST['encontro'] = "";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[concepto] = $row[6];
-					$_POST[valorecaudo] = $row[5];
-					$_POST[totalc] = $row[5];
-					$_POST[tercero] = $row[4];
-					$_POST[ntercero] = buscatercero($row[4]);
-					$_POST[encontro] = 1;
+					$_POST['concepto'] = $row[6];
+					$_POST['valorecaudo'] = $row[5];
+					$_POST['totalc'] = $row[5];
+					$_POST['tercero'] = $row[4];
+					$_POST['ntercero'] = buscatercero($row[4]);
+					$_POST['encontro'] = 1;
 				}
 				$sqlr = "select *from tesoreciboscaja where  id_recibos=$_POST[idcomp] ";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[fecha] = $row[2];
-				$_POST[estadoc] = $row[9];
+				$_POST['fecha'] = $row[2];
+				$_POST['estadoc'] = $row[9];
 				if ($row[9] == 'N') {
-					$_POST[estado] = "ANULADO";
-					$_POST[estadoc] = '0';
+					$_POST['estado'] = "ANULADO";
+					$_POST['estadoc'] = '0';
 				} else {
-					$_POST[estadoc] = '1';
-					$_POST[estado] = "ACTIVO";
+					$_POST['estadoc'] = '1';
+					$_POST['estado'] = "ACTIVO";
 				}
-				$_POST[modorec] = $row[5];
-				$_POST[banco] = $row[7];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
-				$_POST[fecha] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
+				$_POST['modorec'] = $row[5];
+				$_POST['banco'] = $row[7];
+				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				break;
 		}
 		?>
@@ -346,23 +346,23 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:2cm;">No Recibo:</td>
-				<td style="width:20%;" colspan="<?php if ($_POST[tiporec] == '1') {
+				<td style="width:20%;" colspan="<?php if ($_POST['tiporec'] == '1') {
 													echo '3';
 												} else {
 													echo '1';
 												} ?>">
 					<a href="#" onClick="atrasc()"><img src="imagenes/back.png" title="anterior" align="absmiddle" /></a>
-					<input type="hidden" name="cuentacaja" value="<?php echo $_POST[cuentacaja] ?>" />
-					<input type="text" name="idcomp" value="<?php echo $_POST[idcomp] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()" style="width:50%;" />
+					<input type="hidden" name="cuentacaja" value="<?php echo $_POST['cuentacaja'] ?>" />
+					<input type="text" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()" style="width:50%;" />
 					<a href="#" onClick="adelante()"><img src="imagenes/next.png" title="siguiente" align="absmiddle" /></a>
 					<input type="hidden" value="a" name="atras" />
 					<input type="hidden" value="s" name="siguiente" />
-					<input type="hidden" name="maximo" value="<?php echo $_POST[maximo] ?>" />
+					<input type="hidden" name="maximo" value="<?php echo $_POST['maximo'] ?>" />
 				</td>
 				<td class="saludo1" style="width:2.3cm;">Fecha:</td>
-				<td style="width:18%;"><input type="text" name="fecha" value="<?php echo $_POST[fecha] ?>" onKeyUp="return tabular(event,this)" style="width:45%;" readonly />
+				<td style="width:18%;"><input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" onKeyUp="return tabular(event,this)" style="width:45%;" readonly />
 					<?php
-					if ($_POST[estado] == 'ACTIVO') {
+					if ($_POST['estado'] == 'ACTIVO') {
 						echo "<input name='estado' type='text' value='ACTIVO' size='5' style='width:52%; background-color:#0CD02A; color:white; text-align:center;' readonly >";
 					} else {
 						echo "<input name='estado' type='text' value='ANULADO' size='5' style='width:40%; background-color:#FF0000; color:white; text-align:center;' readonly >";
@@ -371,7 +371,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
 				<td style="width:12%;">
-					<input type="text" id="vigencia" name="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia] ?>" readonly>
+					<input type="text" id="vigencia" name="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vigencia'] ?>" readonly>
 				</td>
 				<td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;"></td>
 			</tr>
@@ -380,7 +380,7 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)" style="width:100%;">
 						<?php
-						switch ($_POST[tiporec]) {
+						switch ($_POST['tiporec']) {
 							case "1":
 								echo "<option value='1' SELECTED>Predial</option>";
 								break;
@@ -395,16 +395,16 @@ date_default_timezone_set("America/Bogota");
 					</select>
 				</td>
 				<?php
-				if ($_POST[tiporec] == '1') {
+				if ($_POST['tiporec'] == '1') {
 				?>
 					<td class="saludo1"> Tipo:</td>
 					<td>
 						<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" style="width:100%;" onChange="document.form2.submit()">
 							<option value=""> Seleccione ...</option>
-							<option value="1" <?php if ($_POST[tipo] == '1') {
+							<option value="1" <?php if ($_POST['tipo'] == '1') {
 													echo 'SELECTED';
 												} ?>>Por Acuerdo</option>
-							<option value="2" <?php if ($_POST[tipo] == '2') {
+							<option value="2" <?php if ($_POST['tipo'] == '2') {
 													echo 'SELECTED';
 												} ?>>Por Liquidacion</option>
 
@@ -416,17 +416,17 @@ date_default_timezone_set("America/Bogota");
 
 				?>
 
-				<td class="saludo1"><?php if ($_POST[tipo] == '1') {
+				<td class="saludo1"><?php if ($_POST['tipo'] == '1') {
 										echo 'No. Acuerdo:';
 									} else {
 										echo 'No Liquidaci&oacute;n:';
 									} ?></td>
-				<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST[idrecaudo] ?>" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;" readonly></td>
+				<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST['idrecaudo'] ?>" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;" readonly></td>
 				<td class="saludo1">Recaudado en:</td>
 				<td>
 					<select name="modorec" id="modorec" onKeyUp="return tabular(event,this)" style="width:100%;">
 						<?php
-						if ($_POST[modorec] == 'banco') {
+						if ($_POST['modorec'] == 'banco') {
 							echo "<option value='banco' SELECTED>Banco</option>";
 						} else {
 							echo "<option value='caja' SELECTED>Caja</option>";
@@ -436,7 +436,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 			</tr>
 			<?php
-			if ($_POST[modorec] == 'banco') {
+			if ($_POST['modorec'] == 'banco') {
 				echo "
 						<tr>
 							<td class='saludo1'>Cuenta:</td>
@@ -446,11 +446,11 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select TB1.estado,TB1.cuenta,TB1.ncuentaban,TB1.tipo,TB2.razonsocial,TB1.tercero from tesobancosctas TB1,terceros TB2 where TB1.tercero=TB2.cedulanit and TB1.estado='S' ";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					if ("$row[1]" == $_POST[banco]) {
+					if ("$row[1]" == $_POST['banco']) {
 						echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
-						$_POST[nbanco] = $row[4];
-						$_POST[ter] = $row[5];
-						$_POST[cb] = $row[2];
+						$_POST['nbanco'] = $row[4];
+						$_POST['ter'] = $row[5];
+						$_POST['cb'] = $row[2];
 					} else {
 						echo "<option value='$row[1]'>$row[2] - Cuenta $row[3]</option>";
 					}
@@ -469,19 +469,19 @@ date_default_timezone_set("America/Bogota");
 			// echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[notaf] = $row[0];
+			$_POST['notaf'] = $row[0];
 			?>
 			<tr>
 				<td class="saludo1">Concepto:</td>
-				<td colspan="<?php if ($_POST[tiporec] == 2) {
+				<td colspan="<?php if ($_POST['tiporec'] == 2) {
 									echo '3';
 								} else {
 									echo '5';
 								} ?>">
-					<input name="concepto" type="text" value="<?php echo $_POST[concepto] ?>" onKeyUp="return tabular(event,this)" style="width:95%;" readonly>
-					<input type="hidden" name="notaf" id="notaf" value="<?php echo $_POST[notaf] ?>">
+					<input name="concepto" type="text" value="<?php echo $_POST['concepto'] ?>" onKeyUp="return tabular(event,this)" style="width:95%;" readonly>
+					<input type="hidden" name="notaf" id="notaf" value="<?php echo $_POST['notaf'] ?>">
 					<?php
-					if ($_POST[notaf] == '') {
+					if ($_POST['notaf'] == '') {
 					?>
 						<a onClick="despliegamodal2('visible',2);" title="Notas"><img src="imagenes/notad.png" style="width:20px; cursor:pointer"></a>
 					<?php
@@ -495,33 +495,33 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Documento: </td>
-				<td colspan="<?php if ($_POST[tiporec] == '1') {
+				<td colspan="<?php if ($_POST['tiporec'] == '1') {
 									echo '3';
 								} else {
 									echo '1';
-								} ?>"><input name="tercero" type="text" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+								} ?>"><input name="tercero" type="text" value="<?php echo $_POST['tercero'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
 				<td class="saludo1">Contribuyente:</td>
 				<td colspan="3">
-					<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero] ?>" onKeyUp="return tabular(event,this) " style="width:100%;" readonly>
-					<input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb] ?>">
-					<input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct] ?>">
+					<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero'] ?>" onKeyUp="return tabular(event,this) " style="width:100%;" readonly>
+					<input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb'] ?>">
+					<input type="hidden" id="ct" name="ct" value="<?php echo $_POST['ct'] ?>">
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1">Valor:</td>
-				<td colspan="<?php if ($_POST[tiporec] == '1') {
+				<td colspan="<?php if ($_POST['tiporec'] == '1') {
 									echo '3';
 								} else {
 									echo '1';
-								} ?>"><input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo $_POST[valorecaudo] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly /></td>
+								} ?>"><input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo $_POST['valorecaudo'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly /></td>
 
 			</tr>
-			<?php if ($_POST[modorec] != 'banco') {
+			<?php if ($_POST['modorec'] != 'banco') {
 				echo "<tr style='height:20;'><tr>";
 			} ?>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" value="<?php echo $_POST[trec] ?>" name="trec">
+		<input type="hidden" value="<?php echo $_POST['trec'] ?>" name="trec">
 		<input type="hidden" value="0" name="agregadet">
 		<div class="subpantalla" style="height:49.2%; width:99.6%; overflow-x:hidden;">
 			<?php
@@ -533,23 +533,23 @@ date_default_timezone_set("America/Bogota");
 				$row = mysql_fetch_row($res);
 				return $row[0];
 			}
-			if ($_POST[oculto] && $_POST[encontro] == '1') {
-				switch ($_POST[tiporec]) {
+			if ($_POST['oculto'] && $_POST['encontro'] == '1') {
+				switch ($_POST['tiporec']) {
 					case 1: //********PREDIAL
 
-						unset($_POST[dcoding]);
-						unset($_POST[dncoding]);
-						unset($_POST[dvalores]);
-						$_POST[dcoding] = [];
-						$_POST[dncoding] = [];
-						$_POST[dvalores] = [];
-						if ($_POST[tcobrorecibo] == 'S') {
-							$_POST[dcoding][] = $_POST[cobrorecibo];
-							$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
-							$_POST[dvalores][] = $_POST[vcobrorecibo];
+						unset($_POST['dcoding']);
+						unset($_POST['dncoding']);
+						unset($_POST['dvalores']);
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
+						if ($_POST['tcobrorecibo'] == 'S') {
+							$_POST['dcoding'][] = $_POST['cobrorecibo'];
+							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
+							$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 						}
-						$_POST[trec] = 'PREDIAL';
-						if ($_POST[tipo] == '1') {
+						$_POST['trec'] = 'PREDIAL';
+						if ($_POST['tipo'] == '1') {
 							$sqlr = "select * from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] ";
 							$res = mysql_query($sqlr, $linkbd);
 							//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
@@ -559,17 +559,17 @@ date_default_timezone_set("America/Bogota");
 									$sqlr2 = "select * from tesoingresos where codigo='01'";
 									$res2 = mysql_query($sqlr2, $linkbd);
 									$row2 = mysql_fetch_row($res2);
-									$_POST[dcoding][] = $row2[0];
-									$_POST[dncoding][] = $row2[1] . " " . $vig;
-									$_POST[dvalores][] = ($row[10] / $_POST[tcuotas]);
+									$_POST['dcoding'][] = $row2[0];
+									$_POST['dncoding'][] = $row2[1] . " " . $vig;
+									$_POST['dvalores'][] = ($row[10] / $_POST['tcuotas']);
 									//	echo "Vig:$vig valor:$row[11] codigo:".$row2[0];
 								} else {
 									$sqlr2 = "select * from tesoingresos where codigo='03'";
 									$res2 = mysql_query($sqlr2, $linkbd);
 									$row2 = mysql_fetch_row($res2);
-									$_POST[dcoding][] = $row2[0];
-									$_POST[dncoding][] = $row2[1] . " " . $vig;
-									$_POST[dvalores][] = ($row[10] / $_POST[tcuotas]);
+									$_POST['dcoding'][] = $row2[0];
+									$_POST['dncoding'][] = $row2[1] . " " . $vig;
+									$_POST['dvalores'][] = ($row[10] / $_POST['tcuotas']);
 								}
 							}
 						} else {
@@ -585,31 +585,31 @@ date_default_timezone_set("America/Bogota");
 									$sqlr2 = "select * from tesoingresos where codigo='01'";
 									$res2 = mysql_query($sqlr2, $linkbd);
 									$row2 = mysql_fetch_row($res2);
-									$_POST[dcoding][] = $row2[0];
-									$_POST[dncoding][] = $row2[1] . " " . $vig;
-									$_POST[dvalores][] = $row[11];
+									$_POST['dcoding'][] = $row2[0];
+									$_POST['dncoding'][] = $row2[1] . " " . $vig;
+									$_POST['dvalores'][] = $row[11];
 									//	echo "Vig:$vig valor:$row[11] codigo:".$row2[0];
 								} else {
 									$sqlr2 = "select * from tesoingresos where codigo='03'";
 									$res2 = mysql_query($sqlr2, $linkbd);
 									$row2 = mysql_fetch_row($res2);
-									$_POST[dcoding][] = $row2[0];
-									$_POST[dncoding][] = $row2[1] . " " . $vig;
-									$_POST[dvalores][] = $row[11];
+									$_POST['dcoding'][] = $row2[0];
+									$_POST['dncoding'][] = $row2[1] . " " . $vig;
+									$_POST['dvalores'][] = $row[11];
 								}
 							}
 						}
 
 						break;
 					case 2:	//***********INDUSTRIA Y COMERCIO
-						$_POST[dcoding] = [];
-						$_POST[dncoding] = [];
-						$_POST[dvalores] = [];
-						$_POST[trec] = 'INDUSTRIA Y COMERCIO';
-						if ($_POST[tcobrorecibo] == 'S') {
-							$_POST[dcoding][] = $_POST[cobrorecibo];
-							$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
-							$_POST[dvalores][] = $_POST[vcobrorecibo];
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
+						if ($_POST['tcobrorecibo'] == 'S') {
+							$_POST['dcoding'][] = $_POST['cobrorecibo'];
+							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
+							$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 						}
 						$sqlr = "select *from tesoindustria where id_industria=$_POST[idrecaudo] and  2=$_POST[tiporec]";
 						$res = mysql_query($sqlr, $linkbd);
@@ -617,36 +617,36 @@ date_default_timezone_set("America/Bogota");
 							$sqlr2 = "select * from tesoingresos where codigo='02'";
 							$res2 = mysql_query($sqlr2, $linkbd);
 							$row2 = mysql_fetch_row($res2);
-							$_POST[dcoding][] = $row2[0];
-							$_POST[dncoding][] = $row2[1];
-							$_POST[dvalores][] = $row[6];
+							$_POST['dcoding'][] = $row2[0];
+							$_POST['dncoding'][] = $row2[1];
+							$_POST['dvalores'][] = $row[6];
 						}
 						break;
 					case 3:	//*****************otros recaudos *******************
-						$_POST[trec] = 'OTROS RECAUDOS';
+						$_POST['trec'] = 'OTROS RECAUDOS';
 						$sqlr = "select *from tesorecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
-						$_POST[dcoding] = [];
-						$_POST[dncoding] = [];
-						$_POST[dvalores] = [];
-						if ($_POST[tcobrorecibo] == 'S') {
-							$_POST[dcoding][] = $_POST[cobrorecibo];
-							$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
-							$_POST[dvalores][] = $_POST[vcobrorecibo];
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
+						if ($_POST['tcobrorecibo'] == 'S') {
+							$_POST['dcoding'][] = $_POST['cobrorecibo'];
+							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
+							$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 						}
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							$_POST[dcoding][] = $row[2];
+							$_POST['dcoding'][] = $row[2];
 							$sqlr2 = "select nombre from tesoingresos where codigo='" . $row[2] . "'";
 							$res2 = mysql_query($sqlr2, $linkbd);
 							$row2 = mysql_fetch_row($res2);
-							$_POST[dncoding][] = $row2[0];
-							$_POST[dvalores][] = $row[3];
+							$_POST['dncoding'][] = $row2[0];
+							$_POST['dvalores'][] = $row[3];
 						}
 						break;
 				}
 			}
 			?>
-			<input type="hidden" name="ncomp" value="<?php echo $_POST[ncomp]; ?>" id="ncomp" />
+			<input type="hidden" name="ncomp" value="<?php echo $_POST['ncomp']; ?>" id="ncomp" />
 
 			<table class="inicio">
 				<tr>
@@ -658,30 +658,30 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2">Valor</td>
 				</tr>
 				<?php
-				$_POST[totalc] = 0;
+				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
 					echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td style='width:10%;'><input type='hidden' name='dcoding[]' value='" . $_POST[dcoding][$x] . "'>" . $_POST[dcoding][$x] . "</td>
-								<td><input type='hidden' name='dncoding[]' value='" . $_POST[dncoding][$x] . "'>" . $_POST[dncoding][$x] . "</td>
-								<td style='width:20%;text-align:right;'><input type='hidden' name='dvalores[]' value='" . $_POST[dvalores][$x] . "' style='width:100%;'>$ " . number_format($_POST[dvalores][$x], 2, ',', '.') . "</td>				
+								<td style='width:10%;'><input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>" . $_POST['dcoding'][$x] . "</td>
+								<td><input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>" . $_POST['dncoding'][$x] . "</td>
+								<td style='width:20%;text-align:right;'><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' style='width:100%;'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>				
 							</tr>";
-					$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
-					$_POST[totalcf] = number_format($_POST[totalc], 2);
+					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
 				}
-				$resultado = convertir($_POST[totalc]);
-				$_POST[letras] = $resultado . " PESOS M/CTE";
+				$resultado = convertir($_POST['totalc']);
+				$_POST['letras'] = $resultado . " PESOS M/CTE";
 				echo "
 						<tr class='$iter' >
 							<td style='text-align:right;' colspan='2'>Total:</td>
 							<td style='text-align:right;'>
 								<input type='hidden' name='totalcf' value='$_POST[totalcf]'>
-								<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format($_POST[totalc], 2, ',', '.') . "
+								<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "
 							</td>
 						</tr>
 						<tr class='titulos2'>
@@ -693,28 +693,28 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<?php
 
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 
 			$concecc = '';
 
-			if ($_POST[tiporec] != '1') {
+			if ($_POST['tiporec'] != '1') {
 
 
-				if (strpos($_POST[fecha], "-") === false) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				if (strpos($_POST['fecha'], "-") === false) {
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				} else {
-					$fechaf = $_POST[fecha];
+					$fechaf = $_POST['fecha'];
 				}
 
-				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
+				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			} else {
-				$bloq = bloqueos($_SESSION[cedulausu], $_POST[fecha]);
+				$bloq = bloqueos($_SESSION['cedulausu'], $_POST['fecha']);
 			}
 
 			if ($bloq >= 0) {
 				//************VALIDAR SI YA FUE GUARDADO ************************
-				switch ($_POST[tiporec]) {
+				switch ($_POST['tiporec']) {
 					case 1: //***** PREDIAL *****************************************
 						$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='1' ";
 						$res = mysql_query($sqlr, $linkbd);
@@ -722,22 +722,22 @@ date_default_timezone_set("America/Bogota");
 							$numerorecaudos = $r[0];
 						}
 						if ($numerorecaudos >= 0) {
-							$concecc = $_POST[idcomp];
+							$concecc = $_POST['idcomp'];
 							$sql = "DELETE FROM pptorecibocajappto WHERE idrecibo=$_POST[idcomp] ";
 							mysql_query($sql, $linkbd);
 
-							if ($_POST[modorec] == 'caja') {
-								$cuentacb = $_POST[cuentacaja];
-								$cajas = $_POST[cuentacaja];
+							if ($_POST['modorec'] == 'caja') {
+								$cuentacb = $_POST['cuentacaja'];
+								$cajas = $_POST['cuentacaja'];
 								$cbancos = "";
 							}
-							if ($_POST[modorec] == 'banco') {
-								$cuentacb = $_POST[banco];
+							if ($_POST['modorec'] == 'banco') {
+								$cuentacb = $_POST['banco'];
 								$cajas = "";
-								$cbancos = $_POST[banco];
+								$cbancos = $_POST['banco'];
 							}
 
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 
@@ -759,9 +759,9 @@ date_default_timezone_set("America/Bogota");
 
 							//******parte para el recaudo del cobro por recibo de caja
 
-							for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
-								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
+								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 								$resi = mysql_query($sqlri, $linkbd);
 								//echo "$sqlri <br>";	    
 								while ($rowi = mysql_fetch_row($resi)) {
@@ -773,7 +773,7 @@ date_default_timezone_set("America/Bogota");
 									while ($rowc = mysql_fetch_row($resc)) {
 										$porce = $rowi[5];
 										if ($rowc[7] == 'S') {
-											$valorcred = $_POST[dvalores][$x] * ($porce / 100);
+											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
 											if ($rowc[3] == 'N') {
 												//*****inserta del concepto contable  
@@ -782,18 +782,18 @@ date_default_timezone_set("America/Bogota");
 												$respto = mysql_query($sqlrpto, $linkbd);
 												//echo "con: $sqlrpto <br>";	      
 												$rowpto = mysql_fetch_row($respto);
-												$vi = $_POST[dvalores][$x] * ($porce / 100);
+												$vi = $_POST['dvalores'][$x] * ($porce / 100);
 
 												//***cuenta caja o banco
-												if ($_POST[modorec] == 'caja') {
-													$cuentacb = $_POST[cuentacaja];
-													$cajas = $_POST[cuentacaja];
+												if ($_POST['modorec'] == 'caja') {
+													$cuentacb = $_POST['cuentacaja'];
+													$cajas = $_POST['cuentacaja'];
 													$cbancos = "";
 												}
-												if ($_POST[modorec] == 'banco') {
-													$cuentacb = $_POST[banco];
+												if ($_POST['modorec'] == 'banco') {
+													$cuentacb = $_POST['banco'];
 													$cajas = "";
-													$cbancos = $_POST[banco];
+													$cbancos = $_POST['banco'];
 												}
 
 												//echo "Conc: $sqlr <br>";					
@@ -810,11 +810,11 @@ date_default_timezone_set("America/Bogota");
 							$rowcod = mysql_fetch_row($resul);
 							$tipopre = obtenerTipoPredio($rowcod[0]);
 
-							if ($_POST[tipo] == '1') {
+							if ($_POST['tipo'] == '1') {
 								$sqlrs = "select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] ";
 								$res = mysql_query($sqlrs, $linkbd);
 								$rowd == mysql_fetch_row($res);
-								$tasadesc = (($rowd[5] / $_POST[tcuotas]) / 100);
+								$tasadesc = (($rowd[5] / $_POST['tcuotas']) / 100);
 								$sqlr = "select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo]";
 							} else {
 								$sqlrs = "select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
@@ -829,9 +829,9 @@ date_default_timezone_set("America/Bogota");
 							//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 							while ($row = mysql_fetch_row($res)) {
 
-								if ($_POST[tipo] == '1') {
+								if ($_POST['tipo'] == '1') {
 									$vig = $row[13];
-									$vlrdesc = ($row[9] / $_POST[tcuotas]);
+									$vlrdesc = ($row[9] / $_POST['tcuotas']);
 								} else {
 									$vig = $row[1];
 									$vlrdesc = $row[10];
@@ -841,7 +841,7 @@ date_default_timezone_set("America/Bogota");
 								{
 									// $tasadesc=$row[10]/($row[4]+$row[6]);		
 									// echo "<BR>".$sqlr;
-									$idcomp = $_POST[idcomp];
+									$idcomp = $_POST['idcomp'];
 
 									$sqlr2 = "select * from tesoingresos_DET where codigo='01' AND MODULO='4' and vigencia=$vigusu GROUP BY concepto";
 									$res2 = mysql_query($sqlr2, $linkbd);
@@ -864,8 +864,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[2] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[2] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[4];
 														}
@@ -921,8 +921,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[7] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[7] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[8];
 														}
@@ -988,8 +988,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[5] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[5] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[6];
 														}
@@ -1045,8 +1045,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valordeb = round(($row[9] / $_POST[tcuotas]) * round(($porce / 100), 2), 2);
+														if ($_POST['tipo'] == '1') {
+															$valordeb = round(($row[9] / $_POST['tcuotas']) * round(($porce / 100), 2), 2);
 														} else {
 															$valordeb = round($row[10] * round(($porce / 100), 2), 2);
 														}
@@ -1102,8 +1102,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valordeb = round(($row[9] / $_POST[tcuotas]) * round(($porce / 100), 2), 2);
+														if ($_POST['tipo'] == '1') {
+															$valordeb = round(($row[9] / $_POST['tcuotas']) * round(($porce / 100), 2), 2);
 														} else {
 															$valordeb = round($row[10] * round($porce / 100, 2), 2);
 														}
@@ -1161,8 +1161,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[3] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[3] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[5];
 														}
@@ -1218,8 +1218,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[6] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[6] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[7];
 														}
@@ -1276,8 +1276,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[5] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[5] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[6];
 														}
@@ -1333,8 +1333,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[8] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[8] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[9];
 														}
@@ -1391,16 +1391,16 @@ date_default_timezone_set("America/Bogota");
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
 														$valorcred = 0;
-														if ($_POST[tipo] == '1') {
-															$valordeb = ($row[7] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valordeb = ($row[7] / $_POST['tcuotas']);
 														} else {
 															$valordeb = $row[8];
 														}
 													}
 													if ($rowc[6] == 'N') {
 														$valordeb = 0;
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[7] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[7] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[8];
 														}
@@ -1446,26 +1446,26 @@ date_default_timezone_set("America/Bogota");
 										}
 										//echo "<br>".$sqlr;
 									}
-									$_POST[dcoding][] = $row2[0];
-									$_POST[dncoding][] = $row2[1] . " " . $vig;
-									if ($_POST[tipo] == '1') {
-										$_POST[dvalores][] = ($row[10] / $_POST[tcuotas]);
+									$_POST['dcoding'][] = $row2[0];
+									$_POST['dncoding'][] = $row2[1] . " " . $vig;
+									if ($_POST['tipo'] == '1') {
+										$_POST['dvalores'][] = ($row[10] / $_POST['tcuotas']);
 									} else {
-										$_POST[dvalores][] = $row[11];
+										$_POST['dvalores'][] = $row[11];
 									}
 
 									//	echo "Vig:$vig valor:$row[11] codigo:".$row2[0];
 								} else  ///***********OTRAS VIGENCIAS ***********
 								{
 
-									if ($_POST[tipo] == '1') {
-										$tasadesc = ($row[9] / $_POST[tcuotas]) / (($row[2] / $_POST[tcuotas]) + ($row[5] / $_POST[tcuotas]));
+									if ($_POST['tipo'] == '1') {
+										$tasadesc = ($row[9] / $_POST['tcuotas']) / (($row[2] / $_POST['tcuotas']) + ($row[5] / $_POST['tcuotas']));
 									} else {
 										$tasadesc = $row[10] / ($row[4] + $row[6]);
 									}
 
 
-									$idcomp = $_POST[idcomp];
+									$idcomp = $_POST['idcomp'];
 
 									$sqlr = "update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='1'";
 									mysql_query($sqlr, $linkbd);
@@ -1484,8 +1484,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[2] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[2] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[4];
 														}
@@ -1542,8 +1542,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[7] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[7] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[8];
 														}
@@ -1599,8 +1599,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[5] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[5] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[6];
 														}
@@ -1655,8 +1655,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valordeb = ($row[9] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valordeb = ($row[9] / $_POST['tcuotas']);
 														} else {
 															$valordeb = $row[10];
 														}
@@ -1672,8 +1672,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[3] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[3] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[5];
 														}
@@ -1728,8 +1728,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[6] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[6] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[7];
 														}
@@ -1785,8 +1785,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[5] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[5] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[6];
 														}
@@ -1841,8 +1841,8 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														if ($_POST[tipo] == '1') {
-															$valorcred = ($row[8] / $_POST[tcuotas]);
+														if ($_POST['tipo'] == '1') {
+															$valorcred = ($row[8] / $_POST['tcuotas']);
 														} else {
 															$valorcred = $row[9];
 														}
@@ -1896,8 +1896,8 @@ date_default_timezone_set("America/Bogota");
 												// echo "<BR>".$sqlrc;
 												while ($rowc = mysql_fetch_row($resc)) {
 													$porce = $rowi[5];
-													if ($_POST[tipo] == '1') {
-														$valnu = ($row[7] / $_POST[tcuotas]);
+													if ($_POST['tipo'] == '1') {
+														$valnu = ($row[7] / $_POST['tcuotas']);
 													} else {
 														$valnu = $row[8];
 													}
@@ -1959,7 +1959,7 @@ date_default_timezone_set("America/Bogota");
 								}
 							}
 							//*******************  
-							if ($_POST[tipo] == '1') {
+							if ($_POST['tipo'] == '1') {
 								$sqlr = "Select *from tesoacuerdopredial_det where idacuerdo=$_POST[idrecaudo]";
 								$resp = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($resp, $linkbd)) {
@@ -1982,7 +1982,7 @@ date_default_timezone_set("America/Bogota");
 
 						break;
 					case 2:  //********** INDUSTRIA Y COMERCIO
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 						$res = mysql_query($sqlr, $linkbd);
@@ -2004,25 +2004,25 @@ date_default_timezone_set("America/Bogota");
 								echo "</pre></center></td></tr></table>";
 							} else {
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recibo de Caja con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
-								$concecc = $_POST[idcomp];
+								$concecc = $_POST['idcomp'];
 								//*************COMPROBANTE CONTABLE INDUSTRIA
-								if ($_POST[modorec] == 'caja') {
-									$cuentacb = $_POST[cuentacaja];
-									$cajas = $_POST[cuentacaja];
+								if ($_POST['modorec'] == 'caja') {
+									$cuentacb = $_POST['cuentacaja'];
+									$cajas = $_POST['cuentacaja'];
 									$cbancos = "";
 								}
-								if ($_POST[modorec] == 'banco') {
-									$cuentacb = $_POST[banco];
+								if ($_POST['modorec'] == 'banco') {
+									$cuentacb = $_POST['banco'];
 									$cajas = "";
-									$cbancos = $_POST[banco];
+									$cbancos = $_POST['banco'];
 								}
 
 								//******parte para el recaudo del cobro por recibo de caja
 
-								for ($x = 0; $x < count($_POST[dcoding]); $x++) {
-									if ($_POST[dcoding][$x] == $_POST[cobrorecibo]) {
+								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
-										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
+										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 										$resi = mysql_query($sqlri, $linkbd);
 										while ($rowi = mysql_fetch_row($resi)) {
 											//**** busqueda cuenta presupuestal*****
@@ -2033,7 +2033,7 @@ date_default_timezone_set("America/Bogota");
 												$porce = $rowi[5];
 
 												if ($rowc[7] == 'S') {
-													$valorcred = $_POST[dvalores][$x] * ($porce / 100);
+													$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 													$valordeb = 0;
 
 													if ($rowc[3] == 'N') {
@@ -2042,7 +2042,7 @@ date_default_timezone_set("America/Bogota");
 														$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia='$vigusu'";
 														$respto = mysql_query($sqlrpto, $linkbd);
 														$rowpto = mysql_fetch_row($respto);
-														$vi = $_POST[dvalores][$x] * ($porce / 100);
+														$vi = $_POST['dvalores'][$x] * ($porce / 100);
 
 
 														//****creacion documento presupuesto ingresos
@@ -2052,15 +2052,15 @@ date_default_timezone_set("America/Bogota");
 
 
 														//***cuenta caja o banco
-														if ($_POST[modorec] == 'caja') {
-															$cuentacb = $_POST[cuentacaja];
-															$cajas = $_POST[cuentacaja];
+														if ($_POST['modorec'] == 'caja') {
+															$cuentacb = $_POST['cuentacaja'];
+															$cajas = $_POST['cuentacaja'];
 															$cbancos = "";
 														}
-														if ($_POST[modorec] == 'banco') {
-															$cuentacb = $_POST[banco];
+														if ($_POST['modorec'] == 'banco') {
+															$cuentacb = $_POST['banco'];
 															$cajas = "";
-															$cbancos = $_POST[banco];
+															$cbancos = $_POST['banco'];
 														}
 													}
 												}
@@ -2069,7 +2069,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								//*************** fin de cobro de recibo
-								for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlr = "Select * from tesoindustria_det where id_industria='$_POST[idrecaudo]'";
 									$res = mysql_query($sqlr, $linkbd);
@@ -2085,7 +2085,7 @@ date_default_timezone_set("America/Bogota");
 									$industria = $industria + $antivigact - $antivigant - $retenciones;
 									$descuenindus = $industria * ($row[13] / 100);
 									$descuenaviso = $avisos * ($row[13] / 100);
-									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia=$vigusu";
+									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 									$res = mysql_query($sqlri, $linkbd);
 									while ($row = mysql_fetch_row($res)) {
 										if ($row[2] == '04') //*****industria
@@ -2197,17 +2197,17 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 						mysql_query($sqlr, $linkbd);
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 						//***busca el consecutivo del comprobante contable
-						$consec = $_POST[idcomp];
+						$consec = $_POST['idcomp'];
 
 
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
 							//***** BUSQUEDA INGRESO ********
-							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
+							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 							$resi = mysql_query($sqlri, $linkbd);
 							//	echo "$sqlri <br>";	    
 							while ($rowi = mysql_fetch_row($resi)) {
@@ -2218,7 +2218,7 @@ date_default_timezone_set("America/Bogota");
 								// 		echo "concc: $sqlrc - $_POST[cobrorecibo]<br>";	      
 								while ($rowc = mysql_fetch_row($resc)) {
 									$porce = $rowi[5];
-									if ($_POST[dcoding][$x] == $_POST[cobrorecibo]) {
+									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 
 										if ($rowc[7] == 'S') {
 											$columna = $rowc[7];
@@ -2231,7 +2231,7 @@ date_default_timezone_set("America/Bogota");
 										$cuentacont = $rowc[4];
 									}
 									if ($columna == 'S') {
-										$valorcred = $_POST[dvalores][$x] * ($porce / 100);
+										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 										$valordeb = 0;
 
 										if ($rowc[3] == 'N') {
@@ -2241,29 +2241,29 @@ date_default_timezone_set("America/Bogota");
 											$respto = mysql_query($sqlrpto, $linkbd);
 											//echo "con: $sqlrpto <br>";	      
 											$rowpto = mysql_fetch_row($respto);
-											$vi = $_POST[dvalores][$x] * ($porce / 100);
+											$vi = $_POST['dvalores'][$x] * ($porce / 100);
 
 											//****creacion documento presupuesto ingresos
-											$sql = "SELECT terceros FROM tesoingresos WHERE codigo=" . $_POST[dcoding][$x];
+											$sql = "SELECT terceros FROM tesoingresos WHERE codigo=" . $_POST['dcoding'][$x];
 											$res = mysql_query($sql, $linkbd);
 											$row = mysql_fetch_row($res);
 											if ($row[0] != "R") {
-												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]','$concecc','$vi','" . $vigusu . "','N','" . $_POST[dcoding][$x] . "')";
+												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]','$concecc','$vi','" . $vigusu . "','N','" . $_POST['dcoding'][$x] . "')";
 												mysql_query($sqlr, $linkbd);
 											} else {
-												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]','$concecc','$vi','" . $vigusu . "','R','" . $_POST[dcoding][$x] . "')";
+												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]','$concecc','$vi','" . $vigusu . "','R','" . $_POST['dcoding'][$x] . "')";
 												mysql_query($sqlr, $linkbd);
 											}
 											//***cuenta caja o banco
-											if ($_POST[modorec] == 'caja') {
-												$cuentacb = $_POST[cuentacaja];
-												$cajas = $_POST[cuentacaja];
+											if ($_POST['modorec'] == 'caja') {
+												$cuentacb = $_POST['cuentacaja'];
+												$cajas = $_POST['cuentacaja'];
 												$cbancos = "";
 											}
-											if ($_POST[modorec] == 'banco') {
-												$cuentacb = $_POST[banco];
+											if ($_POST['modorec'] == 'banco') {
+												$cuentacb = $_POST['banco'];
 												$cajas = "";
-												$cbancos = $_POST[banco];
+												$cbancos = $_POST['banco'];
 											}
 										}
 									}
@@ -2282,7 +2282,7 @@ date_default_timezone_set("America/Bogota");
 		} //**fin del oculto 
 
 		?>
-	</form><?php if ($_POST[oculto] == "") {
+	</form><?php if ($_POST['oculto'] == "") {
 				echo "<script>validar2();</script>";
 			}
 			?>

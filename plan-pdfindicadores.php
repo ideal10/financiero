@@ -30,7 +30,7 @@
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
-			$this->Cell(100,17,'Vigencia '.$_POST[vigenciai].' - '.$_POST[vigenciaf],0,0,'C'); 
+			$this->Cell(100,17,'Vigencia '.$_POST['vigenciai'].' - '.$_POST['vigenciaf'],0,0,'C'); 
 
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
@@ -95,15 +95,15 @@ EOD;
 	$cond3="";
 	$cond4="";
 	$cond5="";
-	if($_POST[orden]>1){
-		for($i=1;$i<$_POST[orden];$i++)
+	if($_POST['orden']>1){
+		for($i=1;$i<$_POST['orden'];$i++)
 		{
 			$sqln="SELECT nombre FROM plannivelespd WHERE orden='$i' AND inicial='$_POST[vigenciai]' AND final='$_POST[vigenciaf]'";
 			$resn=mysql_query($sqln,$linkbd);
 			$wres=mysql_fetch_array($resn);
 			if($i==1) $buspad='';
-			elseif($_POST[arrpad][($i-1)]!="")
-				$buspad=$_POST[arrpad][($i-1)];
+			elseif($_POST['arrpad'][($i-1)]!="")
+				$buspad=$_POST['arrpad'][($i-1)];
 			else
 				$buspad='0';
 			$pdf->SetFont('helvetica','B',9);
@@ -125,7 +125,7 @@ EOD;
 	$pdf->RoundedRect(110, 95, 40, 10, 2.5,''); 
 	$pdf->RoundedRect(150, 95, 40, 10, 2.5,'');
 	$f=30;
-	for($x=$_POST[vigenciai]; $x<=$_POST[vigenciaf];$x++){
+	for($x=$_POST['vigenciai']; $x<=$_POST['vigenciaf'];$x++){
 		$pdf->SetY(100);
 		$pdf->SetX($f);
 		$pdf->Cell(40,5,$x,0,0,'C');
@@ -140,7 +140,7 @@ EOD;
 	$pdf->RoundedRect(150, 105, 20, 10, 2.5,'');
 	$pdf->RoundedRect(170, 105, 20, 10, 2.5,''); 
 	$f=20;
-	for($x=$_POST[vigenciai]; $x<=$_POST[vigenciaf];$x++){
+	for($x=$_POST['vigenciai']; $x<=$_POST['vigenciaf'];$x++){
 		$pdf->SetY(110);
 		$pdf->SetX($f);
 		$pdf->Cell(40,5,'Programado',0,0,'C');

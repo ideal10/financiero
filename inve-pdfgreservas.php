@@ -38,7 +38,7 @@ class MYPDF extends TCPDF {
 		$this->Cell(190,20,utf8_encode('COMPROBANTE DE RESERVA'),0,0,'C'); 
 		//************************************
 		$this->SetY(28);
-		$this->Cell(180,20,utf8_encode('Reserva No. ').$_POST[codigo],0,0,'R'); 
+		$this->Cell(180,20,utf8_encode('Reserva No. ').$_POST['codigo'],0,0,'R'); 
 
 //************************	***********************************************************************************************************
 	}
@@ -59,16 +59,16 @@ while($row=mysql_fetch_row($res))
 	$rs=$row[1];
 }
 
-$sql="select * from almreservas where codigo='".$_POST[codigo]."'";
+$sql="select * from almreservas where codigo='".$_POST['codigo']."'";
 $re=mysql_query($sql,$linkbd);
 $r=mysql_fetch_row($re);
 
-$tam=strlen($_POST[idpredial]);
+$tam=strlen($_POST['idpredial']);
 $ceros='';
 for($i=$tam;$i<9;$i++){
 	$ceros.='0';
 }
-$ean=$ceros.$_POST[idpredial].'001';
+$ean=$ceros.$_POST['idpredial'].'001';
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
@@ -100,15 +100,15 @@ $style = [
 $pdf->AddPage();
 
 //********************************************************************************************************************************
-$fecdi=explode('/', $_POST[fecha]);
+$fecdi=explode('/', $_POST['fecha']);
 $cod01="7709998803862";	//codigo GS1 Asignado
 $cod02="01"; //codigo tipo recaudo
-$cod03=str_pad($_POST[idpredial],7,"0", STR_PAD_LEFT);//Numero Liquidacion
+$cod03=str_pad($_POST['idpredial'],7,"0", STR_PAD_LEFT);//Numero Liquidacion
 //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
 $cod04=""; 
 $cod05=str_pad("11100501",9,"0", STR_PAD_LEFT);//codigo cuenta bancaria
 //$cod05="";
-$cod06=str_pad($_POST[totliquida],10,"0", STR_PAD_LEFT);//total a pagar
+$cod06=str_pad($_POST['totliquida'],10,"0", STR_PAD_LEFT);//total a pagar
 $cod07="$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite
 $codtotn="(450)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
 $codtot="450".$cod01."8020"."$cod02$cod03$cod04$cod05"."3900".$cod06."96".$cod07;
@@ -129,7 +129,7 @@ $pdf->Line(148,41,148,60);
 $pdf->Cell(30,4,utf8_encode('FECHA DE LIQUIDACIÓN'),0,1,'L');
 $dependencia= buscarareatrabajo($r[3]);
 $pdf->Cell(140,4,$dependencia,0,0,'L');
-$pdf->Cell(50,4,$_POST[fecha],0,1,'L');
+$pdf->Cell(50,4,$_POST['fecha'],0,1,'L');
 
 //detalle
 $pdf->SetFont('dejavusans','',6);
@@ -149,21 +149,21 @@ $pdf->SetTextColor(0,0,0);
 $pdf->SetY(74);
 $cont=0;
 $val=1;
-while($cont<count($_POST[agcodi]))
+while($cont<count($_POST['agcodi']))
 {
 	$altura=4;
 	$ancini=41;
 	$altini=4;
 	$coti=0;
-	$sql="SELECT nombre FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' and codigo='".$_POST[agcuen][$cont]."'";
+	$sql="SELECT nombre FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' and codigo='".$_POST['agcuen'][$cont]."'";
 	$re=mysql_query($sql,$linkbd);
 	$ra=mysql_fetch_row($re);
 
-	$sql2="SELECT unidad FROM almreservas_det WHERE articulo='".$_POST[agcodi][$cont]."' and codreserva='".$_POST[codigo]."'";
+	$sql2="SELECT unidad FROM almreservas_det WHERE articulo='".$_POST['agcodi'][$cont]."' and codreserva='".$_POST['codigo']."'";
 	$re2=mysql_query($sql2,$linkbd);
 	$ra2=mysql_fetch_row($re2);
 
-	$colst01=strlen($_POST[agarti][$cont]);
+	$colst01=strlen($_POST['agarti'][$cont]);
 	$colst02=strlen(utf8_decode($ra[0]));
 	if($colst01>$colst02){$cantidad_lineas= $colst01;}
 	else{$cantidad_lineas= $colst02;}
@@ -175,17 +175,17 @@ while($cont<count($_POST[agcodi]))
 		$rendondear=ceil($cant_espacios);
 		$altaux=$altini*$rendondear;
 	}
-	$pdf->Cell(24,$altaux,''.$_POST[agcodi][$cont],0,0,'C');
+	$pdf->Cell(24,$altaux,''.$_POST['agcodi'][$cont],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
-	$pdf->MultiCell(43,$altaux,$_POST[agarti][$cont],0,'C',0,0, '', '', true, 0, false, true, $altaux, 'M');
+	$pdf->MultiCell(43,$altaux,$_POST['agarti'][$cont],0,'C',0,0, '', '', true, 0, false, true, $altaux, 'M');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
-	$pdf->Cell(18,$altaux,''.$_POST[agnbod][$cont],0,0,'C');
+	$pdf->Cell(18,$altaux,''.$_POST['agnbod'][$cont],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
-	$pdf->Cell(18,$altaux,''.$_POST[agnres][$cont],0,0,'C');
+	$pdf->Cell(18,$altaux,''.$_POST['agnres'][$cont],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
 	$pdf->Cell(13,$altaux,''.$ra2[0],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
-	$pdf->Cell(23,$altaux,''.$_POST[agcuen][$cont],0,0,'C');
+	$pdf->Cell(23,$altaux,''.$_POST['agcuen'][$cont],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
 	$pdf->MultiCell(39,$altaux,''.utf8_decode($ra[0]),0,'C',0,0, '', '', true, 0, false, true, $altaux, 'M');
 	$pdf->Cell(2,$altaux,'',0,1,'R');

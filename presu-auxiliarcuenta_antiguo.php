@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -67,20 +67,20 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" action="presu-auxiliarcuenta.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia] = $vigusu;
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia'] = $vigusu;
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -92,26 +92,26 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td width="66" class="saludo1">Cuenta: </td>
 				<td width="42" valign="middle"><input type="text" id="cuenta" name="cuenta" size="8" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td width="381"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="70" readonly> <input name="oculto" type="hidden" value="1"> </td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="381"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="70" readonly> <input name="oculto" type="hidden" value="1"> </td>
 				<td width="90" class="saludo1">Fecha Inicial:</td>
-				<td width="93"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="93"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="83" class="saludo1">Fecha Final: </td>
-				<td width="166"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"> </td>
+				<td width="166"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"> </td>
 			</tr>
 		</table>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 		?>
 				<script>
 					document.form2.fecha.focus();
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -134,19 +134,19 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$sumad = 0;
 				$sumac = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				$ti = substr($_POST[cuenta], 0, 1);
+				$ti = substr($_POST['cuenta'], 0, 1);
 				echo "<table class='inicio' ><tr><td colspan='6' class='titulos'>Auxiliar por Cuenta</td></tr>";
 				//$nc=buscacuentap($_POST[cuenta]);
 				$linkbd = conectar_bd();
 				if ($ti >= '2') {
-					$nt = buscacuentapres($_POST[cuenta], 2);
+					$nt = buscacuentapres($_POST['cuenta'], 2);
 					echo "<tr><td class='saludo3' width='8%'>Cuenta:</td><td class='saludo3'>$_POST[cuenta]</td><td class='saludo3' colspan='4'>$nt</td></tr>";
 					echo "<tr><td class='titulos2'>Movimiento</td><td class='titulos2'>No</td><td class='titulos2'>FECHA</td><td class='titulos2'>TERCERO</td><td class='titulos2'>DESCRIPCION</td><td class='titulos2' >Valor</td></tr>";
 					//*****PRESUPUESTO INICIAL **********  
@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<tr><td class='saludo3'><input type='hidden' name='tiporec[]' value='PRESUPUESTO INICIAL'>PRESUPUESTO INICIAL</td><td class='saludo3'><input type='hidden' name='nrec[]' value=''></td><td class='saludo3'><input type='hidden' name='fecrec[]' value=''></td><td class='saludo3'><input type='hidden' name='terrec[]' value=''></td><td class='saludo3'><input type='hidden' name='desc[]' value='PRESUPUESTO INCIAL'>PRESUPUESTO INCIAL</td><td class='saludo3'><input type='hidden' name='valrec[]' value='$rowi[1]'>" . number_format($rowi[1], 2) . "</td></tr>";
 					}
 					//***** ADICIONES **********  
-					if (substr($_POST[cuenta], 0, 1) != 'R') {
+					if (substr($_POST['cuenta'], 0, 1) != 'R') {
 						$sqlr = "Select cuenta, fecha,VALOR  from pptoadiciones where pptoadiciones.Cuenta='$_POST[cuenta]'  and pptoadiciones.vigencia='" . $vigusu . "'";
 						$resi = mysql_query($sqlr, $linkbd);
 					}
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 					//**** NOTAS BANCARIAS ***
 					$sumad = 0;
 					$sqlr = "select distinct * from pptonotasbanppto, tesonotasbancarias_cab where pptonotasbanppto.cuenta='$_POST[cuenta]' AND tesonotasbancarias_cab.id_notaban=pptonotasbanppto.idrecibo and pptonotasbanppto.vigencia='" . $vigusu . "' and tesonotasbancarias_cab.fecha between '$fechaf' and '$fechaf2' ORDER BY pptonotasbanppto.idrecibo";
-					$nt = buscacuentapres($_POST[cuenta], 1);
+					$nt = buscacuentapres($_POST['cuenta'], 1);
 					//	echo $sqlr;
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 					//**** SSF ***
 					$sumad = 0;
 					$sqlr = "select distinct * from pptoegressf, tesossfegreso_cab where pptoegressf.cuenta='$_POST[cuenta]' AND tesossfegreso_cab.id_orden=pptoegressf.idrecibo and pptoegressf.vigencia='" . $vigusu . "' and tesossfegreso_cab.fecha between '$fechaf' and '$fechaf2' ORDER BY pptoegressf.idrecibo";
-					$nt = buscacuentapres($_POST[cuenta], 1);
+					$nt = buscacuentapres($_POST['cuenta'], 1);
 					//	echo $sqlr;
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {

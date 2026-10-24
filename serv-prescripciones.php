@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -106,7 +106,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style='width:3cm;'>C&oacute;digo Usuario:</td>
-				<td style="width:15%;"><input type="input" name="codusu" id="codusu" value="<?php echo $_POST[codusu]; ?>" style='width:80%;' onBlur="document.form2.submit();" /><img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','0');" title="lista Usuarios" /></td>
+				<td style="width:15%;"><input type="input" name="codusu" id="codusu" value="<?php echo $_POST['codusu']; ?>" style='width:80%;' onBlur="document.form2.submit();" /><img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','0');" title="lista Usuarios" /></td>
 				<td></td>
 			</tr>
 		</table>
@@ -119,72 +119,72 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td>
 					<?php
-					if ($_POST[codusu] != "") {
+					if ($_POST['codusu'] != "") {
 						$sqlr = "SELECT codcatastral,terceroactual,nombretercero,direccion,barrio,zona,lado,estrato,fechacreacion FROM servclientes T1 WHERE codigo='$_POST[codusu]'";
 						$resp = mysql_query($sqlr, $linkbd);
 						$row = mysql_fetch_row($resp);
-						$_POST[codcat] = $row[0];
-						$_POST[docusu] = $row[1];
-						$_POST[nomusu] = buscatercero($row[1]);
-						$_POST[nomcli] = $row[2];
-						$_POST[dirusu] = $row[3];
+						$_POST['codcat'] = $row[0];
+						$_POST['docusu'] = $row[1];
+						$_POST['nomusu'] = buscatercero($row[1]);
+						$_POST['nomcli'] = $row[2];
+						$_POST['dirusu'] = $row[3];
 						$sqlr1 = "SELECT nombre FROM servbarrios WHERE id='$row[4]'";
 						$row1 = mysql_fetch_row(mysql_query($sqlr1, $linkbd));
-						$_POST[barrio] = $row1[0];
-						$_POST[zona] = $row[5];
-						$_POST[lado] = $row[6];
+						$_POST['barrio'] = $row1[0];
+						$_POST['zona'] = $row[5];
+						$_POST['lado'] = $row[6];
 						$sqlr1 = "SELECT tipo,descripcion,id FROM servestratos WHERE id='$row[7]'";
 						$row1 = mysql_fetch_row(mysql_query($sqlr1, $linkbd));
-						$_POST[estrato] = strtoupper("$row1[0] - $row1[1]");
-						$_POST[idestrato] = $row1[2];
-						$_POST[fecreg] = date('d-m-Y', strtotime($row[8]));
+						$_POST['estrato'] = strtoupper("$row1[0] - $row1[1]");
+						$_POST['idestrato'] = $row1[2];
+						$_POST['fecreg'] = date('d-m-Y', strtotime($row[8]));
 					}
 					?>
 					<div class="subpantalla" style="height:100%; width:99.4%; overflow-x:hidden;">
 						<table class='inicio'>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: C&oacute;digo Catastral:</td>
-								<td colspan="2"><input type="text" name="codcat" id="codcat" value="<?php echo $_POST[codcat]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="codcat" id="codcat" value="<?php echo $_POST['codcat']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Documento:</td>
-								<td colspan="2"><input type="text" name="docusu" id="docusu" value="<?php echo $_POST[docusu]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="docusu" id="docusu" value="<?php echo $_POST['docusu']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Propietario:</td>
-								<td colspan="2"><input type="text" name="nomusu" id="nomusu" value="<?php echo $_POST[nomusu]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="nomusu" id="nomusu" value="<?php echo $_POST['nomusu']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Cliente</td>
-								<td colspan="2"><input type="text" name="nomcli" id="nomcli" value="<?php echo $_POST[nomcli]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="nomcli" id="nomcli" value="<?php echo $_POST['nomcli']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Direcci&oacute;n:</td>
-								<td colspan="2"><input type="text" name="dirusu" id="dirusu" value="<?php echo $_POST[dirusu]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="dirusu" id="dirusu" value="<?php echo $_POST['dirusu']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Barrio:</td>
-								<td colspan="2"><input type="text" name="barrio" id="barrio" value="<?php echo $_POST[barrio]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="barrio" id="barrio" value="<?php echo $_POST['barrio']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: zona:</td>
-								<td colspan="2"><input type="text" name="zona" id="zona" value="<?php echo $_POST[zona]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="zona" id="zona" value="<?php echo $_POST['zona']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Lado:</td>
-								<td colspan="2"><input type="text" name="lado" id="lado" value="<?php echo $_POST[lado]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="lado" id="lado" value="<?php echo $_POST['lado']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Estrato:</td>
-								<td colspan="2"><input type="text" name="estrato" id="estrato" value="<?php echo $_POST[estrato]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="estrato" id="estrato" value="<?php echo $_POST['estrato']; ?>" style="width:100%;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1'>.: Fecha Registro:</td>
-								<td colspan="2"><input type="text" name="fecreg" id="fecreg" value="<?php echo $_POST[fecreg]; ?>" style="width:100%;" readonly /></td>
+								<td colspan="2"><input type="text" name="fecreg" id="fecreg" value="<?php echo $_POST['fecreg']; ?>" style="width:100%;" readonly /></td>
 							</tr>
-							<input type="hidden" name="idestrato" id="idestrato" value="<?php echo $_POST[idestrato]; ?>" />
+							<input type="hidden" name="idestrato" id="idestrato" value="<?php echo $_POST['idestrato']; ?>" />
 							<?php
-							if ($_POST[codusu] != "") {
+							if ($_POST['codusu'] != "") {
 								$sumser = $valnet = $sumadescuntos = 0;
 								$sqlr = "SELECT servicio, valorliquidacion, tarifa, subsidio, id_liquidacion FROM servliquidaciones_det WHERE codusuario = '$_POST[codusu]' AND id_liquidacion = (SELECT MAX(id_liquidacion) FROM servliquidaciones_det WHERE codusuario = '$_POST[codusu]')";
 								$resp = mysql_query($sqlr, $linkbd);
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 									$sumser = $sumser + $row[1];
 									$valneto = $row[2] - $row[3];
 									$valnet = $valnet + $valneto;
-									$_POST[ultimafac] = $row[4];
+									$_POST['ultimafac'] = $row[4];
 									$sqlr2 = "SELECT mesfin,vigencia FROM servliquidaciones WHERE id_liquidacion='$row[4]'";
 									$row2 = mysql_fetch_row(mysql_query($sqlr2, $linkbd));
 									$fechafin = "$row2[1]-$row2[0]-1";
@@ -214,34 +214,34 @@ date_default_timezone_set("America/Bogota");
 								}
 								$descuen = $sumser - ($sumadescuntos);
 								if ($descuen > 0) {
-									$_POST[descuento] = $_POST[descuento1] = $descuen;
+									$_POST['descuento'] = $_POST['descuento1'] = $descuen;
 								} else {
-									$_POST[descuento] = $_POST[descuento1] = 0;
+									$_POST['descuento'] = $_POST['descuento1'] = 0;
 								}
-								$_POST[netotot] = $valnet;
-								$_POST[deuda] = $sumser;
-								$_POST[totalpag] = $_POST[deuda] - $_POST[descuento];
+								$_POST['netotot'] = $valnet;
+								$_POST['deuda'] = $sumser;
+								$_POST['totalpag'] = $_POST['deuda'] - $_POST['descuento'];
 							}
 							?>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Deuda Total:</td>
-								<td colspan="2"><input type="text" name="deuda" id="deuda" value="<?php echo "$ " . number_format($_POST[deuda], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="deuda" id="deuda" value="<?php echo "$ " . number_format($_POST['deuda'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Descuento:</td>
-								<td colspan="2"><input type="text" name="descuento" id="descuento" value="<?php echo "-$ " . number_format($_POST[descuento], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="descuento" id="descuento" value="<?php echo "-$ " . number_format($_POST['descuento'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Total a Pagar:</td>
-								<td colspan="2"><input type="text" name="totalpag" id="totalpag" value="<?php echo "$ " . number_format($_POST[totalpag], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="totalpag" id="totalpag" value="<?php echo "$ " . number_format($_POST['totalpag'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
-							<input type="hidden" name="descuento1" id="descuento1" value="<?php echo $_POST[descuento1]; ?>" />
-							<input type="hidden" name="ultimafac" id="ultimafac" value="<?php echo $_POST[ultimafac]; ?>" />
+							<input type="hidden" name="descuento1" id="descuento1" value="<?php echo $_POST['descuento1']; ?>" />
+							<input type="hidden" name="ultimafac" id="ultimafac" value="<?php echo $_POST['ultimafac']; ?>" />
 							<tr>
 								<td colspan="3" style='text-align:right;'><input type="button" name="crearfac" id="crearfac" value="&nbsp;Nueva factura&nbsp;" onClick="crearfactura();" /></td>
 							</tr>
 
-							<input type="hidden" name="netotot" id="netotot" value="<?php echo $_POST[netotot]; ?>" />
+							<input type="hidden" name="netotot" id="netotot" value="<?php echo $_POST['netotot']; ?>" />
 
 						</table>
 					</div>
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<div class="subpantalla" style="height:100%; width:99.4%; overflow-x:hidden;">
 						<?php
-						if ($_POST[codusu] != "") {
+						if ($_POST['codusu'] != "") {
 							$sqlr = "SELECT T1.id_liquidacion,T1.liquidaciongen,T1.vigencia,T1.codusuario,T1.estado,(SELECT concat_ws('<->',SUM(T3.valorliquidacion),SUM(T3.abono)) FROM servliquidaciones_det T3 WHERE T3.id_liquidacion=T1.id_liquidacion) FROM servliquidaciones T1 WHERE T1.codusuario='$_POST[codusu]'  ORDER BY T1.id_liquidacion DESC ";
 							$resp = mysql_query($sqlr, $linkbd);
 							echo "
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$fechaactual = date('Y-m-d');
 			$sqlr0 = "INSERT INTO servprescripcion (id,codigo,valorini,valorfin,fecha,usuario) VALUES ('','$_POST[ultimafac]','$_POST[deuda]', '$_POST[totalpag]','$fechaactual','$_SESSION[usuario]')";
 			$row0 = mysql_fetch_row(mysql_query($sqlr0, $linkbd));

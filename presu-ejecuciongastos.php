@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td width="5%">
 					<input type="button" name="generar" value="Generar" onClick="validar()">
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 				</td>
 				<td width="33%"></td>
 			</tr>

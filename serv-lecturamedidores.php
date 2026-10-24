@@ -128,7 +128,7 @@ date_default_timezone_set("America/Bogota");
 	</table>
 
 	<?php
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$_POST['tipo'] = 'S';
 		$_POST['deuda'] = 0;
 		$_POST['cuotas'] = 0;

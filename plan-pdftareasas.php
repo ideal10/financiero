@@ -12,10 +12,10 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
-			if($_POST[tinforme]==''){$titulo1="Listado General";}
-			elseif($_POST[tinforme]=='1'){$titulo1="Listado Tareas Internas";}
+			if($_POST['tinforme']==''){$titulo1="Listado General";}
+			elseif($_POST['tinforme']=='1'){$titulo1="Listado Tareas Internas";}
 			else{$titulo1="Listado Tareas Externas";}
-			switch($_POST[testado])
+			switch($_POST['testado'])
    			{ 
        			case '':	$titulo2="Todos Los Estados";break;
 				case 'LN':	$titulo2="Solo Lectura Sin Ver";break;
@@ -27,9 +27,9 @@
 				case 'CN':	$titulo2="Consultas Sin Contestas";break;
 				case 'CS':	$titulo2="Consultas Sin Contestas";break;
 			}
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
+			if ($_POST['fechaini']!="" && $_POST['fechafin']!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
 			else{$titulo3="Sin Rango Definido";}
-			if($_POST[nradicacion]==""){$titulo4="Todos";}
+			if($_POST['nradicacion']==""){$titulo4="Todos";}
 			else {$titulo4="$_POST[nradicacion]";}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -134,15 +134,15 @@ EOD;
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
 	$linkbd=conectar_bd();
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$crit4=" AND TB1.fechasig BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
-	switch($_POST[tinforme])
+	switch($_POST['tinforme'])
 	{
 		case "":	$crit1="";break;
 		case "1":	$crit1=" AND TB1.tipot='1'";break;
 		case "0":	$crit1=" AND TB1.tipot='0'";break;
 	}
-	switch($_POST[testado])
+	switch($_POST['testado'])
 	{
 		case "":	$crit2="";break;
 		case "LN":	$crit2=" AND TB1.estado='LN'";break;

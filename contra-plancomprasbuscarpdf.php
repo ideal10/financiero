@@ -39,14 +39,14 @@
 			$this->SetFont('Arial','I',10);
 			$this->SetY(27);
 			$this->Cell(50.2);
-			$this->multiCell(169.8,7,' Se Filtro por: '.strtoupper($_POST[detallefill]),'T','L');
+			$this->multiCell(169.8,7,' Se Filtro por: '.strtoupper($_POST['detallefill']),'T','L');
 	   		$this->SetFont('Arial','B',10);
 			$this->SetY(27);
 			$this->Cell(220.1);
 			$this->Cell(40.8,14,'','TL',0,'L');
 			$this->SetY(27);
 			$this->Cell(220);
-			$this->Cell(35,5,'RESULTADOS : '.$_POST[nresultados],10,0,'L');
+			$this->Cell(35,5,'RESULTADOS : '.$_POST['nresultados'],10,0,'L');
 			$this->SetY(31);
 			$this->Cell(220);
 			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');
@@ -111,41 +111,41 @@
 	$cont=0;
 	$pdf->ln(5); 
 	$y=$pdf->GetY();
-	for($k=0;$k<count($_POST[adqdescripcion]); $k++)
+	for($k=0;$k<count($_POST['adqdescripcion']); $k++)
 	{	
 		$ymax=$y;
- 		$codigos=$_POST[adqprodtodos][$k];	
+ 		$codigos=$_POST['adqprodtodos'][$k];	
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else{$pdf->SetFillColor(245,245,245);}
-		$cadena=str_replace("-"," ",$_POST[adqprodtodos][$k]);
+		$cadena=str_replace("-"," ",$_POST['adqprodtodos'][$k]);
 		$pdf->SetY($y+1);
 		$pdf->MultiCell(16,4,$cadena,'0','L',1);
 		$y1=$pdf->GetY();
 		$pdf->SetY($y+1);
 		$pdf->Cell(17);
-		$pdf->MultiCell(78,4,''.strtoupper($_POST[adqdescripcion][$k]).$sy,'0','L');
+		$pdf->MultiCell(78,4,''.strtoupper($_POST['adqdescripcion'][$k]).$sy,'0','L');
 		$y2=$pdf->GetY();
 		$pdf->SetY($y+1);
 		$pdf->Cell(97);
-		$pdf->MultiCell(18,4,''.$_POST[adqfecha2][$k],'0','L');		
+		$pdf->MultiCell(18,4,''.$_POST['adqfecha2'][$k],'0','L');		
 		$pdf->SetY($y+1);
 		$pdf->Cell(120);
-		if ($_POST[adqduracion][$k]>1){$admes=" Meses";}
+		if ($_POST['adqduracion'][$k]>1){$admes=" Meses";}
 		else {$admes=" Mes";}
-		$pdf->MultiCell(15,4,''.$_POST[adqduracion][$k].$admes,'0','L');
+		$pdf->MultiCell(15,4,''.$_POST['adqduracion'][$k].$admes,'0','L');
 		$pdf->SetY($y+1);
 		$pdf->Cell(138);
-		$pdf->MultiCell(30,4,''.$_POST[adqmodalidad2][$k],'0','L');	
+		$pdf->MultiCell(30,4,''.$_POST['adqmodalidad2'][$k],'0','L');	
 		$y3=$pdf->GetY();
 		$pdf->SetY($y+1);
 		$pdf->Cell(169);
-		$pdf->MultiCell(30,4,''.$_POST[adqfuente2][$k],'0','L');
+		$pdf->MultiCell(30,4,''.$_POST['adqfuente2'][$k],'0','L');
 		$pdf->SetY($y+1);
 		$pdf->Cell(200);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST[adqvlrestimado][$k],0),'0','R');
+		$pdf->MultiCell(30,4,'$'.number_format($_POST['adqvlrestimado'][$k],0),'0','R');
 		$pdf->SetY($y+1);
 		$pdf->Cell(231);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST[adqvlrvig][$k],0),'0','R');				
+		$pdf->MultiCell(30,4,'$'.number_format($_POST['adqvlrvig'][$k],0),'0','R');				
 		$con=$con+1;
 		if($y1<$y2)
 		{

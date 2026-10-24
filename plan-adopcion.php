@@ -77,7 +77,7 @@ session_start();
 			<tr>
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST[oculto]) {
+				if ($_POST['oculto']) {
 					$linkbd = conectar_bd();
 					$sqlr = "SELECT descripcion_valor,descripcion_dominio FROM dominios WHERE nombre_dominio='ADOPCION_SPID_MECI' ";
 					$res = mysql_query($sqlr, $linkbd);
@@ -104,19 +104,19 @@ session_start();
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel] ?>">
-		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel] ?>">
-		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel] ?>">
-		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel] ?>">
-		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase] ?>">
-		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan] ?>">
-		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador] ?>">
+		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel'] ?>">
+		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel'] ?>">
+		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel'] ?>">
+		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel'] ?>">
+		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase'] ?>">
+		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan'] ?>">
+		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador'] ?>">
 		<div class="subpantallac5" style="height:68%">
 			<?php
 			//Eliminar Clase Contrato
 			if ($_POST['ocudel'] == "1") {
 				$linkbd = conectar_bd();
-				$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE codigospid='" . $_POST[iddel] . "'";
+				$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE codigospid='" . $_POST['iddel'] . "'";
 				mysql_query($sqlr, $linkbd);
 			?> <script>
 					alert("Se Anulo El Proceso con exito");
@@ -127,38 +127,38 @@ session_start();
 						//Eliminar Archivos
 						if ($_POST['ocudelplan'] == "1") {
 							$linkbd = conectar_bd();
-							$sqlr = "UPDATE callistadoc SET nomarchivo='' WHERE id='" . $_POST[idclase] . "'";
+							$sqlr = "UPDATE callistadoc SET nomarchivo='' WHERE id='" . $_POST['idclase'] . "'";
 							mysql_query($sqlr, $linkbd);
-							unlink("informacion/calidad_documental/documentos/" . $_POST[archdel]);
+							unlink("informacion/calidad_documental/documentos/" . $_POST['archdel']);
 							?><script>
 					document.form2.ocudelplan.value = "2";
 				</script><?php
 						}
 						//Cargar Archivo
-						if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST[contador]])) {
+						if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) {
 							$linkbd = conectar_bd();
-							$trozos = explode(".", $_FILES['upload']['name'][$_POST[contador]]);
+							$trozos = explode(".", $_FILES['upload']['name'][$_POST['contador']]);
 							$extension = end($trozos);
-							$nomar = $_POST[nomdel] . "." . $extension;
-							copy($_FILES['upload']['tmp_name'][$_POST[contador]], "informacion/calidad_documental/documentos/" . $nomar);
+							$nomar = $_POST['nomdel'] . "." . $extension;
+							copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/calidad_documental/documentos/" . $nomar);
 							$linkbd = conectar_bd();
-							$sqlr = "UPDATE callistadoc SET nomarchivo='" . $nomar . "' WHERE id='" . $_POST[idclase] . "'";
+							$sqlr = "UPDATE callistadoc SET nomarchivo='" . $nomar . "' WHERE id='" . $_POST['idclase'] . "'";
 							mysql_query($sqlr, $linkbd);
 						}
 						$oculto = $_POST['oculto'];
-						if ($_POST[oculto]) {
+						if ($_POST['oculto']) {
 							$contad = 0;
 							$linkbd = conectar_bd();
 							$crit1 = " ";
 							$crit2 = " ";
-							if ($_POST[nombre] != "") {
-								$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST[nombre] . "%'";
+							if ($_POST['nombre'] != "") {
+								$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%'";
 								$res2 = mysql_query($sqlr2, $linkbd);
 								$row2 = mysql_fetch_row($res2);
 								$proceso = $row2[0];
 								$crit1 = " AND (cgd.proceso='" . $proceso . "') ";
 							}
-							if ($_POST[documento] != "")
+							if ($_POST['documento'] != "")
 								$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
 							//sacar el consecutivo 
 							$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.estado='S' " . $crit1 . $crit2 . " ORDER BY cgd.proceso, cgd.id";

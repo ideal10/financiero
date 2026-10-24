@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -108,24 +108,24 @@ date_default_timezone_set("America/Bogota");
 			$informes[13] = "F20-2AGR-EntidadFiducianteCDM";
 			$informes[14] = "F25-VigenciasCDM";
 			?>
-			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
+			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="presu-informescdm_saldo.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -139,40 +139,40 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<select name="reporte" id="reporte">
 						<option value="-1">Seleccione ....</option>
-						<option value="1" <?php if ($_POST[reporte] == '1') echo "selected" ?>>F05 - Registros Presupuestales CDM</option>
-						<option value="2" <?php if ($_POST[reporte] == '2') echo "selected" ?>>F06 - Ingresos CDM</option>
-						<option value="3" <?php if ($_POST[reporte] == '3') echo "selected" ?>>F07 - Fuente de Recursos CDM</option>
-						<option value="4" <?php if ($_POST[reporte] == '4') echo "selected" ?>>F08 - Contrato Principal CDM</option>
-						<option value="5" <?php if ($_POST[reporte] == '5') echo "selected" ?>>F17A - Mes a Rendir CDM (ESTAMPILLAS PROCULTURA)</option>
-						<option value="6" <?php if ($_POST[reporte] == '6') echo "selected" ?>>F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)</option>
-						<option value="7" <?php if ($_POST[reporte] == '7') echo "selected" ?>>F17C - Mes a Rendir CDM (ESTAMPILLAS PRODESARROLLO)</option>
-						<option value="8" <?php if ($_POST[reporte] == '8') echo "selected" ?>>F17D - Mes a Rendir CDM (ESTAMPILLAS PROUNILLANOS)</option>
-						<option value="9" <?php if ($_POST[reporte] == '9') echo "selected" ?>>F18 - Entidad CDM</option>
-						<option value="10" <?php if ($_POST[reporte] == '10') echo "selected" ?>>F20-1A - NIT CDM</option>
-						<option value="11" <?php if ($_POST[reporte] == '11') echo "selected" ?>>F20-1B - NIT CDM</option>
-						<option value="12" <?php if ($_POST[reporte] == '12') echo "selected" ?>>F20-1C - NIT Consorcio CDM</option>
-						<option value="13" <?php if ($_POST[reporte] == '13') echo "selected" ?>>F20-2AGR - Entidad Fiduciante CDM</option>
-						<option value="14" <?php if ($_POST[reporte] == '14') echo "selected" ?>>F25 - Vigencias CDM</option>
+						<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>F05 - Registros Presupuestales CDM</option>
+						<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>F06 - Ingresos CDM</option>
+						<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>F07 - Fuente de Recursos CDM</option>
+						<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>F08 - Contrato Principal CDM</option>
+						<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>F17A - Mes a Rendir CDM (ESTAMPILLAS PROCULTURA)</option>
+						<option value="6" <?php if ($_POST['reporte'] == '6') echo "selected" ?>>F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)</option>
+						<option value="7" <?php if ($_POST['reporte'] == '7') echo "selected" ?>>F17C - Mes a Rendir CDM (ESTAMPILLAS PRODESARROLLO)</option>
+						<option value="8" <?php if ($_POST['reporte'] == '8') echo "selected" ?>>F17D - Mes a Rendir CDM (ESTAMPILLAS PROUNILLANOS)</option>
+						<option value="9" <?php if ($_POST['reporte'] == '9') echo "selected" ?>>F18 - Entidad CDM</option>
+						<option value="10" <?php if ($_POST['reporte'] == '10') echo "selected" ?>>F20-1A - NIT CDM</option>
+						<option value="11" <?php if ($_POST['reporte'] == '11') echo "selected" ?>>F20-1B - NIT CDM</option>
+						<option value="12" <?php if ($_POST['reporte'] == '12') echo "selected" ?>>F20-1C - NIT Consorcio CDM</option>
+						<option value="13" <?php if ($_POST['reporte'] == '13') echo "selected" ?>>F20-2AGR - Entidad Fiduciante CDM</option>
+						<option value="14" <?php if ($_POST['reporte'] == '14') echo "selected" ?>>F25 - Vigencias CDM</option>
 					</select>
 				</td>
 				<td width="88" class="saludo1">Fecha Inicial:</td>
-				<td width="193"><input type="hidden" value="<?php echo $vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="193"><input type="hidden" value="<?php echo $vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="79" class="saludo1">Fecha Final: </td>
-				<td width="613"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td>
+				<td width="613"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td>
 			</tr>
 		</table>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 		?>
 				<script>
 					document.form2.fecha.focus();
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -195,11 +195,11 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				switch ($_POST[reporte]) {
+				switch ($_POST['reporte']) {
 					case 1: //F05 - Registros Presupuestales CDM
 
 						$crit1 = " ";
@@ -207,19 +207,19 @@ date_default_timezone_set("America/Bogota");
 						$crit3 = " ";
 						$crit4 = " ";
 						$crit5 = " ";
-						$_POST[nominforme] = "F05 - Registros Presupuestales CDM";
-						$namearch = "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv";
-						$_POST[nombrearchivo] = $namearch;
+						$_POST['nominforme'] = "F05 - Registros Presupuestales CDM";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv";
+						$_POST['nombrearchivo'] = $namearch;
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "(N) Numero De Registro Presupuestal,(C) Rubro Presupuestal,	(F)Fecha De Expedicion,(D)Valor,(N)Numero De Cdp,(C)N� Contrato,(C)Objeto,(C) Contratista,(C) Nit O C.C. Contratista\r\n");
 						if ($vigusu != "")
 							$crit1 = " and pptorp.vigencia ='$vigusu' ";
-						if ($_POST[numero] != "")
+						if ($_POST['numero'] != "")
 							$crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
-						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 							$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";
 						}
@@ -271,15 +271,15 @@ date_default_timezone_set("America/Bogota");
 					case 2:	//F06 - Ingresos CDM
 						$crit3 = " ";
 						$crit4 = " ";
-						$namearch = "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv";
-						$_POST[nombrearchivo] = $namearch;
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv";
+						$_POST['nombrearchivo'] = $namearch;
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "(C) Codigo Rubro;(C) Descripcion Ingreso; (D) Aforo Inicial;(D) Adiciones;(D) Reducciones; (D) Aforo Definitivo;(D) Total Recaudado;(D) Saldo por Reacaudar;(J) % Recaudado\r\n");
 
-						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
@@ -421,15 +421,15 @@ date_default_timezone_set("America/Bogota");
 					case 3: //F07 - Fuente de Recursos CDM
 						$crit3 = " ";
 						$crit4 = " ";
-						$namearch = "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv";
-						$_POST[nombrearchivo] = $namearch;
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv";
+						$_POST['nombrearchivo'] = $namearch;
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "(C) Codigo;(C) Descripcion;(C) Fuente De Recursos;(D) Apropiacion Inicial;(D) Adiciones;(D) Reducciones;(D) Creditos;(D) Contracreditos;(D) Apropiacion Definitiva;(D) Compromisos;(D) Saldo Por Comprometer;(D) Obligaciones;(D) Compromisos Por Ejecutar;(D) Pagos;(D) Obligaciones Por Pagar\r\n");
 
-						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and  (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "') and tipo='Auxiliar' order by cuenta";
@@ -656,14 +656,14 @@ date_default_timezone_set("America/Bogota");
 						break;
 
 					case 6: //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)
-						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
-						$namearch = "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv";
-						$_POST[nombrearchivo] = $namearch;
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv";
+						$_POST['nombrearchivo'] = $namearch;
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "(C) Mes A Rendir;(D) Saldo Anterior;(D) Valor Retenido;(F) Fecha De Pago;(C) N� Recibo;(D) Valor Pagado;(D) Saldo Siguiente\r\n");
 			?>
@@ -682,9 +682,9 @@ date_default_timezone_set("America/Bogota");
 											echo "<option value='R-$row[0]' ";
 											$i = $row[0];
 
-											if ('R-' . $i == $_POST[retencion]) {
+											if ('R-' . $i == $_POST['retencion']) {
 												echo "SELECTED";
-												$_POST[nretencion] = 'R - ' . $row[1] . " - " . $row[2];
+												$_POST['nretencion'] = 'R - ' . $row[1] . " - " . $row[2];
 											}
 											echo ">R - " . $row[1] . " - " . $row[2] . "</option>";
 										}
@@ -694,35 +694,35 @@ date_default_timezone_set("America/Bogota");
 											echo "<option value='I-$row[0]' ";
 											$i = $row[0];
 
-											if ('I-' . $i == $_POST[retencion]) {
+											if ('I-' . $i == $_POST['retencion']) {
 												echo "SELECTED";
-												$_POST[nretencion] = 'I - ' . $row[1] . " - " . $row[2];
+												$_POST['nretencion'] = 'I - ' . $row[1] . " - " . $row[2];
 											}
 											echo ">I - " . $row[1] . " - " . $row[2] . "</option>";
 										}
 										?>
 									</select>
 								</td>
-								<td><input type="hidden" value="<?php echo $_POST[nretencion] ?>" name="nretencion"><input type="hidden" value="1" name="oculto">
+								<td><input type="hidden" value="<?php echo $_POST['nretencion'] ?>" name="nretencion"><input type="hidden" value="1" name="oculto">
 									<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()"><input type="hidden" value="0" name="agregadetdes">
 								</td>
 							</tr>
 						</table>
 						<table class="inicio" style="overflow:scroll">
 							<?php
-							if ($_POST[eliminad] != '') {
+							if ($_POST['eliminad'] != '') {
 								//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
-								$posi = $_POST[eliminad];
-								unset($_POST[ddescuentos][$posi]);
-								unset($_POST[dndescuentos][$posi]);
-								$_POST[ddescuentos] = array_values($_POST[ddescuentos]);
-								$_POST[dndescuentos] = array_values($_POST[dndescuentos]);
+								$posi = $_POST['eliminad'];
+								unset($_POST['ddescuentos'][$posi]);
+								unset($_POST['dndescuentos'][$posi]);
+								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
+								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
 							}
-							if ($_POST[agregadetdes] == '1') {
-								if (!esta_en_array($_POST[ddescuentos], $_POST[retencion])) {
-									$_POST[ddescuentos][] = $_POST[retencion];
-									$_POST[dndescuentos][] = $_POST[nretencion];
-									$_POST[agregadetdes] = '0';
+							if ($_POST['agregadetdes'] == '1') {
+								if (!esta_en_array($_POST['ddescuentos'], $_POST['retencion'])) {
+									$_POST['ddescuentos'][] = $_POST['retencion'];
+									$_POST['dndescuentos'][] = $_POST['nretencion'];
+									$_POST['agregadetdes'] = '0';
 								} else {
 							?>
 									<script>
@@ -746,11 +746,11 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$totaldes = 0;
 							//		echo "v:".$_POST[valor];
-							for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
-								echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST[dndescuentos][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST[ddescuentos][$x] . "' type='hidden'></td>";
+							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+								echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'></td>";
 								echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
 							}
-							$_POST[valorretencion] = $totaldes;
+							$_POST['valorretencion'] = $totaldes;
 
 							?>
 							<script>
@@ -759,7 +759,7 @@ date_default_timezone_set("America/Bogota");
 								document.form2.valorretencion.value = <?php echo $totaldes; ?>;
 							</script>
 							<?php
-							$_POST[valorcheque] = $_POST[valoregreso] - $_POST[valorretencion];
+							$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
 							?>
 						</table>
 
@@ -773,20 +773,20 @@ date_default_timezone_set("America/Bogota");
 								<td class="titulos">Valor</td>
 							</tr>
 							<?php
-							$_POST[mddescuentos] = [];
-							$_POST[mtdescuentos] = [];
-							$_POST[mddesvalores] = [];
-							$_POST[mddesvalores2] = [];
-							$_POST[mdndescuentos] = [];
-							$_POST[mdctas] = [];
-							$_POST[mdmes] = [];
+							$_POST['mddescuentos'] = [];
+							$_POST['mtdescuentos'] = [];
+							$_POST['mddesvalores'] = [];
+							$_POST['mddesvalores2'] = [];
+							$_POST['mdndescuentos'] = [];
+							$_POST['mdctas'] = [];
+							$_POST['mdmes'] = [];
 							$totalpagar = 0;
 							//**** buscar movimientos
-							for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
-								$tm = strlen($_POST[ddescuentos][$x]);
+							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+								$tm = strlen($_POST['ddescuentos'][$x]);
 								//********** RETENCIONES *********
-								if (substr($_POST[ddescuentos][$x], 0, 1) == 'R') {
-									$sqlr = "select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),MONTH(tesoegresos.fecha) from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoordenpago_retenciones.id_retencion='" . substr($_POST[ddescuentos][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden group by MONTH(tesoegresos.fecha),tesoordenpago_retenciones.id_retencion";
+								if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+									$sqlr = "select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),MONTH(tesoegresos.fecha) from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoordenpago_retenciones.id_retencion='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden group by MONTH(tesoegresos.fecha),tesoordenpago_retenciones.id_retencion";
 									$res = mysql_query($sqlr, $linkbd);
 									// echo "$row[0] - ".$sqlr;
 									while ($row = mysql_fetch_row($res)) {
@@ -796,21 +796,21 @@ date_default_timezone_set("America/Bogota");
 										while ($row2 = mysql_fetch_row($res2)) {
 											if (substr($row2[2], 0, 1) == '2') {
 												$vpor = $row2[4];
-												$_POST[mtdescuentos][] = 'R';
-												$_POST[mddesvalores][] = $row[1] * ($vpor / 100);
-												$_POST[mddesvalores2][] = $row[1] * ($vpor / 100);
-												$_POST[mddescuentos][] = $row[0];
-												$_POST[mdctas][] = $row2[2];
-												$_POST[mdmes][] = $row[2];
-												$_POST[mdndescuentos][] = buscaretencion($row[0]);
+												$_POST['mtdescuentos'][] = 'R';
+												$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
+												$_POST['mddesvalores2'][] = $row[1] * ($vpor / 100);
+												$_POST['mddescuentos'][] = $row[0];
+												$_POST['mdctas'][] = $row2[2];
+												$_POST['mdmes'][] = $row[2];
+												$_POST['mdndescuentos'][] = buscaretencion($row[0]);
 												$totalpagar += $row[1] * ($vpor / 100);
 											}
 										}
 									}
 								}
 								//****** INGRESOS *******
-								if (substr($_POST[ddescuentos][$x], 0, 1) == 'I') {
-									$sqlr = "select distinct tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja,MONTH(tesoreciboscaja.fecha) from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoreciboscaja_det.ingreso='" . substr($_POST[ddescuentos][$x], 2, $tm - 2) . "' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by MONTH(tesoreciboscaja.fecha), tesoreciboscaja_det.ingreso";
+								if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+									$sqlr = "select distinct tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja,MONTH(tesoreciboscaja.fecha) from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by MONTH(tesoreciboscaja.fecha), tesoreciboscaja_det.ingreso";
 									$res = mysql_query($sqlr, $linkbd);
 									// echo "<br> - ".$sqlr; 
 									while ($row = mysql_fetch_row($res)) {
@@ -824,13 +824,13 @@ date_default_timezone_set("America/Bogota");
 											while ($row3 = mysql_fetch_row($res3)) {
 												if (substr($row3[4], 0, 1) == '2') {
 													$vpor = $row2[5];
-													$_POST[mtdescuentos][] = 'I';
-													$_POST[mdmes][] = $row[4];
-													$_POST[mddesvalores][] = $row[1] * ($vpor / 100);
-													$_POST[mddesvalores2][] = $row[1] * ($vpor / 100);
-													$_POST[mddescuentos][] = $row[0];
-													$_POST[mdctas][] = $row3[4];
-													$_POST[mdndescuentos][] = buscaingreso($row[0]);
+													$_POST['mtdescuentos'][] = 'I';
+													$_POST['mdmes'][] = $row[4];
+													$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
+													$_POST['mddesvalores2'][] = $row[1] * ($vpor / 100);
+													$_POST['mddescuentos'][] = $row[0];
+													$_POST['mdctas'][] = $row3[4];
+													$_POST['mdndescuentos'][] = buscaingreso($row[0]);
 													$totalpagar += $row[1] * ($vpor / 100);
 													//$nv=buscaingreso($row[0]);
 													//echo "ing:$nv";
@@ -842,7 +842,7 @@ date_default_timezone_set("America/Bogota");
 
 
 								//*****INGRESOS PROPIOS
-								$sqlr = "select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja,MONTH(tesosinreciboscaja.fecha) from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='" . $_POST[vigencias] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST[ddescuentos][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  MONTH(tesosinreciboscaja.fecha),tesosinreciboscaja_det.ingreso ";
+								$sqlr = "select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja,MONTH(tesosinreciboscaja.fecha) from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='" . $_POST['vigencias'] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  MONTH(tesosinreciboscaja.fecha),tesosinreciboscaja_det.ingreso ";
 								$res = mysql_query($sqlr, $linkbd);
 								//echo "<br> - ".$sqlr;
 								while ($row = mysql_fetch_row($res)) {
@@ -856,13 +856,13 @@ date_default_timezone_set("America/Bogota");
 										while ($row3 = mysql_fetch_row($res3)) {
 											if (substr($row3[4], 0, 1) == '2') {
 												$vpor = $row2[5];
-												$_POST[mdmes][] = $row[4];
-												$_POST[mtdescuentos][] = 'I';
-												$_POST[mddesvalores][] = $row[1] * ($vpor / 100);
-												$_POST[mddesvalores2][] = $row[1] * ($vpor / 100);
-												$_POST[mddescuentos][] = $row[0];
-												$_POST[mdctas][] = $row3[4];
-												$_POST[mdndescuentos][] = buscaingreso($row[0]);
+												$_POST['mdmes'][] = $row[4];
+												$_POST['mtdescuentos'][] = 'I';
+												$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
+												$_POST['mddesvalores2'][] = $row[1] * ($vpor / 100);
+												$_POST['mddescuentos'][] = $row[0];
+												$_POST['mdctas'][] = $row3[4];
+												$_POST['mdndescuentos'][] = buscaingreso($row[0]);
 												$totalpagar += $row[1] * ($vpor / 100);
 												//$nv=buscaingreso($row[0]);
 												//echo "ing:$nv";
@@ -873,23 +873,23 @@ date_default_timezone_set("America/Bogota");
 
 								//********************************
 							}
-							for ($x = 0; $x < count($_POST[mddescuentos]); $x++) {
-								$valorpago = buscapagotercero_detalle($_POST[mddescuentos][$x], $_POST[mdmes][$x], $vigusu);
+							for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+								$valorpago = buscapagotercero_detalle($_POST['mddescuentos'][$x], $_POST['mdmes'][$x], $vigusu);
 
-								echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST[mdmes][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST[mdndescuentos][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST[mddescuentos][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST[mtdescuentos][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST[mdctas][$x] . "' type='text' size='15' readonly></td>";
-								echo "<td><input name='mddesvalores[]' value='" . round($_POST[mddesvalores][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST[mddesvalores2][$x], 0) . "' type='text' size='15' readonly></td></tr>";
+								echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST['mdmes'][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td>";
+								echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly></td></tr>";
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
 							}
 							$vmil = 0;
-							if ($_POST[ajuste] == '1') {
+							if ($_POST['ajuste'] == '1') {
 								$vmil = round($totalpagar, -3);
 							} else {
 								$vmil = $totalpagar;
 							}
 							$resultado = convertir(round($vmil, 0));
-							$_POST[letras] = $resultado . " PESOS M/CTE";
+							$_POST['letras'] = $resultado . " PESOS M/CTE";
 							echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
 							echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 							$dif = $vmil - $totalpagar;

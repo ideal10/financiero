@@ -6,7 +6,7 @@
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
 	else{$titulo3="Sin Rango Definido";}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
@@ -92,7 +92,7 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray([utf8_encode("N° Contrato"),"Objeto","Nombre Contratista",utf8_encode('Identificación'),"Rubro presupuestal","Tipo rubro","",utf8_encode('Modalidad de Selección'),"Procedimiento","Fecha de Suscripcion","Fecha de inicio",utf8_encode('Fecha Finalización'),utf8_encode('Tiempo Ejecución (dias)'),"Valor",utf8_encode("N° CDP"),"Fecha CDP","Valor CDP",utf8_encode("N° RP"),"Fecha RP","Valor RP","Prorrogas","Adiciones"],NULL,'A3');
 	$cont=4;
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$cond1=" AND TB1.fecha_registro BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
 	$sqlr="SELECT TB1.numcontrato,TB1.objeto,TB1.contratista,TB1.plazo_ejecu,TB1.modalidad,TB1.tipo_contrato,TB2.codcdp,TB1.rp,TB1.fecha_registro, TB1.fecha_inicio,TB1.fecha_terminacion,TB1.codsolicitud,TB1.valor_contrato  FROM contracontrato TB1, contrasoladquisiciones TB2 WHERE TB1.vigencia='$_POST[vigencias]' AND TB1.activo='1' AND TB1.codsolicitud=TB2.codsolicitud $cond1 ORDER BY TB1.numcontrato";
 	$resp = mysql_query($sqlr,$linkbd);
@@ -135,10 +135,10 @@
 		$sqlrs = "SELECT nombre,clasificacion,tipo FROM pptocuentas WHERE cuenta='$rown[0]'";
 		$res = mysql_query($sqlrs,$linkbd);
 		$rowi = mysql_fetch_row($res);
-		$sqlrcdp="select distinct * from pptocdp where pptocdp.vigencia='".$_POST[vigencias]."' and pptocdp.consvigencia='".$row[6]."' ";
+		$sqlrcdp="select distinct * from pptocdp where pptocdp.vigencia='".$_POST['vigencias']."' and pptocdp.consvigencia='".$row[6]."' ";
 		$rowcdp=mysql_fetch_row(mysql_query($sqlrcdp,$linkbd));
 		$modfecha1=date("d-m-Y",strtotime($rowcdp[3]));
-		$sqlrrp="select distinct * from pptorp where pptorp.vigencia='".$_POST[vigencias]."' and pptorp.consvigencia='".$row[7]."' ";
+		$sqlrrp="select distinct * from pptorp where pptorp.vigencia='".$_POST['vigencias']."' and pptorp.consvigencia='".$row[7]."' ";
 		$rowrp=mysql_fetch_row(mysql_query($sqlrrp,$linkbd));
 		$rpfecha1=date("d-m-Y",strtotime($rowrp[4]));
 		$rubropresupuestal="$rown[0]";
