@@ -133,13 +133,13 @@
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }else if($modificacion == 2){
                         $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }else{
                         $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }
 
                     $data['modulo'] = "PRESUPUESTO";
@@ -162,13 +162,13 @@
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }else if($modificacion == 2){
                         $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }else{
                         $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".random_int(0, mt_getrandmax())*1000;
                     }
 
                     $data['modulo'] = "PRESUPUESTO";
@@ -290,7 +290,7 @@
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion))[0];
+                $base = array_first(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion));
 
                 $con = connectBase($base['base'],$base['usuario']);
                 $filtros['con'] = $con;
@@ -345,7 +345,7 @@
             checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion))[0];
+                $base = array_first(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion));
                 $con = connectBase($base['base'],$base['usuario']);
                 $dependencias = getSeccionesPresupuestales("","",$con);
                 echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);

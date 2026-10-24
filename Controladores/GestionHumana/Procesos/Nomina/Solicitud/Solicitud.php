@@ -79,7 +79,7 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['titulo_pagina'] = "FORMATO SOLICITUD CERTIFICADO DISPONIBILIDAD PRESUPUESTAL NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="solicitud_nomina_".rand()*1000;
+                $data['nombre_archivo'] ="solicitud_nomina_".random_int(0, mt_getrandmax())*1000;
                 $data['con'] = $this->model;
                 $this->view->getView($this,"solicitud-pdf",$data);
             }else{
@@ -108,19 +108,19 @@
                     $arrParametros = HelperNomina::getParametrosNomina();
                     $codViatico = 17;
 
-                    $arrSueldo = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sueldo']))[0];
-                    $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aprendiz_sena']))[0];
-                    $arrTransporte = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aux_transporte']))[0];
-                    $arrAlimento = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sub_alimentacion']))[0];
+                    $arrSueldo = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sueldo']));
+                    $arrSueldoAprendiz = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aprendiz_sena']));
+                    $arrTransporte = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aux_transporte']));
+                    $arrAlimento = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sub_alimentacion']));
                     
-                    $arrPension = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"))[0];
-                    $arrSalud = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']))[0];
-                    $arrCcf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']))[0];
-                    $arrArl = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']))[0];
-                    $arrIcbf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']))[0];
-                    $arrSena = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']))[0];
-                    $arrEsap = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']))[0];
-                    $arrInst = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']))[0];
+                    $arrPension = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"));
+                    $arrSalud = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']));
+                    $arrCcf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']));
+                    $arrArl = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']));
+                    $arrIcbf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']));
+                    $arrSena = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']));
+                    $arrEsap = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']));
+                    $arrInst = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']));
                     
                     $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];

@@ -395,7 +395,7 @@
 
             $inicio = ($paginaActual - 1) * $limitePagina;
 
-            if ($limitePagina != "") {
+            if ($limitePagina != 0) {
                 $limit = "LIMIT $inicio, $limitePagina";
             }
 

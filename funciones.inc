@@ -2901,11 +2901,11 @@
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
             if(!isset($arrModulo['niveles'])){
                 $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+                $arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
             }
         }else if(isset($_SESSION['permisos'])){
 			$idModulo = $_SESSION['permisos']['modulo'];
-			$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+			$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
 		}else{
             $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
             foreach ($arrOpcionesPermisos as $permiso) {
@@ -2914,7 +2914,7 @@
 
 				if($rutaCoincidencia == $urlCoincidencia){
 					$idModulo = $permiso['modulo'];
-					$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+					$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
 					break;
 				}
 			}
@@ -6469,22 +6469,14 @@
         return $cadena;
     }
 
-	function array_every_funcion(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if(!$callback($e)){
-                return false;
-            }
-        }
-        return true;
+	function array_every_funcion(array $arr, callable $callback)
+    {
+        return array_all($arr, fn($e) => $callback($e));
     }
 
-    function array_any_funcion(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if($callback($e)){
-                return true;
-            }
-        }
-        return false;
+    function array_any_funcion(array $arr, callable $callback)
+    {
+        return array_any($arr, fn($e) => $callback($e));
     }
 
 	function getTemplateLegacy(string $name,$data=""){

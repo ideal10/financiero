@@ -1458,8 +1458,8 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 		<?php
-		$listemp1 = array_filter($listatipopension, 'array_null');
-		$listemp2 = array_filter($listapensiontotal, 'array_zero');
+		$listemp1 = array_filter($listatipopension, array_null(...));
+		$listemp2 = array_filter($listapensiontotal, array_zero(...));
 		if (count($listemp1) == count($listemp2) && count($listemp1) != 0) {
 			$vartemp = "S";
 		} else {

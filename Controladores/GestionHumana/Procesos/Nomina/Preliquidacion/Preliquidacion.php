@@ -164,9 +164,8 @@
                             $totalDetVar = count($arrDetSueldo);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetSueldo[$j];
-                                $contrato = array_values(array_filter(
-                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'])
-                                )[0];
+                                $contrato = array_first(array_filter(
+                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento']));
                                 array_push($detalle,[
                                     "transporte"=>0,
                                     "alimentacion"=>0,
@@ -228,7 +227,7 @@
                             $totalDetVar = count($arrDetExtras);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $extra = $arrDetExtras[$j];
-                                $contrato = array_values(array_filter($arrContratos,fn($co) => $co['codigo']==$extra['contrato_id']))[0];
+                                $contrato = array_first(array_filter($arrContratos,fn($co) => $co['codigo']==$extra['contrato_id']));
                                 $valorHora = round($extra['salario']/$horaMensual);
                                 $valorExtraDiurna = ($valorHora*1.25)*$extra['ord_diurna'];
                                 $valorExtraNocturna = ($valorHora*1.75)*$extra['ord_nocturna'];
@@ -296,9 +295,8 @@
                             $totalDetVar = count($arrDetOtros);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetOtros[$j];
-                                $contrato = array_values(array_filter(
-                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'])
-                                    )[0];
+                                $contrato = array_first(array_filter(
+                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento']));
                                 $transporte = $e['codigo'] == "05" ? $sueldo['valord'] : 0;
                                 $alimentacion = $e['codigo'] == "04" ? $sueldo['valord'] : 0;
                                 array_push($detalle,[

@@ -55,7 +55,7 @@
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['nomfuncionario'] = $this->nombreTercero($request[$i]['cedulanit']);
 			}
-			$data = array_values(array_filter($request,fn($e) => $e['codestter'] == $this->intId))[0];
+			$data = array_first(array_filter($request,fn($e) => $e['codestter'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function nombreTercero($codigo){
