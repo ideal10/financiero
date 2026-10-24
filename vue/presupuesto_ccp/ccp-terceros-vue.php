@@ -7,7 +7,7 @@
 	$linkbd -> set_charset("utf8");
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -17,7 +17,7 @@
 
     if($action == 'cargarTiposDePersona'){
 
-        $tiposDePersona = array();
+        $tiposDePersona = [];
 
         $sqlr = "SELECT * FROM personas WHERE estado = '1' ORDER BY id_persona ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -30,7 +30,7 @@
 
     if($action == 'cargarTiposDeRegimen'){
 
-        $tiposDeRegimen = array();
+        $tiposDeRegimen = [];
 
         $sqlr = "SELECT * FROM regimen WHERE estado = '1' ORDER BY id_regimen ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -43,7 +43,7 @@
 
     if($action == 'cargarDepartamentos'){
 
-        $departamentos = array();
+        $departamentos = [];
 
         $sqlr = "SELECT * FROM danedpto ORDER BY id_dpto ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -58,7 +58,7 @@
 
         $departamento = $_GET['departamento'];
 
-        $municipios = array();
+        $municipios = [];
 
         $sqlr = "SELECT * FROM danemnpio WHERE danedpto = '$departamento' ORDER BY id_mnpio ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -71,7 +71,7 @@
 
     if($action == 'cargarTiposDeDocumento'){
 
-        $tiposDeDocumento = array();
+        $tiposDeDocumento = [];
 
         $tipoPersona = $_GET['tipoPersona'];
 

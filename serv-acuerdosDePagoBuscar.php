@@ -203,7 +203,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			if (@$_POST['nombreUsuario'] != '') {
 
-				$nombredividido = array();
+				$nombredividido = [];
 				$nombredividido = explode(" ", $_POST['nombreUsuario']);
 
 				for ($i = 0; $i < count($nombredividido); $i++) {

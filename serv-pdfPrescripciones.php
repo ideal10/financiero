@@ -105,11 +105,11 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','B',7);
             // Header
-            $w = array(207.5, 70);
-            $header =array(
+            $w = [207.5, 70];
+            $header =[
                 "Nombre",
                 "Valor"
-            );
+            ];
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) {
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
@@ -204,9 +204,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         // ---------------------------------------------------------

@@ -212,7 +212,7 @@ sesion();
 				//echo $sqlr;
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$tasam = array();
+				$tasam = [];
 				$tasam[0] = $r[6];
 				$tasam[1] = $r[7];
 				$tasam[2] = $r[8];
@@ -292,7 +292,7 @@ sesion();
 				//		echo $sqlr;
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$tasam = array();
+				$tasam = [];
 				$tasam[0] = $r[6];
 				$tasam[1] = $r[7];
 				$tasam[2] = $r[8];
@@ -302,7 +302,7 @@ sesion();
 				//echo $sqlr;
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$tasam = array();
+				$tasam = [];
 				$tasam[0] = $r[6];
 				$tasam[1] = $r[7];
 				$tasam[2] = $r[8];
@@ -368,10 +368,10 @@ sesion();
 				$_POST['numpredial'] = $row[0] + 1;
 
 				if ($_POST['buscav'] == '1') {
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dtcuentas'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dtcuentas'] = [];
+					$_POST['dvalores'] = [];
 
 					$linkbd = conectar_bd();
 					$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
@@ -597,8 +597,8 @@ sesion();
 							$valoringresos = 0;
 							$sidescuentos = 0;
 							//****buscar en el concepto del ingreso *******
-							$intereses = array();
-							$valoringreso = array();
+							$intereses = [];
+							$valoringreso = [];
 							$in = 0;
 							if ($cuentavigencias > 1) {
 								if ($vigusu == $r[0] && $_POST['descuento'] > 0) {

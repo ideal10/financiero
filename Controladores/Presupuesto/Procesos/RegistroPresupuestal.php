@@ -88,27 +88,27 @@
                             if(HelperVarios::compararFechas($data["fecha"],$fechaMaximaRp,">=")){
                                 $request = $this->model->insertDatos($data);
                                 if($request > 0){
-                                    $arrResponse = array(
+                                    $arrResponse = [
                                         "status"=>true,
                                         "msg"=>"Datos guardados correctamente.",
                                         "id"=>getConsecutivoVigencia("ccpetrp","consvigencia")-1,
                                         "vigencia"=>getVigenciaActual(),
-                                    );
+                                    ];
                                 }else if($request=="existe"){
-                                    $arrResponse = array("status"=>false,"msg"=>"El CDP pertenece a una planilla, por favor use el rp básico.");
+                                    $arrResponse = ["status"=>false,"msg"=>"El CDP pertenece a una planilla, por favor use el rp básico."];
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
+                                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request];
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del rp anterior.");    
+                                $arrResponse = ["status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del rp anterior."];    
                             }
 
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del CDP.");
+                            $arrResponse = ["status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del CDP."];
                         }
 
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

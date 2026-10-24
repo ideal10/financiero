@@ -137,8 +137,8 @@ date_default_timezone_set("America/Bogota");
 				$_POST[ntercero] = "";
 			}
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		if ($_POST[vactodos] == 1) {
 			$checkt = " checked";
 		} else {
@@ -212,9 +212,9 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<?php
 				if (!$_POST[oculto]) {
-					$_POST[diast] = array();
-					$_POST[devengado] = array();
-					$_POST[empleados] = array();
+					$_POST[diast] = [];
+					$_POST[devengado] = [];
+					$_POST[empleados] = [];
 				}
 				$sqlr = "select *from admfiscales where vigencia='$vigusu'";
 				$resp = mysql_query($sqlr, $linkbd);

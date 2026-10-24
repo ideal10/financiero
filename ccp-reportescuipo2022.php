@@ -3614,7 +3614,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										}
 
 
-                
+
 										/* $numerocuenta[] = '2.99'; */
 										$numerocuentaaux[] = $fuente;
 
@@ -3674,8 +3674,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = $rowProyectos[3];
 									}
 
-									
-									
+
+
 									$apropiaini[] = round($rowProyectos[0] + $rowProyectos[1]);
 									$apropiadef[] = round($rowProyectos[0] + $rowProyectos[1]);
 									$registroinfo[] = "Proyectos No: " . $rowProyectos[3];
@@ -3787,7 +3787,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									} else {
 										$bpin[] = $rowAdicion[4];
 									}
-									
+
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowAdicion[0]);
 									$registroinfo[] = "Adiciones por Proyecto No: " . $rowAdicion[1];
@@ -3899,7 +3899,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									} else {
 										$bpin[] = $rowAdicion[4];
 									}
-									
+
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowAdicion[0]);
 									$registroinfo[] = "reducciones por Proyecto No: " . $rowAdicion[1];
@@ -4012,7 +4012,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$bpin[] = $rowCredito[4];
 
-									
+
 
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowCredito[0]);
@@ -4124,7 +4124,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									}
 									$bpin[] = $rowCredito[4];
 
-									
+
 
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowCredito[0]);

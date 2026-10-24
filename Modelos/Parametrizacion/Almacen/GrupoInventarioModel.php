@@ -7,7 +7,7 @@ class GrupoInventarioModel extends Mysql
     private string $estado;
     private int $conceptoContable;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -31,10 +31,10 @@ class GrupoInventarioModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Grupo de inventario creado con exito!", "id" => $this->codigo);
+            return ["status" => true, "msg" => "Grupo de inventario creado con exito!", "id" => $this->codigo];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage(), "errores" => []);
+            return ["status" => false, "msg" => $e->getMessage(), "errores" => []];
         }
     }
 
@@ -93,7 +93,7 @@ class GrupoInventarioModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array("data" => $rowGrupo, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        return ["data" => $rowGrupo, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
     }
 
     public function getGrupoInventarioByCodigo(int $codigo)
@@ -132,10 +132,10 @@ class GrupoInventarioModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Grupo de inventario actualizado con exito!");
+            return ["status" => true, "msg" => "Grupo de inventario actualizado con exito!"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage(), "errores" => []);
+            return ["status" => false, "msg" => $e->getMessage(), "errores" => []];
         }
     }
 
@@ -153,10 +153,10 @@ class GrupoInventarioModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Cambio de estado realizado con exito!");
+            return ["status" => true, "msg" => "Cambio de estado realizado con exito!"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage(), "errores" => []);
+            return ["status" => false, "msg" => $e->getMessage(), "errores" => []];
         }
     }
 }

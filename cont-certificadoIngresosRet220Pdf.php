@@ -21,7 +21,7 @@
 
 			}
 
-            $this->SetLineStyle(array('color' => array(101,125,150)));
+            $this->SetLineStyle(['color' => [101,125,150]]);
 			$this->Image('contabilidad_vue/certificado_220/logodian.png',  14, 11, 30, 8, 'PNG', '', 'C', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(10);
@@ -68,12 +68,12 @@
         $pdf->SetHeaderMargin(38);// set margins
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-        $pdf->SetLineStyle(array('color' => array(101,125,150)));
+        $pdf->SetLineStyle(['color' => [101,125,150]]);
         $pdf->SetFont('helvetica','B',8);
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

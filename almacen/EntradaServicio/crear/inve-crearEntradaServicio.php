@@ -8,7 +8,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -27,28 +27,28 @@
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
 		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
-        $datosCabecera = array();
+        $datosCabecera = [];
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
         while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
-            
+
             if ($rowDetalle[4] == '01') {
-            
+
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
                 $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
-    
-                
+
+
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
-    
+
                     $saldoDisponible = 0;
-                    $datos = array();
-    
+                    $datos = [];
+
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
-    
+
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
                     $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
-    
+
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
                     array_push($datos, $rowrp[1]);
@@ -57,23 +57,23 @@
                     array_push($datos, $rowrp[4]);
                     array_push($datosCabecera, $datos);
                 }    
-                
+
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
                 $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
-    
-                
+
+
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
-    
+
                     $saldoDisponible = 0;
-                    $datos = array();
-    
+                    $datos = [];
+
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
-    
+
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
                     $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
-    
+
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
                     array_push($datos, $rowrp[1]);
@@ -84,25 +84,25 @@
                 }    
             }
 
-            
+
 
             // if ($rowDetalle[4] == '01') {
             //     if ($rowDetalle[3] >= 5) {
 
             //         $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
             //         $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
-        
-                    
+
+
             //         if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
-        
+
             //             $saldoDisponible = 0;
             //             $datos = array();
-    
+
             //             $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
-        
+
             //             $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigusu'";
             //             $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
-        
+
             //             array_push($datos, $rowDetalle[0]);
             //             array_push($datos, $rowrp[0]);
             //             array_push($datos, $rowrp[1]);
@@ -116,18 +116,18 @@
             // else {
             //     $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
             //     $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
-    
-                
+
+
             //     if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
-    
+
             //         $saldoDisponible = 0;
             //         $datos = array();
 
             //         $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
-    
+
             //         $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigusu'";
             //         $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
-    
+
             //         array_push($datos, $rowDetalle[0]);
             //         array_push($datos, $rowrp[0]);
             //         array_push($datos, $rowrp[1]);
@@ -147,7 +147,7 @@
         $keywordRP = $_POST['keywordRP'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
 		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
-        $datosCabecera = array();
+        $datosCabecera = [];
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
@@ -161,7 +161,7 @@
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
     
                     $saldoDisponible = 0;
-                    $datos = array();
+                    $datos = [];
 
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
@@ -184,7 +184,7 @@
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
     
                     $saldoDisponible = 0;
-                    $datos = array();
+                    $datos = [];
 
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
@@ -209,7 +209,7 @@
         $rp = $_GET['rp'];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha'], $fecha);
 		$vigencia = vigencia_usuarios($_SESSION['cedulausu']); 
-        $detalleRP = array();
+        $detalleRP = [];
         $maxVersion = ultimaVersionGastosCCPET();
 
         $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito, destino_compra, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND idrp = $rp";
@@ -217,7 +217,7 @@
         while ($rowDetalleCDP = mysqli_fetch_row($resDetalleCDP)) {
 
             if ($rowDetalleCDP[12] == '01') {
-                $datos = array();
+                $datos = [];
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
                 $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
@@ -276,7 +276,7 @@
                 array_push($detalleRP, $datos);
             }
             else {
-                $datos = array();
+                $datos = [];
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
                 $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));

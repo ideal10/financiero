@@ -2,7 +2,7 @@
 
 class EntradaNoContableModel extends Mysql
 {
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -26,9 +26,7 @@ class EntradaNoContableModel extends Mysql
 
         }
 
-        $row_rps = array_filter($row_rps, function($rp) {
-            return $rp["saldo"] != 0;
-        });
+        $row_rps = array_filter($row_rps, fn($rp) => $rp["saldo"] != 0);
 
         $row_rps = array_values($row_rps); // Reinicia los índices
         
@@ -97,7 +95,7 @@ class EntradaNoContableModel extends Mysql
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row_articulos,"total"=>$totalPages);
+        return ["data"=>$row_articulos,"total"=>$totalPages];
     }
 
     public function getConsecKardex($tipo_mov) {
@@ -259,9 +257,7 @@ class EntradaNoContableModel extends Mysql
                 continue;
             }
             $cant = (float)($item["cantidad_entrada"] ?? 0);
-            if (!isset($cantidadesNuevas[$cod])) {
-                $cantidadesNuevas[$cod] = 0;
-            }
+            $cantidadesNuevas[$cod] ??= 0;
             $cantidadesNuevas[$cod] += $cant;
         }
 
@@ -409,7 +405,7 @@ class EntradaNoContableModel extends Mysql
 
         $sql_consecs = "SELECT id FROM alm_registro_no_contable WHERE tipo_mov = 1";
         $row_consecs = $this->select_all($sql_consecs);
-        return array("data_cab"=>$row_cab, "data_det" => $row_det, "consecs" => $row_consecs);
+        return ["data_cab"=>$row_cab, "data_det" => $row_det, "consecs" => $row_consecs];
     }
 
     public function getDataSearch(int $pagina_actual, int $limite_pagina, string $fecha_ini, string $fecha_fin, string $txt_search, string $searchEstado, int $searchRp) {
@@ -456,7 +452,7 @@ class EntradaNoContableModel extends Mysql
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row_cab,"total"=>$totalPages);
+        return ["data"=>$row_cab,"total"=>$totalPages];
     }
 
     public function validaAnular($id) {

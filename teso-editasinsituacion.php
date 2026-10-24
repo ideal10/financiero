@@ -375,9 +375,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 								<?php
 								$totaldes = 0;
-								$_POST['dcuenta'] = array();
-								$_POST['ncuenta'] = array();
-								$_POST['rvalor'] = array();
+								$_POST['dcuenta'] = [];
+								$_POST['ncuenta'] = [];
+								$_POST['rvalor'] = [];
 								$sqlr = "select *from pptoingssf where idrecibo=$_POST[idcomp] and vigencia=$_POST[vigencia] and cuenta!=''";
 
 								$resd = mysql_query($sqlr, $linkbd);

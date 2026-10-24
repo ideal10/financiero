@@ -74,7 +74,7 @@ $pdf->SetY(50);
 $con=0;
 $control=52;
 $ct=1;	
-$tipor=array('','Predial','Industria y Comercio','Otros Recaudos');
+$tipor=['','Predial','Industria y Comercio','Otros Recaudos'];
 $total=0;
 while ($con<count($_POST[nrec]))
 {	if ($con%2==0)

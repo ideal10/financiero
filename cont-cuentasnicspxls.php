@@ -33,11 +33,11 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:F3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -50,14 +50,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('22C6CB');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
@@ -68,7 +68,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(7);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')),NULL,'A3');
+	$objWorksheet->fromArray([utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')],NULL,'A3');
 
 	$x=3;
 	if (count($_POST[item])>0) {

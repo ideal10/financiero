@@ -67,7 +67,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%">
 					<select name="mes">
 						<?php
-						$meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
+						$meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 						for ($i = -1; $i <= 11; $i++) {
 							if ($_POST['mes'] == $i) {
 								$seleccion = " SELECTED";

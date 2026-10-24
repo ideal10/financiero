@@ -58,7 +58,7 @@
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
 			$this->SetX(40);  //Posicion Numero Nit
@@ -106,8 +106,8 @@
 				$this->Cell(35,6," Fecha : ".$_POST['fechaTRD'],0,0,'L');
 			}
 			//------------------ META PDM -----------------------------------
-			
-			
+
+
 		}
 
 		public function Footer() 
@@ -159,10 +159,10 @@
 			$this->Cell(102);
 			//$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-	
+
     //----------------------------------------------------------------------
 
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
@@ -178,20 +178,20 @@
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	
+
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	
+
 
 	$vig=vigencia_usuarios($_SESSION['cedulausu']);
 	if ($_POST['vigencia'] != ""){$crit1 = " AND TB1.vigencia ='".$_POST['vigencia']."' ";}
@@ -232,7 +232,7 @@
 	$pdf->SetFont('times','B',10);
 	$pdf->Cell(30,10,"SOLICITANTE:",0,0,'L');
 	$pdf->SetFont('times','',10);
-	
+
 	$pdf->Cell(250,10,$_POST['solicita'],0,1,'L',false,0,0,false,'T','C');
 
 	$pdf->SetFont('times','B',10);
@@ -279,8 +279,8 @@
 		if($altaux>$altura){$altura=$altaux;}
 		/* if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;} */
-		
-		
+
+
 		/* $this->Cell(20,5,'tipo gasto',1,0,'C',false,'T','C');
 			$this->Cell(20,5,'sec. presu.',1,0,'C',false,0,0,false,'T','C');
 			$this->Cell(20,5,'Medio pago',1,0,'C',false,0,0,false,'T','C');
@@ -318,13 +318,13 @@
 		$rubro = '';
 		$partsFuente = explode('-', $_POST['dfuente'][$con]);
 		if($_POST['dbpim'][$con] != ''){
-			
+
 			$rubro = $_POST['dprogramatico'][$con]."-".$_POST['dbpim'][$con]."-".$partsFuente[0];
 		}else{
 			$partsCuenta = explode("-", $_POST['dcuenta'][$con]);
 			$rubro = $partsCuenta[0]."-".$partsFuente[0];
 		}
-		
+
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('times','',9);
 		$pdf->MultiCell(25,$altura,$rubro,1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
@@ -378,7 +378,7 @@
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',7);
-		
+
 		if (($x%2)==0) 
 		{
 			if(isset($_POST['ppto'][$x+1]))
@@ -391,13 +391,13 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
-				
+
 			}
 			else
 			{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');

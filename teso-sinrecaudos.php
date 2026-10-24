@@ -241,10 +241,10 @@ titlepag();
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
 	if ($_POST['oculto'] == "") {
-		$_POST['dcoding'] = array();
-		$_POST['dncoding'] = array();
-		$_POST['dfuente'] = array();
-		$_POST['dvalores'] = array();
+		$_POST['dcoding'] = [];
+		$_POST['dncoding'] = [];
+		$_POST['dfuente'] = [];
+		$_POST['dvalores'] = [];
 		$check1 = "checked";
 		$fec = date("d/m/Y");
 		$_POST['vigencia'] = $vigusu;

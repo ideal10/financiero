@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -19,7 +19,7 @@
     
     if($action == 'buscarSaldos'){
 
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
         $critNumContrato = '';
@@ -54,7 +54,7 @@
 
             $tercero = $row['tercero'].' - '.buscatercero($row['tercero']);
 
-            $det = array();
+            $det = [];
             array_push($det, $rubro);
             array_push($det, $nombreRubro);
             array_push($det, $row['fuente']);
@@ -68,7 +68,7 @@
             array_push($det, $valorRp);
 
             array_push($contratos, $det);
-            
+
             /* array_push($contratos, $row); */
         }
         $out['contratos'] = $contratos;

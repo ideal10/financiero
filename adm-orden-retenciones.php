@@ -202,7 +202,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			}
 			$sqlr = "select T.id_orden, T.conceptorden, T.valorretenciones , T.estado,T.valorpagar from tesoordenpago T  $queryDate group by T.id_orden";
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			while ($row = mysql_fetch_row($resp)) {
 				$resultadoSuma = 0.0;
 				$municipal = 0;

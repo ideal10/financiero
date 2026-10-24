@@ -53,7 +53,7 @@ class InversionInicial extends Controllers{
  
     public function getDatosIniciales() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
-            $arrResponse = array(
+            $arrResponse = [
                 "pdts" => $this->model->getAllPdtActivos(),
                 "vigencias" => getVigencias("N"),
                 "dependencias" => getAllDependencias(),
@@ -64,7 +64,7 @@ class InversionInicial extends Controllers{
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -72,35 +72,35 @@ class InversionInicial extends Controllers{
 
     public function getEstructuraPresupuestalPoai() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
-            $pdtId = isset($_POST['pdt_id']) ? $_POST['pdt_id'] : '';
-            $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
-            $seccionPresuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
-            $dependencia = isset($_POST['dependencia']) ? $_POST['dependencia'] : '';
-            $sectores = isset($_POST['sectores']) ? json_decode($_POST['sectores'], true) : [];
-            $programas = isset($_POST['programas']) ? json_decode($_POST['programas'], true) : [];
-            $productos = isset($_POST['productos']) ? json_decode($_POST['productos'], true) : [];
-            $indicadores = isset($_POST['indicadores']) ? json_decode($_POST['indicadores'], true) : [];
-    
+            $pdtId = $_POST['pdt_id'] ?? '';
+            $vigencia = $_POST['vigencia'] ?? '';
+            $seccionPresuestal = $_POST['seccion_presupuestal'] ?? '';
+            $dependencia = $_POST['dependencia'] ?? '';
+            $sectores = isset($_POST['sectores']) ? json_decode((string) $_POST['sectores'], true) : [];
+            $programas = isset($_POST['programas']) ? json_decode((string) $_POST['programas'], true) : [];
+            $productos = isset($_POST['productos']) ? json_decode((string) $_POST['productos'], true) : [];
+            $indicadores = isset($_POST['indicadores']) ? json_decode((string) $_POST['indicadores'], true) : [];
+
             $request = $this->model->getEstructuraPresupuestalPoai($pdtId, $vigencia, $seccionPresuestal, $dependencia, $sectores, $programas, $productos, $indicadores);
-            $arrResponse = array(
+            $arrResponse = [
                 "estructura_presupuestal" => $request
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
 
     public function getAllValoresPresupuesto() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
-            $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
-            $checkIndicador = isset($_POST['check_indicador']) ? $_POST['check_indicador'] : '';
-            $checkMeta = isset($_POST['check_meta']) ? $_POST['check_meta'] : '';
+            $vigencia = $_POST['vigencia'] ?? '';
+            $checkIndicador = $_POST['check_indicador'] ?? '';
+            $checkMeta = $_POST['check_meta'] ?? '';
             $estructuraPresupuestal = json_decode($_POST['estructura_presupuestal'], true);
 
             $arrNewEstructuraPresupuestal = $this->model->getAllValoresPresupuestales($checkIndicador, $checkMeta, $estructuraPresupuestal, $vigencia);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "estructura_presupuestal" => $arrNewEstructuraPresupuestal
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -111,10 +111,10 @@ class InversionInicial extends Controllers{
             $filtroDetalleSectorial = $_POST['filtroDetalleSectorial'];
             $filtroGastoSectorial = $_POST['filtroGastoSectorial'];
 
-            $arrResponse = array(
+            $arrResponse = [
                 "detalle_sectorial" => getDetalleSectorial($filtroDetalleSectorial),
                 "sectorial_gasto" => getSectorialGastos($filtroGastoSectorial) 
-            );
+            ];
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -131,9 +131,9 @@ class InversionInicial extends Controllers{
             $meta = $_POST['meta'];
 
             $dataPresupuesto = $this->model->getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta);
-            $arrResponse = array(
+            $arrResponse = [
                 "data_presupuesto" => $dataPresupuesto
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -239,9 +239,9 @@ class InversionInicial extends Controllers{
 
             HelperVarios::auditoria($consecutivo, "editar", "", $info);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "status" => true
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

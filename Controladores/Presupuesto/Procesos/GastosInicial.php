@@ -52,11 +52,11 @@ class GastosInicial extends Controllers{
 
     public function getDatosIniciales() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
-            $arrResponse = array(
+            $arrResponse = [
                 "dependencias" => getAllDependencias(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "vigencias" => getVigencias("N")
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -67,10 +67,10 @@ class GastosInicial extends Controllers{
             $codigoDependencia = $_POST['codigo_dependencia'];
             $cuentasAuxiliares = getCuentasAuxiliaresSeleccionadas('Gastos', $codigoDependencia);
             $cuentasMayores = getCuentasMayores('Gastos');
-            $arrResponse = array(
+            $arrResponse = [
                 "cuentas_auxiliares" => $cuentasAuxiliares,
                 "cuentas_mayores" => $cuentasMayores
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -85,9 +85,9 @@ class GastosInicial extends Controllers{
             $arrCuentas = json_decode($_POST['arr_cuentas'], true);
             
             $arrCuentasConValores = $this->model->getValoresCuentas($arrCuentas, $codigoDependencia, $situacionFondo, $codigoVigenciaGasto, $vigencia);
-            $arrResponse = array(
+            $arrResponse = [
                 "arr_cuentas" => $arrCuentasConValores
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -105,9 +105,9 @@ class GastosInicial extends Controllers{
             $arrFuentes = getAllFuentesPresupuestales();
 
             $arrFuentesConValores = $this->model->getValorFuenteByCuenta($arrFuentes, $cuenta, $parametros);
-            $arrResponse = array(
+            $arrResponse = [
                 "arr_fuentes" => $arrFuentesConValores
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -121,9 +121,9 @@ class GastosInicial extends Controllers{
 
             $request = $this->model->getAtributosByRubro($dependencia, $cuenta, $fuente);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "atributos" => $request
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -141,10 +141,10 @@ class GastosInicial extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

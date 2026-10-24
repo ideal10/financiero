@@ -4,7 +4,7 @@
 	//require_once('barras/lang/spa.php');	
 	date_default_timezone_set('America/Bogota'); //puedes cambiar Guayaquil por tu Ciudad
 	setlocale(LC_ALL, 'es_ES');
-	
+
 	// create new PDF document
 	$pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, 'letter', true, 'UTF-8', false);
 	// set document information
@@ -16,8 +16,8 @@
 	// set default header data
 	//$pdf->SetHeaderData('', PDF_HEADER_LOGO_WIDTH, 'FACTURA SERVICIOS PUBLICOS', '');
 	// set header and footer fonts
-	$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-	$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+	$pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
+	$pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
 	// set default monospaced font
 	$pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
 	// set margins
@@ -29,18 +29,18 @@
 	// set image scale factor
 	$pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-		require_once(dirname(__FILE__).'/lang/eng.php');
+	if (@file_exists(__DIR__.'/lang/eng.php')) {
+		require_once(__DIR__.'/lang/eng.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	// set a barcode on the page footer
-	
-	
+
+
 	//$pdf->setBarcode(date('Y-m-d H:i:s'));
 	// set font
 	$pdf->SetFont('helvetica', '', 11);
-	
+
 	// add a page
 	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
@@ -66,7 +66,7 @@
 	// -----------------------------------------------------------------------------
 	$pdf->SetFont('helvetica', '', 10);
 	// define barcode style
-	$style = array(
+	$style = [
 		'position' => '',
 		'align' => 'C',
 		'stretch' => false,
@@ -75,12 +75,12 @@
 		'border' => true,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => true,
 		'font' => 'helvetica',
 		'fontsize' => 8,
-		'stretchtext' => 4);
+		'stretchtext' => 4];
 	// PRINT VARIOUS 1D BARCODES
 	// CODE 39 EXTENDED + CHECKSUM
 	//$pdf->Cell(0, 0, 'CODE 39 EXTENDED + CHECKSUM', 0, 1);
@@ -124,7 +124,7 @@
 	$promediocom=(($u6consumo1+$u6consumo2+$u6consumo3+$u6consumo4+$u6consumo5+$u6consumo6)/6);
 	$fecimpresion=date("d-m-Y",$_POST[fecha]);//Ingresar Fecha de Impresion
 	$fecpagoopt=date("d-m-Y",$fechapagop);//Ingresar Fecha de Pago Oportuno
-	
+
 	$pagorecargo=date("d-m-Y",$fechapagop);//Ingresar Pago con Recargo
 	for($s=0;$s<count($_POST[dcoding]);$s++)
 	{
@@ -157,8 +157,8 @@
 	$totalpagor=$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos;//Ingresar Total a Pagar con Recargo
 	//Ingresar Informacion Estado de Cuenta y Financiacion
 	$limecf=4;
-	$_POST[comceptoecf]=array();
-	$_POST[valorecf]=array();
+	$_POST[comceptoecf]=[];
+	$_POST[valorecf]=[];
 	for($x=0;$x<$limecf;$x++)
 	{
 		$_POST[comceptoecf][]="123456789012345678901234";
@@ -166,10 +166,10 @@
 	}
 	//Ingresar Informacion Liquidacion Servicio Acueducto
 	$limlsa=3;
-	$_POST[consumolsa]=array();
-	$_POST[acueductolsa]=array();
-	$_POST[subsidiolsa]=array();
-	$_POST[sobrecostolsa]=array();
+	$_POST[consumolsa]=[];
+	$_POST[acueductolsa]=[];
+	$_POST[subsidiolsa]=[];
+	$_POST[sobrecostolsa]=[];
 
 /*
 	for($s=0;$s<$cser;$s++)
@@ -186,12 +186,12 @@
 	//Ingresar Informacion de Otros Cobros
 	$limlsa=5;
 	$cser=count($_POST[dcoding]);
-	$_POST[occodigo]=array();
-		$_POST[occomcepto]=array();
-		$_POST[ocvalor]=array();
-		$_POST[ocsubsidio]=array();
-		$_POST[ocsobrecosto]=array();
-		$_POST[ocvalorreal]=array();
+	$_POST[occodigo]=[];
+		$_POST[occomcepto]=[];
+		$_POST[ocvalor]=[];
+		$_POST[ocsubsidio]=[];
+		$_POST[ocsobrecosto]=[];
+		$_POST[ocvalorreal]=[];
 	for($s=0;$s<$cser;$s++)
 	{
 	if($_POST[dcoding][$s]!="")
@@ -366,7 +366,7 @@
 	$con=0;
 	$saltoy=0;
 	//otros cobros
-	
+
 	while ($con<count($_POST[occodigo]))
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
@@ -393,7 +393,7 @@
 	$pdf->Cell(30,0,"$".number_format($octotal,0,".",","),0,0,'L',FALSE);
 	$pdf->Cell(22);
 	$pdf->Cell(19.5,0,$oclugar,0,0,'L',FALSE);
-	
+
 	//***************Bloque Informacion Resumen Factura  ********************
 	$pdf->SetFont('helvetica', '', 10);
 	//ingresar Datos Acueducto

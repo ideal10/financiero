@@ -257,15 +257,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[estadoc] = 'ANULADO';
 		$_POST[estado] = $r[9];
 
-		$_POST[dpcuentas] = array();
-		$_POST[dpncuentas] = array();
-		$_POST[dpterceros] = array();
-		$_POST[dpnterceros] = array();
-		$_POST[dccs] = array();
-		$_POST[dpdetalles] = array();
+		$_POST[dpcuentas] = [];
+		$_POST[dpncuentas] = [];
+		$_POST[dpterceros] = [];
+		$_POST[dpnterceros] = [];
+		$_POST[dccs] = [];
+		$_POST[dpdetalles] = [];
 
-		$_POST[dcreditos] = array();
-		$_POST[ddebitos] = array();
+		$_POST[dcreditos] = [];
+		$_POST[ddebitos] = [];
 		$idet = $_POST[tipocomprobantep];
 		$ndet = $_POST[ncomp];
 		//$sqlr="select * from pptocomprobante_det where tipo_comp=$idet and numerotipo=$ndet  ".$criterio." order by cuenta";
@@ -323,16 +323,16 @@ date_default_timezone_set("America/Bogota");
 		}
 		$idet = $_POST[tipocomprobantep] . " " . $_POST[ncomp];
 		if ($_POST[elimina] == '' && $_POST[agregadet] == '') {
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dpdetalles] = [];
 			//	 $_POST[dcheques][]=$_POST[cheque];
 			//		 $_POST[dcreditos][]=number_format($_POST[vlrcre],2,".","");
 			//	 $_POST[ddebitos][]=number_format($_POST[vlrdeb],2,".","");
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$sqlr = "select * from pptocomprobante_det where tipo_comp=$_POST[tipocomprobantep] and numerotipo=$_POST[ncomp] " . $criterio . " order by cuenta";
 
 

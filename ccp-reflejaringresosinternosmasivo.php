@@ -353,7 +353,7 @@ date_default_timezone_set("America/Bogota");
 
 
 				/* 
-					
+
 					$sqlrRecaudoDet = "SELECT ingreso,valor From tesorecaudotransferencia_det WHERE id_recaudo=$codrecibo";
 					//echo $sqlrRecaudoDet." -- <br>";
 					$resRecaudoDet = mysqli_query($linkbd, $sqlrRecaudoDet);	 */

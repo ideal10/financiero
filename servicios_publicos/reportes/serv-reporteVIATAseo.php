@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -16,7 +16,7 @@
     }
     
     if ($action == "inicial") {
-        $peridosLiquidados = array();
+        $peridosLiquidados = [];
 
         $sql = "SET lc_time_names = 'es_ES'";
         mysqli_query($linkbd,$sql);
@@ -25,7 +25,7 @@
         $resCortes = mysqli_query($linkbd, $sqlCortes);
         while ($rowCortes = mysqli_fetch_row($resCortes)) {
 
-            $datos = array();
+            $datos = [];
 
             $descripcion = $rowCortes[1] . " " . $rowCortes[3] . " - " . $rowCortes[2] . " " . $rowCortes[4];
             

@@ -142,7 +142,7 @@ date_default_timezone_set("America/Bogota");
 
 							while (!feof($contenido)) {
 								$buffer = fgets($contenido, 4096);
-								$datos = multiexplode(array(";", ","), $buffer);
+								$datos = multiexplode([";", ","], $buffer);
 								//$datos = explode(";",$buffer);
 								$tama = count($datos);
 

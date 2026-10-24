@@ -12,9 +12,9 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{
-		
+
 		$linkbd=conectar_v7();
 		$sqlr="select *from configbasica where estado='S'";
 		//echo $sqlr;
@@ -77,7 +77,7 @@ class PDF extends FPDF
 		//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',10);

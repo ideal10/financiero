@@ -115,14 +115,14 @@ date_default_timezone_set("America/Bogota");
 		<form name="form1" method="post">
 			<?php
 			if ($_POST[oculto] != '') {
-				$_POST[dproductos] = array();
-				$_POST[dproductos] = array();
-				$_POST[adqproductos][] = array();
-				$_POST[adqindice] = array();
-				$_POST[adqdescripcion] = array();
-				$_POST[adqfecha] = array();
-				$_POST[adqprodtodos] = array();
-				$_POST[dtipos] = array();
+				$_POST[dproductos] = [];
+				$_POST[dproductos] = [];
+				$_POST[adqproductos][] = [];
+				$_POST[adqindice] = [];
+				$_POST[adqdescripcion] = [];
+				$_POST[adqfecha] = [];
+				$_POST[adqprodtodos] = [];
+				$_POST[dtipos] = [];
 			}
 			//**** busca cuenta
 			if ($_POST[bc] == '1') {

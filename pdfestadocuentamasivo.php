@@ -10,7 +10,7 @@ date_default_timezone_set("America/Bogota");
 class PDF extends FPDF
 {
 //Cabecera de página
-function Header()
+public function Header()
 {	
  $linkbd=conectar_bd();
  $sqlr="select *from configbasica where estado='S'";
@@ -78,7 +78,7 @@ while($row=mysql_fetch_row($res))
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
    $this->SetY(-15);
 	$this->SetFont('Arial','I',10);
@@ -87,17 +87,17 @@ function Footer()
 }
 
 $linkbd=conectar_bd();
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
 
 $count1=count ($_POST[dcodcatas]);
 $j=0;

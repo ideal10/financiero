@@ -8,7 +8,7 @@ require('fpdf.php');
 class PDF extends FPDF
 {
 //Cabecera de página
-function Header()
+public function Header()
 {
     //Logo
    $this->Image('imagenes/petrominerales.jpg',21,12,58,18);
@@ -121,7 +121,7 @@ function Header()
 	//**********************************************************************************************************
 }
 //Pie de página
-	function Footer()
+	public function Footer()
 	{
    		//****************************
 //	    	$this->Image('slogan-aso.jpg',75,265,80,10);

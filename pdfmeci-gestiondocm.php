@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 	$linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
@@ -95,7 +95,7 @@ function Header()
 
 	if ($_POST[tinforme]==2) {
 		//********************************************************************************************************************************
-		
+
 		$this->SetFont('Arial','B',9);
 		$this->SetY(61);
 		$this->Cell(18,5,'Item ',0,1,'C'); 
@@ -107,14 +107,14 @@ function Header()
 		$this->Cell(220,5, 'Titulo',0,1,'C');
 		$this->SetY(61);
 		$this->Cell(340,5, 'Proceso',0,1,'C');
-		
+
 		$this->line(10,67,209,67);
 		$this->ln(2);
-				
+
 		//***********************************************************************************************************************************
 	}else {
 		//********************************************************************************************************************************
-		
+
 		$this->SetFont('Arial','B',9);
 		$this->SetY(61);
 		$this->Cell(18,5,'Item ',0,1,'C'); 
@@ -126,16 +126,16 @@ function Header()
 		$this->Cell(195,5, 'Titulo',0,1,'C');
 		$this->SetY(61);
 		$this->Cell(310,5, 'Documentos',0,1,'C');
-		
+
 		$this->line(10,67,209,67);
 		$this->ln(2);
-				
+
 		//***********************************************************************************************************************************
 	}
 
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

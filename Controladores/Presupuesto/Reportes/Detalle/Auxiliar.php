@@ -225,7 +225,7 @@
             //Reducción
             array_push($arrData,$arrReduccion['data']);
             //Definitivo
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo]]);
             //Reservas
             array_push($arrData,$arrReservas['data']);
             //Recibos
@@ -261,11 +261,11 @@
             //Retenciones industria y comercio
             array_push($arrData,$arrIndustria['data']);
             //Total consulta
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total]]);
             //Total recaudos
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total recaudos","valor"=>$total)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Total recaudos","valor"=>$total]]);
             //Saldo por recaudar
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Saldo por recaudar","valor"=>$saldo)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Saldo por recaudar","valor"=>$saldo]]);
 
             $arrData = $this->fixArrayInfo($arrData);
             return $arrData;
@@ -302,7 +302,7 @@
             //Contra crédito
             array_push($arrData,$arrContraCredito['data']);
             //Definitivo
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo]]);
             //Cdp
             array_push($arrData,$arrCdp['data']);
             //Rp
@@ -312,14 +312,14 @@
             //Nomina
             array_push($arrData,$arrNomina['data']);
             //Total obligaciones
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones]]);
             //Egresos
             array_push($arrData,$arrEgresos['data']);
             array_push($arrData,$arrEgresosNomina['data']);
             //Total egresos
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos]]);
             //Total saldo
-            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
+            array_push($arrData,[["tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo]]);
             $arrData = $this->fixArrayInfo($arrData);            
             return $arrData;
         }

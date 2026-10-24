@@ -28,9 +28,9 @@
 			{
 				$nit=$row[0];
 				$rs=$row[1];
-				
+
 			}
-			
+
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -63,7 +63,7 @@
 			$this->SetX(257);
 			$this->Cell(35,5," VIGENCIA: ".$vigencia[2],"L",0,'L');
 
-			
+
 
 			/*
 			$this->SetFont('helvetica','B',10);
@@ -166,9 +166,9 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}	
 	$pdf->AddPage();

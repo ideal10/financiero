@@ -304,8 +304,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "6") && ($_POST['oculto'] != "7")) {
 			unset($_POST['dconceptos']);
 			unset($_POST['dnconceptos']);
-			$_POST['dconceptos'] = array();
-			$_POST['dnconceptos'] = array();
+			$_POST['dconceptos'] = [];
+			$_POST['dnconceptos'] = [];
 			$_POST['conceptocausa'] = "";
 			$_POST['nconceptocausa'] = "";
 			$_POST['conceptoingreso'] = "";

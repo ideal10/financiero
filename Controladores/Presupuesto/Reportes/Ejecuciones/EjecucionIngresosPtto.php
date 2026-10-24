@@ -349,7 +349,7 @@
                 
                 $arrRegistrosGraficas= array_merge ($arrRegistrosGraficas,$registrosBase);
                 $arrGeneralResumen = [];
-                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
+                $arrDependenciasBase = array_filter($arrDependenciasLoop,fn($e) => $base['codigo'] == $e['unidad']);
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);

@@ -227,11 +227,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['numero'] = $rowCab[0];
 				$_POST['nombre'] = $rowCab[1];
 
-				$_POST['cuenta1'] = array();
-				$_POST['nombre1'] = array();
-				$_POST['cuenta2'] = array();
-				$_POST['nombre2'] = array();
-				$_POST['fechadet'] = array();
+				$_POST['cuenta1'] = [];
+				$_POST['nombre1'] = [];
+				$_POST['cuenta2'] = [];
+				$_POST['nombre2'] = [];
+				$_POST['fechadet'] = [];
 
 				$sqlr = "SELECT cuenta_inicial, cuenta_final, estado, fecha, id_det FROM almdestinocompra_det WHERE codigo='" . $_GET['is'] . "' ORDER BY id_det ";
 				$res = mysqli_query($linkbd, $sqlr);

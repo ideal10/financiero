@@ -37,11 +37,11 @@
 		$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 		$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A3:F3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 		$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
 		-> getFill ()
@@ -54,14 +54,14 @@
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('22C6CB');
-		$borders = array(
-			'borders' => array(
-				'allborders' => array(
+		$borders = [
+			'borders' => [
+				'allborders' => [
 					'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-				)
-			),
-		);
+				'color' => ['argb' => 'FF000000'],
+				]
+			],
+		];
 		$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
@@ -74,16 +74,16 @@
 		$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(15);
 		$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(11);
 	
-		$objWorksheet->fromArray(array(utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')),NULL,'A3');
+		$objWorksheet->fromArray([utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')],NULL,'A3');
 
 		if (count((array) $_POST['codigo'])>0) {
 			for ($i=0; $i < count((array) $_POST['codigo']); $i++) 
 			{ 
 				$x=$i+4;
 				
-				$objWorksheet->fromArray(array($_POST['codigo'][$i],$_POST['nom'][$i],$_POST['fecha'][$i],iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombreterce'][$i]),$_POST['contri'][$i],$_POST['est'][$i]),NULL,'A'.$x);
+				$objWorksheet->fromArray([$_POST['codigo'][$i],$_POST['nom'][$i],$_POST['fecha'][$i],iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombreterce'][$i]),$_POST['contri'][$i],$_POST['est'][$i]],NULL,'A'.$x);
 				$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);			
-				$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));
+				$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,]);
 			}
 		}	
 

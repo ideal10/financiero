@@ -1,6 +1,6 @@
 <?php
     class IngresoCompraModel extends Mysql {
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -55,7 +55,7 @@
             $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$params["limitePagina"]) : 0);
             $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
-            return array("data"=>$row,"total"=>$totalPaginas);
+            return ["data"=>$row,"total"=>$totalPaginas];
         }
 
         public function getArea($vig, $rp) {
@@ -112,7 +112,7 @@
             $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$params["limitePagina"]) : 0);
             $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
-            return array("data"=>$row,"total"=>$totalPaginas);
+            return ["data"=>$row,"total"=>$totalPaginas];
         }
 
         public function selectArticulo($codArt) {

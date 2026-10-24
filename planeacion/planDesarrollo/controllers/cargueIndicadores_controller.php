@@ -42,7 +42,7 @@
                         "nombreIndicador" => strClean(replaceChar($nombreIndicador)),
                         "unidadMedida" => strClean(replaceChar($unidadMedida)),
                         "fuente" => strClean(replaceChar($fuente)),
-                        "datoNumerico" => (double) $datoNumerico,
+                        "datoNumerico" => (float) $datoNumerico,
                         "vigenciaMes" => $vigenciaMes,
                         "pnd" => $pnd,
                         "transformacion" => $transformacion
@@ -50,7 +50,7 @@
                     $this->insertIndicador($data);
                 }
                 
-                $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

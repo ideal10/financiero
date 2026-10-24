@@ -10,7 +10,7 @@
     class RubroController extends RubroModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array();
+                $arrResponse = [];
                 $arrProyectos = $this->selectBpim();
                 $arrFuentes = $this->selectFuentes();
                 $arrVigencias = $this->selectVigencias();
@@ -18,8 +18,8 @@
                 if($totalProyectos > 0){
                     for ($i=0; $i < $totalProyectos; $i++) {
                         $element = $arrProyectos[$i];
-                        $arrFuente = array_values(array_filter($arrFuentes,function($e)use($element){return $element['fuente'] == $e['codigo'];}))[0];
-                        $arrVigencia = array_values(array_filter($arrVigencias,function($e)use($element){return $element['vigencia'] == $e['codigo'];}))[0];
+                        $arrFuente = array_values(array_filter($arrFuentes,fn($e) => $element['fuente'] == $e['codigo']))[0];
+                        $arrVigencia = array_values(array_filter($arrVigencias,fn($e) => $element['vigencia'] == $e['codigo']))[0];
                         $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
                         $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
                         $arrProyectos[$i]['is_saved'] = 1;
@@ -27,13 +27,13 @@
                         $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
                     }
 
-                    $arrResponse = array(
+                    $arrResponse = [
                         "fuentes"=>$arrFuentes,
                         "bpim"=>$arrProyectos,
                         "proyectos"=>$arrProCreados,
                         "sectores"=>getSectoresBancoProyectos(),
                         "vigencias"=>$arrVigencias
-                    );
+                    ];
 
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -60,10 +60,10 @@
                 if(is_array($arrData) && !empty($arrData)){
                     $request = $this->insertData($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -72,7 +72,7 @@
     }
 
     if($_POST){
-        $obj = new RubroController(isset($_POST['vigencia']) ? $_POST['vigencia'] : "");
+        $obj = new RubroController($_POST['vigencia'] ?? "");
         if($_POST['action'] == "get"){
             $obj->initialData();
         }else if($_POST['action']=="save"){

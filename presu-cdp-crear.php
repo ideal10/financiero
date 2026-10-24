@@ -384,7 +384,7 @@ date_default_timezone_set("America/Bogota");
 
 		if (!$_POST[oculto]) {
 			$_POST[vigencia] = $vigusu;
-			$dev = array();
+			$dev = [];
 			$sqlr = "select consvigencia from pptocdp where vigencia='$vigusu' and pptocdp.tipo_mov='201' and pptocdp.estado!='N' and pptocdp.valor=pptocdp.saldo order by consvigencia desc";
 			//echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
@@ -442,11 +442,11 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 
-		$_POST[dcuentas] = array();
-		$_POST[dncuentas] = array();
-		$_POST[dgastos] = array();
-		$_POST[dcfuentes] = array();
-		$_POST[dfuentes] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuentas] = [];
+		$_POST[dgastos] = [];
+		$_POST[dcfuentes] = [];
+		$_POST[dfuentes] = [];
 		$sqlr = "select distinct *from  pptocdp_detalle where  pptocdp_detalle.consvigencia=$_POST[idcomp] and pptocdp_detalle.vigencia='" . $vigusu . "' and pptocdp_detalle.tipo_mov='201' ORDER BY CUENTA ";
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);

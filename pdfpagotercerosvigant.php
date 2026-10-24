@@ -133,9 +133,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -172,7 +172,7 @@ $pdf->SetFont('helvetica','B',10);
 $pdf->MultiCell(25,$alturadt,'Detalle: ', 'L', 'J', 0, 0, '', '', true, 0, false, true, $alturadt, 'T');
 $pdf->SetFont('helvetica','',10);
 $pdf->MultiCell(174,$alturadt,"$detallegreso",'R','L',false,1,'','',true,0,false,true,$alturadt,'T',false);
-$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
+$meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('helvetica','B',10);
 $pdf->cell(0.2);

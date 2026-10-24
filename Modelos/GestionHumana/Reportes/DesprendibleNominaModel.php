@@ -4,7 +4,7 @@
         private $intNomina;
         private $strFechaInicial;
         private $strFechaFinal;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectLiquidacion(int $intConsecutivo,string $strFechaInicial,string $strFechaFinal, $intMes, string $strCodigo){

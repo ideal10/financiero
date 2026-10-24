@@ -258,7 +258,7 @@ error_reporting(0);
 			</tr>
 			<tr>
 				<td width="12%" class="saludo1">Fecha Inicial:</td>
-				<td width="12%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="8" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="12%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="8" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="12%" class="saludo1">Fecha Final: </td>
 				<td width="12%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="8" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
@@ -491,8 +491,8 @@ error_reporting(0);
 				if (!empty($_POST['cuenta2']))
 					$cuentaFinal = $_POST['cuenta2'];
 			}
-			$cuentaPadre = array();
-			$vectorDif = array();
+			$cuentaPadre = [];
+			$vectorDif = [];
 			cuentasAux();
 			$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
 			$Descriptor2 = fopen($namearch2, "w+");
@@ -856,7 +856,7 @@ error_reporting(0);
 		function buscaCuentasHijo($cuenta)
 		{
 			global $cuentas, $linkbd, $vigencia, $f1, $f2, $cuentaPadre;
-			$arreglo = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+			$arreglo = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 			$numcuenta = strlen($cuenta);
 
 			if (($numcuenta == 1 || $numcuenta == 2) && !is_numeric($cuenta)) {

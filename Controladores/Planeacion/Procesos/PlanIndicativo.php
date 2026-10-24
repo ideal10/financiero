@@ -107,18 +107,18 @@
                         if($request > 0){
                             if($opcion == 1){
                                 HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este sector y programa ya está asignado al plan indicativo, pruebe con otro.");
+                            $arrResponse = ["status"=>false,"msg"=>"Este sector y programa ya está asignado al plan indicativo, pruebe con otro."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -132,15 +132,15 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "planes"=>$this->model->selectPlanes(),
                             "lineas"=>$this->model->selectLineasEstrategicas($request['pdt_id']),
                             "consecutivos"=>getConsecutivos("plan_indicativo_cab","id"),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("plan_indicativo_cab ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("plan_indicativo_cab ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -150,9 +150,9 @@
 
         public function getDatosIniciales(){
             if(checkPermiso("r","planeacion/procesos/plan-indicativo/buscar")){
-                $arrResponse = array(
+                $arrResponse = [
                     "planes"=>$this->model->selectPlanes(),
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

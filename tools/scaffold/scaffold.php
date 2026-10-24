@@ -403,10 +403,7 @@ function page_meta(string $action): array
         'buscar' => ['tipo_pagina' => 3, 'label' => 'Buscar', 'perm' => 'r'],
         'ver' => ['tipo_pagina' => 2, 'label' => 'Ver', 'perm' => 'r'],
     ];
-    if (isset($map[$action])) {
-        return $map[$action];
-    }
-    return ['tipo_pagina' => 2, 'label' => ucfirst($action), 'perm' => 'r'];
+    return $map[$action] ?? ['tipo_pagina' => 2, 'label' => ucfirst($action), 'perm' => 'r'];
 }
 
 function render_template(string $file, array $vars): string
