@@ -49,7 +49,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 		<tr><?php menu_desplegable("ccpet"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "Relacion_de_CDPs";
 			$informes[2] = "Relacion_de_compromisos";
 			$informes[3] = "Relacion_de_obligaciones";
@@ -61,17 +61,17 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 			$informes[9] = "Ejecucion_presupuestal_de_gastos_2022";
 
 
-			$vigenciasDelGasto = array();
+			$vigenciasDelGasto = [];
 			$vigenciasDelGasto[1] = "Actual";
 			$vigenciasDelGasto[2] = "Reservas";
 			$vigenciasDelGasto[3] = "CxP";
 
-			$tipoCuenta = array();
+			$tipoCuenta = [];
 			$tipoCuenta['2.1'] = "Funcionamiento";
 			$tipoCuenta['2.2'] = "Servicio a la deuda publica";
 			$tipoCuenta['2.3'] = "Inversion";
 
-			$tipoCuentaPpto = array();
+			$tipoCuentaPpto = [];
 			$tipoCuentaPpto['funcionamiento'] = "Funcionamiento";
 			$tipoCuentaPpto['deuda'] = "Servicio a la deuda publica";
 			$tipoCuentaPpto['inversion'] = "Inversion";

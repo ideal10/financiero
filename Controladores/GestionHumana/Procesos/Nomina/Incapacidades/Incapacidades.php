@@ -92,7 +92,7 @@
                 $arrData = json_decode($_POST['data'],true);
                 $arrContrato = json_decode($_POST['contrato'],true);
                 if( empty($_POST['fecha_final'])  || empty($arrData)|| empty($arrContrato)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $strTipo = strClean($_POST['tipo']);
                     $strFecha = strClean($_POST['fecha']);
@@ -164,15 +164,15 @@
                         $this->model->insertDet($id,$arrData,$arrContrato,$strTipo);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",7,"Crear",$request,"Novedad de incapacidades","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("hum_auditoria","hum_funciones_id",7,"Editar",$intConsecutivo,"Novedad de incapacidades","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -188,13 +188,13 @@
                     $arrLicencias = $this->model->selectLicencias();
                     $arrContratos = $this->model->selectContratos();
                     $arrMeses = $this->model->selectMeses();
-                    $contrato = array_values(array_filter($arrContratos,function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
+                    $contrato = array_values(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']))[0];
                     $contrato['salario'] = $request['salario'];
                     $request['contrato'] = $contrato;
                     $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;
                     $request['paga_arl'] = $request['paga_arl'] == "S" ? 1 : 0;
                     $request['paga_para'] = $request['paga_para'] == "S" ? 1 : 0;
-                    $arrResponse = array(
+                    $arrResponse = [
                     "data" => $request,
                     "status"=>true,
                     "meses"=>$arrMeses,
@@ -202,9 +202,9 @@
                     "licencias"=>$arrLicencias,
                     "porcentajes"=>$this->model->selectPorcentajes(),
                     "generales"=>$this->model->selectGenerales(),
-                    "consecutivos"=>getConsecutivos("hum_incapacidades","num_inca"));
+                    "consecutivos"=>getConsecutivos("hum_incapacidades","num_inca")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_incapacidades ","num_inca")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_incapacidades ","num_inca")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -231,9 +231,9 @@
                 $request = $this->model->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",7,"Editar estado",$id,"Novedad de incapacidades","hum_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

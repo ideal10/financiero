@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 
 		// APROPIACIÓN ADICIONES - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '2') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptoacuerdos where vigencia='$vigusu' ORDER BY id_acuerdo DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -279,14 +279,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[2]; // numero acuerdo 
 			$_POST[total] = $r[4]; // vigencia 
 			$_POST[estado] = $r[9];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST[tipocomprobantep] == '1') // problema con id acuerdo
 
 		{
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptocuentaspptoinicial TB1,pptoacuerdos TB2 where  TB1.id_acuerdo=TB2.id_acuerdo GROUP BY TB2.id_acuerdo ORDER BY TB2.id_acuerdo DESC";
 			//echo $sqlr; echo "<br>";
 			$res = mysql_query($sqlr, $link);
@@ -338,15 +338,15 @@ date_default_timezone_set("America/Bogota");
 
 			$_POST[estado] = $r[4];	// estado 
 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -372,7 +372,7 @@ date_default_timezone_set("America/Bogota");
 		// APROPIACIÓN REDUCCIONES  - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '3') // flecha adelante no sirve, segunda iteracion no sirve 
 		{
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptoreducciones TB1,pptoacuerdos TB2 where  TB1.id_acuerdo=TB2.id_acuerdo GROUP BY TB2.id_acuerdo ORDER BY TB1.id_acuerdo DESC";
 			//echo $sqlr; echo "<br>";
 			$res = mysql_query($sqlr, $link);
@@ -393,14 +393,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[3]; // vigencia 
 
 			$_POST[estado] = $r[6];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 		// APROPIACION TRASLADO  - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '5') // flecha adelante no sirve 
 		{
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptotraslados TB1,pptoacuerdos TB2 where  TB1.id_acuerdo=TB2.id_acuerdo GROUP BY TB2.id_acuerdo ORDER BY TB2.id_acuerdo DESC";
 			//echo $sqlr; echo "<br>";
 			$res = mysql_query($sqlr, $link);
@@ -447,14 +447,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[3]; // vigencia 
 
 			$_POST[estado] = $r[6];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -479,7 +479,7 @@ date_default_timezone_set("America/Bogota");
 
 		// CUENTA POR PAGAR  - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '8') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from tesoordenpago TB1,tesoordenpago_det TB2, pptocuentas TB3 where TB1.id_orden=TB2.id_orden AND TB2.cuentap=TB3.cuenta  GROUP BY TB2.id_orden ORDER BY TB1.id_orden DESC";
 			//echo $sqlr; echo "<br>";
 			$res = mysql_query($sqlr, $link);
@@ -501,14 +501,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[7]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[13];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -533,7 +533,7 @@ date_default_timezone_set("America/Bogota");
 
 		// CUENTA POR PAGAR NOMINA  - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '9') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptotraslados TB1, pptoacuerdos TB2 where  TB1.id_acuerdo=TB2.id_acuerdo" . $criterio . "";
 			//echo $sqlr; echo "<br>";
 			$res = mysql_query($sqlr, $link);
@@ -563,14 +563,14 @@ date_default_timezone_set("America/Bogota");
 				$_POST[estadoc] = 'ANULADO';
 			}
 			$_POST[estado] = $r[6];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -596,7 +596,7 @@ date_default_timezone_set("America/Bogota");
 		// DISPONIBILIDAD - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '6') // consvigencia conflicto 
 		{
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from pptocdp where vigencia='$vigusu' ORDER BY consvigencia DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -616,14 +616,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[1]; // vigencia 
 
 			$_POST[estado] = $r[5];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -648,7 +648,7 @@ date_default_timezone_set("America/Bogota");
 
 		// EGRESO - FLECHAS: NO
 		if ($_POST[tipocomprobantep] == '11') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from tesoegresos TB1,tesoordenpago_det TB2, configbasica TB3 where  TB1.id_orden=TB2.id_orden GROUP BY TB2.id_orden ORDER BY TB1.id_egreso DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -667,14 +667,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[8]; // numero acuerdo 
 			$_POST[total] = $r[4]; // vigencia 
 			$_POST[estado] = $r[13];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -725,15 +725,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[estado] = $r[6];
 
 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -758,7 +758,7 @@ date_default_timezone_set("America/Bogota");
 		// EGRESO SSF - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '13') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from tesossfegreso_cab TB1,tesossfegreso_det TB2 where TB1.id_orden=TB2.id_egreso GROUP BY TB2.id_egreso ORDER BY TB1.id_orden DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -777,14 +777,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[7]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[13];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -836,15 +836,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[estado] = $r[6];
 
 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -869,7 +869,7 @@ date_default_timezone_set("America/Bogota");
 		// INGRESO SSF - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '21') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select * from tesossfingreso_cab ORDER BY id_recaudo DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -888,14 +888,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[4]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[8];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -924,7 +924,7 @@ date_default_timezone_set("America/Bogota");
 		// INGRESOS INTERNOS - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '18') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select *from tesosinreciboscaja,tesosinrecaudos where tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo ORDER BY tesosinrecaudos.id_recibos DESC";
 			echo $sqlr;
 			//$sqlr="select * from tesossfingreso_cab ORDER BY id_recaudo DESC";
@@ -945,14 +945,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[17]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[9];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -981,7 +981,7 @@ date_default_timezone_set("America/Bogota");
 		// INGRESOS RECIBOS CAJA - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '16') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select *from tesoreciboscaja ORDER BY id_recibos DESC";
 			echo $sqlr;
 			//$sqlr="select * from tesossfingreso_cab ORDER BY id_recaudo DESC";
@@ -1002,14 +1002,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[11]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[9];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1062,15 +1062,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[estado] = $r[6];
 
 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1100,7 +1100,7 @@ date_default_timezone_set("America/Bogota");
 		// RECAUDOS TRANSFERENCIAS - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '19') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			$sqlr = "select *from tesorecaudotransferencia ORDER BY id_recaudo DESC";
 			$res = mysql_query($sqlr, $link);
 			$max = mysql_num_rows($res);
@@ -1119,14 +1119,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[6]; // numero acuerdo 
 			$_POST[total] = $r[3]; // vigencia 
 			$_POST[estado] = $r[10];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1154,7 +1154,7 @@ date_default_timezone_set("America/Bogota");
 		// REGISTROS - FLECHAS: NO
 
 		if ($_POST[tipocomprobantep] == '7') {
-			$_POST[arregloact] = array();
+			$_POST[arregloact] = [];
 			//$sqlr="select *from tesosinreciboscaja,tesosinrecaudos where tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo ORDER BY tesosinrecaudos.id_recaudo DESC";
 
 			$sqlr = "select * from pptorp where vigencia='$vigusu' ORDER BY consvigencia DESC";
@@ -1175,14 +1175,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[11]; // numero acuerdo 
 			$_POST[total] = $r[0]; // vigencia 
 			$_POST[estado] = $r[3];	// estado 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1250,14 +1250,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[2];	// numero acuerdo
 			$_POST[total] = $r[4];		// vigencia 
 			$_POST[estado] = $r[9];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1296,15 +1296,15 @@ date_default_timezone_set("America/Bogota");
 
 			$_POST[estado] = $r[4];		// estado
 
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 
@@ -1344,15 +1344,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[3];		// vigencia 
 
 			$_POST[estado] = $r[6];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
 
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 
@@ -1393,14 +1393,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[3];		// vigencia 
 
 			$_POST[estado] = $r[6];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1440,14 +1440,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[cuentacred] = $r[24];	// estado 
 			$_POST[diferencia] = $r[25];	// tipo 
 			$_POST[estado] = $r[24];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1487,14 +1487,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[cuentacred] = $r[5];	// estado 
 			$_POST[diferencia] = $r[9];	// tipo 
 			$_POST[estado] = $r[5];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1532,14 +1532,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[total] = $r[4];		// vigencia 
 
 			$_POST[estado] = $r[13];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1575,14 +1575,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[7];	// numero acuerdo
 			$_POST[total] = $r[3];		// vigencia 
 			$_POST[estado] = $r[13];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1619,14 +1619,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[4];	// numero acuerdo
 			$_POST[total] = $r[3];		// vigencia 
 			$_POST[estado] = $r[8];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1667,14 +1667,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[17];	// numero acuerdo
 			$_POST[total] = $r[3];		// vigencia 
 			$_POST[estado] = $r[9];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1714,14 +1714,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[11];	// numero acuerdo
 			$_POST[total] = $r[0];		// vigencia 
 			$_POST[estado] = $r[3];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1765,14 +1765,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[11];	// numero acuerdo
 			$_POST[total] = $r[3];		// vigencia 
 			$_POST[estado] = $r[9];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];
@@ -1811,14 +1811,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST[concepto] = $r[6];	// numero acuerdo
 			$_POST[total] = $r[3];		// vigencia 
 			$_POST[estado] = $r[10];		// estado
-			$_POST[dpcuentas] = array();
-			$_POST[dpncuentas] = array();
-			$_POST[dpterceros] = array();
-			$_POST[dpnterceros] = array();
-			$_POST[dccs] = array();
-			$_POST[dpdetalles] = array();
-			$_POST[dcreditos] = array();
-			$_POST[ddebitos] = array();
+			$_POST[dpcuentas] = [];
+			$_POST[dpncuentas] = [];
+			$_POST[dpterceros] = [];
+			$_POST[dpnterceros] = [];
+			$_POST[dccs] = [];
+			$_POST[dpdetalles] = [];
+			$_POST[dcreditos] = [];
+			$_POST[ddebitos] = [];
 			$idet = $_POST[tipocomprobantep];
 			$ndet = $_POST[ncomp];
 			$tipom = "and tipomovimiento=" . $_POST[tipomovimiento];

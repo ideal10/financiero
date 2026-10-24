@@ -243,7 +243,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//echo "Oc:$_POST[oculto] -".$sqlr;
 			$resp = mysql_query($sqlr, $link);
 			$i = 0;
-			$copia = array();
+			$copia = [];
 			while ($row = mysql_fetch_row($resp)) {
 				$valor = $row[0];
 				$copia[] = $valor;

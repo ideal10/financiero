@@ -212,8 +212,8 @@
 			//$vigencia=$vigusu;
 			$sqlr = "select * from admbloqueoanio";
 			$res = mysqli_query($linkbd, $sqlr);
-			$_POST['anio'] = array();
-			$_POST['bloqueo'] = array();
+			$_POST['anio'] = [];
+			$_POST['bloqueo'] = [];
 			while ($row = mysqli_fetch_row($res)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
@@ -377,15 +377,15 @@
 					<?php
 					$sqlr = "SELECT * from almginventario_det where tipomov='2' and tiporeg='06' and almginventario_det.codigo=$_POST[idcomp] ";
 					//echo $sqlr."<br>";
-					$_POST['codunspc'] = array();
-					$_POST['codart'] = array();
-					$_POST['codartnom'] = array();
-					$_POST['cantidad'] = array();
-					$_POST['um'] = array();
-					$_POST['valunitario'] = array();
-					$_POST['valtotal'] = array();
-					$_POST['agcuen'] = array();
-					$_POST['cuentaCredito'] = array();
+					$_POST['codunspc'] = [];
+					$_POST['codart'] = [];
+					$_POST['codartnom'] = [];
+					$_POST['cantidad'] = [];
+					$_POST['um'] = [];
+					$_POST['valunitario'] = [];
+					$_POST['valtotal'] = [];
+					$_POST['agcuen'] = [];
+					$_POST['cuentaCredito'] = [];
 
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {

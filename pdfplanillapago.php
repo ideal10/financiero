@@ -12,7 +12,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
@@ -39,7 +39,7 @@ while($row=mysql_fetch_row($res))
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 
-	
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -52,7 +52,7 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,25,'PLANILLA DE PAGO NOMINA',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',10);
-	
+
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
@@ -97,14 +97,14 @@ while($row=mysql_fetch_row($res))
 			$this->SetY(61);
         	$this->Cell(165);
 			$this->Cell(34,5,'VALOR',0,1,'C');
-			
+
 			$this->line(10,67,209,67);
 				$this->ln(2);
-			
+
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

@@ -77,8 +77,8 @@ EOD;
 	$pdf->SetHeaderMargin(45);
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 20);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
-		require_once(dirname(__FILE__).'/lang/spa.php');
+	if (@file_exists(__DIR__.'/lang/spa.php')){
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -108,9 +108,9 @@ EOD;
 	$txt = "Fecha, ".@$rowTraslado[0];
 	$txt1 = "ACTA DE SOPORTE DE MODIFICACIÓN DE ACTIVO N° ".$_POST['idtras'];
 	$txt2 = "Se realiza constancia fisica, del cambio de los detalles del activo";
-	$headerSizes = array(20,100,25,20,25);
-	$headerNames = array('Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial');
-	$bodyText = array($rowTraslado[3], $rowTraslado[4], $rowTraslado[5], $rowTraslado[6], $rowTraslado[7]);
+	$headerSizes = [20,100,25,20,25];
+	$headerNames = ['Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial'];
+	$bodyText = [$rowTraslado[3], $rowTraslado[4], $rowTraslado[5], $rowTraslado[6], $rowTraslado[7]];
 
 	//Info Cabecera
 	$y=$pdf->gety();
@@ -151,7 +151,7 @@ EOD;
 	$pdf->Cell(75, 7, 'ANTERIOR:', 1, 0, 'C', 0);
 	$pdf->Cell(75, 7, 'ACTUAL:', 1, 0, 'C', 0);
 
-	$headerNames = array('Centro de Costo:', 'Disposición:', 'Ubicación', 'Área', 'Portotipo');
+	$headerNames = ['Centro de Costo:', 'Disposición:', 'Ubicación', 'Área', 'Portotipo'];
 	$hearderCount = 0;
 	for($i = 8; $i < count(@$rowTraslado); $i=$i+2){
 		$pdf->ln();

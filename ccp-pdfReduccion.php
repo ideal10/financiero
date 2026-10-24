@@ -57,7 +57,7 @@
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
 			$this->SetX(58);  //Posicion Numero Nit
@@ -111,14 +111,14 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			//$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-	
+
     //----------------------------------------------------------------------
 
-	
-    
+
+
 	$pdf = new MYPDF('L','mm','Letter', true, 'utf8', false);// create new PDF document // Orientacion del pdf
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -132,20 +132,20 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	
+
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	
+
     $pdf->SetY(44);
     $pdf->SetFont('times','B',10);
 	$pdf->Cell(41,5,"ESTADO REDUCCIÓN:",0,0,'L');
@@ -209,7 +209,7 @@ EOD;
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->SetFont('times','',9);
-		
+
 		$v=$pdf->gety();
 		if($v>=155){ 
 			$pdf->AddPage();
@@ -245,7 +245,7 @@ EOD;
 		$v=$pdf->gety();
 	}
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
-	
+
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);

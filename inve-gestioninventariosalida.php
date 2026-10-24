@@ -1653,12 +1653,8 @@ date_default_timezone_set("America/Bogota");
 					{
 						$_POST['saldobod'] = 0;
 						$_POST['saldocc'] = 0;
-						if (!isset($_POST['valunit'])) {
-							$_POST['valunit'] = 0;
-						}
-						if (!isset($_POST['valunitcc'])) {
-							$_POST['valunitcc'] = 0;
-						}
+						$_POST['valunit'] ??= 0;
+						$_POST['valunitcc'] ??= 0;
 
 						$_POST['docum'] = $_POST['numero'];
 						if ($_POST['articulo'] != '') {
@@ -2653,9 +2649,7 @@ date_default_timezone_set("America/Bogota");
 					<div class='subpantalla' style='height:52%; width:99.5%; overflow:hidden;'>
 						<div class='subpantallac' style='height:22%; width:99.5%; overflow:hidden;'>";
 						//BUSQUEDA
-						if (!isset($_POST['cbodegasalida'])) {
-							$_POST['cbodegasalida'] = 0;
-						}
+						$_POST['cbodegasalida'] ??= 0;
 						echo "
 							<table class='inicio ancho' align='center'>
 								<tr>

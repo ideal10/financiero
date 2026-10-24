@@ -441,10 +441,10 @@ date_default_timezone_set("America/Bogota");
 							case 3: ///*****************otros recaudos *******************
 								$_POST['trec'] = 'OTROS RECAUDOS';
 								// echo $_POST[tcobrorecibo];
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
-								$_POST['dvaloresPagar'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
+								$_POST['dvaloresPagar'] = [];
 
 								$sqlr = "select *from tesosinrecaudossp_det where tesosinrecaudossp_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
 								//echo "$sqlr";				 

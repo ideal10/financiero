@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -17,7 +17,7 @@
 
     if ($action == "datosIniciales") {
 
-        $activos = array();
+        $activos = [];
 
         if ($_POST['orden'] != "") {
 
@@ -54,7 +54,7 @@
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos)) {
             
-            $datos = array();
+            $datos = [];
             
             $fechaRegistro = date("d/m/Y", strtotime($rowActivos[4]));
 

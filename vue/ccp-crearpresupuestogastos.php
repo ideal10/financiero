@@ -5,7 +5,7 @@ $linkbd = conectar_v7();
 
 $maxVersion = ultimaVersionGastosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 
@@ -19,8 +19,8 @@ if($action == 'show'){
     $medioPago = $_GET['medioPago'];
     $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' AND codigo NOT LIKE '%2.3%' ORDER BY id ASC";
     $res=mysqli_query($linkbd,$sql);
-    $gastos = array();
-    $valorPorCuenta = array();
+    $gastos = [];
+    $valorPorCuenta = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -40,7 +40,7 @@ if($action == 'search'){
     $keyword = $_POST['keyword'];
     $sql = "SELECT * FROM cuentasingresosccpet_cab WHERE concat_ws(' ', nombre) LIKE '%$keyword%'";
     $res = mysqli_query($linkbd, $sql);
-    $ingresosBuscados = array();
+    $ingresosBuscados = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($ingresosBuscados, $row);
@@ -53,7 +53,7 @@ if($action == 'buscarClasificadores'){
     $cuenta = $_GET['cuentaIngreso'];
     $sql = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
     $res = mysqli_query($linkbd, $sql);
-    $clasificadores = array();
+    $clasificadores = [];
 
     while ($row = mysqli_fetch_row($res)) {
         array_push($clasificadores, $row);
@@ -70,7 +70,7 @@ if($action=='bienesTransportables'){
 
     $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin) LIMIT 0, 1000";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -198,8 +198,8 @@ if($action == "searchCuentaAgr"){
     $vigencia = $_GET['vigencia'];
     $sql = "SELECT subclase, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia='$vigencia'";
     $res = mysqli_query($linkbd, $sql);//echo $sql;
-    $codigos = array();
-    $codigosEliminar = array();
+    $codigos = [];
+    $codigosEliminar = [];
     $valorTotal = 0;
 
     while($row = mysqli_fetch_row($res))
@@ -229,8 +229,8 @@ if($action == "searchCuentaServiciosAgr"){
     $vigencia = $_GET['vigencia'];
     $sql = "SELECT subclase, valor FROM ccpetinicialservicios WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia='$vigencia'";
     $res = mysqli_query($linkbd, $sql);
-    $codigos = array();
-    $codigosEliminar = array();
+    $codigos = [];
+    $codigosEliminar = [];
     $valorTotalServicios = 0;
 
     while($row = mysqli_fetch_row($res))
@@ -257,7 +257,7 @@ if($action=='searchFuente'){
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql="SELECT * FROM ccpet_fuentes WHERE concat_ws(' ', fuente_financiacion, entidad_financiadora) LIKE '%$keywordFuente%' AND version=(SELECT MAX(version) FROM ccpet_fuentes )";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
 	while($row=mysqli_fetch_row($res))
     {
@@ -286,7 +286,7 @@ if($action=='varlorFuenteCSF'){
     $vigencia = $_POST['vigencia'];
     //$fuente = $_GET['fuente'];
     $medioPago = 'CSF';
-    $valor = array();
+    $valor = [];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia'  GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
@@ -317,7 +317,7 @@ if($action=='varlorFuenteSSF'){
     $vigencia = $_POST['vigencia'];
     //$fuente = $_GET['fuente'];
     $medioPago = 'SSF';
-    $valor = array();
+    $valor = [];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);

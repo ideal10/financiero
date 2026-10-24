@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -76,7 +76,7 @@ if ($_POST['estadoc']=='ANULADO'){
 
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

@@ -318,10 +318,10 @@ date_default_timezone_set("America/Bogota");
 		unset($_POST['dgastos']);
 		unset($_POST['dingresos']);
 
-		$_POST['dcuentas']  = array();
-		$_POST['dncuentas'] = array();
-		$_POST['dingresos'] = array();
-		$_POST['dgastos']   = array();
+		$_POST['dcuentas']  = [];
+		$_POST['dncuentas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dgastos']   = [];
 
 		$_POST['diferencia'] = 0;
 		$_POST['cuentagas']  = 0;

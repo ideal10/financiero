@@ -100,7 +100,7 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if( empty($_POST['anio']) || empty($_POST['mes']) || empty($arrData) || empty($_POST['descripcion'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $strFecha = strClean($_POST['fecha']);
                     $intMes = intval($_POST['mes']);
@@ -125,13 +125,13 @@
                         $this->model->insertDet($id,$strDescripcion,$arrData);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",2,"Crear",$request,"Preliquidaciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar",$intConsecutivo,"Preliquidaciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -152,7 +152,7 @@
                     $horaMensual = $this->model->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
                     $arrDetExtras = $request['novedad_extra'];
-                    $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
+                    $arrDetSueldo = array_values(array_filter($arrDet,fn($e) => $e['tipo']== "01"));
                     $arrVariables = $this->model->selectVariablesPago();
                     $totalVariables = count($arrVariables);
                     $arrContratos = $this->model->selectContratos($intAnio,$intMes);
@@ -165,7 +165,7 @@
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetSueldo[$j];
                                 $contrato = array_values(array_filter(
-                                    $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
+                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'])
                                 )[0];
                                 array_push($detalle,[
                                     "transporte"=>0,
@@ -228,7 +228,7 @@
                             $totalDetVar = count($arrDetExtras);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $extra = $arrDetExtras[$j];
-                                $contrato = array_values(array_filter($arrContratos,function($co)use($extra){return $co['codigo']==$extra['contrato_id'];}))[0];
+                                $contrato = array_values(array_filter($arrContratos,fn($co) => $co['codigo']==$extra['contrato_id']))[0];
                                 $valorHora = round($extra['salario']/$horaMensual);
                                 $valorExtraDiurna = ($valorHora*1.25)*$extra['ord_diurna'];
                                 $valorExtraNocturna = ($valorHora*1.75)*$extra['ord_nocturna'];
@@ -292,12 +292,12 @@
                                 ]);
                             }
                         }else{
-                            $arrDetOtros = array_values(array_filter($arrDet,function($ot) use($e){return $ot['tipo']== $e['codigo'];}));
+                            $arrDetOtros = array_values(array_filter($arrDet,fn($ot) => $ot['tipo']== $e['codigo']));
                             $totalDetVar = count($arrDetOtros);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetOtros[$j];
                                 $contrato = array_values(array_filter(
-                                    $arrContratos,function($co)use($sueldo){return $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'];})
+                                    $arrContratos,fn($co) => $co['codigo']==$sueldo['idfun'] || $co['tercero']==$sueldo['documento'])
                                     )[0];
                                 $transporte = $e['codigo'] == "05" ? $sueldo['valord'] : 0;
                                 $alimentacion = $e['codigo'] == "04" ? $sueldo['valord'] : 0;
@@ -359,19 +359,19 @@
                                 ]);
                             }
                         }
-                        $arrVariables[$i]['is_checked_salud_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empleado'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_salud_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empresa'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_pension_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empleado'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_pension_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empresa'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_arl'] = count(array_filter($detalle,function($f){return $f['is_checked_arl'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_ccf'] = count(array_filter($detalle,function($f){return $f['is_checked_ccf'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_icbf'] = count(array_filter($detalle,function($f){return $f['is_checked_icbf'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_sena'] = count(array_filter($detalle,function($f){return $f['is_checked_sena'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_inst_tecnico'] = count(array_filter($detalle,function($f){return $f['is_checked_inst_tecnico'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_esap'] = count(array_filter($detalle,function($f){return $f['is_checked_esap'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_salud_empleado'] = count(array_filter($detalle,fn($f) => $f['is_checked_salud_empleado'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_salud_empresa'] = count(array_filter($detalle,fn($f) => $f['is_checked_salud_empresa'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_pension_empleado'] = count(array_filter($detalle,fn($f) => $f['is_checked_pension_empleado'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_pension_empresa'] = count(array_filter($detalle,fn($f) => $f['is_checked_pension_empresa'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_arl'] = count(array_filter($detalle,fn($f) => $f['is_checked_arl'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_ccf'] = count(array_filter($detalle,fn($f) => $f['is_checked_ccf'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_icbf'] = count(array_filter($detalle,fn($f) => $f['is_checked_icbf'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_sena'] = count(array_filter($detalle,fn($f) => $f['is_checked_sena'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_inst_tecnico'] = count(array_filter($detalle,fn($f) => $f['is_checked_inst_tecnico'] == 1)) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_esap'] = count(array_filter($detalle,fn($f) => $f['is_checked_esap'] == 1)) > 0 ? 1 : 0;
                         $arrVariables[$i]['detalle'] = $detalle;
                     }
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "meses"=>$arrMeses,
@@ -380,9 +380,9 @@
                         "variables"=>$arrVariables,
                         "generales"=>$arrGenerales,
                         "consecutivos"=>getConsecutivos("hum_novedadespagos_cab","id")
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_novedadespagos_cab ","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_novedadespagos_cab ","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -409,9 +409,9 @@
                 $request = $this->model->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Editar estado",$id,"Preliquidaciones de nomina","hum_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -424,9 +424,9 @@
                 $request = $this->model->deleteData($id);
                 if($request == "ok"){
                     insertAuditoria("hum_auditoria","hum_funciones_id",2,"Eliminar",$id,"Preliquidaciones de nomina","hum_funciones");
-                    $arrResponse = array("status"=>true,"msg"=>"Se ha eliminado correctamente.");
+                    $arrResponse = ["status"=>true,"msg"=>"Se ha eliminado correctamente."];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

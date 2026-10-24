@@ -37,14 +37,14 @@
         ]
     ];
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
 
     $objPHPExcel = new PHPExcel();
 
@@ -172,20 +172,20 @@
     ->mergeCells('A2:'.$ultimaColumna.'2');
 
     $sheet->getStyle('A1:'.$ultimaColumna.'1')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $sheet->getStyle('A2:'.$ultimaColumna.'2')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
 
     $sheet2->setCellValue('A1', $strModulo)
@@ -194,20 +194,20 @@
     ->mergeCells('A2:'.$ultimaColumna.'2');
 
     $sheet2->getStyle('A1:'.$ultimaColumna.'1')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $sheet2->getStyle('A2:'.$ultimaColumna.'2')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
 
     $sheet->getStyle('A1:'.$ultimaColumna.'1')->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);

@@ -7,7 +7,7 @@
         private $cedula;
         private $vigencia;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);

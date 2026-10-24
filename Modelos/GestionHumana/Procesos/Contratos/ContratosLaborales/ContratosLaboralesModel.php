@@ -37,7 +37,7 @@
         private $strIndicador;
         private $intIdbpin;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -65,7 +65,7 @@
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 1;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -102,7 +102,7 @@
         public function selectRiesgos(){
             $sql = "SELECT id as codigo, tarifa, detalle as nombre FROM hum_nivelesarl WHERE estado = 'S' ORDER BY id";
             $request = $this->select_all($sql);
-            array_unshift($request,array("codigo"=>0,"tarifa"=>0,"nombre"=>"No aplica"));
+            array_unshift($request,["codigo"=>0,"tarifa"=>0,"nombre"=>"No aplica"]);
             return $request;
         }
 
@@ -260,7 +260,7 @@
                 $idFuncionario = $data['codfun'];
                 $tipoContrato = 1;
                 $idCargo = $this->selectTempCampoFuncionario("IDCARGO",$idFuncionario);
-                $arrCargo = array_values(array_filter($arrCargos,function($e)use($idCargo){return $idCargo == $e['codigo'];}));
+                $arrCargo = array_values(array_filter($arrCargos,fn($e) => $idCargo == $e['codigo']));
                 $cargo = 0;
                 $cargoRequisitos = [];
                 if(!empty($arrCargo)){
@@ -276,7 +276,7 @@
                 $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
                 $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
                 $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
-                $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
+                $arrPeriodo = array_values(array_filter($arrPeriodos,fn($e) => $idPeriodo == $e['dias']));
                 if(!empty($arrPeriodo)){
                     $periodo = $arrPeriodo[0]['codigo'];
                 }

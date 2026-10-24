@@ -380,8 +380,8 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		//********Sacar los privilegios****
-		$_SESSION['idexacli'] = array();
-		$_SESSION['valexacli'] = array();
+		$_SESSION['idexacli'] = [];
+		$_SESSION['valexacli'] = [];
 		if ($cr == 1) {
 			$sqlr = "Select distinct opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opcion,opciones.niv_opcion,opciones.est_opcion,opciones.orden,opciones.modulo,modulo_rol.id_modulo,modulos.nombre,niveles.nombre from modulo_rol,opciones,modulos,niveles where modulo_rol.id_rol=$cr and modulo_rol.id_modulo=opciones.modulo and modulos.id_modulo=modulo_rol.id_modulo and opciones.modulo=niveles.id_modulo and niveles.id_nivel=opciones.niv_opcion group by opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opcion,opciones.niv_opcion,opciones.est_opcion,opciones.orden,opciones.modulo,modulo_rol.id_modulo,modulos.nombre,niveles.nombre order by modulos.nombre, niveles.nombre";
 		} else {

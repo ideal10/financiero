@@ -4,13 +4,13 @@
 	require('comun.inc');
 	require "funciones.inc";
 	session_start();
-	
+
 	$_POST['datoaux'][0]=0;
 	$_POST['datoaux2'][0]=0;
-	
+
 	class MYPDF extends TCPDF 
 	{
-			
+
 		public function Header() 
 		{
 			$linkbd=conectar_v7();
@@ -20,7 +20,7 @@
 			$result=mysqli_query($linkbd,$sql);
 			$rowc = mysqli_fetch_row($result);
 			$_POST['contador']=$rowc[0]+1;
-			
+
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sql);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
@@ -87,7 +87,7 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
 	function obtenerCodigoMeta($proyecto,$meta){
@@ -97,7 +97,7 @@ EOD;
 		$fila=mysqli_fetch_row($res);
 		return $fila[0];
 	}
-		
+
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -111,9 +111,9 @@ EOD;
 	$pdf->SetFooterMargin(25);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 25);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -123,7 +123,7 @@ EOD;
 	$sql="SELECT UPPER(razonsocial) from configbasica";
 	$res=mysqli_query($linkbd,$sql);
 	$config=mysqli_fetch_row($res);
-	
+
 	$sql="SELECT tipo,descripcion FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codigot]' ";
 	$res=mysqli_query($linkbd,$sql);
 	$fila=mysqli_fetch_row($res);
@@ -267,8 +267,8 @@ EOD;
 	$pdf->ln(15);
 	$pdf->Cell(80,5,'Elaboro: '.strtoupper($_SESSION['usuario']),'',0,'L');
 	//$this->Cell(40,5,'Total: ',1,0,'C',false,0,0,false,'T','C');
-	
-	
+
+
 	// ---------------------------------------------------------
 	$pdf->Output('reporterp.pdf', 'I');//Close and output PDF document
 ?>

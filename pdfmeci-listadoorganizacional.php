@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
     //Cabecera de página
-    function Header()
+    public function Header()
     {	
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
@@ -42,7 +42,7 @@ class PDF extends FPDF
         $this->Cell(50,31,'','R',0,'L'); 
 
         /*Cuadro Derecho
-        
+
         $this->SetFont('helvetica','B',9);
         $this->SetY(27);
         $this->SetX(162.5);
@@ -53,7 +53,7 @@ class PDF extends FPDF
         $this->SetY(36);
         $this->SetX(162.5);
         $this->Cell(35,5," VIGENCIA: ".$_POST[vigencia],"L",0,'L');*/
-        
+
         //*****************************************************************************************************************************
         $this->SetFont('Arial','B',14);
         $this->SetY(10);
@@ -74,8 +74,8 @@ class PDF extends FPDF
         $this->MultiCell(65.7,5,'ESTRUCTURA ORGANIZACIONAL','','L');			
         $this->SetY(46);
         $this->ln(4);
-        
-        
+
+
         $this->SetFont('Arial','B',10);
         $this->cell(0.1);
         $this->multicell(199,4,'OBJETO: LISTADO ESTRUCTURA ORGANIZACIONAL - CLASE DEL PROCESO: '.$clase,0);		
@@ -85,7 +85,7 @@ class PDF extends FPDF
 
 
         //********************************************************************************************************************************
-        
+
         $this->SetFont('Arial','B',9);
         $this->SetY(61);
         $this->Cell(18,5,'Item ',0,1,'C'); 
@@ -99,16 +99,16 @@ class PDF extends FPDF
         $this->Cell(320,5,'Fecha',0,1,'C');
         $this->SetY(61);
         $this->Cell(380,5,'Estado',0,1,'C');
-        
+
         $this->line(10,67,209,67);
         $this->ln(2);
-                
+
         //***********************************************************************************************************************************
         
 
     }
     //Pie de página
-    function Footer()
+    public function Footer()
     {
 
         $this->SetY(-15);

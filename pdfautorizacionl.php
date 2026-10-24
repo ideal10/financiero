@@ -10,7 +10,7 @@
 	for($x=0;$x<count($_POST[dselvigencias]);$x++){$anos=$anos.$_POST[dselvigencias][$x].", ";}
 	class PDF extends FPDF
 	{
-		function Header()//Cabecera de página************************************************************
+		public function Header()//Cabecera de página************************************************************
 		{	
 			$linkbd=conectar_bd();
 			$sqlr="select * from configbasica where estado='S'";
@@ -68,7 +68,7 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 		}
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',8);

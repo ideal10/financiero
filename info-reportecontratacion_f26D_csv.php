@@ -12,14 +12,14 @@
     $f = fopen('php://memory', 'w');
     fputs($f, "\xEF\xBB\xBF"); // BOM para UTF-8
     
-    $fields = array('(C) Número Del Contrato,(C) Número Proceso Secop,(C) Objeto Del Contrato,(F) Fecha De Suscripción,(F) Fecha De Inicio,(D) Valor Total Del Contrato,(D) Valor Financiado Con Recursos Propios,(D) Valor Financiado Con Otras Fuentes,(D) Valor Adiciones Con Recursos Propios,(D) Valor Adiciones Otros Recursos,(C) Modalidad,(C) Tipo De Contrato,(C) Nit O Cedula Del Contratista,(C) Nombre Del Contratista,(F) Fecha De Liquidación');
+    $fields = ['(C) Número Del Contrato,(C) Número Proceso Secop,(C) Objeto Del Contrato,(F) Fecha De Suscripción,(F) Fecha De Inicio,(D) Valor Total Del Contrato,(D) Valor Financiado Con Recursos Propios,(D) Valor Financiado Con Otras Fuentes,(D) Valor Adiciones Con Recursos Propios,(D) Valor Adiciones Otros Recursos,(C) Modalidad,(C) Tipo De Contrato,(C) Nit O Cedula Del Contratista,(C) Nombre Del Contratista,(F) Fecha De Liquidación'];
     fputcsv($f, $fields, $delimiter,"\t\n\r");
 
 	$cantidad = count($_POST['contrato']);
     for($i=0; $i<$cantidad; $i++){
 
 			$objeto = trim($_POST['objeto'][$i], ",;\t\n\r\x0B\0");
-			$caracteres = array(",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n");
+			$caracteres = [",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n"];
 			$objeto = str_replace($caracteres, "", $objeto);
 
             //(F) Fecha AAAA/MM/DD
@@ -32,7 +32,7 @@
             $fechaLiquidacion = explode("-", $_POST['fecha_liquidacion'][$i]);
             $fechaLiquidacionFormateada = $fechaLiquidacion[0] . "/" . $fechaLiquidacion[1] . "/" . $fechaLiquidacion[2];
 
-			$lineData = array($_POST['contrato'][$i], $_POST['numSecop'][$i], $objeto, $fechaSuscripcionFormateada, $fechaInicioFormateada, $_POST['valorTotal'][$i], $_POST['valorRecursosPropios'][$i], $_POST['valorOtrosRecursos'][$i], $_POST['valorAdRecursosPropios'][$i], $_POST['valorAdOtrosRecursos'][$i], $_POST['modalidadFut'][$i], $_POST['tipoContrato'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $fechaLiquidacionFormateada);
+			$lineData = [$_POST['contrato'][$i], $_POST['numSecop'][$i], $objeto, $fechaSuscripcionFormateada, $fechaInicioFormateada, $_POST['valorTotal'][$i], $_POST['valorRecursosPropios'][$i], $_POST['valorOtrosRecursos'][$i], $_POST['valorAdRecursosPropios'][$i], $_POST['valorAdOtrosRecursos'][$i], $_POST['modalidadFut'][$i], $_POST['tipoContrato'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $fechaLiquidacionFormateada];
 			fputcsv($f, $lineData, $delimiter,"\t\n\r");
 		
 	}

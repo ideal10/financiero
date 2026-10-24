@@ -535,7 +535,7 @@ if ($_POST['oculto'] == '2') {
                                     $sql = "SELECT tipo_mov FROM tesoordenpago where id_orden=$_POST[idcomp] ORDER BY tipo_mov";
 
                                     $resultMov = mysqli_query($linkbd, $sql);
-                                    $movimientos = array();
+                                    $movimientos = [];
                                     $movimientos["201"]["nombre"] = "201-Documento de Creacion";
                                     $movimientos["201"]["estado"] = "";
                                     $movimientos["401"]["nombre"] = "401-Reversion Total";
@@ -748,9 +748,9 @@ if ($_POST['oculto'] == '2') {
 
                         //echo "hola";
                         $totaldes = 0;
-                        $_POST['dcuenta'] = array();
-                        $_POST['ncuenta'] = array();
-                        $_POST['rvalor'] = array();
+                        $_POST['dcuenta'] = [];
+                        $_POST['ncuenta'] = [];
+                        $_POST['rvalor'] = [];
                         $sqlr = "select *from pptoretencionpago where idrecibo=$_POST[idcomp] and vigencia=$_POST[vigencia] and cuenta!='' and tipo='orden'";
                         //echo $sqlr;
                         $resd = mysqli_query($linkbd, $sqlr);
@@ -801,10 +801,10 @@ if ($_POST['oculto'] == '2') {
             $_POST['bpim'] = [];
             $_POST['indpro'] = [];
             $_POST['nomCPC'] = [];
-            $_POST['dcuentas'] = array();
-            $_POST['dncuentas'] = array();
-            $_POST['dvalores'] = array();
-            $_POST['drecursos'] = array();
+            $_POST['dcuentas'] = [];
+            $_POST['dncuentas'] = [];
+            $_POST['dvalores'] = [];
+            $_POST['drecursos'] = [];
             $maxVersion = ultimaVersionGastosCCPET();
             $sqlr = "select * from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
             $res = mysqli_query($linkbd, $sqlr);

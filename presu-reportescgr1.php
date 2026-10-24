@@ -37,7 +37,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "538";
 			$informes[2] = "539";
 			$informes[3] = "540";
@@ -171,8 +171,8 @@ date_default_timezone_set("America/Bogota");
 					$iter = "zebra1";
 					$iter2 = "zebra2";
 					echo "-----$cuentaPadre";
-					$cuentaPadre = array();
-					$vectorDif = array();
+					$cuentaPadre = [];
+					$vectorDif = [];
 					cuentasAux();
 					$linkbd = conectar_bd();
 					$sqlr1 = "select codcontaduria from configbasica";
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 
 					function generaVectorCuenta($numCuenta, $vigencia, $fechaf, $fechaf2)
 					{
-						$ejecucionxcuenta = array();
+						$ejecucionxcuenta = [];
 						global $linkbd;
 						$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 
@@ -481,7 +481,7 @@ date_default_timezone_set("America/Bogota");
 					function generaCuenta($cuenta)
 					{
 						global $cuentas;
-						$arreglo = array($cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']);
+						$arreglo = [$cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']];
 						return $arreglo;
 					}
 			}

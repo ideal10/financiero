@@ -52,7 +52,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "538";
 			$informes[2] = "539";
 			$informes[3] = "540";
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 				$acumula = 0;
 				echo "<table class='inicio' >";
 				$linkbd = conectar_bd();
-				$cuentanp = array();
+				$cuentanp = [];
 				$namearch = "archivos/" . $_SESSION[usuario] . "GASTOSRESERVAS" . $fec . ".csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				$namearch2 = "archivos/GASTOSRESERVAS.txt";
@@ -172,10 +172,10 @@ date_default_timezone_set("America/Bogota");
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
 	where clasificacion='reservas-gastos' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and (tipo='Auxiliar' OR tipo='auxiliar') AND nomina='S' order by cuenta";
 				//echo "$sqlr2";
-				$pctas = array();
-				$tpctas = array();
-				$pctasvig1 = array();
-				$pctasvig2 = array();
+				$pctas = [];
+				$tpctas = [];
+				$pctasvig1 = [];
+				$pctasvig2 = [];
 				$i = 0;
 				$rescta = mysql_query($sqlr2, $linkbd);
 				while ($row = mysql_fetch_row($rescta)) {

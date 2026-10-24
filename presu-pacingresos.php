@@ -119,8 +119,8 @@ date_default_timezone_set("America/Bogota");
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
 			if ($_POST[oculto]) {
-				$meses = array();
-				$niveles = array();
+				$meses = [];
+				$niveles = [];
 				$linkbd = conectar_bd();
 				$sqlr = "select *from meses where tipo='M' order by id";
 				$res = mysql_query($sqlr, $linkbd);
@@ -152,11 +152,11 @@ date_default_timezone_set("America/Bogota");
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where TIPO='Auxiliar' and CLASIFICACION='ingresos' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') order by cuenta";
 				//echo "$sqlr2";
-				$pctas = array();
-				$tpctas = array();
-				$pctasvig1 = array();
-				$pctasvig2 = array();
-				$ingctas[] = array();
+				$pctas = [];
+				$tpctas = [];
+				$pctasvig1 = [];
+				$pctasvig2 = [];
+				$ingctas[] = [];
 				$rescta = mysql_query($sqlr2, $linkbd);
 				while ($row = mysql_fetch_row($rescta)) {
 					$pctas[] = $row[0];

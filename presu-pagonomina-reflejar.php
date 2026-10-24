@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							//*****aux alimentacion
 							if ($vauxali > 0) {
-								$contable = array();
+								$contable = [];
 								$concepto = buscapptovarnom($_POST[auxalim], $_POST[tedet][$y], $_POST[vigencia]);
 								$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
 								$tam = count($contable);
@@ -486,7 +486,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							//*****aux transporte
 							if ($vauxtra > 0) {
-								$contable = array();
+								$contable = [];
 								$concepto = buscapptovarnom($_POST[auxtran], $_POST[tedet][$y], $_POST[vigencia]);
 								$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
 								$tam = count($contable);
@@ -722,13 +722,13 @@ date_default_timezone_set("America/Bogota");
 					//***MOSTRAR REGISTRO PRESUPUESTAL
 					$_POST[brp] = 0;
 					//*** busca contenido del rp
-					$_POST[drcuentas] = array();
-					$_POST[drncuentas] = array();
-					$_POST[drvalores] = array();
-					$_POST[drsaldos] = array();
-					$_POST[drrecursos] = array();
-					$_POST[drnrecursos] = array();
-					$_POST[drubros] = array();
+					$_POST[drcuentas] = [];
+					$_POST[drncuentas] = [];
+					$_POST[drvalores] = [];
+					$_POST[drsaldos] = [];
+					$_POST[drrecursos] = [];
+					$_POST[drnrecursos] = [];
+					$_POST[drubros] = [];
 					$sqlr = "select *from pptorp_detalle where pptorp_detalle.consvigencia=(select pptorp.consvigencia from pptorp where consvigencia='$_POST[rp]' and pptorp.vigencia=$_POST[vigencia] ) and pptorp_detalle.vigencia=$_POST[vigencia]";
 					$res = mysql_query($sqlr, $linkbd);
 					while ($r = mysql_fetch_row($res)) {
@@ -872,14 +872,14 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$_POST[totalc] = 0;
-							$veps[] = array();
-							$veps2[] = array();
-							$vafp[] = array();
-							$vafp2[] = array();
-							$vasec[] = array();
-							$varp[] = array();
-							$vcpemp = array();
-							$vccemp = array();
+							$veps[] = [];
+							$veps2[] = [];
+							$vafp[] = [];
+							$vafp2[] = [];
+							$vasec[] = [];
+							$varp[] = [];
+							$vcpemp = [];
+							$vccemp = [];
 							$sqlrsape = "SELECT * FROM  humnomina_saludpension WHERE  id_nom=$_POST[orden]";
 							$ressa = mysql_query($sqlrsape, $linkbd);
 							while ($rowsa = mysql_fetch_row($ressa)) {
@@ -905,8 +905,8 @@ date_default_timezone_set("America/Bogota");
 							}
 							//primera parte de los detalles de la orden de pago DATOS EMPLEADOS
 							$sqlr = "select * from humnomina_det where id_nom=$_POST[orden] and 'P'=(select estado from humnomina where id_nom=$_POST[orden]) ORDER BY cedulanit";
-							$dcuentas[] = array();
-							$dncuentas[] = array();
+							$dcuentas[] = [];
+							$dncuentas[] = [];
 							$resp2 = mysql_query($sqlr, $linkbd);
 							$i = 1;
 							while ($row2 = mysql_fetch_row($resp2)) {

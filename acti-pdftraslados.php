@@ -11,9 +11,9 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {
-	
+
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
@@ -25,7 +25,7 @@ while($row=mysql_fetch_row($res))
   $nalca=$row[6];
  }
 
- 
+
     $this->Image('imagenes/eng.jpg',23,10,25,25);
 	$this->SetFont('Arial','B',10);
 	$this->SetY(10);
@@ -39,9 +39,9 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -54,7 +54,7 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,20,'COMPROBANTE DE TRASLADO',0,1,'C'); 
 	//************************************
     $this->SetFont('Arial','I',8);
-	
+
 	$this->SetY(27);
 	$this->Cell(50.2); 
 	$this->multiCell(110.7,4,'','T','C');
@@ -85,19 +85,19 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(50.2);
 
 	$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 //********************************************************************************************************************************
 
 
 	$this->SetFont('times','B',10);
 				$this->ln(12);
-			
+
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);

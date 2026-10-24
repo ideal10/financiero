@@ -10,7 +10,7 @@
         public $digitosAuxiliar;
         public $modulo = 3;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -56,7 +56,7 @@
         }
 
         public function get_cuentas_debito($destinoCompra) {
-            $cuentas = array();
+            $cuentas = [];
             $sql = "SELECT cuenta_inicial, cuenta_final FROM almdestinocompra_det WHERE codigo = '$destinoCompra'";
             $destinos = $this->select_all($sql);
 

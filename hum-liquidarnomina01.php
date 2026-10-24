@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="">
 		<?php
 		$salrioaux = "S";
-		$tnov = array();
+		$tnov = [];
 		$sqlr = "Select * from dominios where tipo='S' and nombre_dominio LIKE 'LICENCIAS' ";
 		$res = mysql_query($sqlr, $linkbd);
 		$consec = 0;
@@ -224,9 +224,9 @@ date_default_timezone_set("America/Bogota");
 			//					echo $sqlr;	 		
 			//*** fin parametros de nomina *******					
 		}
-		$pf[] = array();
-		$pfcp = array();
-		$ccpar[] = array();
+		$pf[] = [];
+		$pfcp = [];
+		$ccpar[] = [];
 		switch ($_POST[tabgroup1]) {
 			case 1:
 				$check1 = 'checked';
@@ -289,9 +289,9 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">Periodo Liquidar:</td>
 				<?php
 				if (!$_POST[oculto]) {
-					$_POST[diast] = array();
-					$_POST[devengado] = array();
-					$_POST[empleados] = array();
+					$_POST[diast] = [];
+					$_POST[devengado] = [];
+					$_POST[empleados] = [];
 				}
 				$sqlr = "select *from admfiscales where vigencia='$vigusu'";
 				$resp = mysql_query($sqlr, $linkbd);

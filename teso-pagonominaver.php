@@ -403,8 +403,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tesoegresosnomina_det where id_egreso='" . $_POST['egreso'] . "' AND estado='S'";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$dcuentas[] = array();
-				$dncuentas[] = array();
+				$dcuentas[] = [];
+				$dncuentas[] = [];
 				$resp2 = mysqli_query($linkbd, $sqlr);
 				while ($row2 = mysqli_fetch_row($resp2)) {
 					$nid = $row2[3];

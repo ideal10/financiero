@@ -291,10 +291,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<div class="subpantalla estilos-scroll" style="resize: vertical;">
 			<?php
 			$sqlr = "select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idcomp]";
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dfuente'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dfuente'] = [];
+			$_POST['dvalores'] = [];
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {
 				$_POST['dcoding'][] = $row[2];

@@ -158,11 +158,11 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST[chacuerdo] == '2') {
-			$_POST[dcuentas] = array();
-			$_POST[dncuentas] = array();
-			$_POST[dgastos] = array();
-			$_POST[dcfuentes] = array();
-			$_POST[dfuentes] = array();
+			$_POST[dcuentas] = [];
+			$_POST[dncuentas] = [];
+			$_POST[dgastos] = [];
+			$_POST[dcfuentes] = [];
+			$_POST[dfuentes] = [];
 			$_POST[cuentagas2] = 0;
 			$_POST[cuentagas] = 0;
 		}

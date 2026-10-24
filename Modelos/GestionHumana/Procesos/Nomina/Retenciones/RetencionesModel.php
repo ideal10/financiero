@@ -9,7 +9,7 @@
         private $strDescripcion;
         private $strCodigoRetencion;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         

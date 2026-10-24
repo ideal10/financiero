@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 if ($_POST[estadoc]=='ANULADO'){
 		    $this->Image('imagenes/anulado.jpg',30,15,150,80);
@@ -46,9 +46,9 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -59,28 +59,28 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(8);
     $this->Cell(50.1);
     $this->Cell(149,20,'COMPROBANTE EGRESO NOMINA',0,0,'C'); 
-	
+
 	$this->SetFont('Arial','B',12);
 	$this->SetY(14);
     $this->Cell(50.1);
     $this->Cell(149,20,'MODIFICADO',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','I',7);
-	
+
 	$this->SetY(27);
 	$this->Cell(50.2);
 	$this->multiCell(110.7,3,''.strtoupper($_POST[concepto]),'T','L');
-	
+
 	$this->SetFont('Arial','I',7);
 	$this->SetY(31);
 	$this->Cell(50.2);
 	$this->Cell(35,5,'Modificado por : '.strtoupper($_POST[usuario]),0,0,'L');
-	
+
 	$this->SetFont('Arial','B',10);
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
-	
+
 	$this->SetY(27);
     $this->Cell(162);
 	$this->Cell(35,5,'NUMERO : '.$_POST[egreso],0,0,'L');
@@ -95,19 +95,19 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(50.2);
 
 	$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 //********************************************************************************************************************************
 //	$this->line(10.1,42,209,42);
 //	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
 	$this->SetFont('times','B',10);
 				$this->ln(12);
-			
+
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);

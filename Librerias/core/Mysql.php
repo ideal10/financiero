@@ -6,7 +6,7 @@
 		private $strquery;
 		private $arrValues;
 
-		function __construct($base="",$user="",$password="")
+		public function __construct($base="",$user="",$password="")
 		{
 			/* $this->conexion = new Conexion($base,$user,$password);
 			$this->conexion = $this->conexion->conect(); */
@@ -31,7 +31,7 @@
 		 */
         private function getColumnsError(Exception $e){
             $chars = str_split($this->strquery);
-            $arrColumns = array_filter($chars,function($e){return $e=="?";});
+            $arrColumns = array_filter($chars,fn($e) => $e=="?");
             $totalChars = count($chars);
             $totalColumns = count($arrColumns);
             $totalValues = count($this->arrValues);
@@ -183,7 +183,7 @@
 		}
 
 		//Seleccionar registros con parametros para evitar inyección de código
-		public function select_all_conParametros(string $query, $params = array()) {
+		public function select_all_conParametros(string $query, $params = []) {
 			$this->strquery = $query;
 			$stmt = $this->conexion->prepare($this->strquery);
 			if (!empty($params)) {

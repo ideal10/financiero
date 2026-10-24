@@ -29,9 +29,9 @@
 	$pdf->SetHeaderMargin(0);
 	$pdf->SetFooterMargin(0);
 	$pdf->SetAutoPageBreak(TRUE, 0);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	ini_set('max_execution_time', 7200);
@@ -204,13 +204,9 @@
 			$sqlservicio1 = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numfac' AND id_servicio = '1' GROUP BY id_tipo_cobro";
 			$rowservicio1 = mysqli_fetch_all(mysqli_query($linkbd, $sqlservicio1), MYSQLI_ASSOC);
 			
-			$cargoFijo = reset(array_filter($rowservicio1, function($item) {
-				return $item['id_tipo_cobro'] == 1;
-			}));
+			$cargoFijo = reset(array_filter($rowservicio1, fn($item) => $item['id_tipo_cobro'] == 1));
 
-			$consumo = reset(array_filter($rowservicio1, function($item) {
-				return $item['id_tipo_cobro'] == 2;
-			}));
+			$consumo = reset(array_filter($rowservicio1, fn($item) => $item['id_tipo_cobro'] == 2));
 
 			// //Cargo Fijo
 			$acu_cf_tarifa = $cargoFijo['credito'];
@@ -273,7 +269,7 @@
 			$codtot =chr(241)."$cod00".$cod01."8020".$cod02.chr(241)."3900".$cod03.chr(241)."96".$cod04;//codigo para banco
 			
 			//estilo del codigo de barras
-			$style = array(
+			$style = [
 			'position' => 'C',
 			'align' => 'C',
 			'stretch' => false,
@@ -282,12 +278,12 @@
 			'border' => false,
 			'hpadding' => 'auto',
 			'vpadding' => 'auto',
-			'fgcolor' => array(0,0,0),
+			'fgcolor' => [0,0,0],
 			'bgcolor' => false,
 			'text' => true,
 			'font' => 'helvetica',
 			'fontsize' => 8,
-			'stretchtext' => 1);
+			'stretchtext' => 1];
 		}
 		//cuadro 1 
 		{
@@ -560,13 +556,13 @@
 			if($opmes == 0){$opmes = 12;}
 			$mes1 = strtoupper(substr(mesletras($opmes),0,3));
 			
-			$datay = array($consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1);
+			$datay = [$consumo7,$consumo6,$consumo5,$consumo4,$consumo3,$consumo2,$consumo1];
 			$graph = new Graph(350,220,'auto');
 			$graph->SetScale("textlin");
-			$graph->yaxis->SetTickPositions(array(0,1,5,10,15,20,25,30,35,40,45,50), array(2.5,7.5,12.5,17.5,22.5,27.5,32.5,37.5,42.5,47.5));
+			$graph->yaxis->SetTickPositions([0,1,5,10,15,20,25,30,35,40,45,50], [2.5,7.5,12.5,17.5,22.5,27.5,32.5,37.5,42.5,47.5]);
 			$graph->SetBox(false);
 			$graph->ygrid->SetFill(false);
-			$graph->xaxis->SetTickLabels(array($mes1,$mes2,$mes3,$mes4,$mes5,$mes6,$mes7));
+			$graph->xaxis->SetTickLabels([$mes1,$mes2,$mes3,$mes4,$mes5,$mes6,$mes7]);
 			$graph->yaxis->HideLine(false);
 			$graph->yaxis->HideTicks(false,false);
 			$b1plot = new BarPlot($datay);

@@ -12,7 +12,7 @@
         private $strId;
         private $intModulo;
         private $arrTipo;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectCuentas(){
@@ -27,7 +27,7 @@
             $this->strId = $this->selectConsecutivo()+1;
             $return = "";
             $sql = "INSERT INTO humvariablesretenciones(codigo,nombre,beneficiario,estado) VALUES(?,?,?,?)";
-            $arrData = array($this->strId,$this->strNombre,$this->strTercero,"S");
+            $arrData = [$this->strId,$this->strNombre,$this->strTercero,"S"];
             $this->insert($sql,$arrData);
             $return = $this->strId;
             insertAuditoria("cont_auditoria","cont_funciones_id",2,"Crear concepto contable retencion - tercero",$return);
@@ -40,7 +40,7 @@
             $return = "";
             $sql = "UPDATE humvariablesretenciones SET nombre =?, beneficiario=?
             WHERE codigo = '$this->strId'";
-            $return = $this->update($sql,array($this->strNombre,$this->strTercero));
+            $return = $this->update($sql,[$this->strNombre,$this->strTercero]);
             insertAuditoria("cont_auditoria","cont_funciones_id",2,"Editar concepto contable retencion - tercero",$strId);
             return $return;
         }
@@ -53,7 +53,7 @@
             foreach ($data as $d) {
                 $sql = "INSERT INTO humvariablesretenciones_det(codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial)
                 VALUES(?,?,?,?,?,?,?,?,?)";
-                $arrData = array(
+                $arrData = [
                     $this->strId,
                     "R",
                     "N",
@@ -63,7 +63,7 @@
                     "S",
                     "2",
                     $d['fecha']
-                );
+                ];
                 $request = $this->insert($sql,$arrData);
             }
             return $request;
@@ -111,7 +111,7 @@
         public function updateStatus($id,$estado){
             insertAuditoria("cont_auditoria","cont_funciones_id",2,"Editar estado de concepto contable retencion - tercero",$id);
             $sql = "UPDATE humvariablesretenciones SET estado = ? WHERE codigo = $id";
-            $request = $this->update($sql,array($estado));
+            $request = $this->update($sql,[$estado]);
             return $request;
         }
     }

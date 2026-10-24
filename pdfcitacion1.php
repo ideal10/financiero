@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd=conectar_bd();
 		$sqlr="select *from configbasica where estado='S'";
@@ -22,7 +22,7 @@ class PDF extends FPDF
 		  $rs=$row[1];
 		  $nalca=$row[6];
 		}
-		 
+
 		     //Parte Izquierda
 		    $this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -49,19 +49,19 @@ class PDF extends FPDF
 		    $this->Cell(149,18,'CITACION OFICIAL PARA PAGO DE IMPUESTO PREDIAL UNIFICADO',0,0,'C'); 
 			//************************************
 		    $this->SetFont('Arial','B',10);
-			
+
 			$this->SetY(27);
 		    $this->Cell(161.1);
 			$this->Cell(37.8,14,'','TL',0,'L');
-			
+
 			$this->SetY(28.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'FECHA','B',0,'C');
-			
+
 			$this->SetY(34.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
-			
+
 			//$this->SetY(35.5);
 		    //$this->Cell(162);
 			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -70,9 +70,9 @@ class PDF extends FPDF
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 		//	$this->line(10.1,42,209,42);
 		//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -80,10 +80,10 @@ class PDF extends FPDF
 		//	$this->SetY(42.5);
 		 //   $this->Cell(0.1);
 		//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-		    
-			
-					
-					
+
+
+
+
 			//		$this->SetY(48);
 		     //   	$this->Cell(101);
 		///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -92,18 +92,18 @@ class PDF extends FPDF
 		//			$this->Cell(5,5,'C.C.',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(137);
-					
+
 		//			$this->Cell(31,5,'DEBITO',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(168);
 		//			$this->Cell(31,5,'CREDITO',0,1,'C');
 					//$this->line(10.1,49,209,49);
 						$this->ln(2);
-					
+
 	//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 
 	/*
@@ -147,7 +147,7 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
+
 		$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcatastral][$v]."' and estado='S' group by cedulacatastral";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
@@ -155,9 +155,9 @@ for($v=0;$v<$disc;$v++)
 			$direccion=$row[7];
 			$tercero=$row[5];
 			$ntercero=$row[6];
-			
+
  		}
-		
+
 		$pdf->SetFont('Times','B',10);
 		$pdf->SetY(27);
 		$pdf->Cell(50.2);
@@ -168,7 +168,7 @@ for($v=0;$v<$disc;$v++)
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',12);
 		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n \n Cedula Catastral No. ".$_POST[codcatastral][$v]." \n \n REFERENCIA: Proceso  Administrativo Coactivo  del MUNICIPIO DE CUBARRAL  - META \n \n Expediente No: ".$codigorural." \n \n \n \nSírvase  comparecer ante  este Despacho, en  horas hábiles de oficina, dentro de los diez(10) días siguientes  a la fecha de la presente comunicación, para efectos de la notificación  personal del mandamiento de Pago librado  dentro del proceso de la referencia. \nSe le advierte que de no comparecer dentro del término fijado, el mandamiento se le notificará conforme  lo  dispuesto en  el artículo  826 del Estatuto Tributario Nacional concordante con el artículo 432 del estatuto de rentas del municipio. \n \nCordialmente, "),0,'J');		
-		
+
 		$sqlr="select *from  tesoparametros where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
@@ -179,7 +179,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(200,4," \n \n \n \n \n \n \n \n \n \n \n \n \n \n ".strtoupper($teso)." \n SECRETARIA HACIENDA MUNICIPAL",0,'C');	
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
-	
+
 	$sql="select numresolucion from tesocobroreporte where codcatastral='".$_POST[codcatastral][$v]."' group by numresolucion";
 	$res1=mysql_query($sql,$linkbd);
 	$row1=mysql_fetch_row($res1);

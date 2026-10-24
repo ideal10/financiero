@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -31,7 +31,7 @@
 
         //servicios
 
-        $listadoServicios = array();
+        $listadoServicios = [];
 
         $sqlServicios = "SELECT id, upper(nombre) FROM srvservicios WHERE estado = 'S' AND tarifa_medidor = 'S'";
         $resServicios = mysqli_query($linkbd,$sqlServicios);
@@ -45,7 +45,7 @@
 
         //rutas
 
-        $rutas = array();
+        $rutas = [];
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
         $resRutas = mysqli_query($linkbd,$sqlRutas);
@@ -64,7 +64,7 @@
         $corteAnterior = $corteActual - 1;
         $corte2 = $corteActual - 2;
         $corte3 = $corteActual - 3;
-        $datosUsuarios = array();
+        $datosUsuarios = [];
 
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO'";
         $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
@@ -96,7 +96,7 @@
             if ($rowAsignaServicios[1] != '') {
 
                 //Inicializo variables para constante uso
-                $datos = array();
+                $datos = [];
                 $nombre = "";
                 $lecturaActual = 0;
                 $lecturaAnterior = 0;

@@ -10,7 +10,7 @@
 		private $intPaginas;
 		private $intPaginaNow;
 		private $intInicio;
-		function __construct(){
+		public function __construct(){
 			parent::__construct();
 		}
 		public function insertPrecio($codigo,$precio){
@@ -137,9 +137,9 @@
 			LEFT JOIN cuentasingresosccpetseleccionadas c
 			ON d.cuentapres = c.codigo COLLATE utf8mb4_general_ci
 			WHERE d.codigo = :codigo";
-			$params = array(
+			$params = [
 				':codigo' => $codigo
-			);
+			];
 			$request = $this->select_all_conParametros($sql, $params);
 
 			foreach ($request as &$fila) {
@@ -166,18 +166,18 @@
 
 		public function selectIngreso($codigo){
 			$sql = "SELECT codigo, nombre, precio, terceros, tipo, destino, tipoIngreso, contabiliza, numeral FROM trans_tramites_runt_cab WHERE codigo = :codigo";
-			$params = array(
+			$params = [
 				':codigo' => $codigo
-			);
+			];
 			$request = $this->select_all_conParametros($sql, $params);
 			return $request;
 		}
 
 		public function buscarNombreSeccionPresupuestal($codigo){
 			$sql = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = :codigo";
-			$params = array(
+			$params = [
 				':codigo' => $codigo
-			);
+			];
 			$request = $this->select_all_conParametros($sql, $params);
 			return $request[0]['nombre'];
 		}
@@ -343,7 +343,7 @@
 				}
 			}
 
-			return array("data"=>$request,"total"=>$totalPages);
+			return ["data"=>$request,"total"=>$totalPages];
 		}
 
 		public function validCuenta($cuenta){

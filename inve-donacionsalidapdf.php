@@ -78,10 +78,10 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-		
+
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -95,9 +95,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -163,12 +163,12 @@ EOD;
 	{
 		$pdf->ln(4);
 		$pdf->MultiCell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[otdetalles]),0,'L',false,1,'','',true,2,false,true,0,'M',false);
-		
+
 	}
 	$pdf->ln(7);
 	$pdf->Cell(190,4,"En señal de conformidad se firma la presente Acta.",0,1,'L',false,0,0,false,'T','C');
 	$pdf->ln(18);
-	
+
 	$sqlr="SELECT nombrecargo FROM planaccargos WHERE codcargo='1'";
 	$resp=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($resp);

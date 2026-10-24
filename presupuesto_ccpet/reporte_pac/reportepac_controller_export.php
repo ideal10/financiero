@@ -20,12 +20,12 @@
 
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:P')->applyFromArray(
-                        array(
-                            'alignment' => array(
+                        [
+                            'alignment' => [
                                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                            )
-                        )
+                            ]
+                        ]
                     );
                     $objPHPExcel->getProperties()
                     ->setCreator("IDEAL 10")
@@ -59,24 +59,24 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A3:P3')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A2")
                     -> getFill ()
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-                    $borders = array(
-                        'borders' => array(
-                            'allborders' => array(
+                    $borders = [
+                        'borders' => [
+                            'allborders' => [
                                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                            'color' => array('argb' => 'FF000000'),
-                            )
-                        ),
-                    );
+                            'color' => ['argb' => 'FF000000'],
+                            ]
+                        ],
+                    ];
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue('B3', $strFechaInicial)
                     ->setCellValue('B4', $strFechaFinal);

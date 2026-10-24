@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
 						</td>
 						<td class="saludo1">Fecha Inicial:</td>
 						<td>
-							<input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias">
+							<input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias">
 							<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onchange="" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
 							<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 						</td>

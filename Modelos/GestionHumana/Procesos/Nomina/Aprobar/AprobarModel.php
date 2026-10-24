@@ -18,7 +18,7 @@
 		private $strMes;
 		private $ordenar;
 
-		function __construct(){
+		public function __construct(){
 			parent::__construct();
 			$this->intVigencia = date_create(date("Y-m-d"))->format('Y');
 			$this->intTipoComp = 4;
@@ -87,9 +87,7 @@
 					$sector = substr($det['indicador_producto'],0,2);
 					$contrato = getContratoLaboral($det['documento']);
 					if($det['valor_descuento'] != 0 || $det['valor_retencion'] != 0){
-						$descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
-							return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
-						}));
+						$descuentos = array_values(array_filter($arrDescuentos,fn($e) => $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago']));
 					} else {
 						$descuentos = [];
 					}
@@ -164,8 +162,8 @@
 			$id = $this->selectLastNomina();
 			foreach ($terceros as $tercero) {
 				$nombreTercero = getNombreTercero($tercero);
-				$det = array_filter($detalle,function($e)use($tercero){return $tercero == $e['tercero'];});
-				$rp = array_values(array_filter($arrRps,function($e)use($tercero){return $tercero == $e['tercero'];}))[0]['rp'];
+				$det = array_filter($detalle,fn($e) => $tercero == $e['tercero']);
+				$rp = array_values(array_filter($arrRps,fn($e) => $tercero == $e['tercero']))[0]['rp'];
 				$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
 				VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 				$values = [
@@ -221,7 +219,7 @@
 			$this->intValor = $intValor;
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-			$data = array($this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
+			$data = [$this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1];
 			$request = $this->insert($sql,$data);
 			return $request;
 		}
@@ -236,19 +234,17 @@
 			foreach ($arrData as $det) {
 				//Cuenta sector
 				if($det['sector'] !=""){
-					$det['sector'] = array_values(array_filter($arrCuentasSectores,function($e) use($det){
-						return $det['sector'] == $e['id_sector'];
-					}))[0]['id_cuenta'];
+					$det['sector'] = array_values(array_filter($arrCuentasSectores,fn($e) => $det['sector'] == $e['id_sector']))[0]['id_cuenta'];
 				}
 				//Parafiscales
 				if(isset($det['cod_para'])){
-					$arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
+					$arrDetCredito = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $det['cod_para']))[0];
 					$codCredito = ($det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
 					if(isset($det['tipo_para'])){
 						$arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
 						$arrConcepto[1] = array_values(array_filter(
 							getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'])
-						,function($e){return $e['credito'] == "S";}))[0];
+						,fn($e) => $e['credito'] == "S"))[0];
 						$arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
 					}else{
 						if($det['tipo'] == 'F'){
@@ -287,9 +283,7 @@
 						$arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
 						$arrConcepto[1] = array_values(array_filter(
 							getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])
-						,function($e){
-							return $e['credito'] == "S";
-						}))[0];
+						,fn($e) => $e['credito'] == "S"))[0];
 					}
 				}
 
@@ -554,7 +548,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
 		}
 

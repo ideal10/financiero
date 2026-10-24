@@ -265,10 +265,10 @@ date_default_timezone_set("America/Bogota");
         $rowCorte = mysqli_fetch_assoc($resCorte);
 
         $tercero = '';
-        $cuenta = array();
-        $cc = array();
-        $valdebito = array();
-        $valcredito = array();
+        $cuenta = [];
+        $cc = [];
+        $valdebito = [];
+        $valcredito = [];
 
         //reversado comprobante cab
         $sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[numeroFactura]' AND tipo_comp = '29'";

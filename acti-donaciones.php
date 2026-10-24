@@ -242,9 +242,7 @@ date_default_timezone_set("America/Bogota");
 
 	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
 	$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-	if (!isset($_POST[valord])) {
-		$_POST[valord] = 0;
-	}
+	$_POST[valord] ??= 0;
 
 	if (!isset($_POST[valor])) {
 		$_POST[valor] = 0;

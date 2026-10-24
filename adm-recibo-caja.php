@@ -246,7 +246,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			}
 			$sqlr = "select T.id_recibos,T.estado,R.concepto,T.recaudado,T.valor,sum(D.valdebito),sum(D.valcredito) from tesoreciboscaja T,pptocomprobante_det D,tesorecaudos R where T.id_recibos=D.numerotipo AND D.tipo_comp='16' AND R.id_recaudo=T.id_recaudo $queryDate group by T.id_recibos";
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$stilo = "";

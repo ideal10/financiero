@@ -90,7 +90,7 @@ class TipoNovedades extends Controllers{
                 $servicio['check_edita_consumo'] = false;
                 $servicio['lectura_consumo'] = 0;
             }
-            $arrResponse = array("data_servicios" => $dataServicios);
+            $arrResponse = ["data_servicios" => $dataServicios];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -114,21 +114,21 @@ class TipoNovedades extends Controllers{
                     if ($requestIdCab > 0) {
                         if ($dataCab['afecta_facturacion'] == 'S') {
                             if ($this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
-                                $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.", "id" => $requestIdCab);        
+                                $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente.", "id" => $requestIdCab];        
                             } else {
-                                $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la información.");            
+                                $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar la información."];            
                             }
                         } else {
-                            $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.", "id" => $requestIdCab);        
+                            $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente.", "id" => $requestIdCab];        
                         }
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la información.");    
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar la información."];    
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"El código ingresado ya ha sido almacenado");
+                    $arrResponse = ["status"=>false,"msg"=>"El código ingresado ya ha sido almacenado"];
                 }
             } else {
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -149,10 +149,10 @@ class TipoNovedades extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -165,9 +165,9 @@ class TipoNovedades extends Controllers{
 
             $requestEstado = $this->model->actualizaEstadoTipoNovedad($codigo, $estado);
             if ($requestEstado > 0) {
-                $arrResponse = array("status"=>true);
+                $arrResponse = ["status"=>true];
             } else{
-                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar el estado");
+                $arrResponse = ["status"=>false,"msg"=>"Error al actualizar el estado"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -192,7 +192,7 @@ class TipoNovedades extends Controllers{
                 }
             }
 
-            $arrResponse = array("tipo_novedad" => $requestTipoNovedad, "detalle_novedad" => $requestDetNovedad, "consecutivos" => getConsecutivos('srv_tipo_observacion', 'id'));
+            $arrResponse = ["tipo_novedad" => $requestTipoNovedad, "detalle_novedad" => $requestDetNovedad, "consecutivos" => getConsecutivos('srv_tipo_observacion', 'id')];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -217,18 +217,18 @@ class TipoNovedades extends Controllers{
                     $this->model->desactivaDetalleNovedad($dataCab['codigo']);
                     if ($dataCab['afecta_facturacion'] == 'S') {
                         if ($this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
-                            $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.");        
+                            $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente."];        
                         } else {
-                            $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la información.");            
+                            $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar la información."];            
                         }
                     } else {
-                        $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.");    
+                        $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente."];    
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar la información."); 
+                    $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar la información."]; 
                 }
             } else {
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

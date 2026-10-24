@@ -10,16 +10,16 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {
     //Logo
  //   $this->Image('imagenes/logo-web.jpg',21,12,58,18);
-	
+
 				$this->SetFont('Arial','B',10);
 	$this->SetY(10);
     $this->Cell(10);
     $this->Cell(60,21,' ',1,0,'L'); //CUADRO LOGO
-	
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',10);
 	$this->SetY(10);
@@ -96,7 +96,7 @@ function Header()
 
 
 //Pie de página
-function Footer()
+public function Footer()
 {
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);

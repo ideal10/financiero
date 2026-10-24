@@ -8,7 +8,7 @@
         /* buscar */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("vigencias" => $this->getVigencias());
+                $arrResponse = ["vigencias" => $this->getVigencias()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -16,7 +16,7 @@
 
         public function getData() {
             $vigencia = $_POST["vigencia"];
-            $arrResponse = array("data" => $this->getPresuIngresos($vigencia), "total" => $this->valorTotalPresuInicialIngresos($vigencia));
+            $arrResponse = ["data" => $this->getPresuIngresos($vigencia), "total" => $this->valorTotalPresuInicialIngresos($vigencia)];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

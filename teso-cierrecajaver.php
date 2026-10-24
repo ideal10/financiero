@@ -309,8 +309,8 @@ date_default_timezone_set("America/Bogota");
 					$totalr = 0;
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
-					$detalles = array();
+					$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
+					$detalles = [];
 					//echo "<br>".$sqlr;
 					$cd = 0;
 					while ($row = mysqli_fetch_row($resp)) {
@@ -479,9 +479,9 @@ date_default_timezone_set("America/Bogota");
 		echo "</table>";
 
 		$cv = count($detalles);
-		$acumula = array();
-		$nombresi = array();
-		$calculando = array();
+		$acumula = [];
+		$nombresi = [];
+		$calculando = [];
 		for ($y = 0; $y < $cv; $y++) {
 			$compara = $detalles[$y][0];
 			if (!esta_en_array($acumula, $compara)) {

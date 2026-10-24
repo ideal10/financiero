@@ -129,7 +129,7 @@ if (! function_exists('ams_require_inbound_token')) {
 
         try {
             $expected = ams_env('AMS_INBOUND_TOKEN');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             http_response_code(500);
             echo json_encode(['error' => 'Server misconfigured: AMS_INBOUND_TOKEN not set']);
             exit;

@@ -9,7 +9,7 @@
         public function get() {
             if (!empty($_SESSION)) {
                 
-                $arrResponse = array("status" => true, "indicadores" => $this->getIndicadoresResultado(), "planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["status" => true, "indicadores" => $this->getIndicadoresResultado(), "planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -18,7 +18,7 @@
         public function getEjes() {
             if (!empty($_SESSION)) {
                 $pdtId = $_POST["pdtId"];
-                $arrResponse = array("ejes" => $this->getEjesEstrategicos($pdtId));
+                $arrResponse = ["ejes" => $this->getEjesEstrategicos($pdtId)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -35,10 +35,10 @@
                 $result = $this->insertIndicador($indicadorId, $cuatrienio, $pdtId, $lineaBase);
                 if ($result > 0) {
                     $this->insertIndicadorEjes($result, $ejes);
-                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado fue creado", "id" => $result);    
+                    $arrResponse = ["status" => true, "msg" => "Indicador de resultado fue creado", "id" => $result];    
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");    
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];    
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -50,7 +50,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->getIndicadores());    
+                $arrResponse = ["status" => true, "data" => $this->getIndicadores()];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -61,10 +61,10 @@
                 $id = (int) $_POST["indResultadoId"];
                 $result = $this->changeStatusIndResultado($id);
                 if ($result > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado ha sido eliminado");    
+                    $arrResponse = ["status" => true, "msg" => "Indicador de resultado ha sido eliminado"];    
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");    
+                    $arrResponse = ["status" => false, "msg" => "Error, vuelva a intentar"];    
                 }   
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -101,10 +101,10 @@
 
                 if ($result > 0) {
                     $this->updateEjes($id, $ejes);
-                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado ha sido actualizado");    
+                    $arrResponse = ["status" => true, "msg" => "Indicador de resultado ha sido actualizado"];    
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");    
+                    $arrResponse = ["status" => false, "msg" => "Error, vuelva a intentar"];    
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

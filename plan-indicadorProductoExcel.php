@@ -56,19 +56,17 @@
 
     foreach ($ejes as $key => $eje) {
         $numeros = explode(',', $eje['ejes_concatenados']);
-        $numeros_prefijados = array_map(function($numero) {
-            return 'LE' . $numero;
-        }, $numeros);
+        $numeros_prefijados = array_map(fn($numero) => 'LE' . $numero, $numeros);
         $ejes[$key]['ejes_concatenados'] = implode(',', $numeros_prefijados);
     }
 
     $objPHPExcel->getSheet(0)->getStyle('A:J')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $objPHPExcel->getSheet(0)->setTitle("ISGR");
     $objPHPExcel->getProperties()
@@ -103,24 +101,24 @@
     $objPHPExcel->getSheet(0)
     -> getStyle ('A1:J2')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ('A3:J3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ("A2")
     -> getFill ()
     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
     $objPHPExcel->getSheet(0)
     ->setCellValue('A3', "Nombre PDT")
     ->setCellValue('B3', "Código")

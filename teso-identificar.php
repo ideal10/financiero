@@ -311,9 +311,9 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                     $check3 = 'checked';
             }
 
-            $_POST['dcoding'] = array();
-            $_POST['dncoding'] = array();
-            $_POST['dvalores'] = array();
+            $_POST['dcoding'] = [];
+            $_POST['dncoding'] = [];
+            $_POST['dvalores'] = [];
             $sqlr = "select distinct *from  tesosinidentificar_det where tesosinidentificar_det.id_recaudo=$_POST[idrecaudo]";
             $res = mysqli_query($linkbd, $sqlr);
             $cont = 0;

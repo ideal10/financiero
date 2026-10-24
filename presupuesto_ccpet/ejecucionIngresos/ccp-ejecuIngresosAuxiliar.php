@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -32,7 +32,7 @@
         $fechaFin = "$fecha[3]-$fecha[2]-$fecha[1]";
         $vigenciaFin = $fecha[3];
 
-        $auxiliar = array();
+        $auxiliar = [];
 
         $inicial = 0;
 
@@ -40,7 +40,7 @@
         $resPresupuestoInicial = mysqli_query($linkbd, $sqlPresupuestoInicial);
         while ($rowPresupuestoInicial = mysqli_fetch_row($resPresupuestoInicial)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "T");
             array_push($datos, "Presupuesto inicial");
@@ -57,7 +57,7 @@
         $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
         while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Adición");
@@ -68,7 +68,7 @@
             array_push($auxiliar, $datos);
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Adición");
@@ -83,7 +83,7 @@
         $resReducciones = mysqli_query($linkbd, $sqlReducciones);
         while ($rowReducciones = mysqli_fetch_row($resReducciones)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Reducción");
@@ -95,7 +95,7 @@
         }
 
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Reducción");
@@ -105,7 +105,7 @@
         array_push($auxiliar, $datos);
 
 
-        $datos = array();
+        $datos = [];
 
         $definitivo = 0;
         $definitivo = $inicial + $totalAdicion - $totalReduccion;
@@ -124,7 +124,7 @@
         $resReservas = mysqli_query($linkbd, $sqlReservas);
         while ($rowReservas = mysqli_fetch_row($resReservas)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Reservas");
@@ -150,7 +150,7 @@
         $resReciboCajaPpto = mysqli_query($linkbd, $sqlReciboCajaPpto);
         while ($rowReciboCajaPpto = mysqli_fetch_row($resReciboCajaPpto)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Recibo de caja");
@@ -165,7 +165,7 @@
         $resSuperavit = mysqli_query($linkbd, $sqlSuperavit);
         while ($rowSuperavit = mysqli_fetch_row($resSuperavit)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Superavit");
@@ -183,7 +183,7 @@
         $resSinReciboCajaPpto = mysqli_query($linkbd, $sqlSinReciboCajaPpto);
         while ($rowSinReciboCajaPpto = mysqli_fetch_row($resSinReciboCajaPpto)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Sin recibo de caja");
@@ -198,7 +198,7 @@
         $resPptoNotasBanPpto = mysqli_query($linkbd, $sqlPptoNotasBanPpto);
         while ($rowPptoNotasBanPpto = mysqli_fetch_row($resPptoNotasBanPpto)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Notas bancarias");
@@ -214,7 +214,7 @@
         $resRecaudoTransferencia = mysqli_query($linkbd, $sqlRecaudoTransferencia);
         while ($rowRecaudoTransferencia = mysqli_fetch_row($resRecaudoTransferencia)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Recaudos Transferencias");
@@ -229,7 +229,7 @@
         $resspCumaribo = mysqli_query($linkbd, $queryspCumaribo);
         while ($rowspCumaribo = mysqli_fetch_row($resspCumaribo)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Recaudos servicios publicos Cumaribo");
@@ -245,7 +245,7 @@
         $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
         while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Egresos");
@@ -261,7 +261,7 @@
         $resRetencionEgresos = mysqli_query($linkbd, $sqlRetencionEgresos);
         while ($rowRetencionEgresos = mysqli_fetch_row($resRetencionEgresos)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Otros Egresos");
@@ -278,7 +278,7 @@
         $resRetencionOrdenPago = mysqli_query($linkbd, $sqlRetencionOrdenPago);
         while ($rowRetencionOrdenPago = mysqli_fetch_row($resRetencionOrdenPago)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Orden Pago");
@@ -294,7 +294,7 @@
         $resSP = mysqli_query($linkbd, $sqlSP);
         while ($rowSP = mysqli_fetch_row($resSP)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Recaudo servicios públicos");
@@ -310,7 +310,7 @@
         $resSPAntiguo = mysqli_query($linkbd, $sqlSPAntiguo);
         while ($rowSPAntiguo = mysqli_fetch_row($resSPAntiguo)) {
 
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "D");
             array_push($datos, "Recaudo servicios públicos");
@@ -321,7 +321,7 @@
             array_push($auxiliar, $datos);
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Recaudos consulta");
@@ -330,7 +330,7 @@
         array_push($datos, $totalRecaudosConsulta);
         array_push($auxiliar, $datos);
 
-        $datos = array();
+        $datos = [];
 
         $totalRecaudos = $totalSuperavit + $totalReservas + $totalRecaudosConsulta;
 
@@ -341,7 +341,7 @@
         array_push($datos, $totalRecaudos);
         array_push($auxiliar, $datos);
 
-        $datos = array();
+        $datos = [];
 
         $saldoPorRecaudar = $definitivo - $totalRecaudos;
 

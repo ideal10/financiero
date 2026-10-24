@@ -37,7 +37,7 @@
 	// 		'',
 	// 		''
 	// 	)";
-		
+
 	// 	mysqli_query($linkbd, $sqlInsert);
 	// 	$i +=1;
 	// }

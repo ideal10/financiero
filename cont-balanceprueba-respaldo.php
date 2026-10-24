@@ -76,7 +76,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<td class="saludo1">Nivel:</td>
 				<td><select name="nivel" id="nivel">
 						<?php
-						$niveles = array();
+						$niveles = [];
 						$link = conectar_bd();
 						$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 						// echo $sqlr;

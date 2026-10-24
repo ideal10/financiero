@@ -77,10 +77,10 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			$this->SetY(-13);
 			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-		
+
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -94,9 +94,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------

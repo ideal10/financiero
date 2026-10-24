@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			$modlec = array('', 'Archivo Plano', 'Codigo de Barras');
+			$modlec = ['', 'Archivo Plano', 'Codigo de Barras'];
 			while ($row = mysql_fetch_row($resp)) {
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {

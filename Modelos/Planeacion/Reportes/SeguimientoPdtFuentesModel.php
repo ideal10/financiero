@@ -3,7 +3,7 @@ require "Modelos/Planeacion/Reportes/SeguimientoPdtModel.php";
 class SeguimientoPdtFuentesModel extends Mysql {
     private $seguimiento;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->seguimiento = new SeguimientoPdtModel();
     }

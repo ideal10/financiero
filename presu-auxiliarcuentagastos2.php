@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Reducciones</b></td><td></td><td style='text-align:right'>$" . number_format($totentReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentReduccion - $$totsalReduccion, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Reducciones</b></td><td></td><td style='text-align:right'>$" . number_format($totentReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentReduccion - ${$totsalReduccion}, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 			$queryTraslados = "SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo";
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 
 			$totalRPEnt = 0;
 			$totalRPSal = 0;
-			$arregloRP = array();
+			$arregloRP = [];
 			$i = 0;
 			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND HNP.estado='P' AND NOT(HNR.estado='N' OR HNR.estado='R')),(SELECT SUM(RDN.valor) FROM pptorp RN,pptorp_detalle RDN where  RN.vigencia=$vigencia AND (RN.tipo_mov='401' OR RN.tipo_mov='402') AND RDN.cuenta='$numCuenta' AND RDN.consvigencia=RN.consvigencia AND RN.consvigencia=R.consvigencia AND (RDN.tipo_mov='401' OR RDN.tipo_mov='402') AND RDN.vigencia=$vigencia  AND NOT(RN.estado='N') AND RDN.valor>0 AND RN.fecha BETWEEN '$fechaf' AND '$fechaf2' ),(SELECT SUM(TDN.valor) FROM tesoordenpago TN,tesoordenpago_det TDN WHERE TN.id_rp=R.consvigencia AND TN.vigencia=$vigencia AND TN.tipo_mov='401' AND TN.id_orden=TDN.id_orden AND TDN.tipo_mov='401' AND NOT(TN.estado='N') AND TDN.cuentap='$numCuenta' AND TN.fecha BETWEEN '$fechaf' AND '$fechaf2') FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
 			//echo $queryTraslados;
@@ -568,12 +568,12 @@ date_default_timezone_set("America/Bogota");
 					echo "";
 				else {
 					while ($row = mysql_fetch_array($result)) {
-						$arregloEgresosNom[] = @array(
+						$arregloEgresosNom[] = @[
 							"id" => "$row[3]",
 							"concepto" => "Egreso de nomina",
 							"valor" => "$row[2]",
 							"fecha" => "$row[4]"
-						);
+						];
 						echo "<tr class='$iter'>";
 						echo "<td>Cuenta por Pagar</td>";
 						echo "<td>$row[0]</td>";

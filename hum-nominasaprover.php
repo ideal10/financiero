@@ -148,8 +148,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					//$_POST[fecha]=$fec; 
 
 				}
-				$pf[] = array();
-				$pfcp = array();
+				$pf[] = [];
+				$pfcp = [];
 				?>
 				<table class="inicio" align="center">
 					<tr>
@@ -215,9 +215,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</td>
 						<?php
 						if (!$_POST[oculto]) {
-							$_POST[diast] = array();
-							$_POST[devengado] = array();
-							$_POST[empleados] = array();
+							$_POST[diast] = [];
+							$_POST[devengado] = [];
+							$_POST[empleados] = [];
 						}
 
 						$linkbd = conectar_bd();

@@ -22,7 +22,7 @@
         private $intPaginas;
         private $intPaginaNow;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -526,7 +526,7 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                 }
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function getCuentasBancoTransito(){
             $con = new Mysql();

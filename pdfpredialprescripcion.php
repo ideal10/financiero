@@ -10,7 +10,7 @@
 	{
 
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{	
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -36,7 +36,7 @@
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
+
 			//*****************************************************************************************************************************
 			$this->SetFont('Helvetica','B',14);
 			$this->SetY(10);
@@ -49,23 +49,23 @@
 			$this->Cell(149,20,'PRESCRIPCIONES IMPUESTO PREDIAL',0,0,'C'); 
 			//************************************
 			$this->SetFont('Helvetica','B',10);
-			
+
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->multiCell(110.7,7,'PRESCRIPCION PREDIO: '.$_POST['codcat'],'T','L');
-			
+
 			$this->SetY(27);
 			$this->Cell(161.1);
 			$this->Cell(37.8,14,'','TL',0,'L');
-			
+
 			$this->SetY(28.5);
 			$this->Cell(161);
 			$this->Cell(38,5,'NUMERO','B',0,'C');
-			
+
 			$this->SetY(34.5);
 			$this->Cell(161);
 			$this->Cell(38,5,''.$_POST['idpres'],'0',0,'C');
-			
+
 			//$this->SetY(35.5);
 			//$this->Cell(162);
 			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -79,11 +79,11 @@
 			//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
 			$this->SetFont('times','B',10);
 			$this->ln(2);
-			
+
 			//************************	***********************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Helvetica','I',10);

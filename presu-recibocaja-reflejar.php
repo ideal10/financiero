@@ -540,9 +540,9 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST[dcoding]);
 						unset($_POST[dncoding]);
 						unset($_POST[dvalores]);
-						$_POST[dcoding] = array();
-						$_POST[dncoding] = array();
-						$_POST[dvalores] = array();
+						$_POST[dcoding] = [];
+						$_POST[dncoding] = [];
+						$_POST[dvalores] = [];
 						if ($_POST[tcobrorecibo] == 'S') {
 							$_POST[dcoding][] = $_POST[cobrorecibo];
 							$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
@@ -602,9 +602,9 @@ date_default_timezone_set("America/Bogota");
 
 						break;
 					case 2:	//***********INDUSTRIA Y COMERCIO
-						$_POST[dcoding] = array();
-						$_POST[dncoding] = array();
-						$_POST[dvalores] = array();
+						$_POST[dcoding] = [];
+						$_POST[dncoding] = [];
+						$_POST[dvalores] = [];
 						$_POST[trec] = 'INDUSTRIA Y COMERCIO';
 						if ($_POST[tcobrorecibo] == 'S') {
 							$_POST[dcoding][] = $_POST[cobrorecibo];
@@ -625,9 +625,9 @@ date_default_timezone_set("America/Bogota");
 					case 3:	//*****************otros recaudos *******************
 						$_POST[trec] = 'OTROS RECAUDOS';
 						$sqlr = "select *from tesorecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
-						$_POST[dcoding] = array();
-						$_POST[dncoding] = array();
-						$_POST[dvalores] = array();
+						$_POST[dcoding] = [];
+						$_POST[dncoding] = [];
+						$_POST[dvalores] = [];
 						if ($_POST[tcobrorecibo] == 'S') {
 							$_POST[dcoding][] = $_POST[cobrorecibo];
 							$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
@@ -747,7 +747,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>
 											despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
 											document.form2.vguardar.value='1';
-											
+
 										</script>";
 
 							echo "

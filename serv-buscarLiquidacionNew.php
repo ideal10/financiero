@@ -181,7 +181,7 @@ if (!checkPermisoLegacy("r", "serv-buscarLiquidacionNew.php")) {
 
 				if (isset($_POST['nombreUsuario']) && ($_POST['nombreUsuario'] <> "")) {
 
-					$nombredividido = array();
+					$nombredividido = [];
 					$nombredividido = explode(" ", $_POST['nombreUsuario']);
 
 					for ($i = 0; $i < count($nombredividido); $i++) {

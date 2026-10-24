@@ -311,12 +311,12 @@ date_default_timezone_set("America/Bogota");
                             case 3: ///*****************otros recaudos *******************
                                 $_POST['trec'] = 'OTROS RECAUDOS';
                                 $sqlr = "SELECT * FROM tesosinrecaudos_det WHERE tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo] AND 3=$_POST[tiporec]";
-                                $_POST['dcoding'] = array();
-                                $_POST['dncoding'] = array();
-                                $_POST['dvalores'] = array();
-                                $_POST['dnSeccion'] = array();
-                                $_POST['dSeccion'] = array();
-                                $_POST['dCuentaPres'] = array();
+                                $_POST['dcoding'] = [];
+                                $_POST['dncoding'] = [];
+                                $_POST['dvalores'] = [];
+                                $_POST['dnSeccion'] = [];
+                                $_POST['dSeccion'] = [];
+                                $_POST['dCuentaPres'] = [];
                                 $res = mysqli_query($linkbd, $sqlr);
                                 while ($row = mysqli_fetch_row($res)) {
                                     $_POST['dcoding'][] = $row[2];

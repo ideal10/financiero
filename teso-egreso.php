@@ -405,9 +405,9 @@ date_default_timezone_set("America/Bogota");
 	//*********** cuenta origen va al credito y la destino al debito
 	if (!$_POST['oculto']) {
 		$_POST['vigencia'] = $vigusu;
-		$_POST['valauto'] = array();
-		$_POST['salauto'] = array();
-		$_POST['agrega'] = array();
+		$_POST['valauto'] = [];
+		$_POST['salauto'] = [];
+		$_POST['agrega'] = [];
 		$_POST['selectipo'] = "rp";
 		$sqlr = "select *from cuentapagar where estado='S' ";
 		$res = mysqli_query($linkbd, $sqlr);
@@ -785,15 +785,15 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							if ($_POST['brp'] == '1') {
 								//$_POST[brp]=0;
 								//*** busca contenido del rp
-								$_POST['dcuentas'] = array();
-								$_POST['dregalias'] = array();
-								$_POST['dncuentas'] = array();
-								$_POST['dvalores'] = array();
-								$_POST['dvaloresoc'] = array();
-								$_POST['drecursos'] = array();
-								$_POST['rubros'] = array();
-								$_POST['dnrecursos'] = array();
-								$_POST['inicios'] = array();
+								$_POST['dcuentas'] = [];
+								$_POST['dregalias'] = [];
+								$_POST['dncuentas'] = [];
+								$_POST['dvalores'] = [];
+								$_POST['dvaloresoc'] = [];
+								$_POST['drecursos'] = [];
+								$_POST['rubros'] = [];
+								$_POST['dnrecursos'] = [];
+								$_POST['inicios'] = [];
 								$sqlr = "select *from pptorp_detalle where pptorp_detalle.consvigencia=(select pptorp.consvigencia from pptorp where consvigencia=" . $_POST['rp'] . " and pptorp.vigencia=$_POST[vigencia] and pptorp.tipo_mov='201') and pptorp_detalle.vigencia=$_POST[vigencia] and pptorp_detalle.tipo_mov='201' ";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($r = mysql_fetch_row($res)) {
@@ -1330,8 +1330,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					</div>
 				</div>
 				<?php
-				$_POST['sinConta'] = array();
-				$_POST['conceptosContables'] = array();
+				$_POST['sinConta'] = [];
+				$_POST['conceptosContables'] = [];
 				$nametab = '';
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sq = "SELECT regalias FROM pptocuentas WHERE cuenta='" . $_POST['dcuentas'][$x] . "'";
@@ -1398,8 +1398,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					</div>
 				<?php
 				}
-				$_POST['conceptosHermanos'] = array();
-				$_POST['nombreConceptosHermanos'] = array();
+				$_POST['conceptosHermanos'] = [];
+				$_POST['nombreConceptosHermanos'] = [];
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='" . $_POST['conceptosContables'][$_POST['dcuentas'][$x]] . "' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
 					$res = mysqli_query($linkbd_v7, $sqlrH);
@@ -1517,13 +1517,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				if ($_POST['cxp'] != '') {
 					if ($_POST['tipomovimiento'] == '201') {
 
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['dvaloresoc'] = array();
-						$_POST['drecursos'] = array();
-						$_POST['rubros'] = array();
-						$_POST['dnrecursos'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['dvaloresoc'] = [];
+						$_POST['drecursos'] = [];
+						$_POST['rubros'] = [];
+						$_POST['dnrecursos'] = [];
 						$sqlr = "select *from pptorp_detalle where pptorp_detalle.consvigencia=$_POST[rp] and pptorp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
 
 						$res = mysql_query($sqlr, $linkbd);
@@ -1542,13 +1542,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					} else if ($_POST['tipomovimiento'] == '401') {
 						//$_POST[brp]=0;
 						//*** busca contenido del rp
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['dvaloresoc'] = array();
-						$_POST['drecursos'] = array();
-						$_POST['rubros'] = array();
-						$_POST['dnrecursos'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['dvaloresoc'] = [];
+						$_POST['drecursos'] = [];
+						$_POST['rubros'] = [];
+						$_POST['dnrecursos'] = [];
 						$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[cxp] and tipo_mov='201' ";
 						// echo $sqlr;
 						$res = mysql_query($sqlr, $linkbd);
@@ -1716,7 +1716,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								mysql_query($sql, $linkbd);
 							}
 						}
-						$arreglocuenta = array();
+						$arreglocuenta = [];
 						for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
 							if ($opcion == "1") {
 								$valneto = 0;
@@ -1889,7 +1889,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												}
 											}
 											//CONCEPTO DE PAGO******
-											$cuentas = array();
+											$cuentas = [];
 											if ($_POST['destcompra'] == '01') {
 												$sqlr = "select ccontable from almdestinocompra_det where codigo='" . $_POST['destcompra'] . "'";
 												$respa = mysql_query($sqlr, $linkbd);

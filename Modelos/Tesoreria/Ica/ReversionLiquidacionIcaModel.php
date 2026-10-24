@@ -12,7 +12,7 @@ class ReversionLiquidacionIcaModel extends Mysql
     private string $yearLiquidacion;
     private string $yearReversion;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -75,12 +75,12 @@ class ReversionLiquidacionIcaModel extends Mysql
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $rowIndustria,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        ); 
+        ]; 
     }
 
     public function getDetalleLiquidacionById(int $id)
@@ -175,16 +175,16 @@ class ReversionLiquidacionIcaModel extends Mysql
                 HelperVarios::auditoria($this->liquidacionId, "reversar");
 
                 $this->commit();
-                return array("status" => true, "msg" => "Reversión realizada con exito");
+                return ["status" => true, "msg" => "Reversión realizada con exito"];
             }else{
-                return array("status" => false, "msg" => "Se debe parametrizar la cuenta DEFICIT para reversar otras vigencias");
+                return ["status" => false, "msg" => "Se debe parametrizar la cuenta DEFICIT para reversar otras vigencias"];
             } 
 
 
-        } catch (Exception $e) {
+        } catch (Exception) {
             $this->rollBack();
             //return array("status" => false, "msg" => $e->getMessage());
-            return array("status" => false, "msg" => "Error al guardar reversar liquidación ICA");
+            return ["status" => false, "msg" => "Error al guardar reversar liquidación ICA"];
         }
     }
 }

@@ -209,8 +209,8 @@ date_default_timezone_set("America/Bogota");
     }
     $sqlr = "select * from admbloqueoanio";
     $res = mysqli_query($linkbd_V7, $sqlr);
-    $_POST['anio'] = array();
-    $_POST['bloqueo'] = array();
+    $_POST['anio'] = [];
+    $_POST['bloqueo'] = [];
     while ($row = mysqli_fetch_row($res)) {
         $_POST['anio'][] = $row[0];
         $_POST['bloqueo'][] = $row[1];
@@ -303,26 +303,26 @@ date_default_timezone_set("America/Bogota");
         <input type="hidden" name="anioact" id="anioact" value="<?php echo $_POST['anioact'] ?>">
         <input type="hidden" name="bloqueo[]" id="bloqueo[]" value="<?php echo $_POST['bloqueo'] ?>">
         <?php
-        $_POST['dcuentas'] = array();
-        $_POST['dvaloresoc'] = array();
-        $_POST['dvalores'] = array();
-        $_POST['dncuentas'] = array();
-        $_POST['dvigenciaGasto'] = array();
-        $_POST['dseccion_presupuestal'] = array();
-        $_POST['dtipo_gasto'] = array();
-        $_POST['ddivipola'] = array();
-        $_POST['dchip'] = array();
-        $_POST['rubros'] = array();
-        $_POST['inicios'] = array();
-        $_POST['drecursos'] = array();
-        $_POST['productoServicio'] = array();
-        $_POST['indicador_producto'] = array();
-        $_POST['medio_pago'] = array();
-        $_POST['bpim'] = array();
-        $_POST['dnrecursos'] = array();
-        $_POST['sector'] = array();
-        $_POST['dcuentasCheck'] = array();
-        $_POST['nombreSector'] = array();
+        $_POST['dcuentas'] = [];
+        $_POST['dvaloresoc'] = [];
+        $_POST['dvalores'] = [];
+        $_POST['dncuentas'] = [];
+        $_POST['dvigenciaGasto'] = [];
+        $_POST['dseccion_presupuestal'] = [];
+        $_POST['dtipo_gasto'] = [];
+        $_POST['ddivipola'] = [];
+        $_POST['dchip'] = [];
+        $_POST['rubros'] = [];
+        $_POST['inicios'] = [];
+        $_POST['drecursos'] = [];
+        $_POST['productoServicio'] = [];
+        $_POST['indicador_producto'] = [];
+        $_POST['medio_pago'] = [];
+        $_POST['bpim'] = [];
+        $_POST['dnrecursos'] = [];
+        $_POST['sector'] = [];
+        $_POST['dcuentasCheck'] = [];
+        $_POST['nombreSector'] = [];
         if ($_POST['orden'] != '') {
             //*** busca detalle cdp
             $sqlr = "select *from tesoordenpago where id_orden=$_POST[orden] AND tipo_mov='201'";
@@ -730,16 +730,16 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         if ($_POST['oculto'] != '2') {
                             $totaldes = 0;
-                            $_POST['dndescuentos'] = array();
-                            $_POST['ddescuentos'] = array();
-                            $_POST['dporcentajes'] = array();
-                            $_POST['ddesvalores'] = array();
-                            $_POST['codigos'] = array();
+                            $_POST['dndescuentos'] = [];
+                            $_POST['ddescuentos'] = [];
+                            $_POST['dporcentajes'] = [];
+                            $_POST['ddesvalores'] = [];
+                            $_POST['codigos'] = [];
 
-                            $gdndescuentos = array();
-                            $gddescuentos = array();
-                            $gdporcentajes = array();
-                            $gddesvalores = array();
+                            $gdndescuentos = [];
+                            $gddescuentos = [];
+                            $gdporcentajes = [];
+                            $gddesvalores = [];
                             $cr = 0;
                             $sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
                             $resd = mysqli_query($linkbd_V7, $sqlr);
@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
         {
             $linkbd_V7 = conectar_v7();
             $linkbd_V7->set_charset("utf8");
-            $arreglocuenta = array();
+            $arreglocuenta = [];
             $total = 0;
             $sqlRete = "SELECT id_retencion, valor, porcentaje FROM tesoordenpago_retenciones WHERE id_orden = '$orden' ";
             $resRete = mysqli_query($linkbd_V7, $sqlRete);

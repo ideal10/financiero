@@ -7,7 +7,7 @@
     class indicativoController extends indicativoModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -33,20 +33,20 @@
                         $id = str_replace("IP","",$indicadorProductoId);
                         if ($this->existeIndicadorProducto($id) == 0) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "El indicador con ID $indicadorProductoId no existe, en la fila $i.");
+                            $arrResponse = ["status" => false, "msg" => "El indicador con ID $indicadorProductoId no existe, en la fila $i."];
                             goto salir;
                         }
                     }
                     else {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en la abreviación del indicador producto en la fila $i.");
+                        $arrResponse = ["status" => false, "msg" => "Error en la abreviación del indicador producto en la fila $i."];
                         goto salir;
                     }
                     
                     $tipoAcumulacion = strtolower($hojaDatos->getCell("B$i")->getValue());
                     if ($tipoAcumulacion != "acumulativo" && $tipoAcumulacion != "no acumulativo") {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "El tipo de acumulación no es válido, en la fila $i.");
+                        $arrResponse = ["status" => false, "msg" => "El tipo de acumulación no es válido, en la fila $i."];
                         goto salir;
                     }
 
@@ -58,7 +58,7 @@
                         
                         if ($this->existeBpin($bpins[$key]) == 0) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "El BPIN $bpin no existe, en la fila $i.");
+                            $arrResponse = ["status" => false, "msg" => "El BPIN $bpin no existe, en la fila $i."];
                             goto salir;
                         }
                     }
@@ -174,7 +174,7 @@
             
                 if ($error == false) {
                     $this->savePlanIndicativo($pdtId, $data);
-                    $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                    $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

@@ -194,11 +194,11 @@ date_default_timezone_set("America/Bogota");
 		$_POST['objeto'] = $row[7];
 		$_POST['numero'] = $row[2];
 	}
-	$_POST['dcuentas'] = array();
-	$_POST['dncuentas'] = array();
-	$_POST['dgastos'] = array();
-	$_POST['dcfuentes'] = array();
-	$_POST['dfuentes'] = array();
+	$_POST['dcuentas'] = [];
+	$_POST['dncuentas'] = [];
+	$_POST['dgastos'] = [];
+	$_POST['dcfuentes'] = [];
+	$_POST['dfuentes'] = [];
 	$sqlr = "select distinct *from  pptocdp_detalle where  pptocdp_detalle.consvigencia=$_POST[ncomp] and pptocdp_detalle.vigencia='" . $vigusu . "' AND pptocdp_detalle.tipo_mov='$codMovimiento' ORDER BY CUENTA ";
 	$res = mysqli_query($linkbd, $sqlr);
 	$_POST['agregadet'] = '';
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sql = "SELECT tipo_mov FROM pptocdp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
 						$resultMov = mysqli_query($linkbd, $sql);
-						$movimientos = array();
+						$movimientos = [];
 						$movimientos["201"]["nombre"] = "201-Documento de Creacion";
 						$movimientos["201"]["estado"] = "";
 						$movimientos["401"]["nombre"] = "401-Reversion Total";

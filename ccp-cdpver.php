@@ -227,19 +227,19 @@ date_default_timezone_set("America/Bogota");
         $_POST['codigoproy'] = $rowProy[0];
         $_POST['nproyecto'] = $rowProy[1];
 
-        $_POST[dcuentas]      = array();
-        $_POST[dncuentas]     = array();
-        $_POST[dgastos]       = array();
-        $_POST[dServProduct]  = array();
-        $_POST[dnServProduct] = array();
-        $_POST[dIndicador]    = array();
-        $_POST[dnIndicador]   = array();
-        $_POST[dfuentes]      = array();
-        $_POST[dnfuentes]      = array();
-        $_POST[codVigenciag]  = array();
-        $_POST[nomVigenciag]  = array();
-        $_POST[codPoliticap]  = array();
-        $_POST[nomPoliticap]  = array();
+        $_POST[dcuentas]      = [];
+        $_POST[dncuentas]     = [];
+        $_POST[dgastos]       = [];
+        $_POST[dServProduct]  = [];
+        $_POST[dnServProduct] = [];
+        $_POST[dIndicador]    = [];
+        $_POST[dnIndicador]   = [];
+        $_POST[dfuentes]      = [];
+        $_POST[dnfuentes]      = [];
+        $_POST[codVigenciag]  = [];
+        $_POST[nomVigenciag]  = [];
+        $_POST[codPoliticap]  = [];
+        $_POST[nomPoliticap]  = [];
 
         $sqlr = "SELECT DISTINCT * FROM ccpetcdp_detalle WHERE ccpetcdp_detalle.consvigencia = $_POST[ncomp] AND ccpetcdp_detalle.vigencia='" . $vigusu . "' AND ccpetcdp_detalle.tipo_mov = '$codMovimiento' ORDER BY CUENTA ";
 
@@ -333,7 +333,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $sql = "SELECT tipo_mov FROM ccpetcdp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
                         $resultMov = mysql_query($sql, $linkbd);
-                        $movimientos = array();
+                        $movimientos = [];
                         $movimientos["201"]["nombre"] = "201-Documento de Creacion";
                         $movimientos["201"]["estado"] = "";
                         $movimientos["401"]["nombre"] = "401-Reversion Total";

@@ -160,7 +160,7 @@
             $titulos = strtoupper($rowEmp['titulos']);
             $imagenes = $rowEmp['imgnombre'] ? "informacion/imagenes/".$rowEmp['imgnombre'] : "";
             $txtarchivo = "informacion/archivos/".$rowEmp['texnombre'];
-            $arcadjunto = $rowEmp['adjunto'] ? $rowEmp['adjunto'] : "";
+            $arcadjunto = $rowEmp['adjunto'] ?: "";
             $nombreLink = $rowEmp['link'];
 
             $tipoletratitulo = $rowEmp['tipoletrat'];
@@ -188,7 +188,7 @@
                     $_POST['gradescr'] .= str_replace('<br />', '', nl2br($linea));
                 }
                 fclose($ar);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 $_POST['gradescr'] = "No se pudo abrir el archivo";
             }
         ?>

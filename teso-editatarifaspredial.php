@@ -245,22 +245,22 @@ date_default_timezone_set("America/Bogota");
 			$_POST['valor'] = 0;
 		}
 		if ($_POST['chacuerdo'] == '2') {
-			$_POST['dcuentas'] = array();
-			$_POST['dncuetas'] = array();
-			$_POST['dingresos'] = array();
-			$_POST['dgastos'] = array();
-			$_POST['arreglotipo'] = array();
-			$_POST['arreglorango'] = array();
-			$_POST['dtcuentascod'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuetas'] = [];
+			$_POST['dingresos'] = [];
+			$_POST['dgastos'] = [];
+			$_POST['arreglotipo'] = [];
+			$_POST['arreglorango'] = [];
+			$_POST['dtcuentascod'] = [];
 			$_POST['diferencia'] = 0;
 			$_POST['cuentagas'] = 0;
 			$_POST['cuentaing'] = 0;
 		}
 		if ($_POST['buscav'] == '1') {
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "select *from tesotarifaspredial where vigencia=" . $_POST['bvigencia'] . " order by tipo,estratos";
 
 			$res = mysqli_query($linkbd, $sqlr);

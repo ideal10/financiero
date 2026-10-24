@@ -264,7 +264,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			}
 			$sqlr = "select T.id_egreso, T.concepto, T.valortotal, T.estado, T.valorpago, T.retenciones from tesoegresos T  $queryDate group by T.id_egreso";
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$resultadoSuma = 0.0;

@@ -43,10 +43,10 @@
 			if(!empty($_SESSION)){
 				$id = strClean($_POST['codigo']);
 				$request = $this->selectData($id);
-				$arrData = array(
+				$arrData = [
 					"status"=>true,
 					"data"=>$request
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -121,7 +121,7 @@
 			$request['planacarchivosad'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			
 
-			return array("consecutivos"=>$request);
+			return ["consecutivos"=>$request];
 		}
 		public function iniTipoRadica(){
 			if(!empty($_SESSION)){
@@ -133,7 +133,7 @@
 			$sql = "SELECT codigo, nombre, dias, tdias, slectura, adjunto, clasificacion  FROM plantiporadicacion WHERE estado = 'S' AND radotar = 'RA' ORDER BY nombre ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
-			$tiposPQR = array( 
+			$tiposPQR = [ 
 				"N" => "N - Ninguno",
 				"P" => "P - Petición",
 				"Q" => "Q - Queja",
@@ -141,17 +141,17 @@
 				"S" => "S - Sugerencia",
 				"D" => "D - Denuncia",
 				"F" => "F - Felicitación"
-			);
+			];
 			for ($i = 0; $i < $total; $i++) {
-				$request[$i]['tipoPQR'] = isset($tiposPQR[$request[$i]['clasificacion']]) ? $tiposPQR[$request[$i]['clasificacion']] : $request[$i]['clasificacion'];
+				$request[$i]['tipoPQR'] = $tiposPQR[$request[$i]['clasificacion']] ?? $request[$i]['clasificacion'];
 			}
 			return $request;
 		}
 		public function iniTerceros(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"terceros" =>$this->selectTerceros()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -163,9 +163,9 @@
 		}
 		public function iniFuncionarios(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"funcionarios" =>$this->selectFuncionarios()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -259,10 +259,10 @@
 			foreach ($listaFuncionarios as $index => $funcionario) {
 				$estado = ($gestado == "LN") ? "LN" : (($funcionario['funResponsable'] == '1') ? 'AN' : 'LN');
 				$numid = selconsecutivo('planacresponsables', 'codigo');
-				$documento = isset($funcionario['funDocumento']) ? $funcionario['funDocumento'] : '';
-				$codcargo = isset($funcionario['funCodCargo']) ? $funcionario['funCodCargo'] : '';
-				$dependencia = isset($funcionario['funDependencia']) ? $funcionario['funDependencia'] : '';
-				$responsable = isset($funcionario['funResponsable']) ? $funcionario['funResponsable'] : '';
+				$documento = $funcionario['funDocumento'] ?? '';
+				$codcargo = $funcionario['funCodCargo'] ?? '';
+				$dependencia = $funcionario['funDependencia'] ?? '';
+				$responsable = $funcionario['funResponsable'] ?? '';
 				$sql = sprintf(
 					"INSERT INTO planacresponsables (codigo, codradicacion, fechasig, fechares, usuarioasig, usuariocon, estado, archivos, respuesta, codcargo, tipot, consulta, idhistory, horasig, horresp, proceso, dependencia, estadores) VALUES ('%s', '%s', '%s', '', '%s', '%s', '%s', '', '', '%s', 'RA', '', '0', '%s', '', '', '%s', '%s')",
 					mysqli_real_escape_string($this->linkbd, $numid),
@@ -307,7 +307,7 @@
 				$vbemail = $_POST["bemail"];
 				$vbtelefono = $_POST["btelefono"];
 				$vbcelular = $_POST["bcelular"];
-				$vclistaFuncionarios = isset($_POST["clistaFuncionarios"]) ? json_decode($_POST["clistaFuncionarios"], true) : array();
+				$vclistaFuncionarios = isset($_POST["clistaFuncionarios"]) ? json_decode($_POST["clistaFuncionarios"], true) : [];
 				$vusuario = $_SESSION['cedulausu'];
 				$varchivoZip = $vaRadicado.'zip';
 				$vid = $this->idPlanacradicacion();
@@ -317,15 +317,15 @@
 				$date = DateTime::createFromFormat('h:i:sa', $horaFormateada);
 				$vaHora = ($date === false) ? "00:00:00" : $date->format('H:i:s');
 				$this->uploadFiles($_POST['txtRadicado'], $_FILES['archivos']);
-				$this->saveResponsables(array(
+				$this->saveResponsables([
 					"listafun" => json_encode($vclistaFuncionarios),
 					"numeror"=>$vaRadicado, 
 					"fechar"=>$vaFecha, 
 					"usuarior"=>$vusuario, 
 					"estado"=>$vestado, 
 					"horar"=>$vaHora
-				));
-				$request = $this->insertData(array(
+				]);
+				$request = $this->insertData([
 					"divipola"=>$vaDivipola, 
 					"numeror"=>$vaRadicado, 
 					"fechar"=>$vaFecha, 
@@ -348,11 +348,11 @@
 					"mrecepcion"=>$vaTipopqr, 
 					"id"=>$vid, 
 					"nombret"=>$vbnombre
-				));
+				]);
 				if(is_numeric($request) && $request > 0 ){
-					$arrResponse = array("status" => true, "msg" => "Datos guardados.");
+					$arrResponse = ["status" => true, "msg" => "Datos guardados."];
 				} else {
-					$arrResponse = array("status" => false, "msg" => "Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status" => false, "msg" => "Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
 			}

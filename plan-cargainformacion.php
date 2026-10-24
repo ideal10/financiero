@@ -1,6 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php 
- $allowedExts = array("gif", "jpeg", "jpg", "png");
+ $allowedExts = ["gif", "jpeg", "jpg", "png"];
  $temp = explode(".", $_FILES["file"]["name"]);
 $extension = end($temp);
 

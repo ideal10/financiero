@@ -41,14 +41,14 @@ if (!isset($_SESSION["usuario"])) {
 	{
 		session_start();
 		$_SESSION["vigencia"] = $vigencia;
-		$_SESSION["usuario"] = array();
+		$_SESSION["usuario"] = [];
 		$_SESSION["usuario"] = $user;
 		$_SESSION["perfil"] = $perf;
 		$_SESSION["idusuario"] = $idusu;
 		$_SESSION["nickusu"] = $nick;
 		$_SESSION["cedulausu"] = $cedusu;
 		$_SESSION["nivel"] = $niv;
-		$_SESSION["linkmod"] = array();
+		$_SESSION["linkmod"] = [];
 		if ($dirfoto == "") {
 			$dirfoto = "blanco.png";
 		}
@@ -66,8 +66,8 @@ if (!isset($_SESSION["usuario"])) {
 }
 function modificar_acentos($cadena)
 {
-	$no_permitidas = array("�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�");
-	$permitidas = array("&aacute;", "&eacute;", "&iacute;", "&oacute;", "&uacute;", "&Aacute;", "&Eacute;", "&Iacute;", "&Oacute;", "&Uacute;", "&ntilde;", "&Ntilde;");
+	$no_permitidas = ["�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�"];
+	$permitidas = ["&aacute;", "&eacute;", "&iacute;", "&oacute;", "&uacute;", "&Aacute;", "&Eacute;", "&Iacute;", "&Oacute;", "&Uacute;", "&ntilde;", "&Ntilde;"];
 	$texto = str_replace($no_permitidas, $permitidas, $cadena);
 	return $texto;
 }

@@ -20,7 +20,7 @@
                 $sql = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina,participacion)
                 VALUES('$intCodigo','$strNombre','$strTipo','S','$intRetencion','$isTerceros','$isIva','$strDestino','$isNomina', '$strParticipacion')";
                 mysqli_query($this->linkbd,$sql);
-                $request = array("id"=>mysqli_insert_id($this->linkbd),"codigo"=>$this->selectConsecutivo());
+                $request = ["id"=>mysqli_insert_id($this->linkbd),"codigo"=>$this->selectConsecutivo()];
             }else{
                 $request = "existe";
             }

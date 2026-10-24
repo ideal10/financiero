@@ -19,7 +19,7 @@
                 $nit = $row[0];
                 $rs = utf8_encode(strtoupper($row[1]));
             }
-			
+
 			if($_POST['estado'] != 'ACTIVO')
 			{
 				$this->StartTransform();
@@ -72,7 +72,7 @@
 			$this->SetY(34);
 			$this->SetX(169.5);
 			$this->Cell(35,5," FECHA: ".$_POST['fecha'],0,0,'L');
-			
+
 			//-----------------------------------------------------
 		}
 		public function Footer() 
@@ -87,7 +87,7 @@
 				$dirweb=utf8_encode(strtoupper($row[3]));
 				$coemail=utf8_encode(strtoupper($row[2]));
 			}
-			
+
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
@@ -113,14 +113,14 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	
+
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
@@ -158,7 +158,7 @@ EOD;
 	}
 	else {$pdf->Cell(4,5,' ',1,1,'C',true,'',0,false,'T','C');}
 	$pdf->RoundedRect(10, 52.5 ,195 , 25, 2,'1111');
-	
+
 	$pdf->ln(8);	
 	$pdf->Cell(156,6,'DESCRIPCION ','B',0,'C',false,'',0,false,'T','C');
 	$pdf->Cell(39,6,'VALOR ','LB',1,'C',false,'',1,false,'T','C');
@@ -166,11 +166,11 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	
-    
+
+
         $pdf->Cell(156,6,$_POST['descripcion'],0,0,'L',true,'',1,false,'T','C');
         $pdf->Cell(39,6,''.number_format($_POST['valorFactura'],2),'L',1,'R',true,'',1,false,'T','C');
-    
+
 
     $con=$con+1;   
 
@@ -182,7 +182,7 @@ EOD;
 		$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
  		$con=$con+1;   
 	}
-	
+
 	$niy=$pdf->Gety();
 	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );
 	$pdf->ln(5);
@@ -193,7 +193,7 @@ EOD;
 	else{
 		$pdf->SetFillColor(255,255,255);
 	}
-	
+
 	$pdf->ln(40);
 
 	$pdf->cell(60);

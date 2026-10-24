@@ -19,7 +19,7 @@
                 $arrAuto = json_decode($_POST['automotor'],true);
                 $arrTotales = json_decode($_POST['totales'],true);
                 if(empty($arrImpuestos)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos."];
                 }else{
                     $strFecha = strClean($_POST['fecha']);
                     $strConcepto = "Liquidacion de impuesto vehicular placa ".$arrAuto['placa'];
@@ -33,15 +33,15 @@
                                 $requestDet = $this->insertDet($request,$arrImpuestos,$arrAuto,$strVigencia);
                                 if($requestDet > 0){
                                     insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                                    $arrResponse = ["status"=>false,"msg"=>"Error al guardar vigencias."];
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                                $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }else{
                         $requestComp = setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$arrTotales['total'],87,1,true);
@@ -50,12 +50,12 @@
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrImpuestos,$arrAuto,$strVigencia);
                             if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                                $arrResponse = ["status"=>false,"msg"=>"Error al guardar vigencias."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                         }
                     }
                 }
@@ -82,9 +82,9 @@
                         $arrDetalle[$i]['selected'] = true;
                     }
                     $request['detalle'] = $arrDetalle;
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_impuesto_cab","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_impuesto_cab","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_impuesto_cab","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_impuesto_cab","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -113,7 +113,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -126,12 +126,12 @@
                     $request = $this->updateStatus($id);
                     if($request == 1){
                         insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                    $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -205,7 +205,7 @@
 
                                 $intTotal = $intInteresMora+$intSancion+$intImpuesto-$intImpuestoDesc;
                                 $arrIngresos = [$intVigencia == $intVigenciaActual ? 1 : 2,$intInteresMora > 0 ? 3 : 0,$intDescuento > 0 ? 4 : 0,$intSancion > 0 ? 5 : 0];
-                                $data = array(
+                                $data = [
                                     "vigencia"=>$intVigencia,
                                     "ingresos"=>$arrIngresos,
                                     "avaluo"=>$intAvaluo,
@@ -219,16 +219,16 @@
                                     "dias_mora"=>$intDiasMora,
                                     "total"=>$intTotal,
                                     "selected"=>1
-                                );
+                                ];
                                 array_push($arrImpuestos,$data);
                             }
                         }
-                        $arrResponse = array("status"=>true,"data"=>$arrImpuestos);
+                        $arrResponse = ["status"=>true,"data"=>$arrImpuestos];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"La fecha de matrícula es incorrecta.");
+                        $arrResponse = ["status"=>false,"msg"=>"La fecha de matrícula es incorrecta."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La placa no existe, inténte de nuevo.");
+                    $arrResponse = ["status"=>false,"msg"=>"La placa no existe, inténte de nuevo."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -267,13 +267,13 @@
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrDetalle,$data,$strVigencia);
                             if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                                $arrResponse = ["status"=>false,"msg"=>"Error al reflejar detalle."];
                                 break;
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar la declaración No. ".$intConsecutivo);
+                            $arrResponse = ["status"=>false,"msg"=>"Error al reflejar la declaración No. ".$intConsecutivo];
                             break;
                         }
                     }

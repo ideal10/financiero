@@ -140,13 +140,13 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if (!$_POST[oculto]) {
 		}
-		$listanomina = array();
-		$listames = array();
-		$listavigencia = array();
-		$listadocumento = array();
-		$listafuncionario = array();
-		$listanomdescuento = array();
-		$listavaldescuento = array();
+		$listanomina = [];
+		$listames = [];
+		$listavigencia = [];
+		$listadocumento = [];
+		$listafuncionario = [];
+		$listanomdescuento = [];
+		$listavaldescuento = [];
 		?>
 
 

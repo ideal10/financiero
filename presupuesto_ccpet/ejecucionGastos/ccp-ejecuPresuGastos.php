@@ -9,7 +9,7 @@
 
     $maxVersion = ultimaVersionGastosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -76,7 +76,7 @@
 
     function array_sort_by(&$arrIni, $col, $order)
     {
-        $arrAux = array();
+        $arrAux = [];
         foreach ($arrIni as $key=> $row)
         {
             $arrAux[$key] = is_object($row) ? $arrAux[$key] = $row->$col : $row[$col];
@@ -87,7 +87,7 @@
 
     if ($action == "datosIniciales") {
 
-        $seccionPresupuestal = array();
+        $seccionPresupuestal = [];
 
         $rubrosInicial = [];
         $cuentasFun = [];
@@ -101,7 +101,7 @@
             array_push($seccionPresupuestal, $row);
         }
 
-        $vigenciaGasto = array();
+        $vigenciaGasto = [];
 
         $sqlr = "SELECT codigo, nombre FROM ccpet_vigenciadelgasto ";
         $res = mysqli_query($linkbd, $sqlr);
@@ -186,7 +186,7 @@
             20. nombre CPC
         */
 
-        $detalles = array();
+        $detalles = [];
         $maxVersion = ultimaVersionIngresosCCPET();
 
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET["fechaIni"], $fecha);
@@ -233,7 +233,7 @@
             do{
                 if ($_POST["cuentas"][$x][2] == 'A'){
 
-                    $datos = array();
+                    $datos = [];
                     $presuInicial = 0;
                     $adicion = 0;
                     $reduccion = 0;
@@ -335,13 +335,13 @@
                 }
                 else if ($_POST['cuentas'][$x][2] == 'C') {
 
-                    $datosBase = array();
+                    $datosBase = [];
 
                     $sqlPresupuestoInicial = "SELECT fuente, seccion_presupuestal, vigencia_gasto, medio_pago, SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND seccion_presupuestal LIKE '$secPresu' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin') AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, vigencia_gasto, medio_pago";
                     $resPresupuestoInicial = mysqli_query($linkbd, $sqlPresupuestoInicial);
                     while ($rowPresupuestoInicial = mysqli_fetch_row($resPresupuestoInicial)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
                         
                         if ($rowPresupuestoInicial) {
                             
@@ -359,13 +359,13 @@
                     }
                     //ADICIÓN
 
-                    $adicion = array();
+                    $adicion = [];
 
                     $sqlAdiciones = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                     $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
                     while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowAdiciones) {
 
@@ -388,7 +388,7 @@
 
                         if ($result == -1){
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'C');
                             array_push($prueba, $adicion[$i][2]); //vigencia gasto
@@ -407,13 +407,13 @@
                     }
 
                     //Reducción
-                    $reduccion = array();
+                    $reduccion = [];
 
                     $sqlReduccion = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                     $resReduccion = mysqli_query($linkbd, $sqlReduccion);
                     while ($rowReduccion = mysqli_fetch_row($resReduccion)){
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowReduccion){
                             array_push($datos2, $_POST['cuentas'][$x][0]); //cuenta
@@ -435,7 +435,7 @@
                         
                         if ($result == -1){
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'C');
                             array_push($prueba, $reduccion[$i][2]); //vigencia gasto
@@ -455,13 +455,13 @@
                     }
 
                     //Credito
-                    $credito = array();
+                    $credito = [];
 
                     $sqlCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                     $resCredito = mysqli_query($linkbd, $sqlCredito);
                     while ($rowCredito = mysqli_fetch_row($resCredito)){
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowCredito){
                             array_push($datos2, $_POST['cuentas'][$x][0]); //cuenta
@@ -483,7 +483,7 @@
                         
                         if ($result == -1){
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'C');
                             array_push($prueba, $credito[$i][2]); //vigencia gasto
@@ -505,13 +505,13 @@
 
                     //contracredito
 
-                    $contraCredito = array();
+                    $contraCredito = [];
 
                     $sqlContraCredito = "SELECT fuente, seccion_presupuestal, codigo_vigenciag, medio_pago, SUM(valor) FROM ccpet_traslados WHERE cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresu' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND estado = 'S' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY fuente, seccion_presupuestal, codigo_vigenciag, medio_pago";
                     $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
                     while ($rowContraCredito = mysqli_fetch_row($resContraCredito)){
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowContraCredito){
                             array_push($datos2, $_POST['cuentas'][$x][0]); //cuenta
@@ -533,7 +533,7 @@
                         
                         if ($result == -1){
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'C');
                             array_push($prueba, $contraCredito[$i][2]); //vigencia gasto
@@ -561,14 +561,14 @@
                     }
                     //cdp
 
-                    $cdp = array();
+                    $cdp = [];
                 
                     $sqlCdp = "SELECT TB2.fuente, TB2.seccion_presupuestal, TB2.codigo_vigenciag, TB2.medio_pago, SUM(TB2.valor), TB2.productoservicio, TB2.vigencia FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND TB1.tipo_mov = '201' AND TB2.tipo_mov = '201' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.fuente,TB2.productoservicio";
                     
                     $resCdp = mysqli_query($linkbd, $sqlCdp);
                     while ($rowCdp = mysqli_fetch_row($resCdp)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowCdp){
                             
@@ -599,7 +599,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $cdp[$i][2]); //vigencia gasto
@@ -625,13 +625,13 @@
                     }
 
                     //rp 
-                    $rp = array();
+                    $rp = [];
 
                     $sqlRp = "SELECT TB2.fuente, TB2.seccion_presupuestal, TB2.codigo_vigenciag, TB2.medio_pago, SUM(TB2.valor), TB2.productoservicio, TB1.consvigencia, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND (TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND (TB1.vigencia = '$vigenciaIni' OR TB1.vigencia = '$vigenciaFin')  AND TB2.seccion_presupuestal LIKE '$secPresu' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '".$_POST['cuentas'][$x][0]."' AND TB1.tipo_mov = '201' AND TB2.tipo_mov = '201' AND TB2.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.fuente,TB2.productoservicio";             
                     $resRp = mysqli_query($linkbd, $sqlRp);
                     while ($rowRp = mysqli_fetch_row($resRp)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowRp) {
 
@@ -662,7 +662,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $rp[$i][2]); //vigencia gasto
@@ -688,13 +688,13 @@
                     }
 
                     //CXP
-                    $cxp = array();
+                    $cxp = [];
 
                     $sqlCxp = "SELECT DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.productoservicio FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND CAB.estado != 'R' AND CAB.estado != 'N' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.productoservicio";
                     $resCxp = mysqli_query($linkbd, $sqlCxp);
                     while ($rowCxp = mysqli_fetch_row($resCxp)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowCxp) {
 
@@ -719,7 +719,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $cxp[$i][2]); //vigencia gasto
@@ -746,13 +746,13 @@
                     }
 
                     // cxp nomina
-                    $cxpNom = array();
+                    $cxpNom = [];
 
                     $sqlCxpNomina = "SELECT DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, SUM(DET.valor), DET.productoservicio FROM ccpetrp_detalle AS DET, ccpetrp AS CAB, humnomina_aprobado AS HN WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND HN.id_rp = CAB.consvigencia AND HN.vigencia = CAB.vigencia AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND CAB.estado!='N' AND CAB.estado != 'R' AND DET.cuenta LIKE '".$_POST['cuentas'][$x][0]."%' AND DET.seccion_presupuestal LIKE '$secPresu' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.medio_pago LIKE '$medioPago' AND DET.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY DET.fuente, DET.seccion_presupuestal, DET.codigo_vigenciag, DET.medio_pago, DET.productoservicio ";
                     $resCxpNomina = mysqli_query($linkbd, $sqlCxpNomina);
                     while ($rowCxpNomina = mysqli_fetch_row($resCxpNomina)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowCxpNomina) {
 
@@ -775,7 +775,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $cxpNom[$i][2]); //vigencia gasto
@@ -803,13 +803,13 @@
 
                     //egreso
 
-                    $egreso = array();
+                    $egreso = [];
 
                     $sqlEgreso = "SELECT TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, SUM(TD.valor), TD.productoservicio FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.codigo_vigenciag, TD.medio_pago, TD.productoservicio";
                     $resEgreso = mysqli_query($linkbd, $sqlEgreso);
                     while ($rowEgreso = mysqli_fetch_row($resEgreso)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowEgreso) {
 
@@ -834,7 +834,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $egreso[$i][2]); //vigencia gasto
@@ -861,13 +861,13 @@
                         }
                     }
 
-                    $egresoNom = array();
+                    $egresoNom = [];
 
                     $sqlEgresoNomina = "SELECT TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, SUM(TD.valordevengado), TD.productoservicio FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_egreso = TE.id_egreso AND TE.estado = 'S' AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS') AND TD.cuentap LIKE '".$_POST['cuentas'][$x][0]."' AND TD.seccion_presupuestal LIKE '$secPresu' AND TD.vigencia_gasto LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.fuente LIKE '".$_POST["fuentes"][$xy]."%' GROUP BY TD.fuente, TD.seccion_presupuestal, TD.vigencia_gasto, TD.medio_pago, TD.productoservicio";
                     $resEgresoNomina = mysqli_query($linkbd, $sqlEgresoNomina);
                     while ($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina)) {
                         
-                        $datos2 = array();
+                        $datos2 = [];
 
                         if ($rowEgresoNomina) {
 
@@ -890,7 +890,7 @@
                         
                         if ($result == -1) {
                             
-                            $prueba = array();
+                            $prueba = [];
 
                             array_push($prueba, 'D');
                             array_push($prueba, $egresoNom[$i][2]); //vigencia gasto

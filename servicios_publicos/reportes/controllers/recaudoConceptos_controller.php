@@ -7,7 +7,7 @@
     class conceptosController extends conceptosModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("servicios" => $this->servicios());
+                $arrResponse = ["servicios" => $this->servicios()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -18,7 +18,7 @@
                 $servicioId = (int) $_POST["servicioId"];
                 $fechaIni = $_POST["fechaIni"];
                 $fechaFin = $_POST["fechaFin"];
-                $arrResponse = array("data" => $this->searchValuesConcepts($servicioId, $fechaIni, $fechaFin));
+                $arrResponse = ["data" => $this->searchValuesConcepts($servicioId, $fechaIni, $fechaFin)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

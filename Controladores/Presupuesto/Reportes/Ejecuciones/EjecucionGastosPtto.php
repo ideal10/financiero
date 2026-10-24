@@ -1487,7 +1487,7 @@
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
                 $arrSectores=[];
-                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
+                $arrDependenciasBase = array_filter($arrDependenciasLoop,fn($e) => $base['codigo'] == $e['unidad']);
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
@@ -1500,16 +1500,14 @@
                         if ($item['tipo_inversion'] == "sector" && $item['longitud'] == 2) {
 
                             $codigo = $item['codigo'];
-                            if (!isset($arrSectores[$codigo])) {
-                                $arrSectores[$codigo] = [
-                                    "codigo" => $codigo,
-                                    "nombre" => $item['nombre'],
-                                    "definitivo" => 0,
-                                    "compromisos" => 0,
-                                    "obligacion" => 0,
-                                    "pagos" => 0
-                                ];
-                            }
+                            $arrSectores[$codigo] ??= [
+                                "codigo" => $codigo,
+                                "nombre" => $item['nombre'],
+                                "definitivo" => 0,
+                                "compromisos" => 0,
+                                "obligacion" => 0,
+                                "pagos" => 0
+                            ];
 
                             $arrSectores[$codigo]['definitivo'] += $item['definitivo'];
                             $arrSectores[$codigo]['compromisos']+=$item['compromisos'];

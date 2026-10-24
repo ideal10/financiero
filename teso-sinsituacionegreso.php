@@ -547,14 +547,14 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					if ($_POST['brp'] == '1') {
 						$_POST['brp'] = 0;
 						//*** busca contenido del rp
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['drecursos'] = array();
-						$_POST['dnrecursos'] = array();
-						$_POST['rubros'] = array();
-						$_POST['dcodssf'] = array();
-						$_POST['dcodssfnom'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['drecursos'] = [];
+						$_POST['dnrecursos'] = [];
+						$_POST['rubros'] = [];
+						$_POST['dcodssf'] = [];
+						$_POST['dcodssfnom'] = [];
 						$sqlr = "select *from pptorp_detalle where pptorp_detalle.consvigencia=(select pptorp.consvigencia from pptorp where consvigencia=" . $_POST['rp'] . " and pptorp.vigencia=$_POST[vigencia] ) and pptorp_detalle.vigencia=$_POST[vigencia]";
 						//echo $sqlr;
 						$res = mysql_query($sqlr, $linkbd);

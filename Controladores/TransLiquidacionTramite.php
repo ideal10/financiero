@@ -77,10 +77,10 @@
                         $arrData = json_decode($_POST['data'],true);
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
                             if(empty($arrAuto) || empty($arrData)){
-                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                             }else{
                                 if(!is_array($arrData) || empty($arrData)){
-                                    $arrResponse = array("status"=>false,"msg"=>"No hay ingresos para guardar.");
+                                    $arrResponse = ["status"=>false,"msg"=>"No hay ingresos para guardar."];
                                 }else{
                                     $intCausacion = intval($_POST['causacion']);
                                     $intIngreso = strClean($_POST['ingreso']);
@@ -102,28 +102,28 @@
                                         if($request > 0){
                                             $request = $this->model->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
                                             if($request > 0){
-                                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo);
+                                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo];
                                                 $arrAuto['propietario'] = $strTercero;
                                                 $arrAuto['tipo_tramite_id'] = $intIngreso;
                                                 $this->model->InsertEditRegistroAutomotor($arrAuto);
                                             }else{
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en el detalle");
+                                                $arrResponse = ["status"=>false,"msg"=>"Error en el detalle"];
                                             }
                                         }else{
-                                            $arrResponse =  array("status"=>false,"msg"=>"Error en la cabecera del recaudo");
+                                            $arrResponse =  ["status"=>false,"msg"=>"Error en la cabecera del recaudo"];
                                         }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                                     }
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                            $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                         }
                     }else{
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha_rev'])){
                             if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
-                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                             }else{
                                 $strFechaRev = strClean($_POST['fecha_rev']);
                                 $strConceptoRev = strtoupper(strClean(replaceChar($_POST['concepto_rev'])));
@@ -132,23 +132,23 @@
                                 if(!empty($request)){
                                     $requestRev = $this->model->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
                                     if($requestRev > 0){
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId);
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
                                     }else if($request == "recaudo"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion"];
                                     }else if($request == "recaudo_cab"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de liquidacion");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de liquidacion"];
                                     }else if($request == "comp_det"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
                                     }else if($request == "comp"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
                                     }else if($request == "existe"){
-                                        $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
+                                        $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro."];
                                     }
                                 }
                             }
 
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                            $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -162,18 +162,18 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
+                        $arrData['recibo'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 101))[0];
                         if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                            $arrData['reversado'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 301))[0];
                         }
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$arrData,
                             "ingresos"=>$this->model->selectIngresosTramites(),
                             "consecutivos"=>getConsecutivos("trans_sin_recaudos_cab","id_recaudo")
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_sin_recaudos_cab ","id_recaudo")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_sin_recaudos_cab ","id_recaudo")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -182,9 +182,9 @@
         }
         public function getInitialData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "ingresos"=>$this->model->selectIngresosTramites(),
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -195,9 +195,9 @@
                     $intCodigo = intval($_POST['codigo']);
                     $request = $this->model->selectIngreso($intCodigo);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request);
+                        $arrResponse = ["status"=>true,"data"=>$request];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados");
+                        $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -241,17 +241,17 @@
                             $request = $this->model->updateStatus($request['id_recaudo'],$request['id_comp'],$request['auto']);
                             if($request>0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"La liquidación se anuló correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"La liquidación se anuló correctamente."];
                             }else if($request =="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya tiene un ingreso activo, debe anular primero el ingreso.");
+                                $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya tiene un ingreso activo, debe anular primero el ingreso."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"La liquidación no se ha podido anular, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"La liquidación no se ha podido anular, intente de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                            $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No existe esta liquidación de ingreso.");
+                        $arrResponse = ["status"=>false,"msg"=>"No existe esta liquidación de ingreso."];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

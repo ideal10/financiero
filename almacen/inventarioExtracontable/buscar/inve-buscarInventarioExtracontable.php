@@ -24,7 +24,7 @@
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
-            $temporal = array();
+            $temporal = [];
 
             if ($rowTerceros[6] == "31") {
 
@@ -132,7 +132,7 @@
         $sql = "DELETE FROM alm_extra_contable WHERE id = $id";
         mysqli_query($linkbd, $sql);
 
-        $arrResponse = array("status"=>true);
+        $arrResponse = ["status"=>true];
         echo json_encode($arrResponse);
     }
 

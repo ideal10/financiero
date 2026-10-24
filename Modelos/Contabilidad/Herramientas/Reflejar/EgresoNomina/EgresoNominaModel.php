@@ -23,7 +23,7 @@
         private $strTercero;
         private $intValorTotal;
         private $intValorDevengado;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado){
@@ -94,7 +94,7 @@
                     $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
                 }
             }
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -102,7 +102,7 @@
                 "full_data"=>$requestFull,
                 "total_records"=>$totalRecords,
                 "estados"=>getFiltroEstados("tesoegresosnomina")
-            );
+            ];
             return $arrResponse;
         }
         public function selectDato(int $intConsecutivo){
@@ -153,8 +153,8 @@
 
                     }else if($data['tipo'] == "DS"){
 
-                        $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$strCuenta);
-                        $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$request['banco']);
+                        $arrConceptos[0] = ["debito"=>"S","credito"=>"N","cuenta"=>$strCuenta];
+                        $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$request['banco']];
                         $data['nombre_tipo'] = $arrRetencion['nombre'];
 
                     }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" || $data['tipo'] == "FS"){
@@ -228,8 +228,8 @@
 
                         }else if($data['tipo'] == "DS"){
 
-                            $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$strCuenta);
-                            $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']);
+                            $arrConceptos[0] = ["debito"=>"S","credito"=>"N","cuenta"=>$strCuenta];
+                            $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$cab['banco']];
                             $data['nombre_tipo'] = $arrRetencion['nombre'];
 
                         }else if($data['tipo'] == "PE" || $data['tipo'] == "SE" ){

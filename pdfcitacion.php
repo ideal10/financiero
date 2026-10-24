@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd=conectar_bd();
 		$sqlr="select *from configbasica where estado='S'";
@@ -22,7 +22,7 @@ class PDF extends FPDF
 		  $rs=$row[1];
 		  $nalca=$row[6];
 		}
-		 
+
 		     //Parte Izquierda
 		    $this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -49,19 +49,19 @@ class PDF extends FPDF
 		    $this->Cell(149,18,'CITACION OFICIAL PARA PAGO DE IMPUESTO PREDIAL UNIFICADO',0,0,'C'); 
 			//************************************
 		    $this->SetFont('Arial','B',10);
-			
+
 			$this->SetY(27);
 		    $this->Cell(161.1);
 			$this->Cell(37.8,14,'','TL',0,'L');
-			
+
 			$this->SetY(28.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'FECHA','B',0,'C');
-			
+
 			$this->SetY(34.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
-			
+
 			//$this->SetY(35.5);
 		    //$this->Cell(162);
 			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -70,9 +70,9 @@ class PDF extends FPDF
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 		//	$this->line(10.1,42,209,42);
 		//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -80,10 +80,10 @@ class PDF extends FPDF
 		//	$this->SetY(42.5);
 		 //   $this->Cell(0.1);
 		//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-		    
-			
-					
-					
+
+
+
+
 			//		$this->SetY(48);
 		     //   	$this->Cell(101);
 		///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -92,18 +92,18 @@ class PDF extends FPDF
 		//			$this->Cell(5,5,'C.C.',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(137);
-					
+
 		//			$this->Cell(31,5,'DEBITO',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(168);
 		//			$this->Cell(31,5,'CREDITO',0,1,'C');
 					//$this->line(10.1,49,209,49);
 						$this->ln(2);
-					
+
 	//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 
 	/*
@@ -119,18 +119,18 @@ class PDF extends FPDF
 $pdf=new PDF('P','mm','Legal'); 
 
 $linkbd=conectar_bd();
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
-$numresolucion=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
+$numresolucion=[];
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_row($res))
@@ -191,7 +191,7 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
+
 		$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcatastral][$v]."' and estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
@@ -199,7 +199,7 @@ for($v=0;$v<$disc;$v++)
 			$direccion=$row[7];
 			$tercero=$row[5];
 			$ntercero=$row[6];
-			
+
  		}
 		$actual=$dcodcatas[$v];
 		$cont=$v;
@@ -246,7 +246,7 @@ for($v=0;$v<$disc;$v++)
 		//$pdf->ln(4);
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
-		
+
 
 	$nr=$nr+1;
 	//fin de if

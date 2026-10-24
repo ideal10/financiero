@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
                         </tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+			$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 			while ($row = mysql_fetch_row($resp)) {
 				$ntercero = buscatercero($row[15]);
 				if ($row[9] == 'S') {

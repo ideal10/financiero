@@ -124,12 +124,12 @@ class CargosAdicionales extends Controllers
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page" => $paginaInicial,
                 "limit_page" => $limitePaginas,
                 "total_pages" => $totalPaginas
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }
@@ -149,12 +149,12 @@ class CargosAdicionales extends Controllers
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page" => $paginaInicial,
                 "limit_page" => $limitePaginas,
                 "total_pages" => $totalPaginas
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }

@@ -61,12 +61,12 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:I3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) )
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );  
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] )
+		-> applyFromArray ( [ 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );  
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -85,14 +85,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:A4')->applyFromArray($borders);
@@ -114,8 +114,8 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(14);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('i')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('Radicación'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Asignada Por',utf8_encode('Descripción'),'Estado','','Concluida'),NULL,'A3');
-	$objWorksheet->fromArray(array("Usuario","Tarea"),NULL,'G4');
+	$objWorksheet->fromArray([utf8_encode('Radicación'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Asignada Por',utf8_encode('Descripción'),'Estado','','Concluida'],NULL,'A3');
+	$objWorksheet->fromArray(["Usuario","Tarea"],NULL,'G4');
 	$cont=5;
 	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
 	{$crit4=" AND TB1.fechasig BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
@@ -255,7 +255,7 @@
 		$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ($filbor)
 		-> getAlignment ()
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,) );  
+		-> applyFromArray ( [ 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,] );  
 		$cont=$cont+1;					
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja

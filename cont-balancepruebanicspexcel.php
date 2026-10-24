@@ -85,15 +85,15 @@ $objPHPExcel-> getActiveSheet ()
 -> getStartColor ()
 -> setRGB ('4D93D9');
 
-$borders = array(
-    'borders' => array(
-        'allborders' => array(
+$borders = [
+    'borders' => [
+        'allborders' => [
             'style' => PHPExcel_Style_Border::BORDER_THIN,
-        'color' => array('argb' => 'FF000000'),
-        )
-    ),
-);
-$bordersTitle = array(
+        'color' => ['argb' => 'FF000000'],
+        ]
+    ],
+];
+$bordersTitle = [
     'borders' => [
         'top' => [
             'style' => PHPExcel_Style_Border::BORDER_THICK,
@@ -112,12 +112,12 @@ $bordersTitle = array(
             'color' => ['argb' => 'FF000000'],
         ],
     ],
-    'font' => array(
+    'font' => [
         'bold' => true,
         'size' => 12,
-        'color' => array('argb' => 'ffffffff'),
-    ),
-);
+        'color' => ['argb' => 'ffffffff'],
+    ],
+];
 
 
 $objPHPExcel->getActiveSheet()->getStyle('A5:F5')->applyFromArray($bordersTitle);

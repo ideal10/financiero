@@ -402,9 +402,9 @@ date_default_timezone_set("America/Bogota");
 								$_POST['trec'] = 'OTROS RECAUDOS';
 								$sqlr = "select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo]  and 3=$_POST[tiporec]";
 								//echo $sqlr;
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
 								$res = mysqli_query($linkbd, $sqlr);
 								while ($row = mysqli_fetch_row($res)) {
 									$_POST['dcoding'][] = $row[2];

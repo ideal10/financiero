@@ -3,7 +3,7 @@
         private $intConsecutivo;
         private $strFecha;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -94,13 +94,9 @@
             for ($i=0; $i < $total ; $i++) {
                 $tercero = $arrTerceros[$i];
 
-                $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
-                    return $tercero == $e['documento'];
-                }));
+                $arrRetenciones = array_values(array_filter($requestRet,fn($e) => $tercero == $e['documento']));
 
-                $arrNovedades = array_values(array_filter($request,function($e)use($tercero){
-                    return $tercero == $e['documento'];
-                }));
+                $arrNovedades = array_values(array_filter($request,fn($e) => $tercero == $e['documento']));
 
                 $arrComun = $arrNovedades[0];
                 $idFuncionario = $arrComun['contrato_id'];
@@ -134,7 +130,7 @@
                     "retroactivo"=>$intRetroactivo
                 ]);
 
-                $isNovedadSalario = empty(array_filter($arrNovedades,function($e){return !isset($e['novedad']) && $e['tipo'] == "01";}));
+                $isNovedadSalario = empty(array_filter($arrNovedades,fn($e) => !isset($e['novedad']) && $e['tipo'] == "01"));
                 $totalNovedades = count($arrNovedades);
 
                 for ($j=0; $j < $totalNovedades; $j++) {
@@ -211,13 +207,11 @@
 
                 }
 
-                $arrNovedades = array_values(array_filter($arrNovedades,function($e){
-                    return $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
-                    || $this->validarPagosActivados($e));
-                }));
+                $arrNovedades = array_values(array_filter($arrNovedades,fn($e) => $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
+                || $this->validarPagosActivados($e))));
                 
                 sort($arrNovedades);
-                array_push($arrData,array(
+                array_push($arrData,[
                     "novedades"=>$arrNovedades,
                     "descuentos"=>$arrDescuentos,
                     "parafiscales"=>$arrParafiscales,
@@ -226,7 +220,7 @@
                     "mes"=>$strMes,
                     "documento"=>$contrato['tercero'],
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
-                ));
+                ]);
             }
             return $arrData;
         }
@@ -241,9 +235,7 @@
             $novedad['descuento'] = 0;
             $novedad['retencion'] = 0;
 
-            $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
-                return $novedad['tipo'] == $e['tipo'];
-            }));
+            $arrNovedadDescuento = array_values(array_filter($arrDescuentos,fn($e) => $novedad['tipo'] == $e['tipo']));
 
             foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
 
@@ -296,7 +288,7 @@
             $tercero = $contrato['tercero'];
             $idFuncionario = $contrato['codigo'];
 
-            if(!empty(array_filter($arrNovedades,function($e){return $e['tipo'] == "01";}))){
+            if(!empty(array_filter($arrNovedades,fn($e) => $e['tipo'] == "01"))){
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
                 FROM hum_vacaciones_det det
@@ -322,7 +314,7 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['dias'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
+                    $tipoVacaciones = array_filter($arrNovedades,fn($e) => $e['tipo'] == 40);
                     if(empty($tipoVacaciones)){
                         if($intRetroactivo){
                             $salarioNuevo = $contrato['salario'];

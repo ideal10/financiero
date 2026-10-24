@@ -29,13 +29,13 @@
 		}
 		public function getData(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"consecutivo"=>$this->selectConsecutivo(),
 					"iniJefe"=>$this->selectJefe(),
 					"iniDependencia"=>$this->selectDependencia(),
 					"iniNSalarial"=>$this->selectNSalarial(),
                     "requisitos"=>$this->selectRequisitos()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -65,7 +65,7 @@
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 0;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -102,14 +102,14 @@
 				$varDependencia = $_POST['dependencia'];
 				$varNivel = $_POST['nsalarial'];
                 $arrRequisitos = json_decode($_POST['requisitos'],true);
-				$request = $this->insertData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel),$arrRequisitos);
+				$request = $this->insertData(["codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel],$arrRequisitos);
 				if(is_numeric($request) && $request> 0 ){
                     insertAuditoria("mipg_auditoria","mipg_funciones_id",4,"Crear",$varCodigo);
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+					$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+					$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

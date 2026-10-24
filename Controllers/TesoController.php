@@ -44,7 +44,7 @@ class  TesoController{
 
 		
 
-		$resTesoParametros = array();
+		$resTesoParametros = [];
 
 		if(is_array($datos)){
 
@@ -142,7 +142,7 @@ class  TesoController{
 
 		$almTesoCuentas = null;
 
-		$resTesoCuentas = array();
+		$resTesoCuentas = [];
 
 		if(is_array($datos)){
 

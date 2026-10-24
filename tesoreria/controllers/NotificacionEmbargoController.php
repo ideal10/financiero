@@ -8,7 +8,7 @@
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['concepto']) || empty($_POST['fecha']) || empty($_POST['documento']) || (!isset($_FILES['file']) && $_POST['consecutivo'] == 0 )){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $strConcepto = ucfirst(strtolower(replaceChar(strClean($_POST['concepto']))));
@@ -28,14 +28,14 @@
                     if($request > 0){
                         if($opcion == 1){
                             insertAuditoria("teso_auditoria","teso_funciones_id",15,"Crear",$request,"Notificacion de embargo","teso_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("teso_auditoria","teso_funciones_id",15,"Editar",$intConsecutivo,"Notificacion de embargo","teso_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                         if(isset($_FILES['file']) && isset($_FILES['file']['tmp_name'])){uploadFile($_FILES['file'],$strRuta);}
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -47,9 +47,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("teso_notificacion_embargo","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("teso_notificacion_embargo","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("teso_notificacion_embargo","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("teso_notificacion_embargo","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -81,9 +81,9 @@
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("teso_auditoria","teso_funciones_id",15,"Editar estado",$id,"Notificacion de embargo","teso_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

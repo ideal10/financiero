@@ -9,9 +9,9 @@
             if(!empty($_SESSION)){
                 $fecha_inicial = $_POST["fecha_ini"];
                 $fecha_final = $_POST["fecha_fin"];
-                $arrResponse = array(
+                $arrResponse = [
                     "movimientos" => $this->getAllMovimientos($fecha_inicial, $fecha_final)
-                );
+                ];
         
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

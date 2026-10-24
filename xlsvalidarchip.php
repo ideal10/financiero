@@ -9,7 +9,7 @@ require('funciones.inc');
 date_default_timezone_set("America/Bogota");
 
 //TRIMESTRE Y VIGENCIA CHIP
-$arrper=array('','Ene-Mar','Abr-Jun','Jul-Sep','Oct-Dic');
+$arrper=['','Ene-Mar','Abr-Jun','Jul-Sep','Oct-Dic'];
 if($_POST[nperiodo]<4){
 	$trimchip=$_POST[nperiodo]-1;
 	$vigchip=$_POST[vigencias];

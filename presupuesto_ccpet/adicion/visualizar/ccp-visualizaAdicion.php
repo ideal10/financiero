@@ -8,7 +8,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -41,7 +41,7 @@
         $out['estado'] = $estado;
         $out['letras'] = convertir($rowAcuerdo[2]);
 
-        $detalles = array();
+        $detalles = [];
         $totalGastos = 0;
         $totalIngresos = 0;
         
@@ -60,7 +60,7 @@
             $resAdiciones = mysqli_query($linkmulti, $sqlAdiciones);
             while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
 
-                $datos = array();
+                $datos = [];
 
                 $sqlSecPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$rowAdiciones[2]'";
                 $rowSecPresupuestal = mysqli_fetch_row(mysqli_query($linkmulti, $sqlSecPresupuestal));

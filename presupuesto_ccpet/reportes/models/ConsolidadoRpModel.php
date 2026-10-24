@@ -16,7 +16,7 @@
         private $intVersion;
         private $strVigencia;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->intVersion = getVersionGastosCcpet();
         }
@@ -92,7 +92,7 @@
                     $strPrograma = substr($det['indicador_producto'],0,4);
                     try {
                         $det['nombre_proyecto'] = $this->select("SELECT * FROM ccpproyectospresupuesto WHERE codigo = '$det[bpin]'")['nombre'];
-                    } catch (Exception $e) {
+                    } catch (Exception) {
                         $det['nombre_proyecto'] = "";
                     }
                     
@@ -118,7 +118,7 @@
                 AND det.detalle_sectorial = '$detSectorial' AND det.productoservicio = '$productoServicio'";
                 $requestRev= $this->select($sqlReversado)['valor'];
                 $saldoRp = round($valor - $requestRev, 2);
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $saldoRp = 0;
             }
             return $saldoRp;
@@ -153,7 +153,7 @@
                 $nomina = 0;
                 foreach ($requestNomina as $nom) { $nomina+=$nom['valor'];}
                 $request = $this->select($sql)['valor'] + $nomina;
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = 0;
             }
             return $request;
@@ -202,7 +202,7 @@
                 $requestNomina = $this->select_all($sqlNomina);
                 foreach ($requestNomina as $det) { $nomina+=$det['valor']; }
                 foreach ($request as $det) { $orden+=$det['valor']; }
-            } catch (\Throwable $th) {}
+            } catch (\Throwable) {}
             return $orden + $nomina;
         }
     }

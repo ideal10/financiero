@@ -37,7 +37,7 @@ class Parametros extends Controllers{
     --------------------------- */
     public function getData() {
         if(!empty($_SESSION)) {
-            $arrResponse = array("parametros" => $this->model->selectParametros());
+            $arrResponse = ["parametros" => $this->model->selectParametros()];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -57,12 +57,12 @@ class Parametros extends Controllers{
                 if(empty($errores)) {
                     $request = $this->model->insertParametros($data);
                     if ($request > 0) {
-                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

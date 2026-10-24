@@ -33,11 +33,11 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:G3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -50,14 +50,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('22C6CB');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
@@ -72,17 +72,17 @@
 	
 
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Razon Social'),'Primer apellido',utf8_encode('Segundo apellido'),utf8_encode('Primer nombre'),utf8_encode('Segundo nombre'),utf8_encode('Documento')),NULL,'A3');
+	$objWorksheet->fromArray([utf8_encode('Item'),utf8_encode('Razon Social'),'Primer apellido',utf8_encode('Segundo apellido'),utf8_encode('Primer nombre'),utf8_encode('Segundo nombre'),utf8_encode('Documento')],NULL,'A3');
 
 
 	if (count($_POST[item])>0) {
 		for ($i=0; $i < count($_POST[item]); $i++) { 
 			$x=$i+4;
 			
-			$objWorksheet->fromArray(array($_POST[item][$i],$_POST[ra][$i],$_POST[nom][$i],$_POST[ap][$i],$_POST[nom1][$i],$_POST[ap1][$i],$_POST[doc][$i]),NULL,'A'.$x);
+			$objWorksheet->fromArray([$_POST[item][$i],$_POST[ra][$i],$_POST[nom][$i],$_POST[ap][$i],$_POST[nom1][$i],$_POST[ap1][$i],$_POST[doc][$i]],NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:G$x")->applyFromArray($borders);			
-			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));
+			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,]);
 		}
 
 	}

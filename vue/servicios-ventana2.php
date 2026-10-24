@@ -2,7 +2,7 @@
 require '../comun.inc';
 $linkbd = conectar_v7();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 $seccion = "";
@@ -38,7 +38,7 @@ if(isset($_GET['subClase'])){
 if($action=='show'){ 
     $sql="SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND padre=''";
     $res=mysqli_query($linkbd,$sql);
-    $secciones = array();
+    $secciones = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -54,7 +54,7 @@ if($action=='buscaNombre'){
     $nombreBuscar=$_POST['name'];
     $sql="SELECT titulo FROM ccpetservicios WHERE grupo='$nombreBuscar' AND version=(SELECT MAX(version) FROM ccpetservicios )";
     $res=mysqli_query($linkbd,$sql);
-    $nombreCodigo = array();
+    $nombreCodigo = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -68,7 +68,7 @@ if($action=='searchSeccion'){
 	$keyword=$_POST['keyword'];
 	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre=''";
     $res=mysqli_query($linkbd,$sql);
-    $secciones = array();
+    $secciones = [];
 
 	while($row=mysqli_fetch_row($res))
     {
@@ -83,7 +83,7 @@ if($action=='searchDivision'){
     $grupoSearch = $_GET['grupoSearch'];
 	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$grupoSearch'";
     $res=mysqli_query($linkbd,$sql);
-    $divisiones = array();
+    $divisiones = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -101,7 +101,7 @@ if($action=='searchGrupo'){
     $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGrupo%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$divisionSearch'";
     
     $res=mysqli_query($linkbd,$sql);
-    $grupos = array();
+    $grupos = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -119,7 +119,7 @@ if($action=='searchClase'){
     $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordClase%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$grupoSearch'";
     
     $res=mysqli_query($linkbd,$sql);
-    $clases = array();
+    $clases = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -137,7 +137,7 @@ if($action=='searchSubClase'){
     $sql="SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordSubClase%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$subClaseSearch'";
     
     $res=mysqli_query($linkbd,$sql);
-    $subClases = array();
+    $subClases = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -156,7 +156,7 @@ if($action=='searchGeneral')
 	$maxversion=$row[0];
 	$sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version='$maxversion' AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
 	$res = mysqli_query($linkbd,$sql);
-	$subClasesGeneral = array();
+	$subClasesGeneral = [];
 	while($row=mysqli_fetch_row($res))
 	{
 		array_push($subClasesGeneral, $row);
@@ -169,7 +169,7 @@ if($seccion != "")
     $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$seccion'";
     //var_dump($sector); 
     $res=mysqli_query($linkbd,$sqlr);
-    $divisiones = array();
+    $divisiones = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -184,7 +184,7 @@ if($division != "")
     $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$division'";
     //var_dump($sector); 
     $res=mysqli_query($linkbd,$sqlr);
-    $grupos = array();
+    $grupos = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -199,7 +199,7 @@ if($grupo != "")
     $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$grupo'";
     //var_dump($sector); 
     $res=mysqli_query($linkbd,$sqlr);
-    $clases = array();
+    $clases = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -214,7 +214,7 @@ if($clase != "")
     $sqlr = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE padre = '$clase'";
     //var_dump($sector); 
     $res=mysqli_query($linkbd,$sqlr);
-    $subClases = array();
+    $subClases = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -229,7 +229,7 @@ if($subClase != "")
     $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$subClase'";
     //var_dump($sector); 
     $res=mysqli_query($linkbd,$sqlr);
-    $subClases_captura = array();
+    $subClases_captura = [];
 
     while($row=mysqli_fetch_row($res))
     {

@@ -8,12 +8,12 @@
     class respuestaController extends respuestaModel {
         public function get_data_create() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "pqrRadicados" => $this->documentosRadicados(),
                     "respuestas" => $this->tipoRespuestas(),
                     "notificaciones" => $this->tipoNotificaciones()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -38,18 +38,18 @@
                                     $this->insertImages($img, $type[1], $consecutivo);
                                 }
     
-                                $arrResponse = array("status" => true, "msg" => "Respuesta pqr guardado con exito", "id" => $respInsert);
+                                $arrResponse = ["status" => true, "msg" => "Respuesta pqr guardado con exito", "id" => $respInsert];
                             }
                             else {
-                                $arrResponse = array("status" => true, "msg" => "Respuesta pqr guardado con exito", "id" => $respInsert);
+                                $arrResponse = ["status" => true, "msg" => "Respuesta pqr guardado con exito", "id" => $respInsert];
                             }
                         }
                         else {
-                            $arrResponse = array("status" => false, "msg" => "Error en cambio de estado de radicado");
+                            $arrResponse = ["status" => false, "msg" => "Error en cambio de estado de radicado"];
                         }
                     }
                     else {
-                        $arrResponse = array("status" => false, "msg" => "Error en guardado de datos");
+                        $arrResponse = ["status" => false, "msg" => "Error en guardado de datos"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -60,7 +60,7 @@
             if (!empty($_SESSION)) {
                 if ($_POST) {
                     $id = intval($_POST["id"]);
-                    $arrResponse = array("status" => true, "data" => $this->searchDataVisualize($id), "dataImages" => $this->searchImages($id), "consecutivos" => $this->selectConsecutivos());
+                    $arrResponse = ["status" => true, "data" => $this->searchDataVisualize($id), "dataImages" => $this->searchImages($id), "consecutivos" => $this->selectConsecutivos()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -69,7 +69,7 @@
         public function get_data_search() {
             if (!empty($_SESSION)) {
                 if ($_POST) {
-                    $arrResponse = array("status" => true, "data" => $this->searchData());
+                    $arrResponse = ["status" => true, "data" => $this->searchData()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -84,10 +84,10 @@
                     $request =  $this->anular($id, $radicadoId);
 
                     if ($request > 0) {
-                        $arrResponse = array("status" => true, "msg" => "Respuesta anulada con exito");
+                        $arrResponse = ["status" => true, "msg" => "Respuesta anulada con exito"];
                     }
                     else {
-                        $arrResponse = array("status" => false, "msg" => "Error en anular");
+                        $arrResponse = ["status" => false, "msg" => "Error en anular"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

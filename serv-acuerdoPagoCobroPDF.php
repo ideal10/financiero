@@ -57,7 +57,7 @@
             }
 
             $this->SetFont('helvetica','B',6);
-            
+
             $this->SetY(10);
             $this->SetX(257);
             $this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
@@ -70,7 +70,7 @@
             //**********************************************************
         }
         public function Footer() {
-        
+
             $linkbd = conectar_v7();
             $linkbd -> set_charset("utf8");
             $sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -111,7 +111,7 @@
             $this->Cell(107, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
             $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T','M');
 
-            
+
         }
         // Colored table
         public function ColoredTable($data) {
@@ -122,8 +122,8 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','',6);
             // Header
-            $w = array(25, 20, 50,20,20,20,20,50,20,32);
-       
+            $w = [25, 20, 50,20,20,20,20,50,20,32];
+
             $this->Ln();
             // Color and font restoration
             $this->SetFillColor(245,245,245);
@@ -132,7 +132,7 @@
             // Data
             $fill = 0;
             $total = 0;
-            
+
             $this->Cell(array_sum($w), 0, '', '');
             $this->Ln();
             $this->SetFont('helvetica','B',8);
@@ -141,13 +141,13 @@
             $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
         }
     }
-    
+
     // if($_GET['id']){
         $linkbd = conectar_v7();
         $linkbd->set_charset("utf8");
         $intId = intval($_GET['id']);
 
-              
+
         $bancos = json_decode($_POST['bancos'],true);
 
         foreach ($bancos as $key => $data) {
@@ -162,27 +162,27 @@
             // if(!empty($request)){ 
                 // $request['valor_factura'] = ceil (consultaValorFactura($request['numero_factura']) / 100) * 100;
                 $pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);
-    
+
                 // set document information
                 $pdf->SetCreator(PDF_CREATOR);
                 $pdf->SetAuthor('IDEALSAS');
                 $pdf->SetTitle('ACUERDO DE PAGO');
                 $pdf->SetSubject('REPORTE DE RECAUDO');
                 $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-                
+
                 // set margins
                 $pdf->SetMargins(10, 38, 10);// set margins
                 $pdf->SetHeaderMargin(38);// set margins
                 $pdf->SetFooterMargin(17);// set margins
                 $pdf->SetAutoPageBreak(TRUE, 20);
-                
-                
+
+
                 // set some language-dependent strings (optional)
-                if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-                    require_once(dirname(__FILE__).'/lang/eng.php');
+                if (@file_exists(__DIR__.'/lang/eng.php')) {
+                    require_once(__DIR__.'/lang/eng.php');
                     $pdf->setLanguageArray($l);
                 }
-                
+
                 // ---------------------------------------------------------
                 // add a page
                 $pdf->AddPage();
@@ -287,12 +287,12 @@
                     $pdf->Image('imagenes/reversado02.png',60,120,100,30);
                 }
                 // column titles
-                $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
+                $header = ['Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)'];
                 $pdf->Output('recibo_recaudo.pdf', 'I');
-                
+
             // }
         // }
     // }
-    
-    
+
+
 ?>

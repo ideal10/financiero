@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[anauxalim] = $row[4];
 			$_POST[anauxtrans] = $row[5];
 		}
-		$vtiponum = array();
+		$vtiponum = [];
 		$vtiponum = explode('<->', $_POST[tiponum]);
 		$vtiponom = explode('<->', $_POST[tiponom]);
 

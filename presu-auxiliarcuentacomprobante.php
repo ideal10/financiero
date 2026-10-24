@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto']) {
-				$_POST['tiporec'] = array();
+				$_POST['tiporec'] = [];
 				$tots = 0;
 				$sumad = 0;
 				$sumac = 0;

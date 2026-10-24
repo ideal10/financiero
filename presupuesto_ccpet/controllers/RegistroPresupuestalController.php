@@ -32,7 +32,7 @@
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data" =>$arrFullData);
+                $arrResponse = ["data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data" =>$arrFullData];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 
@@ -49,20 +49,20 @@
     
             if (!empty($request)) {
                 if ($request['puede_anular'] != 1) {
-                    $arrResponse = array("status" => false, "msg" => "No se puede anular,   ya existe un detalle relacionado");
+                    $arrResponse = ["status" => false, "msg" => "No se puede anular,   ya existe un detalle relacionado"];
                 } /* elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
                     $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
                 }  */else {
                     $result = $this->updateStatus($id, $vigencia);
                     if ($result == 1) {
                         insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 41, "Anular", $id, "Registro Presupuestal", "ccpet_funciones");
-                        $arrResponse = array("status" => true, "msg" => "Se anuló correctamente");
+                        $arrResponse = ["status" => true, "msg" => "Se anuló correctamente"];
                     } else {
-                        $arrResponse = array("status" => false, "msg" => "No se ha podido anular, intente de nuevo");
+                        $arrResponse = ["status" => false, "msg" => "No se ha podido anular, intente de nuevo"];
                     }
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                $arrResponse = ["status" => false, "msg" => "No existe el recaudo"];
             }
     
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

@@ -19,10 +19,10 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "periodos"=>$this->selectPeriodos(),
                     "entidad"=>$this->selectCodigoEntidad()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -105,8 +105,8 @@
                 }
             }
             $totalSaldo = intval(abs($totalSaldo));
-            $arrData = array_values(array_filter($arrData,function($e){return $e['saldo'] > 0;}));
-            return array("data"=>$arrData,"total"=>$totalSaldo);
+            $arrData = array_values(array_filter($arrData,fn($e) => $e['saldo'] > 0));
+            return ["data"=>$arrData,"total"=>$totalSaldo];
         }
 
         public function setNiveles($arrData,$arrNiveles,$intNivel){
@@ -130,9 +130,7 @@
                                 array_push($arrNewData,$data);
                             }
 
-                            $newData = array_filter($arrData,function($e) use($strComprobante,$data){
-                                return $e['comprobante'] == $strComprobante && $data['tercero'] == $e['tercero'];
-                            });
+                            $newData = array_filter($arrData,fn($e) => $e['comprobante'] == $strComprobante && $data['tercero'] == $e['tercero']);
 
                             if(!empty($newData)){
                                 foreach ($newData as $nData) {
@@ -291,7 +289,7 @@
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
             }
-            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
+            return ["data"=>$arrCriterio,"str_data"=>$strCriterio];
         }
 
         public function selectCodigoEntidad(){
@@ -314,12 +312,12 @@
         $arrDet = $request['data'];
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                )
-            )
+                ]
+            ]
         );
         $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
@@ -354,24 +352,24 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:F3')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A3', 'Código')
         ->setCellValue('B3', "Cuenta")

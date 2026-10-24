@@ -232,7 +232,7 @@ date_default_timezone_set("America/Bogota");
 
 	<form name="form2" method="post" action="">
 		<?php
-		$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+		$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 		if ($_POST['bt'] == '1') {
 			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
@@ -285,8 +285,8 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1" style="width:15%;">Retenciones e Ingresos:</td>
 				<td style="width:35%;">
 					<?php
-					$reten = array();
-					$nreten = array();
+					$reten = [];
+					$nreten = [];
 					?>
 					<select name="retencion" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)">
 						<option value="">Seleccione ...</option>
@@ -428,15 +428,15 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$linkbd = conectar_bd();
-				$_POST['mddescuentos'] = array();
-				$_POST['mnbancos'] = array();
-				$_POST['mctanbancos'] = array();
-				$_POST['mtdescuentos'] = array();
-				$_POST['mddesvalores'] = array();
-				$_POST['mddesvalores2'] = array();
-				$_POST['mdndescuentos'] = array();
-				$_POST['mdctas'] = array();
-				$_POST['mdctasp'] = array();
+				$_POST['mddescuentos'] = [];
+				$_POST['mnbancos'] = [];
+				$_POST['mctanbancos'] = [];
+				$_POST['mtdescuentos'] = [];
+				$_POST['mddesvalores'] = [];
+				$_POST['mddesvalores2'] = [];
+				$_POST['mdndescuentos'] = [];
+				$_POST['mdctas'] = [];
+				$_POST['mdctasp'] = [];
 				$totalpagar = 0;
 				//**** buscar movimientos
 				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {

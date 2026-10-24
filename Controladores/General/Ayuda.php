@@ -87,11 +87,11 @@
                         $arrResponse = ["status"=>true,"msg"=>"Datos eliminados","modulos"=>$this->model->selectDatos()];
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>false,
                             "msg"=>"Ha ocurrido un error, intentelo de nuevo.",
                             "error"=>$e->getTrace()
-                        );
+                        ];
                     }
                     
                 }else{
@@ -115,7 +115,7 @@
 
                 $errores = validator()->validate($arrValidaciones,$data)->getErrors();
                 if(!empty($errores)){
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                 }else{
                     try {
                         $this->model->beginTransaction();
@@ -143,11 +143,11 @@
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>false,
                             "msg"=>"Ha ocurrido un error, intentelo de nuevo.",
                             "error"=>$e->getTrace()
-                        );
+                        ];
                     }
                 }
 

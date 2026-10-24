@@ -237,8 +237,8 @@ date_default_timezone_set("America/Bogota");
     <?php
     $sqlr = "SELECT * FROM admbloqueoanio";
     $res = mysqli_query($linkbd, $sqlr);
-    $_POST['anio'] = array();
-    $_POST['bloqueo'] = array();
+    $_POST['anio'] = [];
+    $_POST['bloqueo'] = [];
     while ($row = mysqli_fetch_row($res)) {
         $_POST['anio'][] = $row[0];
         $_POST['bloqueo'][] = $row[1];
@@ -902,8 +902,8 @@ date_default_timezone_set("America/Bogota");
                                      }else{*/
                 $sqlr = "SELECT id_det, id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado, ndes, valordevengado, medio_pago FROM tesoegresosnomina_det WHERE id_egreso='" . $_POST['egreso'] . "' AND estado='S' ";
                 //}
-                $dcuentas[] = array();
-                $dncuentas[] = array();
+                $dcuentas[] = [];
+                $dncuentas[] = [];
                 $resp2 = mysqli_query($linkbd, $sqlr);
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';

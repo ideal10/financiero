@@ -169,8 +169,8 @@ date_default_timezone_set("America/Bogota");
 			$fec = date("d/m/Y");
 			$_POST[fecha] = $fec;
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		?>
 		<div class="tabscontra" style="height:74.5%; width:99.6%">
 			<div class="tab">

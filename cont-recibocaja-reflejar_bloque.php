@@ -433,9 +433,9 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST[dcoding]);
 									unset($_POST[dncoding]);
 									unset($_POST[dvalores]);
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									if ($_POST[tcobrorecibo] == 'S') {
 										$_POST[dcoding][] = $_POST[cobrorecibo];
 										$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
@@ -467,9 +467,9 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST[dcoding]);
 									unset($_POST[dncoding]);
 									unset($_POST[dvalores]);
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									$_POST[trec] = 'INDUSTRIA Y COMERCIO';
 									if ($_POST[tcobrorecibo] == 'S') {
 										$_POST[dcoding][] = $_POST[cobrorecibo];
@@ -493,9 +493,9 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST[dncoding]);
 									unset($_POST[dvalores]);
 									$sqlr = "select *from tesorecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									if ($_POST[tcobrorecibo] == 'S') {
 										$_POST[dcoding][] = $_POST[cobrorecibo];
 										$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
@@ -1966,7 +1966,7 @@ date_default_timezone_set("America/Bogota");
 		  document.form2.valor.value=0;
 		  </script>
 		  <?php
-		  
+
 		  }*/
 									break;
 									//********************* INDUSTRIA Y COMERCIO

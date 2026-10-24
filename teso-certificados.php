@@ -309,7 +309,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                 $iter2 = 'saludo2';
                 $sumaegresos = 0;
                 $sumaretenciones = 0;
-                $retenciones[] = array();
+                $retenciones[] = [];
                 while ($row = mysqli_fetch_row($resp)) {
                     //	$sqlret="select tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from  tesoordenpago_retenciones, tesoretenciones  where tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  order by";
                     $valorBase = 0;

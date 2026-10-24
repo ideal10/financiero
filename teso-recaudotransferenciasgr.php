@@ -316,9 +316,9 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST['oculto'] == '3') {
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "SELECT ingreso, valor FROM tesorecaudotransferenciasgr_det WHERE id_recaudo='$_POST[ncomp]'";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {

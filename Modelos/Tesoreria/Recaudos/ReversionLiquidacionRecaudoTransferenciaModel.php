@@ -12,7 +12,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
     private int $vigenciaDocumento;
     private string $cuentaDeficit;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -76,12 +76,12 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $rowOtrosTributos,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        ); 
+        ]; 
     }
 
     public function getDetalleLiquidacionById(int $id)
@@ -117,7 +117,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
             $this->cuentaDeficit = HelperContabilidad::getCuentaDeficit();
 
             if ($this->vigenciaDocumento != $this->vigencia && empty(trim($this->cuentaDeficit))) {
-                return array("status" => false, "msg" => "Debe parametrizar primeramente la cuenta déficit para reversar otras vigencias");
+                return ["status" => false, "msg" => "Debe parametrizar primeramente la cuenta déficit para reversar otras vigencias"];
             }
 
             $this->beginTransaction();
@@ -171,10 +171,10 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
             HelperVarios::auditoria($this->liquidacionId, "reversar");
 
             $this->commit();
-            return array("status" => true, "msg" => "Reversión realizada con exito");
+            return ["status" => true, "msg" => "Reversión realizada con exito"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 }

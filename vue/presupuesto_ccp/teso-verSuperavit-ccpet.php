@@ -2,7 +2,7 @@
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action="show";
 
@@ -31,7 +31,7 @@
 
         $sqlDetalles = "SELECT rubro,fuente,vigencia_gasto,clasificador,valor,clasificador_superavit FROM tesosuperavit_det WHERE id_tesosuperavit = $id ";
         $resDetalles = mysqli_query($linkbd,$sqlDetalles);
-        $detalles = array();
+        $detalles = [];
 
         while($rowDetalles = mysqli_fetch_row($resDetalles))
         {

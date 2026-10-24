@@ -14,7 +14,7 @@
         private $strAnexos;
         private $intConsecutivo;
         private $intConsecutivoVigencia;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->intVigencia = date_format(date_create("now"),"Y");
         }

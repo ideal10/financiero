@@ -10,7 +10,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -296,7 +296,7 @@
                                     }
                                 break;
                     
-                                case 10;
+                                case 10:
                                     if ($factura == $numFactura) {
                                         $interesMoratorio[$rowDet[0]] = (float) $rowDet[2];
                                     }    

@@ -103,7 +103,7 @@ class Migrator{
             }
 
             $this->con->commit();
-        } catch (Exception $e) {
+        } catch (Exception) {
            if($this->con->inTransaction()){
                 $this->con->rollBack();
             }

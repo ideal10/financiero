@@ -12,8 +12,8 @@ date_default_timezone_set("America/Bogota");
 <?php
 function modificar_acentosjs($cadena)
 {
-	$no_permitidas = array("�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�");
-	$permitidas = array("\\xe1", "\\xe9", "\\xed", "\\xf3", "\\xfa;", "\\xc1", "\\xc9", "\\xcd", "\\xd3", "\\xda", "\\xf1", "\\xd1", "-");
+	$no_permitidas = ["�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�", "�"];
+	$permitidas = ["\\xe1", "\\xe9", "\\xed", "\\xf3", "\\xfa;", "\\xc1", "\\xc9", "\\xcd", "\\xd3", "\\xda", "\\xf1", "\\xd1", "-"];
 	$texto = str_replace($no_permitidas, $permitidas, $cadena);
 	return $texto;
 } ?>
