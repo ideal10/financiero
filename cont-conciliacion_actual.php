@@ -7,7 +7,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -213,31 +213,31 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[bconc] == '1') {
-			$_POST[ncdebitos] = 0;
-			$_POST[ccreditos] = 0;
-			$_POST[nccreditos] = 0;
-			$_POST[saldofin] = 0;
-			$_POST[saldoini] = 0;
-			$_POST[extracto] = 0;
-			$_POST[debnc] = 0;
-			$_POST[crednc] = 0;
-			$_POST[ncompro] = [];
-			$_POST[compro] = [];
-			$_POST[compro2] = [];
-			$_POST[dfechas] = [];
-			$_POST[dterceros] = [];
-			$_POST[conciliados] = [];
-			$_POST[detalles] = [];
-			$_POST[debitos] = [];
-			$_POST[creditos] = [];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['bconc'] == '1') {
+			$_POST['ncdebitos'] = 0;
+			$_POST['ccreditos'] = 0;
+			$_POST['nccreditos'] = 0;
+			$_POST['saldofin'] = 0;
+			$_POST['saldoini'] = 0;
+			$_POST['extracto'] = 0;
+			$_POST['debnc'] = 0;
+			$_POST['crednc'] = 0;
+			$_POST['ncompro'] = [];
+			$_POST['compro'] = [];
+			$_POST['compro2'] = [];
+			$_POST['dfechas'] = [];
+			$_POST['dterceros'] = [];
+			$_POST['conciliados'] = [];
+			$_POST['detalles'] = [];
+			$_POST['debitos'] = [];
+			$_POST['creditos'] = [];
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$agetra = $fecha[3];
 			$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 			$f1 = $fechafa2;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 			$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 			//********** calcular saldo inicial ***********
@@ -262,8 +262,8 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysql_fetch_row($res)) {
 				$saldoperant = $row[1];
 			}
-			$_POST[saldoini] = round($compinicial + $saldoperant, 2);
-			$_POST[saldofin] = $_POST[saldoini];
+			$_POST['saldoini'] = round($compinicial + $saldoperant, 2);
+			$_POST['saldofin'] = $_POST['saldoini'];
 			//******* calcular el saldo final ******************
 			//$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between 	'$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_det.vigencia='".$_SESSION[vigencia]."' and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' order by comprobante_cab.fecha,comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 			//***** CONSULTA ANTERIOR A LA ACTUALIZACIONES SISTEMA VIGENCIA
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 				$acumd += $row[1];
 				$acumc += $row[2];
 			}
-			$_POST[saldofin] += $acumd - $acumc;
+			$_POST['saldofin'] += $acumd - $acumc;
 		}
 		?>
 		<table align="center" class="inicio">
@@ -294,12 +294,12 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[1] == $_POST[cuenta]) {
+							if ($row[1] == $_POST['cuenta']) {
 								echo "<option value=$row[1] SELECTED>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
-								$_POST[nbanco] = $row[4];
-								$_POST[ter] = $row[5];
-								$_POST[cb] = $row[2];
-								$_POST[ncuenta] = $_POST[cuenta];
+								$_POST['nbanco'] = $row[4];
+								$_POST['ter'] = $row[5];
+								$_POST['cb'] = $row[2];
+								$_POST['ncuenta'] = $_POST['cuenta'];
 							} else {
 								echo "<option value=$row[1]>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
 							}
@@ -307,75 +307,75 @@ date_default_timezone_set("America/Bogota");
 						?>
 					</select>
 					<input type="hidden" value="0" name="bc" />
-					<input type="hidden" value="<?php echo $_POST[cb] ?>" name="cb" />
-					<input type="hidden" value="<?php echo $_POST[nbanco] ?>" name="nbanco" />
+					<input type="hidden" value="<?php echo $_POST['cb'] ?>" name="cb" />
+					<input type="hidden" value="<?php echo $_POST['nbanco'] ?>" name="nbanco" />
 				</td>
 				<td class="saludo3">Cuenta:</td>
-				<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" style="width:100%" readonly></td>
+				<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" style="width:100%" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo3">Saldo Extracto Banco:</td>
-				<td style="width:8%"><input id="extractofis" name="extractofis" type="text" style="width:100%" value="<?php echo $_POST[extractofis] ?>" onBlur='marcar(0,0)' /></td>
+				<td style="width:8%"><input id="extractofis" name="extractofis" type="text" style="width:100%" value="<?php echo $_POST['extractofis'] ?>" onBlur='marcar(0,0)' /></td>
 				<td class="saludo3">Fecha Inicial:</td>
-				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
+				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 				<td class="saludo3">Fecha Final: </td>
-				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
+				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:70%">&nbsp;<a onClick="displayCalendarFor('fc_1198971546');" title="Calendario" style='cursor:pointer;'><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 				<td colspan="1"><input type="button" name="generar" value="Conciliar" onClick="buscarconciliar()"><input type="hidden" value="0" name="bconc">
 				</td>
 				<td class="saludo3">Diferencia:</td>
-				<td style="width:8%"><input id="difextracto" name="difextracto" type="text" style="width:100%" value="<?php echo $_POST[difextracto] ?>" /></td>
+				<td style="width:8%"><input id="difextracto" name="difextracto" type="text" style="width:100%" value="<?php echo $_POST['difextracto'] ?>" /></td>
 
 			</tr>
 			<tr>
 				<td class="saludo3">No Conciliados</td>
 				<td style="width:10%">Debitos:</td>
-				<td style="width:10%"><input name="ncdebitos" type="text" value="<?php echo $_POST[ncdebitos] ?>" style="width:100%" readonly /></td>
+				<td style="width:10%"><input name="ncdebitos" type="text" value="<?php echo $_POST['ncdebitos'] ?>" style="width:100%" readonly /></td>
 				<td style="width:10%">Creditos:</td>
-				<td style="width:10%"><input name="nccreditos" type="text" style="width:100%" readonly value="<?php echo $_POST[nccreditos] ?>" /></td>
+				<td style="width:10%"><input name="nccreditos" type="text" style="width:100%" readonly value="<?php echo $_POST['nccreditos'] ?>" /></td>
 				<td class="saludo3" style="width:8%">Conciliados</td>
 				<td style="width:10%">Debitos:</td>
-				<td style="width:8%"><input id="cdebitos" name="cdebitos" type="text" readonly style="width:100%" value="<?php echo $_POST[cdebitos] ?>" /></td>
+				<td style="width:8%"><input id="cdebitos" name="cdebitos" type="text" readonly style="width:100%" value="<?php echo $_POST['cdebitos'] ?>" /></td>
 				<td style="width:10%">Creditos:</td>
-				<td style="width:8%"><input name="ccreditos" type="text" readonly style="width:100%" value="<?php echo $_POST[ccreditos] ?>" /></td>
+				<td style="width:8%"><input name="ccreditos" type="text" readonly style="width:100%" value="<?php echo $_POST['ccreditos'] ?>" /></td>
 			</tr>
 			<tr>
 				<td class="saludo3">Saldo I Libros</td>
-				<td><input name="saldoini" type="text" readonly value="<?php echo $_POST[saldoini] ?>" style="width:100%"></td>
+				<td><input name="saldoini" type="text" readonly value="<?php echo $_POST['saldoini'] ?>" style="width:100%"></td>
 				<td class="saludo3">Saldo F Libros</td>
-				<td><input name="saldofin" type="text" readonly value="<?php echo $_POST[saldofin] ?>" style="width:100%"></td>
+				<td><input name="saldofin" type="text" readonly value="<?php echo $_POST['saldofin'] ?>" style="width:100%"></td>
 				<td class="saludo3">- Debitos NC</td>
-				<td><input name="debnc" type="text" readonly value="<?php echo $_POST[debnc] ?>" style="width:100%"></td>
+				<td><input name="debnc" type="text" readonly value="<?php echo $_POST['debnc'] ?>" style="width:100%"></td>
 				<td class="saludo3">+ Creditos NC</td>
-				<td><input name="crednc" type="text" readonly value="<?php echo $_POST[crednc] ?>" style="width:100%"></td>
+				<td><input name="crednc" type="text" readonly value="<?php echo $_POST['crednc'] ?>" style="width:100%"></td>
 				<td class="saludo3">Saldo Extracto Calc:</td>
-				<td><input name="extracto" type="text" readonly value="<?php echo round($_POST[extracto], 2) ?>" style="width:100%"></td>
+				<td><input name="extracto" type="text" readonly value="<?php echo round($_POST['extracto'], 2) ?>" style="width:100%"></td>
 
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 			$fec = date("Y-m-d");
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 			$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "delete from conciliacion_cab where cuenta='$_POST[cuenta]' and periodo1 ='$fechaf' and periodo2 ='$fechaf2'";
 			mysql_query($sqlr, $linkbd);
 			$sqlr = "insert into conciliacion_cab (cuenta,extractobanc,extractocalc,diferencia,fecha,vigencia,periodo1,periodo2) values ('$_POST[cuenta]','$_POST[extractofis]','$_POST[extracto]','$_POST[diferencia]','$fec','$vigusu','$fechaf','$fechaf2')";
 			mysql_query($sqlr, $linkbd);
-			for ($y = 0; $y < count($_POST[detalles]); $y++) {
-				$dnc = esta_en_array($_POST[conciliados], $_POST[detalles][$y]);
+			for ($y = 0; $y < count($_POST['detalles']); $y++) {
+				$dnc = esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
 				if ($dnc != '1') {
-					$sqlr = "delete from conciliacion where id_det=" . $_POST[detalles][$y] . " and periodo2 between '$fechaf' and '$fechaf2'";
+					$sqlr = "delete from conciliacion where id_det=" . $_POST['detalles'][$y] . " and periodo2 between '$fechaf' and '$fechaf2'";
 					mysql_query($sqlr, $linkbd);
 				}
-				for ($x = 0; $x < count($_POST[conciliados]); $x++) {
-					if ($_POST[detalles][$y] == $_POST[conciliados][$x]) {
-						$sqlr = "insert into conciliacion (id_comp, cuenta, id_det, valordeb, valorcred,fecha,vigencia,periodo1,periodo2) values ('" . $_POST[compro][$y] . "','$_POST[cuenta]'," . $_POST[conciliados][$x] . "," . $_POST[debitos][$y] . "," . $_POST[creditos][$y] . ",'$fec','" . $vigusu . "','$fechaf','$fechaf2')";
+				for ($x = 0; $x < count($_POST['conciliados']); $x++) {
+					if ($_POST['detalles'][$y] == $_POST['conciliados'][$x]) {
+						$sqlr = "insert into conciliacion (id_comp, cuenta, id_det, valordeb, valorcred,fecha,vigencia,periodo1,periodo2) values ('" . $_POST['compro'][$y] . "','$_POST[cuenta]'," . $_POST['conciliados'][$x] . "," . $_POST['debitos'][$y] . "," . $_POST['creditos'][$y] . ",'$fec','" . $vigusu . "','$fechaf','$fechaf2')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							//echo "<br>ERROR".$sqlr;
 						} else {
-							echo "<script>alert();despliegamodalm('visible','3','Se ha Conciliado el detalle " . $_POST[ncompro][$y] . " - Id: " . $_POST[conciliados][$x] . " con Exitoo');</script>";
+							echo "<script>alert();despliegamodalm('visible','3','Se ha Conciliado el detalle " . $_POST['ncompro'][$y] . " - Id: " . $_POST['conciliados'][$x] . " con Exitoo');</script>";
 						}
 					}
 				}
@@ -386,18 +386,18 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
-			if ($_POST[banco] != "-1") {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			if ($_POST['banco'] != "-1") {
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$f1 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 				$sumad = 0;
 				$sumac = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				$nc = buscacuenta($_POST[cuenta]);
+				$nc = buscacuenta($_POST['cuenta']);
 				echo "
 					<table class='inicio' >
 						<tr><td colspan='11' class='titulos'>Conciliar Cuentas</td></tr>
@@ -429,7 +429,7 @@ date_default_timezone_set("America/Bogota");
 					$row2 = mysql_fetch_row($res2);
 					$chk = "";
 					$fecon = "";
-					$ch = esta_en_array($_POST[conciliados], $row[10]);
+					$ch = esta_en_array($_POST['conciliados'], $row[10]);
 					if ($ch == 1) {
 						$chk = "checked";
 					}

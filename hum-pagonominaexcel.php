@@ -44,7 +44,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 $objPHPExcel->getActiveSheet()->getStyle("A2:E2")->applyFromArray($borders);
 $i=3;
 $sumauno=$sumados=0;
-for ($x=0;$x<count($_POST[drcuentas]);$x++)
+for ($x=0;$x<count($_POST['drcuentas']);$x++)
 {		
 	$filbor="A".$i.":E".$i;
 	$objPHPExcel-> getActiveSheet ()
@@ -56,13 +56,13 @@ for ($x=0;$x<count($_POST[drcuentas]);$x++)
 	-> getColor ()
 	-> setRGB ('000000');
 	$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[drcuentas][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST[drncuentas][$x]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[drrecursos][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[drvalores][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[drsaldos][$x]);
-	$sumauno=$sumauno+$_POST[drvalores][$x];
-	$sumados=$sumados+$_POST[drsaldos][$x];
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['drcuentas'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['drncuentas'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['drrecursos'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['drvalores'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['drsaldos'][$x]);
+	$sumauno=$sumauno+$_POST['drvalores'][$x];
+	$sumados=$sumados+$_POST['drsaldos'][$x];
     $i+=1;	
 }
 $objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
@@ -101,9 +101,9 @@ $objPHPExcel->getActiveSheet()
 	
 $objPHPExcel->getActiveSheet()->getStyle("A2:H2")->applyFromArray($borders);
 $i=3;
-for ($x=0;$x<count($_POST[tdet]);$x++)
+for ($x=0;$x<count($_POST['tdet']);$x++)
 {		
-	if($_POST[pagodetalle][$x]=="P"){$estapago="PAGO";}
+	if($_POST['pagodetalle'][$x]=="P"){$estapago="PAGO";}
 	else{$estapago="ACTIVO";}
 	$filbor="A".$i.":H".$i;
 	$objPHPExcel-> getActiveSheet ()
@@ -115,13 +115,13 @@ for ($x=0;$x<count($_POST[tdet]);$x++)
 	-> getColor ()
 	-> setRGB ('000000');
 	$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,($x+1)." ".$_POST[tdet][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[dcuentas][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST[dncuentas][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("D".$i, $_POST[dccs][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
-   	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($_POST[nomdetalle][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("F".$i, $_POST[drecursos][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST[dvalores][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,($x+1)." ".$_POST['tdet'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['dcuentas'][$x]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST['dncuentas'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("D".$i, $_POST['dccs'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+   	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($_POST['nomdetalle'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("F".$i, $_POST['drecursos'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['dvalores'][$x]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$estapago);
     $i+=1;	
 }		

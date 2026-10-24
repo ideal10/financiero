@@ -119,9 +119,9 @@ class PDF extends FPDF
 $pdf=new PDF('P','mm','Legal'); 
 
 
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
 		
@@ -132,7 +132,7 @@ $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($_POST[codcatastral]);
+$disc=count($_POST['codcatastral']);
 $nuevo="";
 $actual="";
 $codigorural='261';
@@ -148,7 +148,7 @@ for($v=0;$v<$disc;$v++)
 		$tercero="";
 		$ntercero="";
 
-		$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcatastral][$v]."' and estado='S' group by cedulacatastral";
+		$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcatastral'][$v]."' and estado='S' group by cedulacatastral";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
 		{
@@ -167,7 +167,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',12);
-		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n \n Cedula Catastral No. ".$_POST[codcatastral][$v]." \n \n REFERENCIA: Proceso  Administrativo Coactivo  del MUNICIPIO DE CUBARRAL  - META \n \n Expediente No: ".$codigorural." \n \n \n \nSírvase  comparecer ante  este Despacho, en  horas hábiles de oficina, dentro de los diez(10) días siguientes  a la fecha de la presente comunicación, para efectos de la notificación  personal del mandamiento de Pago librado  dentro del proceso de la referencia. \nSe le advierte que de no comparecer dentro del término fijado, el mandamiento se le notificará conforme  lo  dispuesto en  el artículo  826 del Estatuto Tributario Nacional concordante con el artículo 432 del estatuto de rentas del municipio. \n \nCordialmente, "),0,'J');		
+		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n \n Cedula Catastral No. ".$_POST['codcatastral'][$v]." \n \n REFERENCIA: Proceso  Administrativo Coactivo  del MUNICIPIO DE CUBARRAL  - META \n \n Expediente No: ".$codigorural." \n \n \n \nSírvase  comparecer ante  este Despacho, en  horas hábiles de oficina, dentro de los diez(10) días siguientes  a la fecha de la presente comunicación, para efectos de la notificación  personal del mandamiento de Pago librado  dentro del proceso de la referencia. \nSe le advierte que de no comparecer dentro del término fijado, el mandamiento se le notificará conforme  lo  dispuesto en  el artículo  826 del Estatuto Tributario Nacional concordante con el artículo 432 del estatuto de rentas del municipio. \n \nCordialmente, "),0,'J');		
 
 		$sqlr="select *from  tesoparametros where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
@@ -180,11 +180,11 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 
-	$sql="select numresolucion from tesocobroreporte where codcatastral='".$_POST[codcatastral][$v]."' group by numresolucion";
+	$sql="select numresolucion from tesocobroreporte where codcatastral='".$_POST['codcatastral'][$v]."' group by numresolucion";
 	$res1=mysql_query($sql,$linkbd);
 	$row1=mysql_fetch_row($res1);
 	//echo $sql;
-	$sq="insert into tesoreportecitacion(codproceso,numresolucion,codcatastral,ruta,vigencia,diasproceso,fechainicio,fechafin) values ('$codigorural','$row1[0]','".$_POST[codcatastral][$v]."','','2017','','','')";
+	$sq="insert into tesoreportecitacion(codproceso,numresolucion,codcatastral,ruta,vigencia,diasproceso,fechainicio,fechafin) values ('$codigorural','$row1[0]','".$_POST['codcatastral'][$v]."','','2017','','','')";
 	mysql_query($sq,$linkbd);
 	$nr=$nr+1;
 	$codigorural+=1;

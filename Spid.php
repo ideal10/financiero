@@ -13,13 +13,13 @@
 	</head>
 	<body>
     	<form name="form2" method="post" action="Spid.php">
-			<?php if($_GET[pagina]!=""){$_POST[oculto]=$_GET[pagina];}?>
-			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>"/>
-			<?php if($_GET[pagina]!=""){echo "<script>document.form2.submit();</script>";}?>
-			<?php echo $_POST[oculto]; ?>
+			<?php if($_GET['pagina']!=""){$_POST['oculto']=$_GET['pagina'];}?>
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>"/>
+			<?php if($_GET['pagina']!=""){echo "<script>document.form2.submit();</script>";}?>
+			<?php echo $_POST['oculto']; ?>
 		</form>
 		
-		<iframe src="financiero/<?php echo $_POST[oculto];?>"></iframe>
+		<iframe src="financiero/<?php echo $_POST['oculto'];?>"></iframe>
       
 	</body>
 </html>

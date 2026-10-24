@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -90,15 +90,15 @@ date_default_timezone_set("America/Bogota");
 		<td colspan="3">
 			<form name="form2" method="post">
 				<?php
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$linkbd = conectar_bd();
-				if ($_POST[oculto] == "") {
+				if ($_POST['oculto'] == "") {
 					$sqlr = "Select max(id) from calvaraccion  ";
 					$resp = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($resp)) {
 						$mx = $row[0];
 					}
-					$_POST[codigo] = $mx + 1;
+					$_POST['codigo'] = $mx + 1;
 				}
 
 				?>
@@ -109,15 +109,15 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<tr>
 						<td class="saludo1">Codigo:</td>
-						<td><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" size="4"></td>
+						<td><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" size="4"></td>
 						<td class="saludo1">Nombre</td>
-						<td><input name="nombre" value="<?php echo $_POST[nombre] ?>" size="50"><input type="hidden" name="oculto" value="1"></td>
+						<td><input name="nombre" value="<?php echo $_POST['nombre'] ?>" size="50"><input type="hidden" name="oculto" value="1"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Estado</td>
 						<td> <select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-								<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-								<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+								<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+								<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 							</select></td>
 					</tr>
 				</table>
@@ -132,8 +132,8 @@ date_default_timezone_set("America/Bogota");
 						<td><input name="nombredet" id="nombredet" type="text" size="50"></td>
 						<td class="saludo1">Archivo Adjunto Obligatorio:</td>
 						<td><select name="adjuntodet" id="adjuntodet" onKeyUp="return tabular(event,this)">
-								<option value="N" <?php if ($_POST[adjuntodet] == 'N') echo "SELECTED"; ?>>No (N)</option>
-								<option value="S" <?php if ($_POST[adjuntodet] == 'S') echo "SELECTED"; ?>>Si (S)</option>
+								<option value="N" <?php if ($_POST['adjuntodet'] == 'N') echo "SELECTED"; ?>>No (N)</option>
+								<option value="S" <?php if ($_POST['adjuntodet'] == 'S') echo "SELECTED"; ?>>Si (S)</option>
 							</select> <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"></td>
 					</tr>
 				</table>
@@ -148,26 +148,26 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
 					<?php
-					if ($_POST[elimina] != '') {
-						$posi = $_POST[elimina];
+					if ($_POST['elimina'] != '') {
+						$posi = $_POST['elimina'];
 						//echo "<TR><TD>ENTROS :".$_POST[elimina]." $posi</TD></TR>";
 						$cuentagas = 0;
 						$cuentaing = 0;
 						$diferencia = 0;
 						// array_splice($_POST[dcuentas],$posi, 1);
-						unset($_POST[dids][$posi]);
-						unset($_POST[dnvars][$posi]);
-						unset($_POST[dadjs][$posi]);
-						$_POST[dids] = array_values($_POST[dids]);
-						$_POST[dnvars] = array_values($_POST[dnvars]);
-						$_POST[dadjs] = array_values($_POST[dadjs]);
-						$_POST[elimina] = '';
+						unset($_POST['dids'][$posi]);
+						unset($_POST['dnvars'][$posi]);
+						unset($_POST['dadjs'][$posi]);
+						$_POST['dids'] = array_values($_POST['dids']);
+						$_POST['dnvars'] = array_values($_POST['dnvars']);
+						$_POST['dadjs'] = array_values($_POST['dadjs']);
+						$_POST['elimina'] = '';
 					}
-					if ($_POST[agregadet] == '1') {
-						$_POST[dids][] = $_POST[iddet];
-						$_POST[dnvars][] = $_POST[nombredet];
-						$_POST[dadjs][] = $_POST[adjuntodet];
-						$_POST[agregadet] = 0;
+					if ($_POST['agregadet'] == '1') {
+						$_POST['dids'][] = $_POST['iddet'];
+						$_POST['dnvars'][] = $_POST['nombredet'];
+						$_POST['dadjs'][] = $_POST['adjuntodet'];
+						$_POST['agregadet'] = 0;
 					?>
 						<script>
 							//document.form2.cuenta.focus();	
@@ -178,15 +178,15 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					}
 
-					for ($x = 0; $x < count($_POST[dnvars]); $x++) {
-						echo "<tr><td class='saludo2'><input name='dids[]' value='" . $_POST[dids][$x] . "' type='text' size='5' readonly></td><td class='saludo2'><input name='dnvars[]' value='" . $_POST[dnvars][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dadjs[]' value='" . $_POST[dadjs][$x] . "' type='text' size=3 readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+					for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+						echo "<tr><td class='saludo2'><input name='dids[]' value='" . $_POST['dids'][$x] . "' type='text' size='5' readonly></td><td class='saludo2'><input name='dnvars[]' value='" . $_POST['dnvars'][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dadjs[]' value='" . $_POST['dadjs'][$x] . "' type='text' size=3 readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					}
 					?>
 
 				</table>
 				<?php
 				//********guardar
-				if ($_POST[oculto] == "2") {
+				if ($_POST['oculto'] == "2") {
 					$sqlr = "insert into calvaraccion (nombre,estado) values ('$_POST[nombre]','$_POST[estado]') ";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<script>alert('ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";
@@ -194,8 +194,8 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$nid = mysql_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count($_POST[dnvars]); $x++) {
-							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST[dnvars][$x] . "','" . $_POST[dids][$x] . "','" . $_POST[dadjs][$x] . "','S') ";
+						for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 							mysql_query($sqlr, $linkbd);
 						}
 					}

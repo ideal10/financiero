@@ -25,7 +25,7 @@
     }
     //PARTE VARIABLES PERSONALIZADAS PHP
     $abecedario=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
-    $letra = intval($_POST[cantColum1])-1;
+    $letra = intval($_POST['cantColum1'])-1;
     // FIN VARIABLES PERSONALIZADAS
 	//----Cuerpo de Documento----
 	
@@ -34,7 +34,7 @@
     $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', $rs." - ".$nit);
 
     $objPHPExcel->getActiveSheet()->mergeCells("A2:$abecedario[$letra]2");
-    $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE COMPROMISOS - Periodo: '.$_POST[fechai].' - '.$_POST[fechaf]);
+    $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE COMPROMISOS - Periodo: '.$_POST['fechai'].' - '.$_POST['fechaf']);
     
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1:A2')->getFont();

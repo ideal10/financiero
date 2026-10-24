@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -124,13 +124,13 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="presu-eliminarp.php">
-		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST[var2]; ?>>
+		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST['var2']; ?>>
 		<?php
 		$oculto = $_POST['oculto'];
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		//echo "<br>oc:".$oculto;
-		if ($_POST[oculto] == 2) {
-			$nrp = buscarpcxpactiva($_POST[var1], $vigusu);
+		if ($_POST['oculto'] == 2) {
+			$nrp = buscarpcxpactiva($_POST['var1'], $vigusu);
 			if ($nrp <= 0) {
 				$sqlr = "select * from pptorp where pptorp.consvigencia='$_POST[var1]' AND VIGENCIA='" . $vigusu . "'";
 				//echo "<br>n:$sqlr:";
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 					//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$fechaf = $row[4];
 					//echo $fechaf;
-					$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
+					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					if ($bloq >= 1) {
 						$sqlr = "update pptocdp set estado='S' where consvigencia=$row[2] AND VIGENCIA='$row[0]'";
 						//echo "up: ".$sqlr;
@@ -207,31 +207,31 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="65" class="saludo1">Numero:</td>
-				<td width="255"><input name="numero" type="text" id="numero" value="<?php echo $_POST[numero] ?>" size="5"></td>
+				<td width="255"><input name="numero" type="text" id="numero" value="<?php echo $_POST['numero'] ?>" size="5"></td>
 				<td width="81" class="saludo1">Fecha Inicial: </td>
-				<td width="147"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+				<td width="147"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
 					<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 				</td>
 				<td width="141" class="saludo1">Fecha Final: </td>
-				<td width="173"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a><input type="hidden" value="1" name="oculto2"><input name="oculto" type="hidden" value="1"> <input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<td width="173"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a><input type="hidden" value="1" name="oculto2"><input name="oculto" type="hidden" value="1"> <input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 				</td>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:75%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
 				$crit3 = " ";
 				$crit4 = " ";
 				$crit5 = " ";
-				if ($_POST[numero] != "")
+				if ($_POST['numero'] != "")
 					$crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
-				if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+				if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";
 				}
