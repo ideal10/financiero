@@ -441,9 +441,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							case 1: //********PREDIAL
 								$sqlr = "select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 								// echo "$sqlr";
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
 								if ($_POST['tcobrorecibo'] == 'S') {
 									$_POST['dcoding'][] = $_POST['cobrorecibo'];
 									$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -475,9 +475,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								break;
 
 							case 2: //***********INDUSTRIA Y COMERCIO
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
 								$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 								if ($_POST['tcobrorecibo'] == 'S') {
 									$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -503,9 +503,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								//  $sqlr="select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idrecaudo]   and 3=$_POST[tiporec]";
 								$sqlr = "Select *from tesoreciboscaja_det where tesoreciboscaja_det.id_recibos=$_POST[idcomp]";
 								//  echo "$sqlr";
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
 								/*		if($_POST[tcobrorecibo]=='S')
 		 {	 
 		 $_POST[dcoding][]=$_POST[cobrorecibo];

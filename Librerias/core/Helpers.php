@@ -19,9 +19,7 @@
     function getConexion() {
         static $conexion = null;
 
-        if ($conexion === null) {
-            $conexion = new Mysql();
-        }
+        $conexion ??= new Mysql();
 
         return $conexion;
     }
@@ -155,39 +153,39 @@
     function replaceChar(string $cadena){
         //Reemplazamos la A y a
         $cadena = str_replace(
-        array('Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'),
-        array('A', 'A', 'A', 'A', 'a', 'a', 'a', 'a', 'a'),
+        ['Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'],
+        ['A', 'A', 'A', 'A', 'a', 'a', 'a', 'a', 'a'],
         $cadena
         );
 
         //Reemplazamos la E y e
         $cadena = str_replace(
-        array('É', 'È', 'Ê', 'Ë', 'é', 'è', 'ë', 'ê'),
-        array('E', 'E', 'E', 'E', 'e', 'e', 'e', 'e'),
+        ['É', 'È', 'Ê', 'Ë', 'é', 'è', 'ë', 'ê'],
+        ['E', 'E', 'E', 'E', 'e', 'e', 'e', 'e'],
         $cadena );
 
         //Reemplazamos la I y i
         $cadena = str_replace(
-        array('Í', 'Ì', 'Ï', 'Î', 'í', 'ì', 'ï', 'î'),
-        array('I', 'I', 'I', 'I', 'i', 'i', 'i', 'i'),
+        ['Í', 'Ì', 'Ï', 'Î', 'í', 'ì', 'ï', 'î'],
+        ['I', 'I', 'I', 'I', 'i', 'i', 'i', 'i'],
         $cadena );
 
         //Reemplazamos la O y o
         $cadena = str_replace(
-        array('Ó', 'Ò', 'Ö', 'Ô', 'ó', 'ò', 'ö', 'ô'),
-        array('O', 'O', 'O', 'O', 'o', 'o', 'o', 'o'),
+        ['Ó', 'Ò', 'Ö', 'Ô', 'ó', 'ò', 'ö', 'ô'],
+        ['O', 'O', 'O', 'O', 'o', 'o', 'o', 'o'],
         $cadena );
 
         //Reemplazamos la U y u
         $cadena = str_replace(
-        array('Ú', 'Ù', 'Û', 'Ü', 'ú', 'ù', 'ü', 'û'),
-        array('U', 'U', 'U', 'U', 'u', 'u', 'u', 'u'),
+        ['Ú', 'Ù', 'Û', 'Ü', 'ú', 'ù', 'ü', 'û'],
+        ['U', 'U', 'U', 'U', 'u', 'u', 'u', 'u'],
         $cadena );
 
         //Reemplazamos la N, n, C y c
         $cadena = str_replace(
-        array('Ñ', 'ñ', 'Ç', 'ç',',',';'),
-        array('N', 'n', 'C', 'c','',''),
+        ['Ñ', 'ñ', 'Ç', 'ç',',',';'],
+        ['N', 'n', 'C', 'c','',''],
         $cadena
         );
         return $cadena;
@@ -205,13 +203,13 @@
                     $strFuncion = ucwords(strtolower($funciones[$j]));
                     if(!in_array($strFuncion,$arrFunciones)){
                         $sql = "INSERT INTO $tabla(nombre) VALUES(?)";
-                        $con->insert($sql,array($strFuncion));
+                        $con->insert($sql,[$strFuncion]);
                     }
                 }
             }else{
                 $strFuncion = ucwords(strtolower($funciones[0]));
                 $sql = "INSERT INTO $tabla(nombre) VALUES(?)";
-                $con->insert($sql,array($strFuncion));
+                $con->insert($sql,[$strFuncion]);
             }
         }
     }
@@ -228,7 +226,7 @@
         }
         $strIp = getRealIP();
         $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,consecutivo)VALUES(?,?,?,?,?,?)";
-        $arrData = array($intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo);
+        $arrData = [$intFuncion,$strAccion,$strCedula,$strUsuario,$strIp,$strConsecutivo];
         $con->insert($sql,$arrData);
     }
 
@@ -270,7 +268,7 @@
         $request = $con->select($sql);
         if(empty($request)){
             $sqlrInsert = "INSERT INTO $tablaFuncion(nombre) VALUES(?)";
-            $request = $con->insert($sqlrInsert,array($nombreFuncion));
+            $request = $con->insert($sqlrInsert,[$nombreFuncion]);
         }else{
             $request = $request['id'];
         }
@@ -645,7 +643,7 @@
     }
     function getMeses($default=true){
         if($default){
-            return array(
+            return [
                 "01"=>"Enero",
                 "02"=> "Febrero",
                 "03"=> "Marzo",
@@ -658,7 +656,7 @@
                 "10"=>"Octubre",
                 "11"=>"Noviembre",
                 "12"=>"Diciembre"
-            );
+            ];
         }else{
             $con = getConexion();
             $sql = "SELECT * FROM meses";
@@ -689,7 +687,7 @@
         }
         if($mostrarValor){
 
-            return array("y"=>$intervalo->y,"m"=>$intervalo->m,"d"=>$intervalo->d);
+            return ["y"=>$intervalo->y,"m"=>$intervalo->m,"d"=>$intervalo->d];
         }
         return $duracion;
     }
@@ -1240,7 +1238,7 @@
         foreach ($arrSectores as $sector) {
             $arrCuentas[]= ["codigo"=>$sector['codigo'],"cuenta"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
             $totalSector = strlen($sector['codigo']);
-            $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
+            $programas = array_filter($arrProgramas,fn($e) => $sector['codigo'] == substr($e['codigo'],0,$totalSector));
             foreach ($programas as $programa) {
                 $codPrograma = formatCodigo($programa['codigo'],[2,2]);
                 $codSubprograma = formatCodigo($programa['codigo'].$programa['codigo_subprograma'],[2,2,4]);
@@ -1248,12 +1246,12 @@
                 $arrCuentas[] = ["codigo"=>$programa['codigo'].$programa['codigo_subprograma'],"cuenta"=>$codSubprograma,"nombre"=>$programa['nombre_subprograma'],"tipo_inversion"=>"subprograma","tipo"=>"A"];
 
                 $totalPrograma = strlen($programa['codigo']);
-                $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
+                $productos = array_filter($arrProductos,fn($e) => $programa['codigo'] == substr($e['codigo'],0,$totalPrograma));
                 foreach ($productos as $producto) {
                     $codProducto = formatCodigo($programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3),[2,2,4,3]);
                     $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
                     $totalProducto = strlen($producto['codigo']);
-                    $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
+                    $programaticos = array_filter($arrProgramatico,fn($e) => $producto['codigo'] == substr($e['codigo'],0,$totalProducto));
                     foreach ($programaticos as $programatico) {
                         $codProgramatico = formatCodigo(
                             $programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3).substr($programatico['codigo'],7,2),
@@ -1392,7 +1390,7 @@
         $base = 0;
         $resultado = 0;
         foreach ($provisiones as $pro) {
-            $valor = array_values(array_filter($pagos,function($e)use($pro){return $e['tipo_pago'] == $pro;}))[0]['total'];
+            $valor = array_values(array_filter($pagos,fn($e) => $e['tipo_pago'] == $pro))[0]['total'];
             if(in_array($pro,$arrDoceava)){
                 $valor = $valor/12;
             }
@@ -1797,10 +1795,10 @@
 
                         unset($opcion);
                         $seccion['opciones']['data'] = $arrOpciones;
-                        $seccion["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                        $seccion["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                        $seccion["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                        $seccion["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                        $seccion["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                        $seccion["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                        $seccion["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                        $seccion["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     }
 
                     $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
@@ -1842,35 +1840,35 @@
                     unset($opcion);
 
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any($arrSecciones,function($e){return $e['r'];});
-                    $nivel['secciones']["w"]=array_any($arrSecciones,function($e){return $e['w'];});
-                    $nivel['secciones']["u"]=array_any($arrSecciones,function($e){return $e['u'];});
-                    $nivel['secciones']["d"]=array_any($arrSecciones,function($e){return $e['d'];});
+                    $nivel['secciones']["r"]=array_any($arrSecciones,fn($e) => $e['r']);
+                    $nivel['secciones']["w"]=array_any($arrSecciones,fn($e) => $e['w']);
+                    $nivel['secciones']["u"]=array_any($arrSecciones,fn($e) => $e['u']);
+                    $nivel['secciones']["d"]=array_any($arrSecciones,fn($e) => $e['d']);
 
                     $nivel['opciones']['data'] = $arrOpciones;
-                    $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                    $nivel['opciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                    $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                    $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                    $nivel['opciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                    $nivel['opciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                    $nivel['opciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                    $nivel['opciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
 
                     if(!empty($arrSecciones)){
-                        $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
-                        $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
-                        $nivel["u"]=array_any($arrSecciones,function($e){return $e['u'];});
-                        $nivel["d"]=array_any($arrSecciones,function($e){return $e['d'];});
+                        $nivel["r"]=array_any($arrSecciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrSecciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrSecciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrSecciones,fn($e) => $e['d']);
                     }else{
-                        $nivel["r"]=array_any($arrOpciones,function($e){return $e['r'];});
-                        $nivel["w"]=array_any($arrOpciones,function($e){return $e['w'];});
-                        $nivel["u"]=array_any($arrOpciones,function($e){return $e['u'];});
-                        $nivel["d"]=array_any($arrOpciones,function($e){return $e['d'];});
+                        $nivel["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     }
 
                 }
                 $modulo['niveles']['data'] = $arrNiveles;
-                $modulo['niveles']["r"]=array_any($arrNiveles,function($e){return $e['r'];});
-                $modulo['niveles']["w"]=array_any($arrNiveles,function($e){return $e['w'];});
-                $modulo['niveles']["u"]=array_any($arrNiveles,function($e){return $e['u'];});
-                $modulo['niveles']["d"]=array_any($arrNiveles,function($e){return $e['d'];});
+                $modulo['niveles']["r"]=array_any($arrNiveles,fn($e) => $e['r']);
+                $modulo['niveles']["w"]=array_any($arrNiveles,fn($e) => $e['w']);
+                $modulo['niveles']["u"]=array_any($arrNiveles,fn($e) => $e['u']);
+                $modulo['niveles']["d"]=array_any($arrNiveles,fn($e) => $e['d']);
                 $modulo["r"] = $modulo['niveles']["r"];
                 $modulo["w"] = $modulo['niveles']["w"];
                 $modulo["u"] = $modulo['niveles']["u"];
@@ -2213,7 +2211,7 @@
 		
 		$partes = explode('.', (string)$numero);
 		$entero = $partes[0];
-		$decimal = isset($partes[1]) ? $partes[1] : '00';
+		$decimal = $partes[1] ?? '00';
 		
 		if ($entero == '0') {
 			return 'cero';
@@ -2302,10 +2300,10 @@
 	}
 
     function valorEnLetrasGrupo(int $numero){
-		$unidades = array('', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve');
-		$decenas = array('', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa');
-		$especiales = array(10 => 'diez', 11 => 'once', 12 => 'doce', 13 => 'trece', 14 => 'catorce', 15 => 'quince', 16 => 'dieciséis', 17 => 'diecisiete', 18 => 'dieciocho', 19 => 'diecinueve');
-		$veintes = array(20 => 'veinte', 21 => 'veintiuno', 22 => 'veintidós', 23 => 'veintitrés', 24 => 'veinticuatro', 25 => 'veinticinco', 26 => 'veintiséis', 27 => 'veintisiete', 28 => 'veintiocho', 29 => 'veintinueve');
+		$unidades = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+		$decenas = ['', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+		$especiales = [10 => 'diez', 11 => 'once', 12 => 'doce', 13 => 'trece', 14 => 'catorce', 15 => 'quince', 16 => 'dieciséis', 17 => 'diecisiete', 18 => 'dieciocho', 19 => 'diecinueve'];
+		$veintes = [20 => 'veinte', 21 => 'veintiuno', 22 => 'veintidós', 23 => 'veintitrés', 24 => 'veinticuatro', 25 => 'veinticinco', 26 => 'veintiséis', 27 => 'veintisiete', 28 => 'veintiocho', 29 => 'veintinueve'];
 		
 		$numero = (int)$numero;
 		if ($numero == 0) return '';

@@ -7,7 +7,7 @@
     class isgrController extends isgrModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -38,14 +38,14 @@
                     /* valida tipo */
                     if ($tipo != "iniciativa" && $tipo != "proyecto" && $tipo != "Iniciativa" && $tipo != "Proyecto") {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el campo tipo en fila $i, revise los datos del formato");        
+                        $arrResponse = ["status" => false, "msg" => "Error en el campo tipo en fila $i, revise los datos del formato"];        
                         goto salir;
                     }
 
                     /* valida cod sector */
                     if ($this->validaSector($codSector) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el campo sector en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en el campo sector en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
 
@@ -56,13 +56,13 @@
                             $id = str_replace("LE","",$eje);
                             if ($this->validaEjeEstrategico ($id) == 0) {
                                 $error = true;
-                                $arrResponse = array("status" => false, "msg" => "Error en la linea estrategica en la fila $i, revise los datos del formato");
+                                $arrResponse = ["status" => false, "msg" => "Error en la linea estrategica en la fila $i, revise los datos del formato"];
                                 goto salir;
                             }
                         }
                         else {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en la abreviación de la linea estrategica en la fila $i, revise los datos del formato");
+                            $arrResponse = ["status" => false, "msg" => "Error en la abreviación de la linea estrategica en la fila $i, revise los datos del formato"];
                             goto salir;
                         }
                     }
@@ -70,7 +70,7 @@
                     /* valida documento funcionario */
                     if ($this->validaDocumentoFuncionario($documento) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el campo documento funcionario en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en el campo documento funcionario en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
                     
@@ -78,7 +78,7 @@
                     foreach ($bpins as $bpin) {
                         if ($this->validaBpin($bpin) == 0) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en el BPIN en la fila $i, revise los datos del formato");
+                            $arrResponse = ["status" => false, "msg" => "Error en el BPIN en la fila $i, revise los datos del formato"];
                             goto salir;
                         }
                     }
@@ -99,7 +99,7 @@
 
                 if ($error == false) {
                     $this->insertData($pdtId, $data);
-                    $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                    $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

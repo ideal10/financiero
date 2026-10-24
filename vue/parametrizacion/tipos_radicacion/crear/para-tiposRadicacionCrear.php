@@ -29,9 +29,9 @@
 		}
 		public function getData(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"consecutivo"=>$this->selectConsecutivo(),
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -51,13 +51,13 @@
 				$varDescripcion = replaceChar(strClean($_POST['descripcion']));
 				$varTipocalendario = $_POST['tipocalendario'];
 				$varAdjuntos = $_POST['adjuntos'];
-				$request = $this->insertData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "tipopqr"=>$varTipopqr, "tiporespuesta"=>$varTiporespuesta, "tiempo"=>$varTiempo, "descripcion"=>$varDescripcion, "tipocalendario"=>$varTipocalendario, "adjuntos"=>$varAdjuntos));
+				$request = $this->insertData(["codigo"=>$varCodigo,"nombre"=>$varNombre, "tipopqr"=>$varTipopqr, "tiporespuesta"=>$varTiporespuesta, "tiempo"=>$varTiempo, "descripcion"=>$varDescripcion, "tipocalendario"=>$varTipocalendario, "adjuntos"=>$varAdjuntos]);
 				if(is_numeric($request) && $request> 0 ){
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+					$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+					$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

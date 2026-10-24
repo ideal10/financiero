@@ -112,9 +112,9 @@ class RecaudoAnticipo extends Controllers{
     --------------------------- */
     public function getDataCrear() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "bancos" => getCuentasBanco(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -137,10 +137,10 @@ class RecaudoAnticipo extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -154,7 +154,7 @@ class RecaudoAnticipo extends Controllers{
             $tarifaCostoEstandar = $this->model->getTarifaCostoEstandar(1, $estratoId);
             $tarifaMensual = $tarifaCargoFijo + $tarifaCostoEstandar;
             
-            $arrResponse = array("tarifa_mensual" => $tarifaMensual);
+            $arrResponse = ["tarifa_mensual" => $tarifaMensual];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -240,10 +240,10 @@ class RecaudoAnticipo extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

@@ -10,7 +10,7 @@
 
 	$maxVersion = ultimaVersionIngresosCCPET();
 
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action = "show";
 
@@ -181,12 +181,12 @@
 			$detSectorial = 0;
 		}
 
-		$detCuenta = array();
+		$detCuenta = [];
 		$sql2 = "SELECT aplicade, tiponorma, numeronorma, fechanorma, fuentes, porcentaje FROM ccpecuentastiponormas WHERE estado = 'S' AND cuenta = '$numcuenta'";
 		$res2 = mysqli_query($linkmulti, $sql2);
 		$banNuevo2 = mysqli_num_rows($res2);
 		while($row2 = mysqli_fetch_row($res2)){
-			$datos = array();
+			$datos = [];
 			array_push($datos, $numcuenta);//cuenta
 			array_push($datos, $detSectorial);//detalle sectorial
 			array_push($datos, $row2[0]);//aplica destinación especifica
@@ -198,7 +198,7 @@
 			array_push($detCuenta, $datos);
 		}
 		if($banNuevo2 == 0){
-			$datos = array();
+			$datos = [];
 			array_push($datos, $numcuenta);//cuenta
 			array_push($datos, $detSectorial);//detalle sectorial
 			array_push($datos, '');//aplica destinación especifica

@@ -873,7 +873,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "zebra1";
 				$co2 = 'zebra2';
 				// echo $sqlr;
-				$cuentas[] = array();
+				$cuentas[] = [];
 				$sumatotdep = 0;
 				while ($row = mysql_fetch_row($resp)) {
 					$cuentas[$row[27]][0] = $row[27];
@@ -961,7 +961,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "zebra1";
 				$co2 = 'zebra2';
 				// echo $sqlr;
-				$cuentas[] = array();
+				$cuentas[] = [];
 				$sumatotdep = 0;
 				if (strlen($_POST[periodo]) <= 1)
 					$pe = '0' . $_POST[periodo];
@@ -1135,7 +1135,7 @@ date_default_timezone_set("America/Bogota");
 					 else
 					 {
 					  echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito el Nuevo Activo <img src='imagenes\confirm.png'></center></td></tr></table>";
-					 
+
 					 }*/
 				}
 			}

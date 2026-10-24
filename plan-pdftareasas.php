@@ -99,7 +99,7 @@
 				$dirweb=utf8_encode(strtoupper($row[3]));
 				$coemail=utf8_encode(strtoupper($row[2]));
 			}
-			
+
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
@@ -125,9 +125,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -153,7 +153,7 @@ EOD;
 		case "CN":	$crit2=" AND TB1.estado='CN'";break;
 		case "CC":	$crit2=" AND TB1.estado='CC'";break;
 		case "AV":	$crit2=" AND ((TB1.estado='AN' AND (TB2.fechalimite <= CURDATE()))OR((TB1.estado='AC')AND(TB2.fechalimite <= TB1.fechares)))";
-		
+
 	}
 	$sqlr="SELECT TB1.*,TB2.numeror,TB2.fechalimite,TB2.descripcionr,TB2.codigobarras,TB2.estado,TB2.estado2 FROM planacresponsables TB1, planacradicacion TB2 WHERE TB1.codradicacion=TB2.numeror AND TB1.usuariocon='$_SESSION[cedulausu]' $crit1 $crit2 $crit3 $crit4 ORDER BY TB1.codigo DESC";
 	$resp=mysql_query($sqlr,$linkbd);

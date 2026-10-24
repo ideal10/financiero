@@ -16,9 +16,9 @@
             $sql = "SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$cod_articulo'";
             $row = $this->select($sql);
             if ($row["nombre"] != "") {
-                return array("status"=>true,"nombre"=>$row["nombre"]);
+                return ["status"=>true,"nombre"=>$row["nombre"]];
             } else {
-                return array("status"=>false,"nombre"=>"");
+                return ["status"=>false,"nombre"=>""];
             }
         }
 

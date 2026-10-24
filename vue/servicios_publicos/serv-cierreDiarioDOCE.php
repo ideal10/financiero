@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -26,13 +26,13 @@
         $fechaCierre = $_GET['diaCierre'];
         $fec = explode("/", $fechaCierre);
         $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
-        $datosRecaudos = array();
+        $datosRecaudos = [];
 
         $sqlRecaudoFactura = "SELECT consecutivo, concepto, valor_pago, tipo_pago FROM srvrecibo_caja WHERE fecha = '$fecha' AND estado = 'S'";
         $resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
         while ($rowRecaudoFactura = mysqli_fetch_row($resRecaudoFactura)) {
             
-            $datos = array();
+            $datos = [];
             $tipo = "Pago de factura";
 
             array_push($datos, $rowRecaudoFactura[0]);
@@ -52,7 +52,7 @@
             $detalle = "PAGO ANTICIPO";
             $tipo = "Recaudo anticipo";
             $valor = number_format($rowAnticipos[1], 2, '.', ',');	
-            $datos = array();
+            $datos = [];
             array_push($datos, $rowAnticipos[0]);
             array_push($datos, $detalle);
             array_push($datos, $valor);
@@ -70,7 +70,7 @@
             $tipo = "Acuerdo de pago";
             $tipo2 = $rowAcuerdosPago[2];
             $valor = number_format($rowAcuerdosPago[1], 2, '.', ',');
-            $datos = array();
+            $datos = [];
 
             array_push($datos, $rowAcuerdosPago[0]);
             array_push($datos, $detalle);

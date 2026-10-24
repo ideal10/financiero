@@ -137,22 +137,22 @@ date_default_timezone_set("America/Bogota");
 		$sqlEdiDet = "SELECT * FROM ccpetdc_detalle WHERE consvigencia = $_POST[numero]";
 		$resEdiDet = mysqli_query($linkbd, $sqlEdiDet);
 
-		$_POST['codVigenciag'] = array();
-		$_POST['nomVigenciag'] = array();
-		$_POST['codCuenta'] = array();
-		$_POST['nomCuenta'] = array();
-		$_POST['codFuente'] = array();
-		$_POST['nomFuente'] = array();
-		$_POST['codProductos'] = array();
-		$_POST['nomProductos'] = array();
-		$_POST['codIndicador'] = array();
-		$_POST['nomIndicador'] = array();
-		$_POST['codPoliticap'] = array();
-		$_POST['nomPoliticap'] = array();
-		$_POST['medioPago'] = array();
-		$_POST['valor'] = array();
-		$_POST['iddestcompra'] = array();
-		$_POST['nomDestcompra'] = array();
+		$_POST['codVigenciag'] = [];
+		$_POST['nomVigenciag'] = [];
+		$_POST['codCuenta'] = [];
+		$_POST['nomCuenta'] = [];
+		$_POST['codFuente'] = [];
+		$_POST['nomFuente'] = [];
+		$_POST['codProductos'] = [];
+		$_POST['nomProductos'] = [];
+		$_POST['codIndicador'] = [];
+		$_POST['nomIndicador'] = [];
+		$_POST['codPoliticap'] = [];
+		$_POST['nomPoliticap'] = [];
+		$_POST['medioPago'] = [];
+		$_POST['valor'] = [];
+		$_POST['iddestcompra'] = [];
+		$_POST['nomDestcompra'] = [];
 
 		$d = 0;
 

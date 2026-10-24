@@ -10,7 +10,7 @@ $linkbd=conectar_bd();
 //$pdf=new FPDF('P','mm','Letter'); 
 class PDF extends FPDF{
 	//Cabecera de página
-	function Header(){	
+	public function Header(){	
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res)){
@@ -67,7 +67,7 @@ class PDF extends FPDF{
 //********************************************************************************************************************************
 	}
 //Pie de página
-	function Footer(){
+	public function Footer(){
 	    $this->SetY(-15);
 		$this->SetFont('Arial','I',10);
 		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 

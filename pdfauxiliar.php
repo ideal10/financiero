@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
     $linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
@@ -35,9 +35,9 @@ function Header()
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -50,8 +50,8 @@ function Header()
 	$this->SetY(31);
     $this->Cell(54);
 	$this->Cell(135,5,'Desde: '.$_POST[fecha].' Hasta:'.$_POST[fecha2],0,0,'C');
-	
-	
+
+
 //********************************************************************************************************************************
 	$this->line(10.1,42,209,42);
 	$this->RoundedRect(10,43, 199, 9, 1.2,'' );	
@@ -82,7 +82,7 @@ function Header()
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

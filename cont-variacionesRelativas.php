@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuenta1'] = '1';
 					$_POST['cuenta2'] = '9999999999999';
 					$horaini = date('h:i:s');
-					$niveles = array();
+					$niveles = [];
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 					$resp = mysqli_query($linkbd_v7, $sqlr);
 					while ($row = mysqli_fetch_row($resp)) {
@@ -420,7 +420,7 @@ date_default_timezone_set("America/Bogota");
 									<td align='center' class='titulos2'>Saldo Final - Vigencia Actual</td>
 									<td align='center' class='titulos2'>Variacion Relativa</td>
 									<td align='center' class='titulos2'>Variacion Porcentual</td>
-									
+
 							</tr>";
 					$tam = $niveles[$_POST['nivel']];
 					$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
@@ -428,8 +428,8 @@ date_default_timezone_set("America/Bogota");
 					$rescta = mysqli_query($linkbd_v7, $sqlr2);
 					$i = 0;
 					//echo $sqlr2;
-					$pctas = array();
-					$pctasb[] = array();
+					$pctas = [];
+					$pctasb[] = [];
 					while ($row = mysqli_fetch_row($rescta)) {
 						$pctas[] = $row[0];
 						$pctasb["$row[0]"][0] = $row[0];
@@ -726,7 +726,7 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd_v7, $sqlr);
 					$_POST['tsaldoant'] = 0;
 					$_POST['tsaldofinal'] = 0;
-					$cuentachipno = array();
+					$cuentachipno = [];
 					$namearch2 = "archivos/VARIACIONES_TRIMESTRALES.txt";
 					$Descriptor2 = fopen($namearch2, "w+");
 					fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $_POST['vigencias'] . "\tCGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");

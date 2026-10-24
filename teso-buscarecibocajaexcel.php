@@ -45,7 +45,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 $estado="";
-$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
 $sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo>-1 order by tesorecaudos.id_recaudo DESC";
 $resp = mysql_query($sqlr,$linkbd);
 while ($row =mysql_fetch_row($resp)) 

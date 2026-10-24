@@ -187,8 +187,8 @@ date_default_timezone_set("America/Bogota");
 				$check3 = 'checked';
 				break;
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		?>
 		<div class="tabscontra" style="height:74.5%; width:99.6%">
 			<div class="tab">
@@ -606,22 +606,22 @@ date_default_timezone_set("America/Bogota");
 							$ppension_empleador = $row[8];
 							$ppension_empleado = $pbfsol = $row[9];
 						}
-						$listacuentas = array();
-						$listanombrecuentas = array();
-						$listaterceros = array();
-						$listaterceros = array();
-						$listaterceros = array();
-						$listanombreterceros = array();
-						$listaccs = array();
-						$listadetalles = array();
-						$listadebitos = array();
-						$listacreditos = array();
-						$listacajacf[] = array();
-						$listasena[] = array();
-						$listaicbf[] = array();
-						$listainstecnicos[] = array();
-						$listaesap[] = array();
-						$listatipo[] = array();
+						$listacuentas = [];
+						$listanombrecuentas = [];
+						$listaterceros = [];
+						$listaterceros = [];
+						$listaterceros = [];
+						$listanombreterceros = [];
+						$listaccs = [];
+						$listadetalles = [];
+						$listadebitos = [];
+						$listacreditos = [];
+						$listacajacf[] = [];
+						$listasena[] = [];
+						$listaicbf[] = [];
+						$listainstecnicos[] = [];
+						$listaesap[] = [];
+						$listatipo[] = [];
 						$sqlr = "SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension), SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp),SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap), tipofondopension,prima_navi,cc,tipopago,SUM(retefte),idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($resp)) {

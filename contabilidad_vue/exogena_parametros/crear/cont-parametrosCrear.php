@@ -36,15 +36,15 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->insertParametros($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Parámetros configurados para el formato ".$arrData['formato']);
+                        $arrResponse = ["status"=>true,"msg"=>"Parámetros configurados para el formato ".$arrData['formato']];
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La configuración del formato ".$arrData['formato']." ya fue creada, pruebe con otro");
+                        $arrResponse = ["status"=>false,"msg"=>"La configuración del formato ".$arrData['formato']." ya fue creada, pruebe con otro"];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
+                        $arrResponse = ["status"=>false,"msg"=>"Hubo un error, intente de nuevo"];
                     }
 
                 }

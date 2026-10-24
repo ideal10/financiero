@@ -219,9 +219,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
 		<?php
 
-		if (!isset($_POST[contadorParticipantes])) {
-			$_POST[contadorParticipantes] = 0;
-		}
+		$_POST[contadorParticipantes] ??= 0;
 		if ($_POST[oculto] == "") {
 			$_POST[codigo] = selconsecutivo('almactoajustesal', 'id');
 			$_POST[fecha] = date("d/m/Y");

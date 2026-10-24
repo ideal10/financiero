@@ -8,7 +8,7 @@
 	class PDF extends FPDF
 	{
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{	
   			$rs="Municipio de Cubarral";
  			$nit="892000812-0";
@@ -62,7 +62,7 @@
 			//***************************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',10);

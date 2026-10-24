@@ -1,6 +1,6 @@
 <?php
     class EjecucionIngresosPttoModel extends Mysql {
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -96,7 +96,7 @@
                 
                 $request = $con->select_all($sql);
                 return $request;
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 return [];
             }
         }
@@ -121,7 +121,7 @@
                 
                 $request = $con->select_all($sql);
                 return $request;
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 return [];
             }
         }
@@ -225,7 +225,7 @@
                 
                 $request = $con->select_all($sql);
                 return $request;
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 return [];
             }
         }
@@ -368,7 +368,7 @@
                 ORDER BY det.cuentapres ASC";
                 
                 $request = $con->select_all($sql);
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = [];
             }
             
@@ -393,7 +393,7 @@
                 ORDER BY det.cuenta";
                 
                 $request = $con->select_all($sql);
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = [];
             }
             
@@ -507,7 +507,7 @@
             $strDependenciaOtro=" AND det.dependencia = $arrFiltros[dependencia]";
             
             if(!empty($arrTipos)){
-                $arrTipos = array_filter($arrTipos,function($e){return $e!="'2.3'";});
+                $arrTipos = array_filter($arrTipos,fn($e) => $e!="'2.3'");
                 $datos = implode(",",$arrTipos);
                 $strTipo = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
                 $strTipoOtro = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";

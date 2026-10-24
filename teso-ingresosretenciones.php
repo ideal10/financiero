@@ -250,7 +250,7 @@ titlepag();
 
 			<form name="form2" method="post" action="">
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				if ($_POST['bt'] == '1') {
 					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
@@ -293,8 +293,8 @@ titlepag();
 						<td class="saludo1" style="width:5%;">Retenciones e Ingresos:</td>
 						<td colspan="5" style="width:7%;">
 							<?php
-							$reten = array();
-							$nreten = array();
+							$reten = [];
+							$nreten = [];
 							?>
 							<select name="retencion" style="width:80%;" onChange="validar()" onKeyUp="return tabular(event,this)">
 								<option value="">Seleccione ...</option>
@@ -427,14 +427,14 @@ titlepag();
 						</tr>
 						<?php
 
-						$_POST['mddescuentos'] = array();
-						$_POST['mnbancos'] = array();
-						$_POST['mctanbancos'] = array();
-						$_POST['mtdescuentos'] = array();
-						$_POST['mddesvalores'] = array();
-						$_POST['mddesvalores2'] = array();
-						$_POST['mdndescuentos'] = array();
-						$_POST['mdctas'] = array();
+						$_POST['mddescuentos'] = [];
+						$_POST['mnbancos'] = [];
+						$_POST['mctanbancos'] = [];
+						$_POST['mtdescuentos'] = [];
+						$_POST['mddesvalores'] = [];
+						$_POST['mddesvalores2'] = [];
+						$_POST['mdndescuentos'] = [];
+						$_POST['mdctas'] = [];
 						$totalpagar = 0;
 						//**** buscar movimientos
 						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {

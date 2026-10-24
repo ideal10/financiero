@@ -93,12 +93,12 @@ class CertificadoPaa extends Controllers{
             $paginaActual = $_POST['pagina_actual'];
 
             $request = $this->model->getAllPaaPaginacion($campoBusqueda, $limitePagina, $paginaActual);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$request["start_page"],
                 "limit_page"=>$request["limit_page"],
                 "total_pages"=>$request["total_pages"]
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -111,10 +111,10 @@ class CertificadoPaa extends Controllers{
             $productosNew = $this->model->getNombresUNSPSC($productos);
             $valorSolicitado = $this->model->getValorTotalSolicitadoPaa($codigoPaa);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $productosNew,
                 "valor_solicitado" => $valorSolicitado
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -163,12 +163,12 @@ class CertificadoPaa extends Controllers{
             $paginaActual = $_POST['pagina_actual'];
 
             $request = $this->model->getAllCertificadosPaginacion($campoBusqueda, $limitePagina, $paginaActual);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$request["start_page"],
                 "limit_page"=>$request["limit_page"],
                 "total_pages"=>$request["total_pages"]
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -183,7 +183,7 @@ class CertificadoPaa extends Controllers{
                 error("Error al anular certificado");
             }
 
-            $arrResponse = array("status" => true, "msg" => "Certificado anulado con exito");
+            $arrResponse = ["status" => true, "msg" => "Certificado anulado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -195,10 +195,10 @@ class CertificadoPaa extends Controllers{
             $requestCab = $this->model->getDataCertificadoById($id);
             $requestDet = $this->model->getDataDetalleCertificadoById($id);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data_cab" => $requestCab,
                 "data_det"=>$requestDet,
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -224,7 +224,7 @@ class CertificadoPaa extends Controllers{
                 error("Error al actualizar certificado");
             }
 
-            $arrResponse = array("status" => true, "msg" => "Certificado actualizado con exito");
+            $arrResponse = ["status" => true, "msg" => "Certificado actualizado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

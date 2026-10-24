@@ -9,7 +9,7 @@ class OtrosRecaudosModel extends Mysql{
     private $strTercero;
     private $strEstado;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -89,12 +89,12 @@ class OtrosRecaudosModel extends Mysql{
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $result,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        );
+        ];
     }
 
     public function insertOtrosCobros($cabecera, $detalle, $valorTotal){
@@ -179,11 +179,11 @@ class OtrosRecaudosModel extends Mysql{
             insertAuditoria("teso_auditoria","teso_funciones_id",$idFuncion,"Crear",$id);
 
             $this->commit();
-            return array("status" => true, "msg" => "Otro cobro guardado con exito", "id" => $id);
+            return ["status" => true, "msg" => "Otro cobro guardado con exito", "id" => $id];
 
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
@@ -285,12 +285,12 @@ class OtrosRecaudosModel extends Mysql{
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $row,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        );
+        ];
     }
 
     public function setAnulaRecaudo($id) {
@@ -307,11 +307,11 @@ class OtrosRecaudosModel extends Mysql{
             insertAuditoria("teso_auditoria","teso_funciones_id",$idFuncion,"Anular",$id);
 
             $this->commit();
-            return array("status" => true, "msg" => "Otro cobro anulado con exito", "id" => $id);
+            return ["status" => true, "msg" => "Otro cobro anulado con exito", "id" => $id];
 
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
@@ -350,11 +350,11 @@ class OtrosRecaudosModel extends Mysql{
                 det.id_det ASC
         ";
         $rowDet = $this->select_all($sqlDet);
-        return array(
+        return [
             "cabecera" => $rowCab,
             "detalle" => $rowDet,
             "status" => true,
             "consecutivos" => getConsecutivos("tesorecaudos", "id_recaudo")
-        );
+        ];
     }
 }

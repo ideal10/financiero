@@ -3,7 +3,7 @@
 class RecaudoDoceModel extends Mysql
 {
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -160,7 +160,7 @@ class RecaudoDoceModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        return ["data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
     }
 
     public function getDatosRecaudoByConsecutivo(int $consecutivo)
@@ -196,10 +196,10 @@ class RecaudoDoceModel extends Mysql
             $this->update($sqlComprobante, ["0"]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Factura anulada con exito");
+            return ["status" => true, "msg" => "Factura anulada con exito"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 }

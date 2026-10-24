@@ -6,12 +6,12 @@
     class BalanceController extends BalanceModel{
         public function getData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "niveles"=>$this->selectNiveles(),
                     "centros"=>$this->selectCentros(),
                     "cuentas"=>$this->selectCuentas(),
                     "centros_externo"=>$this->selectCentroExterno()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -102,14 +102,14 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_values(array_filter($arrNombresCuentas,function($e)use($comprobante){return $comprobante==$e['cuenta'];}))[0];
+                        $arrNombre = array_values(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']))[0];
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;
                     }
                 }
             }
-            $arrDataPrincipales = array_filter($arrData,function($e){return strlen($e['comprobante'])==1;});
+            $arrDataPrincipales = array_filter($arrData,fn($e) => strlen($e['comprobante'])==1);
             foreach ($arrDataPrincipales as $data) {
                 $totalSaldo += round($data['saldo'],2);
                 $totalCredito += round($data['credito'],2);
@@ -119,7 +119,7 @@
             $totalSaldo = round($totalSaldo,2);
             $totalCredito = round($totalCredito,2);
             $totalDebito = round($totalDebito,2);
-            return array("data"=>$arrData,"saldo"=>$totalSaldo,"debito"=>$totalDebito,"credito"=>$totalCredito,"saldo_final"=>$totalSaldoFinal);
+            return ["data"=>$arrData,"saldo"=>$totalSaldo,"debito"=>$totalDebito,"credito"=>$totalCredito,"saldo_final"=>$totalSaldoFinal];
         }
     }
     if($_POST){

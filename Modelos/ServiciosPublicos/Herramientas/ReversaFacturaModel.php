@@ -1,6 +1,6 @@
 <?php
     class ReversaFacturaModel extends Mysql {
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -70,9 +70,9 @@
             }
             
             if (!empty($row)) {
-                return array("status" => true, "data" => $row);
+                return ["status" => true, "data" => $row];
             } else {
-                return array("status" => false);
+                return ["status" => false];
             }
         }
 
@@ -80,9 +80,9 @@
             $sql = "SELECT id_cliente, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
             $data = $this->select($sql);
             if (!empty($data)) {
-                return array("status" => true, "data" => $data);
+                return ["status" => true, "data" => $data];
             } else {
-                return array("status" => false);
+                return ["status" => false];
             }
         }
 
@@ -90,9 +90,9 @@
             $sql = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
             $request = $this->update($sql, ['R']);
             if (!empty($request) && $request > 0) {
-                return array("status" => true);
+                return ["status" => true];
             } else {
-                return array("status" => false);
+                return ["status" => false];
             }
         }
 
@@ -103,9 +103,9 @@
             $sqlInsert = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES (?, ?, ?, ?)";
             $request = $this->insert($sqlInsert, [$clienteId, $corteId, $nuevaFactura, 'S']);
             if (!empty($request) && $request > 0) {
-                return array("status" => true, "num_factura" => $nuevaFactura);
+                return ["status" => true, "num_factura" => $nuevaFactura];
             } else {
-                return array("status" => false);
+                return ["status" => false];
             }
         }
 
@@ -324,7 +324,7 @@
             $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$row,"total"=>$totalPages);
+            return ["data"=>$row,"total"=>$totalPages];
         }
     }
 ?>

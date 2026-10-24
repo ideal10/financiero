@@ -9,7 +9,7 @@
 	//$pdf=new FPDF('P','mm','Letter'); 
 	class PDF extends FPDF{
 		//Cabecera de página
-		function Header(){	
+		public function Header(){	
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
@@ -62,13 +62,13 @@
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$this->multiCell(209.5,4,''.utf8_decode($_POST['nombre']),'T','L');
-	
+
 		$this->SetY(10);
     	$this->Cell(222.1);
 		$this->Cell(37.8,17,'','L',0,'L');
 
 	    $this->SetFont('Arial','B',8);
-	
+
 		$this->SetY(12);
 		$this->Cell(223);
 		$this->Cell(35,5,'NUMERO : '.$_POST['numero'],0,0,'L');
@@ -76,7 +76,7 @@
 		$this->SetY(16);
 		$this->Cell(223);
 		$this->Cell(35,5,'SOLICITUD : '.$_POST['docum'],0,0,'L');
-	
+
 		$this->SetY(20);
 	    $this->Cell(223);
 		$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
@@ -85,7 +85,7 @@
 		$this->Cell(50.2);
 
 		$this->MultiCell(110.7,4,'',0,'L');		
-	
+
 //********************************************************************************************************************************
 		$this->line(10.1,52,269,52);
 		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
@@ -118,8 +118,8 @@
 //********************************************************************************************************************************
 	}
 //Pie de página
-	function Footer(){
-		
+	public function Footer(){
+
 			$nomuser = $_SESSION['usuario'];
 			$fechaActual = date("d-m-Y h:i:s");
 

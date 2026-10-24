@@ -380,18 +380,18 @@ date_default_timezone_set("America/Bogota");
         }
 
 
-        $_POST['dtipoGasto'] = array();
-        $_POST['dsecPresupuestal'] = array();
-        $_POST['dmedioPago'] = array();
-        $_POST['dvigGasto'] = array();
-        $_POST['dcuenta'] = array();
-        $_POST['dprogramatico'] = array();
-        $_POST['dfuente'] = array();
-        $_POST['dproductoservicio'] = array();
-        $_POST['ddivipola'] = array();
-        $_POST['dchip'] = array();
-        $_POST['dbpim'] = array();
-        $_POST['dvalor'] = array();
+        $_POST['dtipoGasto'] = [];
+        $_POST['dsecPresupuestal'] = [];
+        $_POST['dmedioPago'] = [];
+        $_POST['dvigGasto'] = [];
+        $_POST['dcuenta'] = [];
+        $_POST['dprogramatico'] = [];
+        $_POST['dfuente'] = [];
+        $_POST['dproductoservicio'] = [];
+        $_POST['ddivipola'] = [];
+        $_POST['dchip'] = [];
+        $_POST['dbpim'] = [];
+        $_POST['dvalor'] = [];
         $sqlr = "SELECT DISTINCT * FROM ccpetcdp_detalle WHERE ccpetcdp_detalle.consvigencia = $_POST[ncomp] AND ccpetcdp_detalle.vigencia='" . $vigusu . "' AND ccpetcdp_detalle.tipo_mov = '$codMovimiento' ORDER BY CUENTA ";
         $res = mysqli_query($linkbd, $sqlr);
         $_POST['agregadet'] = '';
@@ -536,7 +536,7 @@ date_default_timezone_set("America/Bogota");
                                     }
                                     $sql = "SELECT tipo_mov FROM ccpetcdp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
                                     $resultMov = mysqli_query($linkbd, $sql);
-                                    $movimientos = array();
+                                    $movimientos = [];
                                     $movimientos["201"]["nombre"] = "201-Documento de Creacion";
                                     $movimientos["201"]["estado"] = "";
                                     $movimientos["401"]["nombre"] = "401-Reversion Total";
@@ -726,7 +726,7 @@ date_default_timezone_set("America/Bogota");
                                 }
 
                                 /* }else{
-                                            
+
                                             $sqlrVDel = "DELETE FROM ccpetcdp_vigencias_futuras WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "'";
                                             mysqli_query($linkbd, $sqlrVDel);
                                             $sqlrVDetDel = "DELETE FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = '" . $rowVSel[0] . "'";

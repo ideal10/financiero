@@ -42,8 +42,8 @@
             $intTotal = $data["total"];
             $intIdComp = $data["comprobante"];
             $estado = 1;
-            $reflejar=isset($data["reflejar"]) ? $data["reflejar"] : false;
-            $con = isset($data["con"]) ? $data["con"] : getConexion();
+            $reflejar=$data["reflejar"] ?? false;
+            $con = $data["con"] ?? getConexion();
 
             if($reflejar){
                 $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");

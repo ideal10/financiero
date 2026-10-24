@@ -134,17 +134,17 @@
     
                         if($request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
-                            $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                            $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El correo o documento ya existe, intente con otro.');
+                            $arrResponse = ["status" => false, "msg" => 'El correo o documento ya existe, intente con otro.'];
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
+                            $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                 }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El usuario no existe.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"El usuario no existe.","errores"=>$errores];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -214,18 +214,18 @@
                             $this->model->insertPermisos($intConsecutivo,$intPerfil,$arrPermisos['data']);
 
                             if($opcion == 1){
-                                $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                                $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id"=>$request];
                             }else{
-                                $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                                $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                             }
                             
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El correo o documento ya existe, intente con otro.');
+                            $arrResponse = ["status" => false, "msg" => 'El correo o documento ya existe, intente con otro.'];
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
+                            $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -256,15 +256,15 @@
                     }
                     
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("usuarios","id_usu"),
                             "permisos"=>$this->getGeneralPermisos($intId,$request['id_rol']),
                             "perfiles"=>$this->model->selectPerfiles()
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("usuarios ","id_usu")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("usuarios ","id_usu")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -301,10 +301,10 @@
             $arrPrueba =[false,false,false];
             $arrResponse = [
                 "data"=>$request,
-                "r"=>array_every($request,function($e){return $e['r'];}),
-                "w"=>array_every($request,function($e){return $e['w'];}),
-                "u"=>array_every($request,function($e){return $e['u'];}),
-                "d"=>array_every($request,function($e){return $e['d'];}),
+                "r"=>array_every($request,fn($e) => $e['r']),
+                "w"=>array_every($request,fn($e) => $e['w']),
+                "u"=>array_every($request,fn($e) => $e['u']),
+                "d"=>array_every($request,fn($e) => $e['d']),
             ];
             return $arrResponse;
         }
@@ -317,12 +317,12 @@
                     if(!empty($request)){ 
                         $request = $this->model->deleteDatos($intId);
                         if($request > 0 || $request =="ok"){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos eliminados");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos eliminados"];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido eliminar, intente de nuevo"];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha encontrado ninguna información.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha encontrado ninguna información."];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

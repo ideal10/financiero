@@ -13,7 +13,7 @@
         private $versionGastos;
         private $versionFuentes;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -33,7 +33,7 @@
 
             foreach ($cdps as &$cdp) {
                 if ($this->valida_exist_cdp($cdp["consvigencia"]) == 0) {
-                    $dataArray = array(
+                    $dataArray = [
                         "consvigencia" => $cdp["consvigencia"],
                         "fecha" => $cdp["fecha"],
                         "objeto" => $cdp["objeto"],
@@ -41,7 +41,7 @@
                         "bpim" => $this->get_bpim_and_area($cdp["consvigencia"])["bpim"],
                         "area" => $this->get_bpim_and_area($cdp["consvigencia"])["area"],
                         "nombre_area" => $this->get_nombre_area($this->get_bpim_and_area($cdp["consvigencia"])["area"])
-                    );
+                    ];
 
                     array_push($data, $dataArray);
                 }
@@ -50,7 +50,7 @@
             return $data;
         }
 
-        function getTercerosContratos(){
+        public function getTercerosContratos(){
             $con = new Mysql();
             $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
@@ -71,7 +71,7 @@
             return $request;
         }
 
-        function getSearchTercerosContratos($tercero) {
+        public function getSearchTercerosContratos($tercero) {
             $con = new Mysql();
             $tercero = trim($tercero);
 
@@ -253,14 +253,14 @@
                 $d["beneficiario"] = getNombreTercero($d["tercero"]);
             }
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$data,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
                 "total_pages"=>$totalPages,
                 "full_data"=>$requestFull,
                 "total_records"=>$totalRecords,
-            );
+            ];
             return $arrResponse;
         }
 
@@ -437,10 +437,10 @@
             }
             $limitePaginas = min($startPage + CANT_BTNS, $totalPaginas+1);
 
-            return array(
+            return [
                 "articulos" => $row_articulos,
                 "start_page"=>$startPage,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
         }
 
         public function getDatosArticulo($codigoArticulo) {
@@ -491,7 +491,7 @@
             tipo_secop,
             cesion_contrato
             ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?,?)";
-            
+
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
@@ -559,7 +559,7 @@
             tipo_secop =?,
             cesion_contrato =?
             WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
-            
+
             $cab = [
                 $data["contrato"],
                 $data["fecha"],

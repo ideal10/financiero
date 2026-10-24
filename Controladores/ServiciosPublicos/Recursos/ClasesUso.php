@@ -37,7 +37,7 @@ class ClasesUso extends Controllers{
 
     public function getDataBuscar() {
         if(!empty($_SESSION)) {
-            $arrResponse = array("data_clases" => $this->model->getClases());
+            $arrResponse = ["data_clases" => $this->model->getClases()];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -49,9 +49,9 @@ class ClasesUso extends Controllers{
             $estado = $_POST['estado'] == "true" ? "S" : "N";
             $requestCambio = $this->model->actualizaEstadoClaseUso($id, $estado);
             if ($requestCambio > 0) {
-                $arrResponse = array("status"=>true);
+                $arrResponse = ["status"=>true];
             } else{
-                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar el estado");
+                $arrResponse = ["status"=>false,"msg"=>"Error al actualizar el estado"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

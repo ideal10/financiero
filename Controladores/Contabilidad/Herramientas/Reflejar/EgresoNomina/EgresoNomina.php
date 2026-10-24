@@ -68,22 +68,22 @@
                     if(!empty($request)){
                         $requestComp = setComprobanteCab($intId,$request['fecha'],$request['concepto'],$request['valorpago'],17,1,true);
                         if($requestComp > 0){
-                            $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                             foreach ($request['detalle'] as $data) {
                                 $requestDet = setComprobanteDet("",$data['cc'],17,$intId,$data['valor'],$data['tercero'],$data['nombre_tipo'],$request['vigencia'],2,"",1,$data['conceptos']);
                                 if($requestDet < 1){
-                                    $arrResponse = array("status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo.");
+                                    $arrResponse = ["status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo."];
                                     break;
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                        $arrResponse = ["status"=>false,"msg"=>"El egreso no existe."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La fecha para el egreso ".$request['id_egreso']." está bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"La fecha para el egreso ".$request['id_egreso']." está bloqueada"];
                 }
             }else{
                 $request = $this->model->selectDatos();
@@ -92,25 +92,25 @@
                         if(checkBlock($_SESSION['cedulausu'],$cab['fecha'])){
                             $requestComp = setComprobanteCab($intId,$cab['fecha'],$cab['concepto'],$cab['valorpago'],17,1,true);
                             if($requestComp > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                                 foreach ($cab['detalle'] as $det) {
                                     $requestDet = setComprobanteDet("",$det['centro_costo'],17,$intId,$det['valor'],$det['tercero'],$det['nombre_tipo'],$cab['vigencia'],2,"",1,$det['conceptos']);
                                     if($requestDet < 1){
-                                        $arrResponse = array("status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo.");
+                                        $arrResponse = ["status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo."];
                                         break;
                                     }
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se reflejó el egreso ".$cab['id_egreso'].", intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso ".$cab['id_egreso'].", intente de nuevo."];
                                 break;
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"La fecha para el egreso ".$cab['id_egreso']." está bloqueada");
+                            $arrResponse = ["status"=>false,"msg"=>"La fecha para el egreso ".$cab['id_egreso']." está bloqueada"];
                             break;
                         }
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El egreso no existe.");
+                    $arrResponse = ["status"=>false,"msg"=>"El egreso no existe."];
                 }
             }
             return $arrResponse;
@@ -141,13 +141,13 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDato($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("tesoegresosnomina","id_egreso")
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoegresosnomina","id_egreso")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("tesoegresosnomina","id_egreso")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

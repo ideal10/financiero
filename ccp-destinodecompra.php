@@ -544,7 +544,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						}
 						unset($_POST['codVigenciag'], $_POST['nomVigenciag'], $_POST['seccion_presupuestal'], $_POST['nomSeccion_presupuestal'], $_POST['bpim'], $_POST['codCuenta'], $_POST['nomCuenta'], $_POST['codFuente'], $_POST['codFuente'], $_POST['nomFuente'], $_POST['codProductos'], $_POST['nomProductos'], $_POST['codIndicador'], $_POST['nomIndicador'], $_POST['codPoliticap'], $_POST['nomPoliticap'], $_POST['medioPago'], $_POST['valor'], $_POST['iddestcompra'], $_POST['codsector'], $_POST['nomsector'], $_POST['cuentaDebito'], $_POST['cuentaCredito']);
 						$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
-						$_POST['codVigenciag'] = $_POST['seccion_presupuestal'] = $_POST['nomSeccion_presupuestal'] = $_POST['bpim'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
+						$_POST['codVigenciag'] = $_POST['seccion_presupuestal'] = $_POST['nomSeccion_presupuestal'] = $_POST['bpim'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = [];
 						$d = 0;
 						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu' AND valor > 0";
 						$resdet = mysqli_query($linkbd, $sqlrdet);
@@ -931,8 +931,8 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						if (substr($_POST['codCuenta'][$xyz], 0, 5) == '2.1.1') {
 							$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
-							$cuentasDebito = array();
-							$cuentasCredito = array();
+							$cuentasDebito = [];
+							$cuentasCredito = [];
 							while ($rowtem = mysqli_fetch_row($restem)) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
@@ -950,8 +950,8 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						} else if (substr($_POST['codCuenta'][$xyz], 0, 5) == '2.3.1') {
 							$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
-							$cuentasDebito = array();
-							$cuentasCredito = array();;
+							$cuentasDebito = [];
+							$cuentasCredito = [];;
 							while ($rowtem = mysqli_fetch_row($restem)) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
@@ -969,8 +969,8 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						} else {
 							$sqltem = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND debito = 'S' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
-							$cuentasDebito = array();
-							$cuentasCredito = array();
+							$cuentasDebito = [];
+							$cuentasCredito = [];
 							while ($rowtem = mysqli_fetch_row($restem)) {
 								if (substr($rowtem[0], 0, 4) == $temsector || substr($_POST['codCuenta'][$xyz], 0, 3) != '2.3') {
 									$cuentasDebito[] = $rowtem[0];

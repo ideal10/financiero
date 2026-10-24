@@ -77,16 +77,16 @@
                 $request = $this->model->reporteAuditoria($intPaginas,$intPaginaNow,$strBuscar, $Filtros); 
                 
                 if(!empty($request)){
-                    $arrResponse = array (
+                    $arrResponse =  [
                         "status" => true,
                         "data" =>$request
-                    );
+                    ];
                 
                 }else{
-                    $arrResponse = array (
+                    $arrResponse =  [
                     "status" => false,
                     "msg"=> "No se encontro la información"
-                    );
+                    ];
                 }   
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -111,10 +111,10 @@
                
                 $request = $this->model->getModulos(); 
                 
-                $arrResponse = array (
+                $arrResponse =  [
                     "status" => true,
                     "data" =>$request
-                );
+                ];
                 
                 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

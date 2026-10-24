@@ -535,9 +535,9 @@ date_default_timezone_set("America/Bogota");
                                 <input type="hidden" id="totaldes" name="totaldes" value="<?php echo $_POST['totaldes'] ?>" readonly>
                                 <?php
                                 $totaldes = 0;
-                                $_POST['dcuenta'] = array();
-                                $_POST['ncuenta'] = array();
-                                $_POST['rvalor'] = array();
+                                $_POST['dcuenta'] = [];
+                                $_POST['ncuenta'] = [];
+                                $_POST['rvalor'] = [];
                                 $sqlr = "select *from pptoingtranpptosgr where idrecibo=$_POST[idcomp] and vigencia='" . $_POST['vigencia'] . "' and cuenta!=''";
                                 //echo $sqlr;
                                 $resd = mysqli_query($linkbd, $sqlr);

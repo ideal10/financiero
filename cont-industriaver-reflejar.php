@@ -127,8 +127,8 @@ date_default_timezone_set("America/Bogota");
 	$vigencia = $vigusu;
 	$sqlr = "SELECT * FROM admbloqueoanio";
 	$res = mysqli_query($linkbd, $sqlr);
-	$_POST['anio'] = array();
-	$_POST['bloqueo'] = array();
+	$_POST['anio'] = [];
+	$_POST['bloqueo'] = [];
 	while ($row = mysqli_fetch_row($res)) {
 		$_POST['anio'][] = $row[0];
 		$_POST['bloqueo'][] = $row[1];
@@ -624,7 +624,7 @@ date_default_timezone_set("America/Bogota");
 
 					if ($restem1 >= 0) { 
 						$totalretencionica = $totalRetenciones;
-						
+
 					} else {
 						$totalretencionica = $totalica;
 						if ($totalavisos > 0) {
@@ -641,7 +641,7 @@ date_default_timezone_set("America/Bogota");
 										$totalretencionbomberil = $totalRetenciones - $totalica - $totalavisos;
 									} else {
 										$totalretencionbomberil = $totalbombe;
-										
+
 									}
 								}
 							}
@@ -957,7 +957,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								break;
-							
+
 							case 'P12': { //Anticipo vigencia Actual
 									if ($_POST['antivigact'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='" . $_POST['fecha'] . "')";
@@ -990,7 +990,7 @@ date_default_timezone_set("America/Bogota");
 														if ($_POST['industria'] > 0) {
 															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 {$_POST['idcomp']}', '$cuenta_saldoica','{$_POST['tercero']}','$row2[5]','Cruce  ICA con el saldo del contribuyente','', '$valordeb','$valorcred','1','{$_POST['vigencia']}')";
 															mysqli_query($linkbd, $sqlr);
-																
+
 															$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]','$row2[5]','Cruce  ICA con el saldo del contribuyente', '','$totalica','0','1', '$_POST[vigencia]')";
 															mysqli_query($linkbd, $sqlry);
 														}

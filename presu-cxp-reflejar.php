@@ -521,10 +521,10 @@ $linkbd = conectar_bd();
 		<div class="subpantallac4" style="height:36.8%; width:99.6%; overflow-x:hidden;">
 			<?php
 			//*** busca contenido del rp
-			$_POST[dcuentas] = array();
-			$_POST[dncuentas] = array();
-			$_POST[dvalores] = array();
-			$_POST[drecursos] = array();
+			$_POST[dcuentas] = [];
+			$_POST[dncuentas] = [];
+			$_POST[dvalores] = [];
+			$_POST[drecursos] = [];
 			$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[idcomp]";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {

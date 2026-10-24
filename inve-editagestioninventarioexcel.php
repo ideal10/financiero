@@ -36,14 +36,14 @@
 	$objFont->setBold(true); 
 	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-	$borders = array(
-		'borders' => array(
-        	'allborders' => array(
+	$borders = [
+		'borders' => [
+        	'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-        	)
-		),
-    );
+				'color' => ['argb' => 'FF000000'],
+        	]
+		],
+    ];
     $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
@@ -52,7 +52,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(50);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(15);
-	$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+	$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(20);
@@ -85,7 +85,7 @@
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['unidadd'][$x]);
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['valunit'][$x]);
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST['valtotal'][$x]);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
 		$objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 		$i+=1;
 		$tot=$tot+$_POST['valtotal'][$x];
@@ -101,7 +101,7 @@
 		-> setRGB ('C8C8C8');
 	//----Propiedades de la hoja
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
 	$objPHPExcel->getActiveSheet()->setTitle('Gestion de inventario');
 	$objPHPExcel->setActiveSheetIndex(0);
 	//----Guardar documento----

@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
 
 				if ($_POST['oculto'] == 1) {
 					try {
-						$data = (new PropertyTax())->bulkAssessments((int) $_POST['vigencias']);
+						$data = new PropertyTax()->bulkAssessments((int) $_POST['vigencias']);
 					} catch (\AMS\ApiException $e) {
 						error_log('AMS bulkAssessments failed in teso-causacionpredial.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
 						$data = [];

@@ -84,10 +84,10 @@ class Articulo extends Controllers
 
     public function getDatosInicialesCrear() 
     {
-        $arrResponse = array(
+        $arrResponse = [
             "unidades_medida" => $this->model->getAllUnidadesMedida(),
             "grupos_inventario" => $this->model->getGruposInventario()
-        );
+        ];
 
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }

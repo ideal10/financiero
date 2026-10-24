@@ -405,9 +405,9 @@
 									$_POST['trec'] = 'OTROS RECAUDOS';
 									$sqlr = "select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idcomp] ";
 									//echo $sqlr;
-									$_POST['dcoding'] = array();
-									$_POST['dncoding'] = array();
-									$_POST['dvalores'] = array();
+									$_POST['dcoding'] = [];
+									$_POST['dncoding'] = [];
+									$_POST['dvalores'] = [];
 									$res = mysqli_query($linkbd, $sqlr);
 									while ($row = mysqli_fetch_row($res)) {
 										$_POST['dcoding'][] = $row[2];

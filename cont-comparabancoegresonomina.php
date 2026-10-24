@@ -139,7 +139,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			//$sqlr="select T.id_egreso, T.valorpago, T.estado,T.concepto,T.fecha from tesoegresosnomina T where $queryDate ";
 			$sqlr = "SELECT T.id_egreso, SUM(TD.valor), T.estado, T.concepto, T.fecha, T.medio_pago FROM tesoegresosnomina AS T INNER JOIN tesoegresosnomina_det AS TD ON TD.id_egreso = T.id_egreso WHERE $queryDate GROUP BY TD.id_egreso ORDER BY T.id_egreso";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = array();
+			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
 			while ($row = mysqli_fetch_row($resp)) {
