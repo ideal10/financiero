@@ -681,7 +681,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				if (isset($_POST['dcoding'])) {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						echo "
 								<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 								<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
@@ -812,7 +812,7 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito, diferencia,estado) values ($concecc,5,'$fechaf','" . $_POST['concepto'] . "',0, " . $_POST['totalc'] . "," . $_POST['totalc'] . ",0,'1')";
 								mysqli_query($linkbd, $sqlr);
 								//******parte para el recaudo del cobro por recibo de caja
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_predial_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
@@ -2193,7 +2193,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									mysqli_query($linkbd, $sqlr);
 
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='" . $_POST['idrecaudo'] . "'";
 										$res = mysqli_query($linkbd, $sqlr);
 										$row = mysqli_fetch_row($res);
@@ -2742,7 +2742,7 @@ date_default_timezone_set("America/Bogota");
 								echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')"; //echo "$sqlri <br>";
 									$resi = mysqli_query($linkbd, $sqlri);
@@ -2852,7 +2852,7 @@ date_default_timezone_set("America/Bogota");
 				} //*****fin del switch
 				$_POST['ncomp'] = $concecc;
 				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($concecc,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 					mysqli_query($linkbd, $sqlr);
 				}

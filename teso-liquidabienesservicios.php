@@ -603,7 +603,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								echo "
 										<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 										<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
@@ -785,7 +785,7 @@ date_default_timezone_set("America/Bogota");
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						if (isset($_POST['ddescuentos'])) {
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								echo "
 										<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 										<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -839,7 +839,7 @@ date_default_timezone_set("America/Bogota");
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						$cuentaiva = '';
 						$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='" . $_POST['dncc'][$x] . "' AND codigo = '" . $_POST['dvconcepto'][$x] . "'AND cuenta != '' ORDER BY fechainicial asc";
 						$res1 = mysqli_query($linkbd, $sql1);
@@ -875,7 +875,7 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 						//Retenciones
-						for ($xy = 0; $xy < count($_POST['ddescuentos']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['ddescuentos']); $xy++) {
 							$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
 
 							$sql_codR = "SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '$codrete' AND tipoconce = 'RE-RI'";
@@ -899,7 +899,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				//$idrec=mysqli_insert_id($linkbd); 
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente, iva, cod_iva) VALUES ($consec, '" . $_POST['dcoding'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', '" . $_POST['dncc'][$x] . "', '" . $_POST['dfuente'][$x] . "', '" . $_POST['dvaloriva'][$x] . "','" . $_POST['dconciva'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font ></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
@@ -919,7 +919,7 @@ date_default_timezone_set("America/Bogota");
 								</script>";
 					}
 				}
-				for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					$sqlr = "INSERT INTO tesobienesservicios_retenciones (id_retencion, id_orden, porcentaje, valor, estado, causacion, pasa_ppto) VALUES ('" . $_POST['ddescuentos'][$x] . "', $consec, '" . $_POST['dporcentajes'][$x] . "', " . $_POST['ddesvalores'][$x] . ", 'S', '$causacion', '$estado')";
 					mysqli_query($linkbd, $sqlr);
 				}

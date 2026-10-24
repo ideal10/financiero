@@ -8,7 +8,7 @@ setlocale(LC_ALL, "es_ES");
 //session_start();
 sesion();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" class="mgbt" onClick="location.href='teso-predial.php'" /><img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardar();" /><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapredial.php'" class="mgbt" /><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso"); ?>"><img src="imagenes/print.png" title="Imprimir" style="width:29px;height:25px;" class="mgbt" <?php if ($_POST[oculto] == 2) { ?> onClick="pdf()" <?php } ?> /></td>
+			<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" class="mgbt" onClick="location.href='teso-predial.php'" /><img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardar();" /><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapredial.php'" class="mgbt" /><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso"); ?>"><img src="imagenes/print.png" title="Imprimir" style="width:29px;height:25px;" class="mgbt" <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> /></td>
 		</tr>
 	</table>
 	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -214,43 +214,43 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 
-		if (0 > diferenciamesesfechas_f2($_POST[fecha], $_POST[fechaav])) {
+		if (0 > diferenciamesesfechas_f2($_POST['fecha'], $_POST['fechaav'])) {
 			echo "<script>despliegamodalm('visible','2','La fecha de proyecci�n de liquidaci�n no puede ser menor a la fecha actual');</script>";
-			$_POST[fechaav] = $_POST[fecha];
+			$_POST['fechaav'] = $_POST['fecha'];
 		}
 		//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-		if (!$_POST[oculto]) {
-			$_POST[var1] = 0;
-			$_POST[var2] = 0;
+		if (!$_POST['oculto']) {
+			$_POST['var1'] = 0;
+			$_POST['var2'] = 0;
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[basepredial] = $row[0];
+				$_POST['basepredial'] = $row[0];
 			}
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[basepredialamb] = $row[0];
+				$_POST['basepredialamb'] = $row[0];
 			}
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[aplicapredial] = $row[0];
+				$_POST['aplicapredial'] = $row[0];
 			}
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESC_INTERESES' ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[vigmaxdescint] = $row[0];
-				$_POST[porcdescint] = $row[1];
-				$_POST[aplicadescint] = $row[2];
+				$_POST['vigmaxdescint'] = $row[0];
+				$_POST['porcdescint'] = $row[1];
+				$_POST['aplicadescint'] = $row[2];
 			}
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[fechaav] = $_POST[fecha];
-			$_POST[vigencia] = $vigusu;
+			$_POST['fecha'] = $fec;
+			$_POST['fechaav'] = $_POST['fecha'];
+			$_POST['vigencia'] = $vigusu;
 			$check1 = "checked";
 			$sqlr = "select *from tesotasainteres where vigencia='$vigusu'";
 			$res = mysql_query($sqlr, $linkbd);
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//$fecha[2]=round($fecha[2],0);
 			//echo "<br>ve:".round($fecha[2],0);
@@ -278,43 +278,43 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 			}
-			$_POST[tasamora] = $tasamoratoria[0];
-			if ($_POST[tasamora] == 0) {
+			$_POST['tasamora'] = $tasamoratoria[0];
+			if ($_POST['tasamora'] == 0) {
 				echo "<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";
 			}
-			$_POST[tasa] = 0;
-			$_POST[predial] = 0;
-			$_POST[descuento] = 0;
+			$_POST['tasa'] = 0;
+			$_POST['predial'] = 0;
+			$_POST['descuento'] = 0;
 			$condes = 0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {
 				if ($r[7] <= $fechaactual && $fechaactual <= $r[8] && $r[8] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[2];
+					$_POST['descuento'] = $r[2];
 					$condes = 1;
 				} elseif ($fechaactual > $r[9] && $fechaactual <= $r[10] && $r[10] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[3];
+					$_POST['descuento'] = $r[3];
 					$condes = 1;
 				} elseif ($fechaactual > $r[11] && $fechaactual <= $r[12] && $r[12] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[4];
+					$_POST['descuento'] = $r[4];
 					$condes = 1;
 				} elseif ($fechaactual > $r[19] && $fechaactual <= $r[20] && $r[20] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[16];
+					$_POST['descuento'] = $r[16];
 					$condes = 1;
 				} elseif ($fechaactual > $r[21] && $fechaactual <= $r[22] && $r[22] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[17];
+					$_POST['descuento'] = $r[17];
 					$condes = 1;
 				} elseif ($fechaactual > $r[23] && $fechaactual <= $r[24] && $r[24] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[18];
+					$_POST['descuento'] = $r[18];
 					$condes = 1;
 				} else {
 					if ($r[10] == '0000-00-00') {
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[cuentacaja] = $row[0];
+				$_POST['cuentacaja'] = $row[0];
 			}
 			$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='8' ";
 			$res = mysql_query($sqlr, $linkbd);
@@ -345,11 +345,11 @@ date_default_timezone_set("America/Bogota");
 				$consec = $r[0];
 			}
 			$consec += 1;
-			$_POST[idcomp] = $consec;
+			$_POST['idcomp'] = $consec;
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[fechaav] = $fec;
-			$_POST[valor] = 0;
+			$_POST['fecha'] = $fec;
+			$_POST['fechaav'] = $fec;
+			$_POST['valor'] = 0;
 		} else {
 			$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 			$res = mysql_query($sqlr, $linkbd);
@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
 			if ($fecha[2] <= 3) {
@@ -385,8 +385,8 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 			}
-			$_POST[tasamora] = $tasamoratoria[0];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			$_POST['tasamora'] = $tasamoratoria[0];
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$condes = 0;
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
@@ -394,27 +394,27 @@ date_default_timezone_set("America/Bogota");
 			while ($r = mysql_fetch_row($res)) {
 				if ($r[7] <= $fechaactual && $fechaactual <= $r[8] && $r[8] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[2];
+					$_POST['descuento'] = $r[2];
 					$condes = 1;
 				} elseif ($fechaactual > $r[9] && $fechaactual <= $r[10] && $r[10] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[3];
+					$_POST['descuento'] = $r[3];
 					$condes = 1;
 				} elseif ($fechaactual > $r[11] && $fechaactual <= $r[12] && $r[12] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[4];
+					$_POST['descuento'] = $r[4];
 					$condes = 1;
 				} elseif ($fechaactual > $r[19] && $fechaactual <= $r[20] && $r[20] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[16];
+					$_POST['descuento'] = $r[16];
 					$condes = 1;
 				} elseif ($fechaactual > $r[21] && $fechaactual <= $r[22] && $r[22] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[17];
+					$_POST['descuento'] = $r[17];
 					$condes = 1;
 				} elseif ($fechaactual > $r[23] && $fechaactual <= $r[24] && $r[24] != '0000-00-00') {
 					$fdescuento = $r[2];
-					$_POST[descuento] = $r[18];
+					$_POST['descuento'] = $r[18];
 					$condes = 1;
 				} else {
 					if ($r[10] == '0000-00-00') {
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -446,50 +446,50 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "Select max(idpredial) from tesoliquidapredial";
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);
-		$_POST[numpredial] = $row[0] + 1;
-		if ($_POST[codcat] != '') {
-			if ($_POST[ord] == '' && $_POST[tot] == '') {
+		$_POST['numpredial'] = $row[0] + 1;
+		if ($_POST['codcat'] != '') {
+			if ($_POST['ord'] == '' && $_POST['tot'] == '') {
 				$sqlr = "SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$_POST[codcat]'";
 				$rowot = mysql_fetch_row(mysql_query($sqlr, $linkbd));
-				$_POST[ord] = $rowot[0];
-				$_POST[tot] = $rowot[1];
+				$_POST['ord'] = $rowot[0];
+				$_POST['tot'] = $rowot[1];
 				echo "<script>document.form2.ord.value=$rowot[0];document.form2.tot.value=$rowot[1];</script>";
 			}
-			$_POST[dcuentas] = array();
-			$_POST[dncuentas] = array();
-			$_POST[dtcuentas] = array();
-			$_POST[dvalores] = array();
+			$_POST['dcuentas'] = array();
+			$_POST['dncuentas'] = array();
+			$_POST['dtcuentas'] = array();
+			$_POST['dvalores'] = array();
 			$sqlr = "select *from tesopredios where cedulacatastral='$_POST[codcat]' and ord='$_POST[ord]'  and tot='$_POST[tot]'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[catastral] = $row[0];
-				$_POST[ntercero] = $row[6];
-				$_POST[tercero] = $row[5];
-				$_POST[direccion] = $row[7];
-				$_POST[ha] = $row[8];
-				$_POST[mt2] = $row[9];
-				$_POST[areac] = $row[10];
-				$_POST[avaluo] = number_format($row[11], 2);
-				$_POST[avaluo2] = number_format($row[11], 2);
-				$_POST[vavaluo] = $row[11];
-				$_POST[tipop] = $row[14];
-				if ($_POST[tipop] == 'urbano') {
-					$_POST[estrato] = $row[15];
+				$_POST['catastral'] = $row[0];
+				$_POST['ntercero'] = $row[6];
+				$_POST['tercero'] = $row[5];
+				$_POST['direccion'] = $row[7];
+				$_POST['ha'] = $row[8];
+				$_POST['mt2'] = $row[9];
+				$_POST['areac'] = $row[10];
+				$_POST['avaluo'] = number_format($row[11], 2);
+				$_POST['avaluo2'] = number_format($row[11], 2);
+				$_POST['vavaluo'] = $row[11];
+				$_POST['tipop'] = $row[14];
+				if ($_POST['tipop'] == 'urbano') {
+					$_POST['estrato'] = $row[15];
 					$tipopp = $row[15];
 				} else {
-					$_POST[rangos] = $row[15];
+					$_POST['rangos'] = $row[15];
 					$tipopp = $row[15];
 				}
 				// $_POST[dcuentas][]=$_POST[estrato];		
-				$_POST[dtcuentas][] = $row[1];
-				$_POST[dvalores][] = $row[5];
-				$_POST[buscav] = "";
+				$_POST['dtcuentas'][] = $row[1];
+				$_POST['dvalores'][] = $row[5];
+				$_POST['buscav'] = "";
 				$sqlr2 = "select *from tesotarifaspredial where vigencia='$vigusu' and tipo='$_POST[tipop]' and estratos='$tipopp'";
 				$res2 = mysql_query($sqlr2, $linkbd);
 				while ($row2 = mysql_fetch_row($res2)) {
-					$_POST[tasa] = $row2[5];
-					$_POST[predial] = ($row2[5] / 1000) * $_POST[vavaluo];
-					$_POST[predial] = number_format($_POST[predial], 2);
+					$_POST['tasa'] = $row2[5];
+					$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
+					$_POST['predial'] = number_format($_POST['predial'], 2);
 				}
 			}
 			// echo "dc:".$_POST[dcuentas];
@@ -508,52 +508,52 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1" style="width:9%;">No Liquidaci&oacute;n:</td>
 							<td style="width:9%;">
-								<input type="text" name="numpredial" value="<?php echo $_POST[numpredial] ?>" readonly />
+								<input type="text" name="numpredial" value="<?php echo $_POST['numpredial'] ?>" readonly />
 							</td>
 							<td class="saludo1" style="width:9%;">Fecha:</td>
 							<td style="width:8%;">
-								<input type="text" name="fecha" value="<?php echo $_POST[fecha] ?>" style="width:100%;" readonly />
+								<input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" style="width:100%;" readonly />
 							</td>
 							<td class="saludo1" style="width:8%;">Vigencia:</td>
-							<td style="width:7%;"><input type="text" name="vigencia" value="<?php echo $_POST[vigencia] ?>" style="width:100%;" readonly /></td>
+							<td style="width:7%;"><input type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" style="width:100%;" readonly /></td>
 							<td class="saludo1" style="width:10%;">Tasa Interes Mora:</td>
-							<td style="width:7%;"><input type="text" name="tasamora" value="<?php echo $_POST[tasamora] ?>" style="width:75%;" readonly />%</td>
+							<td style="width:7%;"><input type="text" name="tasamora" value="<?php echo $_POST['tasamora'] ?>" style="width:75%;" readonly />%</td>
 							<td class="saludo1" style="width:7%;">Descuento:</td>
-							<td style="width:8%;"><input name="descuento" type="text" style="width:80%;" value="<?php echo $_POST[descuento] ?>" readonly />%</td>
+							<td style="width:8%;"><input name="descuento" type="text" style="width:80%;" value="<?php echo $_POST['descuento'] ?>" readonly />%</td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Proy Liquidaci&oacute;n:</td>
-							<td style="width:8%;"><input name="fechaav" type="text" value="<?php echo $_POST[fechaav] ?>" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" readonly />&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" /></td>
+							<td style="width:8%;"><input name="fechaav" type="text" value="<?php echo $_POST['fechaav'] ?>" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" readonly />&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" /></td>
 							<td class="saludo1">C&oacute;digo Catastral:</td>
 							<td colspan="3">
-								<input id="codcat" type="text" name="codcat" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST[codcat] ?>" />
-								<input id="ord" type="text" name="ord" value="<?php echo $_POST[ord] ?>" style="width:18%;" readonly>
-								<input id="tot" type="text" name="tot" value="<?php echo $_POST[tot] ?>" style="width:18%;" readonly>&nbsp;<img src="imagenes/find02.png" style="width:20px;" class="icobut" title="Listado de Predios" onClick="despliegamodal2('visible');" />
+								<input id="codcat" type="text" name="codcat" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat'] ?>" />
+								<input id="ord" type="text" name="ord" value="<?php echo $_POST['ord'] ?>" style="width:18%;" readonly>
+								<input id="tot" type="text" name="tot" value="<?php echo $_POST['tot'] ?>" style="width:18%;" readonly>&nbsp;<img src="imagenes/find02.png" style="width:20px;" class="icobut" title="Listado de Predios" onClick="despliegamodal2('visible');" />
 							</td>
 							<input type="hidden" name="chacuerdo" value="1" />
 							<input type="hidden" name="bt" value="0" />
 							<input type="hidden" name="oculto" id="oculto" value="1" />
-							<input type="hidden" name="basepredial" value="<?php echo  $_POST[basepredial] ?>" />
-							<input type="hidden" name="basepredialamb" value="<?php echo  $_POST[basepredialamb] ?>" />
-							<input type="hidden" name="aplicapredial" value="<?php echo  $_POST[aplicapredial] ?>" />
-							<input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST[vigmaxdescint] ?>" />
-							<input type="hidden" name="porcdescint" value="<?php echo  $_POST[porcdescint] ?>" />
-							<input type="hidden" name="aplicadescint" value="<?php echo  $_POST[aplicadescint] ?>" />
-							<input type="hidden" name="buscav" value="<?php echo $_POST[buscav] ?>" />
+							<input type="hidden" name="basepredial" value="<?php echo  $_POST['basepredial'] ?>" />
+							<input type="hidden" name="basepredialamb" value="<?php echo  $_POST['basepredialamb'] ?>" />
+							<input type="hidden" name="aplicapredial" value="<?php echo  $_POST['aplicapredial'] ?>" />
+							<input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST['vigmaxdescint'] ?>" />
+							<input type="hidden" name="porcdescint" value="<?php echo  $_POST['porcdescint'] ?>" />
+							<input type="hidden" name="aplicadescint" value="<?php echo  $_POST['aplicadescint'] ?>" />
+							<input type="hidden" name="buscav" value="<?php echo $_POST['buscav'] ?>" />
 							<td><input type="button" name="buscarb" id="buscarb" value=" Calcular " onClick="buscar()"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Avaluo Vigente:</td>
 							<td>
-								<input type="text" name="avaluo2" value="<?php echo $_POST[avaluo2] ?>" readonly />
-								<input type="hidden" name="vavaluo" value="<?php echo $_POST[vavaluo] ?>" />
+								<input type="text" name="avaluo2" value="<?php echo $_POST['avaluo2'] ?>" readonly />
+								<input type="hidden" name="vavaluo" value="<?php echo $_POST['vavaluo'] ?>" />
 							</td>
 							<td class="saludo1">Tasa Predial:</td>
-							<td colspan="3"><input type="text" name="tasa" value="<?php echo $_POST[tasa] ?>" style="width:35%;" readonly>xmil</td>
-							<input type="hidden" name="predial" value="<?php echo $_POST[predial] ?>" readonly>
+							<td colspan="3"><input type="text" name="tasa" value="<?php echo $_POST['tasa'] ?>" style="width:35%;" readonly>xmil</td>
+							<input type="hidden" name="predial" value="<?php echo $_POST['predial'] ?>" readonly>
 							<td class="saludo1">Deduccion Ajuste:</td>
-							<td><input type="text" name="deduccion" value="<?php echo $_POST[deduccion] ?>" style="width:100%;" onBlur="document.form2.submit()"></td>
+							<td><input type="text" name="deduccion" value="<?php echo $_POST['deduccion'] ?>" style="width:100%;" onBlur="document.form2.submit()"></td>
 						</tr>
 					</table>
 				</div>
@@ -569,21 +569,21 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td width="119" class="saludo1">C&oacute;digo Catastral:</td>
 							<td width="202">
-								<input type="hidden" name="nbanco" value="<?php echo $_POST[nbanco] ?>" />
-								<input type="text" name="catastral" id="catastral" value="<?php echo $_POST[catastral] ?>" size="20" readonly />
+								<input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco'] ?>" />
+								<input type="text" name="catastral" id="catastral" value="<?php echo $_POST['catastral'] ?>" size="20" readonly />
 							</td>
 							<td width="82" class="saludo1">Avaluo:</td>
-							<td><input type="text" name="avaluo" id="avaluo" value="<?php echo $_POST[avaluo] ?>" size="20" readonly /></td>
+							<td><input type="text" name="avaluo" id="avaluo" value="<?php echo $_POST['avaluo'] ?>" size="20" readonly /></td>
 							<td width="119" class="saludo1">Tipo:</td>
 							<td width="202">
 								<select name="tipop" onChange="validar();" disabled>
 									<option value="">Seleccione ...</option>
-									<option value="urbano" <?php if ($_POST[tipop] == 'urbano') echo "SELECTED" ?>>Urbano</option>
-									<option value="rural" <?php if ($_POST[tipop] == 'rural') echo "SELECTED" ?>>Rural</option>
+									<option value="urbano" <?php if ($_POST['tipop'] == 'urbano') echo "SELECTED" ?>>Urbano</option>
+									<option value="rural" <?php if ($_POST['tipop'] == 'rural') echo "SELECTED" ?>>Rural</option>
 								</select>
 							</td>
 							<?php
-							if ($_POST[tipop] == 'urbano') {
+							if ($_POST['tipop'] == 'urbano') {
 								echo "
         								<td class='saludo1'>Estratos:</td>
 										<td>
@@ -592,9 +592,9 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "select *from estratos where estado='S'";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res)) {
-									if ("$row[0]" == $_POST[estrato]) {
+									if ("$row[0]" == $_POST['estrato']) {
 										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										$_POST[nestrato] = $row[1];
+										$_POST['nestrato'] = $row[1];
 									}
 								}
 								echo "
@@ -609,9 +609,9 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "select *from rangoavaluos where estado='S'";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res)) {
-									if ("$row[0]" == $_POST[rangos]) {
+									if ("$row[0]" == $_POST['rangos']) {
 										echo "<option value='$row[0]' SELECTED >Entre $row[1] - $row[2] SMMLV</option>";
-										$_POST[nrango] = $row[1] . " - " . $row[2] . " SMMLV";
+										$_POST['nrango'] = $row[1] . " - " . $row[2] . " SMMLV";
 									}
 								}
 								echo "            
@@ -625,22 +625,22 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td width="82" class="saludo1">Documento:</td>
-							<td><input type="text" name="tercero" id="tercero" value="<?php echo $_POST[tercero] ?>" size="20" readonly /></td>
+							<td><input type="text" name="tercero" id="tercero" value="<?php echo $_POST['tercero'] ?>" size="20" readonly /></td>
 							<td width="119" class="saludo1">Propietario:</td>
 							<td width="202" colspan="4">
-								<input type="hidden" name="nbanco" value="<?php echo $_POST[nbanco] ?>" />
-								<input type="text" name="ntercero" id="propietario" value="<?php echo $_POST[ntercero] ?>" style="width:66.5%;" readonly />
+								<input type="hidden" name="nbanco" value="<?php echo $_POST['nbanco'] ?>" />
+								<input type="text" name="ntercero" id="propietario" value="<?php echo $_POST['ntercero'] ?>" style="width:66.5%;" readonly />
 							</td>
 						</tr>
 						<tr>
 							<td class="saludo1">Direccion:</td>
-							<td><input type="text" name="direccion" id="direccion" value="<?php echo $_POST[direccion] ?>" readonly /></td>
+							<td><input type="text" name="direccion" id="direccion" value="<?php echo $_POST['direccion'] ?>" readonly /></td>
 							<td class="saludo1">Ha:</td>
-							<td><input type="text" name="ha" id="ha" value="<?php echo $_POST[ha] ?>" readonly /></td>
+							<td><input type="text" name="ha" id="ha" value="<?php echo $_POST['ha'] ?>" readonly /></td>
 							<td class="saludo1">Mt2:</td>
-							<td><input type="text" name="mt2" id="mt2" value="<?php echo $_POST[mt2] ?>" style="width:50%;" readonly /></td>
+							<td><input type="text" name="mt2" id="mt2" value="<?php echo $_POST['mt2'] ?>" style="width:50%;" readonly /></td>
 							<td class="saludo1">Area Cons:</td>
-							<td><input name="areac" type="text" id="areac" value="<?php echo $_POST[areac] ?>" style="width:50%;" readonly /></td>
+							<td><input name="areac" type="text" id="areac" value="<?php echo $_POST['areac'] ?>" style="width:50%;" readonly /></td>
 						</tr>
 
 					</table>
@@ -670,10 +670,10 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<input type='hidden' name='buscarvig' id='buscarvig'>
 				<?php
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
-				$tasaintdiaria = ($_POST[tasamora] / 100);
+				$tasaintdiaria = ($_POST['tasamora'] / 100);
 				$valoringreso[0] = 0;
 				$valoringreso[1] = 0;
 				$intereses[1] = 0;
@@ -721,14 +721,14 @@ date_default_timezone_set("America/Bogota");
 					$row2 = mysql_fetch_row($res2);
 					$base = $r[2];
 					//$_POST[vavaluo]=$row[2];
-					$valorperiodo = $base * ($row2[5] / 1000) - $base * ($row2[5] / 1000) * ($_POST[deduccion] / 100);
+					$valorperiodo = $base * ($row2[5] / 1000) - $base * ($row2[5] / 1000) * ($_POST['deduccion'] / 100);
 					//echo "$valorperiodo=$base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100) </br>";
 					$tasav = $row2[5];
-					$predial = round($base * ($row2[5] / 1000) - $base * ($row2[5] / 1000) * ($_POST[deduccion] / 100), 2);
+					$predial = round($base * ($row2[5] / 1000) - $base * ($row2[5] / 1000) * ($_POST['deduccion'] / 100), 2);
 					//echo "$predial";
 					//echo "$predial=round($base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100),2) </br>";
 					//**validacion normatividad predial *****
-					if ($_POST[aplicapredial] == 'S') {
+					if ($_POST['aplicapredial'] == 'S') {
 						$sqlrp = "select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$_POST[catastral]' and vigencia=" . ($r[0] - 1) . " ";
 						//echo $sqlrp;
 						$respr = mysql_query($sqlrp, $linkbd);
@@ -778,7 +778,7 @@ date_default_timezone_set("America/Bogota");
 					$in = 0;
 					//echo $condes."</br>"; 
 					if ($cuentavigencias > 1) {
-						if ($vigusu == $r[0] && ($_POST[descuento] > 0 or $condes == 1)) {
+						if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
 							$diasd = 0;
 							$totalintereses = 0;
 							$sidescuentos = 0;
@@ -808,7 +808,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								$ulfedes01 = $rowfd[24];
 							}
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y', strtotime($ulfedes01)), $fechafd);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", date('d/m/Y', strtotime($ulfedes01)), $fechafd);
 							$fechaini = mktime(0, 0, 0, $fechafd[2], $fechafd[1], $fechafd[3]);
 							$fechafin = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 							$difecha = $fechafin - $fechaini;
@@ -825,8 +825,8 @@ date_default_timezone_set("America/Bogota");
 						$totalintereses = 0;
 						$tdescuentos = 0;
 						$sidescuentos = 1;
-						if ($vigusu == $r[0] && ($_POST[descuento] > 0 or $condes == 1)) {
-							$pdescuento = $_POST[descuento] / 100;
+						if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
+							$pdescuento = $_POST['descuento'] / 100;
 							$tdescuentos += round(($predial) * $pdescuento, 0);
 						} elseif ($interespredial == 'inicioanio') //Si se cuentan los dias desde el principio del a�o 
 						{
@@ -854,7 +854,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								$ulfedes01 = $rowfd[24];
 							}
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", date('d/m/Y', strtotime($ulfedes01)), $fechafd);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", date('d/m/Y', strtotime($ulfedes01)), $fechafd);
 							$fechaini = mktime(0, 0, 0, $fechafd[2], $fechafd[1], $fechafd[3]);
 							$fechafin = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 							$difecha = $fechafin - $fechaini;
@@ -872,15 +872,15 @@ date_default_timezone_set("America/Bogota");
 						if ($r3[5] > 0 && $r3[5] < 100) {
 							if ($r3[2] == '03') {
 								//echo $tasaintdiaria."-";
-								if ($_POST[basepredial] == 1) {
+								if ($_POST['basepredial'] == 1) {
 									//$valoringreso[0]=round($_POST[vavaluo]*($r3[5]/1000),0);
 									//$valoringresos+=round($_POST[vavaluo]*($r3[5]/1000),0);	
 									//$valoringreso[0]=round($base*($r3[5]/1000),0);
 									//$valoringresos+=round($base*($r3[5]/1000),0);	
-									$valoringreso[0] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
-									$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
+									$valoringreso[0] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+									$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
 								}
-								if ($_POST[basepredial] == 2) {
+								if ($_POST['basepredial'] == 2) {
 									$valoringreso[0] = round($predial * ($r3[5] / 100), 0);
 									$valoringresos += round($predial * ($r3[5] / 100), 0);
 								}
@@ -890,13 +890,13 @@ date_default_timezone_set("America/Bogota");
 								$totalintereses += $intereses[0];
 							}
 							if ($r3[2] == '02') {
-								if ($_POST[basepredialamb] == 1) {
+								if ($_POST['basepredialamb'] == 1) {
 									//$valoringreso[1]=round($_POST[vavaluo]*($r3[5]/1000),0);
 									//$valoringresos+=round($_POST[vavaluo]*($r3[5]/1000),0);	
-									$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
-									$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
+									$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+									$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
 								}
-								if ($_POST[basepredialamb] == 2) {
+								if ($_POST['basepredialamb'] == 2) {
 									$valoringreso[1] = round($predial * ($r3[5] / 100), 0);
 									$valoringresos += round($predial * ($r3[5] / 100), 0);
 								}
@@ -914,13 +914,13 @@ date_default_timezone_set("America/Bogota");
 					//$ipredial=ceil($predial*(pow(1+$tasaintdiaria,$diasd)-1));
 					$ipredial = round(($predial * $tasaintdiaria * $diasd) / 365, 0);
 					$chk = '';
-					$ch = esta_en_array($_POST[dselvigencias], $r[0]);
+					$ch = esta_en_array($_POST['dselvigencias'], $r[0]);
 					if ($ch == 1) {
 						$chk = " checked";
 					}
 					$descipred = 0;
-					if ($r[0] <= $_POST[vigmaxdescint] && $_POST[aplicadescint] == 'S') {
-						$descipred = $ipredial * ($_POST[porcdescint] / 100) + $intereses[0] * ($_POST[porcdescint] / 100) + $intereses[1] * ($_POST[porcdescint] / 100);
+					if ($r[0] <= $_POST['vigmaxdescint'] && $_POST['aplicadescint'] == 'S') {
+						$descipred = $ipredial * ($_POST['porcdescint'] / 100) + $intereses[0] * ($_POST['porcdescint'] / 100) + $intereses[1] * ($_POST['porcdescint'] / 100);
 					}
 					$totalpredial = round($predial + $otros + $totalintereses - $descipred + $ipredial, 0);
 					$totalpagar = round($totalpredial - round($tdescuentos, 0), 0);
@@ -931,7 +931,7 @@ date_default_timezone_set("America/Bogota");
 						$varcol = 'resaltar01';
 						$clihis = "onDblClick='hisliquidacion(\"$resat[0]\");'";
 						$titvig = "title='Periodo con Liquidaci�n vigente N� $resat[0]'";
-						$_POST[var1] = $resat[0];
+						$_POST['var1'] = $resat[0];
 					} else {
 						$sqlrat2 = "SELECT TB1.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.id_auto=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigencia='$r[0]' AND TB2.estado='S'";
 						$resat2 = mysql_fetch_row(mysql_query($sqlrat2, $linkbd));
@@ -939,7 +939,7 @@ date_default_timezone_set("America/Bogota");
 							$varcol = 'resaltar01';
 							$clihis = "onDblClick='hisautorizacion(\"$resat2[0]\");'";
 							$titvig = "title='Periodo con Autorizaci�n de Liquidaci�n vigente N� $resat2[0]'";
-							$_POST[var2] = $resat2[0];
+							$_POST['var2'] = $resat2[0];
 						} else {
 							$varcol = $co;
 							$clihis = "";
@@ -981,8 +981,8 @@ date_default_timezone_set("America/Bogota");
 								<td><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this,$xpm)' $chk></td>
 							</tr>";
 
-						$_POST[totalc] = $_POST[totalc] + $_POST[davaluos][$x];
-						$_POST[totalcf] = number_format($_POST[totalc], 2, ".", ",");
+						$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
+						$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
 						$aux = $co;
 						$co = $co2;
 						$co2 = $aux;
@@ -990,63 +990,63 @@ date_default_timezone_set("America/Bogota");
 					}
 					//$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 				}
-				$resultado = convertir($_POST[totliquida]);
-				$_POST[letras] = $resultado . " PESOS M/CTE";
+				$resultado = convertir($_POST['totliquida']);
+				$_POST['letras'] = $resultado . " PESOS M/CTE";
 				?>
 			</table>
 		</div>
 		<table class="inicio">
 			<tr>
 				<td class="saludo1">Total Liquidacion:</td>
-				<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST[totliquida2], 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST[totliquida] ?>" size="12" readonly></td>
+				<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
 				<td class="saludo1">Total Predial:</td>
-				<td><input type="hidden" name="intpredial" value="<?php echo $_POST[intpredial] ?>"><input type="text" name="totpredial" value="<?php echo $_POST[totpredial] ?>" size="9" readonly></td>
+				<td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial'] ?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial'] ?>" size="9" readonly></td>
 				<td class="saludo1">Total Sobret Bomberil:</td>
-				<td><input type="hidden" name="intbomb" value="<?php echo $_POST[intbomb] ?>"><input type="text" name="totbomb" value="<?php echo $_POST[totbomb] ?>" size="9" readonly></td>
+				<td><input type="hidden" name="intbomb" value="<?php echo $_POST['intbomb'] ?>"><input type="text" name="totbomb" value="<?php echo $_POST['totbomb'] ?>" size="9" readonly></td>
 				<td class="saludo1">Total Sobret Ambiental:</td>
-				<td><input type="hidden" name="intamb" value="<?php echo $_POST[intamb] ?>"><input type="text" name="totamb" value="<?php echo $_POST[totamb] ?>" size="9" readonly></td>
+				<td><input type="hidden" name="intamb" value="<?php echo $_POST['intamb'] ?>"><input type="text" name="totamb" value="<?php echo $_POST['totamb'] ?>" size="9" readonly></td>
 				<td class="saludo1">Total Intereses:</td>
-				<td><input type="text" name="totint" value="<?php echo $_POST[totint] ?>" size="9" readonly></td>
+				<td><input type="text" name="totint" value="<?php echo $_POST['totint'] ?>" size="9" readonly></td>
 				<td class="saludo1">Total Descuentos:</td>
-				<td><input type="text" name="totdesc" value="<?php echo $_POST[totdesc] ?>" size="9" readonly></td>
+				<td><input type="text" name="totdesc" value="<?php echo $_POST['totdesc'] ?>" size="9" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Son:</td>
-				<td colspan="8"><input type="text" name="letras" value="<?php echo $_POST[letras] ?>" size="155"></td>
+				<td colspan="8"><input type="text" name="letras" value="<?php echo $_POST['letras'] ?>" size="155"></td>
 			</tr>
 		</table>
-		<input type="hidden" name="var1" id="var1" value="<?php echo $_POST[var1]; ?>" />
-		<input type="hidden" name="var2" id="var2" value="<?php echo $_POST[var2]; ?>" />
+		<input type="hidden" name="var1" id="var1" value="<?php echo $_POST['var1']; ?>" />
+		<input type="hidden" name="var2" id="var2" value="<?php echo $_POST['var2']; ?>" />
 		<?php
-		if ($_POST[oculto] == '2') {
-			if ($_POST[var1] != 0) {
+		if ($_POST['oculto'] == '2') {
+			if ($_POST['var1'] != 0) {
 				$sqlr = "UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
 				mysql_query($sqlr, $linkbd);
 				$sqlr = "UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
 				mysql_query($sqlr, $linkbd);
 			}
-			if ($_POST[var2] != 0) {
+			if ($_POST['var2'] != 0) {
 				$sqlr = "UPDATE tesoautorizapredial SET estado='N' WHERE id_auto=$_POST[var2]";
 				mysql_query($sqlr, $linkbd);
 				$sqlr = "UPDATE tesoautorizapredial_det SET estado='N' WHERE id_auto=$_POST[var2]";
 				mysql_query($sqlr, $linkbd);
 			}
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			$_POST[numpredial] = selconsecutivo('tesoliquidapredial', 'idpredial');
+			$_POST['numpredial'] = selconsecutivo('tesoliquidapredial', 'idpredial');
 			$sqlr = "insert into tesoliquidapredial (idpredial,codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,totalmedio,totalinteres, intpredial, intbomb,intmedio,totaldescuentos,concepto,estado,ord,tot) values ('$_POST[numpredial]','$_POST[catastral]','$fechaf','$vigusu', '$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'" . utf8_decode("A�os Liquidados:" . $ageliqui) . "','S','$_POST[ord]','$_POST[tot]')";
 			echo $sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','No Se ha podido Liquidar el Predial');</script>";
 			} else {
-				$idp = $_POST[numpredial];
+				$idp = $_POST['numpredial'];
 				echo "<input name='idpredial' value='$idp' type='hidden' >";
-				for ($y = 0; $y < count($_POST[dselvigencias]); $y++) {
-					for ($x = 0; $x < count($_POST[dvigencias]); $x++) {
-						if ($_POST[dvigencias][$x] == $_POST[dselvigencias][$y]) {
-							$sqlr = "insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','" . $_POST[dvigencias][$x] . "'," . $_POST[dvaloravaluo][$x] . "," . $_POST[dtasavig][$x] . "," . $_POST[dpredial][$x] . "," . $_POST[ditpredial][$x] . "," . $_POST[dimpuesto1][$x] . "," . $_POST[dinteres1][$x] . "," . $_POST[dimpuesto2][$x] . "," . $_POST[dinteres2][$x] . "," . $_POST[ddescuentos][$x] . "," . $_POST[dhavaluos][$x] . ",'S')";
+				for ($y = 0; $y < count((array) $_POST['dselvigencias']); $y++) {
+					for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
+						if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
+							$sqlr = "insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','" . $_POST['dvigencias'][$x] . "'," . $_POST['dvaloravaluo'][$x] . "," . $_POST['dtasavig'][$x] . "," . $_POST['dpredial'][$x] . "," . $_POST['ditpredial'][$x] . "," . $_POST['dimpuesto1'][$x] . "," . $_POST['dinteres1'][$x] . "," . $_POST['dimpuesto2'][$x] . "," . $_POST['dinteres2'][$x] . "," . $_POST['ddescuentos'][$x] . "," . $_POST['dhavaluos'][$x] . ",'S')";
 							mysql_query($sqlr, $linkbd);
-							$ageliqui = $ageliqui . " " . $_POST[dselvigencias][$y];
+							$ageliqui = $ageliqui . " " . $_POST['dselvigencias'][$y];
 						}
 					}
 				}

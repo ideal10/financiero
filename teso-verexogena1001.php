@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra11';
 			$iter2 = 'zebra22';
 			//echo "t:".count($_POST[conexogena]);
-			for ($x = 0; $x < count($_POST['conexogena']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['conexogena']); $x++) {
 				//$ntr=buscatercero($row[11]);
 				echo "
 						<tr class='$iter'>
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "delete from exogena_det where id_exo=$_POST[idexo]";
 					mysqli_query($linkbd, $sqlr);
 					echo "<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-					$conta = count($_POST['conexogena']);
+					$conta = count((array) $_POST['conexogena']);
 					for ($x = 0; $x < $conta; $x++) {
 						$sqlr = "insert into exogena_det (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'" . $_POST['conexogena'][$x] . "','" . $_POST['egresos'][$x] . "','" . $_POST['ordenes'][$x] . "','" . $_POST['fechas'][$x] . "','" . $_POST['terceros'][$x] . "','" . $_POST['conceptos'][$x] . "','" . $_POST['valoresb'][$x] . "','" . $_POST['valores'][$x] . "','" . $_POST['valoresiv'][$x] . "','" . $_POST['estados'][$x] . "')";
 						mysqli_query($linkbd, $sqlr);

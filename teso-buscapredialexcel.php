@@ -79,7 +79,7 @@
 
 	$i = 4;
 
-	for($x = 0; $x < count($_POST['nliqui']); $x++ )
+	for($x = 0; $x < count((array) $_POST['nliqui']); $x++ )
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		

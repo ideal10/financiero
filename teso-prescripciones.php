@@ -171,8 +171,8 @@ date_default_timezone_set("America/Bogota");
 					//Siga trabajando--voy a estar revisando el estado
 					mysqli_query($linkbd, $sqlr);
 
-					$tam = count($_POST['vigencias']);
-					$tam2 = count($_POST['dselvigencias']);
+					$tam = count((array) $_POST['vigencias']);
+					$tam2 = count((array) $_POST['dselvigencias']);
 					//************** modificacion del presupuesto **************
 					for ($x = 0; $x < $tam; $x++) {
 						for ($y = 0; $y < $tam2; $y++) {

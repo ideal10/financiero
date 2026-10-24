@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<input name='idpredial' value='$idp' type='hidden' >";
 						echo "<script>despliegamodalm('visible','1','Se ha liquidado el predial');</script>";
 
-						for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
 							$sqlr = "insert into tesoliquidapredial_det (`idpredial`, `vigliquidada`, avaluo,tasav,`predial`, `intpredial`, `bomberil`, `intbomb`, `medioambiente`, `intmedioambiente`, `descuentos`, `totaliquidavig`, `estado`) values ($idp,'" . $_POST['dvigencias'][$x] . "'," . $_POST['dvaloravaluo'][$x] . "," . $_POST['dtasavig'][$x] . "," . $_POST['dpredial'][$x] . "," . $_POST['dipredial'][$x] . "," . $_POST['dimpuesto1'][$x] . "," . $_POST['dinteres1'][$x] . "," . $_POST['dimpuesto2'][$x] . "," . $_POST['dinteres2'][$x] . "," . $_POST['ddescuentos'][$x] . "," . $_POST['dhavaluos'][$x] . ",'S')";
 							mysqli_query($linkbd, $sqlr);
 						}

@@ -67,7 +67,7 @@
 	->setCellValue('O2', 'ESTADO');
 	
 	$i=3;
-	for($xx=0; $xx<count($_POST['codCatastral']); $xx++)
+	for($xx=0; $xx<count((array) $_POST['codCatastral']); $xx++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codCatastral'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
