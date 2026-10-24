@@ -23,6 +23,7 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(rector): …` | `rector.php` for PHP 8.5 (parallel, first-party allowlist, 3 unsafe rules skipped). |
 | `style: …` | 17 style-only Rector rules, 2,041 files (listed in `.git-blame-ignore-revs`). |
 | `fix(ams): …` | `AMS\Client` reads error responses from Guzzle 8's `ResponseException`. |
+| `build(composer): remove unused…` | Dropped `illuminate/database`, `geekcom/phpjasper`, `nesbot/carbon`, `picqer/php-barcode-generator`, the two `conexion.php` Eloquent bootstraps (hardcoded DB credentials) and the orphan `inve-gestioninventarioentrada1.php` that required one. |
 
 ## Blockers
 
@@ -132,19 +133,9 @@ codebase (see the comments there): `SensitiveConstantNameRector`,
   Replace with the root `vendor/autoload.php`.
 - `PHPExcel/Classes/PHPExcel.php`: the 8 files in blocker 1.
 
-## Unused dependencies
+## Unused files
 
-These are in `composer.json` (bumped to their latest majors) but nothing live
-calls them. Recommend removing them rather than maintaining them:
-
-| Package | Usage found |
-|---|---|
-| `illuminate/database` ^13 | Only `conexion.php` and `archivosfacsp/conexion.php` (Eloquent Capsule setup, required by nothing, **with hardcoded DB host/user/password committed**), four `use Illuminate\Support\Arr;` imports that are never called, and commented-out Eloquent code in `Models/`. |
-| `geekcom/phpjasper` ^3.4 | None (its predecessor cossou/jasperphp had none either). |
-| `nesbot/carbon` ^3.15 | None directly (pulled in by illuminate/database). |
-| `picqer/php-barcode-generator` ^3.3 | None. |
-
-Also unused: `archivosfacsp/composer.phar` (a committed Composer binary).
+`archivosfacsp/composer.phar` (a committed Composer binary).
 
 ## Already broken on PHP 7.4
 

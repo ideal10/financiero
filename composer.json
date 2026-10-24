@@ -1,14 +1,10 @@
 {
     "require": {
         "php": "^8.5",
-        "illuminate/database": "^13.38",
-        "geekcom/phpjasper": "^3.4",
         "vlucas/phpdotenv": "^5.7",
         "phpoffice/phpspreadsheet": "^5.10",
-        "nesbot/carbon": "^3.15",
         "guzzlehttp/guzzle": "^8.3",
-        "phpoffice/phpword": "^1.4",
-        "picqer/php-barcode-generator": "^3.3"
+        "phpoffice/phpword": "^1.4"
     },
     "config": {
         "policy": {
