@@ -212,7 +212,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$_POST['modorec'] = $row[5];
 			$_POST['banco'] = $row[7];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 			$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			break;
 		case 2:
@@ -223,7 +223,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			while ($row = mysql_fetch_row($res)) {
 				//$_POST[idcomp]=$row[8];				
 				$_POST['fecha'] = $row[12];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['idrecaudo'] = $row[0];
 				$_POST['vigencia'] = $row[2];
@@ -387,7 +387,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$_POST['modorec'] = $row[5];
 				$_POST['banco'] = $row[7];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				break;
 
@@ -417,7 +417,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['estadoc'] = '1';
 					$_POST['estado'] = "ACTIVO";
 				}
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['modorec'] = $row[5];
 				$_POST['banco'] = $row[7];
@@ -450,7 +450,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$_POST['modorec'] = $row[5];
 				$_POST['banco'] = $row[7];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				break;
 		}

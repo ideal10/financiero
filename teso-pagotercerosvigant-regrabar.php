@@ -269,7 +269,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				while ($r = mysql_fetch_row($res)) {
 					$consec = $r[0];
 					$fec = $r[10];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[10], $fecha);
+					preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $r[10], $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST['fecha'] = $fechaf;
 					if ($r[3] != '') {
@@ -607,7 +607,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$totalpagar = 0;
 					//		echo "v:".$_POST[valor];
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$tm = strlen($_POST['ddescuentos'][$x]);
@@ -718,7 +718,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				//  echo "oculto".$_POST[oculto];
 				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					//	echo "$bloq  ".$_POST[fecha];
@@ -727,7 +727,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$esta = 1;
 						if ($_POST['estado'] == 'N')
 							$esta = 0;
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$linkbd = conectar_bd();
 						$sqlr = "delete from tesopagotercerosvigant where id_pago=$_POST[idcomp]";

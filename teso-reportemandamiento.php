@@ -778,7 +778,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 		//********guardar
 		if ($_POST['oculto'] == "2") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaman'], $fechafina);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaman'], $fechafina);
 			$fechaman = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 			$linkbd = conectar_bd();
 			$sqlr = "INSERT INTO tesoreportemandamiento (codmandamiento,codproceso,codcatastral,vigencia,fecha) VALUES ($_POST[codigo],$_POST[codproceso],'$_POST[codcatastral]','$_POST[vigencia1]','$fechaman') ";

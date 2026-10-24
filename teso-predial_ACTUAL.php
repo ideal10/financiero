@@ -239,7 +239,7 @@ sesion();
 				$tasam[3] = $r[9];
 				$tasamoratoria[0] = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//$fecha[2]=round($fecha[2],0);
 				//echo "<br>ve:".round($fecha[2],0);
@@ -269,7 +269,7 @@ sesion();
 				$_POST['descuento'] = 0;
 				$condes = 0;
 				//***** BUSCAR FECHAS DE INCENTIVOS
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 				$res = mysql_query($sqlr, $linkbd);
@@ -333,7 +333,7 @@ sesion();
 				$tasam[3] = $r[9];
 				$tasamoratoria[0] = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 				//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//echo $fecha[2];
 				if ($fecha[2] <= 3) {
@@ -350,7 +350,7 @@ sesion();
 					}
 				}
 				$_POST['tasamora'] = $tasamoratoria[0];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$condes = 0;
 				$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
@@ -607,7 +607,7 @@ sesion();
 							</td>
 						</tr>
 						<?php
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaav'], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaav'], $fecha);
 						$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
 						$tasaintdiaria = ($_POST['tasamora'] / 100);
@@ -820,7 +820,7 @@ sesion();
 				</table>
 				<?php
 				if ($_POST['oculto'] == '2') {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$linkbd = conectar_bd();
 					$sqlr = "insert into tesoliquidapredial ( `codigocatastral`, `fecha`, `vigencia`, tercero,`tasamora`, `descuento`, `tasapredial`, `totaliquida`, `totalpredial`, `totalbomb`, `totalmedio`, `totalinteres`, `intpredial`, `intbomb`, `intmedio`, `totaldescuentos`, concepto,`estado`,ord,tot) values ('$_POST[catastral]','$fechaf','" . $vigusu . "','$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'" . utf8_decode("Años Liquidados:" . $ageliqui) . "','S','$_POST[ord]','$_POST[tot]')";

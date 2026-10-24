@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$_POST['idcomp'] = selconsecutivo('tesotraslados_cab', 'id_consignacion');
 	}
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+	preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 	$_POST['vigencia'] = $fecha[3];
 	?>
 	<form name="form2" method="post" action="">
@@ -499,7 +499,7 @@ date_default_timezone_set("America/Bogota");
 				$numerorecaudos = $r[0];
 			}
 			if ($numerorecaudos == 0) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$consec = 0;
 				$consec = $_POST['idcomp'];

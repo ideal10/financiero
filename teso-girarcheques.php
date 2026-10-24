@@ -870,7 +870,7 @@ date_default_timezone_set("America/Bogota");
 				// echo "hola";
 				$_POST['egreso'] = selconsecutivo('tesoegresos', 'id_egreso');
 				echo "<script>document.getElementById('egreso').value=" . $_POST['egreso'] . ";</script>";
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$vigegreso = $fecha[3];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
@@ -1172,7 +1172,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			if ($_POST['tipomovimiento'] == '401') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$vigegreso = $fecha[3];
 				$gfecha = getdate();

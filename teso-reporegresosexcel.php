@@ -89,9 +89,9 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('K')->setWidth(19);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Egreso'),utf8_encode('Orden de pago'),utf8_encode('Doc Tercero'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Cheque/Transferencia'),'Valor','Valor Pago',"Retencion",utf8_encode('Concepto'),utf8_encode('Estado')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
+	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
+	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	if($_GET['tercero']!='')
 		$crit1=" and tesoegresos.id_egreso like '%".$_GET['tercero']."%' ";

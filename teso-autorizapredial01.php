@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 	$tasam[2] = $r[8];
 	$tasam[3] = $r[9];
 	$tasamoratoria[0] = 0;
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechav'], $fecha);
+	preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechav'], $fecha);
 	if ($fecha[2] <= 3) {
 		$tasamoratoria[0] = $tasam[0];
 	} else {
@@ -209,9 +209,9 @@ date_default_timezone_set("America/Bogota");
 	$_POST['predial'] = 0;
 	$_POST['descuento'] = 0;
 	//***** BUSCAR FECHAS DE INCENTIVOS
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechav'], $fecha);
+	preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechav'], $fecha);
 	$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-	ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fechav'], $fecha);
+	preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fechav'], $fecha);
 	$fechaactual = $fecha[1] . "-" . $fecha[2] . "-" . $fecha[3];
 	$vigproy = $fecha[1];
 	//$vigproy=$fecha[3];
@@ -456,7 +456,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fechav'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fechav'], $fecha);
 				$fechaactual = $fecha[1] . "-" . $fecha[2] . "-" . $fecha[3];
 				$vigproy = $fecha[1];
 				$tasaintdiaria = (pow((1 + $_POST['tasamora'] / 100), (1 / 365)) - 1);

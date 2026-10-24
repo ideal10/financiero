@@ -199,8 +199,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			echo "<script>document.getElementById('codrec').value=$_GET[idop];</script>";
 		}
 		if (!$_POST['oculto']) {
-			$fech1 = split("/", $_GET['fini']);
-			$fech2 = split("/", $_GET['ffin']);
+			$fech1 = explode("/", $_GET['fini']);
+			$fech2 = explode("/", $_GET['ffin']);
 			$_POST['fechaini'] = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$_POST['fechafin'] = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -249,7 +249,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($_POST['medioDePago'] == '')
 				$_POST['medioDePago'] = '-1';
 		}
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 		switch ($_POST['tabgroup1']) {
@@ -272,7 +272,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			while ($r = mysql_fetch_row($res)) {
 				$_POST['fecha'] = $r[2];
 				$_POST['idcomp'] = $r[0];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['fecha'] = $fechaf;
 				$_POST['rp'] = $r[4];
@@ -697,7 +697,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<?php
 		if ($_POST['oculto'] == '2') {
 			$scdetalle = eliminar_comillas($_POST['detallegreso']);
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "update tesoordenpago set fecha='$fechaf', tercero='$_POST[tercero]', conceptorden='$scdetalle' where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 			if (!mysql_query($sqlr, $linkbd)) {

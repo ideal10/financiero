@@ -423,7 +423,7 @@ date_default_timezone_set("America/Bogota");
 			echo "<table class='inicio'><tr class='saludo1a'><td><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 			//**** crear el detalle del concepto
 			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'][$x], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'][$x], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 				$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','4','$fechaf')";

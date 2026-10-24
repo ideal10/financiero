@@ -248,7 +248,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$_POST['estadoc'] = $r[13];
 				}
 				$_POST['idcomp'] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['fecha'] = $fechaf;
 			}
@@ -272,7 +272,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				while ($r = mysql_fetch_row($res)) {
 					$_POST['fecha'] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST['fecha'] = $fechaf;
 					$_POST['rp'] = $r[4];
@@ -547,7 +547,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					}
 					$consec = $_POST['idcomp'];
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "update tesoordenpago set fecha='$fechaf', tercero='$_POST[tercero]', conceptorden='$_POST[detallegreso]', CC='$_POST[cc]' where id_orden=$_POST[idcomp]";
 					if (!mysql_query($sqlr, $linkbd)) {

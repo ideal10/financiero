@@ -63,8 +63,8 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fecha2'] = $_GET['ffin'];
 		}
 	}
-	$fech1 = split("/", $_POST['fecha']);
-	$fech2 = split("/", $_POST['fecha2']);
+	$fech1 = explode("/", $_POST['fecha']);
+	$fech2 = explode("/", $_POST['fecha2']);
 	$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 	$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 
@@ -607,8 +607,8 @@ date_default_timezone_set("America/Bogota");
 					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 					$_POST['vigencia'] = $vigusu;
 					$oculto = $_POST['oculto'];
-					$fech1 = split("/", $_POST['fecha']);
-					$fech2 = split("/", $_POST['fecha2']);
+					$fech1 = explode("/", $_POST['fecha']);
+					$fech2 = explode("/", $_POST['fecha2']);
 					$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 					$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 					if ($_POST['oculto'] == 2) {

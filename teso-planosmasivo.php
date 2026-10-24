@@ -535,7 +535,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$cuentacb = $_POST['banco'];
 							$cajas = "";
 							$cbancos = $_POST['banco'];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecrec'][$f], $fecha);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecrec'][$f], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$sqlr = "insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo,descripcion) values('0','$fechaf','$vigusu','" . $_POST['codliq'][$f] . "','banco','','$cbancos','" . $_POST['valrec'][$f] . "','S', '" . $_POST['ref2'][$f] . "','$_POST[concepto]')";
 							if (!mysql_query($sqlr, $linkbd)) {
@@ -1428,7 +1428,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						break;
 					case 2:  //********** INDUSTRIA Y COMERCIO
 						//echo "INDUSTRIA";
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecrec'][$f], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecrec'][$f], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sqlr = "select count(*) from tesoreciboscaja where id_recaudo='" . $_POST['codliq'][$f] . "' and tipo='2' AND ESTADO='S'";
 						$res = mysql_query($sqlr, $linkbd);
@@ -1721,7 +1721,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$numerorecaudos = $r[0];
 						}
 						if ($numerorecaudos == 0) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 							//***busca el consecutivo del comprobante contable

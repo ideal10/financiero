@@ -658,7 +658,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<?php
 				//------- GUARDANDO DATOS
 				if ($_POST['oculto'] == 2) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fecha = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$user = $_SESSION['nickusu'];
 					$vigencia = $_SESSION['vigencia'];

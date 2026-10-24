@@ -659,7 +659,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['mdndescuentos'] = array();
 				$_POST['mdctas'] = array();
 				$totalpagar = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//**** buscar movimientos
 				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
@@ -914,7 +914,7 @@ date_default_timezone_set("America/Bogota");
 			if ($numerorecaudos == 0) {
 				$sqlr = "update tesocheques set estado='P', destino='PAGO_TERCERO', idcomp='$_POST[idcomp]' where cuentabancaria='$_POST[cb]' and cheque='$_POST[ncheque]'";
 				mysql_query($sqlr, $linkbd);
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "delete from comprobante_cab where tipo_comp=12 and numerotipo=$_POST[idcomp] ";
 				mysql_query($sqlr, $linkbd);
