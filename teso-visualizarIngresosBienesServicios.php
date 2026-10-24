@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs[]' value='$_POST[ccs][]'>
 											<input type='hidden' name='fuentes[]' value='$_POST[fuentes][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigos']); $x++) {
 
 								$total += $_POST['valores'][$x];
 								echo "											
@@ -353,7 +353,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs2[]' value='$_POST[ccs2][]'>
 											<input type='hidden' name='fuentes2[]' value='$_POST[fuentes2][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos2']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigos2']); $x++) {
 
 								$total2 += $_POST['valores2'][$x];
 								echo "											
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs3[]' value='$_POST[ccs3][]'>
 											<input type='hidden' name='fuentes3[]' value='$_POST[fuentes3][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos3']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigos3']); $x++) {
 
 								$total3 += $_POST['valores3'][$x];
 								echo "											

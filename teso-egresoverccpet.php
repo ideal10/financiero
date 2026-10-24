@@ -884,7 +884,7 @@ if ($_POST['oculto'] == '2') {
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dseccion']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dseccion']); $x++) {
                     echo "
 							<input type='hidden' name='dseccion[]' value='" . $_POST['dseccion'][$x] . "'/>
 							<input type='hidden' name='dmediopago[]' value='" . $_POST['dmediopago'][$x] . "'/>

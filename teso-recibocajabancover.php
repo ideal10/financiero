@@ -936,7 +936,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 								//******parte para el recaudo del cobro por recibo de caja
 
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1741,7 +1741,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 									//******parte para el recaudo del cobro por recibo de caja
 
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1795,7 +1795,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										}
 									}
 									//*************** fin de cobro de recibo
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlr = "Select * from tesoindustria_det where id_industria=" . $_POST['idrecaudo'];
 										$res = mysqli_query($linkbd, $sqlr);
@@ -1984,7 +1984,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 							$sqlr = "delete from pptorecibocajappto where idrecibo=$consec ";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 								$resi = mysqli_query($linkbd, $sqlri);
@@ -2084,7 +2084,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					} //*****fin del switch
 					$sqlr = "delete from tesoreciboscaja_det where id_recibos=$_POST[idcomp]";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						$sqlr = "insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($_POST[idcomp],'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 						mysqli_query($linkbd, $sqlr);
 					}
@@ -2111,7 +2111,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "CODIGO;VALOR\r\n");
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>

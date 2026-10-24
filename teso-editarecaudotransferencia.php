@@ -631,7 +631,7 @@ $linkbd_v7->set_charset("utf8");
 						</tr>
 						<?php
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 											<td style='width:5%;' class='saludo1' >
 												<input name='dcoding[]' class='inpnovisibles' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' >
@@ -702,7 +702,7 @@ $linkbd_v7->set_charset("utf8");
 
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						if ($_POST['medioDePago'] != 2) {
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = $_POST[vigencia]";
 								$resi = mysqli_query($linkbd_v7, $sqlri);
@@ -738,7 +738,7 @@ $linkbd_v7->set_charset("utf8");
 								}
 							}
 						} elseif ($_POST['mediodepagosgr'] != '') {
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = $_POST[vigencia]";
 								$resi = mysqli_query($linkbd_v7, $sqlri);

@@ -477,8 +477,8 @@ date_default_timezone_set("America/Bogota");
 							$esra = $_POST['estrato'];
 						else
 							$esra = $_POST['rangos'];
-						$tam = count($_POST['vigencias']);
-						$tam2 = count($_POST['dselvigencias']);
+						$tam = count((array) $_POST['vigencias']);
+						$tam2 = count((array) $_POST['dselvigencias']);
 						//************** modificacion del presupuesto **************
 						for ($x = 0; $x < $tam; $x++) {
 							for ($y = 0; $y < $tam2; $y++) {
@@ -596,8 +596,8 @@ date_default_timezone_set("America/Bogota");
 							$esra = $_POST['estrato'];
 						else
 							$esra = $_POST['rangos'];
-						$tam = count($_POST['vigencias']);
-						$tam2 = count($_POST['dselvigencias']);
+						$tam = count((array) $_POST['vigencias']);
+						$tam2 = count((array) $_POST['dselvigencias']);
 						//************** modificacion del presupuesto **************
 						for ($x = 0; $x < $tam; $x++) {
 							for ($y = 0; $y < $tam2; $y++) {
