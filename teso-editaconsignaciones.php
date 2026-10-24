@@ -376,7 +376,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     echo "
 							<tr class='$iter'>
 								<td><input type='text' name='dccs[]' value='" . $_POST['dccs'][$x] . "' readonly class='inpnovisibles'  style='width:100%'/></td>
@@ -439,7 +439,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
                 $sqlr = "delete from comprobante_det where id_comp='8 $_POST[idcomp]'";
                 mysqli_query($linkbd, $sqlr);
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     //**** consignacion  BANCARIA*****
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $_POST[idcomp]','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1'," . $vigusu . ")";
                     mysqli_query($linkbd, $sqlr);
@@ -457,7 +457,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 //************** insercion de consignaciones **************
                 $sqlr = "delete from tesoconsignaciones where id_consignacioncab='$_POST[idcomp]'";
                 mysqli_query($linkbd, $sqlr);
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago,cheque, valor,estado) values($_POST[idcomp],'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
                     if (!mysqli_query($linkbd, $sqlr)) {
                         echo $sqlr;

@@ -59,9 +59,9 @@ $ddescuentos=array();
 $dtasavig=array();
 $dvaloravaluo=array();
 
-if ($_POST[nombre]!="")
+if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[liquidacionn]!=""){
+	if($_POST['liquidacionn']!=""){
 			$crit2="and idconsulta='$_POST[liquidacionn]'";
 		}
 $sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2";

@@ -239,7 +239,7 @@
 	$pdf->Cell(90,4,'Valor',0,1,'C',1);
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
-	for($x=0;$x<count($_POST['ddescuentos']);$x++)
+	for($x=0;$x<count((array) $_POST['ddescuentos']);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
@@ -303,7 +303,7 @@
 	}
 
 	$pdf->ln(14);
-	$tamFirmas = count($_POST['ppto']);
+	$tamFirmas = count((array) $_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++)
 	{
 		$pdf->setFont('helvetica','B',7);
