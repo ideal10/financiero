@@ -266,7 +266,7 @@
 				$ha=$row2[9];
 				$m2=$row2[10];
 				$ac=$row2[11];
-                if(substr($dcodcatas[$v],0,2) == '00'){
+                if(str_starts_with($dcodcatas[$v], '00')){
                     $zona='RURAL';
                 }else{
                     $zona='URBANA';

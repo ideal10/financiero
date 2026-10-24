@@ -142,7 +142,7 @@
                             $insTipo = $det['ptto_para'] =="IN" ? $arrInst['inversion'] : ($det['ptto_para'] =="F" ? $arrInst['funcionamiento'] : $arrInst['comercial']);
                             
                             //Salario
-                            if($det['tipo_pago'] == "01" && strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false){
+                            if($det['tipo_pago'] == "01" && !str_contains($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA")){
                                 if($det['tipo_contrato'] == 4){
                                     $tipo = $det['ptto_para'] =="IN" ? $arrSueldoAprendiz['inversion'] : ($det['ptto_para'] =="F" ? $arrSueldoAprendiz['funcionamiento'] : $arrSueldoAprendiz['gastoscomerc']);
                                 }else{

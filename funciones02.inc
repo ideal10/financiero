@@ -1107,7 +1107,7 @@ function menu_desplegable($modulo)
 	if($rowbk[0]!=NULL){$fechabackup=$rowbk[0];}
 	else {$fechabackup='Sin Fecha';}															   
 	$nombre_archivo = $_SERVER['REQUEST_URI'];
-	if ( strpos($nombre_archivo, '/') !== FALSE )
+	if ( str_contains($nombre_archivo, '/') )
   	$nombre_archivo = array_pop(explode('/', $nombre_archivo));
 	switch ($modulo) 
 	{

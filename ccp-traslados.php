@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 														$_POST['dcontras'][] = $row2[5];
 														$_POST['dcreditos'][] = 0;
 													}
-													if (substr($row2[4], 0, 1) == '1') {
+													if (str_starts_with($row2[4], '1')) {
 														//$_POST[dcreditos][]=$row2[5];
 														//$_POST[dcontras][]=0;
 														$nresul = buscacuentapres($row2[4], 1);

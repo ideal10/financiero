@@ -239,8 +239,8 @@
 
             foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
 
-            if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false 
-            && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+            if(!str_contains($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") 
+            && !str_contains($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA")){
 
                 $novedad['descuento'] = $totalDescuentos;
 
@@ -248,7 +248,7 @@
                     $novedad['retencion'] = $arrRetenciones[0]['retencion'];
                 }
 
-            }else if(strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") !== false && $isSalario){
+            }else if(str_contains($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") && $isSalario){
                 $novedad['descuento'] = $totalDescuentos;
             }
 

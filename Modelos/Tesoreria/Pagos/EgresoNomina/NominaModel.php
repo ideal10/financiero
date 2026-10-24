@@ -48,8 +48,8 @@
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
                     $det['descuentos'] = [];
                     
-                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false
-                    && strpos($det['descripcion'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                    if(!str_contains($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA")
+                    && !str_contains($det['descripcion'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA")){
                         $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     }
 

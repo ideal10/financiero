@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
 						if ($origen != "") {
 							$arr = explode('-', $origen);
 							$cod = trim($arr[1]);
-							if (substr($origen, 0, 1) == 'A') {
+							if (str_starts_with($origen, 'A')) {
 								$sqlb = "SELECT nombre FROM almdestinocompra WHERE codigo='$cod'";
 							} else {
 								$sqlb = "SELECT nombre FROM actiorigenes WHERE codigo='$cod'";

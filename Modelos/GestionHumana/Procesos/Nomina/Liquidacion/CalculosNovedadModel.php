@@ -156,7 +156,7 @@
                     $arrVariables = [];
 
                     foreach ($arrNovDet as $det) {
-                        if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                        if(!str_contains($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") && !str_contains($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA")){
                             array_push($arrVariables,["codigo"=>$det['tipo'],"nombre"=>$det['nombre']]);
                         }
                         if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}

@@ -1097,7 +1097,7 @@ function menu_desplegable($modulo)
 {
 	//$nombre_archivo = parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);
 	$nombre_archivo = $_SERVER['REQUEST_URI'];
-	if ( strpos($nombre_archivo, '/') !== FALSE )
+	if ( str_contains($nombre_archivo, '/') )
   	$nombre_archivo = array_pop(explode('/', $nombre_archivo));
 	switch ($modulo) 
 	{

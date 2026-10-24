@@ -355,7 +355,7 @@ function remove_scaffold_routes(string $rutasPath, string $class): bool
     }
 
     $tail = substr($content, $pAfter);
-    if (strncmp($tail, "\r\n", 2) === 0) {
+    if (str_starts_with($tail, "\r\n")) {
         $pAfter += 2;
     } elseif ($tail !== '' && $tail[0] === "\n") {
         $pAfter += 1;
@@ -369,7 +369,7 @@ function parse_cli_opts(array $argv): array
 {
     $out = [];
     foreach ($argv as $i => $arg) {
-        if (strpos($arg, '--') !== 0) {
+        if (!str_starts_with($arg, '--')) {
             continue;
         }
         $eq = strpos($arg, '=');
@@ -588,7 +588,7 @@ function inject_routes(string $rutasPath, string $class, string $block): void
 {
     $content = file_get_contents($rutasPath);
     $begin = "/* SCAFFOLD:{$class}";
-    if (strpos($content, $begin) !== false) {
+    if (str_contains($content, $begin)) {
         fwrite(STDERR, "El archivo de rutas ya contiene SCAFFOLD:{$class}. No se modificó.\n");
         return;
     }
