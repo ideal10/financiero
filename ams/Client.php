@@ -4,7 +4,7 @@ namespace AMS;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ResponseException;
 
 class Client
 {
@@ -25,7 +25,7 @@ class Client
         try {
             $response = $this->http->request($method, ams_api($path), $options);
         } catch (GuzzleException $e) {
-            $response = $e instanceof RequestException ? $e->getResponse() : null;
+            $response = $e instanceof ResponseException ? $e->getResponse() : null;
 
             if ($response === null) {
                 throw new ApiException($e->getMessage(), 0);
