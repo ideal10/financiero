@@ -23,6 +23,8 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(rector): …` | `rector.php` for PHP 8.5 (parallel, first-party allowlist, 3 unsafe rules skipped). |
 | `style: …` | 17 style-only Rector rules, 2,041 files (listed in `.git-blame-ignore-revs`). |
 | `fix(ams): …` | `AMS\Client` reads error responses from Guzzle 8's `ResponseException`. |
+| `fix(comun): keep PHP 7.4 mysqli error reporting…` | `mysqli_report(MYSQLI_REPORT_OFF)` in `comun.inc` (blocker 3). |
+| `build(rector): add a rule that quotes…` / `fix: quote bare-word array keys…` | Blocker 2. |
 | `build(composer): remove unused…` | Dropped `illuminate/database`, `geekcom/phpjasper`, `nesbot/carbon`, `picqer/php-barcode-generator`, the two `conexion.php` Eloquent bootstraps (hardcoded DB credentials) and the orphan `inve-gestioninventarioentrada1.php` that required one. |
 
 ## Blockers
@@ -62,27 +64,19 @@ Options: port its rules into a local Rector rule set, or migrate by hand,
 module by module. Watch the 0-based → 1-based column index change; it is the
 easiest to get wrong.
 
-### 2. Bare-word array keys (96 live files, 948 occurrences)
+### 2. Bare-word array keys: done
 
 `$_POST[codpag]` relied on PHP < 8 treating an undefined constant as the string
-`'codpag'`. PHP 8 throws `Error: Undefined constant`. Fix: quote the key,
-`$_POST['codpag']` (inside double-quoted strings, `"$a[key]"` is valid and
-must be left alone).
+`'codpag'`; PHP 8 throws `Error: Undefined constant`. The custom rule
+`tools/rector/QuoteBareWordArrayKeyRector.php` (registered in `rector.php`)
+quoted 40,245 lines in 949 files (96 live) in `fix: quote bare-word array
+keys for PHP 8`, and the token scan finds none left. The rule keeps real
+constants: PHP's own, those a file declares itself, and the shared-include
+names listed in `rector.php`; add a name there if a new shared include
+defines one.
 
-| | Live | Dead gen. |
-|---|---:|---:|
-| Files | 96 | 849 |
-| Occurrences | 948 | ~42,100 |
-
-Worst live files: `inve-ajusteentrada.php` (133), `ccp-cdpnomina.php` (123),
-`lotespdf.php` (79), `serv-conceCrearPrescripcion.php` (79),
-`serv-pdffactura.php` (65), `hum-liquidarnominaexcel-anterior.php` (39).
-
-Do **not** use Rector's `SensitiveConstantNameRector` for this (it is skipped
-in `rector.php`): it rewrites `$_GET[codpag]` to `$_GET[\CODPAG]`, which is
-still an undefined constant. A small custom Rector rule that turns
-`ArrayDimFetch` with an undefined `ConstFetch` key into a `String_` key would
-fix all of them in one reviewable pass.
+Rector's `SensitiveConstantNameRector` stays skipped: it rewrites
+`$_GET[codpag]` to `$_GET[\CODPAG]`, which is still undefined.
 
 ### 3. mysqli throws exceptions by default (1,685 live files)
 
