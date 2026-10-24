@@ -2024,7 +2024,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$linkbd = conectar_bd();
 						if (!str_contains($_POST['fecha'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechaf = $_POST['fecha'];
@@ -2112,42 +2112,42 @@ date_default_timezone_set("America/Bogota");
 						}
 						$totalplazo = $_POST['plazoo1'] . "/" . $_POST['plazoo2'];
 						if (!str_contains($_POST['fechareg'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechareg'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechareg'], $fecha);
 							$fecharegf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fecharegf = $_POST['fechareg'];
 						}
 						//***Fecha inicial
 						if (!str_contains($_POST['fechai'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechai'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechai'], $fecha);
 							$fechaif = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechaif = $_POST['fechai'];
 						}
 						//***Fecha final
 						if (!str_contains($_POST['fechat'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechat'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechat'], $fecha);
 							$fechatf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechatf = $_POST['fechat'];
 						}
 						//***Fecha susf
 						if (!str_contains($_POST['fechasus'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechasus'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechasus'], $fecha);
 							$fechasusf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechasusf = $_POST['fechasus'];
 						}
 						//***Fecha f
 						if (!str_contains($_POST['fechal'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechal'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechal'], $fecha);
 							$fechalf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechalf = $_POST['fechal'];
 						}
 						//***Fecha acto
 						if (!str_contains($_POST['fechacto'], "-")) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechacto'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechacto'], $fecha);
 							$fechactof = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechactof = $_POST['fechacto'];

@@ -378,7 +378,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST['oculto'] == '2') {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			//************CREACION DEL COMPROBANTE CONTABLE ************************
 			$sqlr = "select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";

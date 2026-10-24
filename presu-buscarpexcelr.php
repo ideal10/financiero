@@ -69,9 +69,9 @@ else {$crit1=" AND TB1.vigencia ='$vig' ";}
 if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechafin'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  AND TB1.tipo_mov IN (401,402) ";
 }

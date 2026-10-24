@@ -85,9 +85,9 @@
 	
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray([mb_convert_encoding('Placa', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Clase', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Grupo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Prototipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Area', 'UTF-8', 'ISO-8859-1'),'Ubicacion',mb_convert_encoding('Centro Costos', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Disposicion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha Activacion', 'UTF-8', 'ISO-8859-1'),'Nombre','Referencia','Modelo',mb_convert_encoding('Serial', 'UTF-8', 'ISO-8859-1'),'Unidad de Medida','Fecha Compra','Depreciacion','Estado','Foto','Ficha','Valor'],NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	//**************************************************************************************************************************************
 	$cont=4;

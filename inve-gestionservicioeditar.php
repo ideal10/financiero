@@ -1258,7 +1258,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$linkbd = conectar_bd();
 			if (!str_contains($_POST['fechaent'], "-")) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaent'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaent'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			} else {
 				$fechaf = $_POST['fechaent'];

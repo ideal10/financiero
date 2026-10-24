@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['acuerdo'] = $_POST['actual'];
 			if ($_POST['acuerdo'] != "") {
 				$nr = "1";
-				$ff = split("-", $_POST['fecha']);
+				$ff = preg_split("#\\-#m", $_POST['fecha']);
 				$fechaf = $ff[2] . "-" . $ff[1] . "-" . $ff[0];
 				///***********insercion de las cuentas al ppto inicial
 				switch ($_POST['tipomov']) {

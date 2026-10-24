@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 		$p2 = substr($row[3], 5, 2);
 		$p3 = substr($row[3], 8, 2);
 		$_POST['fecha'] = $row[3];
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 		$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		// $_POST[dcuentas]=$row[3]; 			 
 		$_POST['solicita'] = $row[6];
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['estado'] == 'C') {
 				$estadof = 4;
 			}
-			$fpfecha = split("/", $_POST['fecha']);
+			$fpfecha = preg_split("#\\/#m", $_POST['fecha']);
 			$fechaf = $fpfecha[2] . "-" . $fpfecha[1] . "-" . $fpfecha[0];
 			// echo $fechaf;
 			$sqlr = "delete from  pptocomprobante_cab where numerotipo=$_POST[numero] and tipo_comp=6";

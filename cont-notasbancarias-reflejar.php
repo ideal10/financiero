@@ -234,7 +234,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$_POST['concepto'] = $row[5];
 						$_POST['estadoc'] = $row[4];
 						$_POST['fecha'] = $row[2];
-						ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 						$_POST['fecha'] = $fechaf;
 						$_POST['dccs'][] = $row[10];
