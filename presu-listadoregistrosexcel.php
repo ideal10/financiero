@@ -75,9 +75,9 @@ while ($row =mysql_fetch_row($resp))
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,utf8_encode($r2[0]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,mb_convert_encoding($r2[0], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[5]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,utf8_encode($tercero));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,mb_convert_encoding($tercero, 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[6]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$row[4]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$row[3]);

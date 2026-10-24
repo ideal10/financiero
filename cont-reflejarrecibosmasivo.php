@@ -432,7 +432,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 									while ($row = mysql_fetch_row($res)) {
 										$vigencias .= ($row[0] . "-");
 									}
-									$vigencias = utf8_decode("Años liquidados: " . substr($vigencias, 0, -1));
+									$vigencias = mb_convert_encoding("Años liquidados: " . substr($vigencias, 0, -1), 'ISO-8859-1');
 
 									//OBTENER CUOTA ACTUAL
 									$sqlr = "SELECT FIND_IN_SET($_POST[idcomp],recibo) as cuota FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";

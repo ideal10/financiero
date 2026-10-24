@@ -17,7 +17,7 @@
 			while($row = mysqli_fetch_row($resp))
             {
                 $nit = $row[0];
-                $rs = utf8_encode(strtoupper($row[1]));
+                $rs = mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');
             }
 
 			$cuotas="";
@@ -61,7 +61,7 @@
 			$this->SetFont('helvetica','I',9);
 			$this->SetY(22);
 			$this->SetX(62);
-			$this->MultiCell(107,14,"CONCEPTO: RECAUDO POR ANTICIPO DEL CLIENTE ".utf8_encode($_POST['nCliente']),'T','L',false,0,'','',true,1,false,true,14,'T',false);
+			$this->MultiCell(107,14,"CONCEPTO: RECAUDO POR ANTICIPO DEL CLIENTE ".mb_convert_encoding($_POST['nCliente'], 'UTF-8', 'ISO-8859-1'),'T','L',false,0,'','',true,1,false,true,14,'T',false);
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
@@ -85,10 +85,10 @@
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 
 			$this->SetY(-16);
@@ -135,7 +135,7 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,utf8_encode($_POST['nCliente']),0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,mb_convert_encoding($_POST['nCliente'], 'UTF-8', 'ISO-8859-1'),0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');
@@ -176,7 +176,7 @@ EOD;
 	$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
 	$pdf->Cell(39,6,'','L',1,'R',true,'',1,false,'T','C');
 
-	$pdf->MultiCell(156,14,"DETALLES: ".utf8_encode($_POST['descripcion']),'0','T',false,0,'','',true,0,false,true,14,'T',false);
+	$pdf->MultiCell(156,14,"DETALLES: ".mb_convert_encoding($_POST['descripcion'], 'UTF-8', 'ISO-8859-1'),'0','T',false,0,'','',true,0,false,true,14,'T',false);
 
 	$niy=$pdf->Gety();
 	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );

@@ -629,7 +629,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['mestemp'] = $_POST['mesinca'][$x];
 					}
 				}
-				$totalred = round($sumtotal, 0, PHP_ROUND_HALF_UP);
+				$totalred = round($sumtotal, 0, \RoundingMode::HalfAwayFromZero);
 				$_POST['valinca'] = $totalred;
 				$resultado = convertir($totalred);
 				echo "

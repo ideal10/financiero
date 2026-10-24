@@ -270,7 +270,7 @@ class EntradaNoContableModel extends Mysql
         $todosArticulos = array_unique(array_merge(array_keys($cantidadesNuevas), $codigosExistentes));
 
         foreach ($todosArticulos as $cod_articulo) {
-            $estaEnItems = array_key_exists($cod_articulo, $cantidadesNuevas);
+            $estaEnItems = array_key_exists((string) $cod_articulo, $cantidadesNuevas);
             $nueva_entrada = $estaEnItems ? (float)$cantidadesNuevas[$cod_articulo] : 0.0;
             $nombreArticulo = $this->getNombreArticulo($cod_articulo);
 

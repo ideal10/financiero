@@ -3633,7 +3633,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$vigenciagasto[] = $rowProyectos[5];
 									}
-                                    $detsectorial ='';
+                                    $detsectorial =[];
 
                                     if ($detsectorial == ''){
 										$sectorial[] = busca_sectorial_gasto($rowProyectos[3],$rowProyectos[2],$_POST['vigeactual']);
@@ -3747,7 +3747,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$vigenciagasto[] = $rowAdicion[2];
 									}
-                                    $detsectorial ='';
+                                    $detsectorial =[];
 
 									/* $sector[] = substr($rowAdicion[3],0, 2); */
                                     if ($detsectorial == ''){
@@ -3859,7 +3859,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$vigenciagasto[] = $rowAdicion[2];
 									}
 
-                                    $detsectorial ='';
+                                    $detsectorial =[];
 
 									/* $sector[] = substr($rowAdicion[3],0, 2); */
                                     if ($detsectorial == ''){
@@ -3974,7 +3974,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$vigenciagasto[] = $rowCredito[2];
 									}
 
-                                    $detsectorial ='';
+                                    $detsectorial =[];
 									/* $sector[] = 0; */
 
                                     if ($detsectorial == ''){
@@ -4086,7 +4086,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$vigenciagasto[] = $rowCredito[2];
 									}
 
-                                    $detsectorial ='';
+                                    $detsectorial =[];
 
 									/* $sector[] = 0; */
 

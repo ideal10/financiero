@@ -222,7 +222,7 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 	return $saldo;						
 }
 
-function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto, $detalle_sectorial='', $meta=''){
+function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal = null, $tipo_gasto = null, $detalle_sectorial='', $meta=''){
 	$fechaf=$vigencia."-01-01";
 	$fechaf2=$vigencia."-12-31";
 	$linkbd = conectar_v7();

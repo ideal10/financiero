@@ -85,7 +85,7 @@ for($ii=0;$ii<=count ($_POST['nitercero']);$ii++)
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['cuentacont'][$ii]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['cuentaban'][$ii]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['tipocuenta'][$ii]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,utf8_encode($_POST['saldo'][$ii]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,mb_convert_encoding($_POST['saldo'][$ii], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i=$i+1;
 }

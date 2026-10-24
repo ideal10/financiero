@@ -84,7 +84,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('U')->setWidth(20);
 	
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Placa'),utf8_encode('Clase'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Prototipo'),utf8_encode('Area'),'Ubicacion',utf8_encode('Centro Costos'),utf8_encode('Disposicion'),utf8_encode('Fecha Activacion'),'Nombre','Referencia','Modelo',utf8_encode('Serial'),'Unidad de Medida','Fecha Compra','Depreciacion','Estado','Foto','Ficha','Valor'],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Placa', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Clase', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Grupo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Prototipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Area', 'UTF-8', 'ISO-8859-1'),'Ubicacion',mb_convert_encoding('Centro Costos', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Disposicion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha Activacion', 'UTF-8', 'ISO-8859-1'),'Nombre','Referencia','Modelo',mb_convert_encoding('Serial', 'UTF-8', 'ISO-8859-1'),'Unidad de Medida','Fecha Compra','Depreciacion','Estado','Foto','Ficha','Valor'],NULL,'A3');
 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);

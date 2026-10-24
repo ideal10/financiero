@@ -1652,7 +1652,7 @@
 		$con = 0;
 		$nuevacadena = '';
 		for ($x = 0; $x < $tam; $x++){
-			$asci =  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
+			$asci =  abs(((ord(substr($cadena,$x,1)[0])+ord(substr($cadena2,$con,1)[0]))));
 			$asci = abs($asci-255);
 			$nuevacadena.=chr($asci);
 			if($con<($tam2-1)){
@@ -1669,8 +1669,8 @@
 		$con = 0;
 		$nuevacadena='';
 		for ($x=0; $x<$tam; $x++){
-			$asci = abs(ord(substr($cadena,$x,1))-255);
-			$asci = abs($asci-ord(substr($cadena2,$con,1)));
+			$asci = abs(ord(substr($cadena,$x,1)[0])-255);
+			$asci = abs($asci-ord(substr($cadena2,$con,1)[0]));
 			$nuevacadena.=chr($asci);
 			if($con<$tam2-1){
 				$con+= 1;
@@ -4742,7 +4742,7 @@
 
 		return $row[0];
 	}
-	function reporteGastosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpet($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5063,7 +5063,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteGastosCcpetCgr($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpetCgr($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5358,7 +5358,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteGastosCcpetCgr2022($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpetCgr2022($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5608,7 +5608,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteProyectos2022($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteProyectos2022($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5927,7 +5927,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%', $vigencia_gasto = '%'){
+	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null, $fuente = '%', $vigencia_gasto = '%'){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;

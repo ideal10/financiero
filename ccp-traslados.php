@@ -641,7 +641,7 @@ date_default_timezone_set("America/Bogota");
 							$val1 = trim($cell->getValue());
 							//$val1 = str_replace(".", "",$val1);
 							$cell = $worksheet->getCellByColumnAndRow(1, $row);
-							$val2 = utf8_decode($cell->getValue());
+							$val2 = mb_convert_encoding($cell->getValue(), 'ISO-8859-1');
 							$cell = $worksheet->getCellByColumnAndRow(2, $row);
 							$val3 = $cell->getValue();
 							$cell = $worksheet->getCellByColumnAndRow(3, $row);

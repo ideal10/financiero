@@ -347,7 +347,7 @@
         public function get_infor_tercero($documento){
             $sql = "SELECT TER.*, CASE WHEN TER.razonsocial IS NULL OR TER.razonsocial = ''
             THEN CONCAT(TER.nombre1,' ',TER.nombre2,' ',TER.apellido1,' ',TER.apellido2)
-            ELSE TER.razonsocial END AS nombre, DI.nombre AS tipodoc, DPTO.nombredpto AS departamento, DM.nom_mnpio AS municipio, TCT.numero_cuenta, TCT.tipo_cuenta, HB.nombre AS banco FROM terceros AS TER 
+            ELSE TER.razonsocial END AS nombre, DI.nombre AS tipodoc, DPTO.nombredpto AS departamento, DM.nom_mnpio AS municipio, TCT.numero_cuenta, TCT.tipo_cuenta, HB.nombre AS banco FROM terceros AS TER
             INNER JOIN docindentidad AS DI ON DI.id_tipodocid = TER.tipodoc
             INNER JOIN danedpto AS DPTO ON DPTO.danedpto = TER.depto
             INNER JOIN danemnpio AS DM ON DM.danemnpio = TER.mnpio AND DM.danedpto = TER.depto
@@ -465,27 +465,27 @@
             $vigencia = date("Y", strtotime($data["fecha"]));
             $consecutivo = $this->get_search_consecutivo($vigencia);
             $sql = "INSERT INTO ccp_registro_contrato (
-            codigo, 
-            contrato, 
+            codigo,
+            contrato,
             fecha,
-            vigencia, 
-            cdp, 
-            tercero, 
-            valor, 
-            plazo, 
-            plazo_dias, 
+            vigencia,
+            cdp,
+            tercero,
+            valor,
+            plazo,
+            plazo_dias,
             garantias,
-            objeto, 
-            estado, 
-            forma_pago, 
+            objeto,
+            estado,
+            forma_pago,
             cuenta_banco,
             fecha_inicio,
             fecha_terminacion,
             secop_codigo,
             secop_url,
             tipo_documento,
-            tipo_contrato, 
-            supervisor, 
+            tipo_contrato,
+            supervisor,
             ingresa_almacen,
             tipo_contrato_gobernacion,
             tipo_secop,
@@ -533,27 +533,27 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $vigencia = date("Y", strtotime($data["fecha"]));
 
-            $sql = "UPDATE ccp_registro_contrato SET 
-            contrato=?, 
-            fecha=?, 
-            vigencia=?, 
-            cdp=?, 
-            tercero=?, 
-            valor=?, 
-            plazo=?, 
-            plazo_dias=?, 
+            $sql = "UPDATE ccp_registro_contrato SET
+            contrato=?,
+            fecha=?,
+            vigencia=?,
+            cdp=?,
+            tercero=?,
+            valor=?,
+            plazo=?,
+            plazo_dias=?,
             garantias=?,
             objeto=?,
-            forma_pago=?, 
+            forma_pago=?,
             cuenta_banco=?,
             fecha_inicio=?,
             fecha_terminacion=?,
             secop_codigo=?,
             secop_url=?,
-            es_adicion=?, 
-            tipo_documento=?, 
-            tipo_contrato=?, 
-            supervisor=?, 
+            es_adicion=?,
+            tipo_documento=?,
+            tipo_contrato=?,
+            supervisor=?,
             ingresa_almacen = ?,
             tipo_contrato_gobernacion =?,
             tipo_secop =?,
@@ -595,7 +595,7 @@
 
             return $request;
         }
-        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen = '', $articulos = []) {
+        private function insert_items($items, $consecutivo, $arrAdiciones = [], $ingresaAlmacen = '', $articulos = []) {
             $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
             $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
 
@@ -673,7 +673,7 @@
 
         public function get_area_supervisor($cedulaSupervisor){
             $sql = "SELECT PC.nombrecargo AS nombre_area
-            FROM  planaccargos AS PC 
+            FROM  planaccargos AS PC
             INNER JOIN planestructura_terceros AS PT ON PC.codcargo = PT.codcargo
             WHERE PT.cedulanit = '$cedulaSupervisor' AND PT.estado = 'S' LIMIT 1";
             $data = $this->select($sql);

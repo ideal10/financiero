@@ -1438,7 +1438,7 @@ ini_set('max_execution_time', 7200);
             mysqli_query($linkbd, $sqlr);
             if ($_POST['causacion'] != '2') {
                 for ($x = 0; $x < count($listacuentas); $x++) {
-                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','" . utf8_encode($listadetalles[$x]) . "','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
+                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','" . mb_convert_encoding($listadetalles[$x], 'UTF-8', 'ISO-8859-1') . "','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
                     mysqli_query($linkbd, $sqlr);
                 }
             }

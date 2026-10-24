@@ -57,7 +57,7 @@ for ($x=0;$x<count($_POST['drcuentas']);$x++)
 	-> setRGB ('000000');
 	$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['drcuentas'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['drncuentas'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($_POST['drncuentas'][$x], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['drrecursos'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['drvalores'][$x]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['drsaldos'][$x]);
@@ -117,9 +117,9 @@ for ($x=0;$x<count($_POST['tdet']);$x++)
 	$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,($x+1)." ".$_POST['tdet'][$x]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['dcuentas'][$x]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST['dncuentas'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,mb_convert_encoding($_POST['dncuentas'][$x], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("D".$i, $_POST['dccs'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
-   	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($_POST['nomdetalle'][$x]));
+   	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,mb_convert_encoding($_POST['nomdetalle'][$x], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueExplicit ("F".$i, $_POST['drecursos'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['dvalores'][$x]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$estapago);

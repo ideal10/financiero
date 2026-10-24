@@ -90,7 +90,7 @@ while ($row =mysql_fetch_row($resp)){
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[2]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,(float)$row[4]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[6]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($row[7]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,mb_convert_encoding($row[7], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[3]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$estado);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);

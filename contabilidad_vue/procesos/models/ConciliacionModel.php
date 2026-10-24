@@ -208,7 +208,7 @@
 			$request = $this->select_all($sql);
 			return $request;
 		}
-		public function insertNotas($tipoComp = 0, $fechaf, $cuenta, $numComp = 0, $nomComp = '', $registro = '',  $tipoNota, $tipomov, $valor, $fechaaux){
+		public function insertNotas($tipoComp = 0, $fechaf = null, $cuenta = null, $numComp = 0, $nomComp = '', $registro = '',  $tipoNota = null, $tipomov = null, $valor = null, $fechaaux = null){
 			if($tipomov == 'debito'){
 				$valdebito = $valor;
 				$valcredito = 0;

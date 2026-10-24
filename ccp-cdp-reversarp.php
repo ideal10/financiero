@@ -583,7 +583,7 @@ date_default_timezone_set("America/Bogota");
 													<input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 												<td style='width:45%;'>
 													<input name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "' type='hidden'>
-													<input name='dfuentes[]' value='" . utf8_decode($_POST['dfuentes'][$x]) . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
+													<input name='dfuentes[]' value='" . mb_convert_encoding($_POST['dfuentes'][$x], 'ISO-8859-1') . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 												<td style='width:13%;'>
 												    <input name='dgastosaux[]' value='" . $_POST['dgastosaux'][$x] . "' type='hidden' >
 													<input name='dgastosres[]' value='" . $_POST['dgastos'][$x] . "' type='hidden' >
