@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $linkbd = conectar_bd();
 $scroll = $_GET['scrtop'];
@@ -143,8 +143,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -172,17 +172,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$vigencia = date(Y);
 			?>
 			<?php
-			if ($_GET[idr] != "") {
+			if ($_GET['idr'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 			}
 			$sqlr = "select MIN(CONVERT(id, SIGNED INTEGER)), MAX(CONVERT(id, SIGNED INTEGER)) from tesomediodepago ORDER BY CONVERT(id, SIGNED INTEGER)";
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$_POST[minimo] = $r[0];
-			$_POST[maximo] = $r[1];
-			if ($_POST[oculto] == "") {
-				if ($_POST[codrec] != "" || $_GET[idr] != "") {
-					if ($_POST[codrec] != "") {
+			$_POST['minimo'] = $r[0];
+			$_POST['maximo'] = $r[1];
+			if ($_POST['oculto'] == "") {
+				if ($_POST['codrec'] != "" || $_GET['idr'] != "") {
+					if ($_POST['codrec'] != "") {
 						$sqlr = "select *from tesomediodepago where id ='$_POST[codrec]'";
 					} else {
 						$sqlr = "select *from tesomediodepago where id ='$_GET[idr]'";
@@ -192,26 +192,26 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[codigo] = $row[0];
+				$_POST['codigo'] = $row[0];
 			}
 
-			if (($_POST[oculto] != "2") && ($_POST[oculto] != "7")) {
+			if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "7")) {
 				$fec = date("d/m/Y");
-				$_POST[fecha] = $fec;
-				$_POST[valoradicion] = 0;
-				$_POST[valorreduccion] = 0;
-				$_POST[valortraslados] = 0;
-				$_POST[valor] = 0;
+				$_POST['fecha'] = $fec;
+				$_POST['valoradicion'] = 0;
+				$_POST['valorreduccion'] = 0;
+				$_POST['valortraslados'] = 0;
+				$_POST['valor'] = 0;
 				$linkbd = conectar_bd();
-				$sqlr = "Select *from tesomediodepago where id=" . $_POST[codigo];
+				$sqlr = "Select *from tesomediodepago where id=" . $_POST['codigo'];
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[codigo] = $row[0];
-				$_POST[nombre] = $row[1];
-				$_POST[cuenta] = $row[2];
-				$_POST[ncuenta] = buscacuenta($_POST[cuenta]);
-				$_POST[tercero] = $row[3];
-				$_POST[ntercero] = buscatercero($_POST[tercero]);
+				$_POST['codigo'] = $row[0];
+				$_POST['nombre'] = $row[1];
+				$_POST['cuenta'] = $row[2];
+				$_POST['ncuenta'] = buscacuenta($_POST['cuenta']);
+				$_POST['tercero'] = $row[3];
+				$_POST['ntercero'] = buscatercero($_POST['tercero']);
 			}
 			//NEXT
 			$sqln = "select *from tesomediodepago WHERE id > '$_POST[codigo]' ORDER BY id ASC LIMIT 1";
@@ -234,22 +234,22 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			</div>
 			<form name="form2" method="post" action="">
 				<?php //**** busca cuentas
-				if ($_POST[bt] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
-					$_POST[regimen] = buscaregimen($_POST[tercero]);
+				if ($_POST['bt'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
+					$_POST['regimen'] = buscaregimen($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 						echo "<script>alert('Tercero Incorrecto o no Existe');document.getElementById('tercero').value='';document.form2.tercero.focus();</script>";
 					}
 				}
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta], 1);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta'], 1);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					}
 				}
 
@@ -263,14 +263,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<td width="88" class="saludo1">Codigo: </td>
 						<td style="width:15%">
 							<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-							<input name="codigo" id='codigo' type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+							<input name="codigo" id='codigo' type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" style="width:30%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 							<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-							<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-							<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-							<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+							<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+							<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+							<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 						</td>
 						<td width="105" class="saludo1">Nombre: </td>
-						<td width="593"><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="86" onKeyUp="return tabular(event,this)"> </td>
+						<td width="593"><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="86" onKeyUp="return tabular(event,this)"> </td>
 					</tr>
 				</table>
 
@@ -283,30 +283,30 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<td colspan="2" style="width:60%;" valign="middle">
 
 							<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)"
-								onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+								onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
 
 							<input type="hidden" value="" name="bc"><a onClick="despliegamodal2('visible','1');" style='cursor:pointer;' title='Listado Cuentas Contables'><img src='imagenes/find02.png' style='width:20px;' />
 							</a>
 
-							<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST[ncuenta] ?>" readonly>
+							<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST['ncuenta'] ?>" readonly>
 						</td>
 					</tr>
 					<tr>
 						<td style="width:10%;" class="saludo1">Tercero:</td>
 						<td colspan="2" style="width:60%;" valign="middle">
-							<input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" style="width:10%;">
+							<input type="text" id="tercero" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:10%;">
 							<input type="hidden" value="0" name="bt"><a href="#" onClick="despliegamodal2('visible','2')"><img src="imagenes/find02.png" style="width:20px;"></a>
-							<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero] ?>" style="width:50%;" readonly>
+							<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width:50%;" readonly>
 							<input type="hidden" id="oculto" name="oculto" value="1">
 						</td>
 					</tr>
 				</table>
 				<?php
 				//**** busca cuenta
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta]);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta']);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 				?>
 						<script>
 							document.getElementById('cuentap').focus();
@@ -315,7 +315,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						</script>
 					<?php
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -328,12 +328,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				<?php
 				//**** busca cuenta
-				if ($_POST[bt] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
+				if ($_POST['bt'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 						echo "<script>alert('Tercero Incorrecto o no Existe');document.getElementById('tercero').value='';document.form2.tercero.focus();</script>";
 					}
 				}
@@ -347,14 +347,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			</form>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == '2') {
+			if ($_POST['oculto'] == '2') {
 				$linkbd = conectar_bd();
-				if ($_POST[nombre] != "" and $_POST[codigo] != "") {
+				if ($_POST['nombre'] != "" and $_POST['codigo'] != "") {
 					$nr = "1";
-					$sqlr = "delete from tesomediodepago where id=" . $_POST[codigo];
+					$sqlr = "delete from tesomediodepago where id=" . $_POST['codigo'];
 					// echo "ddddd".$sqlr;
 					mysql_query($sqlr, $linkbd);
-					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST[nombre]) . "','$_POST[cuenta]','$_POST[tercero]','S')";
+					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[cuenta]','$_POST[tercero]','S')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 						//	 $e =mysql_error($respquery);

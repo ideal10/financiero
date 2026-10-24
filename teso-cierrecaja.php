@@ -690,7 +690,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 							</script>";
 				} else {
 					echo "<script>despliegamodalm('visible','1','Se ha Realizado el Cierre de Caja del Dia');</script>";
-					for ($x = 0; $x < count($_POST['codigos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['codigos']); $x++) {
 						$sqlr2 = "insert	into tesocierrecajadetalle (fecha,ingreso,nombreingreso,valor) values ('$fechac','" . $_POST['codigos'][$x] . "','" . $_POST['inombres'][$x] . "','" . $_POST['valoresi'][$x] . "')";
 						mysqli_query($linkbd, $sqlr2);
 					}

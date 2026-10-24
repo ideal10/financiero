@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['totalc'] = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								echo "
 										<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 										<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
@@ -665,7 +665,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							$_POST['tdescuentosn'] = 0;
 							if (isset($_POST['ddescuentos'])) {
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 									echo "
 											<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 											<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -737,7 +737,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$granvalortotal = 0;
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//IVA
 								$sqlr = "SELECT concepto_iva FROM tesoingresos_ventas WHERE codigo = '" . $_POST['dcoding'][$x] . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($codingreso, 42, '$fechaf', '" . strtoupper($nomconcepto) . "', 0, 0, 0, 0, '1')";
 				mysqli_query($linkbd, $sqlr);
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det', 'id_det');
 					$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '" . $_POST['dcoding'][$x] . "', '" . $_POST['dncoding'][$x] . "', 'D', '0', '" . $_POST['dvalorestt'][$x] . "', '" . $_POST['dncc'][$x] . "', '" . $_POST['dfuente'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sql);
@@ -843,7 +843,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 				}
 
-				for ($x = 0; $x < count($_POST['dcodiva']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcodiva']); $x++) {
 					$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det', 'id_det');
 					$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '" . $_POST['dcodiva'][$x] . "', '" . $_POST['ddesiva'][$x] . "', 'I', '" . $_POST['dporiva'][$x] . "', '" . $_POST['dvaliva'][$x] . "', '" . $_POST['dncc'][0] . "', '" . $_POST['dfuente'][0] . "', 'S')";
 					mysqli_query($linkbd, $sql);
@@ -855,7 +855,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 				}
 
-				for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					if ($_POST['ddestipo'][$x] == 'N') {
 						$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det', 'id_det');
 						$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '" . $_POST['ddescuentos'][$x] . "', '" . $_POST['dndescuentos'][$x] . "', 'RN', '" . $_POST['dporcentajes'][$x] . "', '" . $_POST['ddesvalores'][$x] . "', '" . $_POST['dncc'][0] . "', '" . $_POST['dfuente'][0] . "', 'S')";

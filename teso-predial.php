@@ -1565,8 +1565,8 @@ setlocale(LC_ALL, "es_ES");
 			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Facturas (teso-ams-facturapredials.php)');
 			$user = $_SESSION['cedulausu'];
 			if ($_POST['var1'] != 0) {
-				for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {
-					for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+				for ($y = 0; $y < count((array) $_POST['dselvigencias']); $y++) {
+					for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
 						if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
 							$sqlrat = "SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral=" . $_POST['dcodcatas'][$x] . " AND TB1.vigliquidada=" . $_POST['dselvigencias'][$x] . " AND TB2.estado='S'";
 							$res = mysqli_query($linkbd, $sqlrat);
@@ -1602,8 +1602,8 @@ setlocale(LC_ALL, "es_ES");
 			} else {
 				$idp = $_POST['numpredial'];
 				echo "<input name='idpredial' value='$idp' type='hidden' >";
-				for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {
-					for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+				for ($y = 0; $y < count((array) $_POST['dselvigencias']); $y++) {
+					for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
 						if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
 							$sqlr = "insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','" . $_POST['dvigencias'][$x] . "','" . $_POST['dvaloravaluo'][$x] . "','" . $_POST['dtasavig'][$x] . "','" . $_POST['dpredial'][$x] . "','" . $_POST['ditpredial'][$x] . "','" . $_POST['dimpuesto1'][$x] . "','" . $_POST['dinteres1'][$x] . "','" . $_POST['dimpuesto2'][$x] . "','" . $_POST['dinteres2'][$x] . "','" . $_POST['ddescuentos'][$x] . "','" . $_POST['dhavaluos'][$x] . "','S')";
 							mysqli_query($linkbd, $sqlr);

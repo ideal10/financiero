@@ -378,7 +378,7 @@ titlepag();
 
 		$validacion = 0;
 
-		for ($i = 0; $i < count($_POST['codigoFuentes']); $i++) {
+		for ($i = 0; $i < count((array) $_POST['codigoFuentes']); $i++) {
 
 			if ($_POST['codigoFuentes'][$i] == $_POST['fuente']) {
 				$validacion++;
@@ -994,7 +994,7 @@ titlepag();
 								</script>
 							<?php
 							}
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								echo "
 									<tr>
 										<td class='saludo2'>
@@ -1075,7 +1075,7 @@ titlepag();
 						</tr>
 
 						<?php
-						for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 							echo "
 							<tr>
 								<td class='saludo2'>
@@ -1154,7 +1154,7 @@ titlepag();
 					$sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
 					mysqli_query($linkbd, $sql);
 
-					for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 
 						$sqlr = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '" . $_POST['codigoFuentes'][$x] . "', 'S')";
 						mysqli_query($linkbd, $sqlr);
@@ -1176,7 +1176,7 @@ titlepag();
 
 			//Tipo compuesto	
 			if ($_POST['tipo'] == 'C') {
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlr = "INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','" . $_POST['cuentaClasificadora'][$x] . "','S')";
 					mysqli_query($linkbd, $sqlr);
 				}
@@ -1184,7 +1184,7 @@ titlepag();
 				$sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$_POST[codigo]'";
 				mysqli_query($linkbd, $sql);
 
-				for ($x = 0; $x < count($_POST['codigoFuentes']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codigoFuentes']); $x++) {
 
 					$sqlr = "INSERT INTO tesoingresos_fuentes (codigo, fuente, estado) VALUES ('$_POST[codigo]', '" . $_POST['codigoFuentes'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sqlr);
