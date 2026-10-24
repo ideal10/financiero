@@ -353,7 +353,7 @@ ini_set('max_execution_time', 3600);
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+			$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 
 			if ($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['numero'] == '' && $_POST['nombre'] == '') {
 				echo "

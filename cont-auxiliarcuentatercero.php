@@ -346,7 +346,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				echo "<tr><td class='titulos2'>Cuenta</td><td class='titulos2'>Nom Cuenta</td><td class='titulos2'>Nit/Cedula</td><td class='titulos2'>Tercero</td><td class='titulos2'>Saldo Ant.</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Nuevo Saldo</td></tr>";
 				$namearch = "archivos/" . $_SESSION['usuario'] . "cuentatercero$_POST[nivel].csv";
 				$Descriptor1 = fopen($namearch, "w+");
-				$lista = array('CUENTA', 'CONCEPTO', 'TERCERO', 'CREDITO', 'SALDO INICIAL', 'DEBITOS', 'CREDITOS', 'SALDO');
+				$lista = ['CUENTA', 'CONCEPTO', 'TERCERO', 'CREDITO', 'SALDO INICIAL', 'DEBITOS', 'CREDITOS', 'SALDO'];
 				fputcsv($Descriptor1, $lista, ";");
 				if ($_POST['consolidado'] == '1') {
 					$critcons = " ";
@@ -419,7 +419,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='" . round($ns, 2) . "'>" . number_format($ns, 2) . "</td>
 							</tr>";
 					unset($lista);
-					$lista = array($row[0], $nc, $row[1], $nt, number_format($saldant, 2, ",", ""), number_format($row[2], 2, ",", ""), number_format($row[3], 2, ",", ""), number_format($ns, 2, ",", ""));
+					$lista = [$row[0], $nc, $row[1], $nt, number_format($saldant, 2, ",", ""), number_format($row[2], 2, ",", ""), number_format($row[3], 2, ",", ""), number_format($ns, 2, ",", "")];
 					fputcsv($Descriptor1, $lista, ";");
 					$sumad += $row[2];
 					$sumac += $row[3];

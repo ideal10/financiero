@@ -14,17 +14,17 @@
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	// Agregar Informacion
     try {
-        $report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+        $report = new PropertyTax()->generateExogenaReport((int) $_POST['vigencias']);
     } catch (\AMS\ApiException $e) {
         error_log('AMS generateExogenaReport failed in teso-exogena1476excel.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
         header('Content-Type: text/plain;charset=utf8');

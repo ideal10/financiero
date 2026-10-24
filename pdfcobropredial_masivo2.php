@@ -14,7 +14,7 @@ ini_set('memory_limit', 51200000000);
 class PDF extends FPDF
 {
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -35,7 +35,7 @@ class PDF extends FPDF
 		$this->RoundedRect(10, 10, 199, 31, 1.5,'' );
 		$this->Cell(0.1);
 		$this->Cell(50,31,'','R',0,'L'); 
-			
+
 
 		//*****************************************************************************************************************************
 		$this->SetFont('Arial','B',14);
@@ -52,65 +52,65 @@ class PDF extends FPDF
 		$this->Cell(40);
 		$this->SetFont('Arial','B',12);
 		$this->Cell(110,38,'NIT: '.$nit,0,0,'C');
-			
+
 		//************************************
-			
+
 		#lineas verticales **************
 		$this->SetY(10);
 		$this->Cell(135.1);
 		$this->Cell(5,31,'','R',0,'L');
-		
+
 		$this->SetY(10);
 		$this->Cell(165.1);
 		$this->Cell(5,31,'','R',0,'L');
 		//*******************************
-		
+
 		#lineas Horizontales **************
 		$this->SetY(20.75);
 		$this->Cell(140.5);
 		$this->Cell(58.5,31,'','T',0,'L');
-		
+
 		$this->SetY(31.5);
 		$this->Cell(140.5);
 		$this->Cell(58.5,31,'','T',0,'L');
-			
-			
+
+
 		//*******************************
-		
+
 		#Textos Horizontales 1 **************
 		$this->SetFont('Arial','',10);
-		
+
 		$this->SetY(13);
 		$this->Cell(135);
 		$this->Cell(38,5,utf8_decode('Código'),0,0,'C');
-		
+
 		$this->SetY(24);
 		$this->Cell(135);
 		$this->Cell(38,5,'TRD',0,0,'C');
-		
+
 		$this->SetY(33.75);
 		$this->Cell(135);
 		$this->Cell(38,5,utf8_decode('Versión'),0,0,'C');
-			
+
 		//*******************************
-		
+
 		#Textos Horizontales 2 **************			
 		$this->SetY(13);
 		$this->Cell(165);
 		$this->Cell(38,5,'D.A 2000',0,0,'C');
-		
+
 		$this->SetY(24);
 		$this->Cell(165);
 		$this->Cell(38,5,'',0,0,'C');
-		
+
 		$this->SetY(33.75);
 		$this->Cell(165);
 		$this->Cell(38,5,'01',0,0,'C');
-		
-		
+
+
 		$this->ln(5);
-		
-		
+
+
 
 		//************************************
 
@@ -118,22 +118,22 @@ class PDF extends FPDF
 		$this->Cell(50.2);
 
 		$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 
 		$this->SetFont('times','B',10);
 
 					$this->ln(2);
-					
-					
+
+
 	//************************	***********************************************************************************************************
 	}
 	
 
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 
 		$linkbd = conectar_v7();
@@ -170,20 +170,20 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 $pdf=new PDF('P','mm','Legal');
 $pdf->AliasNbPages();
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
-$numresolucion=array();
-$fecha=Array();
-$totalpagar=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
+$numresolucion=[];
+$fecha=[];
+$totalpagar=[];
 	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
 	if($_POST['numresolucion']!=""){
@@ -236,7 +236,7 @@ for($v=0;$v<$disc;$v++)
 		//$actual=$_POST[vigencias][$v];
 	$nuevo=1;
 	}
-	
+
 	if($dcodcatas[$v]!=$actual)
 	{
 
@@ -256,9 +256,9 @@ for($v=0;$v<$disc;$v++)
 			$ha=$row2[9];
 			$m2=$row2[10];
 			$ac=$row2[11];
-			
+
  		}
-		
+
 		$actual=$dcodcatas[$v];
 		$cont=$v;
 		$igual=1;
@@ -275,8 +275,8 @@ for($v=0;$v<$disc;$v++)
 			$igual=0;
 	 		}
 	 	}
-		
-		
+
+
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+10);
 		$pdf->Cell(0.5);
@@ -285,11 +285,11 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs)),0,'C');
 		$pdf->SetFont('Arial','',10);
 		$pdf->MultiCell(195,4,utf8_decode('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
-		
+
 		//********************************************************************************************************************************
-		
+
 		//1º cuadro *************************************************************************************************
-		
+
 		$pdf->ln(5);
 		$pdf->RoundedRect(10, 100, 199, 24, 0.5, '1111', '');
 		$pdf->SetFont('Arial','',8);
@@ -322,13 +322,13 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(10,4,$m2,0,0,'L');
 		$pdf->Cell(10,4,$ac,0,0,'L');
 		$pdf->Cell(50,4,$fecha,0,0,'L');
-		
+
 		//************************************************************************************
-		
+
 		// 2º Tabla **************************************************************************
 		$dcodcatas1=$dcodcatas[$v];
 		$cont=$v;
-				
+
 		$pdf->SetFont('Arial','',6);
 		$pdf->SetY(125);
 		$pdf->SetX(10.6);
@@ -362,8 +362,8 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(25,4,utf8_decode('VALOR TOTAL'),0,0,'C');
 		$pdf->SetTextColor(0,0,0);
 		$pdf->RoundedRect(10, 124, 199,6.5, 0.5, '1111', '');
-		
-		
+
+
 		//************************************************************************************
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+5);
@@ -414,7 +414,7 @@ for($v=0;$v<$disc;$v++)
 			//$ppto=$row[0];
 			$teso=$row[4];
  		}
-		
+
 		$posy2=$pdf->GetY();
 		$pdf->SetY($posy2+5);
 		$pdf->SetFont('Arial','B',10);
@@ -438,7 +438,7 @@ for($v=0;$v<$disc;$v++)
 		//$pdf->ln(4);
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
-		
+
 
 	$nr=$nr+1;
 	}//fin de if

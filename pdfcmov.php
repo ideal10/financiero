@@ -7,7 +7,7 @@
 	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF {
-		function Header(){
+		public function Header(){
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");	
 
@@ -103,7 +103,7 @@
 			$this->ln(2);
 		}
 		//Pie de página
-		function Footer(){
+		public function Footer(){
 			$this->SetY(-15);
 			$this->SetFont('Times','I',10);
 			$this->Cell(0, 10, 'Impreso por: Software SPID - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');

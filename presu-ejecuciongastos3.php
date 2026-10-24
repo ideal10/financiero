@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
 				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
@@ -300,8 +300,8 @@ date_default_timezone_set("America/Bogota");
 				if (!empty($_POST['cuenta2']))
 					$cuentaFinal = $_POST['cuenta2'];
 			}
-			$cuentaPadre = array();
-			$vectorDif = array();
+			$cuentaPadre = [];
+			$vectorDif = [];
 			cuentasAux();
 
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
 				<tbody>";
 
 			$cuentasInvertidas = array_reverse($cuentas); //cuentas
-			$cuentasNuevas = array();
+			$cuentasNuevas = [];
 			$temppptoInicial = 0.0;
 			$tempAdiciones = 0.0;
 			$tempReducciones = 0.0;
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 
 		function generaVectorCuenta($numCuenta, $vigencia, $fechaf, $fechaf2)
 		{
-			$ejecucionxcuenta = array();
+			$ejecucionxcuenta = [];
 			global $linkbd;
 			$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 
@@ -738,7 +738,7 @@ date_default_timezone_set("America/Bogota");
 
 			$totalRPEnt = 0;
 			$totalRPSal = 0;
-			$arregloRP = array();
+			$arregloRP = [];
 
 			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM pptorp R,pptorp_detalle RD where  R.vigencia=$vigencia AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia,R.tipo_mov";
 			$result = mysql_query($queryTraslados, $linkbd);
@@ -792,12 +792,12 @@ date_default_timezone_set("America/Bogota");
 					echo "";
 				else {
 					while ($row = mysql_fetch_array($result)) {
-						$arregloEgresosNom[] = @array(
+						$arregloEgresosNom[] = @[
 							"id" => "$row[3]",
 							"concepto" => "Egreso de nomina",
 							"valor" => "$row[2]",
 							"fecha" => "$row[4]"
-						);
+						];
 						$totalCxPEnt += $row[2];
 						$totalCxPSal += $row[2];
 						break;
@@ -847,9 +847,9 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysql_fetch_array($result)) {
 				if ($row[2] == 'Auxiliar' || $row[2] == 'auxiliar') {
 					$arregloCuenta = generaVectorCuenta($row[0], $vigencia, $f1, $f2);
-					$cuentas[] = array("numCuenta" => $row[0], "nomCuenta" => $row[1], "fuenCuenta" => obtenerFuente($row[3], $row[4]), "presuInicial" => $arregloCuenta[0], "adicion" => $arregloCuenta[1], "reduccion" => $arregloCuenta[2], "credito" => $arregloCuenta[3], "conCredito" => $arregloCuenta[4], "presuDefinitivo" => $arregloCuenta[5], "cdp" => $arregloCuenta[6], "rp" => $arregloCuenta[7], "cxp" => $arregloCuenta[8], "egreso" => $arregloCuenta[9], "saldo" => $arregloCuenta[10], "tipo" => "Auxiliar", "tasa" => "---");
+					$cuentas[] = ["numCuenta" => $row[0], "nomCuenta" => $row[1], "fuenCuenta" => obtenerFuente($row[3], $row[4]), "presuInicial" => $arregloCuenta[0], "adicion" => $arregloCuenta[1], "reduccion" => $arregloCuenta[2], "credito" => $arregloCuenta[3], "conCredito" => $arregloCuenta[4], "presuDefinitivo" => $arregloCuenta[5], "cdp" => $arregloCuenta[6], "rp" => $arregloCuenta[7], "cxp" => $arregloCuenta[8], "egreso" => $arregloCuenta[9], "saldo" => $arregloCuenta[10], "tipo" => "Auxiliar", "tasa" => "---"];
 				} else {
-					$cuentas[] = array("numCuenta" => $row[0], "nomCuenta" => $row[1], "fuenCuenta" => " ", "presuInicial" => 0, "adicion" => 0, "reduccion" => 0, "credito" => 0, "conCredito" => 0, "presuDefinitivo" => 0, "cdp" => 0, "rp" => 0, "cxp" => 0, "egreso" => 0, "saldo" => 0, "tipo" => "Mayor", "tasa" => "---");
+					$cuentas[] = ["numCuenta" => $row[0], "nomCuenta" => $row[1], "fuenCuenta" => " ", "presuInicial" => 0, "adicion" => 0, "reduccion" => 0, "credito" => 0, "conCredito" => 0, "presuDefinitivo" => 0, "cdp" => 0, "rp" => 0, "cxp" => 0, "egreso" => 0, "saldo" => 0, "tipo" => "Mayor", "tasa" => "---"];
 					$cuentaPadre[] = $row[0];
 				}
 			}
@@ -875,7 +875,7 @@ date_default_timezone_set("America/Bogota");
 		function generaCuenta($cuenta)
 		{
 			global $cuentas;
-			$arreglo = array($cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']);
+			$arreglo = [$cuentas[$cuenta]['presuInicial'], $cuentas[$cuenta]['adicion'], $cuentas[$cuenta]['reduccion'], $cuentas[$cuenta]['credito'], $cuentas[$cuenta]['conCredito'], $cuentas[$cuenta]['presuDefinitivo'], $cuentas[$cuenta]['cdp'], $cuentas[$cuenta]['rp'], $cuentas[$cuenta]['cxp'], $cuentas[$cuenta]['egreso'], $cuentas[$cuenta]['saldo']];
 			return $arreglo;
 		}
 

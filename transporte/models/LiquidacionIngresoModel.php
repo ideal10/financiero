@@ -17,13 +17,13 @@
         private $intInicio;
         private $intPaginas;
         private $intPaginaNow;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
         public function anularComprobanteCab($id){
             $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
-            $arrData = array($id);
+            $arrData = [$id];
             return $this->update($sql, $arrData);   
         }
         
@@ -236,7 +236,7 @@
                     //buscar las cuentas contables.
                     $arrConcepto = getConceptoDet($idConcepto,14,"TT",$centroCosto);
                     //eliminar detlles guardados
-                    
+
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
@@ -388,7 +388,7 @@
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
                 }
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

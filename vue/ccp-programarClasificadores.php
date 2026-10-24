@@ -6,7 +6,7 @@ require '../funcionesSP.inc.php';
 $linkbd = conectar_v7();
 $maxVersion = ultimaVersionIngresosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 $codigo = "";
@@ -24,7 +24,7 @@ if($action=='buscarCuenta'){
     $cuenta=$_GET['cuenta'];
     $sql="SELECT codigo, nombre FROM cuentasingresosccpet WHERE version = '$maxVersion' AND codigo LIKE '$cuenta%'";
     $res=mysqli_query($linkbd,$sql);
-    $cuentas = array();
+    $cuentas = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -33,7 +33,7 @@ if($action=='buscarCuenta'){
 
     $sql_C="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
     $res_C = mysqli_query($linkbd,$sql_C);
-    $clasificadores = array();
+    $clasificadores = [];
 
     while($row_C=mysqli_fetch_row($res_C))
     {
@@ -52,7 +52,7 @@ if($action=='buscarClasificadores'){
     $row=mysqli_fetch_row($res);
     $flag = false;
     $clasificadores_separados = explode(",", $row[0]);
-    $nomClasi = array();
+    $nomClasi = [];
 
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
@@ -70,8 +70,8 @@ if($action=='buscarClasificadores'){
 if($codigo != ""){
     $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
-    $nomClasi = array();
+    $codigos = [];
+    $nomClasi = [];
     while($row=mysqli_fetch_row($res))
     {
         $sql_cP = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$row[1]'";
@@ -80,7 +80,7 @@ if($codigo != ""){
         $flag = false;
         $clasificadores_separados = explode(",", $row_cP[0]);
 
-        $nomClasi_concat = array();
+        $nomClasi_concat = [];
         $cadena = '';
         for($i = 0; $i < count($clasificadores_separados); $i++)
         {
@@ -123,7 +123,7 @@ if($action=='guardarClasificadores'){
 if($action=='buscarNombreClasificadores'){
     $clasificador=$_GET['codigoC'];
     $clasificadores_separados = explode(",", $clasificador);
-    $nomClasi = array();
+    $nomClasi = [];
     $flag = false;
     for($i = 0; $i < count($clasificadores_separados); $i++)
     {
@@ -143,7 +143,7 @@ if($action=='list_clasi'){
     $sql = "SELECT * FROM ccpetclasificadores ORDER BY id";
 
     $res = mysqli_query($linkbd, $sql);
-    $list_clasi = array();
+    $list_clasi = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -158,7 +158,7 @@ if($action == "traeDatosCodigo"){
     $code=$_POST['code'];
     $sql="SELECT * FROM cuentasingresosccpet WHERE version = '$maxVersion' AND codigo = '$code'";
     $res=mysqli_query($linkbd,$sql);
-    $codes = array();
+    $codes = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -172,7 +172,7 @@ if($action == "traeDatosCodigoPadre"){
     $code = $_POST['codepadre'];
     $sql="SELECT * FROM cuentasingresosccpet WHERE version = '$maxVersion' AND padre = '$code' LIMIT 1";
     $res=mysqli_query($linkbd,$sql);
-    $codespadre = array();
+    $codespadre = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -183,7 +183,7 @@ if($action == "traeDatosCodigoPadre"){
 }
 
 if($action == "buscarClasificador"){
-   
+
     $sql="SELECT clasificadores, cuenta FROM ccpetprogramarclasificadores ";
     $res=mysqli_query($linkbd,$sql);
     $cadena = [];
@@ -203,7 +203,7 @@ if($action == "buscarClasificador"){
             if(!empty($row_c)){$nomClasi[] = $row_c[0];}
         }
         $cadena[$row[1]] = implode(" - ", $nomClasi);
-        
+
     }
     $out['nomClasi'] = $cadena;
     /* $flag = false;

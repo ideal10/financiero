@@ -72,8 +72,8 @@
             BETWEEN '$fechaInicial' AND '$fechaFinal'
             ORDER BY DATE(cab.fecha) DESC;";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $dataMov2 = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
-            $dataMov4 = array_values(array_filter($request,function($e){return $e['tipo_mov'] != "201";}));
+            $dataMov2 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == "201"));
+            $dataMov4 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] != "201"));
             $arrData = $this->filtrarDatos($dataMov2,$dataMov4);
             return $arrData;
         }

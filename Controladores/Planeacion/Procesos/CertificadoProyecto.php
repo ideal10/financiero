@@ -159,18 +159,18 @@
                         if($request > 0){
                             if($opcion == 1){
                                 HelperVarios::auditoria($request, 'crear');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1];
                             }else{
                                 HelperVarios::auditoria($intConsecutivo, 'editar');
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"La solicitud de proyecto ya tiene certificado, anule el certificado o intente con otra.");
+                            $arrResponse = ["status"=>false,"msg"=>"La solicitud de proyecto ya tiene certificado, anule el certificado o intente con otra."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrSolicitud);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrSolicitud];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -195,13 +195,13 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true, 
                             "data"=>$request,
                             "consecutivos"=>getConsecutivosVigencia("contrasolicitudproyecto","consecutivo"),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -246,9 +246,9 @@
                     $id = intval($_POST['id']);
                     $request = $this->model->selectSolicitud($id);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request);
+                        $arrResponse = ["status"=>true,"data"=>$request];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"La solicitud no existe");
+                        $arrResponse = ["status"=>false,"msg"=>"La solicitud no existe"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -292,17 +292,17 @@
                     $request = $this->model->deleteDatos($intId,$request);
                     if($request == 1){
                         HelperVarios::auditoria($intId, 'anular');
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                     }else if($request =="existe"){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>false,
                             "msg"=>"El BPIN certificado ya tiene certificados de disponibilidad presupuestal, por favor anularlos antes de anular el certificado."
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
+                    $arrResponse = ["status"=>false,"msg"=>"El código que intenta eliminar no existe."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

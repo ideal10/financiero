@@ -33,7 +33,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
@@ -53,33 +53,33 @@
                         $request = $this->insertTesoIngresoDet($id,$arrCabecera,$arrDetalle);
                         if(is_numeric($request) && $request > 0){
                             if($opcion == 1){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                             }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                             }
                             if($arrCabecera['terceros'] == 2 && $arrCabecera['is_presupuesto'] == 2){
                                 $request = $this->insertTesoFuentes($id,$arrCabecera,$arrDetalle);
                                 if(is_numeric($request) && $request > 0){
                                     if($opcion == 1){
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                     }else{
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                     }
                                 }else{
                                     if($opcion == 1){
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id);
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados","consecutivo"=>$id];
                                     }else{
-                                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                                     }
                                 }
                             }/* else{
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
                             } */
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en ingreso detalle");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en ingreso detalle"];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en ingreso cabecera");
+                        $arrResponse = ["status"=>false,"msg"=>"Error en ingreso cabecera"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -127,8 +127,8 @@
                                     $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                 }
                             }
-                            $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                            $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                            $seccion = array_values(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']))[0];
+                            $fuente = array_values(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']))[0];
                             $concepto = explode("-",$arrDetalles[$i]['concepto']);
                             
                             $nombreCuenta = $this->selectCuentas($arrDetalles[$i]['cuentapres'])['data'][0]['nombre'];

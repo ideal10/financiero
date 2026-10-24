@@ -248,7 +248,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 			$consec += 1;
 			$_POST['idcomp'] = $consec;
 		}
-		$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+		$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 		if ($_POST['bt'] == '1') {
 			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
@@ -714,14 +714,14 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 					<td class="titulos">Valor</td>
 				</tr>
 				<?php
-				$_POST['mddescuentos'] = array();
-				$_POST['mtdescuentos'] = array();
-				$_POST['mddesvalores'] = array();
-				$_POST['mddesvalores2'] = array();
-				$_POST['mdndescuentos'] = array();
-				$_POST['mdctas'] = array();
-				$_POST['consecutivo'] = array();
-				$_POST['centroCosto'] = array();
+				$_POST['mddescuentos'] = [];
+				$_POST['mtdescuentos'] = [];
+				$_POST['mddesvalores'] = [];
+				$_POST['mddesvalores2'] = [];
+				$_POST['mdndescuentos'] = [];
+				$_POST['mdctas'] = [];
+				$_POST['consecutivo'] = [];
+				$_POST['centroCosto'] = [];
 				$totalpagar = 0;
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

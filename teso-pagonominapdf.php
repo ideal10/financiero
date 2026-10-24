@@ -135,9 +135,9 @@
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -293,13 +293,13 @@
 				{
 					$pdf->ln(10);
 				}
-				
+
 			}
 			else
 			{
 				$v = $v + 5;
 				$pdf->ln(5);
-				
+
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,3,''.$firmas[0][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(280,3,''.$firmas[1][$x],0,0,'C',false,0,0,false,'T','C');

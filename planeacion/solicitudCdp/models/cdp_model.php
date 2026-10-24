@@ -10,7 +10,7 @@
         private $versionGastos;
         private $versionFuentes;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -236,7 +236,7 @@
             } else {
                 $data = $this->select_all($sql);
             }
-            
+
             return $data;
         }
 
@@ -273,7 +273,7 @@
             if (!empty($limitePagina)) {
                 $limit = "LIMIT $inicio, $limitePagina";
             }
-            
+
             if (!empty($searchObjeto)) $filtroObjeto = " AND ps.objeto LIKE '%$searchObjeto%'";
 
             if (!empty($searchConsecutivo)) $filtroConsecutivo = " AND ps.consecutivo = $searchConsecutivo";
@@ -329,7 +329,7 @@
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-            return array("data" => $data, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+            return ["data" => $data, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
         }
 
         public function getDataCdp($consecutivoSolicitudCdp) {
@@ -401,7 +401,7 @@
             $request = $this->select_all($sql,[$id]);
             return $request;
         }
-        
+
         public function get_data_det($id) {
             $sql = "SELECT scdp.tipo_presupuesto AS tipoPresupuesto,
             dependencia.nombre AS nameDependencia,
@@ -447,7 +447,7 @@
         public function create_cab($data) {
             $consecutivo = $this->search_consec($this->vigencia);
             $sql = "INSERT INTO plan_solicitud_cdp (vigencia, consecutivo, fecha_solicitud, fecha_vencimiento, id_area_solicitante, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto, objeto, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        
+
             $values = [
                 $this->vigencia,
                 $consecutivo,
@@ -520,7 +520,7 @@
                 $data["id"]
             ];
             $resp = $this->update($sql, $values);
-           
+
             $this->insertVigenciasFuturas($data["id"],$data["vigencias_futuras"]);
             $this->create_auditoria("Update", $data["id"]);
             return $data["id"];
@@ -529,7 +529,7 @@
         public function create_det($id, $data){
             $sql = "INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, tipo_presupuesto, dependencia, medio_pago, id_vig_gasto, cuenta, fuente, 
             cpc, indicador, id_bpin, id_detalle_sectorial, id_politica_publica, valor,id_sectorial_gasto,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)";
-            
+
             foreach ($data as $d) {
                 $values = [
                     $id,
@@ -548,7 +548,7 @@
                     $d["codGastoSectorial"],
                     $d['codMeta']
                 ]; 
-        
+
                 $this->insert($sql, $values);
             }
         }

@@ -39,14 +39,14 @@
             -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('A6E5F3');
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                    'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                    'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
 
     $data = json_decode($_POST['data'], true);
 
@@ -74,14 +74,14 @@
                 -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
-            $borders = array(
-                'borders' => array(
-                    'allborders' => array(
+            $borders = [
+                'borders' => [
+                    'allborders' => [
                         'style' => PHPExcel_Style_Border::BORDER_THIN,
-                        'color' => array('argb' => 'FF000000'),
-                    )
-                ),
-            );
+                        'color' => ['argb' => 'FF000000'],
+                    ]
+                ],
+            ];
         }
         else if ($d["tipo"] == "A") {
             $objPHPExcel->setActiveSheetIndex(0)
@@ -92,11 +92,11 @@
             $objPHPExcel->getActiveSheet()->getStyle("A$i:C$i")->applyFromArray($borders);
             // Aplicar negrilla a la celda A$i
             $objPHPExcel->getActiveSheet()->getStyle("A$i:C$i")->applyFromArray(
-                array(
-                    'font' => array(
+                [
+                    'font' => [
                         'bold' => true
-                    )
-                )
+                    ]
+                ]
             );
         } else {
             $objPHPExcel->setActiveSheetIndex(0)

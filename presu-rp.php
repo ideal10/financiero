@@ -250,11 +250,11 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	if ($_POST['chacuerdo'] == '2') {
-		$_POST['dcuentas'] = array();
-		$_POST['dncuetas'] = array();
-		$_POST['dingresos'] = array();
-		$_POST['dcdpgastos'] = array();
-		$_POST['dgastos'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuetas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dcdpgastos'] = [];
+		$_POST['dgastos'] = [];
 		$_POST['diferencia'] = 0;
 		$_POST['cuentagas'] = 0;
 		$_POST['cuentaing'] = 0;
@@ -554,13 +554,13 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<?php
 					if ($_POST['oculto'] == 1) {
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dgastos'] = array();
-						$_POST['dfuentes'] = array();
-						$_POST['dcfuentes'] = array();
-						$saldoscdpdet = array();
-						$valorcdpor = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dgastos'] = [];
+						$_POST['dfuentes'] = [];
+						$_POST['dcfuentes'] = [];
+						$saldoscdpdet = [];
+						$valorcdpor = [];
 						$sqlr = "Select * from pptocdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($resp)) {
@@ -642,11 +642,11 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dgastos'] = array();
-					$_POST['dfuentes'] = array();
-					$_POST['dcfuentes'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dgastos'] = [];
+					$_POST['dfuentes'] = [];
+					$_POST['dcfuentes'] = [];
 					$sqlr = "Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] AND tipo_mov='201' order by CUENTA";
 					//echo $sqlr;
 					$resp = mysqli_query($linkbd, $sqlr);

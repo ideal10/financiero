@@ -60,7 +60,7 @@
             }
 
             $this->SetFont('helvetica','B',6);
-            
+
             $this->SetY(10);
             $this->SetX(257);
             $this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
@@ -125,8 +125,8 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','',6);
             // Header
-            $w = array(25, 20, 50,20,20,20,20,50,20,32);
-            $header =array(
+            $w = [25, 20, 50,20,20,20,20,50,20,32];
+            $header =[
                 "Consecutivo de recaudo",
                 "Código de usuario",
                 "Nombre",
@@ -137,7 +137,7 @@
                 "Realiza",
                 "Estado",
                 "Valor pago"
-            );
+            ];
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
@@ -200,8 +200,8 @@
                 
                 
                 // set some language-dependent strings (optional)
-                if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-                    require_once(dirname(__FILE__).'/lang/eng.php');
+                if (@file_exists(__DIR__.'/lang/eng.php')) {
+                    require_once(__DIR__.'/lang/eng.php');
                     $pdf->setLanguageArray($l);
                 }
                 
@@ -309,7 +309,7 @@
                     $pdf->Image('imagenes/reversado02.png',60,120,100,30);
                 }
                 // column titles
-                $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
+                $header = ['Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)'];
                 $pdf->Output('recibo_recaudo.pdf', 'I');
                 
             }

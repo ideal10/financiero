@@ -40,7 +40,7 @@ class Articulo
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE CONCAT(a.grupoinven,a.codigo) = '$search'";
                 $request = mysqli_query($this->linkbd, $sql)->fetch_assoc();
-                $arrResponse = array("status" => true, "data" => $request);
+                $arrResponse = ["status" => true, "data" => $request];
             } else {
                 $sql = "SELECT a.nombre, CONCAT(a.grupoinven,a.codigo) as codigo_articulo
                     FROM almarticulos a
@@ -57,7 +57,7 @@ class Articulo
                 )->fetch_assoc()['total']);
 
                 $totalPages = $totalRows > 0 ? ceil($totalRows / $perPage) : 1;
-                $arrResponse = array("status" => true, "data" => $request, "total" => $totalRows, "total_pages" => $totalPages);
+                $arrResponse = ["status" => true, "data" => $request, "total" => $totalRows, "total_pages" => $totalPages];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -66,12 +66,12 @@ class Articulo
     public function searchMov($codigo, $bodega, $fechaInicial, $fechaFinal)
     {
         if ($fechaInicial != "" && $fechaFinal == "") {
-            $arrResponse = array("status" => false, "msg" => "Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+            $arrResponse = ["status" => false, "msg" => "Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
         } elseif ($fechaInicial == "" && $fechaFinal != "") {
-            $arrResponse = array("status" => false, "msg" => "Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+            $arrResponse = ["status" => false, "msg" => "Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
         } else {
             $request = $this->selectMovimientos($codigo, $bodega, $fechaInicial, $fechaFinal);
-            $arrResponse = array("status" => true, "data" => $request);
+            $arrResponse = ["status" => true, "data" => $request];
         }
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }
@@ -139,7 +139,7 @@ class Articulo
                 );
                 $totalMov = count($movimientos);
                 if ($totalMov > 0) {
-                    $arrComprobantes = array(
+                    $arrComprobantes = [
                         "101" => 50,
                         "104" => 53,
                         "106" => 54,
@@ -156,7 +156,7 @@ class Articulo
                         "307" => 2051,
                         "403" => 2062,
                         "406" => 2065
-                    );
+                    ];
                     for ($j = 0; $j < $totalMov; $j++) {
                         $cantidad += $movimientos[$j]['entrada'];
                         if ($movimientos[$j]['salida'] > 0) $cantidad -= $movimientos[$j]['salida'];
@@ -219,7 +219,7 @@ class Articulo
                     WHERE a.nombre !=''
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT 0, $perPage";
         $articulos = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
-        $arrData = array("articulos" => $articulos, "resultados" => $totalRows, "paginas" => $totalPages);
+        $arrData = ["articulos" => $articulos, "resultados" => $totalRows, "paginas" => $totalPages];
         return $arrData;
     }
 }

@@ -217,8 +217,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			$linkbd = conectar_bd();
 			$sqlr = "select * from admbloqueoanio";
 			$res = mysql_query($sqlr, $linkbd);
-			$_POST[anio] = array();
-			$_POST[bloqueo] = array();
+			$_POST[anio] = [];
+			$_POST[bloqueo] = [];
 			while ($row = mysql_fetch_row($res)) {
 				$_POST[anio][] = $row[0];
 				$_POST[bloqueo][] = $row[1];
@@ -382,13 +382,13 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					<?php
 					$linkbd = conectar_bd();
 					$sqlr = "select *from almginventario_det where tipomov='1' and tiporeg='06' and almginventario_det.codigo=$_POST[idcomp] ";
-					$_POST[codunspc] = array();
-					$_POST[codart] = array();
-					$_POST[codartnom] = array();
-					$_POST[cantidad] = array();
-					$_POST[um] = array();
-					$_POST[valunitario] = array();
-					$_POST[valtotal] = array();
+					$_POST[codunspc] = [];
+					$_POST[codart] = [];
+					$_POST[codartnom] = [];
+					$_POST[cantidad] = [];
+					$_POST[um] = [];
+					$_POST[valunitario] = [];
+					$_POST[valtotal] = [];
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
 						$_POST[codunspc][] = $row[2];

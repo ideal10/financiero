@@ -240,7 +240,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             $sqlr = "Select * from pptocuentas  where estado='S'  and  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and vigencia='" . $vigusu . "' or vigenciaf=$vigusu  order by cuenta";
             $resp = mysql_query($sqlr, $link);
             $i = 0;
-            $copia = array();
+            $copia = [];
             while ($row = mysql_fetch_row($resp)) {
                 $valor = $row[0];
                 $copia[] = $valor;

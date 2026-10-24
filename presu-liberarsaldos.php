@@ -226,10 +226,10 @@ date_default_timezone_set("America/Bogota");
 	}
 
 	if ($_POST[chacuerdo] == '2') {
-		$_POST[dcuentas] = array();
-		$_POST[dncuetas] = array();
-		$_POST[dingresos] = array();
-		$_POST[dgastos] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuetas] = [];
+		$_POST[dingresos] = [];
+		$_POST[dgastos] = [];
 		$_POST[diferencia] = 0;
 		$_POST[cuentagas] = 0;
 		$_POST[cuentaing] = 0;
@@ -371,13 +371,13 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				if ($_POST[oculto] == 1) {
-					$_POST[dcuentas] = array();
-					$_POST[dncuentas] = array();
-					$_POST[dgastos] = array();
-					$_POST[dsgastos] = array();
-					$_POST[dfuentes] = array();
-					$_POST[dcdpvalor] = array();
-					$_POST[dcdpsaldo] = array();
+					$_POST[dcuentas] = [];
+					$_POST[dncuentas] = [];
+					$_POST[dgastos] = [];
+					$_POST[dsgastos] = [];
+					$_POST[dfuentes] = [];
+					$_POST[dcdpvalor] = [];
+					$_POST[dcdpsaldo] = [];
 					$link = conectar_bd();
 					$sqlr = "Select * from pptorp_detalle  where estado='S' and vigencia=$vigusu and consvigencia=$_POST[rp]  order by consvigencia";
 					//			 echo $sqlr;

@@ -155,9 +155,9 @@ session_start();
 			}
 			$sqlr = "select * from tesossfingreso_det WHERE ID_RECAUDO='$_POST[idcomp]'";
 			$res = mysql_query($sqlr, $linkbd);
-			$_POST[dcoding] = array();
-			$_POST[dncoding] = array();
-			$_POST[dvalores] = array();
+			$_POST[dcoding] = [];
+			$_POST[dncoding] = [];
+			$_POST[dvalores] = [];
 			while ($r = mysql_fetch_row($res)) {
 				$_POST[dcoding][] = $r[2];
 				$codssf = buscacodssf($r[2], $vigusu);

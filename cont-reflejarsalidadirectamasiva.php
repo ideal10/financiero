@@ -282,14 +282,14 @@ $_POST[oculto2] = $_GET[oculto2];
 						$valtotf = 0;
 						$totalcab = 0;
 
-						$_POST[codinard] = array();
-						$_POST[cantidadd] = array();
-						$_POST[codunsd] = array();
-						$_POST[undadd] = array();
-						$_POST[ccd] = array();
-						$_POST[agcuen] = array();
-						$_POST[codbodd] = array();
-						$_POST[valtotald] = array();
+						$_POST[codinard] = [];
+						$_POST[cantidadd] = [];
+						$_POST[codunsd] = [];
+						$_POST[undadd] = [];
+						$_POST[ccd] = [];
+						$_POST[agcuen] = [];
+						$_POST[codbodd] = [];
+						$_POST[valtotald] = [];
 
 						$sql = "select codigo,unspsc,codart,cantidad_salida,valortotal,bodega,cc,concepto,unidad from almginventario_det where codigo='" . $_POST[recaudocc][$n] . "' AND tiporeg='06' AND tipomov='2'";
 						$res = mysql_query($sql, $linkbd);

@@ -484,10 +484,10 @@ session_start();
 								<?php
 								if ($_POST[oculto] != '2') {
 									$totaldes = 0;
-									$_POST[dndescuentos] = array();
-									$_POST[ddescuentos] = array();
-									$_POST[dporcentajes] = array();
-									$_POST[ddesvalores] = array();
+									$_POST[dndescuentos] = [];
+									$_POST[ddescuentos] = [];
+									$_POST[dporcentajes] = [];
+									$_POST[ddesvalores] = [];
 									$sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
 									//echo $sqlr;
 									$resd = mysql_query($sqlr, $linkbd);
@@ -539,8 +539,8 @@ session_start();
 						$_POST[totalc] = 0;
 						$sqlr = "select *from tesoordenpago_det where id_orden=$_POST[orden] and estado='S'";
 						//echo $sqlr;
-						$dcuentas[] = array();
-						$dncuentas[] = array();
+						$dcuentas[] = [];
+						$dncuentas[] = [];
 						$resp2 = mysql_query($sqlr, $linkbd);
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
@@ -622,10 +622,10 @@ session_start();
 
 					//-----reemplazar en pptocomprobante_det
 					//$diddet[]=array();
-					$cuentadet[] = array();
+					$cuentadet[] = [];
 					//$tercerodet[]=array();
 					//$detalledet[]=array();
-					$valdebitodet[] = array();
+					$valdebitodet[] = [];
 					//$valcreditodet[]=array();
 					//$estadodet[]=array();
 					//$vigenciadet[]=array();

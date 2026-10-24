@@ -30,7 +30,7 @@
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                $arrResponse = array("data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data" =>$arrFullData);
+                $arrResponse = ["data" => $arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,"full_data" =>$arrFullData];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 
@@ -52,15 +52,15 @@
                         $this->anularComprobanteCab($id);
     
                         insertAuditoria("teso_auditoria", "teso_funciones_id", 41, "Anular", $id, "Pago Terceros", "teso_funciones");
-                        $arrResponse = array("status"=>true, "msg"=>"Se anuló correctamente");
+                        $arrResponse = ["status"=>true, "msg"=>"Se anuló correctamente"];
                     } else {
-                        $arrResponse = array("status"=>false, "msg"=>"No se ha podido anular, intente de nuevo");
+                        $arrResponse = ["status"=>false, "msg"=>"No se ha podido anular, intente de nuevo"];
                     }
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
+                    $arrResponse = ["status" => false, "msg" => "No es posible anular, la fecha está bloqueada"];
                 }
             } else {
-                $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                $arrResponse = ["status" => false, "msg" => "No existe el recaudo"];
             }
     
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

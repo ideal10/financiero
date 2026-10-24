@@ -44,7 +44,7 @@
                 $errores = validator()->validate($arrValidar,$arrCampos)->getErrors();
 
                 if(!empty($errores)){
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);  
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];  
                 }else{
                     try {
                         $this->model->beginTransaction();
@@ -73,18 +73,18 @@
 
                         if($request > 0){
                             if($opcion == 1){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);  
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$request];  
                             }else{
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");  
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados."];  
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"El código ya existe, pruebe con otro.");  
+                            $arrResponse = ["status"=>false,"msg"=>"El código ya existe, pruebe con otro."];  
                         }
 
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage()];
                     }
                 }
 
@@ -111,17 +111,17 @@
 
                     if(!empty($request)){
 
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos($tabla,"id"),
-                        );
+                        ];
 
                         if($strCrud == "formatos"){
                             $arrResponse['fuentes'] = $this->model->selectFuentes();
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($tabla,"id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec($tabla,"id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

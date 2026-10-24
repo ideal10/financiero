@@ -8,7 +8,7 @@ class CertificadoPaaModel extends Mysql
     private $valorSolicitado;
     private $estado;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
         $this->vigenciaUsuario = getVigenciaUsuario($_SESSION['cedulausu']);
@@ -71,12 +71,12 @@ class CertificadoPaaModel extends Mysql
 
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array(
+        return [
             "data" => $rowPaa,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        );
+        ];
     }
 
     public function getNombresUNSPSC(array $productos)
@@ -180,10 +180,10 @@ class CertificadoPaaModel extends Mysql
             }
 
             $this->commit();
-            return array("status" => true, "msg" => "Productos guardados");
+            return ["status" => true, "msg" => "Productos guardados"];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
@@ -258,12 +258,12 @@ class CertificadoPaaModel extends Mysql
 
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array(
+        return [
             "data" => $rowCertificado,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        );
+        ];
     }
 
     public function updateEstadoCertificado($id, $estado)

@@ -8,10 +8,10 @@
 	header("Cache-control: private;"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<?php function modificar_acentos($cadena) {$no_permitidas= array ("á","é","í","ó","ú","Á","É","Í","Ó","Ú","ñ","Ñ","–");
-$permitidas= array ("&aacute;","&eacute;","&iacute;","&oacute;","&uacute;","&Aacute;","&Eacute;","&Iacute;","&Oacute;","&Uacute;","&ntilde;","&Ntilde;","-");$texto = str_replace($no_permitidas, $permitidas ,$cadena);return $texto;}
-function modificar_acentosjs($cadena) {$no_permitidas= array ("á","é","í","ó","ú","Á","É","Í","Ó","Ú","ñ","Ñ","–");
-$permitidas= array ("\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\xcd","\\xd3","\\xda","\\xf1","\\xd1","-");$texto = str_replace($no_permitidas, $permitidas ,$cadena);return $texto;}?>
+<?php function modificar_acentos($cadena) {$no_permitidas=  ["á","é","í","ó","ú","Á","É","Í","Ó","Ú","ñ","Ñ","–"];
+$permitidas=  ["&aacute;","&eacute;","&iacute;","&oacute;","&uacute;","&Aacute;","&Eacute;","&Iacute;","&Oacute;","&Uacute;","&ntilde;","&Ntilde;","-"];$texto = str_replace($no_permitidas, $permitidas ,$cadena);return $texto;}
+function modificar_acentosjs($cadena) {$no_permitidas=  ["á","é","í","ó","ú","Á","É","Í","Ó","Ú","ñ","Ñ","–"];
+$permitidas=  ["\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\xcd","\\xd3","\\xda","\\xf1","\\xd1","-"];$texto = str_replace($no_permitidas, $permitidas ,$cadena);return $texto;}?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
         <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />

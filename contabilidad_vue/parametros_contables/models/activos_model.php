@@ -10,7 +10,7 @@
         private $strTipo;
         private $strId;
         private $intModulo;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectCuentas(){
@@ -42,7 +42,7 @@
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO acti_activos_cab(nombre,estado) VALUES(?,?)";
-                $arrData = array($this->strNombre,"S");
+                $arrData = [$this->strNombre,"S"];
                 $return = $this->insert($sql,$arrData);
                 insertAuditoria("cont_auditoria","cont_funciones_id",4,"Crear activo",$return);
             }else{
@@ -60,7 +60,7 @@
             if(empty($request)){
                 $sql = "UPDATE acti_activos_cab SET nombre =?
                 WHERE id = '$this->strId'";
-                $arrData = array($this->strNombre);
+                $arrData = [$this->strNombre];
                 $return = $this->update($sql,$arrData);
                 insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar activo",$strId);
             }else{
@@ -78,7 +78,7 @@
                 $sql = "INSERT INTO acti_activos_det(id_cab,fechainicial,cuenta_activo,cuenta_perdida,
                 cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos,estado,tipo)
                 VALUES(?,?,?,?,?,?,?,?,?,?)";
-                $arrData = array(
+                $arrData = [
                     $this->strId,
                     $d['fecha'],
                     $d['cuenta_activo']['codigo'],
@@ -89,7 +89,7 @@
                     $d['centro']['codigo'],
                     'S',
                     $this->strTipo
-                );
+                ];
                 $request = $this->insert($sql,$arrData);
             }
             return $request;
@@ -156,7 +156,7 @@
         public function updateStatus($id,$estado){
             insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar estado de activos",$id);
             $sql = "UPDATE acti_activos_cab SET estado = ? WHERE id = $id";
-            $request = $this->update($sql,array($estado));
+            $request = $this->update($sql,[$estado]);
             return $request;
         }
     }

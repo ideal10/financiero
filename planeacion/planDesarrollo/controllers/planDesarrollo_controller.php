@@ -8,7 +8,7 @@
        
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "representante" => $this->getRepresentante(), "periodos" => $this->getPeriodosGobierno());
+                $arrResponse = ["status" => true, "representante" => $this->getRepresentante(), "periodos" => $this->getPeriodosGobierno()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -16,7 +16,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "pdts" => $this->getSearchPdt());
+                $arrResponse = ["status" => true, "pdts" => $this->getSearchPdt()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -35,7 +35,7 @@
                     "fechaFin" => $data["fecha_final"],
                     "vision" => $data["vision"],
                 ];
-                $arrResponse = array("status" => true, "info" => $info, "objetivos" => $objetivos, "lineasEstrategicas" => $this->getLineasEstrategicas($id), "indicadoresResultado" => $this->getIndicadoresResultado($id), "indicadoresProducto" => $this->getIndicadoresProducto($id), "iniciativasSGR" => $this->getIniciativasSGR($id), "presupuesto" => $this->getPresupuestoTotal($id));
+                $arrResponse = ["status" => true, "info" => $info, "objetivos" => $objetivos, "lineasEstrategicas" => $this->getLineasEstrategicas($id), "indicadoresResultado" => $this->getIndicadoresResultado($id), "indicadoresProducto" => $this->getIndicadoresProducto($id), "iniciativasSGR" => $this->getIniciativasSGR($id), "presupuesto" => $this->getPresupuestoTotal($id)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -61,10 +61,10 @@
                 $response = $this->insertPdt($data);
                 
                 if ($response > 0) {
-                    $arrResponse = array("status" => true, "msg" => "PDT Guardado con exito");
+                    $arrResponse = ["status" => true, "msg" => "PDT Guardado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardar, intente de nuevo");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardar, intente de nuevo"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -77,10 +77,10 @@
                 $id = (int) $_POST["id"];
                 $resp = $this->changeStatus($id);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "PDT elminado con exito");
+                    $arrResponse = ["status" => true, "msg" => "PDT elminado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en eliminar, intente de nuevo");
+                    $arrResponse = ["status" => false, "msg" => "Error en eliminar, intente de nuevo"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -16,7 +16,7 @@
     }
     
     if ($action == "show") {
-        $peridosLiquidados = array();
+        $peridosLiquidados = [];
 
         $sql = "SET lc_time_names = 'es_ES'";
         mysqli_query($linkbd,$sql);
@@ -25,7 +25,7 @@
         $resCortes = mysqli_query($linkbd, $sqlCortes);
         while ($rowCortes = mysqli_fetch_row($resCortes)) {
 
-            $datos = array();
+            $datos = [];
 
             $descripcion = $rowCortes[1] . " " . $rowCortes[3] . " - " . $rowCortes[2] . " " . $rowCortes[4];
             
@@ -61,7 +61,7 @@
 
 
         $periodo = $_GET['periodo'];
-        $datosUsuarios = array();
+        $datosUsuarios = [];
 
         $sqlUsuarios = "SELECT C.cod_usuario, T.cedulanit, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, E.descripcion, C.id, C.id_barrio FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE C.estado = 'S' ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
@@ -72,7 +72,7 @@
             $valorAseo = 0;
             $valorTotal = 0;
             $diasMora = 0;
-            $datos = array();
+            $datos = [];
             $nombreSuscriptor = "";
 
             if ($rowUsuarios[6] == "") {

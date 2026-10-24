@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 							$result += 1;
 						} else {
 							$valor = '';
-							$tarifa = array();
+							$tarifa = [];
 							$actual = $rown[0];
 							$centrocosto = $row["cc"];
 							if ($nuevo != $actual) {

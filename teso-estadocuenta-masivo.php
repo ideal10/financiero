@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesotasainteres where vigencia='$vigusu'";
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[6];
 			$tasam[1] = $r[7];
 			$tasam[2] = $r[8];
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[6];
 			$tasam[1] = $r[7];
 			$tasam[2] = $r[8];
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[6];
 			$tasam[1] = $r[7];
 			$tasam[2] = $r[8];
@@ -447,8 +447,8 @@ date_default_timezone_set("America/Bogota");
 								$valoringresos = 0;
 								$sidescuentos = 0;
 								//****buscar en el concepto del ingreso *******
-								$intereses = array();
-								$valoringreso = array();
+								$intereses = [];
+								$valoringreso = [];
 								$in = 0;
 								if ($cuentavigencias > 1) {
 									if ($vigusu == $r[0] && $_POST['descuento'] > 0) {

@@ -1654,7 +1654,7 @@ function cuadro_titulos()
 //****BUSQUEDA RECURSIVA
 function buscaplan($padre,$prioridad,$minimaprioridad,$color,$color2)
 {
-	$tipo=array();
+	$tipo=[];
 	$tipo[0]="folder";
 	$tipo[1]="file";
 	$datin=datosiniciales();
@@ -1686,7 +1686,7 @@ function buscaplan($padre,$prioridad,$minimaprioridad,$color,$color2)
 }
 function buscaplanedit($padre,$prioridad,$minimaprioridad,$color,$color2)
  {
-	$tipo=array();
+	$tipo=[];
 	$tipo[0]="folder";
 	$tipo[1]="file";
 	$datin=datosiniciales();
@@ -1726,7 +1726,7 @@ function buscavariable_pd($codigo,$vigenciai,$vigenciaf)
 	die("no se puede seleccionar bd");
 	$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
 	$resp2 = mysql_query($sqlr,$conexion);
-	$variable=array();
+	$variable=[];
 	while ($row=mysql_fetch_row($resp2)) 
     {	
 		$variable[0]=$row[0];
@@ -2005,7 +2005,7 @@ function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto)
 	$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%'";
 	$res=mysql_query($sqlr,$conexion);
 	//echo "<br>".$sqlr;
-	$valor[]=array();
+	$valor[]=[];
 	$con=0;
 	while($r=mysql_fetch_row($res))
 	{	
@@ -2086,7 +2086,7 @@ function busca_cdpcontrato($cdp,$vigencia,$tipodoc)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$valor=array();		
+	$valor=[];		
 	$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$proceso=$r[0];}
@@ -2541,7 +2541,7 @@ function cargainfomenus($cod,$nivel)
 			$opcion="5";
 			break;
 	}
-	$_SESSION[$marcalink]=array();
+	$_SESSION[$marcalink]=[];
 	$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
 	$resw=mysql_query($sqlrw,$conexion);
 	while($roww=mysql_fetch_row($resw))
@@ -2706,7 +2706,7 @@ function ajustar_menu($menu){
 		padding-left:10px;
 		padding-right:50px;"';
 	}
-	$arreglo=array($ancho, $estilo);
+	$arreglo=[$ancho, $estilo];
 	return $arreglo;
 }
 function paginasnuevas($modulo)
@@ -2732,7 +2732,7 @@ function busca_recaudos($recibo,$tipo)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
- $liquidacion=array();
+ $liquidacion=[];
  switch ($tipo) 
 	{
 		case 16:
@@ -2835,7 +2835,7 @@ function delnominaxx($idnom)
 	mysql_query($sqlr,$conexion);
 	$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$idnom'";//8
 	mysql_query($sqlr,$conexion);
-	
+
 	//$sqlr="UPDATE humretenempleados SET SNCUOTAS=SNCUOTAS-1 where estado='S' and empleado='".$_POST[ccemp][$x]."' and sncuotas>0";	
 	//$sqlr="UPDATE humretenempleados SET estado='P' where estado='S' and empleado='".$_POST[ccemp][$x]."'  and sncuotas<=0";			
 	

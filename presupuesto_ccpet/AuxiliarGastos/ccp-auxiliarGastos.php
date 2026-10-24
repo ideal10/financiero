@@ -9,7 +9,7 @@
 	$linkbd -> set_charset("utf8");
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -21,18 +21,18 @@
 
         /* $out['errorS'] = var_dump('envuarl'); */
         //echo "shola";
-        $detalles_Ini = array();
-        $detalles_IniInv = array();
-        $detalles_ad = array();
-        $detalles_red = array();
-        $detalles_cred = array();
-        $detalles_contraCred = array();
-        $detalles_cdp = array();
-        $detalles_rp = array();
-        $detalles_cxp = array();
-        $detalles_cxpNom = array();
-        $detalles_egreso = array();
-        $detalles_egresoNom = array();
+        $detalles_Ini = [];
+        $detalles_IniInv = [];
+        $detalles_ad = [];
+        $detalles_red = [];
+        $detalles_cred = [];
+        $detalles_contraCred = [];
+        $detalles_cdp = [];
+        $detalles_rp = [];
+        $detalles_cxp = [];
+        $detalles_cxpNom = [];
+        $detalles_egreso = [];
+        $detalles_egresoNom = [];
 
         $seccion_presupuestal = $_POST['selectUnidadEjecutora'];
         $medio_pago = $_POST['selectMedioPago'];
@@ -60,7 +60,7 @@
         $resIni = mysqli_query($linkbd, $sqlrIni);
         while($rowIni = mysqli_fetch_row($resIni)){
 
-            $detallesIni = array();
+            $detallesIni = [];
 
             array_push($detallesIni, $seccion_presupuestal);
             array_push($detallesIni, $medio_pago);
@@ -87,7 +87,7 @@
         $resIniInv = mysqli_query($linkbd, $sqlrIniInv);
         while($rowIniInv = mysqli_fetch_row($resIniInv)){
 
-            $detallesIniInv = array();
+            $detallesIniInv = [];
 
             array_push($detallesIniInv, $seccion_presupuestal);
             array_push($detallesIniInv, $medio_pago);
@@ -114,7 +114,7 @@
         $resAd = mysqli_query($linkbd, $sqlrAd);
         while($rowAd = mysqli_fetch_row($resAd)){
 
-            $detallesAd = array();
+            $detallesAd = [];
 
             $sqlrAcuerdo = "SELECT consecutivo, numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowAd[6]";
             $resAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
@@ -145,7 +145,7 @@
         $resRed = mysqli_query($linkbd, $sqlrRed);
         while($rowRed = mysqli_fetch_row($resRed)){
 
-            $detallesRed = array();
+            $detallesRed = [];
             $entrada = 0;
             $salida = 0;
             $saldo = 0;
@@ -183,7 +183,7 @@
         $resCred = mysqli_query($linkbd, $sqlrCred);
         while($rowCred = mysqli_fetch_row($resCred)){
 
-            $detallesCred = array();
+            $detallesCred = [];
             $entrada = 0;
             $salida = 0;
             $saldo = 0;
@@ -221,7 +221,7 @@
         $resContraCred = mysqli_query($linkbd, $sqlrContraCred);
         while($rowContraCred = mysqli_fetch_row($resContraCred)){
 
-            $detallesContraCred = array();
+            $detallesContraCred = [];
             $entrada = 0;
             $salida = 0;
             $saldo = 0;
@@ -259,7 +259,7 @@
         $resCdp = mysqli_query($linkbd, $sqlrCdp);
         while($rowCdp = mysqli_fetch_row($resCdp)){
 
-            $detallesCdp = array();
+            $detallesCdp = [];
 
             $entrada = 0;
             $salida = 0;
@@ -309,7 +309,7 @@
         $resRp = mysqli_query($linkbd, $sqlrRp);
         while($rowRp = mysqli_fetch_row($resRp)){
 
-            $detallesRp = array();
+            $detallesRp = [];
 
             $entrada = 0;
             $salida = 0;
@@ -360,7 +360,7 @@
         $resCxp = mysqli_query($linkbd, $sqlrCxp);
         while($rowCxp = mysqli_fetch_row($resCxp)){
 
-            $detallesCxp = array();
+            $detallesCxp = [];
 
             $entrada = 0;
             $salida = 0;
@@ -411,7 +411,7 @@
         $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
         while($rowEgreso = mysqli_fetch_row($resEgreso)){
 
-            $detallesEgreso = array();
+            $detallesEgreso = [];
 
             $entrada = 0;
             $salida = 0;

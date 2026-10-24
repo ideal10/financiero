@@ -14,14 +14,14 @@ date_default_timezone_set("America/Bogota");
  * Condicional para cargue de información del EXCEL a la variable $_POST
  */
 if (@$_POST['import'] == 1) {
-    $_POST['cuenta'] = array();
-    $_POST['nombre'] = array();
-    $_POST['tipo'] = array();
-    $_POST['clasificacion'] = array();
-    $_POST['regalias'] = array();
-    $_POST['causacion'] = array();
-    $_POST['fuente'] = array();
-    $_POST['posicion'] = array();
+    $_POST['cuenta'] = [];
+    $_POST['nombre'] = [];
+    $_POST['tipo'] = [];
+    $_POST['clasificacion'] = [];
+    $_POST['regalias'] = [];
+    $_POST['causacion'] = [];
+    $_POST['fuente'] = [];
+    $_POST['posicion'] = [];
 
     if (is_uploaded_file(@$_FILES['archivotexto']['tmp_name'])) {
         $archivo = @$_FILES['archivotexto']['name'];

@@ -603,9 +603,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 									unset($_POST[dcoding]);
 									unset($_POST[dncoding]);
 									unset($_POST[dvalores]);
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									if ($_POST[tcobrorecibo] == 'S') {
 										$_POST[dcoding][] = $_POST[cobrorecibo];
 										$_POST[dncoding][] = buscaingreso($_POST[cobrorecibo]) . " " . $vigusu;
@@ -670,9 +670,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 								break;
 							case 2: //***********INDUSTRIA Y COMERCIO
 								{
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									$_POST[trec] = 'INDUSTRIA Y COMERCIO';
 									if ($_POST[tcobrorecibo] == 'S') {
 										$_POST[dcoding][] = $_POST[cobrorecibo];
@@ -695,9 +695,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 								{
 									$_POST[trec] = 'OTROS RECAUDOS';
 									$sqlr = "Select *from tesoreciboscaja_det where tesoreciboscaja_det.id_recibos=$_POST[idcomp]";
-									$_POST[dcoding] = array();
-									$_POST[dncoding] = array();
-									$_POST[dvalores] = array();
+									$_POST[dcoding] = [];
+									$_POST[dncoding] = [];
+									$_POST[dvalores] = [];
 									$res = mysql_query($sqlr, $linkbd);
 									while ($row = mysql_fetch_row($res)) {
 										$_POST[dcoding][] = $row[2];
