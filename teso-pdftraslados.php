@@ -9,7 +9,7 @@
 	class MYPDF extends TCPDF {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
@@ -93,7 +93,7 @@ while($row=mysqli_fetch_row($res))
 
 
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

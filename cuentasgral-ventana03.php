@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -35,12 +35,12 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form action="" method="post" name="form2">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[tobjeto] = $_GET[objeto];
-			$_POST[tnobjeto] = $_GET[nobjeto];
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		if ($_POST['oculto'] == "") {
+			$_POST['tobjeto'] = $_GET['objeto'];
+			$_POST['tnobjeto'] = $_GET['nobjeto'];
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		}
 		?>
 		<table class="inicio">
@@ -54,29 +54,29 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:4cm;'>::N&deg; Cuenta o Descripci&oacute;n:</td>
 				<td>
-					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style='width:50%;' />
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style='width:50%;' />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST[tobjeto] ?>">
-		<input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST[tnobjeto] ?>">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST['tobjeto'] ?>">
+		<input type="hidden" name="tnobjeto" id="tnobjeto" value="<?php echo $_POST['tnobjeto'] ?>">
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantalla" style="height:78.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$crit1 = " ";
-			if ($_POST[nombre] != "") {
+			if ($_POST['nombre'] != "") {
 				$crit1 = "AND concat_ws(' ', cuenta, nombre) LIKE '%$_POST[nombre]%'";
 			}
 			$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE estado='S' $crit1 AND cuenta NOT LIKE '1%'";
 			$resp = mysql_query($sqlr, $linkbd);
-			$_POST[numtop] = mysql_num_rows($resp);
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = mysql_num_rows($resp);
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
-			if ($_POST[numres] != "-1") {
+			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 			}
 			$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE estado='S' $crit1 AND cuenta NOT LIKE '1%' ORDER BY cuenta $cond2";
@@ -84,15 +84,15 @@ date_default_timezone_set("America/Bogota");
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
-			$numcontrol = $_POST[nummul] + 1;
-			if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+			$numcontrol = $_POST['nummul'] + 1;
+			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 			} else {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -106,32 +106,32 @@ date_default_timezone_set("America/Bogota");
 						<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 								<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 								<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 								<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 								<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
 								<option value='-1'";
-			if ($_POST[renumres] == '-1') {
+			if ($_POST['renumres'] == '-1') {
 				echo 'selected';
 			}
 			echo ">Todos</option>
@@ -147,7 +147,7 @@ date_default_timezone_set("America/Bogota");
 						<td style='width:6%' class='titulos2' >Estado</td>	
 					</tr>";
 			while ($r = mysql_fetch_row($resp)) {
-				$con2 = $i + $_POST[numpos];
+				$con2 = $i + $_POST['numpos'];
 				echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 				if ($r[5] == 'Auxiliar') {
 					echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\"";
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 				$co2 = $aux;
 				$i = 1 + $i;
 			}
-			if ($_POST[numtop] == 0) {
+			if ($_POST['numtop'] == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

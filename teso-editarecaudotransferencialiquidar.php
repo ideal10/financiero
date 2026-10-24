@@ -337,11 +337,11 @@ $linkbd_V7->set_charset("utf8");
 				$_POST['cc'] = $row[4];
 				$_POST['medioDePago'] = $row[5];
 
-				$_POST['dcoding'] = array();
-				$_POST['dncoding'] = array();
-				$_POST['dfuente'] = array();
-				$_POST['dcc'] = array();
-				$_POST['dvalores'] = array();
+				$_POST['dcoding'] = [];
+				$_POST['dncoding'] = [];
+				$_POST['dfuente'] = [];
+				$_POST['dcc'] = [];
+				$_POST['dvalores'] = [];
 
 				$total = 0;
 				$sqlr_det = "SELECT ingreso, valor, fuente, cc FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '" . $_POST['ncomp'] . "'";

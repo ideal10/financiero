@@ -66,7 +66,7 @@
 
                 $d["descuentos"] = $dataRet;
             }
-            
+
             return $data;
         }
 

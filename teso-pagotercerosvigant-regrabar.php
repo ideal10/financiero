@@ -306,18 +306,18 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$res = mysql_query($sqlr, $linkbd);
 					$consec = 0;
 					//echo $sqlr;
-					$_POST['mddescuentos'] = array();
-					$_POST['mtdescuentos'] = array();
-					$_POST['mddesvalores'] = array();
-					$_POST['mddesvalores2'] = array();
-					$_POST['mdndescuentos'] = array();
-					$_POST['mdctas'] = array();
-					$_POST['dcontable'] = array();
-					$_POST['ddescuentos'] = array();
-					$_POST['dtdescuentos'] = array();
-					$_POST['dndescuentos'] = array();
-					$_POST['dfvalores'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['mddescuentos'] = [];
+					$_POST['mtdescuentos'] = [];
+					$_POST['mddesvalores'] = [];
+					$_POST['mddesvalores2'] = [];
+					$_POST['mdndescuentos'] = [];
+					$_POST['mdctas'] = [];
+					$_POST['dcontable'] = [];
+					$_POST['ddescuentos'] = [];
+					$_POST['dtdescuentos'] = [];
+					$_POST['dndescuentos'] = [];
+					$_POST['dfvalores'] = [];
+					$_POST['dvalores'] = [];
 					while ($r = mysql_fetch_row($res)) {
 						$_POST['dtdescuentos'][] = $r[2];
 						// $_POST[dndescuentos][]=$r[2].'-'.$r[1];
@@ -348,7 +348,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				?>
 
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				if ($_POST['bt'] == '1') {
 					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {

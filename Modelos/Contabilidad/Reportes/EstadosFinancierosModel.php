@@ -1,7 +1,7 @@
 <?php
     class EstadosFinancierosModel extends Mysql {
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -111,14 +111,10 @@
                 ];
             }
             foreach ($cuentasInicial as $cuenta => $saldo) {
-                if (!isset($rows[$cuenta])) {
-                    $rows[$cuenta] = ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
-                }
+                $rows[$cuenta] ??= ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
             }
             foreach ($cuentasAnterior as $cuenta => $saldo) {
-                if (!isset($rows[$cuenta])) {
-                    $rows[$cuenta] = ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
-                }
+                $rows[$cuenta] ??= ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
             }
             return array_values($rows);
         }
@@ -139,9 +135,7 @@
         }
 
         private function sumarSaldoEnGrupo(&$reporte,$seccion,$grupo,$d){
-            if (!isset($reporte[$seccion])) {
-                $reporte[$seccion] = [];
-            }
+            $reporte[$seccion] ??= [];
             if (isset($reporte[$seccion][$grupo])) {
                 $reporte[$seccion][$grupo]['saldo_anterior'] += $d['saldo_anterior'];
                 $reporte[$seccion][$grupo]['saldo_inicial'] += $d['saldo_inicial'];

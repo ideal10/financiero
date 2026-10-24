@@ -26,17 +26,17 @@ if($_POST['oculto']=="")
 if(($_POST['oculto']!=2 && ($_POST['oculto']==1 || $_POST['oculto']=="")) && ($_POST['elimina']=='' && $_POST['agregadet']!='1') )
 {
 //echo "oculto:".$_POST[oculto]." Elimina:".$_POST[elimina]."  agrega:".$_POST[agregadet];
-	  $_POST['dccs']=array();
-  	  $_POST['ddocban']=array();
-	  $_POST['dcts']=array();
-	  $_POST['dbancos']=array();
-  	  $_POST['dgbancarios']=array();
-	  $_POST['dngbancarios']=array();
-	  $_POST['dnbancos']=array();
-  	  $_POST['dcbs']=array();
-	  $_POST['dvalores']=array();
-	  $_POST['drps']=array();
-	  $_POST['drubros']=array();
+	  $_POST['dccs']=[];
+  	  $_POST['ddocban']=[];
+	  $_POST['dcts']=[];
+	  $_POST['dbancos']=[];
+  	  $_POST['dgbancarios']=[];
+	  $_POST['dngbancarios']=[];
+	  $_POST['dnbancos']=[];
+  	  $_POST['dcbs']=[];
+	  $_POST['dvalores']=[];
+	  $_POST['drps']=[];
+	  $_POST['drubros']=[];
 $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp] and tesonotasbancarias_cab.tipo_mov='".$_POST["tipomovimientov"]."'";
 // echo $sqlr;
  $cont=0;
@@ -281,7 +281,7 @@ $esta=0;
 	//echo $sqlr;
 	 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp],9,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'$esta')";
 	mysql_query($sqlr,$linkbd);
-	
+
 // $sqlr="update comprobante_cab set fecha='$fechaf',concepto='$_POST[concepto]',total=0,total_debito=$_POST[totalc],total_credito=$_POST[totalc],diferencia=0,estado='$esta' where tipo_comp=9 and numerotipo=$_POST[idcomp]";
 	//mysql_query($sqlr,$linkbd);
 //	$idcomp=mysql_insert_id();
@@ -290,9 +290,9 @@ $esta=0;
 	 $sqlr="delete from comprobante_det where tipo_comp=9 and numerotipo=$_POST[idcomp] ";
 
 	 mysql_query($sqlr,$linkbd);
-	
+
 //	echo "$sqlr <br>";
-	
+
 	for($x=0;$x<count((array) $_POST['dccs']);$x++)
 	 {	 
 	 //** Busca  Gastos Bancarios ****

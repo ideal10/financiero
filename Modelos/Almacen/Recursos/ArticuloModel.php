@@ -8,7 +8,7 @@ class ArticuloModel extends Mysql
     private string $nombreArticulo;
     private int $unspsc;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -76,12 +76,12 @@ class ArticuloModel extends Mysql
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $result,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        );
+        ];
     }
 
     public function getDescripcionUnspsc(int $codigo) 
@@ -90,15 +90,15 @@ class ArticuloModel extends Mysql
         $descripcion = $this->select($sqlUnspsc)['nombre'];
         
         if ($descripcion == null) {
-            return array(
+            return [
                 "status" => false,
                 "descripcion" => ""
-            );
+            ];
         } else {
-            return array(
+            return [
                 "status" => true,
                 "descripcion" => $descripcion
-            );
+            ];
         }
     }
 
@@ -140,10 +140,10 @@ class ArticuloModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
+            return ["status" => true, "msg" => "", "cod" => $this->codigoArticulo];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 
@@ -168,7 +168,7 @@ class ArticuloModel extends Mysql
         ";
         $rowArticulo = $this->select($sqlArticulo);
 
-        return array("status" => true, "data_articulo" => $rowArticulo);
+        return ["status" => true, "data_articulo" => $rowArticulo];
     }
 
     public function getAllArticulos(array $filtrosBusqueda, int $limitePagina, int $paginaActual)
@@ -234,7 +234,7 @@ class ArticuloModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array("data" => $row, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        return ["data" => $row, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
     }
 
     public function updateArticulo(array $formArticulo)
@@ -261,10 +261,10 @@ class ArticuloModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
+            return ["status" => true, "msg" => "", "cod" => $this->codigoArticulo];
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 }

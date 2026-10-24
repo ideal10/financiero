@@ -47,7 +47,7 @@
                         $this->linkbd,
                         "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
                     )->fetch_assoc()['unidad'];
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
                     $sql = "SELECT nombre, CONCAT(grupoinven,codigo) as codigo_articulo
                     FROM almarticulos
@@ -68,7 +68,7 @@
                         WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' ")->fetch_assoc()['total']);
 
                     $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-                    $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+                    $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -115,9 +115,9 @@
                 $articulos = $this->getArticulosRegistroContrato($vigencia, $codigoCdp, $credito);
 
                 if ($articulos != false) {
-                    $arrResponse = array('status' => true, 'data' => $articulos);
+                    $arrResponse = ['status' => true, 'data' => $articulos];
                 } else {
-                    $arrResponse = array('status' => false);
+                    $arrResponse = ['status' => false];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -129,19 +129,19 @@
                 $arrData = json_decode($data,true);
                 //dep($arrData);exit;
                 if(empty($arrData['cabecera']) || empty($arrData['detalle'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $arrCabecera = $arrData['cabecera'];
                     $arrDetalle = $arrData['detalle'];
                     $arrRegistro = $arrCabecera['registro'];
                     if(empty($arrRegistro['idrp']) || empty($arrRegistro['centro'])
                     || empty($arrRegistro['bodega']) || empty($arrRegistro['total'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de información registro.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de información registro."];
                     }else if(empty($arrCabecera['consecutivo']) || empty($arrCabecera['fecha'])
                     || empty($arrCabecera['descripcion'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de cabecera.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de cabecera."];
                     }else if(empty($arrDetalle)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de artículos.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de artículos."];
                     }else{
                         /**********CABECERA***********/
                         $arrDate = explode("/",$arrCabecera['fecha']);
@@ -235,18 +235,18 @@
                                         );
                                     }
                                     if($intMov == 1){
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente");
+                                        $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente"];
                                     }else{
-                                        $arrResponse = array("status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente");
+                                        $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente"];
                                     }
                                 }else{
-                                    $arrResponse = array("status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad.");
+                                    $arrResponse = ["status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad."];
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Fecha bloqueada.");
+                            $arrResponse = ["status"=>false,"msg"=>"Fecha bloqueada."];
                         }
                     }
                 }
@@ -279,7 +279,7 @@
                     "SELECT unidad FROM almarticulos_det WHERE articulo = '$strArticuloCod'"
                 )->fetch_assoc()['unidad'];
             }
-            $arrData = array("articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages);
+            $arrData = ["articulos"=>$articulos,"resultados"=>$totalRows,"paginas"=>$totalPages];
             return $arrData;
         }
         public function selectRegistros($vigencia=""){

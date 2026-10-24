@@ -140,10 +140,10 @@ session_start();
 				$_POST['tot'] = 0;
 			}
 			if ($_POST['chacuerdo'] == '2') {
-				$_POST['dcuentas'] = array();
-				$_POST['dncuetas'] = array();
-				$_POST['dingresos'] = array();
-				$_POST['dgastos'] = array();
+				$_POST['dcuentas'] = [];
+				$_POST['dncuetas'] = [];
+				$_POST['dingresos'] = [];
+				$_POST['dgastos'] = [];
 				$_POST['diferencia'] = 0;
 				$_POST['cuentagas'] = 0;
 				$_POST['cuentaing'] = 0;
@@ -163,10 +163,10 @@ session_start();
 				?>
 				<?php
 				if ($_POST['buscav'] == '1') {
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dtcuentas'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dtcuentas'] = [];
+					$_POST['dvalores'] = [];
 
 					$linkbd = conectar_bd();
 					$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . "  and tesopredios.ord='" . $_POST['ord'] . "'  and tesopredios.tot='" . $_POST['tot'] . "'";

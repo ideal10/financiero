@@ -489,9 +489,9 @@ $check3='checked';
 	  case 1: //********PREDIAL
 	   $sqlr="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 		 // echo "$sqlr";
-		 $_POST['dcoding']= array(); 		 
-		 $_POST['dncoding']= array(); 		 
-		 $_POST['dvalores']= array(); 	
+		 $_POST['dcoding']= []; 		 
+		 $_POST['dncoding']= []; 		 
+		 $_POST['dvalores']= []; 	
 		 if($_POST['tcobrorecibo']=='S')
 		 {	 
 		 $_POST['dcoding'][]=$_POST['cobrorecibo'];
@@ -529,9 +529,9 @@ $check3='checked';
 	  break;
 	  
 	  case 2: //***********INDUSTRIA Y COMERCIO
- $_POST['dcoding']= array(); 		 
-		 $_POST['dncoding']= array(); 		 
-		 $_POST['dvalores']= array(); 	
+ $_POST['dcoding']= []; 		 
+		 $_POST['dncoding']= []; 		 
+		 $_POST['dvalores']= []; 	
 	  		 $_POST['trec']='INDUSTRIA Y COMERCIO';	 
 		if($_POST['tcobrorecibo']=='S')
 		 {	 
@@ -558,9 +558,9 @@ $check3='checked';
 	  		 $_POST['trec']='OTROS RECAUDOS';	 
   $sqlr="select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idrecaudo]   and 3=$_POST[tiporec]";
 //  echo "$sqlr";
-		 $_POST['dcoding']= array(); 		 
-		 $_POST['dncoding']= array(); 		 
-		 $_POST['dvalores']= array(); 	
+		 $_POST['dcoding']= []; 		 
+		 $_POST['dncoding']= []; 		 
+		 $_POST['dvalores']= []; 	
 		if($_POST['tcobrorecibo']=='S')
 		 {	 
 		 $_POST['dcoding'][]=$_POST['cobrorecibo'];
@@ -671,8 +671,8 @@ if($_POST['oculto']=='2')
 			    }	   
 		      preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'],$fecha);
 			  $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	   
-	   
+
+
 	   	//************ insercion de cabecera recaudos ************
 		 $concecc=$_POST['idcomp'];
 		 //echo "ccc".$concecc;
@@ -698,9 +698,9 @@ if($_POST['oculto']=='2')
 	//**********************CREANDO COMPROBANTE CONTABLE ********************************	 
 	 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";	 
 		 mysql_query($sqlr,$linkbd);
-		 
+
 		 		 //******parte para el recaudo del cobro por recibo de caja
-		 
+
 		 for($x=0;$x<count((array) $_POST['dcoding']);$x++)
 		 {
 		 if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
@@ -711,9 +711,9 @@ if($_POST['oculto']=='2')
 		//	echo "$sqlri <br>";	    
 		while($rowi=mysql_fetch_row($resi))
 		 {
-		
+
 	    //**** busqueda cuenta presupuestal*****
-		
+
 
 			//busqueda concepto contable
 			 $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C'";
@@ -722,12 +722,12 @@ if($_POST['oculto']=='2')
 		while($rowc=mysql_fetch_row($resc))
 		 {
 			  $porce=$rowi[5];
-			  
+
 			if($rowc[7]=='S')
 			  {				 
 				$valorcred=$_POST['dvalores'][$x]*($porce/100);
 				$valordeb=0;
-					
+
 				if($rowc[3]=='N')
 			    {
 			   //*****inserta del concepto contable  
@@ -736,17 +736,17 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$_POST['dvalores'][$x]*($porce/100);
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia='$vigusu'";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
 //			echo "ppt:$sqlr";
 			//************ FIN MODIFICACION PPTAL
-			
+
 				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 				mysql_query($sqlr,$linkbd);
 				//echo $sqlr."<br>";						
@@ -770,15 +770,15 @@ if($_POST['oculto']=='2')
 				mysql_query($sqlr,$linkbd);
 				//echo "Conc: $sqlr <br>";					
 				}
-			
+
 			  }
 		 }
 		 }
 	  }
 	}			 	 
 	 //*************** fin de cobro de recibo
-		 
-		 
+
+
 		 //		 echo "<BR>".$sqlr;		 
 		 $sqlrs="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 		 $res=mysql_query($sqlrs,$linkbd);	
@@ -817,7 +817,7 @@ if($_POST['oculto']=='2')
 					 $descpredial=round($vlrdesc*round($rowds[5]/100,2),2);
 				//	 echo "<BR>$vlrdesc*($rowds[5]/100) desc".$descpredial;
 					}
-							 
+
 			//****			
 				 $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
@@ -844,11 +844,11 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -880,17 +880,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobretasa Ambiental $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 					  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -900,7 +900,7 @@ if($_POST['oculto']=='2')
 					}
 				  }
 				 }
-			
+
 			break;  
 			case '03': 			
 					$sqlrds="select * from tesoingresos_DET where codigo='01' and concepto='P10' AND MODULO='4' and vigencia=$vigusu";
@@ -931,17 +931,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobretasa Bomberil $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 					  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -976,11 +976,11 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1015,11 +1015,11 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1056,11 +1056,11 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1072,7 +1072,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P04': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1093,17 +1093,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Intereses Sobretasa Bomberil $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1115,7 +1115,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P05': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1136,17 +1136,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1158,7 +1158,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P07': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1179,17 +1179,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Intereses Sobtretasa Ambiental $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1201,7 +1201,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P08': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1223,17 +1223,17 @@ if($_POST['oculto']=='2')
 				 	$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$rowc[4]."','".$_POST['tercero']."', '".$rowc[5]."','Sobtretasa Ambiental $vig','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);					
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valorcred;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1263,7 +1263,7 @@ if($_POST['oculto']=='2')
 		$sqlr2="select * from tesoingresos_DET where codigo='03' AND MODULO='4' and vigencia=$vigusu";
 		$res2=mysql_query($sqlr2,$linkbd);
 				// echo "<BR>".$sqlr2;
-				 
+
 				 //****** $cuentacb   ES LA CUENTA CAJA O BANCO
 		while($rowi =mysql_fetch_row($res2))
 		 {
@@ -1291,17 +1291,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Impuesto Predial Otras Vigencias $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 						  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1333,17 +1333,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobretasa Ambiental $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1353,10 +1353,10 @@ if($_POST['oculto']=='2')
 					}
 				  }
 				 }
-			
+
 			break;  
 			case '03': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1377,17 +1377,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobretasa Bomberil $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1416,7 +1416,7 @@ if($_POST['oculto']=='2')
 				 	$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$rowc[4]."','".$_POST['tercero']."', '".$rowc[5]."','Descuento Pronto Pago $vig','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 					  }
 					}
 				  }
@@ -1443,17 +1443,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Intereses Predial $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1465,7 +1465,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P04': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1486,17 +1486,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Intereses Sobretasa Bomberil $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1508,7 +1508,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P05': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1529,17 +1529,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1551,7 +1551,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P07': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1572,17 +1572,17 @@ if($_POST['oculto']=='2')
 					$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$cuentacb."','".$_POST['tercero']."', '".$rowc[5]."','Intereses Sobtretasa Ambiental $vig','',".$valordeb.",0,'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);
 							// echo "<BR>".$sqlr;
-							
+
 							  //***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 $sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1594,7 +1594,7 @@ if($_POST['oculto']=='2')
 				 }
 			break;  
 			case 'P08': 
-			
+
 			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'";
 	 			 $resc=mysql_query($sqlrc,$linkbd);	  
 				 		// echo "<BR>".$sqlrc;
@@ -1613,7 +1613,7 @@ if($_POST['oculto']=='2')
 				  }
 					if($rowc[3]=='N')
 				    {
-				 	 					
+
 				 	$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$rowc[4]."','".$_POST['tercero']."', '".$rowc[5]."','Sobtretasa Ambiental $vig','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 					mysql_query($sqlr,$linkbd);					
 							// echo "<BR>".$sqlr;
@@ -1622,11 +1622,11 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$valordeb;
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
@@ -1654,7 +1654,7 @@ if($_POST['oculto']=='2')
 		    $sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo]) AND vigencia=$row[1]";
 			mysql_query($sqlr2,$linkbd);
 		   }	 	  
-		  
+
    	 } //fin de la verificacion
 	 else
 	 {
@@ -1682,7 +1682,7 @@ if($_POST['oculto']=='2')
 		$sqlr="delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 		//echo $sqlr;		
 		mysql_query($sqlr,$linkbd);
-         
+
 	if (!mysql_query($sqlr,$linkbd))
 		{
 	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
@@ -1721,7 +1721,7 @@ if($_POST['oculto']=='2')
 //			echo "c:".count($_POST[dcoding]);
 
 		 //******parte para el recaudo del cobro por recibo de caja
-		 
+
 		 for($x=0;$x<count((array) $_POST['dcoding']);$x++)
 		 {
 		 if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
@@ -1732,9 +1732,9 @@ if($_POST['oculto']=='2')
 		//	echo "$sqlri <br>";	    
 		while($rowi=mysql_fetch_row($resi))
 		 {
-		
+
 	    //**** busqueda cuenta presupuestal*****
-		
+
 
 			//busqueda concepto contable
 			 $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C'";
@@ -1743,12 +1743,12 @@ if($_POST['oculto']=='2')
 		while($rowc=mysql_fetch_row($resc))
 		 {
 			  $porce=$rowi[5];
-			  
+
 			if($rowc[7]=='S')
 			  {				 
 				$valorcred=$_POST['dvalores'][$x]*($porce/100);
 				$valordeb=0;
-					
+
 				if($rowc[3]=='N')
 			    {
 			   //*****inserta del concepto contable  
@@ -1757,17 +1757,17 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$_POST['dvalores'][$x]*($porce/100);
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia='$vigusu'";
 			mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
 //			echo "ppt:$sqlr";
 			//************ FIN MODIFICACION PPTAL
-			
+
 				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','".$rowc[4]."','".$_POST['tercero']."','".$rowc[5]."','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 				mysql_query($sqlr,$linkbd);
 				//echo $sqlr."<br>";						
@@ -1791,7 +1791,7 @@ if($_POST['oculto']=='2')
 				mysql_query($sqlr,$linkbd);
 				//echo "Conc: $sqlr <br>";					
 				}
-			
+
 			  }
 		 }
 		 }
@@ -1799,7 +1799,7 @@ if($_POST['oculto']=='2')
 	}			 	 
 	 //*************** fin de cobro de recibo
 
-	
+
 		for($x=0;$x<count((array) $_POST['dcoding']);$x++)
 	 	{
 		 //***** BUSQUEDA INGRESO ********
@@ -1833,7 +1833,7 @@ if($_POST['oculto']=='2')
 	//					echo "<br>$sqlr";
 						//********** CAJA O BANCO
 						 //*** retencion ica
-						
+
 						$sqlr2="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
 					$rescr=mysql_query($sqlr2,$linkbd);
 					 while($rowcr=mysql_fetch_row($rescr))
@@ -1887,7 +1887,7 @@ if($_POST['oculto']=='2')
 						 $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$avisos,'".$vigusu."')";
 						  //echo "av rec:".$sqlr;
 		  			  mysql_query($sqlr,$linkbd);	
-						
+
 
 						 }
 						}						
@@ -1931,10 +1931,10 @@ if($_POST['oculto']=='2')
 	 {
 	  echo "<table class='inicio'><tr><td class='saludo1'><center>Ya Existe un Recibo de Caja para esta Liquidacion <img src='imagenes/alert.png'></center></td></tr></table>";
 	 }
-		 
+
 		break; 
 	  case 3: //**************OTROS RECAUDOS
-	
+
     $sqlr="delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='5'";
 	  mysql_query($sqlr,$linkbd);
 	    $sqlr="delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='5'";
@@ -1953,7 +1953,7 @@ if($_POST['oculto']=='2')
 	mysql_query($sqlr,$linkbd);
 	$idcomp=mysql_insert_id();
 //	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-		
+
 		  $sqlr="delete from pptorecibocajappto where idrecibo=$consec ";
 			//  mysql_query($sqlr,$linkbd);	
 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -1965,9 +1965,9 @@ if($_POST['oculto']=='2')
 		//	echo "$sqlri <br>";	    
 		while($rowi=mysql_fetch_row($resi))
 		 {
-		
+
 	    //**** busqueda cuenta presupuestal*****
-		
+
 
 			//busqueda concepto contable
 			 $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C'";
@@ -1981,10 +1981,10 @@ if($_POST['oculto']=='2')
 			if($rowc[6]=='S' and $_POST['dcoding'][$x]!=$_POST['cobrorecibo'])
 			  {				 			  
 			  $cuenta=$rowc[4];
-			  	  
+
 				$valorcred=$_POST['dvalores'][$x]*($porce/100);
 				$valordeb=0;
-					
+
 				if($rowc[3]=='N')
 			    {
 			   //*****inserta del concepto contable  
@@ -1993,18 +1993,18 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$_POST['dvalores'][$x]*($porce/100);
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			//mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
-		
+
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
 			//echo "ppt:$sqlr";
 			//************ FIN MODIFICACION PPTAL
-			
+
 				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','".$cuenta."','".$_POST['tercero']."','".$rowc[5]."','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 				mysql_query($sqlr,$linkbd);
 				//echo $sqlr."<br>";						
@@ -2028,17 +2028,17 @@ if($_POST['oculto']=='2')
 				mysql_query($sqlr,$linkbd);
 				//echo "Conc: $sqlr <br>";					
 				}
-			
+
 			  }
 			 if($_POST['dcoding'][$x]==$_POST['cobrorecibo'] and $rowc[7]=='S')
 			  {
 			  $cuenta=$rowc[4];
-			  
+
 			  			  $cuenta=$rowc[4];
-			  	  
+
 				$valorcred=$_POST['dvalores'][$x]*($porce/100);
 				$valordeb=0;
-					
+
 				if($rowc[3]=='N')
 			    {
 			   //*****inserta del concepto contable  
@@ -2047,18 +2047,18 @@ if($_POST['oculto']=='2')
 		 	 $respto=mysql_query($sqlrpto,$linkbd);	  
 			 //echo "con: $sqlrpto <br>";	      
 				$rowpto=mysql_fetch_row($respto);
-			
+
 			$vi=$_POST['dvalores'][$x]*($porce/100);
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			//mysql_query($sqlr,$linkbd);	
-			
+
 			  //****creacion documento presupuesto ingresos
-		
+
 			  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$vigusu."')";
   			  mysql_query($sqlr,$linkbd);	
 			//echo "ppt:$sqlr";
 			//************ FIN MODIFICACION PPTAL
-			
+
 				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','".$cuenta."','".$_POST['tercero']."','".$rowc[5]."','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
 				mysql_query($sqlr,$linkbd);
 				//echo $sqlr."<br>";						
@@ -2083,7 +2083,7 @@ if($_POST['oculto']=='2')
 				//echo "Conc: $sqlr <br>";					
 				}			  
 			  }		
-			  
+
 		 }
 		 }
 	}	
@@ -2113,7 +2113,7 @@ if($_POST['oculto']=='2')
 		  document.form2.valor.value=0;
 		  </script>
 		  <?php
-		  
+
 		  }*/
 	   break;
 	   //********************* INDUSTRIA Y COMERCIO

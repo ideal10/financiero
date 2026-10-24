@@ -9,7 +9,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -48,7 +48,7 @@
         $fechaFin = $fecha[3]."-".$fecha[2]."-".$fecha[1];
         $intFiltro = intval($_POST['filtro']);
 
-        $cdps = array();
+        $cdps = [];
 
 
         $filtroCondicion = "";
@@ -74,7 +74,7 @@
             $cantidadRegistros = mysqli_num_rows($resCdpDet);
             while ($rowCdpDet = mysqli_fetch_row($resCdpDet)) {
 
-                $detalles = array();
+                $detalles = [];
 
                 $sqlrIng = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$rowCdpDet[0]' ORDER BY id ASC";
                 $resIng = mysqli_query($linkbd, $sqlrIng);

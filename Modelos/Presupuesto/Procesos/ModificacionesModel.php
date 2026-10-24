@@ -13,7 +13,7 @@
         private $rubro;
         private $flagMeta;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->flagMeta = configBasica()["meta"];
             $this->rubro = new Rubros(["estado_rubro"=>true]);

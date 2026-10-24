@@ -88,9 +88,9 @@ class CargueLecturas extends Controllers{
     --------------------------- */
     public function getDataCrear() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "rutas" => selectAllRutas()
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -100,9 +100,9 @@ class CargueLecturas extends Controllers{
         if(!empty($_SESSION)) {
             $rutaId = $_POST['ruta_id'];
             $request = $this->model->selectUsuariosRuta($rutaId);
-            $arrResponse = array(
+            $arrResponse = [
                 "usuarios" => $request
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -188,10 +188,10 @@ class CargueLecturas extends Controllers{
     
     public function getDataBuscar() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "rutas" => selectAllRutas(),
                 "periodos_liquidados" => getPeriodosLiquidados(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -206,17 +206,15 @@ class CargueLecturas extends Controllers{
             $arrLecturas = $this->model->getLecturasPorRuta($periodoId, $rutaId);
 
             foreach ($arrLecturas as $key => $lectura) {
-                $resultPromedio = array_filter($arrPromedios, function ($promedio) use ($lectura) {
-                    return $promedio['id_cliente'] == $lectura['id'];
-                });
+                $resultPromedio = array_filter($arrPromedios, fn($promedio) => $promedio['id_cliente'] == $lectura['id']);
 
                 $resultPromedio = reset($resultPromedio);
                 $arrLecturas[$key]['promedio'] = $resultPromedio['promedio_consumo'];
             }
 
-            $arrResponse = array(
+            $arrResponse = [
                 "lecturas" => $arrLecturas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

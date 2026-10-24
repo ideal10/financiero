@@ -75,7 +75,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['valor'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $intValor = intval($_POST['valor']);
                         $intConsecutivo = intval($_POST['consecutivo']);
@@ -90,15 +90,15 @@
                         if($request > 0){
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Horas mensuales","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Horas mensuales","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Este valor ya existe, pruebe con otro.");
+                            $arrResponse = ["status"=>false,"msg"=>"Este valor ya existe, pruebe con otro."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -112,9 +112,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_horas_mesuales","id"));
+                        $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_horas_mesuales","id")];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_horas_mesuales ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_horas_mesuales ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -136,9 +136,9 @@
                     $request = $this->model->updateStatus($id,$estado);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Horas mensuales","hum_funciones");
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

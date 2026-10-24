@@ -8,12 +8,12 @@
     class radicarController extends radicarModel {
         public function get_data_create() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "usuarios" => $this->getUsersSp(),
                     "tramites" => $this->getTipoTramites(),
                     "causales" => $this->getTipoCausal()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -23,10 +23,10 @@
             if (!empty($_SESSION)) {
                 if ($_POST) {
                     $causalId = intval($_POST["causalId"]);
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "detalleCausal" => $this->detalleCausal($causalId)
-                    );
+                    ];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -50,19 +50,19 @@
                             }
     
                             if ($resp2 > 0) {
-                                $arrResponse = array("status" => true, "msg" => "Radicado pqr guardado con exito", "id" => $resp);
+                                $arrResponse = ["status" => true, "msg" => "Radicado pqr guardado con exito", "id" => $resp];
                             }
                             else {
-                                $arrResponse = array("status" => false, "msg" => "Error en guardado de imagenes");
+                                $arrResponse = ["status" => false, "msg" => "Error en guardado de imagenes"];
                             }
                         }
                         else {
-                            $arrResponse = array("status" => true, "msg" => "Guardado con exito", "id" => $resp);
+                            $arrResponse = ["status" => true, "msg" => "Guardado con exito", "id" => $resp];
                         }
                     }
                     else {
-                        $arrResponse = array("status" => false, "msg" => "Error en guardado de datos"
-                        );
+                        $arrResponse = ["status" => false, "msg" => "Error en guardado de datos"
+                        ];
                     }
                 }
 
@@ -74,12 +74,12 @@
             if (!empty($_SESSION)) {
                 if ($_POST) {
                     $id = intval($_POST["id"]);
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" =>  $this->searchData($id),
                         "consecutivos"=>$this->selectConsecutivos(),
                         "dataImages" => $this->searchImages($id)
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -88,10 +88,10 @@
         public function get_data_search() {
             if (!empty($_SESSION)) {
                 if ($_POST) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "data" =>  $this->searchRadicados(),
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -102,15 +102,15 @@
                 $id = (int) $_POST["radicarId"];
                 $request = $this->anularDocumento($id);
                 if ($request > 0) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Error en anular, vuelva a intentarlo"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

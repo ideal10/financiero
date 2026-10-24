@@ -10,7 +10,7 @@
         private $intPaginas;
         private $intPaginaNow;
         private $intInicio;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function insertPrecio($codigo,$precio){
@@ -313,7 +313,7 @@
                 }
             }
 
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function validCuenta($cuenta){
             $sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";

@@ -40,7 +40,7 @@
                 $arrProductos = getPaginacionProductos(1, 1, $programa, $strCodigoProducto);
                 $producto = [
                     "codigo" => $strCodigoProducto,
-                    "nombre" => isset($arrProductos['data'][0]['nombre']) ? $arrProductos['data'][0]['nombre'] : ""
+                    "nombre" => $arrProductos['data'][0]['nombre'] ?? ""
                 ];
                 $indicador['producto'] = $producto;
             }
@@ -90,7 +90,7 @@
             $request = $con->select($sql);
             if(!empty($request)){
                 $arrCuatrenio = json_decode($request['cuatrenio'],true);
-                $arrPeriodo = array_values(array_filter($arrCuatrenio,function($e)use($vigencia){return $e['periodo'] == $vigencia; }))[0];
+                $arrPeriodo = array_values(array_filter($arrCuatrenio,fn($e) => $e['periodo'] == $vigencia))[0];
                 $request['cantidad'] = $arrPeriodo['cantidad'];
                 $request['periodo'] = $arrPeriodo['periodo'];
             }

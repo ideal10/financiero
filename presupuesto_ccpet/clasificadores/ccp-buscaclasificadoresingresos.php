@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionIngresosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -22,7 +22,7 @@
 
         $sql = "SELECT * FROM ccpet_clasificadoringresos_cab ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sql);
-        $clasificadores = array();
+        $clasificadores = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($clasificadores, $row);
@@ -36,7 +36,7 @@
         $keyword = $_POST['keyword'];
         $sql = "SELECT * FROM ccpet_clasificadoringresos_cab WHERE concat_ws(' ', nombre) LIKE '%$keyword%'";
         $res = mysqli_query($linkbd, $sql);
-        $clasificadores = array();
+        $clasificadores = [];
     
         while ($row = mysqli_fetch_row($res)) {
             array_push($clasificadores, $row);
@@ -50,7 +50,7 @@
         /* $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC"; */
         $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador ORDER BY rubros ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        $clasificadores_det = array();
+        $clasificadores_det = [];
     
         while ($row = mysqli_fetch_row($res)) {
             array_push($clasificadores_det, $row);
@@ -64,7 +64,7 @@
         /* $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC"; */
         $sqlr = "SELECT rubros FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        $clasificadores_det = array();
+        $clasificadores_det = [];
     
         while ($row = mysqli_fetch_row($res)) {
             $rubros = [];

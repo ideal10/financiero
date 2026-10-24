@@ -342,9 +342,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 								<?php
 								$totaldes = 0;
-								$_POST['dcuenta'] = array();
-								$_POST['ncuenta'] = array();
-								$_POST['rvalor'] = array();
+								$_POST['dcuenta'] = [];
+								$_POST['ncuenta'] = [];
+								$_POST['rvalor'] = [];
 
 								$sqlr = "select *from pptosinrecibocajaspppto where idrecibo=$_POST[idcomp] and vigencia=$_POST[vigencia] and cuenta!=''";
 								$resd = mysqli_query($linkbd, $sqlr);
@@ -392,9 +392,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					switch ($_POST['tiporec']) {
 						case 3: ///*****************otros recaudos *******************
 							$_POST['trec'] = 'OTROS RECAUDOS';
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							$sqlr = "select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idcomp] and estado ='S'  and 3=$_POST[tiporec]";
 							$res = mysqli_query($linkbd, $sqlr);
 							while ($row = mysqli_fetch_row($res)) {

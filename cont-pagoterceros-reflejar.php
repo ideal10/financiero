@@ -162,8 +162,8 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "select * from admbloqueoanio";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		$_POST['anio'] = array();
-		$_POST['bloqueo'] = array();
+		$_POST['anio'] = [];
+		$_POST['bloqueo'] = [];
 		while ($row = mysqli_fetch_row($res)) {
 			$_POST['anio'][] = $row[0];
 			$_POST['bloqueo'][] = $row[1];
@@ -267,13 +267,13 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select * from tesopagoterceros_det where id_pago=$_POST[idcomp]";
 		$res = mysqli_query($linkbd_v7, $sqlr);
 		$consec = 0;
-		$_POST['mddescuentos'] = array();
-		$_POST['mtdescuentos'] = array();
-		$_POST['mddesvalores'] = array();
-		$_POST['mddesvalores2'] = array();
-		$_POST['mdndescuentos'] = array();
-		$_POST['mdctas'] = array();
-		$_POST['centroCosto'] = array();
+		$_POST['mddescuentos'] = [];
+		$_POST['mtdescuentos'] = [];
+		$_POST['mddesvalores'] = [];
+		$_POST['mddesvalores2'] = [];
+		$_POST['mdndescuentos'] = [];
+		$_POST['mdctas'] = [];
+		$_POST['centroCosto'] = [];
 		while ($r = mysqli_fetch_row($res)) {
 			$_POST['ddescuentos'][] = $r[1];
 			$_POST['dndescuentos'][] = $r[2] . '-' . $r[1];
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 			case 3:
 				$check3 = 'checked';
 		}
-		$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+		$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 		?>
 		<table class="inicio" align="center">
 			<tr>

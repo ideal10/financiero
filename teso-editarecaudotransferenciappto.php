@@ -204,9 +204,9 @@ session_start();
 			}
 
 			//$linkbd=conectar_bd();
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det   where	  tesorecaudotransferencia.id_recaudo=$_POST[ncomp]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_POST[ncomp]";
 			$res = mysql_query($sqlr, $linkbd);
 			$cont = 0;

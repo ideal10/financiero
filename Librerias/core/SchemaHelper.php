@@ -684,9 +684,7 @@ class SchemaHelper
             case 'enum':
                 $values = (array)($spec['values'] ?? []);
                 if ($driver === 'mysql' && !empty($values)) {
-                    $quoted = array_map(function ($v) {
-                        return "'" . str_replace("'", "''", (string)$v) . "'";
-                    }, $values);
+                    $quoted = array_map(fn($v) => "'" . str_replace("'", "''", (string)$v) . "'", $values);
                     return 'ENUM(' . implode(',', $quoted) . ')';
                 }
                 $maxLen = 1;

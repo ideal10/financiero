@@ -34,9 +34,9 @@
             if(!empty($_SESSION)){
                 $request = $this->insertData($codigo);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false);
+                    $arrResponse = ["status"=>false];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -165,11 +165,11 @@
         define("MUNICIPIO",$res);
         $obj = new Plantilla();
         $request = $obj->selectData($_GET['codigo']);
-        define("CABECERA",array(
+        define("CABECERA",[
             "consecutivo"=>$request['consecutivo'],
             "fecha"=>$request['fecha']
-        ));
-        define("USUARIO",array("cedula"=>$request['usuario'],"ip"=>$request['ip']));
+        ]);
+        define("USUARIO",["cedula"=>$request['usuario'],"ip"=>$request['ip']]);
 
         $tipo_predio = $request['tipopredio'] == "urbano" ? "urbana" : "rural";
         $descripcion = 'Que en el '.strtoupper(MUNICIPIO['razonsocial']).' no se han realizado obras sujetas al pago del IMPUESTO DE VALORIZACIÓN MUNICIPAL.';
@@ -179,10 +179,10 @@
         $descripcion.=" ".$request['areacon']."m²; avalúo catastrál de $".number_format($request['avaluo'],0,",",".").",";
         $descripcion.= " no ha sido sujeto a pago de IMPUESTO DE VALORIZACIÓN en razón a que dicho impuesto no aplica en el municipio.";
 
-        $arrMeses = array(
+        $arrMeses = [
             "01"=>"Enero","02"=> "Febrero","03"=> "Marzo", "04"=>"Abril", "05"=>"Mayo","06"=> "Junio",
             "07"=> "Julio", "08"=>"Agosto", "09"=>"Septiembre", "10"=>"Octubre", "11"=>"Noviembre", "12"=>"Diciembre"
-        );
+        ];
 
         $arrFechaExp = explode("/",$request['fecha']);
         $expide ="Se expide, el día ".$arrFechaExp[0]." del mes de ".$arrMeses[$arrFechaExp[1]]." del año ".$arrFechaExp[2].",";
@@ -204,9 +204,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

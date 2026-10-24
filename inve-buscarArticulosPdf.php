@@ -54,7 +54,7 @@
 			}
 
 			$this->SetFont('helvetica','B',6);
-			
+
 			$this->SetY(10);
 			$this->SetX(257);
 			$this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
@@ -119,14 +119,14 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','',6);
             // Header
-            $w = array(20, 90, 80,67,20);
-            $header =array(
+            $w = [20, 90, 80,67,20];
+            $header =[
                 "Código de artículo",
                 "Grupo de inventario",
                 "Código CPC",
                 "Nombre",
                 "Unidad de medida"
-            );
+            ];
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
@@ -169,8 +169,8 @@
     
     
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-        require_once(dirname(__FILE__).'/lang/eng.php');
+    if (@file_exists(__DIR__.'/lang/eng.php')) {
+        require_once(__DIR__.'/lang/eng.php');
         $pdf->setLanguageArray($l);
     }
     
@@ -183,7 +183,7 @@
     $pdf->AddPage();
     
     // column titles
-    $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
+    $header = ['Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)'];
     
     // data loading
     $linkbd=conectar_v7();

@@ -137,8 +137,8 @@ ini_set('max_execution_time', 7200);
         </button></div>
     <form name="form2" method="post" action="">
         <?php
-        $pf[] = array();
-        $pfcp = array();
+        $pf[] = [];
+        $pfcp = [];
         ?>
         <div class="loading" id="divcarga"><span>Cargando...</span></div>
         <table class="inicio ancho">
@@ -220,9 +220,9 @@ ini_set('max_execution_time', 7200);
                 </td>
                 <?php
                 if (!$_POST['oculto']) {
-                    $_POST['diast'] = array();
-                    $_POST['devengado'] = array();
-                    $_POST['empleados'] = array();
+                    $_POST['diast'] = [];
+                    $_POST['devengado'] = [];
+                    $_POST['empleados'] = [];
                 }
                 $sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
                 $resp = mysqli_query($linkbd, $sqlr);
@@ -326,20 +326,20 @@ ini_set('max_execution_time', 7200);
         </table>
         <div class="subpantalla">
             <?php
-            $listacuentas = array();
-            $listanombrecuentas = array();
-            $listaterceros = array();
-            $listanombreterceros = array();
-            $listaccs = array();
-            $listadetalles = array();
-            $listadebitos = array();
-            $listacreditos = array();
-            $listacajacf[] = array();
-            $listasena[] = array();
-            $listaicbf[] = array();
-            $listainstecnicos[] = array();
-            $listaesap[] = array();
-            $listatipo[] = array();
+            $listacuentas = [];
+            $listanombrecuentas = [];
+            $listaterceros = [];
+            $listanombreterceros = [];
+            $listaccs = [];
+            $listadetalles = [];
+            $listadebitos = [];
+            $listacreditos = [];
+            $listacajacf[] = [];
+            $listasena[] = [];
+            $listaicbf[] = [];
+            $listainstecnicos[] = [];
+            $listaesap[] = [];
+            $listatipo[] = [];
             $crit1 = $crit2 = " ";
             $con = 1;
             $mesnnomina = $_POST['periodo'];

@@ -96,10 +96,10 @@ class OtrosCobros extends Controllers{
 
     public function getDataCrear() {
         if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
-            $arrResponse = array(
+            $arrResponse = [
                 "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
                 "servicios" => getServicios()
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -147,9 +147,9 @@ class OtrosCobros extends Controllers{
 
     public function getInitialDataSearch() {
         if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
-            $arrResponse = array(
+            $arrResponse = [
                 "servicios" => getServicios()
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -171,10 +171,10 @@ class OtrosCobros extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }
@@ -202,12 +202,12 @@ class OtrosCobros extends Controllers{
         if(checkPermiso("r", "servicios-publicos/recursos/otros-cobros/buscar")) {
             $otroCobroId = $_POST['id'];
             $request = $this->model->getOtroCobroById($otroCobroId);
-            $arrResponse = array(
+            $arrResponse = [
                 "conceptos_otros_cobros" => getConceptoContable(10, 'SO'),
                 "servicios" => getServicios(),
                 "otro_cobro" => $request,
                 "consecutivos" => getConsecutivos('srv_otros_cobros', 'id')
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
     }

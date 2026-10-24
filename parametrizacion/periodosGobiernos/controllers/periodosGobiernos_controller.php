@@ -11,10 +11,10 @@
 
                 $resp = $this->insertData($vigIni, $vigFin);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Guardado con exito", "id" => $resp);
+                    $arrResponse = ["status" => true, "msg" => "Guardado con exito", "id" => $resp];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, intente nuevamente");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, intente nuevamente"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -25,7 +25,7 @@
         public function getDataEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("status" => true, "data" => $this->searchDataEdit($id), "consecutivos" => $this->consecutivos());
+                $arrResponse = ["status" => true, "data" => $this->searchDataEdit($id), "consecutivos" => $this->consecutivos()];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -40,10 +40,10 @@
 
                 $resp = $this->updateEdit($id, $vigIni, $vigFin);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Actualizado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Actualizado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, intente nuevamente");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, intente nuevamente"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -52,7 +52,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->searchData());
+                $arrResponse = ["status" => true, "data" => $this->searchData()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -64,10 +64,10 @@
                 $estado = $_POST["estado"] == 'S' ? 'N' : 'S';
                 $resp = $this->updateStatus($id, $estado);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true);
+                    $arrResponse = ["status" => true];
                 }
                 else {
-                    $arrResponse = array("status" => true, "msg" => "Error, vuelva a intentarlo");
+                    $arrResponse = ["status" => true, "msg" => "Error, vuelva a intentarlo"];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

@@ -52,7 +52,7 @@ class Poai extends Controllers{
     public function getDatosInicialBuscar() {
         if(checkPermiso("r")) {
             $pdts = $this->model->getAllPdtActivos();
-            $arrResponse = array("pdts" => $pdts);
+            $arrResponse = ["pdts" => $pdts];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }else{
             header("location: ".URL);
@@ -65,7 +65,7 @@ class Poai extends Controllers{
             $pdtId = $_POST['pdt_id'];
             $vigencia = $_POST['vigencia'];
             $request = $this->model->getDataInforme($pdtId, $vigencia);
-            $arrResponse = array("datos_reporte" => $request);
+            $arrResponse = ["datos_reporte" => $request];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         } else{
             header("location: ".URL);

@@ -35,7 +35,7 @@
             $this->SetY(11);
             $this->SetX(60);
             $this->SetFont('helvetica','B',8);
-            
+
             //$this->MultiCell(100, 5, "ADMINISTRACIóN PúBLICA COOPERATIVA DE ACUEDUCTO", '', 'C', 0, 0, '', '', true);
             $this->MultiCell(100, 5, strtoupper("$rs"), '', 'C', 0, 0, '', '', true);
             //$this->Cell(40,15,strtoupper("$rs"),0,0,'C'); 
@@ -63,7 +63,7 @@
             }
 
             $this->SetFont('helvetica','B',6);
-            
+
             $this->SetY(10);
             $this->SetX(170);
             $this->Cell(35,6.8," FECHA: ".date("d/m/Y"),"L",0,'L');
@@ -128,8 +128,8 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','',6);
             // Header
-            $w = array(20, 25, 25,25,25,25,25,20);
-            $header =array(
+            $w = [20, 25, 25,25,25,25,25,20];
+            $header =[
                 "Periodo liquidado",
                 "Fecha inicial",
                 "Fecha final",
@@ -138,7 +138,7 @@
                 "Fecha de suspensión",
                 "Estado liquidación",
                 "Tarifas aplicadas"
-            );
+            ];
             $num_headers = count($header);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
@@ -212,8 +212,8 @@
         $pdf->SetAutoPageBreak(TRUE, 20);
         
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-            require_once(dirname(__FILE__).'/lang/eng.php');
+        if (@file_exists(__DIR__.'/lang/eng.php')) {
+            require_once(__DIR__.'/lang/eng.php');
             $pdf->setLanguageArray($l);
         }
         
@@ -222,7 +222,7 @@
         $pdf->AddPage();
         $pdf->ColoredTable($arrData);
         // column titles
-        $header = array('Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)');
+        $header = ['Country', 'Capital', 'Area (sq km)', 'Pop. (thousands)'];
         $pdf->Output('reporte-cortes-facturacion.pdf', 'I');
         
     }

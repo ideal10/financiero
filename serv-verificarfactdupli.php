@@ -4,7 +4,7 @@ require "funciones.inc";
 require "serviciospublicos.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=ISO-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -78,9 +78,9 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select * from servservicios ";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if (0 == strcmp($row[0], $_POST[servicios])) {
+							if (0 == strcmp($row[0], $_POST['servicios'])) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-								$_POST[nomservi] = $row[1];
+								$_POST['nomservi'] = $row[1];
 							} else {
 								echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 							}
@@ -92,16 +92,16 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<select name="estrato" id="select_estrato">
 						<option value="">::: Seleccione Estrato ::: </option>
-						<option value="11" <?php if ($_POST[estrato] == "11") {
-												$_POST[estralet] = "UNO";
+						<option value="11" <?php if ($_POST['estrato'] == "11") {
+												$_POST['estralet'] = "UNO";
 												echo "SELECTED";
 											} ?>>11 - UNO </option>
-						<option value="12" <?php if ($_POST[estrato] == "12") {
-												$_POST[estralet] = "DOS";
+						<option value="12" <?php if ($_POST['estrato'] == "12") {
+												$_POST['estralet'] = "DOS";
 												echo "SELECTED";
 											} ?>>12 - DOS </option>
-						<option value="13" <?php if ($_POST[estrato] == "13") {
-												$_POST[estralet] = "TRES";
+						<option value="13" <?php if ($_POST['estrato'] == "13") {
+												$_POST['estralet'] = "TRES";
 												echo "SELECTED";
 											} ?>>13 - TRES </option>
 					</select>
@@ -114,7 +114,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT DISTINCT vigencia FROM servliquidaciones_gen ";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if (0 == strcmp($row[0], $_POST[vigencias])) {
+							if (0 == strcmp($row[0], $_POST['vigencias'])) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0]</option>";
@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
 					<select name="nliquida">
 						<option value="">::: Seleccione Vigencia ::: </option>
 						<?php
-						if ($_POST[vigencias] != "") {
+						if ($_POST['vigencias'] != "") {
 							$critli = "WHERE vigencia='$_POST[vigencias]'";
 						} else {
 							$critli = "";
@@ -139,11 +139,11 @@ date_default_timezone_set("America/Bogota");
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
 							if ($row[1] == $row[2]) {
-								$_POST[mesletra] = mesletras($row[1]);
+								$_POST['mesletra'] = mesletras($row[1]);
 							} else {
-								$_POST[mesletra] = mesletras($row[1]) . " a " . mesletras($row[2]);
+								$_POST['mesletra'] = mesletras($row[1]) . " a " . mesletras($row[2]);
 							}
-							if (0 == strcmp($row[0], $_POST[nliquida])) {
+							if (0 == strcmp($row[0], $_POST['nliquida'])) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $_POST[mesletra]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0] - $_POST[mesletra]</option>";
@@ -165,27 +165,27 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="0" />
 		<div class="subpantalla" style="height:64.5%; width:99.5%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto] == '1') {
+			if ($_POST['oculto'] == '1') {
 
 				$sqlrb = "TRUNCATE servlistasubsidiost";
 				mysql_query($sqlrb, $linkbd);
-				$_POST[totarifa] = $_POST[tosubsid] = 0;
-				if ($_POST[servicios] != "") {
+				$_POST['totarifa'] = $_POST['tosubsid'] = 0;
+				if ($_POST['servicios'] != "") {
 					$crit1 = "AND T1.servicio='$_POST[servicios]'";
 				} else {
 					$crit1 = "";
 				}
-				if ($_POST[estrato] != "") {
+				if ($_POST['estrato'] != "") {
 					$crit2 = "AND T1.estrato='$_POST[estrato]'";
 				} else {
 					$crit2 = "";
 				}
-				if ($_POST[vigencias] != "") {
+				if ($_POST['vigencias'] != "") {
 					$crit3 = "AND T2.vigencia='$_POST[vigencias]'";
 				} else {
 					$crit3 = "";
 				}
-				if ($_POST[nliquida] != "") {
+				if ($_POST['nliquida'] != "") {
 					$crit4 = "AND T2.liquidaciongen='$_POST[nliquida]'";
 				} else {
 					$crit4 = "";
@@ -233,8 +233,8 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$varmeses = mesletras($row[10]) . " a " . mesletras($row[11]);
 					}
-					$_POST[totarifa] += $row[6];
-					$_POST[tosubsid] += $row[7];
+					$_POST['totarifa'] += $row[6];
+					$_POST['tosubsid'] += $row[7];
 					echo "
 							<tr class='$iter'>
 								<td>$row[0]</td>
@@ -260,20 +260,20 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='8'>Total Subsidiado::</td>
-								<td style='text-align:right;'>$ " . number_format($_POST[tosubsid], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST[tosubsid], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format($_POST['tosubsid'], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format($_POST['tosubsid'], 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 						</table>";
 			}
 			?>
 		</div>
-		<input type="hidden" name="totarifa" id="totarifa" value="<?php echo $_POST[totarifa]; ?>" />
-		<input type="hidden" name="tosubsid" id="tosubsid" value="<?php echo $_POST[tosubsid]; ?>" />
-		<input type="hidden" name="nomservi" id="nomservi" value="<?php echo $_POST[nomservi]; ?>" />
-		<input type="hidden" name="nomestra" id="nomestra" value="<?php echo $_POST[nomestra]; ?>" />
-		<input type="hidden" name="mesletra" id="mesletra" value="<?php echo $_POST[mesletra]; ?>" />
-		<input type="hidden" name="estralet" id="estralet" value="<?php echo $_POST[estralet]; ?>" />
+		<input type="hidden" name="totarifa" id="totarifa" value="<?php echo $_POST['totarifa']; ?>" />
+		<input type="hidden" name="tosubsid" id="tosubsid" value="<?php echo $_POST['tosubsid']; ?>" />
+		<input type="hidden" name="nomservi" id="nomservi" value="<?php echo $_POST['nomservi']; ?>" />
+		<input type="hidden" name="nomestra" id="nomestra" value="<?php echo $_POST['nomestra']; ?>" />
+		<input type="hidden" name="mesletra" id="mesletra" value="<?php echo $_POST['mesletra']; ?>" />
+		<input type="hidden" name="estralet" id="estralet" value="<?php echo $_POST['estralet']; ?>" />
 	</form>
 </body>
 

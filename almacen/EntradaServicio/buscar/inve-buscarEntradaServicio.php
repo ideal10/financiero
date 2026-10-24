@@ -8,7 +8,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -19,7 +19,7 @@
 
     if ($action == 'buscar') {
 
-        $datos = array();
+        $datos = [];
 
         if ($_GET['fechaIni'] != '' && $_GET['fechaFin'] != '') {
 

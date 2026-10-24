@@ -34,12 +34,12 @@
                 $request['catastro'] = $arrCliente['cod_catastral'];
 
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error, no existe la prescripción");
+                    $arrResponse = ["status"=>false,"msg"=>"Error, no existe la prescripción"];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

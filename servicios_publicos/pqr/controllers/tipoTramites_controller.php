@@ -18,31 +18,31 @@
                         $request = $this->insertaDatos($codigo, $nombre, $dias);
 
                         if ($request > 0) {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => true,
                                 "msg" => "Guardado de tipo de tramite con exito",
                                 "id" => $request
-                            );
+                            ];
                         }
                         else {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => false,
                                 "msg" => "Error en guardado, vuelva a intentarlo"
-                            );
+                            ];
                         }
                     }
                     else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Código ya esta en uso"
-                        );
+                        ];
                     }
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Datos no encontrados, vuelve a intentar"
-                    );
+                    ];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -53,10 +53,10 @@
 
         public function get_data_search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "data" => $this->buscaTiposTramites()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -66,10 +66,10 @@
             if (!empty($_SESSION)) {
                 $id = intval($_POST["id"]);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "data" => $this->encuentraTipoTramite($id)
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -87,16 +87,16 @@
                 $request = $this->actualizaDatos($id, $codigo, $nombre, $dias);
 
                 if ($request > 0) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Guardado de tipo de tramite con exito"
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error en guardado, vuelva a intentarlo"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

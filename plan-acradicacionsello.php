@@ -9,7 +9,7 @@
 	}
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	// define barcode style
-	$style = array(
+	$style = [
 		'position' => '',
 		'align' => 'C',
 		'stretch' => false,
@@ -18,13 +18,13 @@
 		'border' => false,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => false,
 		'font' => 'helvetica',
 		'fontsize' => 8,
 		'stretchtext' => 1
-	);
+	];
 	$pdf->AddPage();// add a page
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");

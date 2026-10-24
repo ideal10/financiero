@@ -1,7 +1,7 @@
 <?php
 
 class TipoNovedadesModel extends Mysql {
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -145,7 +145,7 @@ class TipoNovedadesModel extends Mysql {
         $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
-        return array("data"=>$rowTipoNovedades,"total"=>$totalPaginas);
+        return ["data"=>$rowTipoNovedades,"total"=>$totalPaginas];
     }
 
 

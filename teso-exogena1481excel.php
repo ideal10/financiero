@@ -8,14 +8,14 @@
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	// Agregar Informacion
 	$vigenciaAnt = $_POST['vigencias']-1;
 	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";

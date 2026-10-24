@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionGastosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 

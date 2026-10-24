@@ -41,9 +41,9 @@
                     $request = $contribuyente;
                     $request['codigos'] = $this->selectCodigos();
                     $request['terceros'] = $this->selectTerceros();
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false);
+                    $arrResponse = ["status"=>false];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -54,7 +54,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($data,true);
                 if(empty($arrData['cabecera'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $rutas = $arrData['rutas'];
 
@@ -93,17 +93,17 @@
                             if(isset($_FILES['pdf_inscripcion']))uploadFile($_FILES['pdf_inscripcion'],$rutas['inscripcion']);
                             if(isset($_FILES['pdf_documento']))uploadFile($_FILES['pdf_documento'],$rutas['documento']);
                             if(isset($_FILES['pdf_rut']))uploadFile($_FILES['pdf_rut'],$rutas['rut']);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                         }else if($request=="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro.");
+                            $arrResponse = ["status"=>false,"msg"=>"El contribuyente ya se ha inscrito, intente con otro."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                         }
                     }else{
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>false,
                             "msg"=>"El inscrito no se encuentra al día con industria y comercio. No se puede cancelar la matrícula."
-                        );
+                        ];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -190,7 +190,7 @@
         public function validarPazYSalvo($fecha,$cedula){
             $flag = false;
             $año = explode("/",$fecha)[2];
-            $arrAños = array();
+            $arrAños = [];
             //Obtengo los años liquidados
             $sql = "SELECT ageliquidado, estado
             FROM tesoindustria

@@ -5,7 +5,7 @@ require"funciones.inc";
 session_start();
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
 //----Propiedades----
 $objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -43,14 +43,14 @@ $objPHPExcel-> getActiveSheet ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
-$borders = array(
-      'borders' => array(
-        'allborders' => array(
+$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A2', 'Vigencia')
@@ -63,15 +63,15 @@ $objPHPExcel->setActiveSheetIndex(0)
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
-if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
+if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 else {$crit1=" AND TB1.vigencia ='$vig' ";}
-if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }

@@ -11,7 +11,7 @@
         private $cedula;
         private $vigencia;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -130,7 +130,7 @@
             WHERE devolucion.id != 0 $fecha $search";
             $total = $this->select($sql_total)["total_row"];
 
-            return array("data"=>$row_devoluciones,"total"=>$total);
+            return ["data"=>$row_devoluciones,"total"=>$total];
         }
 
         public function anulaDevolucion($id) {

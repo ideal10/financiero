@@ -24,9 +24,9 @@
             if(!empty($_SESSION)){
                 $arrData = $this->selectData();
                 if(!empty($arrData)){
-                    $arrResponse = array("status"=>true,"msg"=>"Se ha corregido correctamente.");
+                    $arrResponse = ["status"=>true,"msg"=>"Se ha corregido correctamente."];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No hay nada que corregir");
+                    $arrResponse = ["status"=>false,"msg"=>"No hay nada que corregir"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

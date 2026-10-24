@@ -7,7 +7,7 @@ $linkbd -> set_charset("utf8");
 
 $maxVersion = ultimaVersionGastosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 $action = "show";
 $padre="";
@@ -31,7 +31,7 @@ if($action=='show')
 	if ($padre!=''){$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$padre%' ORDER BY id";}
 	else {$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' ORDER BY id";}
 	$res=mysqli_query($linkbd,$sql);
-	$codigos = array();
+	$codigos = [];
 	while($row=mysqli_fetch_row($res))
 	{
 		array_push($codigos, $row);
@@ -42,7 +42,7 @@ if($action=='buscaclasificadores')
 {
 	$sql="SELECT DISTINCT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '2.3%' ORDER BY clasificadores"; 
 	$res=mysqli_query($linkbd,$sql);
-	$codigos = array();
+	$codigos = [];
 	while($row=mysqli_fetch_row($res))
 	{
 		array_push($codigos, $row);
@@ -54,7 +54,7 @@ if($action=='searchSector')
 	$keyword=$_POST['keyword'];
 	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND nombre like '%$keyword%' ";
 	$res=mysqli_query($linkbd,$sql);
-	$codigos = array();
+	$codigos = [];
 	while($row=mysqli_fetch_row($res))
 	{
 		array_push($codigos, $row);
@@ -70,7 +70,7 @@ if($action=='buscaclasificador')
 	$numidecla=count($idclasificador);
 	if($numidecla > 0)
 	{
-		$codigos = array();
+		$codigos = [];
 		for($x=0;$x < $numidecla;$x++)
 		{
 			if($idclasificador[$x]!='')

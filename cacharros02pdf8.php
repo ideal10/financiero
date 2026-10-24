@@ -16,14 +16,14 @@
 	$pdf->SetHeaderMargin(5);// set margins
 	$pdf->SetFooterMargin(5);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 5);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',10);
-	$tab = array("UTF-8", "ASCII", "Windows-1252", "ISO-8859-15", "ISO-8859-1", "ISO-8859-6", "CP1256"); 
+	$tab = ["UTF-8", "ASCII", "Windows-1252", "ISO-8859-15", "ISO-8859-1", "ISO-8859-6", "CP1256"]; 
 	$chain = "";$x=0;
 	foreach ($tab as $i) 
 	{ 

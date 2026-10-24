@@ -20,9 +20,9 @@
 	$sumapred=0;	
 	$sumapcr=0;	
 	$sumapccr=0;						
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	// echo "<table class='inicio' ><tr><td colspan='12' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 	//$nc=buscacuentap($_POST[cuenta]);
@@ -66,7 +66,7 @@
 		</tr>";
 	$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 	//echo $sqlr;
-	for($x=0;$x<count($_POST[com]);$x++)
+	for($x=0;$x<count($_POST['com']);$x++)
 	{		 	
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;
@@ -78,11 +78,11 @@
 		$sumarp+=$row2[1];
 		$sumaop+=$row3[1];
 		$sumap+=$row4[1];	
-		printf($ft,''.$_POST[fecrec][$x], $_POST[tiporec][$x], $_POST[com][$x], $_POST[mov][$x], $_POST[rec][$x], $_POST[detalle][$x], '$'.number_format($_POST[debito][$x],2), '$'.number_format($_POST[credito][$x],2));	
+		printf($ft,''.$_POST['fecrec'][$x], $_POST['tiporec'][$x], $_POST['com'][$x], $_POST['mov'][$x], $_POST['rec'][$x], $_POST['detalle'][$x], '$'.number_format($_POST['debito'][$x],2), '$'.number_format($_POST['credito'][$x],2));	
 	}
 	echo "<tr>
 			<td colspan='6' style='color:#000000; font-weight:bold;background-color:#9DF'>TOTAL</td>
-			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST[totaldebito][0],2)."</td>
-			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST[totalcredito][0],2)."</td>
+			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST['totaldebito'][0],2)."</td>
+			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST['totalcredito'][0],2)."</td>
 		</tr>";  
 ?>

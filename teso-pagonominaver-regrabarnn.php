@@ -314,7 +314,7 @@ $nreg=$row[0];
 				//while($row2=mysql_fetch_row($resp2))
 				for($y=0;$y<count((array) $_POST['decuentas']);$y++)								 
 				 {
-	  			
+
 			/*	$sqlr="UPDATE  pptocuentaspptoinicial SET pagos=pagos+".$_POST[devalores][$y]." where vigencia=".$vigusu." and cuenta='".$_POST[derecursos][$y]."'";				
 				mysql_query($sqlr,$linkbd);*/
 				//$sqlr="UPDATE  pptocuentaspptoinicial SET cxp=cxp-".$_POST[devalores][$y]." where vigencia=".$vigusu." and cuenta='".$_POST[derecursos][$y]."'";				
@@ -337,7 +337,7 @@ $nreg=$row[0];
 					if($_POST['tedet'][$y]!='D' and $_POST['tedet'][$y]!='SE' and $_POST['tedet'][$y]!='PE' and $_POST['tedet'][$y]!='N')
 					//if($_POST[tedet][$y]=='N')
 					 { 					 
-					 					 
+
 					 $concepto=buscapptovarnom($_POST['derecursos'][$y], $_POST['tedet'][$y],$vigusu); 					 
 					/*$sqlr="select codconcepago from pptocuentas where cuenta='".$_POST[derecursos][$y]."' and (vigencia='".$vigusu."' OR vigenciaf='$vigusu')";	  
 					$resp = mysql_query($sqlr,$linkbd);					
@@ -373,11 +373,11 @@ $nreg=$row[0];
 						}
 //*************************
 						}
-						 										 
+
 						//}	  
 					  }
 					}//***if para saber si es un descuento
-					
+
 //********************** TIPO N NOMINA **************************************
 					if($_POST['tedet'][$y]=='N')
 					 { 					 
@@ -395,7 +395,7 @@ $nreg=$row[0];
 					//	echo "<br>  $sqlrnom";
 					}					
 					$vnom=$_POST['devalores'][$y]-$vauxali-$vauxtra;
-									
+
 					if($vnom>0)
 					 {
 					//$parametro=buscaparanom($_POST[salmin]); 				 
@@ -499,7 +499,7 @@ $nreg=$row[0];
 					   }																 
 					   }	  
 			 }//**********fin de tipo N nomina
-					
+
 				 if($_POST['tedet'][$y]=='SE' || $_POST['tedet'][$y]=='PE' || $_POST['tedet'][$y]=='D')
 				   {				   
 					 //idedescuento  
@@ -549,8 +549,8 @@ $nreg=$row[0];
 					 //$rret=mysql_fetch_row($respr);
 					// $sqlr="select distinct *from humparafiscales,humparafiscales_det where humparafiscales.codigo='10' and humparafiscales.codigo=humparafiscales_det.codigo and humparafiscales_det.cc='".$_POST[deccs][$y]."' and humparafiscales_det.vigencia='$vigusu'";
 					// $respr=mysql_query($sqlr,$linkbd);
-					 
-					 
+
+
 					 $codigo=buscaparanom('pension_empleado');
 					 $sqlr="select concepto from humparafiscales,humparafiscales_det where humparafiscales.codigo='$_POST[pension_empleado]' and humparafiscales.codigo=humparafiscales_det.codigo and humparafiscales_det.cc='".$_POST['deccs'][$y]."'  AND humparafiscales_det.VIGENCIA='$vigusu'";
 					 $respr=mysql_query($sqlr,$linkbd);
@@ -868,8 +868,8 @@ $check3='checked';
 		  $_POST['totalc']=0;
 		  $sqlr="select *from tesoegresosnomina_DET where id_egreso=$_POST[egreso] and estado='S'";
 //				echo $sqlr;
-				$dcuentas[]=array();
-				$dncuentas[]=array();
+				$dcuentas[]=[];
+				$dncuentas[]=[];
 				$resp2 = mysql_query($sqlr,$linkbd);
 				while($row2=mysql_fetch_row($resp2))
 				 {

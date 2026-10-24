@@ -132,9 +132,9 @@
                             }
 
                             if (!$autorizado) {
-                                $arrResponse = array("status"=>false,"msg"=>"No tiene permisos para realizar esta acción.");
+                                $arrResponse = ["status"=>false,"msg"=>"No tiene permisos para realizar esta acción."];
                             } else if ($request === "existe") {
-                                $arrResponse = array("status"=>false,"msg"=>"Este código BPIN ya existe para esta sección y dependencia, por favor cámbielo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Este código BPIN ya existe para esta sección y dependencia, por favor cámbielo."];
                             } else if ($request > 0 || $request === true) {
                                 $consecutivoAuditoria = $opcion == 1 ? $request : $intConsecutivo;
                                 $detalleAuditoria = [];
@@ -174,14 +174,14 @@
                                     $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                                 }
                             } else {
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                             }
                         } catch (Exception $e) {
                             error_log("BancoProyectos::guardar error: " . $e->getMessage());
-                            $arrResponse = array("status"=>false,"msg"=>"Ocurrió un error al guardar el proyecto. Intente nuevamente.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ocurrió un error al guardar el proyecto. Intente nuevamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 }
@@ -201,7 +201,7 @@
                         $intVigencia = intval(explode("-", $fechaBase)[0]);
                         $arrDependencias = getSeccionesPresupuestales($request['seccion'], $intVigencia);
 
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "planes"=>$this->model->selectPlanes(),
@@ -209,9 +209,9 @@
                             "secciones"=>getUnidadesPresupuestales(),
                             "dependencias"=>$arrDependencias,
                             "areas"=>getAreasPlaneacion(),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>max(0, searchConsec("plan_banco_proyectos","id")-1));
+                        $arrResponse = ["status"=>false,"consecutivo"=>max(0, searchConsec("plan_banco_proyectos","id")-1)];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -250,11 +250,11 @@
 
         public function getDatosIniciales(){
             if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
-                $arrResponse = array(
+                $arrResponse = [
                     "planes"=>$this->model->selectPlanes(),
                     "secciones"=>getUnidadesPresupuestales(),
                     "areas"=>getAreasPlaneacion(),
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

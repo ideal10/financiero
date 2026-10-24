@@ -173,7 +173,7 @@ session_start();
 
                     $sqlrFuentesFut = "SELECT fuenteCuipo FROM ccpet_homologarfuentesf05 WHERE fuentef05 = 'RECURSOS PROPIOS'";
                     $resFuentesFut = mysqli_query($linkbd, $sqlrFuentesFut);
-                    $fuentesFutPropios = array();
+                    $fuentesFutPropios = [];
                     while ($rowFuentesFut = mysqli_fetch_row($resFuentesFut)) {
                         array_push($fuentesFutPropios, $rowFuentesFut[0]);
                     }

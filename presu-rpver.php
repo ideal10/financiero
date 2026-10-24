@@ -141,12 +141,12 @@ date_default_timezone_set("America/Bogota");
 		$r = mysqli_fetch_row($res);
 		$_POST['maximo'] = $r[0];
 	}
-	$_POST['dcuentas'] = array();
-	$_POST['dncuentas'] = array();
-	$_POST['dingresos'] = array();
-	$_POST['dgastos'] = array();
-	$_POST['drecursos'] = array();
-	$_POST['dnrecursos'] = array();
+	$_POST['dcuentas'] = [];
+	$_POST['dncuentas'] = [];
+	$_POST['dingresos'] = [];
+	$_POST['dgastos'] = [];
+	$_POST['drecursos'] = [];
+	$_POST['dnrecursos'] = [];
 	$_POST['fechacdp'] = "";
 	$_POST['fecha'] = "";
 	$_POST['solicita'] = "";
@@ -209,12 +209,12 @@ date_default_timezone_set("America/Bogota");
 	}
 	//**** busca cuenta
 	if ($_POST['chacuerdo'] == '2') {
-		$_POST['dcuentas'] = array();
-		$_POST['dncuetas'] = array();
-		$_POST['dingresos'] = array();
-		$_POST['dgastos'] = array();
-		$_POST['drecursos'] = array();
-		$_POST['dnrecursos'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuetas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dgastos'] = [];
+		$_POST['drecursos'] = [];
+		$_POST['dnrecursos'] = [];
 		$_POST['diferencia'] = 0;
 		$_POST['cuentagas'] = 0;
 		$_POST['cuentaing'] = 0;
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sql = "SELECT tipo_mov FROM pptorp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
 						$resultMov = mysqli_query($linkbd, $sql);
-						$movimientos = array();
+						$movimientos = [];
 						$movimientos["201"]["nombre"] = "201-Documento de Creacion";
 						$movimientos["201"]["estado"] = "";
 						$movimientos["401"]["nombre"] = "401-Reversion Total";
@@ -342,11 +342,11 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2" style='width:10%'>Valor</td>
 				</tr>
 				<?php
-				$_POST['dcuentas'] = array();
-				$_POST['dncuentas'] = array();
-				$_POST['dgastos'] = array();
-				$_POST['dfuentes'] = array();
-				$_POST['dcfuentes'] = array();
+				$_POST['dcuentas'] = [];
+				$_POST['dncuentas'] = [];
+				$_POST['dgastos'] = [];
+				$_POST['dfuentes'] = [];
+				$_POST['dcfuentes'] = [];
 				if ($_POST['movimiento'] != '')
 					$sqlr = "Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 				else

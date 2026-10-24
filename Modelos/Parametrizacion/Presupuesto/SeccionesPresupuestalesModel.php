@@ -7,7 +7,7 @@ class SeccionesPresupuestalesModel extends Mysql {
     private $tipoEntidad;
     private $estado;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -98,7 +98,7 @@ class SeccionesPresupuestalesModel extends Mysql {
         $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
-        return array("data"=>$row,"total"=>$totalPaginas);
+        return ["data"=>$row,"total"=>$totalPaginas];
     }
 
     public function getSeccionPresupuestalById(int $id) {

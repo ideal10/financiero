@@ -8,7 +8,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -25,14 +25,14 @@
         $out['clienteId'] = $clienteId;
 
         //datos suscriptores
-        $suscriptores = array();
+        $suscriptores = [];
 
         $sqlSubs = "SELECT id_tercero, cedulanit, persona, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE estado = 'S' ORDER BY id_tercero ASC";
         $resSubs = mysqli_query($linkbd, $sqlSubs);
         if ($resSubs) {
             while ($rowSubs = mysqli_fetch_assoc($resSubs)) {
                 
-                $datos = array();
+                $datos = [];
 
                 //Persona natural
                 if ($rowSubs['persona'] == 2) {
@@ -61,7 +61,7 @@
 
 
         //Datos barrios
-        $barrios = array();
+        $barrios = [];
 
         $sqlBarrios = "SELECT id, nombre FROM srvbarrios WHERE estado = 'S' ORDER BY id";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
@@ -74,7 +74,7 @@
 
         //Datos Estratos
 
-        $estratos = array();
+        $estratos = [];
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
@@ -87,7 +87,7 @@
 
         //Datos rutas
 
-        $rutas = array();
+        $rutas = [];
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S' ORDER BY id";
         $resRutas = mysqli_query($linkbd, $sqlRutas);
@@ -103,7 +103,7 @@
      
         $keywordTercero = $_POST['keywordTercero'];
         $crit1 = "";
-        $nombredividido = array();
+        $nombredividido = [];
         $nombredividido = explode(" ", $keywordTercero);
         
         for ($i=0; $i < count($nombredividido); $i++) 
@@ -114,14 +114,14 @@
             $crit1 = $crit1 . $busqueda;
         }
 
-        $suscriptores = array();
+        $suscriptores = [];
 
         $sqlSubs = "SELECT id_tercero, cedulanit, persona, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE estado = 'S' $crit1 ORDER BY id_tercero ASC";
         $resSubs = mysqli_query($linkbd, $sqlSubs);
         if ($resSubs) {
             while ($rowSubs = mysqli_fetch_assoc($resSubs)) {
                 
-                $datos = array();
+                $datos = [];
 
                 //Persona natural
                 if ($rowSubs['persona'] == 2) {
@@ -153,7 +153,7 @@
         //Datos barrios
 
         $keywordBarrio = $_POST['keywordBarrio'];
-        $barrios = array();
+        $barrios = [];
 
         $sqlBarrios = "SELECT id, nombre FROM srvbarrios WHERE estado = 'S' AND concat_ws('', id, nombre) LIKE '%$keywordBarrio%' ORDER BY id";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
@@ -169,7 +169,7 @@
         //Datos Estratos
 
         $keywordEstrato = $_POST['keywordEstrato'];
-        $estratos = array();
+        $estratos = [];
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos WHERE estado = 'S' AND concat_ws('', id, descripcion) LIKE '%$keywordEstrato%' ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
@@ -185,7 +185,7 @@
 
         //Datos rutas
         $keywordRuta = $_POST['keywordRuta'];
-        $rutas = array();
+        $rutas = [];
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S' AND concat_ws('', id, nombre) LIKE '%$keywordRuta%' ORDER BY id";
         $resRutas = mysqli_query($linkbd, $sqlRutas);

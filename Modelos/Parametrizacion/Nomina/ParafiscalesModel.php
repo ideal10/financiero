@@ -4,7 +4,7 @@
         private $intValor;
         private $strNombre;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -112,14 +112,14 @@
             $sql = "SELECT * FROM conceptoscontables WHERE modulo='2'
             AND (tipo= 'FT' OR tipo='IN' OR tipo='IT' OR tipo = 'CP' OR tipo ='CT' OR tipo = 'F') ORDER BY codigo";
             $request = $this->select_all($sql);
-            $arrData = array(
-                "funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="F";})),
-                "temp_funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="FT";})),
-                "inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IN";})),
-                "temp_inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IT";})),
-                "comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CP";})),
-                "temp_comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CT";}))
-            );
+            $arrData = [
+                "funcionamiento"=>array_values(array_filter($request,fn($e) => $e['tipo']=="F")),
+                "temp_funcionamiento"=>array_values(array_filter($request,fn($e) => $e['tipo']=="FT")),
+                "inversion"=>array_values(array_filter($request,fn($e) => $e['tipo']=="IN")),
+                "temp_inversion"=>array_values(array_filter($request,fn($e) => $e['tipo']=="IT")),
+                "comercio"=>array_values(array_filter($request,fn($e) => $e['tipo']=="CP")),
+                "temp_comercio"=>array_values(array_filter($request,fn($e) => $e['tipo']=="CT"))
+            ];
             return $arrData;
         }
         public function selectVariables(){

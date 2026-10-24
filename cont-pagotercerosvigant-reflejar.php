@@ -214,8 +214,8 @@
 
 					$sqlr = "SELECT * FROM admbloqueoanio";
 					$res = mysqli_query($linkbd, $sqlr);
-					$_POST['anio'] = array();
-					$_POST['bloqueo'] = array();
+					$_POST['anio'] = [];
+					$_POST['bloqueo'] = [];
 					while ($row = mysqli_fetch_row($res)) {
 						$_POST['anio'][] = $row[0];
 						$_POST['bloqueo'][] = $row[1];
@@ -346,19 +346,19 @@
 							$sqlr = "SELECT * FROM tesopagotercerosvigant_det WHERE id_pago='$v_idpago'";
 						$res = mysqli_query($linkbd, $sqlr);
 						$consec = 0;
-						$_POST['mddescuentos'] = array();
-						$_POST['mtdescuentos'] = array();
-						$_POST['mddesvalores'] = array();
-						$_POST['mddesvalores2'] = array();
-						$_POST['mdndescuentos'] = array();
-						$_POST['ddescuentos'] = array();
-						$_POST['mdctas'] = array();
+						$_POST['mddescuentos'] = [];
+						$_POST['mtdescuentos'] = [];
+						$_POST['mddesvalores'] = [];
+						$_POST['mddesvalores2'] = [];
+						$_POST['mdndescuentos'] = [];
+						$_POST['ddescuentos'] = [];
+						$_POST['mdctas'] = [];
 
-						$_POST['dndescuentos'] = array();
-						$_POST['dtdescuentos'] = array();
-						$_POST['dfvalores'] = array();
-						$_POST['dvalores'] = array();
-						$_POST['dcontable'] = array();
+						$_POST['dndescuentos'] = [];
+						$_POST['dtdescuentos'] = [];
+						$_POST['dfvalores'] = [];
+						$_POST['dvalores'] = [];
+						$_POST['dcontable'] = [];
 
 						while ($r = mysqli_fetch_row($res)) {
 							$_POST['dtdescuentos'][] = $r[2];
@@ -386,7 +386,7 @@
 								$check3 = 'checked';
 						}
 
-						$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+						$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 						if ($_POST['bt'] == '1') {
 							$nresul = buscatercero($_POST['tercero']);
 							if ($nresul != '') {

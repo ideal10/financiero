@@ -6,7 +6,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class buscarEntradaCompra extends Mysql {
         public function searchData() {
@@ -60,11 +60,11 @@
             }
             $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $row,
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas,
                 "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
-            );
+            ];
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -78,9 +78,9 @@
             $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
 
             if ($requestKardex > 0 && $requestCont > 0) {
-                $arrResponse = array("status" => true);
+                $arrResponse = ["status" => true];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Error en anular salida de consumo");
+                $arrResponse = ["status" => false, "msg" => "Error en anular salida de consumo"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 

@@ -297,7 +297,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[6];
 			$tasam[1] = $r[7];
 			$tasam[2] = $r[8];
@@ -372,10 +372,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<form name="form2" method="post" action="">
 				<?php
 				$linkbd = conectar_bd();
-				$_POST['dcuentas'] = array();
-				$_POST['dncuentas'] = array();
-				$_POST['dtcuentas'] = array();
-				$_POST['dvalores'] = array();
+				$_POST['dcuentas'] = [];
+				$_POST['dncuentas'] = [];
+				$_POST['dtcuentas'] = [];
+				$_POST['dvalores'] = [];
 
 				$linkbd = conectar_bd();
 				$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";

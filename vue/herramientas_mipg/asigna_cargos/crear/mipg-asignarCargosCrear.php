@@ -32,10 +32,10 @@
 		}
 		public function getData(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"consecutivo"=>$this->selectConsecutivo(),
 					"iniCargo"=>$this->selectCargo(),
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -52,9 +52,9 @@
 		}
 		public function iniTerceros(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"terceros" =>$this->selectTerceros()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -70,13 +70,13 @@
 				$varCodigo = $_POST['codigo'];
 				$varDocumento = $_POST['documento'];
 				$varCargo = $_POST['cargo'];
-				$request = $this->insertData(array("codigo"=>$varCodigo, "cargo"=>$varCargo, "documento"=>$varDocumento));
+				$request = $this->insertData(["codigo"=>$varCodigo, "cargo"=>$varCargo, "documento"=>$varDocumento]);
 				if(is_numeric($request) && $request> 0 ){
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+					$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+					$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

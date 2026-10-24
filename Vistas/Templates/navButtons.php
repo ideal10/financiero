@@ -1,32 +1,32 @@
 <?php
 
-    $nuevoEvento = isset($data['botones']['nuevo']['evento']) ?  $data['botones']['nuevo']['evento'] : "onclick";
-    $nuevoFuncion = isset($data['botones']['nuevo']['funcion']) ?  $data['botones']['nuevo']['funcion'] : "window.location.href='".$data['botones']['nuevo']['url']."'";
+    $nuevoEvento = $data['botones']['nuevo']['evento'] ?? "onclick";
+    $nuevoFuncion = $data['botones']['nuevo']['funcion'] ?? "window.location.href='" . $data['botones']['nuevo']['url'] . "'";
 
-    $guardarEvento = isset($data['botones']['guardar']['evento']) ?  $data['botones']['guardar']['evento'] : "@click";
-    $guardarFuncion = isset($data['botones']['guardar']['funcion']) ?  $data['botones']['guardar']['funcion'] : "window.location.href='".$data['botones']['guardar']['url']."'";
+    $guardarEvento = $data['botones']['guardar']['evento'] ?? "@click";
+    $guardarFuncion = $data['botones']['guardar']['funcion'] ?? "window.location.href='" . $data['botones']['guardar']['url'] . "'";
 
-    $buscarEvento = isset($data['botones']['buscar']['evento']) ?  $data['botones']['buscar']['evento'] : "onclick";
-    $buscarFuncion = isset($data['botones']['buscar']['funcion']) ?  $data['botones']['buscar']['funcion'] : "window.location.href='".$data['botones']['buscar']['url']."'";
+    $buscarEvento = $data['botones']['buscar']['evento'] ?? "onclick";
+    $buscarFuncion = $data['botones']['buscar']['funcion'] ?? "window.location.href='" . $data['botones']['buscar']['url'] . "'";
 
-    $pdfEvento = isset($data['botones']['pdf']['evento']) ?  $data['botones']['pdf']['evento'] : "@click";
-    $pdfFuncion = isset($data['botones']['pdf']['funcion']) ?  $data['botones']['pdf']['funcion'] : "window.location.href='".$data['botones']['pdf']['url']."'";
+    $pdfEvento = $data['botones']['pdf']['evento'] ?? "@click";
+    $pdfFuncion = $data['botones']['pdf']['funcion'] ?? "window.location.href='" . $data['botones']['pdf']['url'] . "'";
 
-    $excelEvento = isset($data['botones']['excel']['evento']) ?  $data['botones']['excel']['evento'] : "@click";
-    $excelFuncion = isset($data['botones']['excel']['funcion']) ?  $data['botones']['excel']['funcion'] : "window.location.href='".$data['botones']['excel']['url']."'";
+    $excelEvento = $data['botones']['excel']['evento'] ?? "@click";
+    $excelFuncion = $data['botones']['excel']['funcion'] ?? "window.location.href='" . $data['botones']['excel']['url'] . "'";
 
-    $csvEvento = isset($data['botones']['csv']['evento']) ?  $data['botones']['csv']['evento'] : "@click";
-    $csvFuncion = isset($data['botones']['csv']['funcion']) ?  $data['botones']['csv']['funcion'] : "window.location.href='".$data['botones']['csv']['url']."'";
+    $csvEvento = $data['botones']['csv']['evento'] ?? "@click";
+    $csvFuncion = $data['botones']['csv']['funcion'] ?? "window.location.href='" . $data['botones']['csv']['url'] . "'";
 
-    $anularEvento = isset($data['botones']['anular']['evento']) ?  $data['botones']['anular']['evento'] : "@click";
-    $anularFuncion = isset($data['botones']['anular']['funcion']) ?  $data['botones']['anular']['funcion'] : "window.location.href='".$data['botones']['anular']['url']."'";
+    $anularEvento = $data['botones']['anular']['evento'] ?? "@click";
+    $anularFuncion = $data['botones']['anular']['funcion'] ?? "window.location.href='" . $data['botones']['anular']['url'] . "'";
 
-    $estadoEvento = isset($data['botones']['estado']['evento']) ?  $data['botones']['estado']['evento'] : "@click";
-    $estadoFuncion = isset($data['botones']['estado']['funcion']) ?  $data['botones']['estado']['funcion'] : "window.location.href='".$data['botones']['estado']['url']."'";
+    $estadoEvento = $data['botones']['estado']['evento'] ?? "@click";
+    $estadoFuncion = $data['botones']['estado']['funcion'] ?? "window.location.href='" . $data['botones']['estado']['url'] . "'";
 
     
-    $reflejarEvento = isset($data['botones']['reflejar']['evento']) ?  $data['botones']['reflejar']['evento'] : "@click";
-    $reflejarFuncion = isset($data['botones']['reflejar']['funcion']) ?  $data['botones']['reflejar']['funcion'] : "window.location.href='".$data['botones']['reflejar']['url']."'";
+    $reflejarEvento = $data['botones']['reflejar']['evento'] ?? "@click";
+    $reflejarFuncion = $data['botones']['reflejar']['funcion'] ?? "window.location.href='" . $data['botones']['reflejar']['url'] . "'";
 
     if(isset($data['botones']['ventana']['url'])){
         $nuevaVentana = $data['botones']['ventana']['url'];

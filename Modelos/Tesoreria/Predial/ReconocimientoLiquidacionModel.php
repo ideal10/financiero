@@ -6,7 +6,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
     private $strVigencia;
     private $strTercero;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->intComp = 1;
         $this->strTercero = configBasica()['nit'];

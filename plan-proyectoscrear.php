@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -45,11 +45,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:4.5cm;">:. ID:</td>
-				<td><input type="text" id="idproy" name="idproy" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[idproy]; ?>" /></td>
+				<td><input type="text" id="idproy" name="idproy" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['idproy']; ?>" /></td>
 				<td class="saludo1" style="width:3cm;">:. Cod. Proyecto:</td>
-				<td><input type="text" id="codigoproy" name="codigoproy" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[codigoproy]; ?>" /></td>
+				<td><input type="text" id="codigoproy" name="codigoproy" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codigoproy']; ?>" /></td>
 				<td class="saludo1" style="width:3cm;">Nombre:</td>
-				<td colspan="3"><input type="text" name="nproyecto" value="<?php echo $_POST[nproyecto]; ?>" style="width:100%;" /></td>
+				<td colspan="3"><input type="text" name="nproyecto" value="<?php echo $_POST['nproyecto']; ?>" style="width:100%;" /></td>
 			</tr>
 			<?php
 			$sqln = "SELECT nombre, orden FROM plannivelespd WHERE estado='S' ORDER BY orden";
@@ -60,8 +60,8 @@ date_default_timezone_set("America/Bogota");
 				if (strcmp($wres[0], 'INDICADORES') != 0) {
 					if ($wres[1] == 1) {
 						$buspad = '';
-					} elseif ($_POST[arrpad][($j - 1)] != "") {
-						$buspad = $_POST[arrpad][($j - 1)];
+					} elseif ($_POST['arrpad'][($j - 1)] != "") {
+						$buspad = $_POST['arrpad'][($j - 1)];
 					} else {
 						$buspad = '';
 					}
@@ -76,19 +76,19 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM presuplandesarrollo WHERE padre='$buspad'  ORDER BY codigo";
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						if ($row[0] == $_POST[niveles][$j]) {
-							$_POST[arrpad][$j] = $row[0];
-							$_POST[nmeta] = $row[0];
-							$_POST[meta] = $row[1];
+						if ($row[0] == $_POST['niveles'][$j]) {
+							$_POST['arrpad'][$j] = $row[0];
+							$_POST['nmeta'] = $row[0];
+							$_POST['meta'] = $row[1];
 							echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 						} else {
 							echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 						}
 					}
 					echo "</select>
-													<input type='hidden' name='arrpad[$j]' value='" . $_POST[arrpad][$j] . "' >
-													<input type='hidden' name='meta' value='" . $_POST[meta] . "' >
-													<input type='hidden' name='nmeta' value='" . $_POST[nmeta] . "' >
+													<input type='hidden' name='arrpad[$j]' value='" . $_POST['arrpad'][$j] . "' >
+													<input type='hidden' name='meta' value='" . $_POST['meta'] . "' >
+													<input type='hidden' name='nmeta' value='" . $_POST['nmeta'] . "' >
 												</td>";
 					$n++;
 					if ($n > 1) {

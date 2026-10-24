@@ -31,9 +31,9 @@
         public function show(string $search,string $fechaInicio, string $fechaFinal,int $currentPage){
 
             if($fechaInicio !="" && $fechaFinal ==""){
-                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+                $arrResponse = ["status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
             }elseif($fechaInicio =="" && $fechaFinal !=""){
-                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+                $arrResponse = ["status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
             }else{
                 $dateRange ="";
                 $perPage = 200;
@@ -76,7 +76,7 @@
                 OR resolucion LIKE '$search%' OR valor_deuda LIKE '$search%'
                 OR valor_pagar LIKE '$search%') $dateRange")->fetch_assoc()['total']);
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-                $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+                $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

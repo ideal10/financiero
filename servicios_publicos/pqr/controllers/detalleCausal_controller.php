@@ -7,9 +7,9 @@
 
         public function get_data_create() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "tiposCausales" => $this->buscaTipoCausales()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -32,31 +32,31 @@
                         $request = $this->insertaDatos($tipoCausalId, $codigo, $nombre, $descripcion, $ac, $alc, $aseo);
 
                         if ($request > 0) {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => true,
                                 "msg" => "Guardado de detalle de causal con exito",
                                 "id" => $request
-                            );
+                            ];
                         }
                         else {
-                            $arrResponse = array(
+                            $arrResponse = [
                                 "status" => false,
                                 "msg" => "Error en guardado, vuelva a intentarlo"
-                            );
+                            ];
                         }
                     }
                     else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Código ya esta en uso"
-                        );
+                        ];
                     }
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Datos no encontrados, vuelve a intentar"
-                    );
+                    ];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -67,10 +67,10 @@
 
         public function get_data_search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "data" => $this->buscaDatosGuardados()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -80,11 +80,11 @@
             if (!empty($_SESSION)) {
                 $id = intval($_POST["id"]);
 
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => true,
                     "tiposCausales" => $this->buscaTipoCausales(),
                     "data" => $this->buscaInformacionEditar($id)
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -106,16 +106,16 @@
                 $request = $this->actualizaDatos($id, $tipoCausalId, $codigo, $nombre, $descripcion, $ac, $alc, $aseo);
 
                 if ($request > 0) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Guardado de detalle de causal con exito"
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error en guardado, vuelva a intentarlo"
-                    );
+                    ];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

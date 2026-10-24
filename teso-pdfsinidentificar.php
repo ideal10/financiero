@@ -11,7 +11,7 @@
 	{
 
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -69,7 +69,7 @@
 
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 
 			$this->SetY(-15);

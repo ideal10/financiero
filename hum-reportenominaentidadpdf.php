@@ -27,7 +27,7 @@
 			$fechaul->modify('last day of this month');
 			$ultfecha=$fechaul->format('d-m-Y');
 			$pirfecha=date('d-m-Y',strtotime($varfecha));
-			
+
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -89,10 +89,10 @@ EOD;
 			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 			//$this->SetY(-13);
 			$this->Cell(0, 3, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-		
+
 	$pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 
 	// set document information
@@ -106,9 +106,9 @@ EOD;
 	$pdf->SetFooterMargin(35);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 35);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -313,7 +313,7 @@ EOD;
 	$pdf->Line(50,$v,160,$v);
 	$pdf->Cell(190,4,''.$ppto,0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(190,4,''.$cargo,0,0,'C',false,0,0,false,'T','C');
-	
+
 	// ---------------------------------------------------------
 	$pdf->Output('hum-reportenominaentidad.pdf', 'I');//Close and output PDF document
 ?>

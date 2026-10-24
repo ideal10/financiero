@@ -8,14 +8,14 @@
 
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("clases" => $this->clases(), "grupos" => $this->grupos());
+                $arrResponse = ["clases" => $this->clases(), "grupos" => $this->grupos()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
 
         public function get_search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("clases" => $this->clases(), "grupos" => $this->grupos(), "tipos" => $this->tipos());
+                $arrResponse = ["clases" => $this->clases(), "grupos" => $this->grupos(), "tipos" => $this->tipos()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -32,18 +32,18 @@
                             if ($this->validaCodClase($data["tipoId"]) == 0) {
                                 $resp = $this->insertClase($data["tipoId"], $data["nameTipo"]);
                                 if ($resp >= 0) {
-                                    $arrResponse = array("status" => true, "msg" => "Guardado con exito");    
+                                    $arrResponse = ["status" => true, "msg" => "Guardado con exito"];    
                                 }
                                 else {
-                                    $arrResponse = array("status" => false, "msg" => "Error en guardado contacte con soporte");    
+                                    $arrResponse = ["status" => false, "msg" => "Error en guardado contacte con soporte"];    
                                 }
                             }
                             else {
-                                $arrResponse = array("status" => false, "msg" => "El código de clase de activo ya existe, elige otro código");
+                                $arrResponse = ["status" => false, "msg" => "El código de clase de activo ya existe, elige otro código"];
                             }
                         }
                         else {
-                            $arrResponse = array("status" => false, "msg" => "El código de clase deben ser numérica y debe tener 1 digito");    
+                            $arrResponse = ["status" => false, "msg" => "El código de clase deben ser numérica y debe tener 1 digito"];    
                         }
                     }
                     else if ($tipoCreate == 2) {
@@ -51,18 +51,18 @@
                             if ($this->validaCodGrupo($data["claseId"], $data["tipoId"]) == 0) {
                                 $resp = $this->insertGrupo($data["tipoId"], $data["nameTipo"], $data["claseId"]);
                                 if ($resp >= 0) {
-                                    $arrResponse = array("status" => true, "msg" => "Guardado con exito");    
+                                    $arrResponse = ["status" => true, "msg" => "Guardado con exito"];    
                                 }
                                 else {
-                                    $arrResponse = array("status" => false, "msg" => "Error en guardado contacte con soporte");    
+                                    $arrResponse = ["status" => false, "msg" => "Error en guardado contacte con soporte"];    
                                 }
                             }
                             else {
-                                $arrResponse = array("status" => false, "msg" => "El código de grupo de activo ya existe, elige otro código");
+                                $arrResponse = ["status" => false, "msg" => "El código de grupo de activo ya existe, elige otro código"];
                             }
                         }
                         else {
-                            $arrResponse = array("status" => false, "msg" => "El código de grupo deben ser numérica y debe tener 2 digitos");    
+                            $arrResponse = ["status" => false, "msg" => "El código de grupo deben ser numérica y debe tener 2 digitos"];    
                         }
                     }
                     else {
@@ -70,18 +70,18 @@
                             if ($this->validaCodTipo($data["claseId"], $data["grupoId"], $data["tipoId"]) == 0) {
                                 $resp = $this->insertTipo($data);
                                 if ($resp >= 0) {
-                                    $arrResponse = array("status" => true, "msg" => "Guardado con exito");    
+                                    $arrResponse = ["status" => true, "msg" => "Guardado con exito"];    
                                 }
                                 else {
-                                    $arrResponse = array("status" => false, "msg" => "Error en guardado contacte con soporte");    
+                                    $arrResponse = ["status" => false, "msg" => "Error en guardado contacte con soporte"];    
                                 }
                             }
                             else {
-                                $arrResponse = array("status" => false, "msg" => "El código de tipo de activo ya existe, elige otro código");
+                                $arrResponse = ["status" => false, "msg" => "El código de tipo de activo ya existe, elige otro código"];
                             }
                         }
                         else {
-                            $arrResponse = array("status" => false, "msg" => "El código de tipo deben ser numérica y debe tener 3 digitos");    
+                            $arrResponse = ["status" => false, "msg" => "El código de tipo deben ser numérica y debe tener 3 digitos"];    
                         }
                     }                    
                 }
@@ -107,10 +107,10 @@
                     $resp = $this->insertValue($data);
 
                     if ($resp >= 0) {
-                        $arrResponse = array("status" => true, "msg" => "Valor editado con exito"); 
+                        $arrResponse = ["status" => true, "msg" => "Valor editado con exito"]; 
                     }
                     else {
-                        $arrResponse = array("status" => false, "msg" => "Error en guardado, intente nuevamente");
+                        $arrResponse = ["status" => false, "msg" => "Error en guardado, intente nuevamente"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

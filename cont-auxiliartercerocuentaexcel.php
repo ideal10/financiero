@@ -38,11 +38,11 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:L3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -55,14 +55,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:L1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:L2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:L3')->applyFromArray($borders);
@@ -79,7 +79,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('K')->setWidth(38);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('L')->setWidth(21);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array("FECHA","TIPO COMP","No COMP","CC","CUENTA","CONCEPTO","TERCERO","NOMBRE TERCERO","SALDO INICIAL","DEBITOS","CREDITOS","SALDO"),NULL,'A3');
+	$objWorksheet->fromArray(["FECHA","TIPO COMP","No COMP","CC","CUENTA","CONCEPTO","TERCERO","NOMBRE TERCERO","SALDO INICIAL","DEBITOS","CREDITOS","SALDO"],NULL,'A3');
 	$cont=3;
 	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
 	if (($gestor = fopen($namearch, "r")) !== FALSE) 
@@ -89,7 +89,7 @@
 			if($cont!=3)
 			{
 				$nc=buscatercero($datos[6]);
-				$objWorksheet->fromArray(array($datos[0],$datos[1],$datos[2],$datos[3],$datos[4],$datos[5],$datos[6],$nc,$datos[8],$datos[9],$datos[10],$datos[11]),NULL,"A$cont");
+				$objWorksheet->fromArray([$datos[0],$datos[1],$datos[2],$datos[3],$datos[4],$datos[5],$datos[6],$nc,$datos[8],$datos[9],$datos[10],$datos[11]],NULL,"A$cont");
 				$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 				$objPHPExcel->getActiveSheet()->getStyle("I$cont:L$cont")->getNumberFormat()
 				->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

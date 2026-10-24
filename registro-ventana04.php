@@ -40,14 +40,14 @@ $linkbd = conectar_bd();
 <body>
     <form name="form2" action="" method="post">
         <?php
-        if ($_POST[oculto] == '') {
-            $_POST[vigencia] = $_GET[vigencia];
-            $_POST[numpos] = 0;
-            $_POST[numres] = 10;
-            $_POST[nummul] = 0;
-            $_POST[objeto] = $_GET[objeto];
-            $_POST[nobjeto] = $_GET[nobjeto];
-            $_POST[vobjeto] = $_GET[vobjeto];
+        if ($_POST['oculto'] == '') {
+            $_POST['vigencia'] = $_GET['vigencia'];
+            $_POST['numpos'] = 0;
+            $_POST['numres'] = 10;
+            $_POST['nummul'] = 0;
+            $_POST['objeto'] = $_GET['objeto'];
+            $_POST['nobjeto'] = $_GET['nobjeto'];
+            $_POST['vobjeto'] = $_GET['vobjeto'];
         }
         ?>
         <table class="inicio" style="width:99.4%;">
@@ -59,22 +59,22 @@ $linkbd = conectar_bd();
             <tr>
                 <td class="saludo1" style="width:3.5cm;">:: Numero Registro:</td>
                 <td>
-                    <input type="search" name="numero" value="<?php echo $_POST[numero]; ?>" />
+                    <input type="search" name="numero" value="<?php echo $_POST['numero']; ?>" />
                     <input type="button" name="bboton" onClick="limbusquedas();"
                         value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                 </td>
             </tr>
         </table>
-        <input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia] ?>" />
+        <input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" />
         <input type="hidden" name="oculto" id="oculto" value="1">
-        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
         <div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
             <?php
             $crit1 = "";
             $crit2 = "";
-            if ($_POST[numero] != "") {
+            if ($_POST['numero'] != "") {
                 $crit1 = " and (pptorp.consvigencia like '%$_POST[numero]%') ";
             }
             $crit2 = " and  pptorp.vigencia=$_POST[vigencia] and  pptocdp.vigencia=$_POST[vigencia]";
@@ -95,10 +95,10 @@ $linkbd = conectar_bd();
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
             while ($row = mysql_fetch_row($resp)) {
-                $saldoRP = generaSaldoRP($row[1], $_POST[vigencia]);
+                $saldoRP = generaSaldoRP($row[1], $_POST['vigencia']);
                 if ($saldoRP != 0) {
                     $detalle = $row[2];
-                    $con2 = $con + $_POST[numpos];
+                    $con2 = $con + $_POST['numpos'];
                     echo "
                         <tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]', '$_POST[objeto]', '$_POST[nobjeto]', '$_POST[vobjeto]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con2</td>

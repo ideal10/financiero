@@ -97,7 +97,7 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 $pdf->setBarcode(date('Y-m-d H:i:s'));
 // define barcode style
 $pdf->SetFooterMargin(15);
-$style = array(
+$style = [
     'position' => 'C',
     'align' => 'C',
     'stretch' => false,
@@ -106,13 +106,13 @@ $style = array(
     'border' => false,
     'hpadding' => 'auto',
     'vpadding' => 'auto',
-    'fgcolor' => array(0, 0, 0),
+    'fgcolor' => [0, 0, 0],
     'bgcolor' => false, //array(255,255,255),
     'text' => false,
     'font' => 'helvetica',
     'fontsize' => 8,
     'stretchtext' => 4
-);
+];
 
 $pdf->AddPage();
 
@@ -290,7 +290,7 @@ $pdf->SetX(81);
 $pdf->Cell(40, 4, 'HASTA', 0, 0, 'C');
 $pdf->Cell(40, 4, $_POST['fecha'], 0, 0, 'C');
 $pdf->Cell(40, 4, number_format(($_POST['saldopagar'] + $vcobrorecibo), 2, ',', '.'), 0, 0, 'C');
-$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 // EAN 13
 $pdf->ln(4);
 //$pdf->Cell(0, 0, 'EAN 13', 0, 1);
@@ -302,7 +302,7 @@ $pdf->Cell(190, 2, ('Copia Banco'), 0, 1, 'C');
 
 $pdf->Line(10, 160, 200, 160);
 //*****************************************************************************************************************************
-$pdf->SetLineStyle(array('width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+$pdf->SetLineStyle(['width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 $pdf->SetFont('dejavusans', '', 6);
 $pdf->SetY(218);
 $pdf->Cell(190, 5, $rs, 0, 0, 'C');
@@ -338,7 +338,7 @@ $pdf->Cell(40, 4, $_POST['fecha'], 0, 0, 'C');
 $pdf->Cell(40, 4, number_format(($_POST['saldopagar'] + $vcobrorecibo), 2, ',', '.'), 0, 0, 'C');
 //*****************************************************************************************************************************
 // EAN 13
-$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 $pdf->Line(10, 215, 200, 215);
 $pdf->ln(5);
 //$pdf->Cell(0, 0, 'EAN 13', 0, 1);

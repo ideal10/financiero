@@ -14,12 +14,12 @@
 
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getActiveSheet()->getStyle('A:E')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
@@ -65,15 +65,15 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
 
     $objPHPExcel->getActiveSheet()->getStyle('A1:K1')->applyFromArray($borders);
 

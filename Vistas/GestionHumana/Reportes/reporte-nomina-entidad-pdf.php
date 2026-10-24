@@ -131,9 +131,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();
@@ -162,15 +162,13 @@
                         $tipoDatoActual = $data['tipo_dato'];
                         
                         // Inicializar el grupo si no existe
-                        if (!isset($datosPorTipo[$tipoDatoActual])) {
-                            $datosPorTipo[$tipoDatoActual] = [
-                                'nit' => $arrConfig['nit'],
-                                'razonsocial' => $arrConfig['razonsocial'],
-                                'tipo_dato' => $tipoDatoActual,
-                                'detalles' => [],
-                                'total_tipo' => 0
-                            ];
-                        }
+                        $datosPorTipo[$tipoDatoActual] ??= [
+                            'nit' => $arrConfig['nit'],
+                            'razonsocial' => $arrConfig['razonsocial'],
+                            'tipo_dato' => $tipoDatoActual,
+                            'detalles' => [],
+                            'total_tipo' => 0
+                        ];
                     }
                     
                     if ($data['tipo'] == 'det' && !empty($tipoDatoActual)) {

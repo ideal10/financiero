@@ -197,9 +197,9 @@ EOD;
 	$pdf->SetHeaderMargin(101);
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 10);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+	if (@file_exists(__DIR__.'/lang/spa.php'))
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();

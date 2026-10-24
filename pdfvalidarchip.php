@@ -36,7 +36,7 @@ class MYPDF extends TCPDF
         $this->SetX(35);
         $this->Cell(149, 14, "VALIDAR SALDOS CHIP", 0, 0, 'C');
 
-        $arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+        $arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
         $this->SetY(27);
         $this->SetX(35);
         $this->Cell(149, 14, 'Trimestre: ' . $arrper[$_POST['nperiodo']] . ' - Vigencia: ' . $_POST['vigencias'], 0, 0, 'C');
@@ -96,7 +96,7 @@ class MYPDF extends TCPDF
 
     }
 }
-$arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+$arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
 if ($_POST['nperiodo'] < 4) {
     $trimchip = $_POST['nperiodo'] - 1;
     $vigchip = $_POST['vigencias'];

@@ -41,9 +41,9 @@
                     $request['consecutivo'] = $this->selectMax();
                     $request['recibo'] = $data;
                     $request['cuentas'] = $this->selectCuentas();
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$this->selectMax());
+                    $arrResponse = ["status"=>false,"data"=>$this->selectMax()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -55,13 +55,13 @@
                 $arrData = json_decode($data,true);
                 //dep($_SESSION);exit;
                 if(empty($arrData['viejo']['ncuentaban']) || empty($arrData['nuevo']['ncuentaban']) || empty($arrData['razon'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->updateData($arrData);
                     if(is_numeric($request) && $request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -103,7 +103,7 @@
             WHERE r.estado !='' AND r.id_recibos = '$codigo'";
             $request= mysqli_query($this->linkbd,$sql)->fetch_assoc();
             if(!empty($request)){
-                $tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+                $tipos=['Predial','Industria y Comercio','Otros Recaudos'];
                 $request['estado'] = $request['estado'] =="S" ? "Activo" : "Inactivo";
                 $idRecaudo = $request['id_recaudo'];
 
@@ -112,10 +112,10 @@
                 if($request['tipo']==2){$sqlrt="select tercero from tesoindustria where $idRecaudo=tesoindustria.id_industria";}
                 if($request['tipo']==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$idRecaudo";}
                 $tercero = mysqli_query($this->linkbd,$sqlrt)->fetch_assoc()['tercero'];
-                $request['tercero'] = array(
+                $request['tercero'] = [
                     "documento"=>$tercero,
                     "nombre"=>$this->selectTercero($tercero)
-                );
+                ];
                 $request['tipo_texto'] = $tipos[$request['tipo']-1];
                 $request['valor'] = '$'.number_format($request['valor'],0,",",".");
                 $request['detalle'] = $this->selectReciboDetalle($request['id_recibos']);

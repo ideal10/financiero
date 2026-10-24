@@ -6,7 +6,7 @@ class PagoTercerosModel extends Mysql
     private $comprobante;
     private $cuenta;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
 
@@ -295,12 +295,12 @@ class PagoTercerosModel extends Mysql
             $startPage = max(1, $totalPages - CANT_BTNS + 1);
         }
         $limitPages = min($startPage + CANT_BTNS, $totalPages + 1);
-        $arrResponse = array(
+        $arrResponse = [
             "data" => $request,
             "start_page" => $startPage,
             "limit_page" => $limitPages,
             "total_pages" => $totalPages
-        );
+        ];
 
         return $arrResponse;
     }
@@ -361,9 +361,7 @@ class PagoTercerosModel extends Mysql
                     $destino = "Otros";
                 }
                 
-                $detRetenciones = array_filter($detalle,function($e) use($key) {
-                    return $e["tipo"]."-".$e["movimiento"] == $key;
-                });
+                $detRetenciones = array_filter($detalle,fn($e) => $e["tipo"]."-".$e["movimiento"] == $key);
 
                 $total = 0;
                 foreach($detRetenciones as &$ret){

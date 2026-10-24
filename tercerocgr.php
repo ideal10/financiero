@@ -7,7 +7,7 @@ require"../../funciones.inc";
 	
 	
 	while ($row = mysql_fetch_array($result)) {
-		$data[] = @Array("codigo" => "$row[0]", "nombre" => utf8_encode($row[1]));
+		$data[] = @["codigo" => "$row[0]", "nombre" => utf8_encode($row[1])];
 	}	
 	echo json_encode($data);
 

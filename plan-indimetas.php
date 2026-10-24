@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $linkbd = conectar_bd();
 $scroll = $_GET['scrtop'];
@@ -99,8 +99,8 @@ $padret = "'" . $_GET['padret'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -124,22 +124,22 @@ $padret = "'" . $_GET['padret'] . "'";
 		<td colspan="3" class="tablaprin">
 			<?php
 			$linkbd = conectar_bd();
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			/*$sqlr="select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S' order by VALOR_INICIAL";
 $res=mysql_query($sqlr,$linkbd);
 while ($row =mysql_fetch_row($res)) 
 {*/
-			$_POST[vigenciai] = $vigini;
-			$_POST[vigenciaf] = $vigfin;
-			$_POST[codigo] = $idcta;
+			$_POST['vigenciai'] = $vigini;
+			$_POST['vigenciaf'] = $vigfin;
+			$_POST['codigo'] = $idcta;
 			//}
 
 			?>
 			<?php
-			if ($_POST[oculto] == 2) {
-				$tam = count($_POST[mmeta]);
+			if ($_POST['oculto'] == 2) {
+				$tam = count($_POST['mmeta']);
 				for ($i = 0; $i < $tam; $i++) {
-					$sqlu = "update planmetasindicadores set valorejecutado='" . $_POST[mindi][$i] . "' where id='" . $_POST[valid][$i] . "'";
+					$sqlu = "update planmetasindicadores set valorejecutado='" . $_POST['mindi'][$i] . "' where id='" . $_POST['valid'][$i] . "'";
 					$resu = mysql_query($sqlu, $linkbd);
 				}
 			}
@@ -151,13 +151,13 @@ while ($row =mysql_fetch_row($res))
 				</div>
 			</div>
 			<form name="form2" method="post">
-				<input type="hidden" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai] ?>">
-				<input type="hidden" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf] ?>">
+				<input type="hidden" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai'] ?>">
+				<input type="hidden" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf'] ?>">
 				<table class="inicio" align="center">
 					<tr>
 						<td class="titulos" colspan="1">:: Plan de Desarrollo
 							<input name="oculto" type="hidden" value="1">
-							<input name="codigo" id="codigo" type="hidden" value="<?php echo $_POST[codigo]; ?>">
+							<input name="codigo" id="codigo" type="hidden" value="<?php echo $_POST['codigo']; ?>">
 						</td>
 						<td class="cerrar"><a href="plan-principal.php">Cerrar</a></td>
 					</tr>
@@ -166,7 +166,7 @@ while ($row =mysql_fetch_row($res))
 					<?php
 					$i = 0;
 					echo "<table class='inicio'>";
-					for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+					for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 						echo "<tr>
 					<td class='titulos' colspan='5'>Vigencia $x<input type='hidden' name='vigenciasm[]' value='$x'></td>
 				</tr>
@@ -180,19 +180,19 @@ while ($row =mysql_fetch_row($res))
 						$sqlp = "SELECT presuplandesarrollo.codigo, presuplandesarrollo.nombre, planmetasindicadores.id, planmetasindicadores.valorprogramado, planmetasindicadores.valorejecutado FROM presuplandesarrollo INNER JOIN planmetasindicadores ON presuplandesarrollo.id=planmetasindicadores.codigo WHERE presuplandesarrollo.codigo='$_POST[codigo]' AND planmetasindicadores.vigencia='$x' AND planmetasindicadores.tipo='M'";
 						$resp = mysql_query($sqlp, $linkbd);
 						while ($wp = mysql_fetch_array($resp)) {
-							$_POST[mindi][$i] = $wp[4];
-							$_POST[pindi][$i] = ceil($wp[4] * 100 / $wp[3]);
+							$_POST['mindi'][$i] = $wp[4];
+							$_POST['pindi'][$i] = ceil($wp[4] * 100 / $wp[3]);
 							echo '<tr>
 						<td>' . $wp[0] . '</td>
 						<td>' . $wp[1] . '</td>
 						<td align="center">' . number_format($wp[3], 0, ',', '.') . '</td>
 						<td>
-							<input type="text" id="mindi' . $i . '" name="mindi[' . $i . ']" style="text-align:center;" value="' . $_POST[mindi][$i] . '" onkeyup="calPor(' . $i . ')" >
+							<input type="text" id="mindi' . $i . '" name="mindi[' . $i . ']" style="text-align:center;" value="' . $_POST['mindi'][$i] . '" onkeyup="calPor(' . $i . ')" >
 							<input type="hidden" id="mmeta' . $i . '" name="mmeta[' . $i . ']" value="' . $wp[3] . '">
 							<input type="hidden" id="valid' . $i . '" name="valid[' . $i . ']" value="' . $wp[2] . '">
 						</td>
 						<td>
-							<input type="text" id="pindi' . $i . '" name="pindi[' . $i . ']" style="text-align:center;" value="' . $_POST[pindi][$i] . '" readonly="">
+							<input type="text" id="pindi' . $i . '" name="pindi[' . $i . ']" style="text-align:center;" value="' . $_POST['pindi'][$i] . '" readonly="">
 						</td>
 					</tr>';
 							$i++;

@@ -135,11 +135,11 @@ class RecaudoDoce extends Controllers
             $dataCliente = $this->model->getDataCliente($requestEstado['id_cliente']);
             $valorFactura = $this->model->getValorFactura($numeroFactura);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "status" => true,
                 "data_cliente" => $dataCliente,
                 "valor_factura" => $valorFactura
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -197,11 +197,11 @@ class RecaudoDoce extends Controllers
         if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $consecutivo = $this->request['consecutivo'];
             $datosRecaudo = $this->model->getDatosRecaudoByConsecutivo($consecutivo);
-            $arrResponse = array(
+            $arrResponse = [
                 "status" => true,
                 "data_recaudo" => $datosRecaudo,
                 "consecutivos" => getConsecutivos('srvrecibo_caja', 'consecutivo')
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }
@@ -213,10 +213,10 @@ class RecaudoDoce extends Controllers
             $numeroFactura = $this->request['numero_factura'];
 
             $result = $this->model->updateAnularRecaudo($consecutivo, $numeroFactura);
-            $arrResponse = array(
+            $arrResponse = [
                 "status" => $result['status'],
                 "msg" => $result['msg']
-            );
+            ];
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }

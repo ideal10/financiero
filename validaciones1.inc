@@ -236,7 +236,7 @@ function buscar_barriodirecc($idcliente)
  	die("no se puede seleccionar bd");
  	$sqlr="Select barrio,direccion from servclientes where codigo='$idcliente'";
  	$res=mysql_query($sqlr,$conexion);
- 	$valor=array();
+ 	$valor=[];
 	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
  	return $valor;
 }
@@ -282,7 +282,7 @@ function buscar_intereses($codigo)
  //Eliminar de una digitacion los caracteres ", ', ;
  function eliminar_comillas($texto)
  {
-	 $norequeridos = array("\"", "'", ";");
+	 $norequeridos = ["\"", "'", ";"];
 	 $sincomillas=str_replace($norequeridos, "", $texto);
 	 return $sincomillas;	
  }

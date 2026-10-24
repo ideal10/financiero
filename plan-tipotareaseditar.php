@@ -328,7 +328,7 @@ $filtro = $_GET['filtro'];
 				<td class="saludo1">:&middot; Tipo de D&iacute;as:</td>
 				<td>
 					<select name="tipcal" id="tipcal" style="width:100%">
-						<option value="N" <?php if ($_POST[tipcal] == "N") {
+						<option value="N" <?php if ($_POST['tipcal'] == "N") {
 												echo "SELECTED ";
 											} ?>>....</option>
 						<?php

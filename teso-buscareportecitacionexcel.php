@@ -46,17 +46,17 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('E2', 'Dias mora');
 			
 $linkbd=conectar_bd();
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
 
 if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";

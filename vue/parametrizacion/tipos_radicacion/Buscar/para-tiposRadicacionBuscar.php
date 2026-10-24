@@ -33,7 +33,7 @@
 			$sql = "SELECT codigo, nombre, descripcion, dias, tdias, adjunto, clasificacion, estado FROM plantiporadicacion ORDER BY codigo ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
 			$total = count($request);
-			$tiposPQR = array( 
+			$tiposPQR = [ 
 				"N" => "N - Ninguno",
 				"P" => "P - Petición",
 				"Q" => "Q - Queja",
@@ -41,13 +41,13 @@
 				"S" => "S - Sugerencia",
 				"D" => "D - Denuncia",
 				"F" => "F - Felicitación"
-			);
+			];
 			for ($i = 0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] == "S" ? 1 : 0;
 				$request[$i]['is_yellow'] = $request[$i]['codigo'] == $_POST['id_gia'] ? 1 : 0;
 				$request[$i]['valAdjunto'] = $request[$i]['adjunto'] == "S" ? 'SI' : 'NO';
 				$request[$i]['tipoDias'] = $request[$i]['tdias'] == "H" ? 'HABILES' : 'CALENDARIO';
-				$request[$i]['tipoPQR'] = isset($tiposPQR[$request[$i]['clasificacion']]) ? $tiposPQR[$request[$i]['clasificacion']] : $request[$i]['clasificacion'];
+				$request[$i]['tipoPQR'] = $tiposPQR[$request[$i]['clasificacion']] ?? $request[$i]['clasificacion'];
 			}
 			return $request;
 		}
@@ -58,9 +58,9 @@
 				$sql = "UPDATE plantiporadicacion SET estado = '$estado' WHERE codigo = $id";
 				$request = mysqli_query($this->linkbd,$sql);
 				if($request == 1){
-					$arrResponse = array("status"=>true);
+					$arrResponse = ["status"=>true];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Error");
+					$arrResponse = ["status"=>false,"msg"=>"Error"];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

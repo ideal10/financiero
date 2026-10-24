@@ -1,6 +1,6 @@
 <?php
     class PlanDesarrolloModel extends Mysql{
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -10,13 +10,9 @@
             }
             $decoded = json_decode($raw, true);
             if(json_last_error() === JSON_ERROR_NONE && is_array($decoded)){
-                return array_values(array_filter(array_map('trim', $decoded), function($v){
-                    return $v !== '';
-                }));
+                return array_values(array_filter(array_map('trim', $decoded), fn($v) => $v !== ''));
             }
-            return array_values(array_filter(array_map('trim', explode(',', $raw)), function($v){
-                return $v !== '';
-            }));
+            return array_values(array_filter(array_map('trim', explode(',', $raw)), fn($v) => $v !== ''));
         }
 
         public function selectRepresentante(): string{
@@ -174,9 +170,7 @@
                 ];
             }
 
-            return $this->transaction(function() use ($id){
-                return $this->update("UPDATE plan_pdt SET estado = ? WHERE id = ?", ['N', $id]);
-            });
+            return $this->transaction(fn() => $this->update("UPDATE plan_pdt SET estado = ? WHERE id = ?", ['N', $id]));
         }
 
         public function selectDatos(int $id){

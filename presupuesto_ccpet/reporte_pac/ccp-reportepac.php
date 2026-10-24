@@ -6,7 +6,7 @@
     class ReporteController extends ReporteModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array("fuentes"=>$this->selectFuentes_1());
+                $arrResponse = ["fuentes"=>$this->selectFuentes_1()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -154,19 +154,19 @@
             die();
         }
         public function orderData($arrData){
-            $arrGastos = array(
+            $arrGastos = [
                 1=>"1 - Vigencia actual",
                 2=>"2 - Reservas",
                 3=>"3 - Cuentas por pagar",
                 4=>"4 - Vigencias futuras - vigencia actual",
                 5=>"5 - Vigencias futuras - reservas",
                 6=>"6 - Vigencias futuras - cuentas por pagar",
-            );
+            ];
             $arrTempFuentes = array_values(array_unique(array_column($arrData,"llave")));
             $arrTempData = [];
             foreach ($arrTempFuentes as $data) {
                 array_push($arrTempData,
-                    array_values(array_filter($arrData,function($e)use($data){return $data==$e['llave'];}))
+                    array_values(array_filter($arrData,fn($e) => $data==$e['llave']))
                 );
             }
             $arrData = $arrTempData;
@@ -184,18 +184,18 @@
                 }
                 $pagos = $pagos201-$pagos401;
                 $diferencia = $recaudos-$pagos;
-                array_push($arrTempData,array(
+                array_push($arrTempData,[
                     "nombre"=>$data[0]['nombre'],
                     "codigo"=>$data[0]['codigo'],
-                    "vigencia"=>isset($arrGastos[$data[0]['vigencia']]) ? $arrGastos[$data[0]['vigencia']] : "",
+                    "vigencia"=>$arrGastos[$data[0]['vigencia']] ?? "",
                     "recaudo"=>$recaudos,
                     "pago"=>$pagos,
                     "diferencia"=>$diferencia,
                     "diferencia_estado"=>$diferencia >= 0 ? 1 : 0,
                     "mes"=>$data[0]['mes'],
-                ));
+                ]);
             }
-            $arrData = array_values(array_filter($arrTempData,function($e){return $e['vigencia']!="";}));
+            $arrData = array_values(array_filter($arrTempData,fn($e) => $e['vigencia']!=""));
             return $arrData;
         }
     }

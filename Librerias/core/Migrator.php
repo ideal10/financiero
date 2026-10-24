@@ -135,7 +135,7 @@ class Migrator
                     if ($useTx && $this->con->inTransaction()) {
                         try {
                             $this->con->rollBack();
-                        } catch (\Throwable $rbEx) {
+                        } catch (\Throwable) {
                             // Ignorar si hubo commit implícito previo.
                         }
                     }
@@ -221,7 +221,7 @@ class Migrator
                 if ($useTx && $this->con->inTransaction()) {
                     try {
                         $this->con->rollBack();
-                    } catch (\Throwable $rbEx) {
+                    } catch (\Throwable) {
                         // Ignorar si hubo commit implícito previo.
                     }
                 }

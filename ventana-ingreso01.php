@@ -25,7 +25,7 @@
         	
             <table id='ventanamensaje1' class='inicio'>
                 <tr>
-                    <td class='titulos' style="text-align:center;width:100%"><?php echo $_GET[titulos];?></td>
+                    <td class='titulos' style="text-align:center;width:100%"><?php echo $_GET['titulos'];?></td>
                     <td class='saludo1'></td>
                 </tr>
             </table>

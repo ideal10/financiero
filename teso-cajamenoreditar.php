@@ -296,10 +296,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['objeto'] = $r[1];
 			$_POST['finaliza'] = $r[5];
 
-			$_POST['adetalle'] = array();
-			$_POST['acc'] = array();
-			$_POST['avalor'] = array();
-			$_POST['aiva'] = array();
+			$_POST['adetalle'] = [];
+			$_POST['acc'] = [];
+			$_POST['avalor'] = [];
+			$_POST['aiva'] = [];
 
 			$sqlr = "select * from tesocontabilizacajamenor_det where id_cajamenor=$_POST[codigo]";
 			$res = mysqli_query($linkbd_V7, $sqlr);

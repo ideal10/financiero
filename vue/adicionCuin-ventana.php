@@ -2,7 +2,7 @@
 require '../comun.inc';
 $linkbd = conectar_v7();
 
-$out = array('error' => false);
+$out = ['error' => false];
 $codigo = "";
 
 $action="show";
@@ -20,7 +20,7 @@ if(isset($_GET['codigo'])){
 if($action=='show'){ 
     $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -67,7 +67,7 @@ if($action=='search'){
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre, codigo_cuin) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
 	while($row=mysqli_fetch_row($res))
     {
@@ -84,7 +84,7 @@ if($action=='searchCuin'){
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre, codigo_cuin) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
 	while($row=mysqli_fetch_row($res))
     {

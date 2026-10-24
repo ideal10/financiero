@@ -12,7 +12,7 @@
         private $intEgreso;
         private $strFuente;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 

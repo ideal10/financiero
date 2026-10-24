@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -119,12 +119,12 @@ date_default_timezone_set("America/Bogota");
         $crit2 = " ";
         $crit3 = " ";
 
-        if ($_POST[consecutivo] != "")
-          $crit1 = " and pptoacuerdos.consecutivo like '%" . $_POST[consecutivo] . "%' ";
-        if ($_POST[acto] != "")
+        if ($_POST['consecutivo'] != "")
+          $crit1 = " and pptoacuerdos.consecutivo like '%" . $_POST['consecutivo'] . "%' ";
+        if ($_POST['acto'] != "")
           $crit2 = " and pptoacuerdos.numero_acuerdo like '%$_POST[acto]%' ";
-        if ($_POST[vigencia] != "")
-          $crit3 = " and pptoacuerdos.vigencia like '%" . $_POST[vigencia] . "%' ";
+        if ($_POST['vigencia'] != "")
+          $crit3 = " and pptoacuerdos.vigencia like '%" . $_POST['vigencia'] . "%' ";
 
         //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
         //if ($_POST[consecutivo]!="" or $_POST[acto]!="" or $_POST[vigencia]!="")

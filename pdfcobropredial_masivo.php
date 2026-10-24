@@ -13,7 +13,7 @@ class PDF extends FPDF
 {
 	
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -51,15 +51,15 @@ class PDF extends FPDF
 		$this->Cell(149,20,'LIQUIDACION OFICIAL DE IMPUESTO PREDIAL UNIFICADO',0,0,'C'); 
 		//************************************
 		$this->SetFont('Arial','B',10);
-		
+
 		$this->SetY(27);
 		$this->Cell(161.1);
 		$this->Cell(37.8,14,'','TL',0,'L');
-		
+
 		$this->SetY(28.5);
 		$this->Cell(161);
 		$this->Cell(38,5,'FECHA','B',0,'C');
-		
+
 		$this->SetY(34.5);
 		$this->Cell(161);
 		$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
@@ -69,19 +69,19 @@ class PDF extends FPDF
 		$this->Cell(50.2);
 
 		$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 
 		$this->SetFont('times','B',10);
 
 		$this->ln(2);
-					
+
 		//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -105,20 +105,20 @@ class PDF extends FPDF
 $pdf=new PDF('P','mm','Legal'); 
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
-$numresolucion=array();
-$fecha=Array();
-$totalpagar=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
+$numresolucion=[];
+$fecha=[];
+$totalpagar=[];
 	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
 	if($_POST['numresolucion']!=""){
@@ -171,7 +171,7 @@ for($v=0;$v<$disc;$v++)
 		//$actual=$_POST[vigencias][$v];
 	$nuevo=1;
 	}
-	
+
 	if($dcodcatas[$v]!=$actual)
 	{
 
@@ -179,7 +179,7 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
+
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
@@ -188,7 +188,7 @@ for($v=0;$v<$disc;$v++)
 			$direccion=$row[7];
 			$tercero=$row[5];
 			$ntercero=$row[6];
-			
+
  		}
 		$actual=$dcodcatas[$v];
 		$cont=$v;
@@ -210,7 +210,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetY(27);
 		$pdf->Cell(50.2);
 		$pdf->multiCell(110.7,7,'RESOLUCION No '.$numresolucion[$v].' DE '.$fecharesolucion[$v],'T','L');
-			
+
 		$posy=$pdf->GetY();
     	$pdf->SetY($posy+10);
 		$pdf->Cell(1);
@@ -235,7 +235,7 @@ for($v=0;$v<$disc;$v++)
 		$cont=$v;
 
 		$pdf->SetFont('Times','B',10);
-			
+
 		$posy=$pdf->GetY();
 	    $pdf->SetY($posy+10);
 		$pdf->SetFont('times','B',9);
@@ -318,7 +318,7 @@ QUINTO: NOTIFICASE de conformidad con lo dispuesto en los artículos 431 y subsi
 		$posy3=$pdf->GetY();
 		$pdf->Image('imagenes/firma_jein.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
-		
+
 
 	$nr=$nr+1;
 	}//fin de if

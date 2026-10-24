@@ -279,7 +279,7 @@ date_default_timezone_set("America/Bogota");
 		$oculto = $_POST['oculto'];
 		$sumaTotal = 0.0;
 		if ($correcto == 1) {
-			$_POST['tiporec'] = array();
+			$_POST['tiporec'] = [];
 			$tots = 0;
 			$sumad = 0;
 			$sumac = 0;

@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes());
+                $arrResponse = ["modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -18,9 +18,9 @@
             if (!empty($_SESSION)) {
                 $codigo = $_POST["codigo"];
                 if ($this->existe_producto($codigo) > 0) {
-                    $arrResponse = array("status" => true, "nombre" => $this->get_producto($codigo));
+                    $arrResponse = ["status" => true, "nombre" => $this->get_producto($codigo)];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Código UNSPSC no existe o no es un producto, verifique el código ingresado");
+                    $arrResponse = ["status" => false, "msg" => "Código UNSPSC no existe o no es un producto, verifique el código ingresado"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -54,9 +54,7 @@
                 $statusVigFuturas = $_POST["statusVigenciasFuturas"];
                 $responsable = $_POST["responsable"];
                 $productos = json_decode($_POST['productos'], true);
-                $codigos = array_map(function($producto) {
-                    return $producto['codigo'];
-                }, $productos);
+                $codigos = array_map(fn($producto) => $producto['codigo'], $productos);
                 $codigosString = implode("-", $codigos);
 
                 $data = [
@@ -76,9 +74,9 @@
                 ];
                 $resp = $this->insert_paa($data);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Guardado con exito", "id" => $resp);
+                    $arrResponse = ["status" => true, "msg" => "Guardado con exito", "id" => $resp];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -89,7 +87,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids());
+                $arrResponse = ["modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -111,9 +109,7 @@
                 $statusVigFuturas = $_POST["statusVigenciasFuturas"];
                 $responsable = $_POST["responsable"];
                 $productos = json_decode($_POST['productos'], true);
-                $codigos = array_map(function($producto) {
-                    return $producto['codigo'];
-                }, $productos);
+                $codigos = array_map(fn($producto) => $producto['codigo'], $productos);
                 $codigosString = implode("-", $codigos);
 
                 $data = [
@@ -133,9 +129,9 @@
                 ];
                 $resp = $this->update_paa($data, $id);
                 if ($resp > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Actualizado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Actualizado con exito"];
                 } else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

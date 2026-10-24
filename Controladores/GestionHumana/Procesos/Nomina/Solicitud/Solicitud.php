@@ -90,9 +90,9 @@
 
         public function getData(){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $arrData = array(
+                $arrData = [
                     "liquidaciones"=>$this->model->selectLiquidaciones()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -108,19 +108,19 @@
                     $arrParametros = HelperNomina::getParametrosNomina();
                     $codViatico = 17;
 
-                    $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
-                    $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
-                    $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
-                    $arrAlimento = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
+                    $arrSueldo = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sueldo']))[0];
+                    $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aprendiz_sena']))[0];
+                    $arrTransporte = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aux_transporte']))[0];
+                    $arrAlimento = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sub_alimentacion']))[0];
                     
-                    $arrPension = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
-                    $arrSalud = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
-                    $arrCcf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['cajacompensacion'];}))[0];
-                    $arrArl = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['arp'];}))[0];
-                    $arrIcbf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['icbf'];}))[0];
-                    $arrSena = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
-                    $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
-                    $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
+                    $arrPension = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"))[0];
+                    $arrSalud = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']))[0];
+                    $arrCcf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']))[0];
+                    $arrArl = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']))[0];
+                    $arrIcbf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']))[0];
+                    $arrSena = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']))[0];
+                    $arrEsap = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']))[0];
+                    $arrInst = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']))[0];
                     
                     $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];
@@ -223,20 +223,20 @@
                                 $total += $det['valor_aporte_inst'];
                             }
                         }
-                        array_push($arrCuentas,array(
+                        array_push($arrCuentas,[
                             "codigo"=>$cuenta['cuenta'],
                             "nombre"=>$cuenta['nombre'],
                             "tipo_pago"=>$cuenta['tipo_pago'],
                             "valor"=>$total,
-                        ));
+                        ]);
                         $intTotal+=$total;
                     }
-                    $arrCuentas = array_values(array_filter($arrCuentas,function($e){return $e['valor'] > 0;}));
-                    usort($arrCuentas, function($a,$b){return $a['tipo_pago'] > $b['tipo_pago'];});
+                    $arrCuentas = array_values(array_filter($arrCuentas,fn($e) => $e['valor'] > 0));
+                    usort($arrCuentas, fn($a, $b) => $a['tipo_pago'] > $b['tipo_pago']);
                     $arrLiquidacion['detalle'] = $arrCuentas;
-                    $arrResponse = array("status"=>true,"data"=>$arrLiquidacion,"total"=>$intTotal);
+                    $arrResponse = ["status"=>true,"data"=>$arrLiquidacion,"total"=>$intTotal];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La liquidación no existe!");
+                    $arrResponse = ["status"=>false,"msg"=>"La liquidación no existe!"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -246,7 +246,7 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($_POST['fecha'] || empty($_POST['liquidacion']))){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $intTotal = intval($_POST['total']);
                     $intLiquidacion = intval($_POST['liquidacion']);
@@ -270,15 +270,15 @@
                         if($opcion == 1){
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Crear",$request,"Solicitud cdp nomina","ccpet_funciones");
                             $this->model->insertDet($request,$arrData['detalle']);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Editar",$intConsecutivo,"Solicitud cdp nomina","ccpet_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intLiquidacion." ya tiene solicitud de cdp.");
+                        $arrResponse = ["status"=>false,"msg"=>"La liquidación ".$intLiquidacion." ya tiene solicitud de cdp."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -291,9 +291,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos());
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos()];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->model->selectConsecutivo()-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>$this->model->selectConsecutivo()-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -322,11 +322,11 @@
                 $request = $this->model->updateStatus($id);
                 if($request == 1){
                     insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Anular",$request,"Solicitud cdp nomina","ccpet_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else if($request == "existe"){
-                    $arrResponse = array("status"=>false,"msg"=>"La solicitud ya tiene cdp, deberá anularlo.");
+                    $arrResponse = ["status"=>false,"msg"=>"La solicitud ya tiene cdp, deberá anularlo."];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                    $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

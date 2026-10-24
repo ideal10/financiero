@@ -11,13 +11,13 @@
 				$restt = mysqli_query($linkbd,$sqltt);
 				$rowtt = mysqli_fetch_row($restt);
 				$unidadlocal = $rowtt[0];
-				$datosproceso1 = array();
+				$datosproceso1 = [];
 				$sql = "SELECT T1.id_trasladocab, T1.fecha, T1.ncuentaban1, T1.tipo_traslado, SUM(T1.valor), T2.concepto, T2.origen, T2.estado  FROM tesotraslados AS T1 INNER JOIN tesotraslados_cab AS T2 ON T1.id_trasladocab = T2.id_consignacion WHERE T1.fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."'GROUP BY T1.id_trasladocab ORDER BY T1.id_trasladocab DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					if($row[6] != ''){
 						$tipomoviento = $diferencia = $varcuenta = $vardebito = $varcredito = '';
-						$datos = array();
+						$datos = [];
 						$fechaorden = date('d/m/Y',strtotime($row[1]));
 						$varcuenta = '1110';
 						$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '10' AND numerotipo = '$row[0]'";
@@ -60,12 +60,12 @@
 				$out['datosproceso1'] = $datosproceso1;
 			}break;
 			case 'sel2':{
-				$datosproceso1 = array();
+				$datosproceso1 = [];
 				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado, ajuste FROM tesopagoterceros WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					$diferencia = $vardebito = $varcredito = '';
-					$datos = array();
+					$datos = [];
 					$fechaorden = date('d/m/Y',strtotime($row[1]));
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '12' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);
@@ -102,12 +102,12 @@
 				$out['datosproceso1'] = $datosproceso1;
 			}break;
 			case 'sel3':{
-				$datosproceso1 = array();
+				$datosproceso1 = [];
 				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado FROM tesopagotercerosvigant WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
 					$diferencia = $vardebito = $varcredito = '';
-					$datos = array();
+					$datos = [];
 					$fechaorden = date('d/m/Y',strtotime($row[1]));
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '15' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);

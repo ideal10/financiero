@@ -309,8 +309,8 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case '2': { //Recalcular los aportes Parafiscales
 							if ($_POST['varini'] != '') {
-								$pf[] = array();
-								$pfn[] = array();
+								$pf[] = [];
+								$pfn[] = [];
 								//**** carga parametros de nomina
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
 								$resptp = mysqli_query($linkbd, $sqlrtp);
@@ -588,7 +588,7 @@ date_default_timezone_set("America/Bogota");
 								$tarp = $rowtp[22];
 								$tsaludemr = $rowtp[23];
 								$tpensionemr = $rowtp[25];
-								$pfcp = array();
+								$pfcp = [];
 								$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 								$respg = mysqli_query($linkbd, $sqlrg);
 								$rowg = mysqli_fetch_row($respg);
@@ -703,7 +703,7 @@ date_default_timezone_set("America/Bogota");
 										$tipogasto = substr($datoscuenta[1], 0, 3);
 										$mediopago = 'CSF';
 										$viggasto = '1';
-										$parametros = array(
+										$parametros = [
 											'rubro' => $datoscuenta[1],
 											'fuente' => $datoscuenta[2],
 											'vigencia' => $vigencia,
@@ -713,7 +713,7 @@ date_default_timezone_set("America/Bogota");
 											'vigencia_gasto' => '1',
 											'codProyecto' => $numbpim,
 											'programatico' => $numindicador
-										);
+										];
 										$valsaldo = saldoPorRubro($parametros);
 										if ($valfuente > $valsaldo) {
 											$_POST['saldocuentas'] = "1";

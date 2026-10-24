@@ -273,11 +273,11 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	if ($_POST['chacuerdo'] == '2') {
-		$_POST['dcuentas'] = array();
-		$_POST['dncuetas'] = array();
-		$_POST['dingresos'] = array();
-		$_POST['dcdpgastos'] = array();
-		$_POST['dgastos'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuetas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dcdpgastos'] = [];
+		$_POST['dgastos'] = [];
 		$_POST['diferencia'] = 0;
 		$_POST['cuentagas'] = 0;
 		$_POST['cuentaing'] = 0;
@@ -581,18 +581,18 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<?php
 					if ($_POST['oculto'] == 1) {
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dgastos'] = array();
-						$_POST['dfuentes'] = array();
-						$_POST['dcfuentes'] = array();
-						$_POST['dindicador'] = array();
-						$_POST['dcindicador'] = array();
-						$_POST['dproyectos'] = array();
-						$_POST['medioPago'] = array();
-						$_POST['bpim'] = array();
-						$saldoscdpdet = array();
-						$valorcdpor = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dgastos'] = [];
+						$_POST['dfuentes'] = [];
+						$_POST['dcfuentes'] = [];
+						$_POST['dindicador'] = [];
+						$_POST['dcindicador'] = [];
+						$_POST['dproyectos'] = [];
+						$_POST['medioPago'] = [];
+						$_POST['bpim'] = [];
+						$saldoscdpdet = [];
+						$valorcdpor = [];
 						if ($_POST['nomina'] != '1') {
 							$sqlr = "Select * from ccpetcdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
 							$resp = mysqli_query($linkbd, $sqlr);
@@ -726,14 +726,14 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dgastos'] = array();
-					$_POST['dfuentes'] = array();
-					$_POST['dcfuentes'] = array();
-					$_POST['dindicador'] = array();
-					$_POST['dcindicador'] = array();
-					$_POST['medioPago'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dgastos'] = [];
+					$_POST['dfuentes'] = [];
+					$_POST['dcfuentes'] = [];
+					$_POST['dindicador'] = [];
+					$_POST['dcindicador'] = [];
+					$_POST['medioPago'] = [];
 					$sqlr = "Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] AND tipo_mov='201' order by CUENTA";
 					//echo $sqlr;
 					$resp = mysqli_query($linkbd, $sqlr);

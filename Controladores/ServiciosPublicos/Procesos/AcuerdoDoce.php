@@ -169,10 +169,10 @@ class AcuerdoDoce extends Controllers
         $numeroFactura = (int) $this->request['numero_factura'];
 
         $result = $this->model->anulaAcuerdo($consecutivo, $numeroFactura);
-        $arrResponse = array(
+        $arrResponse = [
             "status" => $result['status'],
             "msg" => $result['msg']
-        );
+        ];
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }
 
@@ -181,12 +181,12 @@ class AcuerdoDoce extends Controllers
         $consecutivo = (int) $this->request['consecutivo'];
         $datosAcuerdos = $this->model->getAcuerdoById($consecutivo);
         $mes = $this->model->getMesFactura($datosAcuerdos['numero_factura']);
-        $arrResponse = array(
+        $arrResponse = [
             "status" => true,
             "data" => $datosAcuerdos,
             "mes" => $mes['mes'],
             "consecutivos" => getConsecutivos('srvacuerdos_pago', 'id')
-        );
+        ];
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }
 }

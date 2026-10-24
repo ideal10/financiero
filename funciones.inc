@@ -70,8 +70,8 @@
 
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
-                $arrLega = array_values(array_filter($arrLegalizacion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
-                $arrDevo = array_values(array_filter($arrDevolucion,function($e) use($data){return $data['obligacion'] == $e['obligacion'];}));
+                $arrLega = array_values(array_filter($arrLegalizacion,fn($e) => $data['obligacion'] == $e['obligacion']));
+                $arrDevo = array_values(array_filter($arrDevolucion,fn($e) => $data['obligacion'] == $e['obligacion']));
                 $arrDet = [];
                 $totalValor = 0;
                 $totalPorcentaje = 0;
@@ -95,7 +95,7 @@
                 $data['detalle'] = $arrDet;
                 array_push($arrNewData,$data);
             }
-            $arrNewData = array_filter($arrNewData,function($e){return $e['total_porcentaje'] < 100;});
+            $arrNewData = array_filter($arrNewData,fn($e) => $e['total_porcentaje'] < 100);
             $flag = empty($arrNewData) ? false : true;
         }
         return $flag;
@@ -111,7 +111,7 @@
 	function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado = ''){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$ejecucionxcuenta = Array();
+		$ejecucionxcuenta = [];
 		$valCDP = $presuSalida = $presuDefinitivo = 0;
 		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 		$result = mysqli_query($linkbd,$queryPresupuesto);
@@ -371,7 +371,7 @@
 	function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$ejecucionxcuenta = Array();
+		$ejecucionxcuenta = [];
 		$sql = "SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
 		$res = mysqli_query($linkbd,$sql);
 		while ($row = mysqli_fetch_row($res)){
@@ -396,7 +396,7 @@
 	function generaReporteExternoIngreso($cuenta,$vigencia,$f1,$f2){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$ejecucionxcuenta = Array();
+		$ejecucionxcuenta = [];
 		$sqlr = "SELECT * FROM entidadesing WHERE  vigencia='$vigencia' AND cuenta='$cuenta' AND trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND fecha between '$f1' AND '$f2'";
 		$res = mysqli_query($linkbd,$sqlr);
 		while ($row = mysqli_fetch_row($res)){
@@ -410,7 +410,7 @@
 	function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vigenciari,$vigenciarf,$agregado){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$ejecucionxcuenta = Array();
+		$ejecucionxcuenta = [];
 		$presuDefinitivo = 0;
 		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 		$result = mysqli_query($linkbd,$queryPresupuesto);
@@ -548,7 +548,7 @@
 		$ejecucionxcuenta[6] = $totalCDPEnt;
 		$totalRPEnt = 0;
 		$totalRPSal = 0;
-		$arregloRP = Array();
+		$arregloRP = [];
 		$pos = 0;
 		$pos1 = 0;
 		if($regalias == 'S'){
@@ -649,10 +649,10 @@
 			if(mysqli_num_rows($result) == 0){echo "";}
 			else{
 				while($row = mysqli_fetch_array($result)){
-					$arregloEgresosNom[]=Array("id" => "$row[2]",
+					$arregloEgresosNom[]=["id" => "$row[2]",
 					"concepto" => "Egreso de nomina",
 					"valor" => "$row[4]",
-					"fecha" => "$row[3]");
+					"fecha" => "$row[3]"];
 				}
 			}
 		}
@@ -742,7 +742,7 @@
 		$sqlr = "select *from tesotasainteres where vigencia=".$vigusu;
 		$res = mysqli_query($linkbd,$sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -804,7 +804,7 @@
 		$sqlr = "select * from tesotasainteres where vigencia='$vigusu'";
 		$res = mysqli_query($linkbd,$sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -980,8 +980,8 @@
 			$valoringresos = 0;
 			$sidescuentos = 0;
 			//****buscar en el concepto del ingreso *******
-			$intereses = array();
-			$valoringreso = array();
+			$intereses = [];
+			$valoringreso = [];
 			//Inicializando intereses a cero
 			$intereses[0] = 0;
 			$intereses[1] = 0;
@@ -1500,7 +1500,7 @@
 			}
 			if($r[3]=="N"){
 				$tipopredio = $_POST['tipop'];
-				$arreglofinal[] = Array("catastro" => $r[1],
+				$arreglofinal[] = ["catastro" => $r[1],
 				"tercero" => $_POST['tercero'],
 				"ntercero" => $_POST['ntercero'],
 				"predial" => $predial,
@@ -1513,7 +1513,7 @@
 				"descuentos" => $tdescuentos,
 				"total" => $totalpagar,
 				"tipopredio" => $tipopredio,
-				"vigencia" => $r[0]);
+				"vigencia" => $r[0]];
 			}
 		}
 		//***terminacion campos
@@ -2901,15 +2901,11 @@
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
             if(!isset($arrModulo['niveles'])){
                 $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-                    return $e['id'] == $idModulo;
-                }))[0];
+                $arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
             }
         }else if(isset($_SESSION['permisos'])){
 			$idModulo = $_SESSION['permisos']['modulo'];
-			$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-				return $e['id'] == $idModulo;
-			}))[0];
+			$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
 		}else{
             $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
             foreach ($arrOpcionesPermisos as $permiso) {
@@ -2918,9 +2914,7 @@
 
 				if($rutaCoincidencia == $urlCoincidencia){
 					$idModulo = $permiso['modulo'];
-					$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-						return $e['id'] == $idModulo;
-					}))[0];
+					$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
 					break;
 				}
 			}
@@ -3127,7 +3121,7 @@
 	//FIN CARGA CUADRO DE TITULOS
 	//****BUSQUEDA RECURSIVA
 	function buscaplan($padre,$prioridad,$minimaprioridad,$color,$color2){
-		$tipo=array();
+		$tipo=[];
 		$tipo[0]="folder";
 		$tipo[1]="file";
 		$linkbd = conectar_v7();
@@ -3154,7 +3148,7 @@
 		}
 	}
 	function buscaplanedit($padre,$prioridad,$minimaprioridad,$color,$color2){
-		$tipo=array();
+		$tipo=[];
 		$tipo[0]="folder";
 		$tipo[1]="file";
 		$linkbd = conectar_v7();
@@ -3186,7 +3180,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
 		$resp2 = mysqli_query($linkbd,$sqlr);
-		$variable=array();
+		$variable=[];
 		while ($row=mysqli_fetch_row($resp2))
 		{
 			$variable[0]=$row[0];
@@ -3399,7 +3393,7 @@
 		$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%' and conceptoscontables_det.fechainicial='".$_POST['fechacausa']."'";
 		$res=mysqli_query($linkbd,$sqlr);
 		//echo "<br>".$sqlr;
-		$valor[]=array();
+		$valor[]=[];
 		$con=0;
 		while($r=mysqli_fetch_row($res))
 		{
@@ -3462,7 +3456,7 @@
 	function busca_cdpcontrato($cdp,$vigencia,$tipodoc){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$valor=array();
+		$valor=[];
 		$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
 		$res=mysqli_query($linkbd,$sqlr);
 		while($r=mysqli_fetch_row($res)){$proceso=$r[0];}
@@ -3871,7 +3865,7 @@
 				$opcion="11";
 				break;
 		}
-		$_SESSION[$marcalink]=array();
+		$_SESSION[$marcalink]=[];
 		$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
 		$resw=mysqli_query($linkbd,$sqlrw);
 		while($roww=mysqli_fetch_row($resw))
@@ -4005,7 +3999,7 @@
 	function validar_li($datos){
 		$cont = count(explode('style',$datos[1]));
 		$res = ($cont<4) ? true : false ;
-		return array($res, count($datos));
+		return [$res, count($datos)];
 	}
 	function ajustar_menu($menu,$nomb = '',$id = 1){
 		$ancho = $estilo = 0;
@@ -4054,12 +4048,12 @@
 				$ancho = $valor.'px';
 			}
 		}
-		return array($ancho, $estilo);
+		return [$ancho, $estilo];
 	}
 	function busca_recaudos($recibo,$tipo){
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$liquidacion=array();
+		$liquidacion=[];
 		switch ($tipo)
 		{
 			case 16:
@@ -4268,7 +4262,7 @@
 		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
 
 		$res=mysqli_query($linkbd,$sqlr);
-		$valor[]=array();
+		$valor[]=[];
 		$con=0;
 		while($r=mysqli_fetch_row($res))
 		{
@@ -4297,7 +4291,7 @@
 		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
 
 		$res = mysqli_query($linkbd,$sqlr);
-		$valor[] = array();
+		$valor[] = [];
 		$con = 0;
 		while($r = mysqli_fetch_row($res))
 		{
@@ -6176,8 +6170,8 @@
     }
 	function detectaGenero($nombre) {
 		$genero = "Mas";
-		$excepcionesMas = array('Borja',);
-		$excepcionesFem = array('Rocio','Isabel');
+		$excepcionesMas = ['Borja',];
+		$excepcionesFem = ['Rocio','Isabel'];
 		$letra = substr($nombre, -1);
 		if ((($letra == 'a' || $letra == 'A') || in_array($nombre, $excepcionesFem)) && !in_array($nombre, $excepcionesMas)) {
 			$genero = "Fem";
@@ -6376,35 +6370,35 @@
 
                     
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
-                    $nivel['secciones']["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
-                    $nivel['secciones']["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
-                    $nivel['secciones']["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+                    $nivel['secciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
+                    $nivel['secciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
+                    $nivel['secciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
+                    $nivel['secciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
     
                     $nivel['opciones']['data'] = $arrOpciones;
-                    $nivel['opciones']["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
-                    $nivel['opciones']["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
-                    $nivel['opciones']["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
-                    $nivel['opciones']["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+                    $nivel['opciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
+                    $nivel['opciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
+                    $nivel['opciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
+                    $nivel['opciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
                     
                     if(!empty($arrSecciones)){
-                        $nivel["r"]=array_any_funcion($arrSecciones,function($e){return $e['r'];});
-                        $nivel["w"]=array_any_funcion($arrSecciones,function($e){return $e['w'];});
-                        $nivel["u"]=array_any_funcion($arrSecciones,function($e){return $e['u'];});
-                        $nivel["d"]=array_any_funcion($arrSecciones,function($e){return $e['d'];});
+                        $nivel["r"]=array_any_funcion($arrSecciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any_funcion($arrSecciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any_funcion($arrSecciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any_funcion($arrSecciones,fn($e) => $e['d']);
                     }else{
-                        $nivel["r"]=array_any_funcion($arrOpciones,function($e){return $e['r'];});
-                        $nivel["w"]=array_any_funcion($arrOpciones,function($e){return $e['w'];});
-                        $nivel["u"]=array_any_funcion($arrOpciones,function($e){return $e['u'];});
-                        $nivel["d"]=array_any_funcion($arrOpciones,function($e){return $e['d'];});
+                        $nivel["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
                     }
 
                 }
                 $modulo['niveles']['data'] = $arrNiveles;
-                $modulo['niveles']["r"]=array_any_funcion($arrNiveles,function($e){return $e['r'];});
-                $modulo['niveles']["w"]=array_any_funcion($arrNiveles,function($e){return $e['w'];});
-                $modulo['niveles']["u"]=array_any_funcion($arrNiveles,function($e){return $e['u'];});
-                $modulo['niveles']["d"]=array_any_funcion($arrNiveles,function($e){return $e['d'];});
+                $modulo['niveles']["r"]=array_any_funcion($arrNiveles,fn($e) => $e['r']);
+                $modulo['niveles']["w"]=array_any_funcion($arrNiveles,fn($e) => $e['w']);
+                $modulo['niveles']["u"]=array_any_funcion($arrNiveles,fn($e) => $e['u']);
+                $modulo['niveles']["d"]=array_any_funcion($arrNiveles,fn($e) => $e['d']);
                 $modulo["r"] = $modulo['niveles']["r"];
                 $modulo["w"] = $modulo['niveles']["w"];
                 $modulo["u"] = $modulo['niveles']["u"];
@@ -6439,39 +6433,39 @@
 	function replaceCaracter(string $cadena){
         //Reemplazamos la A y a
         $cadena = str_replace(
-        array('Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'),
-        array('A', 'A', 'A', 'A', 'a', 'a', 'a', 'a', 'a'),
+        ['Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'],
+        ['A', 'A', 'A', 'A', 'a', 'a', 'a', 'a', 'a'],
         $cadena
         );
 
         //Reemplazamos la E y e
         $cadena = str_replace(
-        array('É', 'È', 'Ê', 'Ë', 'é', 'è', 'ë', 'ê'),
-        array('E', 'E', 'E', 'E', 'e', 'e', 'e', 'e'),
+        ['É', 'È', 'Ê', 'Ë', 'é', 'è', 'ë', 'ê'],
+        ['E', 'E', 'E', 'E', 'e', 'e', 'e', 'e'],
         $cadena );
 
         //Reemplazamos la I y i
         $cadena = str_replace(
-        array('Í', 'Ì', 'Ï', 'Î', 'í', 'ì', 'ï', 'î'),
-        array('I', 'I', 'I', 'I', 'i', 'i', 'i', 'i'),
+        ['Í', 'Ì', 'Ï', 'Î', 'í', 'ì', 'ï', 'î'],
+        ['I', 'I', 'I', 'I', 'i', 'i', 'i', 'i'],
         $cadena );
 
         //Reemplazamos la O y o
         $cadena = str_replace(
-        array('Ó', 'Ò', 'Ö', 'Ô', 'ó', 'ò', 'ö', 'ô'),
-        array('O', 'O', 'O', 'O', 'o', 'o', 'o', 'o'),
+        ['Ó', 'Ò', 'Ö', 'Ô', 'ó', 'ò', 'ö', 'ô'],
+        ['O', 'O', 'O', 'O', 'o', 'o', 'o', 'o'],
         $cadena );
 
         //Reemplazamos la U y u
         $cadena = str_replace(
-        array('Ú', 'Ù', 'Û', 'Ü', 'ú', 'ù', 'ü', 'û'),
-        array('U', 'U', 'U', 'U', 'u', 'u', 'u', 'u'),
+        ['Ú', 'Ù', 'Û', 'Ü', 'ú', 'ù', 'ü', 'û'],
+        ['U', 'U', 'U', 'U', 'u', 'u', 'u', 'u'],
         $cadena );
 
         //Reemplazamos la N, n, C y c
         $cadena = str_replace(
-        array('Ñ', 'ñ', 'Ç', 'ç',',',';'),
-        array('N', 'n', 'C', 'c','',''),
+        ['Ñ', 'ñ', 'Ç', 'ç',',',';'],
+        ['N', 'n', 'C', 'c','',''],
         $cadena
         );
         return $cadena;

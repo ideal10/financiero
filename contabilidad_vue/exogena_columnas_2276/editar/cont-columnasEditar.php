@@ -33,9 +33,9 @@
                     $request['columna'] = $info;
                     $request['consecutivo'] = $id;
                     $request['max'] = $max;
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"max"=>$max);
+                    $arrResponse = ["status"=>false,"max"=>$max];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -45,18 +45,18 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->updateColumna($arrData['cabecera']);
                     if(is_numeric($request) && $request > 0){
                         if(!empty($arrData['detalle'])){
                             $this->insertColumnaDet($request,$arrData['detalle']);
                         }
-                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La columna ya existe, pruebe con otra.");
+                        $arrResponse = ["status"=>false,"msg"=>"La columna ya existe, pruebe con otra."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera");
+                        $arrResponse = ["status"=>false,"msg"=>"Error en cabecera"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -113,10 +113,10 @@
         public function selectData(){
             $sql = "SELECT codigo,nombre, codigo as concepto FROM ccpethumvariables ORDER BY codigo" ;
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            array_push($request,array("codigo"=>"SR","nombre"=>"SALUD EMPLEADOR","concepto"=>"07"));
-            array_push($request,array("codigo"=>"SE","nombre"=>"SALUD EMPLEADO","concepto"=>"08"));
-            array_push($request,array("codigo"=>"PR","nombre"=>"PENSION EMPLEADOR","concepto"=>"09"));
-            array_push($request,array("codigo"=>"PE","nombre"=>"PENSION EMPLEADO","concepto"=>"10"));
+            array_push($request,["codigo"=>"SR","nombre"=>"SALUD EMPLEADOR","concepto"=>"07"]);
+            array_push($request,["codigo"=>"SE","nombre"=>"SALUD EMPLEADO","concepto"=>"08"]);
+            array_push($request,["codigo"=>"PR","nombre"=>"PENSION EMPLEADOR","concepto"=>"09"]);
+            array_push($request,["codigo"=>"PE","nombre"=>"PENSION EMPLEADO","concepto"=>"10"]);
             return $request;
         }
     }

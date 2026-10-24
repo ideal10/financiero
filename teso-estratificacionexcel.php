@@ -60,7 +60,7 @@ while ($con<count((array) $_POST['codcath'])+4)
 	->setCellValue("I".$con, $_POST['areconh'][$con-4])
 	->setCellValue("J".$con, $_POST['tipoh'][$con-4])
 	->setCellValue("K".$con, $_POST['estrath'][$con-4]);
-	$objPHPExcel->getActiveSheet()->getStyle('E'.$con)->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
+	$objPHPExcel->getActiveSheet()->getStyle('E'.$con)->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
 	$con=$con+1;
 }
 

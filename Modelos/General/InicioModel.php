@@ -3,7 +3,7 @@
         private $vigencia;
         private $intId;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->vigencia = date("Y");
         }
@@ -46,7 +46,7 @@
                     $request['contenido'] .= str_replace('<br />', '', nl2br($linea));
                 }
                 fclose($ar);
-            } catch (Exception $e) {
+            } catch (Exception) {
                 $request['contenido'] = "No se pudo abrir el archivo";
             }
             return $request;

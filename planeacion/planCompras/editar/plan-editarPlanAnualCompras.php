@@ -51,8 +51,8 @@
                 $arrClasificadores = explode('-',$request['clasificador']);
                 $arrFuentes = strpos($request['fuente'],'-') ? explode('-',$request['fuente']) : [$request['fuente']];
                 $request['modalidades'] =mysqli_fetch_all(mysqli_query($this->linkbd,'SELECT * FROM contramodalidad'),MYSQLI_ASSOC);
-                $request['contacto_respon'] = array('nombre'=>$arrResponsable[0],"cargo"=>$arrResponsable[1]);
-                $request['duracionest'] = array('dias'=>$duracion[0],'meses'=>$duracion[1]);
+                $request['contacto_respon'] = ['nombre'=>$arrResponsable[0],"cargo"=>$arrResponsable[1]];
+                $request['duracionest'] = ['dias'=>$duracion[0],'meses'=>$duracion[1]];
                 $request['fuente_modal'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo_fuente as codigo, nombre 
                 FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) 
                 FROM ccpet_fuentes_cuipo )"),MYSQLI_ASSOC);
@@ -67,22 +67,22 @@
                     FROM ccpetservicios
                     WHERE grupo = {$arrClasificadores[$i]}")->fetch_assoc();
                     
-                    $request['productos'][$i] = array(
+                    $request['productos'][$i] = [
                         "codigo" => $producto['codigo'],
                         "nombre" => $producto['nombre'],
                         "cpc" => $clasificacion['grupo'],
                         "cpc_titulo" => $clasificacion['titulo']
-                    );
+                    ];
                 }
                 foreach($arrFuentes as $i => $fuente){
                     $data = mysqli_query($this->linkbd, "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fuente'")->fetch_assoc();
                     if(!empty($data)){
-                        $request['fuentes'][$i] = array("codigo"=>$data['codigo_fuente'],"nombre"=>$data['nombre']);
+                        $request['fuentes'][$i] = ["codigo"=>$data['codigo_fuente'],"nombre"=>$data['nombre']];
                     }
                 }
-                $arrResponse = array("status"=>true,"msg"=>"Datos adquiridos","data"=>$request);
+                $arrResponse = ["status"=>true,"msg"=>"Datos adquiridos","data"=>$request];
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -124,12 +124,12 @@
                     FROM ccpet_fuentes_cuipo ) AND codigo_fuente ='$search'")->fetch_assoc();
                 }
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"msg"=>"Datos adquiridos","data"=>$request);
+                    $arrResponse = ["status"=>true,"msg"=>"Datos adquiridos","data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados");
+                    $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -179,7 +179,7 @@
                 || empty($arrData['int_valor_estimado']) || empty($arrData['int_valor_estimado_actual'])
                 || empty($arrData['str_contacto_responsable'] || empty($arrData['str_descripcion']))
                 || empty($arrData['str_duracion'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos, por favor, revisa los datos faltantes");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos, por favor, revisa los datos faltantes"];
                 }else{
                     $arrProductos = $arrData['arr_productos'];
                     $arrFuentes = $arrData['arr_fuentes'];
@@ -230,13 +230,13 @@
                     ";
                     $request = mysqli_query($this->linkbd,$sql);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error, los datos no se guardaron. Intentelo de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"Error, los datos no se guardaron. Intentelo de nuevo."];
                     }
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

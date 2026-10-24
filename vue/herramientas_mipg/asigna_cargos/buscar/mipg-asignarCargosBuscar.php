@@ -76,9 +76,9 @@
 				$sql = "UPDATE planestructura_terceros SET estado = '$estado' WHERE codestter = $id";
 				$request = mysqli_query($this->linkbd,$sql);
 				if($request == 1){
-					$arrResponse = array("status"=>true);
+					$arrResponse = ["status"=>true];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Error");
+					$arrResponse = ["status"=>false,"msg"=>"Error"];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

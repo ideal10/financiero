@@ -80,15 +80,15 @@
                             $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                             $detalle = $this->con->ordenar($detalle,$strMes);
                             $this->con->insertComprobanteDet($request['id'],$detalle,$strFecha);
-                            $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"La nómina no existe.");
+                        $arrResponse = ["status"=>false,"msg"=>"La nómina no existe."];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La fecha para la nómina ".$request['id']." está bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"La fecha para la nómina ".$request['id']." está bloqueada"];
                 }
             }else{
                 $request = $this->model->selectDatos();
@@ -106,18 +106,18 @@
                                 $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                                 $detalle = $this->con->ordenar($detalle,$strMes);
                                 $this->con->insertComprobanteDet($request['id'],$detalle);
-                                $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina ".$cab['id'].", intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se reflejó la nómina ".$cab['id'].", intente de nuevo."];
                                 break;
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"La fecha para la nómina ".$cab['id']." está bloqueada");
+                            $arrResponse = ["status"=>false,"msg"=>"La fecha para la nómina ".$cab['id']." está bloqueada"];
                             break;
                         }
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La nómina no existe.");
+                    $arrResponse = ["status"=>false,"msg"=>"La nómina no existe."];
                 }
             }
             return $arrResponse;
@@ -145,9 +145,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->con->selectEdit($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos());
+                        $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos()];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

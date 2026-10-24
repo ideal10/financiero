@@ -35,13 +35,13 @@
 				$id = strClean($_POST['codigo']);
 				$request = $this->selectData($id);
 				if(!empty($request['data'])){
-					$arrData = array(
+					$arrData = [
 						"iniCargo"=>$this->selectCargo(),
 						"status"=>true,
 						"data"=>$request
-					);
+					];
 				}else{
-					$arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
+					$arrData = ["status"=>false,"consecutivo"=>$this->selectConsecutivo()-1];
 				}
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
@@ -55,8 +55,8 @@
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['nomfuncionario'] = $this->nombreTercero($request[$i]['cedulanit']);
 			}
-			$data = array_values(array_filter($request,function($e){return $e['codestter'] == $this->intId;}))[0];
-			return array("consecutivos"=>$request,"data"=>$data);
+			$data = array_values(array_filter($request,fn($e) => $e['codestter'] == $this->intId))[0];
+			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function nombreTercero($codigo){
 			$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$codigo'";
@@ -84,9 +84,9 @@
 		}
 		public function iniTerceros(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"terceros" =>$this->selectTerceros()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -102,13 +102,13 @@
 				$varCodigo = $_POST['codigo'];
 				$varDocumento = $_POST['documento'];
 				$varCargo = $_POST['cargo'];
-				$request = $this->insertData(array("codigo"=>$varCodigo, "cargo"=>$varCargo, "documento"=>$varDocumento));
+				$request = $this->insertData(["codigo"=>$varCodigo, "cargo"=>$varCargo, "documento"=>$varDocumento]);
 				if(is_numeric($request) && $request> 0 ){
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+					$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+					$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

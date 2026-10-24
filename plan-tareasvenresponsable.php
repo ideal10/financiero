@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -31,10 +31,10 @@ date_default_timezone_set("America/Bogota");
 
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		} ?>
 		<table class="inicio" style="width:99.4%;">
 			<tr>
@@ -44,33 +44,33 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Nombre o apellidos:</td>
 				<td>
-					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style='width:50%;' />
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style='width:50%;' />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantallac" style="height:86%; width:99.1%; overflow-x:hidden;">
 			<?php
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[nombre] != "") {
+			if ($_POST['nombre'] != "") {
 				$crit1 = " AND (TB1.nombre1 like '%$_POST[nombre]%' OR TB1.nombre2 like '%$_POST[nombre]%' OR TB1.apellido1 like '%$_POST[nombre]%' OR TB1.apellido2 like '%$_POST[nombre]%')";
 			}
-			if ($_POST[documento] != "") {
+			if ($_POST['documento'] != "") {
 				$crit2 = " and TB1.cedulanit like '%$_POST[documento]%' ";
 			}
 			$sqlr = "SELECT TB1.*, TB3.*, TB2.* FROM terceros TB1, planestructura_terceros TB2, planaccargos TB3 WHERE TB2.estado='S' AND TB2.cedulanit = TB1.cedulanit AND TB3.codcargo = TB2.codcargo $crit1 $crit2";
 			$resp = mysql_query($sqlr, $linkbd);
-			$_POST[numtop] = mysql_num_rows($resp);
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = mysql_num_rows($resp);
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT TB1.*, TB3.*, TB2.* FROM terceros TB1, planestructura_terceros TB2, planaccargos TB3 WHERE TB2.estado='S' AND TB2.cedulanit = TB1.cedulanit AND TB3.codcargo = TB2.codcargo $crit1 $crit2  order by TB1.apellido1, TB1.apellido2, TB1.nombre1, TB1.nombre2";
 			$resp = mysql_query($sqlr, $linkbd);
 			$con = 1;
-			$numcontrol = $_POST[nummul] + 1;
+			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -78,7 +78,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST[numpos] == 0) {
+			if ($_POST['numpos'] == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -92,27 +92,27 @@ date_default_timezone_set("America/Bogota");
 							<td class='submenu' style='width:3%;'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 									<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 									<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 									<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 									<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$ntercero = "$row[3] $row[4] $row[1] $row[2]";
 				}
-				$con2 = $con + $_POST[numpos];
+				$con2 = $con + $_POST['numpos'];
 				echo "
                         <tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$row[22]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -154,7 +154,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST[numtop] == 0) {
+			if ($_POST['numtop'] == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -193,7 +193,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

@@ -38,14 +38,14 @@ require "funciones.inc";
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		if ($_POST[oculto] == "" || $_POST[oculto] == 1) {
-			$_POST[tobjeto] = $_GET[objeto];
-			$_POST[tnobjeto] = $_GET[nobjeto];
-			$_POST[tobjeto2] = $_GET[objeto2];
-			$_POST[tobjeto3] = $_GET[objeto3];
-			$_POST[tobjeto4] = $_GET[objeto4];
-			$_POST[tobjeto5] = $_GET[objeto5];
-			$_POST[tobjeto6] = $_GET[objeto6];
+		if ($_POST['oculto'] == "" || $_POST['oculto'] == 1) {
+			$_POST['tobjeto'] = $_GET['objeto'];
+			$_POST['tnobjeto'] = $_GET['nobjeto'];
+			$_POST['tobjeto2'] = $_GET['objeto2'];
+			$_POST['tobjeto3'] = $_GET['objeto3'];
+			$_POST['tobjeto4'] = $_GET['objeto4'];
+			$_POST['tobjeto5'] = $_GET['objeto5'];
+			$_POST['tobjeto6'] = $_GET['objeto6'];
 		}
 		?>
 		<table class="inicio" align="center">
@@ -60,28 +60,28 @@ require "funciones.inc";
 					<input name="documento" type="text" id="documento" value="">
 					<input type="submit" name="Submit" value="Buscar" onClick="buscar()">
 					<input name="oculto" type="hidden" value="1">
-					<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-					<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
-					<input name="tobjeto2" type="hidden" value="<?php echo $_POST[tobjeto2] ?>">
-					<input name="tobjeto3" type="hidden" value="<?php echo $_POST[tobjeto3] ?>">
-					<input name="tobjeto4" type="hidden" value="<?php echo $_POST[tobjeto4] ?>">
-					<input name="tobjeto5" type="hidden" value="<?php echo $_POST[tobjeto5] ?>">
-					<input name="tobjeto6" type="hidden" value="<?php echo $_POST[tobjeto6] ?>">
+					<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+					<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
+					<input name="tobjeto2" type="hidden" value="<?php echo $_POST['tobjeto2'] ?>">
+					<input name="tobjeto3" type="hidden" value="<?php echo $_POST['tobjeto3'] ?>">
+					<input name="tobjeto4" type="hidden" value="<?php echo $_POST['tobjeto4'] ?>">
+					<input name="tobjeto5" type="hidden" value="<?php echo $_POST['tobjeto5'] ?>">
+					<input name="tobjeto6" type="hidden" value="<?php echo $_POST['tobjeto6'] ?>">
 				</td>
 			</tr>
 		</table>
 		<div class="subpantalla" style="height:84.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$oculto = $_POST[oculto];
-			if ($_POST[oculto] == "" || $_POST[oculto] == 1) {
+			$oculto = $_POST['oculto'];
+			if ($_POST['oculto'] == "" || $_POST['oculto'] == 1) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[nombre] != "") {
-					$crit1 = " and acticrearact_det.nombre like '%" . $_POST[nombre] . "%' ";
+				if ($_POST['nombre'] != "") {
+					$crit1 = " and acticrearact_det.nombre like '%" . $_POST['nombre'] . "%' ";
 				}
-				if ($_POST[documento] != "") {
-					$crit2 = " and acticrearact_det.placa like '%" . $_POST[documento] . "%' ";
+				if ($_POST['documento'] != "") {
+					$crit2 = " and acticrearact_det.placa like '%" . $_POST['documento'] . "%' ";
 				}
 				//sacar el consecutivo 
 				$sqlr = "select * from acticrearact_det where acticrearact_det.estado='S'" . $crit1 . $crit2 . " order by acticrearact_det.nombre";

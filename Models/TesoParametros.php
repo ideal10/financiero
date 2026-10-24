@@ -116,7 +116,7 @@
 
 				return 1;
 
-			}catch(Exception $e){
+			}catch(Exception){
 
 				return 0;
 

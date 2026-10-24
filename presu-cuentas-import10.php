@@ -28,14 +28,14 @@ $objPHPExcel->getActiveSheet()
     ->setARGB('22C6CB');
 
 
-$borders = array(
-      'borders' => array(
-        'allborders' => array(
+$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 
 $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
 $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
@@ -61,10 +61,10 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('G2', 'Fuente');
 
 //----Datos para validación----
-$arrayType=Array("Mayor,Auxiliar");
-$arrayClassification=Array("ingresos,funcionamiento,inversion,deuda");
-$arrayRoyalties=Array("S,N");
-$arrayCausation=Array("S,N");
+$arrayType=["Mayor,Auxiliar"];
+$arrayClassification=["ingresos,funcionamiento,inversion,deuda"];
+$arrayRoyalties=["S,N"];
+$arrayCausation=["S,N"];
 $row=2;
 
 //----Asignación de validación----

@@ -89,7 +89,7 @@
 			$this->SetY(34);
 			$this->SetX(169.5);
 			$this->Cell(35,5," FECHA: ".$_POST['fecha'],0,0,'L');
-			
+
 			//-----------------------------------------------------
 		}
 		public function Footer() 
@@ -140,14 +140,14 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();
-	
+
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
@@ -185,7 +185,7 @@ EOD;
 	}
 	else {$pdf->Cell(4,5,' ',1,1,'C',true,'',0,false,'T','C');}
 	$pdf->RoundedRect(10, 52.5 ,195 , 25, 2,'1111');
-	
+
 	$pdf->ln(8);	
 	$pdf->Cell(156,6,'DESCRIPCION ','B',0,'C',false,'',0,false,'T','C');
 	$pdf->Cell(39,6,'VALOR ','LB',1,'C',false,'',1,false,'T','C');
@@ -225,7 +225,7 @@ EOD;
 	}else{
 		$pdf->SetFillColor(255,255,255);
 	}
-	
+
 	$pdf->ln(25);
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);

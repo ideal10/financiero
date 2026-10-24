@@ -280,7 +280,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<td>
 					<select name="cc" style="width:100%;" class='tamano02'>
 						<?php
-						$nombreCc = array();
+						$nombreCc = [];
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd_V7, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {

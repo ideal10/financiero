@@ -36,10 +36,10 @@
 			if(!empty($_SESSION)){
 				$id = strClean($_POST['codigo']);
 				$request = $this->selectData($id);
-				$arrData = array(
+				$arrData = [
 					"status"=>true,
 					"data"=>$request
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -121,7 +121,7 @@
 			$request['planacarchivosad'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			
 
-			return array("consecutivos"=>$request);
+			return ["consecutivos"=>$request];
 		}
 		public function iniTipoRadica(){
 			if(!empty($_SESSION)){
@@ -133,7 +133,7 @@
 			$sql = "SELECT codigo, nombre, dias, tdias, slectura, adjunto, clasificacion  FROM plantiporadicacion WHERE estado = 'S' AND radotar = 'RA' ORDER BY nombre ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			$total = count($request);
-			$tiposPQR = array( 
+			$tiposPQR = [ 
 				"N" => "N - Ninguno",
 				"P" => "P - Petición",
 				"Q" => "Q - Queja",
@@ -141,9 +141,9 @@
 				"S" => "S - Sugerencia",
 				"D" => "D - Denuncia",
 				"F" => "F - Felicitación"
-			);
+			];
 			for ($i = 0; $i < $total; $i++) {
-				$request[$i]['tipoPQR'] = isset($tiposPQR[$request[$i]['clasificacion']]) ? $tiposPQR[$request[$i]['clasificacion']] : $request[$i]['clasificacion'];
+				$request[$i]['tipoPQR'] = $tiposPQR[$request[$i]['clasificacion']] ?? $request[$i]['clasificacion'];
 			}
 			return $request;
 		}
@@ -156,7 +156,7 @@
 			$stmtAnterior->execute();
 			$resultAnterior = $stmtAnterior->get_result();
 			$resultAnterior = $resultAnterior->fetch_assoc();
-			$anterior = isset($resultAnterior['numeror']) ? $resultAnterior['numeror'] : null;
+			$anterior = $resultAnterior['numeror'] ?? null;
 			$stmtAnterior->close();
 		
 			// Encontrar el número siguiente
@@ -165,7 +165,7 @@
 			$stmtSiguiente->execute();
 			$resultSiguiente = $stmtSiguiente->get_result();
 			$resultSiguiente = $resultSiguiente->fetch_assoc();
-			$siguiente = isset($resultSiguiente['numeror']) ? $resultSiguiente['numeror'] : null;
+			$siguiente = $resultSiguiente['numeror'] ?? null;
 			$stmtSiguiente->close();
 		
 			echo json_encode(['anterior' => $anterior, 'siguiente' => $siguiente], JSON_UNESCAPED_UNICODE);

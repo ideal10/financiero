@@ -8,7 +8,7 @@ use Illuminate\Support\Arr;
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -28,14 +28,14 @@ use Illuminate\Support\Arr;
         $vigencia = $f[3];
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
-        $datosDestino = array();
-        $rps = array();
+        $datosDestino = [];
+        $rps = [];
 
         $sqlDestinoCompra = "SELECT id, fecha FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY id ASC";
         $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
         while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
             
-            $datos = array();
+            $datos = [];
 
             $sqlDestinoCompraDet = "SELECT SUM(valor), idrp FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0] AND destino_compra = '01'";
             $rowDestinoCompraDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlDestinoCompraDet));
@@ -51,8 +51,8 @@ use Illuminate\Support\Arr;
             }
         }
 
-        $datosOrdenPago = array();
-        $datosEntrada = array();
+        $datosOrdenPago = [];
+        $datosEntrada = [];
 
         foreach ($rps as $rp) {
 
@@ -63,7 +63,7 @@ use Illuminate\Support\Arr;
             $resOrdenPago = mysqli_query($linkbd, $sqlOrdenPago);
             while ($rowOrdenPago = mysqli_fetch_row($resOrdenPago)) {
 
-                $datos = array();
+                $datos = [];
 
                 $valor = 0;
                 $valor = $rowOrdenPago[2];
@@ -76,7 +76,7 @@ use Illuminate\Support\Arr;
                 array_push($datosOrdenPago, $datos);
             }    
 
-            $datos3 = array();
+            $datos3 = [];
 
             array_push($datos3, $rp);
             array_push($datos3, "TOTAL: ");
@@ -88,7 +88,7 @@ use Illuminate\Support\Arr;
             $resEntrada = mysqli_query($linkbd, $sqlEntrada);
             while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
                 
-                $datos2 = array();
+                $datos2 = [];
 
                 $valortotalEntrada += $rowEntrada[2];
 
@@ -99,7 +99,7 @@ use Illuminate\Support\Arr;
                 array_push($datosEntrada, $datos2);
             }
 
-            $datos4 = array();
+            $datos4 = [];
 
             $valortotalEntrada += $rowEntrada[2];
 
@@ -124,15 +124,15 @@ use Illuminate\Support\Arr;
         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fechaFin'], $f);
 		$fechaFinal = $f[3]."-".$f[2]."-".$f[1];
 
-        $almacen = array();
-        $rps = array();
-        $codigoEntrada = array();
+        $almacen = [];
+        $rps = [];
+        $codigoEntrada = [];
 
         $sqlEntradaAlmacen = "SELECT consec, tiporeg, fecha FROM almginventario WHERE tipomov = 1 AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consec ASC ";
         $resEntradaAlmacen = mysqli_query($linkbd, $sqlEntradaAlmacen);
         while ($rowEntradaAlmacen = mysqli_fetch_row($resEntradaAlmacen)) {
             
-            $datos = array();
+            $datos = [];
 
             $sqlEntradaAlmacenDet = "SELECT DISTINCT solicitud, SUM(valortotal) FROM almginventario_det WHERE codigo = $rowEntradaAlmacen[0] AND tipomov = 1 AND tiporeg = '$rowEntradaAlmacen[1]'";
             $rowEntradaAlmacenDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaAlmacenDet));
@@ -147,7 +147,7 @@ use Illuminate\Support\Arr;
             array_push($almacen, $datos);
         }
 
-        $datosDestinoCompra = array();
+        $datosDestinoCompra = [];
 
         foreach ($rps as $key => $rp) {
             
@@ -159,7 +159,7 @@ use Illuminate\Support\Arr;
                 $resDestinoCompraDet = mysqli_query($linkbd, $sqlDestinoCompraDet);
                 while ($rowDestinoCompraDet = mysqli_fetch_row($resDestinoCompraDet)) {
                     
-                    $datos = array();
+                    $datos = [];
 
                     $sqlTipoCompra = "SELECT nombre FROM almdestinocompra WHERE codigo = '$rowDestinoCompraDet[1]'";
                     $rowTipoCompra = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipoCompra));

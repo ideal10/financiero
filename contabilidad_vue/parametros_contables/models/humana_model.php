@@ -8,16 +8,16 @@
         private $strId;
         private $intModulo;
         private $arrTipo;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
-            $this->arrTipo = array(
+            $this->arrTipo = [
                 "F"=>"funcionamiento permanente",
                 "FT"=>"funcionamiento temporal",
                 "IN"=>"inversion permanente",
                 "IT"=>"inversion temporal",
                 "CP"=>"comercializacion permanente",
                 "CT"=>"comercializacion temporal"
-            );
+            ];
         }
         public function selectCuentas(){
             $sql ="SELECT cuenta as codigo,nombre,naturaleza FROM cuentasnicsp WHERE tipo = 'Auxiliar' AND estado = 'S'
@@ -40,7 +40,7 @@
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO conceptoscontables(codigo,nombre,modulo,tipo) VALUES(?,?,?,?)";
-                $arrData = array($this->strId,$this->strNombre,$this->intModulo,$this->strTipo);
+                $arrData = [$this->strId,$this->strNombre,$this->intModulo,$this->strTipo];
                 $this->insert($sql,$arrData);
                 $return = $this->strId;
                 insertAuditoria("cont_auditoria","cont_funciones_id",2,"Crear ".$this->arrTipo[$this->strTipo],$return);
@@ -61,7 +61,7 @@
             if(empty($request)){
                 $sql = "UPDATE conceptoscontables SET nombre =?
                 WHERE  tipo = '$this->strTipo'  AND modulo = '$this->intModulo' AND codigo = '$this->strId'";
-                $arrData = array($this->strNombre);
+                $arrData = [$this->strNombre];
                 $return = $this->update($sql,$arrData);
                 insertAuditoria("cont_auditoria","cont_funciones_id",2,"Editar ".$this->arrTipo[$this->strTipo],$strId);
             }else{
@@ -80,7 +80,7 @@
             foreach ($data as $d) {
                 $sql = "INSERT INTO conceptoscontables_det(codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial)
                 VALUES(?,?,?,?,?,?,?,?,?,?)";
-                $arrData = array(
+                $arrData = [
                     $this->strId,
                     $this->strTipo,
                     "N",
@@ -91,7 +91,7 @@
                     "S",
                     $this->intModulo,
                     $d['fecha']
-                );
+                ];
                 $request = $this->insert($sql,$arrData);
             }
             return $request;

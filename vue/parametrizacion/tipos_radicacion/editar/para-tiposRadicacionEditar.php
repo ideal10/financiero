@@ -34,13 +34,13 @@
 				$id = strClean($_POST['codigo']);
 				$request = $this->selectData($id);
 				if(!empty($request['data'])){
-					$arrData = array(
+					$arrData = [
 						"consecutivo"=>$this->selectConsecutivo(),
 						"status"=>true,
 						"data"=>$request
-					);
+					];
 				}else{
-					$arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
+					$arrData = ["status"=>false,"consecutivo"=>$this->selectConsecutivo()-1];
 				}
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
@@ -50,8 +50,8 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM plantiporadicacion ORDER BY codigo ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,function($e){return $e['codigo'] == $this->intId;}))[0];
-			return array("consecutivos"=>$request,"data"=>$data);
+			$data = array_values(array_filter($request,fn($e) => $e['codigo'] == $this->intId))[0];
+			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codigo) AS max FROM plantiporadicacion WHERE codigo";
@@ -62,7 +62,7 @@
 			if(!empty($_SESSION)){
 				if($_POST){
 					if(empty($_POST['codigo']) || empty($_POST['nombre'])){
-						$arrResponse = array("status"=>false,"msg"=>"Error de datos");
+						$arrResponse = ["status"=>false,"msg"=>"Error de datos"];
 					}else{
 						$varCodigo = intval($_POST['codigo']);
 						$varNombre = replaceChar(strClean($_POST['nombre']));
@@ -72,13 +72,13 @@
 						$varDescripcion = replaceChar(strClean($_POST['descripcion']));
 						$varTipocalendario = $_POST['tipocalendario'];
 						$varAdjuntos = $_POST['adjuntos'];
-						$request = $this->updateData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "tipopqr"=>$varTipopqr, "tiporespuesta"=>$varTiporespuesta, "tiempo"=>$varTiempo, "descripcion"=>$varDescripcion, "tipocalendario"=>$varTipocalendario, "adjuntos"=>$varAdjuntos));
+						$request = $this->updateData(["codigo"=>$varCodigo,"nombre"=>$varNombre, "tipopqr"=>$varTipopqr, "tiporespuesta"=>$varTiporespuesta, "tiempo"=>$varTiempo, "descripcion"=>$varDescripcion, "tipocalendario"=>$varTipocalendario, "adjuntos"=>$varAdjuntos]);
 						if(is_numeric($request) && $request> 0 ){
-							$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+							$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 						}else if($request =="existe"){
-							$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+							$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 						}else{
-							$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+							$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 						}
 					}
 				}

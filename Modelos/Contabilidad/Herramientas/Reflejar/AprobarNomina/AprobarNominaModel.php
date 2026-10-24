@@ -23,7 +23,7 @@
         private $strTercero;
         private $intValorTotal;
         private $intValorDevengado;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
@@ -100,7 +100,7 @@
                     $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
                 }
             }
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
@@ -108,7 +108,7 @@
                 "full_data"=>$requestFull,
                 "total_records"=>$totalRecords,
                 "estados"=>getFiltroEstados("tesoegresosnomina")
-            );
+            ];
             return $arrResponse;
         }
         public function selectDatos(){

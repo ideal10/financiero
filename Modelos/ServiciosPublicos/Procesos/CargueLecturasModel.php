@@ -4,7 +4,7 @@ class CargueLecturasModel extends Mysql {
     private $corteActual;
     private $corteProximo;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->corteActual = $this->selectCorteActual();
         $this->corteProximo = $this->corteActual + 1;

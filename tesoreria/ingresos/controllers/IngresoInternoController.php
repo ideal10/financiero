@@ -6,13 +6,13 @@
     class IngresoInternoController extends IngresoInternoModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "liquidaciones"=>$this->selectLiquidaciones(),
                     "ingresos_reversar"=>$this->selectIngresosReversar(),
                     "cuentas"=>getCuentasBancos(),
                     "cuentas_caja" => getCuentasCaja(),
                     "mediosDePago" => getMediosDePago()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -34,13 +34,13 @@
                                 if($strTipoRecaudo == "banco"){
                                     if(empty($arrBanco)){
                                         $flag = false;
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en cuenta bancaria");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error en cuenta bancaria"];
                                     }
                                 }else{
                                     $arrBanco = json_decode($_POST['cuentaCaja'],true);
                                     if(empty($arrBanco)){
                                         $flag = false;
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en cuenta de caja");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error en cuenta de caja"];
                                     }
                                 }
                                 if($flag){
@@ -54,34 +54,34 @@
                                                 $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
                                                 if($requestDet > 0){
                                                     $this->updateRecaudo($arrData['codigo']);
-                                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
+                                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId];
                                                 }else if($requestDet == "comp"){
-                                                    $arrResponse = array("status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo.");
+                                                    $arrResponse = ["status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo."];
                                                 }else if($requestDet == "ptto"){
-                                                    $arrResponse = array("status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo.");
+                                                    $arrResponse = ["status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo."];
                                                 }else if($requestDet == "det"){
-                                                    $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
+                                                    $arrResponse = ["status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo."];
                                                 }
                                             }else{
-                                                $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo.");
+                                                $arrResponse = ["status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo."];
                                             }
                                         }else{
-                                            $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo."];
                                         }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Este ingreso ya se ha guardado, intente con otro.");
+                                        $arrResponse = ["status"=>false,"msg"=>"Este ingreso ya se ha guardado, intente con otro."];
                                     }
                                 }
                             } else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                            $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                         }
                     }else{
                         if(checkBlock($_SESSION['cedulausu'],$_POST['fecha_rev'])){
                             if(empty($_POST['fecha_rev']) || empty($_POST['concepto_rev']) || empty($_POST['id_rev'])){
-                                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                             }else{
                                 $strFechaRev = strClean($_POST['fecha_rev']);
                                 $strConceptoRev = strtoupper(strClean($_POST['concepto_rev']));
@@ -92,29 +92,29 @@
                                     if(empty($requestValid)){
                                         $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
                                         if($requestRev > 0){
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId);
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
                                         }else if($request == "recibo_cab"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar cabecera del recibo");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera del recibo"];
                                         }else if($request == "recaudo"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al actualizar recaudo");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al actualizar recaudo"];
                                         }else if($request == "ptto"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al eliminar presupuesto");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al eliminar presupuesto"];
                                         }else if($request == "recibo"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar ingreso reversado");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al guardar ingreso reversado"];
                                         }else if($request == "comp_det"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
                                         }else if($request == "comp"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
+                                            $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
                                         }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Este ingreso ya se ha reversado, intente con otro.");
+                                        $arrResponse = ["status"=>false,"msg"=>"Este ingreso ya se ha reversado, intente con otro."];
                                     }
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"El ingreso no existe!");
+                                    $arrResponse = ["status"=>false,"msg"=>"El ingreso no existe!"];
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                            $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -128,19 +128,19 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
+                        $arrData['recibo'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 101))[0];
                         if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                            $arrData['reversado'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 301))[0];
                         }
-                        $arrResponse = array(
+                        $arrResponse = [
                                                 "status"=>true,
                                                 "data"=>$arrData,
                                                 "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
                                                 "cuentas"=>getCuentasBancos(),
                                                 "cuentas_caja" => getCuentasCaja(),
-                                                "mediosDePago" => getMediosDePago());
+                                                "mediosDePago" => getMediosDePago()];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -169,7 +169,7 @@
                     }
                     $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-                    $arrResponse = array("data" => $request["data"],"full_data" => $request["full_data"],"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas);
+                    $arrResponse = ["data" => $request["data"],"full_data" => $request["full_data"],"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas];
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -190,15 +190,15 @@
                                 $this->anularComprobanteCab($id);
                                 $this->changeLiquidacion($id_liquidacion);
                                 insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
-                                $arrResponse = array("status"=>true,"msg"=>"Se anulo correctamente");
+                                $arrResponse = ["status"=>true,"msg"=>"Se anulo correctamente"];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo"];
                             }
                         }else{
-                            $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
+                            $arrResponse = ["status" => false, "msg" => "No es posible anular, la fecha esta bloqueada"];
                         }
                     }else{
-                        $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
+                        $arrResponse = ["status" => false, "msg" => "No existe el recaudo"];
                     }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

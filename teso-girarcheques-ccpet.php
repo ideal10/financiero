@@ -757,25 +757,25 @@ if (!empty($arrNotificacion)) {
                                 $_POST['totalc'] = 0;
 
                                 // echo $sqlr;
-                                $_POST['dvalores'] = array();
-                                $_POST['dcuentas'] = array();
-                                $_POST['dvaloresoc'] = array();
-                                $_POST['dncuentas'] = array();
-                                $_POST['dvigenciaGasto'] = array();
-                                $_POST['dseccion_presupuestal'] = array();
-                                $_POST['dtipo_gasto'] = array();
-                                $_POST['ddivipola'] = array();
-                                $_POST['dchip'] = array();
-                                $_POST['rubros'] = array();
-                                $_POST['inicios'] = array();
-                                $_POST['drecursos'] = array();
-                                $_POST['dnrecursos'] = array();
-                                $_POST['productoServicio'] = array();
-                                $_POST['indicador_producto'] = array();
-                                $_POST['medio_pago'] = array();
-                                $_POST['bpim'] = array();
-                                $_POST['sector'] = array();
-                                $_POST['nombreSector'] = array();
+                                $_POST['dvalores'] = [];
+                                $_POST['dcuentas'] = [];
+                                $_POST['dvaloresoc'] = [];
+                                $_POST['dncuentas'] = [];
+                                $_POST['dvigenciaGasto'] = [];
+                                $_POST['dseccion_presupuestal'] = [];
+                                $_POST['dtipo_gasto'] = [];
+                                $_POST['ddivipola'] = [];
+                                $_POST['dchip'] = [];
+                                $_POST['rubros'] = [];
+                                $_POST['inicios'] = [];
+                                $_POST['drecursos'] = [];
+                                $_POST['dnrecursos'] = [];
+                                $_POST['productoServicio'] = [];
+                                $_POST['indicador_producto'] = [];
+                                $_POST['medio_pago'] = [];
+                                $_POST['bpim'] = [];
+                                $_POST['sector'] = [];
+                                $_POST['nombreSector'] = [];
 
                                 $iter = 'saludo1a';
                                 $iter2 = 'saludo2';
@@ -944,13 +944,13 @@ if (!empty($arrNotificacion)) {
                             if ($_POST['oculto'] != '') {
 
                                 $totaldes = 0;
-                                $_POST['dndescuentos'] = array();
-                                $_POST['dporcentajes'] = array();
+                                $_POST['dndescuentos'] = [];
+                                $_POST['dporcentajes'] = [];
 
-                                $gdndescuentos = array();
-                                $gddescuentos = array();
-                                $gdporcentajes = array();
-                                $gddesvalores = array();
+                                $gdndescuentos = [];
+                                $gddescuentos = [];
+                                $gdporcentajes = [];
+                                $gddesvalores = [];
                                 $sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
 
                                 $resd = mysqli_query($linkbd, $sqlr);
@@ -1127,7 +1127,7 @@ if (!empty($arrNotificacion)) {
         function generaRetenciones($orden, $valor)
         {
             $linkbd = conectar_v7();
-            $arreglocuenta = array();
+            $arreglocuenta = [];
             $total = 0;
             $sqlRete = "SELECT id_retencion, valor, porcentaje FROM tesoordenpago_retenciones WHERE id_orden = '$orden' ";
             $resRete = mysqli_query($linkbd, $sqlRete);

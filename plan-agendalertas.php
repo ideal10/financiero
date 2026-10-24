@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -80,12 +80,12 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	</table>
 	<form name="form1" method="post" action="plan-agendalertas.php">
 		<input name="oculto" type="hidden" value="1">
-		<input name="fechaid" id="fechaid" type="hidden" value="<?php echo $_POST[fechaid] ?>">
-		<input name="horaid" id="horaid" type="hidden" value="<?php echo $_POST[horaid] ?>">
-		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST[ocumod] ?>">
+		<input name="fechaid" id="fechaid" type="hidden" value="<?php echo $_POST['fechaid'] ?>">
+		<input name="horaid" id="horaid" type="hidden" value="<?php echo $_POST['horaid'] ?>">
+		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST['ocumod'] ?>">
 		<div class="subpantallac5" style="height:76%; overflow-x:hidden;">
 			<?php
-			if ($_POST[ocumod] == '1') {
+			if ($_POST['ocumod'] == '1') {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE agenda SET estado='C' WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
 				mysql_query($sqlr, $linkbd);
@@ -94,7 +94,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
-						if ($_POST[ocumod] == '2') {
+						if ($_POST['ocumod'] == '2') {
 							$linkbd = conectar_bd();
 							$sqlr = "DELETE FROM agenda WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
 							mysql_query($sqlr, $linkbd);
@@ -108,14 +108,14 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							$linkbd = conectar_bd();
 
 
-							if ($_POST[documento] != "")
+							if ($_POST['documento'] != "")
 								$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
 							$sqlrx = "SELECT fechaevento,horainicial FROM alertaseventos WHERE usuario='$_SESSION[cedulausu]' ";
 							$resx = mysql_query($sqlrx, $linkbd);
 							$ntr = mysql_num_rows($resx);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							$nresul = buscaresponsable($_SESSION[cedulausu]);
+							$nresul = buscaresponsable($_SESSION['cedulausu']);
 							$con = 1;
 							echo '
 				<table class="inicio">        

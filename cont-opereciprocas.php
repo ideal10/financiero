@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 				array_push($usuariosBase, $rowBases[1]);
 			}
 
-			$niveles = array();
+			$niveles = [];
 			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {
 				$critcons = " and comprobante_det.tipo_comp <> 19 ";
 
@@ -403,8 +403,8 @@ date_default_timezone_set("America/Bogota");
 						$rescta = mysqli_query($linkbd_v7, $sqlr2);
 						$i = 0;
 						//echo $sqlr2;
-						$pctas = array();
-						$pctasb[] = array();
+						$pctas = [];
+						$pctasb[] = [];
 						while ($row = mysqli_fetch_row($rescta)) {
 							$pctas[] = $row[0];
 							$pctasb["$row[0]"][0] = $row[0];
@@ -725,7 +725,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['tdebito'] = 0;
 						$_POST['tcredito'] = 0;
 						$_POST['tsaldofinal'] = 0;
-						$cuentachipno = array();
+						$cuentachipno = [];
 						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv";
 						$Descriptor1 = fopen($namearch, "w+");
 
@@ -879,8 +879,8 @@ date_default_timezone_set("America/Bogota");
 						//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
 						$i = 0;
-						$pctas = array();
-						$pctasb[] = array();
+						$pctas = [];
+						$pctasb[] = [];
 
 						$sqlr2 = "select distinct cuenta, tercero, valor from cuentasreciprocas where estado ='S' AND valor != 0 group by cuenta, tercero order by cuenta ";
 						$rescta = mysqli_query($linkbd_v7, $sqlr2);
@@ -1043,7 +1043,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['tdebito'] = 0;
 						$_POST['tcredito'] = 0;
 						$_POST['tsaldofinal'] = 0;
-						$cuentachipno = array();
+						$cuentachipno = [];
 						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv";
 						$Descriptor1 = fopen($namearch, "w+");
 

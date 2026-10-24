@@ -10,7 +10,7 @@
     $maxVersion = ultimaVersionGastosCCPET();
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -200,32 +200,32 @@
 
         }
 
-        $cuentasCcpet = array();
-        $cuentasCcpetUsadasFun = array();
-        $cuentasCcpetUsadas = array();
-        $cuentasCcpetUsadasAd = array();
-        $cuentasCcpetUsadasRed = array();
-        $cuentasCcpetUsadasCred = array();
-        $cuentasCcpetUsadasContraCred = array();
-        $cuentasCcpetUsadasProy = array();
-        $nombreSectores = array();
-        $nombreProgramas = array();
-        $nombreSubProgramas = array();
-        $nombreProductos = array();
-        $nombreProgramatico = array();
-        $cuentasCcpetUsadasCdp = array();
-        $cuentasCcpetUsadasCdpInv = array();
-        $cuentasCcpetUsadasRpInv = array();
-        $cuentasCcpetUsadasRp = array();
-        $cuentasCcpetUsadasCxpInv = array();
-        $cuentasCcpetUsadasCxp = array();
-        $cuentasCcpetUsadasEgreso = array();
-        $cuentasCcpetUsadasEgresoInv = array();
-        $cuentasCcpetUsadasIniInv = array();
-        $cuentasCcpetUsadasAdInv = array();
-        $cuentasCcpetUsadasRedInv = array();
-        $cuentasCcpetUsadasTrasladoCredInv = array();
-        $cuentasCcpetUsadasTrasladoContraCredInv = array();
+        $cuentasCcpet = [];
+        $cuentasCcpetUsadasFun = [];
+        $cuentasCcpetUsadas = [];
+        $cuentasCcpetUsadasAd = [];
+        $cuentasCcpetUsadasRed = [];
+        $cuentasCcpetUsadasCred = [];
+        $cuentasCcpetUsadasContraCred = [];
+        $cuentasCcpetUsadasProy = [];
+        $nombreSectores = [];
+        $nombreProgramas = [];
+        $nombreSubProgramas = [];
+        $nombreProductos = [];
+        $nombreProgramatico = [];
+        $cuentasCcpetUsadasCdp = [];
+        $cuentasCcpetUsadasCdpInv = [];
+        $cuentasCcpetUsadasRpInv = [];
+        $cuentasCcpetUsadasRp = [];
+        $cuentasCcpetUsadasCxpInv = [];
+        $cuentasCcpetUsadasCxp = [];
+        $cuentasCcpetUsadasEgreso = [];
+        $cuentasCcpetUsadasEgresoInv = [];
+        $cuentasCcpetUsadasIniInv = [];
+        $cuentasCcpetUsadasAdInv = [];
+        $cuentasCcpetUsadasRedInv = [];
+        $cuentasCcpetUsadasTrasladoCredInv = [];
+        $cuentasCcpetUsadasTrasladoContraCredInv = [];
 
         $sqlrMaxLargo = "SELECT codigo FROM cuentasccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
         $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo);

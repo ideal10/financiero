@@ -35,7 +35,7 @@
 					<td style="width:10%">
 						<select name="mes">
 							<?php
-							$meses=array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
+							$meses=["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 							for ($i=0; $i<=11; $i++)
 							{
 								if($_POST['mes']==$i){$seleccion=" SELECTED";}

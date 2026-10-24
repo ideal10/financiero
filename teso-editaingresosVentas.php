@@ -549,8 +549,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				unset($_POST['codigoFuentes']);
 				unset($_POST['nombreFuentes']);
-				$_POST['codigoFuentes'] = array();
-				$_POST['nombreFuentes'] = array();
+				$_POST['codigoFuentes'] = [];
+				$_POST['nombreFuentes'] = [];
 				$cont = 0;
 
 				$sqlFuentes = "SELECT TF.fuente, FC.nombre FROM tesoingresos_ventas_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$_POST[codigo]' AND TF.estado = 'S'";

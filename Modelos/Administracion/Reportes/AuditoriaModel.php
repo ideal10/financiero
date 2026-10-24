@@ -1,6 +1,6 @@
 <?php
     class AuditoriaModel extends Mysql{
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -110,12 +110,12 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
                 "total_pages"=>$totalPages
-            );
+            ];
 
             return $arrResponse;
         }
@@ -308,12 +308,12 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data"=>$request,
                 "start_page"=>$startPage,
                 "limit_page"=>$limitPages,
                 "total_pages"=>$totalPages
-            );
+            ];
 
             return $arrResponse;
         }

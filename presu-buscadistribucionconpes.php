@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 
@@ -113,9 +113,9 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[nombre] != "")
-				$crit1 = " and presuconpes.nombre_conpes like '%" . $_POST[nombre] . "%' ";
-			if ($_POST[documento] != "")
+			if ($_POST['nombre'] != "")
+				$crit1 = " and presuconpes.nombre_conpes like '%" . $_POST['nombre'] . "%' ";
+			if ($_POST['documento'] != "")
 				$crit2 = " and presuconpes.id_conpes like '%$_POST[documento]%' ";
 
 			$sqlr = "select *from presuconpes where presuconpes.estado='S' " . $crit1 . $crit2 . " order by presuconpes.id_conpes desc";

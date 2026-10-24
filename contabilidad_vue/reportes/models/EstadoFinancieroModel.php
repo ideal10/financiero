@@ -9,7 +9,7 @@
         private $strFechaInicial;
         private $strFechaFinal;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectNiveles(){
@@ -31,13 +31,13 @@
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
             }
-            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
+            return ["data"=>$arrCriterio,"str_data"=>$strCriterio];
         }
         public function selectBuscarCuentas(){
             $sql = "SELECT DISTINCT cuenta,tipo FROM cuentasnicsp WHERE estado ='S'  AND length(cuenta)=2 GROUP BY cuenta,tipo ORDER BY cuenta ";
             $request = $this->select_all($sql);
             $arrCuentas = [1,2,3,8,9,4,5,6];
-            $request = array_filter($request,function($e) use($arrCuentas){return in_array(substr($e['cuenta'],0,1),$arrCuentas);});
+            $request = array_filter($request,fn($e) => in_array(substr($e['cuenta'],0,1),$arrCuentas));
             return $request;
         }
 

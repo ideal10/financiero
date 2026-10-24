@@ -363,9 +363,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								$_POST['trec'] = 'OTROS RECAUDOS';
 								$sqlr = "select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo]   and 3=$_POST[tiporec]";
 								echo "$sqlr";
-								$_POST['dcoding'] = array();
-								$_POST['dncoding'] = array();
-								$_POST['dvalores'] = array();
+								$_POST['dcoding'] = [];
+								$_POST['dncoding'] = [];
+								$_POST['dvalores'] = [];
 
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res)) {

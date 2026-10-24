@@ -703,7 +703,7 @@
 	function producto_servicio_nomina ($cuenta,$vigencia)
 	{
 		$linkbd=conectar_v7();
-		$varcarga = array();
+		$varcarga = [];
 		if(substr($cuenta,0,3) == "2.1")
 		{
 			$total = 0;
@@ -805,7 +805,7 @@
 		$sql = "SELECT secpresu, tippresu1, tippresu2, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap FROM hum_novedadespagos WHERE codigo = '$noveda' AND idfun = '$codfunc' AND tipo = '$tipo'";
 		$resp = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($resp);
-		$datos = array();
+		$datos = [];
 		$datos[0] = $row[0];
 		$datos[1] = $row[1];
 		$datos[2] = $row[2];

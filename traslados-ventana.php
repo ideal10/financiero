@@ -33,12 +33,12 @@ require "funciones.inc";
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		if ($_POST[oculto] == "" || $_POST[oculto] == 1) {
-			$_POST[tobjeto] = $_GET[objeto];
-			$_POST[tnobjeto] = $_GET[nobjeto];
-			$_POST[tobjeto2] = $_GET[objeto2];
-			$_POST[tobjeto3] = $_GET[objeto3];
-			$_POST[tobjeto4] = $_GET[objeto4];
+		if ($_POST['oculto'] == "" || $_POST['oculto'] == 1) {
+			$_POST['tobjeto'] = $_GET['objeto'];
+			$_POST['tnobjeto'] = $_GET['nobjeto'];
+			$_POST['tobjeto2'] = $_GET['objeto2'];
+			$_POST['tobjeto3'] = $_GET['objeto3'];
+			$_POST['tobjeto4'] = $_GET['objeto4'];
 		}
 		?>
 		<table class="inicio" align="center">
@@ -53,26 +53,26 @@ require "funciones.inc";
 					<input name="documento" type="text" id="documento" value="">
 					<input type="submit" name="Submit" value="Buscar" onClick="buscar()">
 					<input name="oculto" type="hidden" value="1">
-					<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-					<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
-					<input name="tobjeto2" type="hidden" value="<?php echo $_POST[tobjeto2] ?>">
-					<input name="tobjeto3" type="hidden" value="<?php echo $_POST[tobjeto3] ?>">
-					<input name="tobjeto4" type="hidden" value="<?php echo $_POST[tobjeto4] ?>">
+					<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+					<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
+					<input name="tobjeto2" type="hidden" value="<?php echo $_POST['tobjeto2'] ?>">
+					<input name="tobjeto3" type="hidden" value="<?php echo $_POST['tobjeto3'] ?>">
+					<input name="tobjeto4" type="hidden" value="<?php echo $_POST['tobjeto4'] ?>">
 				</td>
 			</tr>
 		</table>
 		<div class="subpantalla" style="height:84.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$oculto = $_POST[oculto];
-			if ($_POST[oculto] == "" || $_POST[oculto] == 1) {
+			$oculto = $_POST['oculto'];
+			if ($_POST['oculto'] == "" || $_POST['oculto'] == 1) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[concepto] != "") {
-					$crit1 = " and  actitraslados.concepto like '%" . $_POST[concepto] . "%'";
+				if ($_POST['concepto'] != "") {
+					$crit1 = " and  actitraslados.concepto like '%" . $_POST['concepto'] . "%'";
 				}
-				if ($_POST[documento] != "") {
-					$crit2 = " and  actitraslados.activo like '%" . $_POST[documento] . "%' ";
+				if ($_POST['documento'] != "") {
+					$crit2 = " and  actitraslados.activo like '%" . $_POST['documento'] . "%' ";
 				}
 				//sacar el consecutivo 
 				$sqlr = "select * from  actitraslados, actitraslados_cab where actitraslados.id_trasladocab=actitraslados_cab.id_traslado_cab and actitraslados.estado='S' and actitraslados_cab.estado='S'" . $crit1 . $crit2 . " order by actitraslados.id_trasladocab";

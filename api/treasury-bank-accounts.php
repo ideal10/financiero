@@ -39,7 +39,7 @@ try {
     }
 
     $linkbd->close();
-} catch (\Throwable $e) {
+} catch (\Throwable) {
     // financiero database unavailable: report an empty list, matching AMS's graceful-degradation contract.
 }
 

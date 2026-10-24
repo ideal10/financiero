@@ -489,9 +489,9 @@
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['nombre'])){
-                    $arrResponse = array("status"=>false,"msg"=>"El nombre no puede estar vacío");
+                    $arrResponse = ["status"=>false,"msg"=>"El nombre no puede estar vacío"];
                 }else if(!empty($_POST['opcion']) && $_POST['opcion'] == 9 && (empty($_POST['tipo']) || empty($_POST['clase']))){
-                    $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar tipo y clase.");
+                    $arrResponse = ["status"=>false,"msg"=>"Debe seleccionar tipo y clase."];
                 }else{
                     $strNombre = ucfirst(strtolower(strClean(replaceChar($_POST['nombre']))));
                     $intTipoOpcion = intval($_POST['opcion']);
@@ -510,15 +510,15 @@
                     if($request > 0){
                         if($opcion == 1){
                             insertAuditoria("trans_auditoria","trans_funciones_id",$intTipoOpcion,"Crear",$request,$this->arrOpciones[$intTipoOpcion]['nombre'],"trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("trans_auditoria","trans_funciones_id",$intTipoOpcion,"Editar",$intConsecutivo,$this->arrOpciones[$intTipoOpcion]['nombre'],"trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Este nombre ya existe, pruebe con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"Este nombre ya existe, pruebe con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -531,9 +531,9 @@
                 $intTipoOpcion = intval($_POST['opcion']);
                 $request = $this->model->selectEdit($intId,$this->arrOpciones[$intTipoOpcion]['tabla'],$intTipoOpcion);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos($this->arrOpciones[$intTipoOpcion]['tabla'],"id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos($this->arrOpciones[$intTipoOpcion]['tabla'],"id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($this->arrOpciones[$intTipoOpcion]['tabla'],"id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec($this->arrOpciones[$intTipoOpcion]['tabla'],"id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -573,9 +573,9 @@
                 $request = $this->model->updateStatus($id,$estado,$this->arrOpciones[$intTipoOpcion]['tabla']);
                 if($request == 1){
                     insertAuditoria("trans_auditoria","trans_funciones_id",$intTipoOpcion,"Editar estado",$id,$this->arrOpciones[$intTipoOpcion]['nombre'],"trans_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -65,7 +65,7 @@
                     $netoTotalDescuentos = 0;
                     $netoTotalPagado = 0;
                     foreach ($arrTerceros as $tercero) {
-                        $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
+                        $detalle = array_values(array_filter($arrDet,fn($e) => $tercero == $e['documento']));
                         $totalValor = 0;
                         $totalBaseIBC = 0;
                         $totalBasePara = 0;
@@ -109,7 +109,7 @@
                             $totalAporteSena+=$det['valor_aporte_sena'];
                             $totalNeto += $det['valor_neto'];
                             $totalValor+=$det['total'];
-                            array_push($arrLiquidacion,array(
+                            array_push($arrLiquidacion,[
                                 "type"=>"det",
                                 "tipo_pago"=>$det['tipo_pago'],
                                 "id"=>$det['id'],
@@ -139,7 +139,7 @@
                                 "valor_aporte_icbf"=>$det['valor_aporte_icbf'],
                                 "valor_aporte_inst"=>$det['valor_aporte_inst'],
                                 "valor_aporte_esap"=>$det['valor_aporte_esap'],
-                            ));
+                            ]);
                         }
                         $netoAporteCcf += $totalAporteCcf;
                         $netoAporteArl += $totalArl;
@@ -159,10 +159,10 @@
                         $netoTotalDescuentos += $totalDescuentos;
                         $netoTotalPagado += $totalNeto;
                         $netoFsp += $totalFondoSolidario;
-                        array_push($arrLiquidacion,array(
+                        array_push($arrLiquidacion,[
                             "type"=>"total",
                             "documento"=>$det['documento'],
-                            "total"=> array(
+                            "total"=> [
                                 "dias"=>$det['dias'],
                                 'total_valor' =>$totalValor,
                                 'total_base_ibc' => $totalBaseIBC,
@@ -185,19 +185,19 @@
                                 'total_aporte_icbf' => $totalAporteIcbf,
                                 'total_aporte_inst' => $totalAporteInst,
                                 'total_aporte_esap' => $totalAporteEsap,
-                            )
-                        ));
+                            ]
+                        ]);
                     }
                     $arrLiquidacion = $this->validData($request['vigencia'],$request['codigo_mes'],$arrLiquidacion);
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
-                        "data"=>array(
+                        "data"=>[
                             "id"=>$request['id_nom'],
                             "mes"=>$request['mes'],
                             "fecha"=>$request['fecha'],
                             "estado"=>$request['estado'],
                             "vigencia"=>$request['vigencia'],
-                            "detalle"=>array(
+                            "detalle"=>[
                                 "liquidacion"=>$arrLiquidacion,
                                 "neto"=>[
                                     "neto_ccf"=>$netoAporteCcf,
@@ -219,12 +219,12 @@
                                     "neto_total_descuentos"=>$netoTotalDescuentos,
                                     "neto_total_pagado"=>$netoTotalPagado
                                 ],
-                            ),
-                        ),
+                            ],
+                        ],
                         "consecutivos"=>getConsecutivos("humnomina ","id_nom")
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La liquidación no existe");
+                    $arrResponse = ["status"=>false,"msg"=>"La liquidación no existe"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -240,15 +240,15 @@
             }
             $arrTerceros = array_values(array_unique(array_column($arrFormato,"identification_number")));
             foreach ($arrTerceros as $tercero) {
-                $detLiquidacion = array_filter($arrLiquidacion,function($e) use($tercero){return $tercero == $e['documento'];});
+                $detLiquidacion = array_filter($arrLiquidacion,fn($e) => $tercero == $e['documento']);
                 if(!empty($detLiquidacion)){
-                    $detFormato = array_values(array_filter($arrFormato,function($e) use($tercero){return $tercero == $e['identification_number'];}));
-                    $vacacionesFormato = array_values(array_filter($detFormato,function($e){return $e['is_vacation']==1;}));
-                    $incapacidadFormato = array_values(array_filter($detFormato,function($e){return $e['is_sick_leave']==1;}));
-                    $sueldoFormato = array_values(array_filter($detFormato,function($e){return $e['is_sick_leave']==0 && $e['is_vacation']==0 ;}))[0];
-                    $liquidacion = array_values(array_filter($detLiquidacion,function($e){return $e['type']=="total";}))[0]['total'];
-                    $liquidacionVacaciones = array_values(array_filter($detLiquidacion,function($e){return $e['nombre']=="VACACIONES - SUELDO PERSONAL DE NOMINA";}));
-                    $liquidacionIncapacidad = array_values(array_filter($detLiquidacion,function($e){return $e['nombre']=="INCAPACIDADES - SUELDO PERSONAL DE NOMINA";}));
+                    $detFormato = array_values(array_filter($arrFormato,fn($e) => $tercero == $e['identification_number']));
+                    $vacacionesFormato = array_values(array_filter($detFormato,fn($e) => $e['is_vacation']==1));
+                    $incapacidadFormato = array_values(array_filter($detFormato,fn($e) => $e['is_sick_leave']==1));
+                    $sueldoFormato = array_values(array_filter($detFormato,fn($e) => $e['is_sick_leave']==0 && $e['is_vacation']==0))[0];
+                    $liquidacion = array_values(array_filter($detLiquidacion,fn($e) => $e['type']=="total"))[0]['total'];
+                    $liquidacionVacaciones = array_values(array_filter($detLiquidacion,fn($e) => $e['nombre']=="VACACIONES - SUELDO PERSONAL DE NOMINA"));
+                    $liquidacionIncapacidad = array_values(array_filter($detLiquidacion,fn($e) => $e['nombre']=="INCAPACIDADES - SUELDO PERSONAL DE NOMINA"));
 
                     $flagVacaciones = 0;
                     $flagIncapacidad = 0;

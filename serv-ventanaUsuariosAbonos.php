@@ -78,7 +78,7 @@ date_default_timezone_set("America/Bogota");
 
             if ($_POST['nombre'] != '') {
 
-                $nombredividido = array();
+                $nombredividido = [];
                 $nombredividido = explode(" ", $_POST['nombre']);
 
                 for ($i = 0; $i < count($nombredividido); $i++) {

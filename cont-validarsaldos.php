@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['cuenta1'] = '1';
                 $_POST['cuenta2'] = '9999999999999';
                 $horaini = date('h:i:s');
-                $niveles = array();
+                $niveles = [];
                 $sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
                 $resp = mysqli_query($linkbd_v7, $sqlr);
                 while ($row = mysqli_fetch_row($resp)) {
@@ -290,7 +290,7 @@ date_default_timezone_set("America/Bogota");
                 $nivmax = $rown[0];
                 $dignivmax = $rown[1];
                 //TRIMESTRE Y VIGENCIA CHIP
-                $arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+                $arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
                 if ($_POST['nperiodo'] != "") {
                     if ($_POST['nperiodo'] > 1) {
                         $trimchip = $_POST['nperiodo'] - 1;
@@ -330,8 +330,8 @@ date_default_timezone_set("America/Bogota");
                 $sqlr2 = "select distinct cuenta from cuentasaldos where trimestre='$trimchip' and vigencia='$vigchip' order by cuenta ";
                 $rescta = mysqli_query($linkbd_v7, $sqlr2);
                 $i = 0;
-                $pctas = array();
-                $pctasb[] = array();
+                $pctas = [];
+                $pctasb[] = [];
                 while ($row = mysqli_fetch_row($rescta)) {
                     $pctas[] = $row[0];
                     $pctasb["$row[0]"][0] = $row[0];
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['tdebito'] = 0;
                 $_POST['tcredito'] = 0;
                 $_POST['tsaldofinal'] = 0;
-                $cuentachipno = array();
+                $cuentachipno = [];
                 $co = 'saludo1a';
                 $co2 = 'saludo2';
                 while ($row = mysqli_fetch_row($res)) {

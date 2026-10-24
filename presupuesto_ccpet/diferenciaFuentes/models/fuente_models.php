@@ -16,24 +16,24 @@
             $ingresos = $this->getValuesIngresos($vigencia);
             foreach ($ingresos as $ingreso) {
                 $fuentesParts = explode("_", $ingreso["fuente"]);
-                $data = array(
+                $data = [
                     "codFuente" => $fuentesParts[0],
                     "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                     "ingresos" => round($ingreso["ingreso"], 2),
                     "gastos" => 0,
                     "diferencia" => round($ingreso["ingreso"], 2) - 0
-                );
+                ];
 
                 array_push($fuentes, $data);
             }
 
             $gastos = $this->getValuesGastos($vigencia);
-            
+
             foreach ($gastos as &$gasto) {
                 $found = false;
                 $fuentesParts = explode("_", $gasto["fuente"]);
                 foreach ($fuentes as &$fuente) {
-                    
+
 
                     if ($fuente["codFuente"] == $fuentesParts[0]) {
                         $fuente["gastos"] = $fuente["gastos"] + round($gasto["gasto"], 2);
@@ -44,19 +44,19 @@
                 }
 
                 if (!$found) {
-                    $data = array(
+                    $data = [
                         "codFuente" => $fuentesParts[0],
                         "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                         "ingresos" => 0,
                         "gastos" => round($gasto["gasto"], 2),
                         "diferencia" => 0 - round($gasto["gasto"], 2)
-                    );
+                    ];
                     array_push($fuentes, $data);
                 }
             }
 
             $gastoInv = $this->getValuesGastosInv($vigencia);
-            
+
             foreach ($gastoInv as &$gasto) {
                 $found = false;
                 $fuentesParts = explode("_", $gasto["fuente"]);
@@ -70,20 +70,20 @@
                 }
 
                 if (!$found) {
-                    $data = array(
+                    $data = [
                         "codFuente" => $fuentesParts[0],
                         "nombreFuente" => $this->getNombreFuente($fuentesParts[0]),
                         "ingresos" => 0,
                         "gastos" => round($gasto["gasto"], 2),
                         "diferencia" => 0 - round($gasto["gasto"], 2)
-                    );
+                    ];
                     array_push($fuentes, $data);
                 }
             }
 
             function array_sort_by(&$arrIni, $col, $order)
             {
-                $arrAux = array();
+                $arrAux = [];
                 foreach ($arrIni as $key=> $row)
                 {
                     $arrAux[$key] = is_object($row) ? $arrAux[$key] = $row->$col : $row[$col];
@@ -113,7 +113,7 @@
                 $gastosBase = $conectar->select_all($sql);
 
                 foreach ($gastosBase as $gasto) {
-                    $gastos = array_merge($gastos, array(array("fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"])));
+                    $gastos = array_merge($gastos, [["fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"]]]);
                 }
 
             }
@@ -140,7 +140,7 @@
                 $gastosBase = $conectar->select_all($sql);
 
                 foreach ($gastosBase as $gasto) {
-                    $gastos = array_merge($gastos, array(array("fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"])));
+                    $gastos = array_merge($gastos, [["fuente" => $gasto["fuente"], "gasto" => $gasto["gasto"]]]);
                 }
             }
 
@@ -160,7 +160,7 @@
             return $data["nombre"];
         }
         /* Create data */
-        
+
         /* Update data */
 
         /* Delate data */

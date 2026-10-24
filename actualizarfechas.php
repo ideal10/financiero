@@ -4,7 +4,7 @@
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");	
 	$sqlr="update pptocomprobante_det set fecha='2016-01-01' where tipo_comp=1 and vigencia=2016 and valdebido!=0 and tipomovimiento=1";

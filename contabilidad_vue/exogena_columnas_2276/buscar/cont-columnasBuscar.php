@@ -39,9 +39,9 @@
                 $sql = "UPDATE contcodigosinternos SET estado = '$estado' WHERE idnum = $id";
                 $request = mysqli_query($this->linkbd,$sql);
                 if($request == 1){
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -56,9 +56,9 @@
                     $sql = "DELETE FROM contcodigosinternos_det WHERE idnum = $id";
                     mysqli_query($this->linkbd,$sql);
 
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -68,7 +68,7 @@
             $sql = "SELECT *, idnum as id FROM contcodigosinternos ORDER BY idnum";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($arrData);
-            $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
+            $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$total];
             return $arrResponse;
         }
     }

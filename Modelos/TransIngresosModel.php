@@ -4,7 +4,7 @@
         private $intPaginas;
         private $intPaginaNow;
         private $intInicio;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         //Métodos recaudo
@@ -151,7 +151,7 @@
                 }
             }
 
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectPrecioRecaudo($codigo){
             $sql ="SELECT precio FROM trans_servicios_precios WHERE estado='S' AND ingreso='$codigo'";
@@ -344,7 +344,7 @@
                 }
             }
 
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectDetSancion($codigo,$flag=false){
             $sql="SELECT

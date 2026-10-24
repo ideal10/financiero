@@ -42,13 +42,13 @@
                 $arrData = json_decode($_POST['data'],true);
                 //dep($arrData);exit;
                 if(empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->insertParametros($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Parámetros actualizados para el formato ".$arrData['formato']);
+                        $arrResponse = ["status"=>true,"msg"=>"Parámetros actualizados para el formato ".$arrData['formato']];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Hubo un error, intente de nuevo");
+                        $arrResponse = ["status"=>false,"msg"=>"Hubo un error, intente de nuevo"];
                     }
 
                 }
@@ -65,7 +65,7 @@
                 $sql = "SELECT * FROM contexogenaparametros_det WHERE formato = '$codigo'";
                 $arrDetalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             }
-            return array("cabecera"=>$arrData,"detalle"=>$arrDetalle);
+            return ["cabecera"=>$arrData,"detalle"=>$arrDetalle];
         }
         public function insertParametros(array $arrData){
             $formato = $arrData['formato'];

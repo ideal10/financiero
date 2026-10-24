@@ -5,12 +5,12 @@
     $arrData = json_decode($_POST['data'],true);
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getActiveSheet()->getStyle('A:AG')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $objPHPExcel->getProperties()
     ->setCreator("IDEAL 10")
@@ -21,14 +21,14 @@
     ->setKeywords("usuarios phpexcel")
     ->setCategory("reportes");
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
 
     $objPHPExcel->setActiveSheetIndex(0)
         ->mergeCells('A1:AG1')
@@ -72,17 +72,17 @@
     $objPHPExcel->setActiveSheetIndex(0)
     -> getStyle ('A1:AG1')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
     $objPHPExcel->setActiveSheetIndex(0)
     -> getStyle ('I2:AG2')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
     $objPHPExcel->setActiveSheetIndex(0)
     -> getStyle ('A3:AG3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
     $objPHPExcel-> getActiveSheet ()
     -> getStyle ("A1:AG1")

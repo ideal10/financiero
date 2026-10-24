@@ -67,7 +67,7 @@
         public function save(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if(empty($_POST['motivo'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $strMotivo = ucfirst(replaceChar(strClean($_POST['motivo'])));
                     $intConsecutivo = intval($_POST['consecutivo']);
@@ -86,15 +86,15 @@
                     if($request > 0){
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",10,"Crear",$request,"Motivos de retiro de contrato","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("hum_auditoria","hum_funciones_id",10,"Editar",$intConsecutivo,"Motivos de retiro de contrato","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Este motivo ya existe, pruebe con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"Este motivo ya existe, pruebe con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -106,9 +106,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos_motivos","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("hum_contratos_motivos","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos_motivos ","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_contratos_motivos ","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

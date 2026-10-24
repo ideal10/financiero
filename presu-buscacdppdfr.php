@@ -98,9 +98,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -110,15 +110,15 @@ EOD;
 	$crit1=" ";
 	$crit2=" ";
 	$crit3=" ";
-	$vig=vigencia_usuarios($_SESSION[cedulausu]);
-	if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+	$vig=vigencia_usuarios($_SESSION['cedulausu']);
+	if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 	else {$crit1=" AND TB1.vigencia ='$vig' ";}
-	if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-	if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}

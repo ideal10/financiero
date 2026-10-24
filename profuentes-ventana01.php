@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST[numtop] == 0) {
+			if ($_POST['numtop'] == 0) {
 				echo "
 							<table class='inicio'>
 								<tr>

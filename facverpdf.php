@@ -50,7 +50,7 @@
 	class PDF extends FPDF
 	{
 		//Cabecera de p�gina
-		function Header()
+		public function Header()
 		{
 			//Logo
 			$razon ='';
@@ -197,7 +197,7 @@
 }
 
 //Pie de p�gina
-function Footer()
+public function Footer()
 {
 	$this->SetY(-15);
 	$this->Cell(10);
@@ -307,7 +307,7 @@ $totalSinIva=0;
    		$pdf->Cell(130,18,'',1,'2','L');
 //**************************************************
 //set_locale(LC_ALL,"es_ES@euro","es_ES","esp");
-$m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+$m=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 		$pdf->SetY(59); //observaciones
 		$pdf->Cell(150);
    		$pdf->Cell(45,7,'Pago: '.$_SESSION['cabec'][21],1,'2','L');

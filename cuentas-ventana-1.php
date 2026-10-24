@@ -77,7 +77,7 @@ require "funciones.inc";
 				//if($oculto!="")
 				{
 					$link = conectar_bd();
-					$cond = " cuenta like'%" . $_POST[numero] . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%'";
+					$cond = " cuenta like'%" . $_POST['numero'] . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%'";
 					$sqlr = "Select distinct * from cuentasnicsp where" . $cond . " order by cuenta";
 					$resp = mysql_query($sqlr, $link);
 					$co = 'saludo1a';
@@ -98,7 +98,7 @@ require "funciones.inc";
 						$co2 = $aux;
 						$i = 1 + $i;
 					}
-					$_POST[oculto] = "";
+					$_POST['oculto'] = "";
 				}
 				?>
 			</table>

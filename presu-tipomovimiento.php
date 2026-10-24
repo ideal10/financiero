@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -88,14 +88,14 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post">
-		<?php if ($_POST[oculto] == "") {
+		<?php if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(id) FROM tipo_movdocumentos;";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$mx = $row[0];
 			}
 			$mx = $mx + 1;
-			$_POST[codigo] = $mx;
+			$_POST['codigo'] = $mx;
 		} ?>
 		<table class="inicio">
 			<tr>
@@ -104,21 +104,21 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:2cm">C&oacute;digo:</td>
-				<td style="width:4%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:100%;" readonly /></td>
+				<td style="width:4%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:100%;" readonly /></td>
 				<td class="saludo1" style="width:2cm">Nombre:</td>
-				<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" onKeyUp="return tabular(event,this)" style="width:100%" /></td>
+				<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" style="width:100%" /></td>
 				<td class="saludo1" style="width:2cm">Estado</td>
 				<td>
 					<select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 					</select>
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<?php
-		if ($_POST[oculto] == "2") //********guardar
+		if ($_POST['oculto'] == "2") //********guardar
 		{
 
 			$sqlr = "INSERT INTO tipo_movdocumentos (codigo,descripcion,estado) VALUES ('$_POST[codigo]','$_POST[nombre]', '$_POST[estado]')";

@@ -69,7 +69,7 @@ function guardar()
 <tr><td>
 <img src="imagenes/logoadmin.png"></td><td><img src="imagenes/entidad.png"></td><td>
 		<table class="inicio">
-		<tr><td  class="saludo1" >Usuario: </td><td><?php echo $_SESSION[usuario]?></td>
+		<tr><td  class="saludo1" >Usuario: </td><td><?php echo $_SESSION['usuario']?></td>
 		<td class="saludo1">Perfil: </td><td><?php echo $_SESSION["perfil"];?></td></tr>
 		 <tr><td  class="saludo1" >Fecha ingreso:</td><td> <?php echo " ".$fec=date("Y-m-d");?> </td> <td  class="saludo1">Hora Ingreso: </td><td><?php $hora=time();echo " ".date ( "h:i:s" , $hora ); $hora=date ( "h:i:s" , $hora )?></td></tr>
 		 </table></td></tr>
@@ -77,12 +77,12 @@ function guardar()
         <!-- Navigation -->  
 		<ul class="mi-menu">  
         <li><a href="principal.php">Inicio</a></li>  
-        <li><a href="#">Sistema</a><ul><script>document.write('<?php echo $_SESSION[linksetad][0];?>')</script></ul></li>
-		<li><a href="#">Parametros</a><ul><script>document.write('<?php echo $_SESSION[linksetad][1];?>')</script></ul></li>		
-		<li><a href="#" >Herramientas</a><ul><script>document.write('<?php echo $_SESSION[linksetad][2];?>')</script></ul></li>
-        <li><a href="#" >Informes</a><ul><script>document.write('<?php echo $_SESSION[linksetad][3];?>')</script></ul></li>         
+        <li><a href="#">Sistema</a><ul><script>document.write('<?php echo $_SESSION['linksetad'][0];?>')</script></ul></li>
+		<li><a href="#">Parametros</a><ul><script>document.write('<?php echo $_SESSION['linksetad'][1];?>')</script></ul></li>		
+		<li><a href="#" >Herramientas</a><ul><script>document.write('<?php echo $_SESSION['linksetad'][2];?>')</script></ul></li>
+        <li><a href="#" >Informes</a><ul><script>document.write('<?php echo $_SESSION['linksetad'][3];?>')</script></ul></li>         
         <li><a href="ayuda.html" target="_blank">Ayuda</a></li>
-        <li style="text-align:right; float:right"><a href="#"><?php  $vigusu=vigencia_usuarios($_SESSION[cedulausu]); echo " ".$vigusu ?></a></li>           
+        <li style="text-align:right; float:right"><a href="#"><?php  $vigusu=vigencia_usuarios($_SESSION['cedulausu']); echo " ".$vigusu ?></a></li>           
   			</ul>  
         </td>
         </tr>
@@ -145,7 +145,7 @@ $co='#cccccc';
   echo "</form>";
 oci_free_statement($resp);
 oci_close($linkbd);	
-$_POST[oculto]="";
+$_POST['oculto']="";
 }
 ?>
      </table>

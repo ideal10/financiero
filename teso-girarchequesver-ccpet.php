@@ -541,7 +541,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                     $sql = "SELECT tipo_mov FROM tesoegresos where id_egreso=$_POST[egreso] ORDER BY tipo_mov";
 
                                     $resultMov = mysqli_query($linkbd, $sql);
-                                    $movimientos = array();
+                                    $movimientos = [];
                                     $movimientos["201"]["nombre"] = "201-Documento de Creacion";
                                     $movimientos["201"]["estado"] = "";
                                     $movimientos["401"]["nombre"] = "401-Reversion Total";
@@ -728,10 +728,10 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                         <?php
                         if ($_POST['oculto'] != '2') {
                             $totaldes = 0;
-                            $_POST['dndescuentos'] = array();
-                            $_POST['ddescuentos'] = array();
-                            $_POST['dporcentajes'] = array();
-                            $_POST['ddesvalores'] = array();
+                            $_POST['dndescuentos'] = [];
+                            $_POST['ddescuentos'] = [];
+                            $_POST['dporcentajes'] = [];
+                            $_POST['ddesvalores'] = [];
                             $sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
                             //echo $sqlr;
                             $resd = mysqli_query($linkbd, $sqlr);
@@ -779,9 +779,9 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 
                         //echo "hola";
                         $totaldes = 0;
-                        $_POST['dcuenta'] = array();
-                        $_POST['ncuenta'] = array();
-                        $_POST['rvalor'] = array();
+                        $_POST['dcuenta'] = [];
+                        $_POST['ncuenta'] = [];
+                        $_POST['rvalor'] = [];
                         $sqlr = "select *from pptoretencionpago where idrecibo=$_POST[egreso] and vigencia=$_POST[vigencia] and cuenta!='' and tipo='egreso'";
                         //echo $sqlr;
                         $resd = mysqli_query($linkbd, $sqlr);
@@ -867,8 +867,8 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                 $_POST['totalc'] = 0;
                 $sqlr = "select *from tesoordenpago_det where id_orden=$_POST[orden] and tipo_mov='201' ";
                 //echo $sqlr;
-                $dcuentas[] = array();
-                $dncuentas[] = array();
+                $dcuentas[] = [];
+                $dncuentas[] = [];
                 $resp2 = mysqli_query($linkbd, $sqlr);
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';

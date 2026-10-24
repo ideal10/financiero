@@ -118,9 +118,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->SetFillColor(255,255,255);
@@ -140,10 +140,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetFont('Helvetica','',20);
         $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(190,8,"CERTIFICADO ENTREGA DE INVENTARIO DE BIENES DE CONSUMO CON CONTROL, DEVOLUTIVOS DE LAS DIFERENTES OFICINAS DE LA ADMINISTRACIÓN DE LA ENTIDAD","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        
+
         $pdf->ln();
         $pdf->ln();
-        
+
         $pdf->MultiCell(190,4,"Activos retirados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(153,221,255);
@@ -168,7 +168,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $str_responsable = $pdf->getNumLines($articulo[5], 30);
             $max = max($str_nombre, $str_responsable);
             $value = $max * 6;
-			
+
 			$fecha_compra = date("d/m/Y", strtotime($articulo[1]));
 
             $pdf->MultiCell(7,$value,$index,"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -180,7 +180,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$pdf->MultiCell(15,$value,$articulo[7],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(25,$value,"$".number_format($articulo[8], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(25,$value,"$".number_format($articulo[9], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			
+
 			$index++;
 			if ($pdf->GetY()>210) $pdf-> addPage();
             $pdf->ln();

@@ -10,7 +10,7 @@
 	class PDF extends FPDF
 	{
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{	
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -36,7 +36,7 @@
 			$this->SetY(35);
 			$this->Cell(0.1);
 			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
+
 			//*****************************************************************************************************************************
 			$this->SetFont('Arial','B',14);
 			$this->SetY(10);
@@ -48,15 +48,15 @@
 			$this->Cell(149,20,'TESORERIA - REPORTE EGRESOS',0,0,'C'); 
 			//************************************
 			$this->SetFont('Arial','B',10);
-			
+
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->multiCell(110.7,7,$_POST['fecha'].' - '.$_POST['fecha2'],'T','L');
-	
+
 			$this->SetY(27);
 			$this->Cell(161.1);
 			$this->Cell(37.8,14,'','T',0,'L');
-			
+
 			//$this->SetY(35.5);
 			//$this->Cell(162);
 			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -65,9 +65,9 @@
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 			//********************************************************************************************************************************
 			//	$this->line(10.1,42,209,42);
 			//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -91,11 +91,11 @@
 			//			$this->Cell(31,5,'CREDITO',0,1,'C');
 			//$this->line(10.1,49,209,49);
 			$this->ln(12);
-			
+
 			//************************	***********************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',10);

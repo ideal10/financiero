@@ -522,14 +522,14 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             $_POST['estadoc'] = 'ANULADO';
         }
         $_POST['estado'] = $r[9];
-        $_POST['dcuentas'] = array();
-        $_POST['dncuentas'] = array();
-        $_POST['dterceros'] = array();
-        $_POST['dnterceros'] = array();
-        $_POST['dccs'] = array();
-        $_POST['ddetalles'] = array();
-        $_POST['dcreditos'] = array();
-        $_POST['ddebitos'] = array();
+        $_POST['dcuentas'] = [];
+        $_POST['dncuentas'] = [];
+        $_POST['dterceros'] = [];
+        $_POST['dnterceros'] = [];
+        $_POST['dccs'] = [];
+        $_POST['ddetalles'] = [];
+        $_POST['dcreditos'] = [];
+        $_POST['ddebitos'] = [];
         $idet = $_POST['tipocomprobante'];
         $ndet = $_POST['ncomp'];
         $sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp = '$idet' AND numerotipo = '$ndet' ORDER BY id_det";
@@ -610,14 +610,14 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
         }
         $idet = $_POST['tipocomprobante'] . " " . $_POST['ncomp'];
         if ($_POST['elimina'] == '' && $_POST['agregadet'] == '') {
-            $_POST['dcuentas'] = array();
-            $_POST['dncuentas'] = array();
-            $_POST['dterceros'] = array();
-            $_POST['dnterceros'] = array();
-            $_POST['dccs'] = array();
-            $_POST['ddetalles'] = array();
-            $_POST['dcreditos'] = array();
-            $_POST['ddebitos'] = array();
+            $_POST['dcuentas'] = [];
+            $_POST['dncuentas'] = [];
+            $_POST['dterceros'] = [];
+            $_POST['dnterceros'] = [];
+            $_POST['dccs'] = [];
+            $_POST['ddetalles'] = [];
+            $_POST['dcreditos'] = [];
+            $_POST['ddebitos'] = [];
             $sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp = '" . $_POST['tipocomprobante'] . "' AND numerotipo = '" . $_POST['ncomp'] . "' ORDER BY id_det";
             $res2 = mysqli_query($linkbd, $sqlr);
             while ($r2 = mysqli_fetch_row($res2)) {
@@ -686,7 +686,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         }
                         $sql = "SELECT estado FROM comprobante_cab where numerotipo = '" . $_POST['ncomp'] . "' AND tipo_comp = '" . $_POST['tipocomprobante'] . "' ORDER BY estado";
                         $resultMov = mysqli_query($linkbd, $sql);
-                        $movimientos = array();
+                        $movimientos = [];
                         $movimientos["1"]["nombre"] = "1-Documento de Creacion";
                         $movimientos["1"]["estado"] = "";
                         $movimientos["2"]["nombre"] = "2-Reversion";

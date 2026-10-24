@@ -60,7 +60,7 @@ try {
     $result = $linkbd->query('SELECT MAX(id) AS max_id FROM hum_auditoria FOR UPDATE');
     $maxId = ((int) ($result->fetch_assoc()['max_id'] ?? 0)) + 1;
 
-    $fechaHora = (new DateTime('now'))->format('Y-m-d H:i:s.v');
+    $fechaHora = new DateTime('now')->format('Y-m-d H:i:s.v');
     $cedula = $usuario['cc_usu'] ?? null;
     $usuarioNombre = $usuario['usu_usu'] ?? null;
 

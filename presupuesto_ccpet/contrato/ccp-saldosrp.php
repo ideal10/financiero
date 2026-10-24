@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -19,7 +19,7 @@
 
     if($action == 'buscarContratos'){
 
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
         $critNumContrato = '';
@@ -66,7 +66,7 @@
                     }
 
                     $saldoPorEjecu = 0;
-                    $det = array();
+                    $det = [];
 
                     array_push($det, $row['contrato']);
                     array_push($det, $row['consvigencia']);
@@ -142,7 +142,7 @@
 
             }
             if($_POST['check'] != ''){
-                $det = array();
+                $det = [];
                 array_push($det, $row['contrato']);
                 array_push($det, $row['consvigencia']);
                 array_push($det, $row['vigencia']);

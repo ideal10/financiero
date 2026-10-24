@@ -44,11 +44,11 @@ class AsignacionParametrosIngreso extends Controllers{
                     $this->model->beginTransaction();
                     
                     $this->model->insertDatos($data);
-                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
 
                     $this->model->commit();
                 } catch (Exception $e) {
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -18,7 +18,7 @@
 				$out['inicialaprobado'] = $id_aprobado;
 			}break;
 			case 'nominas':{
-				$datosnomina = array();
+				$datosnomina = [];
 				$sql = "SELECT T1.id_nom, T2.cdp, T2.rp, T2.vigencia FROM humnomina AS T1 INNER JOIN hum_nom_cdp_rp AS T2 ON T2.nomina = T1.id_nom WHERE T1.estado = 'S' AND T2.estado = 'S' ORDER BY T1.id_nom DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
@@ -46,7 +46,7 @@
 						$valnom = 0;
 					}
 					$vigenc = $row[3];
-					$datos = array();
+					$datos = [];
 					array_push($datos, $row[0]);//id nomina
 					array_push($datos, $row[1]);//id cdp
 					array_push($datos, $row[2]);//id rp
@@ -125,22 +125,22 @@
 						$ppension_empleador = $row[8];
 						$ppension_empleado = $pbfsol = $row[9];
 					}
-					$listacuentas = array();
-					$listanombrecuentas = array();
-					$listaterceros = array();	
-					$listaterceros = array();	
-					$listaterceros = array();	
-					$listanombreterceros = array();
-					$listaccs = array();
-					$listadetalles = array();
-					$listadebitos = array();
-					$listacreditos = array();
-					$listacajacf[] = array();
-					$listasena[] = array();
-					$listaicbf[] = array();
-					$listainstecnicos[] = array();
-					$listaesap[] = array();
-					$listatipo[] = array();
+					$listacuentas = [];
+					$listanombrecuentas = [];
+					$listaterceros = [];	
+					$listaterceros = [];	
+					$listaterceros = [];	
+					$listanombreterceros = [];
+					$listaccs = [];
+					$listadetalles = [];
+					$listadebitos = [];
+					$listacreditos = [];
+					$listacajacf[] = [];
+					$listasena[] = [];
+					$listaicbf[] = [];
+					$listainstecnicos[] = [];
+					$listaesap[] = [];
+					$listatipo[] = [];
 					$sqlr="SELECT cedulanit, SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(otrasdeduc), SUM(arp), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap), tipofondopension, prima_navi, cc, tipopago, SUM(retefte), idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row = mysqli_fetch_row($resp)){
@@ -629,7 +629,7 @@
 			}break;
 			case 'carga_ver':{
 				
-				$datosnomina = array();
+				$datosnomina = [];
 				//tabla aprobación nomina
 				$sqlmm = "SELECT MIN(id_aprob), MAX(id_aprob) FROM humnomina_aprobado";
 				$resmm = mysqli_query($linkbd,$sqlmm);
@@ -688,7 +688,7 @@
 				$out['datosnomina'] = $datosnomina;
 			}break;
 			case 'carga_buscar':{
-				$infoaprobada = array();
+				$infoaprobada = [];
 				$band1 = 0;
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 				$fechaini = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -697,7 +697,7 @@
 				$sql = "SELECT * FROM humnomina_aprobado WHERE fecha BETWEEN '$fechaini' AND '$fechafin' ORDER BY id_aprob DESC";
 				$res = mysqli_query($linkbd,$sql);
 				while($row = mysqli_fetch_row($res)){
-					$datos = array();
+					$datos = [];
 					$vigencia = date('Y',strtotime($row[2]));
 					//tablas de union novedades y nomina
 					$sqldes = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T2.codigo = T1.prenomina WHERE T2.num_liq = '$row[1]'";

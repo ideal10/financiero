@@ -591,9 +591,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						unset($_POST['dcoding']);
 						unset($_POST['dncoding']);
 						unset($_POST['dvalores']);
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
 							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -625,9 +625,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						unset($_POST['dcoding']);
 						unset($_POST['dncoding']);
 						unset($_POST['dvalores']);
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -651,9 +651,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						unset($_POST['dncoding']);
 						unset($_POST['dvalores']);
 						$sqlr = "select *from tesorecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
 							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;

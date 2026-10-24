@@ -37,7 +37,7 @@ class Estratos extends Controllers{
 
     public function getDataBuscar() {
         if(!empty($_SESSION)) {
-            $arrResponse = array("data_estratos" => $this->model->getEstratos());
+            $arrResponse = ["data_estratos" => $this->model->getEstratos()];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -50,9 +50,9 @@ class Estratos extends Controllers{
             $estado = $_POST['estado'] == "true" ? "S" : "N";
             $requestCambio = $this->model->actualizaEstadoEstrato($id, $estado);
             if ($requestCambio > 0) {
-                $arrResponse = array("status"=>true);
+                $arrResponse = ["status"=>true];
             } else{
-                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar el estado");
+                $arrResponse = ["status"=>false,"msg"=>"Error al actualizar el estado"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

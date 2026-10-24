@@ -19,7 +19,7 @@
         private $intPaginaNow;
         private $intInicio;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
         }
@@ -107,7 +107,7 @@
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
             if ($startPage + CANT_BTNS - 1 > $totalPages) {$startPage = max(1, $totalPages - CANT_BTNS + 1);}
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function insertData(string $strNombre,string $strTabla,string $intMarca,string $intClase,string $intTipo){

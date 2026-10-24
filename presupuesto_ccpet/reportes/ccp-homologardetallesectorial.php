@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionGastosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -168,7 +168,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasSGR = array();
+        $cuentasSGR = [];
 
         $sqlr = "SELECT * FROM ppto_codigos_sectoriales WHERE concat_ws(' ', codigo, concepto ) LIKE '%$keywordCuenta%' ORDER BY codigo ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);

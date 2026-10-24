@@ -94,12 +94,12 @@
       $arrFullData = json_decode($_POST['data'],true);
                   $objPHPExcel = new PHPExcel();
                   $objPHPExcel->getActiveSheet()->getStyle('A:F')->applyFromArray(
-                      array(
-                          'alignment' => array(
+                      [
+                          'alignment' => [
                               'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                               'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                          )
-                      )
+                          ]
+                      ]
                   );
 
       //----Propiedades----
@@ -138,12 +138,12 @@
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ('A1:A2')
           -> getAlignment ()
-          -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+          -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ('A3:F3')
           -> getAlignment ()
-          -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+          -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ("A2")
@@ -159,14 +159,14 @@
           -> getStartColor ()
           -> setRGB ('99ddff');
 
-          $borders = array(
-              'borders' => array(
-                  'allborders' => array(
+          $borders = [
+              'borders' => [
+                  'allborders' => [
                       'style' => PHPExcel_Style_Border::BORDER_THIN,
-                  'color' => array('argb' => 'FF000000'),
-                  )
-              ),
-          );
+                  'color' => ['argb' => 'FF000000'],
+                  ]
+              ],
+          ];
           $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
           $objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
           $objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
@@ -184,15 +184,15 @@
 
                   $valor=0;
 
-                  $estadosMap = array(
+                  $estadosMap = [
                     'S' => 'Activado',
                     'N' => 'Anulado',
                     'R' => 'Reservado'
-                );
+                ];
           
            foreach ($arrFullData as $data) {
               $valor +=  $data['valor'];
-              $estado = isset($estadosMap[$data['estado']]) ? $estadosMap[$data['estado']] : 'Desconocido';
+              $estado = $estadosMap[$data['estado']] ?? 'Desconocido';
 
 
               $objPHPExcel->setActiveSheetIndex(0)

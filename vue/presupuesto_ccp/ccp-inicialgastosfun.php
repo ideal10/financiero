@@ -5,7 +5,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -22,8 +22,8 @@
         $medioPago = $_GET['medioPago'];
         $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' AND codigo NOT LIKE '2.3%' ORDER BY id ASC";
         $res = mysqli_query($linkbd,$sql);
-        $gastos = array();
-        $valorPorCuenta = array();
+        $gastos = [];
+        $valorPorCuenta = [];
 
         while($row=mysqli_fetch_row($res)){
 
@@ -55,12 +55,12 @@
 
         $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S' GROUP BY id_seccion_presupuestal";
         $res = mysqli_query($linkmulti, $sql);
-        $secciones = array();
+        $secciones = [];
         
         $codigo = '';
 
         while ($row = mysqli_fetch_row($res)){
-            $seccion = array();
+            $seccion = [];
             $codigo = str_pad($row[0], 2, '0', STR_PAD_LEFT);
             array_push($seccion, $codigo);
             array_push($seccion, $row[2]);
@@ -73,7 +73,7 @@
     if($action == 'vigenciasDelGasto'){
         $sql = "SELECT * FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
         $res = mysqli_query($linkbd, $sql);
-        $vigenciasDelGasto = array();
+        $vigenciasDelGasto = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($vigenciasDelGasto, $row);
@@ -84,7 +84,7 @@
     if($action == 'areas'){
         $sql = "SELECT * FROM areas WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
-        $areas = array();
+        $areas = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($areas, $row);
@@ -95,7 +95,7 @@
     if($action == 'areas'){
         $sql = "SELECT * FROM planacareas WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
-        $areas = array();
+        $areas = [];
 
         while ($row = mysqli_fetch_row($res)) {
             array_push($areas, $row);
@@ -107,7 +107,7 @@
         $cuenta = $_GET['cuentaIngreso'];
         $sql = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
         $res = mysqli_query($linkbd, $sql);
-        $clasificadores = array();
+        $clasificadores = [];
     
         while ($row = mysqli_fetch_row($res)) {
             array_push($clasificadores, $row);
@@ -121,7 +121,7 @@
            // $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
         $sql="SELECT * FROM ccpet_fuentes_cuipo WHERE concat_ws(' ', codigo_fuente, nombre) LIKE '%$keywordFuente%' AND version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND  LENGTH(codigo_fuente) > 6";
         $res=mysqli_query($linkbd,$sql);
-        $codigos = array();
+        $codigos = [];
     
         while($row=mysqli_fetch_row($res))
         {
@@ -138,7 +138,7 @@
         $medioPago = $_POST['medioPago'];
         $vigencia = $_POST['vigencia'];
         //$fuente = $_GET['fuente'];
-        $valor = array();
+        $valor = [];
         
         $sql = "SELECT SUM(valor), fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente";
         $res = mysqli_query($linkbd,$sql);
@@ -198,8 +198,8 @@
 
         $sql = "SELECT producto_servicio, valor FROM ccpetinicialgastosfun WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND fuente = '$fuente' AND medio_pago = '$medioPago' AND vigencia='$vigencia' AND vigencia_gasto = '$vigenciaDelGasto' ";
         $res = mysqli_query($linkbd, $sql);//echo $sql;
-        $codigos = array();
-        $codigosEliminar = array();
+        $codigos = [];
+        $codigosEliminar = [];
         $valorTotal = 0;
     
         while($row = mysqli_fetch_row($res))
@@ -231,8 +231,8 @@
 
         $sql = "SELECT producto_servicio, valor FROM ccpetinicialgastosfun WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND fuente = '$fuente' AND medio_pago = '$medioPago' AND vigencia='$vigencia' AND vigencia_gasto = '$vigenciaDelGasto' ";
         $res = mysqli_query($linkbd, $sql);//echo $sql;
-        $codigos = array();
-        $codigosEliminar = array();
+        $codigos = [];
+        $codigosEliminar = [];
         $valorTotalServicios = 0;
     
         while($row = mysqli_fetch_row($res))

@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -208,15 +208,15 @@ date_default_timezone_set("America/Bogota");
 					<input type="text" name="codigo" id="codigo" value="<?php echo $numId ?>" style="width:100%;" readonly />
 				</td>
 				<td class="saludo1" style="width:15%;">.: Nombre:</td>
-				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style="width:100%;" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:100%;" onKeyUp="return tabular(event,this)" /></td>
 
 				<td class="saludo1">.: Activo:</td>
 				<td>
 					<select name="estado" id="estado" style="width:100%;">
-						<option value="S" <?php if ($_POST[estado] == "S") {
+						<option value="S" <?php if ($_POST['estado'] == "S") {
 												echo "selected";
 											} ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == "N") {
+						<option value="N" <?php if ($_POST['estado'] == "N") {
 												echo "selected";
 											} ?>>NO</option>
 					</select>
@@ -245,26 +245,26 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1" style='width:10%'>Cuenta Debito Depreciacion:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentarecuperacion" name="cuentarecuperacion" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST[cuentarecuperacion] ?>" onClick="document.getElementById('cuentarecuperacion').focus();document.getElementById('cuentact').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST['cuentarecuperacion'] ?>" onClick="document.getElementById('cuentarecuperacion').focus();document.getElementById('cuentact').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bcrecu">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentarecuperacion&nobjeto=ncuentarecuperacion','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td style='width:30%'>
-					<input name="ncuentarecuperacion" type="text" id="ncuentarecuperacion" value="<?php echo $_POST[ncuentarecuperacion] ?>" style='width:100%' readonly>
+					<input name="ncuentarecuperacion" type="text" id="ncuentarecuperacion" value="<?php echo $_POST['ncuentarecuperacion'] ?>" style='width:100%' readonly>
 				</td>
 				<td class="saludo1" style='width:10%'>Cuenta Credito Depreciacion:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentaretiro" name="cuentaretiro" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST[cuentaretiro] ?>" onClick="document.getElementById('cuentaretiro').focus();document.getElementById('cuentaretiro').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST['cuentaretiro'] ?>" onClick="document.getElementById('cuentaretiro').focus();document.getElementById('cuentaretiro').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bcret">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentaretiro&nobjeto=ncuentaretiro','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td style='width:30%'>
-					<input id="ncuentaretiro" name="ncuentaretiro" type="text" value="<?php echo $_POST[ncuentaretiro] ?>" style='width:100%' readonly>
+					<input id="ncuentaretiro" name="ncuentaretiro" type="text" value="<?php echo $_POST['ncuentaretiro'] ?>" style='width:100%' readonly>
 				</td>
 			</tr>
 			<tr>
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($res)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[dispactivos]) {
+							if ($i == $_POST['dispactivos']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -287,7 +287,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1" style="width:10%">Fehca Inicial:</td>
 				<td style="width:10%;">
-					<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 			</tr>
 			<tr>
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($res)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[cc]) {
+							if ($i == $_POST['cc']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 
 				<td class="saludo1" style="width:10%;">Fecha Final:</td>
 				<td style="width:10%;">
-					<input name="fecha2" id="fecha2" type="text" id="fecha2" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha2" id="fecha2" type="text" id="fecha2" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 
 
@@ -349,21 +349,21 @@ date_default_timezone_set("America/Bogota");
 			</table>
 		</div>
 		<?php
-		echo $_POST[oculto];
-		if ($_POST[oculto] == "2") {
+		echo $_POST['oculto'];
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "INSERT INTO acti_activos_cab (nombre,estado) VALUES ('$_POST[nombre]','$_POST[estado]')";
 			//echo $sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 			} else {
-				$veccuentact = explode("|@@@|", $_POST[veccuentact]);
-				$veccuentarecuperacion = explode("|@@@|", $_POST[veccuentarecuperacion]);
-				$veccuentaper = explode("|@@@|", $_POST[veccuentaper]);
-				$veccuentaretiro = explode("|@@@|", $_POST[veccuentaretiro]);
-				$vecdispactivos = explode("|@@@|", $_POST[vecdispactivos]);
-				$veccc = explode("|@@@|", $_POST[veccc]);
-				$vecfecha1 = explode("|@@@|", $_POST[vecfecha1]);
-				$vecfecha2 = explode("|@@@|", $_POST[vecfecha2]);
+				$veccuentact = explode("|@@@|", $_POST['veccuentact']);
+				$veccuentarecuperacion = explode("|@@@|", $_POST['veccuentarecuperacion']);
+				$veccuentaper = explode("|@@@|", $_POST['veccuentaper']);
+				$veccuentaretiro = explode("|@@@|", $_POST['veccuentaretiro']);
+				$vecdispactivos = explode("|@@@|", $_POST['vecdispactivos']);
+				$veccc = explode("|@@@|", $_POST['veccc']);
+				$vecfecha1 = explode("|@@@|", $_POST['vecfecha1']);
+				$vecfecha2 = explode("|@@@|", $_POST['vecfecha2']);
 				for ($i = 0; $i < count($veccuentact); $i++) {
 					# code...
 

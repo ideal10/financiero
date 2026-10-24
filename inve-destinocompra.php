@@ -220,11 +220,11 @@ date_default_timezone_set("America/Bogota");
             <?php
             if ($_POST['oculto'] == "") {
                 $_POST['vareliminadas'] = '';
-                $_POST['cuenta1'] = array();
-                $_POST['nombre1'] = array();
-                $_POST['cuenta2'] = array();
-                $_POST['nombre2'] = array();
-                $_POST['fechadet'] = array();
+                $_POST['cuenta1'] = [];
+                $_POST['nombre1'] = [];
+                $_POST['cuenta2'] = [];
+                $_POST['nombre2'] = [];
+                $_POST['fechadet'] = [];
                 $sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM almdestinocompra ORDER BY codigo Desc";
                 $res = mysqli_query($linkbd, $sqlr);
                 $row = mysqli_fetch_row($res);

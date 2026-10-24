@@ -12,20 +12,20 @@
     $f = fopen('php://memory', 'w');
     fputs($f, "\xEF\xBB\xBF"); // BOM para UTF-8
     
-    $fields = array('(C) Número De Contrato', '(C) Objeto Del Contrato', '(F) Fecha De Suscripción', '(D) Valor Del Contrato', '(C) Modalidad', '(C) Nit O Cedula Del Contratista', '(C) Nombre Del Contratista', '(C) Afectación Presupuestal');
+    $fields = ['(C) Número De Contrato', '(C) Objeto Del Contrato', '(F) Fecha De Suscripción', '(D) Valor Del Contrato', '(C) Modalidad', '(C) Nit O Cedula Del Contratista', '(C) Nombre Del Contratista', '(C) Afectación Presupuestal'];
     fputcsv($f, $fields, $delimiter,"\t\n\r");
 
 	$cantidad = count($_POST['contrato']);
     for($i=0; $i<$cantidad; $i++){
 
 			$objeto = trim($_POST['objeto'][$i], ",;\t\n\r\x0B\0");
-			$caracteres = array(",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n");
+			$caracteres = [",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n"];
 			$objeto = str_replace($caracteres, "", $objeto);
 
             $fechaInicio = explode("-", $_POST['fecha_inicio'][$i]);
             $fechaInicioFormateada = $fechaInicio[0] . "/" . $fechaInicio[1] . "/" . $fechaInicio[2];
 
-			$lineData = array($_POST['contrato'][$i], $objeto, $fechaInicioFormateada, $_POST['valor'][$i], $_POST['modalidadFut'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $_POST['afectacion'][$i]);
+			$lineData = [$_POST['contrato'][$i], $objeto, $fechaInicioFormateada, $_POST['valor'][$i], $_POST['modalidadFut'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $_POST['afectacion'][$i]];
 			fputcsv($f, $lineData, $delimiter,"\t\n\r");
 		
 	}

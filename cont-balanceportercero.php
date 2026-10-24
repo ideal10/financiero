@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:12%;">
 					<select name="nivel" id="nivel" style="width:80%;" tabindex="1">
 						<?php
-						$niveles = array();
+						$niveles = [];
 						$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
 						while ($row = mysqli_fetch_row($resp)) {
@@ -702,8 +702,8 @@ date_default_timezone_set("America/Bogota");
 				$rescta = mysqli_query($linkbd_v7, $sqlr2);
 				$i = 0;
 				//echo $sqlr2;
-				$pctas = array();
-				$pctasb[] = array();
+				$pctas = [];
+				$pctasb[] = [];
 				while ($row = mysqli_fetch_row($rescta)) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];

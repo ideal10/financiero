@@ -9,7 +9,7 @@ return new class($con) extends Migration {
         INNER JOIN usuarios u ON u.cc_usu = a.cedula
         INNER JOIN hum_funciones fu ON fu.id = a.hum_funciones_id";
         $auditoria = $this->con->select_all($sql);
-        
+
         $nomina = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'gestion-humana/procesos/nomina/menu'");
         $contrato = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'gestion-humana/procesos/contratos/menu'");
         $tablaParafiscal = $this->con->select("SELECT id_opcion as id,modulo FROM opciones WHERE  ruta_opcion = 'parametrizacion/nomina/parafiscales/buscar'"); 
@@ -20,7 +20,7 @@ return new class($con) extends Migration {
 
         $nominaFunciones = [15,5,13,9,6,10,12];
         $contratosFunciones = [4,7,8,5];
-        
+
         foreach ($auditoria as $det) {
             $det['accion'] = strtolower($det['accion']);
 
@@ -86,7 +86,7 @@ return new class($con) extends Migration {
                     $det['consecutivo']
                 ]);
             }
-            
+
             if(in_array($det['hum_funciones_id'],$nominaFunciones)){
                 $this->con->insert($sql,[
                     $nomina['modulo'],

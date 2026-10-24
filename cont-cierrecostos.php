@@ -190,9 +190,9 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
     }
     //***excedente
     if ($_POST['oculto'] == "") {
-        $_POST['dcuentacierre'] = array();
-        $_POST['dcuentacerrar'] = array();
-        $_POST['dcuentatras'] = array();
+        $_POST['dcuentacierre'] = [];
+        $_POST['dcuentacerrar'] = [];
+        $_POST['dcuentatras'] = [];
         $sqlr = "select *from contparametroscierrecostos";
         $res = mysqli_query($linkbd, $sqlr);
         while ($row = mysqli_fetch_row($res)) {
@@ -389,7 +389,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     $co = 'zebra1';
                     $co2 = 'zebra2';
                     //*******  MOVIMIENTO cuentas 4 5 6
-                    $repeticiones = array();
+                    $repeticiones = [];
                     $numctas = count($_POST['dcuentacierre']);
                     for ($x = 0; $x < $numctas; $x++) {
                         if (!esta_en_array($repeticiones, $_POST['dcuentacierre'][$x])) {

@@ -12,10 +12,10 @@
                 $nombre = strClean(replaceChar($_POST["nombre"]));
                 $id = $this->insertFuente($nombre);
                 if ($id > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Fuente guardada con exito", "id" => $id);
+                    $arrResponse = ["status" => true, "msg" => "Fuente guardada con exito", "id" => $id];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error, vuelva a intentar"];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -26,7 +26,7 @@
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->dataSearch());
+                $arrResponse = ["status" => true, "data" => $this->dataSearch()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -36,7 +36,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = (int) $_POST["id"];
-                $arrResponse = array("status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->dataEdit($id));
+                $arrResponse = ["status" => true, "consecutivos" => $this->getConsecutivos(), "data" => $this->dataEdit($id)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -48,10 +48,10 @@
                 $id = $_POST["id"];
                 $request = $this->updateFuente($id, $nombre);
                 if ($request > 0) {
-                    $arrResponse = array("status" => true, "msg" => "Fuente actualizada con exito");
+                    $arrResponse = ["status" => true, "msg" => "Fuente actualizada con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error, vuelva a intentar"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

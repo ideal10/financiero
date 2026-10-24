@@ -11,7 +11,7 @@ $linkbd=conectar_v7();
 //$pdf=new FPDF('P','mm','Letter'); 
 class PDF extends FPDF{
 	//Cabecera de página
-	function Header(){	
+	public function Header(){	
 		$linkbd=conectar_v7();
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
@@ -66,13 +66,13 @@ class PDF extends FPDF{
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$this->multiCell(209.5,4,'LA SUSCRITA JEFE DEL ALMACEN MUNICIPAL DE ALCALDIA SE PERMITE DAR ACTA DE INGRESO '.$rowRp[0],'T','L');
-	
+
 		$this->SetY(10);
     	$this->Cell(222.1);
 		$this->Cell(37.8,17,'','L',0,'L');
 
 	    $this->SetFont('Arial','B',8);
-	
+
 		$this->SetY(12);
 		$this->Cell(223);
 		$this->Cell(35,5,'NUMERO : '.$_POST['orden'],0,0,'L');
@@ -80,7 +80,7 @@ class PDF extends FPDF{
 		$this->SetY(16);
 		$this->Cell(223);
 		$this->Cell(35,5,'SOLICITUD : '.$_POST['docgen'],0,0,'L');
-	
+
 		$this->SetY(20);
 	    $this->Cell(223);
 		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST['fecha'])),0,0,'L');
@@ -89,7 +89,7 @@ class PDF extends FPDF{
 		$this->Cell(50.2);
 
 		$this->MultiCell(110.7,4,'',0,'L');		
-        
+
 //********************************************************************************************************************************
 		$this->line(10.1,52,269,52);
 		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
@@ -110,7 +110,7 @@ class PDF extends FPDF{
 //********************************************************************************************************************************
 	}
 //Pie de página
-	function Footer(){
+	public function Footer(){
 	    $this->SetY(-15);
 		$this->SetFont('Arial','I',10);
 		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 

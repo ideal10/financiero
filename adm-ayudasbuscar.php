@@ -5,7 +5,7 @@ require 'comun.inc';
 require 'funciones.inc';
 sesion();
 $linkbd = conectar_v7();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 //error_reporting(E_ALL);
 //ini_set('display_errors', '1');
@@ -361,7 +361,7 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 			?>
 		</div>
 
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 	<div id="bgventanamodal2">
 		<div id="ventanamodal2">

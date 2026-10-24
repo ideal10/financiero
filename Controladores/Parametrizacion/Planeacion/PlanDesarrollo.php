@@ -108,7 +108,7 @@
                     }
 
                     $objetivos = isset($arrData['objetivos']) && is_array($arrData['objetivos'])
-                        ? array_values(array_filter(array_map('trim', $arrData['objetivos']), function($v){ return $v !== ''; }))
+                        ? array_values(array_filter(array_map('trim', $arrData['objetivos']), fn($v) => $v !== ''))
                         : [];
 
                     $arrValid = [

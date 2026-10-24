@@ -7,10 +7,10 @@
 
         public function getInitialDataCreate(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "cuentas_bancarias" => $this->getCuentasBancoTransito(),
                     "fecha_min" => getFechaBlock($_SESSION["cedulausu"])
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -28,10 +28,10 @@
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-                $arrResponse = array(
+                $arrResponse = [
                     "liquidaciones" => $request["liquidaciones"],
                     "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -77,18 +77,18 @@
                             $strVigencia = explode("-",$strFecha)[0];
                             $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                             if($requestDet > 0){
-                                $arrResponse = array("status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request);
+                                $arrResponse = ["status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar vigencias.");
+                                $arrResponse = ["status"=>false,"msg"=>"Error al guardar vigencias."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                         }
                     }else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Error en guardado de recaudo impuesto"
-                        );
+                        ];
                     }
                 }else{
                     $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
@@ -98,12 +98,12 @@
                         $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                         if($requestDet > 0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                            $arrResponse = ["status"=>false,"msg"=>"Error al reflejar detalle."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en la cabecera del comprobante");
+                        $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -140,13 +140,13 @@
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
                             if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos reflejados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al reflejar detalle.");
+                                $arrResponse = ["status"=>false,"msg"=>"Error al reflejar detalle."];
                                 break;
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error al reflejar el recaudo No. ".$intConsecutivo);
+                            $arrResponse = ["status"=>false,"msg"=>"Error al reflejar el recaudo No. ".$intConsecutivo];
                             break;
                         }
                     }
@@ -168,11 +168,11 @@
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-                $arrResponse = array(
+                $arrResponse = [
                     "recaudos" => $request["recaudos"],
                     "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas,
                     "fecha_min" => getFechaBlock($_SESSION["cedulausu"])
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -185,18 +185,18 @@
                 if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
                     $request = $this->anularRecaudo($id);
                     if ($request > 0) {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => true,
                             "msg" => "Recaudo $id anulado con exito",
-                        );
+                        ];
                     } else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Error en anular"
-                        );
+                        ];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
+                    $arrResponse = ["status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -208,9 +208,9 @@
                 $intId = intval($_POST['id']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_recaudo_impuesto","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_recaudo_impuesto","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_recaudo_impuesto","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_recaudo_impuesto","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

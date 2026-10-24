@@ -6,7 +6,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -16,7 +16,7 @@
 
     function array_sort_by(&$arrIni, $col, $order)
     {
-        $arrAux = array();
+        $arrAux = [];
         foreach ($arrIni as $key=> $row)
         {
             $arrAux[$key] = is_object($row) ? $arrAux[$key] = $row->$col : $row[$col];
@@ -79,7 +79,7 @@
         $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
     
         foreach ($rowArticulos as $key => $articulo) {
-            $datos = array();
+            $datos = [];
             $saldoValorTotal = $articulo['total_valor_entradas'] - $articulo['total_valor_salidas'];
             $valorUnitario = $saldoValorTotal / $articulo['saldo'];
 

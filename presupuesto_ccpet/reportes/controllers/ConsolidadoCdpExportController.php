@@ -24,12 +24,12 @@
                     $fileName = "reporte_consolidado_cdp_".$arrFechaInicial[2].$arrFechaInicial[1].$arrFechaInicial[0].$arrFechaFinal[2].$arrFechaFinal[1].$arrFechaFinal[0].".xlsx";
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
-                        array(
-                            'alignment' => array(
+                        [
+                            'alignment' => [
                                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                            )
-                        )
+                            ]
+                        ]
                     );
                     $objPHPExcel->getProperties()
                     ->setCreator("IDEAL 10")
@@ -108,24 +108,24 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A4:K4')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A2")
                     -> getFill ()
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-                    $borders = array(
-                        'borders' => array(
-                            'allborders' => array(
+                    $borders = [
+                        'borders' => [
+                            'allborders' => [
                                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                            'color' => array('argb' => 'FF000000'),
-                            )
-                        ),
-                    );
+                            'color' => ['argb' => 'FF000000'],
+                            ]
+                        ],
+                    ];
                     $formato = "#,##0.00";
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue('A8', 'CDP')

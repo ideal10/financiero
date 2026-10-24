@@ -144,7 +144,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$_POST['cuenta1'] = '1';
 				$_POST['cuenta2'] = '9999999999999';
 				$horaini = date('h:i:s');
-				$niveles = array();
+				$niveles = [];
 				$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 				$resp = mysqli_query($linkbd_v7, $sqlr);
 				while ($row = mysqli_fetch_row($resp)) {
@@ -178,7 +178,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//TRIMESTRE Y VIGENCIA CHIP
-				$arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
+				$arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
 				if ($_POST['nperiodo'] != "") {
 					if ($_POST['nperiodo'] > 1) {
 						$trimchip = $_POST['nperiodo'] - 1;
@@ -206,8 +206,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$sqlr2 = "SELECT DISTINCT cuenta,tipo,naturaleza FROM cuentas WHERE estado = 'S' AND LENGTH(cuenta) = $tam $crit1 GROUP BY cuenta,tipo ORDER BY cuenta ";
 				$rescta = mysqli_query($linkbd_v7, $sqlr2);
 				$i = 0;
-				$pctas = array();
-				$pctasb[] = array();
+				$pctas = [];
+				$pctasb[] = [];
 				while ($row = mysqli_fetch_row($rescta)) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
@@ -360,7 +360,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$_POST['tdebito'] = 0;
 				$_POST['tcredito'] = 0;
 				$_POST['tsaldofinal'] = 0;
-				$cuentachipno = array();
+				$cuentachipno = [];
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
 				while ($row = mysqli_fetch_row($res)) {

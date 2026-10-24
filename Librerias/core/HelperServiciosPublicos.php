@@ -29,9 +29,7 @@ function getFacturasPendientePago($clienteId, $facturaInicial) {
     $facturas = $con->select_all($sql);
 
     //Elimino facturas con estado 'N'
-    $facturasFiltradas = array_filter($facturas, function($item) {
-        return $item['estado_pago'] != 'N';
-    });
+    $facturasFiltradas = array_filter($facturas, fn($item) => $item['estado_pago'] != 'N');
 
     return $facturasFiltradas;
 }
@@ -218,7 +216,7 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-    return array("data"=>$row,"total"=>$totalPages);
+    return ["data"=>$row,"total"=>$totalPages];
 }
 
 function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
@@ -275,7 +273,7 @@ function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-    return array("data"=>$rowClientes,"total"=>$totalPages);
+    return ["data"=>$rowClientes,"total"=>$totalPages];
 }
 
 /**

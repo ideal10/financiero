@@ -68,10 +68,10 @@
                         $arrayTemp["valorDepreciarMensual"] = 0;
                         array_push($data, $arrayTemp);
                     }
-                    $arrResponse = array("status"=>true, "activos"=>$data);
+                    $arrResponse = ["status"=>true, "activos"=>$data];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Este mes ya se le realizo una depreciación");
+                    $arrResponse = ["status"=>false,"msg"=>"Este mes ya se le realizo una depreciación"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -124,7 +124,7 @@
                     array_push($data, $arrayTemp);
                 }
 
-                $arrResponse = array("status"=>true, "data"=>$data);
+                $arrResponse = ["status"=>true, "data"=>$data];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -183,10 +183,10 @@
                             $this->update($sql_update, $value_update);
                         }
                     }
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"msg"=>"Fecha de creacion del documento bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"Fecha de creacion del documento bloqueada"];
                 }
             }
 

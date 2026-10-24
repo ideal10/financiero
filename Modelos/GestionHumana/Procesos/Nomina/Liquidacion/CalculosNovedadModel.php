@@ -3,7 +3,7 @@
         private $intConsecutivo;
         private $strFecha;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -30,7 +30,7 @@
                 $totalDescuento = 0;
                 foreach ($arrTempDescuentos as $det) {
                     $totalDescuento+=$det['valor'];
-                    array_push($arrDescuentos,array(
+                    array_push($arrDescuentos,[
                         "nombre"=>$arrNovDet[0]['nombre_tercero'],
                         "documento"=>$arrNovDet[0]['documento'],
                         "cuota"=>$det['cuota'],
@@ -41,10 +41,10 @@
                         "id_descuento"=>$det['id_descuento'],
                         "tipo_retencion"=>$det['id_retencion'],
                         "type"=>"valor"
-                    ));
+                    ]);
                 }
                 foreach ($arrTempRetenciones as $det) {
-                    array_push($arrRetenciones,array(
+                    array_push($arrRetenciones,[
                         "nombre"=>$arrNovDet[0]['nombre_tercero'],
                         "documento"=>$arrNovDet[0]['documento'],
                         "descripcion"=>$det['descripcion'],
@@ -52,16 +52,16 @@
                         "tipo_pago"=>$det['tipo_pago'],
                         "contrato_id"=>$arrNovDet[0]['contrato_id'],
                         "tipo_retencion"=>$det['tipo_retencion'],
-                    ));
+                    ]);
                 }
                 if($totalDescuento > 0){
-                    array_push($arrDescuentos,array(
+                    array_push($arrDescuentos,[
                         "valor"=>$totalDescuento,
                         "type"=>"total"
-                    ));
+                    ]);
                 }
                 foreach ($arrNovDet as $det) {
-                    array_push($arrLiquidacion,array(
+                    array_push($arrLiquidacion,[
                         "type"=>"det",
                         "tipo_pago"=>$det['tipo'],
                         "id"=>$det['contrato_id'],
@@ -119,21 +119,21 @@
                         "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf'],0,",","."),
                         "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst'],0,",","."),
                         "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
-                    ));
+                    ]);
                 }
                 if($arrNovedades[$i]['totales']['total_valor'] > 0){
                     $id = $arrNovedades[$i]['novedades'][0]['contrato_id'];
                     $documento = $arrNovedades[$i]['novedades'][0]['documento'];
-                    array_push($arrLiquidacion,array("type"=>"total","total"=>$arrNovedades[$i]['totales'],"id"=>$id,"documento"=>$documento));
+                    array_push($arrLiquidacion,["type"=>"total","total"=>$arrNovedades[$i]['totales'],"id"=>$id,"documento"=>$documento]);
                 }
             }
-            return array(
+            return [
                 "descuentos"=>$arrDescuentos,
                 "liquidacion"=>$arrLiquidacion,
                 "parafiscales"=>$arrNewParafiscales,
                 "retenciones"=>$arrRetenciones,
                 "neto"=>$arrNeto
-            );
+            ];
         }
 
         public function getCalcRetencionesT(array $arrNovedades,array $arrPorcentajes,array $arrRetencionesGen,int $uvt){
@@ -148,18 +148,16 @@
                     $strDocumento = $nov['documento'];
                     $strMes = $nov['mes'];
                     
-                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
-                        return $e['documento'] == $strDocumento;
-                    }))[0]['porcentaje_fijo'];
+                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,fn($e) => $e['documento'] == $strDocumento))[0]['porcentaje_fijo'];
     
-                    $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
+                    $dependiente = array_values(array_filter($arrRetencionesGen,fn($e) => $e['documento'] == $strDocumento));
                     $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
                     $arrTotales = $nov['totales'];
                     $arrVariables = [];
 
                     foreach ($arrNovDet as $det) {
                         if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                            array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
+                            array_push($arrVariables,["codigo"=>$det['tipo'],"nombre"=>$det['nombre']]);
                         }
                         if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
                         if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
@@ -194,7 +192,7 @@
                     if($totalRetenido >= 0){
                         sort($arrVariables);
                         array_push($arrRetenciones,
-                            array(
+                            [
                                 "id"=>$arrNovDet[0]['contrato_id'],
                                 "nombre"=>$arrNovDet[0]['nombre_tercero'],
                                 "documento"=>$arrNovDet[0]['documento'],
@@ -217,7 +215,7 @@
                                 "variables"=>$arrVariables,
                                 "dependiente"=>$dependiente,
                                 "mes"=>$strMes
-                            )
+                            ]
                         );
                     }
                 }
@@ -438,7 +436,7 @@
             $arrParafiscales['pension_empresa']['valor'] = $netoPensionTotal;
             $arrParafiscales['aporte_arl']['nombre'] = "APORTES GENERALES AL SISTEMA DE RIESGOS LABORALES";
             $arrParafiscales['aporte_arl']['valor'] = $netoAporteArl;
-            $arrData=array(
+            $arrData=[
                 "neto"=>[
                     "neto_ccf"=>$netoAporteCcf,
                     "neto_arl"=>$netoAporteArl,
@@ -462,7 +460,7 @@
                 "parafiscales"=>$arrParafiscales,
                 "novedades"=>$arrNovedades,
                 "retenciones"=>$arrRetenciones
-            );
+            ];
             return $arrData;
         }
 
@@ -523,9 +521,7 @@
             if($det['ppe'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
-                    return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
-                }));
+                $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']));
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
@@ -568,9 +564,7 @@
                     $intPensionEmpresa = $intTotalPension;
 
                     //Fondo Solidario
-                    $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
-                        return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
-                    }));
+                    $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']));
                     if(!empty($arrPorcentajeFondo)){
                         $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                     }

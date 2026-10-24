@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -54,14 +54,14 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		<div class="subpantallac5">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[documento] != "") {
+				if ($_POST['documento'] != "") {
 					$crit1 = " and idproceso LIKE '$_POST[documento]' ";
 				}
-				if ($_POST[contrato] != "") {
+				if ($_POST['contrato'] != "") {
 					$crit2 = " and contrato LIKE '%$_POST[contrato]%' ";
 				}
 				//sacar el consecutivo 

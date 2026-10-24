@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+			$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 
 			if ($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['nombre'] == '' && $_POST['numero'] == '') {
 				echo "

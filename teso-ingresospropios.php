@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 			?>
 			<form name="form2" method="post" action="">
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				if ($_POST['bt'] == '1') {
 					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
@@ -408,14 +408,14 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos">Valor</td>
 						</tr>
 						<?php
-						$_POST['mddescuentos'] = array();
-						$_POST['mnbancos'] = array();
-						$_POST['mctanbancos'] = array();
-						$_POST['mtdescuentos'] = array();
-						$_POST['mddesvalores'] = array();
-						$_POST['mddesvalores2'] = array();
-						$_POST['mdndescuentos'] = array();
-						$_POST['mdctas'] = array();
+						$_POST['mddescuentos'] = [];
+						$_POST['mnbancos'] = [];
+						$_POST['mctanbancos'] = [];
+						$_POST['mtdescuentos'] = [];
+						$_POST['mddesvalores'] = [];
+						$_POST['mddesvalores2'] = [];
+						$_POST['mdndescuentos'] = [];
+						$_POST['mdctas'] = [];
 						$totalpagar = 0;
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

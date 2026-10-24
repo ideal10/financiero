@@ -606,8 +606,8 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 				}
 				$_POST['totalc'] = 0;
 				$sqlr = "SELECT * FROM tesoordenpago_det WHERE id_orden=" . $_POST['orden'] . " AND tipo_mov='201' ";
-				$dcuentas[] = array();
-				$dncuentas[] = array();
+				$dcuentas[] = [];
+				$dncuentas[] = [];
 				$resp2 = mysqli_query($linkbd, $sqlr);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';

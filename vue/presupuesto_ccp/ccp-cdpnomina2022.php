@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -20,7 +20,7 @@
 
     if($action == 'show'){
 
-        $tiposDeMovimiento = array();
+        $tiposDeMovimiento = [];
 
         $user = $_SESSION['cedulausu'];
         $sql = "SELECT * FROM permisos_movimientos WHERE usuario='$user' AND estado='T' ";
@@ -32,7 +32,7 @@
             while ($row = mysqli_fetch_row($resp)) 
             {
                 $unionMovimiento = '';
-                $codigoMovimiento = array();
+                $codigoMovimiento = [];
 
                 $unionMovimiento = $row[0]."".$row[1];
 
@@ -79,7 +79,7 @@
 
 	if($action == 'cargarnomina')
 	{
-		$numerosdenomina = array();
+		$numerosdenomina = [];
 		$sqlr = "
 		SELECT T1.nomina, T3.nombre, T2.vigencia
 		FROM hum_nom_cdp_rp AS T1 
@@ -98,7 +98,7 @@
 	}
 
 	if($action == 'cargarDetallesCdp'){
-		$detallesCdp = array();
+		$detallesCdp = [];
 		
 		$numNomina = $_GET['numNomina'];
 		
@@ -114,7 +114,7 @@
 
     if($action == 'cargarTiposDeGasto'){
 
-        $tiposDeGasto = array();
+        $tiposDeGasto = [];
 
         $sqlr = "SELECT * FROM ccpettipo_gasto WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -127,7 +127,7 @@
 
     if($action == 'cargarCuentas'){
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         $inicioCuenta = $_GET['inicioCuenta'];
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -140,9 +140,9 @@
 
     if($action == 'cargarProgramaticos'){
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         
-        $programaticos = array();
+        $programaticos = [];
         $proyecto = $_GET['proyecto'];
         $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -150,9 +150,9 @@
         while($row = mysqli_fetch_row($res)){
             $sqlrP = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row[0]' GROUP BY indicador_producto";
             $resP = mysqli_query($linkbd, $sqlrP);
-            $programatico = array();
+            $programatico = [];
             while($rowP = mysqli_fetch_row($resP)){
-                $programatico = array();
+                $programatico = [];
                 $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
                 $resNom = mysqli_query($linkbd, $sqlrNom);
                 $rowNom = mysqli_fetch_row($resNom);
@@ -171,7 +171,7 @@
 
     if($action == 'cargarProyecto'){
 
-        $proyectosCcpet = array();
+        $proyectosCcpet = [];
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -184,7 +184,7 @@
 
     if($action == 'buscarCuenta'){
         $cuenta = $_GET['cuenta'];
-        $resultBusquedaCuenta = array();
+        $resultBusquedaCuenta = [];
 
         $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -198,7 +198,7 @@
 
     if($action == 'buscarProyecto'){
         $proyecto = $_GET['proyecto'];
-        $resultBusquedaProyecto = array();
+        $resultBusquedaProyecto = [];
 
         $sqlr = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -212,7 +212,7 @@
 
     if($action == 'buscarProgramatico'){
         $programatico = $_GET['programatico'];
-        $resultBusquedaProgramatico = array();
+        $resultBusquedaProgramatico = [];
 
         $sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$programatico'";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -226,7 +226,7 @@
 
     if($action == 'buscarFuente'){
         $fuente = $_GET['fuente'];
-        $resultBusquedaFuente = array();
+        $resultBusquedaFuente = [];
 
         $sqlr = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente = '$fuente'";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -239,7 +239,7 @@
 
     if($action == 'buscarDivipola'){
         $divipola = $_GET['divipola'];
-        $resultBusquedaDivipola = array();
+        $resultBusquedaDivipola = [];
 
         $sqlr = "SELECT nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas ) AND codigo = '$divipola'";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -252,7 +252,7 @@
 
     if($action == 'buscarChip'){
         $chip = $_GET['chip'];
-        $resultBusquedaChip = array();
+        $resultBusquedaChip = [];
 
         $sqlr = "SELECT nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip ) AND codigo = '$chip'";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -266,7 +266,7 @@
     if($action == 'buscarCpc'){
         $codigoCpc = $_GET['codigoCpc'];
 
-        $resultBusquedaCpc = array();
+        $resultBusquedaCpc = [];
 
         $rest = substr($codigoCpc, 0, 1);
 
@@ -292,7 +292,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         $inicioCuenta = $_GET['inicioCuenta'];
 
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
@@ -308,7 +308,7 @@
 
         $keywordProyecto = $_POST['keywordProyecto'];
 
-        $proyectosCcpet = array();
+        $proyectosCcpet = [];
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordProyecto%'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -321,7 +321,7 @@
 
     if($action == 'cargarFuentes'){
 
-        $fuentes = array();
+        $fuentes = [];
         $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
         $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
         $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
@@ -354,7 +354,7 @@
 
     if($action == 'cargarDivipolas'){
 
-        $divipolas = array();
+        $divipolas = [];
         $sql = "SELECT codigo, nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas )";
         $res = mysqli_query($linkbd, $sql);
         
@@ -369,7 +369,7 @@
 
     if($action == 'cargarChips'){
 
-        $chips = array();
+        $chips = [];
         $sql = "SELECT codigo, nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip )";
         $res = mysqli_query($linkbd, $sql);
         
@@ -389,7 +389,7 @@
         $sql = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE concat_ws(' ', codigo_fuente, nombre) LIKE '%$keywordFuente%' AND version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
         $res = mysqli_query($linkbd,$sql);
         
-        $fuentes = array();
+        $fuentes = [];
     
         while($row = mysqli_fetch_row($res))
         {
@@ -406,7 +406,7 @@
         
         $sql = "SELECT codigo, nombre FROM ccpet_divipolas WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordDivipola%' AND version = (SELECT MAX(version) FROM ccpet_divipolas )";
         $res = mysqli_query($linkbd,$sql);
-        $divipolas = array();
+        $divipolas = [];
     
         while($row = mysqli_fetch_row($res))
         {
@@ -423,7 +423,7 @@
         
         $sql = "SELECT codigo, nombre FROM ccpet_chip WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordChip%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
         $res = mysqli_query($linkbd,$sql);
-        $chips = array();
+        $chips = [];
     
         while($row = mysqli_fetch_row($res))
         {

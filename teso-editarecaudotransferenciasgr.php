@@ -446,9 +446,9 @@ session_start();
 
 								<?php
 								$totaldes = 0;
-								$_POST['dcuenta'] = array();
-								$_POST['ncuenta'] = array();
-								$_POST['rvalor'] = array();
+								$_POST['dcuenta'] = [];
+								$_POST['ncuenta'] = [];
+								$_POST['rvalor'] = [];
 								$sqlr = "select *from tesorecaudotransferenciaretencionsgr where id_recaudo=$_POST[idcomp]";
 								$resd = mysqli_query($linkbd, $sqlr);
 								$iter = 'saludo1a';
@@ -509,9 +509,9 @@ session_start();
 								<?php
 
 								$totaldes = 0;
-								$_POST['dcuenta'] = array();
-								$_POST['ncuenta'] = array();
-								$_POST['rvalor'] = array();
+								$_POST['dcuenta'] = [];
+								$_POST['ncuenta'] = [];
+								$_POST['rvalor'] = [];
 								$sqlr = "select *from pptoingtranpptosgr where idrecibo=$_POST[idcomp] and vigencia='" . $_POST['vigencia'] . "' and cuenta!=''";
 								//echo $sqlr;
 								$resd = mysqli_query($linkbd, $sqlr);

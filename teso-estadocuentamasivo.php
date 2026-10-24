@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 					$res = mysql_query($sqlr, $linkbd);
 					$r = mysql_fetch_row($res);
-					$tasam = array();
+					$tasam = [];
 					$tasam[0] = $r[6];
 					$tasam[1] = $r[7];
 					$tasam[2] = $r[8];
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 					$res = mysql_query($sqlr, $linkbd);
 					$r = mysql_fetch_row($res);
-					$tasam = array();
+					$tasam = [];
 					$tasam[0] = $r[6];
 					$tasam[1] = $r[7];
 					$tasam[2] = $r[8];
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 					$res = mysql_query($sqlr, $linkbd);
 					$r = mysql_fetch_row($res);
-					$tasam = array();
+					$tasam = [];
 					$tasam[0] = $r[6];
 					$tasam[1] = $r[7];
 					$tasam[2] = $r[8];
@@ -341,10 +341,10 @@ date_default_timezone_set("America/Bogota");
 		$row = mysql_fetch_row($res);
 		$_POST['numpredial'] = $row[0] + 1;
 		if ($_POST['buscav'] == '1') {
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "select *from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' AND ORD='$_POST[ord]' AND TOT='$_POST[tot]'";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
@@ -630,8 +630,8 @@ date_default_timezone_set("America/Bogota");
 
 
 					//****buscar en el concepto del ingreso *******
-					$intereses = array();
-					$valoringreso = array();
+					$intereses = [];
+					$valoringreso = [];
 					$in = 0;
 
 					if ($cuentavigencias > 1) {

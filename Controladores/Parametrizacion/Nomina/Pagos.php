@@ -75,7 +75,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['data'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $arrData = json_decode($_POST['data'],true);
                         $arrData['nombre'] = ucwords(replaceChar(strClean($arrData['nombre'])));
@@ -92,15 +92,15 @@
                         if($request > 0){
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Variables de pago","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$arrData['consecutivo']);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$arrData['consecutivo']];
                             }else{
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Variables de pago","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Ya existe, inténte con otro.");
+                            $arrResponse = ["status"=>false,"msg"=>"Ya existe, inténte con otro."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -114,9 +114,9 @@
                     $intId = strClean($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos());
+                        $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>$this->model->selectConsecutivos()];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("ccpethumvariables ","codigo")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("ccpethumvariables ","codigo")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -125,10 +125,10 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "conceptos"=>$this->model->selectConceptos(),
                     "variables"=>$this->model->selectVariables()
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -148,9 +148,9 @@
                     $request = $this->model->updateStatus($id,$estado);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar estado",$id,"Variables de pago","hum_funciones");
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

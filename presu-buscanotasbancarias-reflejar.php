@@ -121,14 +121,14 @@ session_start();
 	<tr>
 		<td colspan="3" class="tablaprin">
 			<form name="form2" method="post" action="presu-buscanotasbancarias-reflejar.php">
-				<?php if ($_POST[oculto] == "") {
-					$_POST[numres] = 10;
-					$_POST[numpos] = 0;
-					$_POST[nummul] = 0;
+				<?php if ($_POST['oculto'] == "") {
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
 				} ?>
-				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 				<table class="inicio" align="center">
 					<tr>
 						<td class="titulos" colspan="6">:. Buscar Notas Bancarias </td>
@@ -141,15 +141,15 @@ session_start();
 						</td>
 						<td width="131" class="saludo1">Fecha Inicial: </td>
 						<td width="131">
-							<input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+							<input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
 							<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 						</td>
 						<td width="147" class="saludo1">Fecha Final: </td>
 						<td width="149">
-							<input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+							<input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
 							<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 							<input name="oculto" id="oculto" type="hidden" value="1">
-							<input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+							<input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 						</td>
 					</tr>
 				</table>
@@ -157,7 +157,7 @@ session_start();
 			<div class="subpantallap">
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST[oculto] == 2) {
+				if ($_POST['oculto'] == 2) {
 					$linkbd = conectar_bd();
 					$sqlr = "select * from tesonotasbancarias_cab where id_notaban=$_POST[var1]";
 					$resp = mysql_query($sqlr, $linkbd);
@@ -178,12 +178,12 @@ session_start();
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[numero] != "")
-					$crit1 = " and tesonotasbancarias_cab.id_notaban like '%" . $_POST[numero] . "%' ";
-				if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+				if ($_POST['numero'] != "")
+					$crit1 = " and tesonotasbancarias_cab.id_notaban like '%" . $_POST['numero'] . "%' ";
+				if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$crit2 = " and tesonotasbancarias_cab.fecha between '$fechai' and '$fechaf'  ";
 				}
@@ -191,15 +191,15 @@ session_start();
 				$sqlr = "select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' " . $crit1 . $crit2 . " order by tesonotasbancarias_cab.id_notaban DESC";
 				$resp = mysql_query($sqlr, $linkbd);
 				$ntr = mysql_num_rows($resp);
-				$_POST[numtop] = $ntr;
-				$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+				$_POST['numtop'] = $ntr;
+				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
-				if ($_POST[numres] != "-1") {
+				if ($_POST['numres'] != "-1") {
 					$cond2 = "LIMIT $_POST[numpos],$_POST[numres]";
 				}
 				$sqlr = "select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' " . $crit1 . $crit2 . " order by tesonotasbancarias_cab.id_notaban DESC " . $cond2;
 				$resp = mysql_query($sqlr, $linkbd);
-				$numcontrol = $_POST[nummul] + 1;
+				$numcontrol = $_POST['nummul'] + 1;
 				if ($nuncilumnas == $numcontrol) {
 					$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -207,7 +207,7 @@ session_start();
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if ($_POST[numpos] == 0) {
+				if ($_POST['numpos'] == 0) {
 					$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 				} else {
@@ -222,32 +222,32 @@ session_start();
 				<td class='submenu'>
 					<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 						<option value='10'";
-				if ($_POST[renumres] == '10') {
+				if ($_POST['renumres'] == '10') {
 					echo 'selected';
 				}
 				echo ">10</option>
 						<option value='20'";
-				if ($_POST[renumres] == '20') {
+				if ($_POST['renumres'] == '20') {
 					echo 'selected';
 				}
 				echo ">20</option>
 						<option value='30'";
-				if ($_POST[renumres] == '30') {
+				if ($_POST['renumres'] == '30') {
 					echo 'selected';
 				}
 				echo ">30</option>
 						<option value='50'";
-				if ($_POST[renumres] == '50') {
+				if ($_POST['renumres'] == '50') {
 					echo 'selected';
 				}
 				echo ">50</option>
 						<option value='100'";
-				if ($_POST[renumres] == '100') {
+				if ($_POST['renumres'] == '100') {
 					echo 'selected';
 				}
 				echo ">100</option>
 						<option value='-1'";
-				if ($_POST[renumres] == '-1') {
+				if ($_POST['renumres'] == '-1') {
 					echo 'selected';
 				}
 				echo ">Todos</option>

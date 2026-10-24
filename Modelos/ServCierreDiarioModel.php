@@ -1,6 +1,6 @@
 <?php
     class ServCierreDiarioModel extends Mysql {
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -109,7 +109,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$row,"total"=>$totalPages, "total_row" => $total_registros);
+            return ["data"=>$row,"total"=>$totalPages, "total_row" => $total_registros];
         }
     }
 ?>

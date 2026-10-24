@@ -13,13 +13,13 @@
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $con->select_all($sql);
             return [
-                "salud_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==26;}))[0],
-                "pension_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==25;}))[0],
-                "aporte_ccf"=>array_values(array_filter($request,function($e){return $e['codigo']==28;}))[0],
-                "aporte_sena"=>array_values(array_filter($request,function($e){return $e['codigo']==31;}))[0],
-                "aporte_icbf"=>array_values(array_filter($request,function($e){return $e['codigo']==30;}))[0],
-                "aporte_inst"=>array_values(array_filter($request,function($e){return $e['codigo']==33;}))[0],
-                "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
+                "salud_empresa"=>array_values(array_filter($request,fn($e) => $e['codigo']==26))[0],
+                "pension_empresa"=>array_values(array_filter($request,fn($e) => $e['codigo']==25))[0],
+                "aporte_ccf"=>array_values(array_filter($request,fn($e) => $e['codigo']==28))[0],
+                "aporte_sena"=>array_values(array_filter($request,fn($e) => $e['codigo']==31))[0],
+                "aporte_icbf"=>array_values(array_filter($request,fn($e) => $e['codigo']==30))[0],
+                "aporte_inst"=>array_values(array_filter($request,fn($e) => $e['codigo']==33))[0],
+                "aporte_esap"=>array_values(array_filter($request,fn($e) => $e['codigo']==32))[0],
             ];
         }
 
@@ -244,7 +244,7 @@
                                 $arrTipos[$j]['requisitos'] = $arrRequisitos;
                                 $arrTipos[$j]['is_checked'] = 1;
                             }
-                            $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                            $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
                             $arrFunciones[$i]['tipos'] = $arrTipos;
                             $arrFunciones[$i]['is_checked'] = 0;
                             array_push($arrData,$arrFunciones[$i]);
@@ -272,19 +272,17 @@
                             $requisitos = $tipo['requisitos'];
                             for ($l=0; $l < count($requisitos)  ; $l++) {
                                 $requisito = $requisitos[$l];
-                                $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                    return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                    && $areas['id'] == $e['funciones_id'];
-                                });
+                                $cargoReq = array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                && $areas['id'] == $e['funciones_id']);
                                 $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                 $requisito['checked'] =1;
                                 $requisitos[$l] = $requisito;
                             }
                             $tipos[$k]['requisitos'] = $requisitos;
-                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                         }
                         $dataRequisitos[$j]['tipos'] = $tipos;
-                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                     }
                 }
                 

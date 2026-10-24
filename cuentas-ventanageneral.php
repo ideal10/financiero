@@ -35,10 +35,10 @@ require "funciones.inc";
 
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		if ($_POST[oculto] == '') {
+		if ($_POST['oculto'] == '') {
 
-			$_POST[objeto1] = $_GET[objeto];
-			$_POST[nobjeto1] = $_GET[nobjeto];
+			$_POST['objeto1'] = $_GET['objeto'];
+			$_POST['nobjeto1'] = $_GET['nobjeto'];
 		}
 		?>
 		<table class="inicio">
@@ -74,14 +74,14 @@ require "funciones.inc";
 				<script>
 					document.form1.numero.focus();
 				</script>
-				<input type="hidden" id="objeto1" name="objeto1" value="<?php echo $_POST[objeto1] ?>" />
-				<input type="hidden" id="nobjeto1" name="nobjeto1" value="<?php echo $_POST[nobjeto1] ?>" />
+				<input type="hidden" id="objeto1" name="objeto1" value="<?php echo $_POST['objeto1'] ?>" />
+				<input type="hidden" id="nobjeto1" name="nobjeto1" value="<?php echo $_POST['nobjeto1'] ?>" />
 				<?php
 				//$oculto=$_POST['oculto'];
 				//if($oculto!="")
 				{
 					$link = conectar_bd();
-					$cond = " cuenta like'%" . $_POST[numero] . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%'";
+					$cond = " cuenta like'%" . $_POST['numero'] . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%'";
 					$sqlr = "Select distinct * from cuentasnicsp where" . $cond . " order by cuenta";
 					$resp = mysql_query($sqlr, $link);
 					$co = 'saludo1a';
@@ -102,7 +102,7 @@ require "funciones.inc";
 						$co2 = $aux;
 						$i = 1 + $i;
 					}
-					$_POST[oculto] = "";
+					$_POST['oculto'] = "";
 				}
 				?>
 			</table>

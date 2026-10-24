@@ -48,18 +48,18 @@
         }
 
         public function getPresuGastos($vigencia) {
-            $dataCuentas = array();
+            $dataCuentas = [];
             $version = $this->versionGastos();
             $cuentas = $this->cuentasGastos($version);
             $secciones = $this->seccionesPresupuestales();
 
             foreach ($secciones as $seccion) {
-                $data = array(
+                $data = [
                     "rubro" => $seccion["id_seccion_presupuestal"],
                     "nombre" => strtoupper($seccion["nombre"]),
                     "gastos" => 0,
                     "tipo" => "T"
-                );
+                ];
 
                 array_push($dataCuentas, $data);
 
@@ -67,28 +67,28 @@
                     if ($cuenta["tipo"] == "A") {
                         $valor = $this->getValueCuentaMayor($cuenta["codigo"], $seccion["id_seccion_presupuestal"], $vigencia);
                         if ($valor > 0) {
-                            $data = array(
+                            $data = [
                                 "rubro" => $cuenta["codigo"],
                                 "nombre" => $cuenta["nombre"],
                                 "gastos" => $this->getValueCuentaMayor($cuenta["codigo"], $seccion["id_seccion_presupuestal"], $vigencia),
                                 "tipo" => "A"
-                            );
-    
+                            ];
+
                             array_push($dataCuentas, $data);
                         }
-                        
+
                     } else {
                         $valores = $this->getValueCuentaCaptura($cuenta["codigo"], $seccion["id_seccion_presupuestal"], $vigencia);
 
                         foreach ($valores as $valores) {
                             if ($valores["valor"] > 0) {
-                                $data = array(
+                                $data = [
                                     "rubro" => "$cuenta[codigo]-$valores[fuente]-$valores[medio_pago]",
                                     "nombre" => $cuenta["nombre"],
                                     "gastos" => $valores["valor"],
                                     "tipo" => "C"
-                                );
-        
+                                ];
+
                                 array_push($dataCuentas, $data);
                             }   
                         }
@@ -100,7 +100,7 @@
         }
 
         /* Create data */
-        
+
         /* Update data */
 
         /* Delate data */

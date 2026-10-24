@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -78,11 +78,11 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="presu-eliminacdp.php">
-		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST[var2]; ?>>
+		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST['var2']; ?>>
 		<?php
 		$oculto = $_POST['oculto'];
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[oculto] == 2) {
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['oculto'] == 2) {
 			$sqlr = "select * from pptorp where idcdp='$_POST[var1]' and estado='S' and vigencia=$vigusu";
 			$resp = mysql_query($sqlr, $linkbd);
 			$cont = 0;
@@ -137,14 +137,14 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos" colspan="4">:: Anular .: Certificado Disponibilidad Presupuestal<input type="hidden" value="1" name="oculto2">
 				</td>
 				<td width="9%" class="cerrar"><a href="presu-principal.php">Cerrar</a></td>
-				<input name="oculto" type="hidden" value="1"><input name="var1" id="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" id="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 			<tr></tr>
 			<tr></tr>
 			<tr>
 				<td class="saludo1" style="width:5%">N�mero:</td>
 				<td>
-					<input name="numero" type="search" id="numero" value="<?php echo $_POST[numero] ?>" style='width:10%;' />
+					<input name="numero" type="search" id="numero" value="<?php echo $_POST['numero'] ?>" style='width:10%;' />
 
 				</td>
 			</tr>
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<div class="subpantalla" style="height:66.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[numero] != "")
+			if ($_POST['numero'] != "")
 				$crit2 = " and pptocdp.consvigencia like '%$_POST[numero]%' ";
 			$linkbd = conectar_bd();
 			$sqlr = "select *from pptocdp where pptocdp.estado='S' and vigencia=$vigusu" . $crit2 . " order by pptocdp.consvigencia desc";

@@ -82,7 +82,7 @@
         public function getInitialData() {
             if(!empty($_SESSION)) {
                 $request = $this->model->getNovedades();
-                $arrResponse = array("status"=>true, "novedades" => $request);    
+                $arrResponse = ["status"=>true, "novedades" => $request];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -93,12 +93,12 @@
                 $fecha = $_POST["fecha_reversion"];
                 if (checkBlock($_SESSION['cedulausu'], $fecha)) {
                     if ($fecha >= $this->model->getFechaImpresion()) {
-                        $arrResponse = array("status"=>true);    
+                        $arrResponse = ["status"=>true];    
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"La fecha que ingresaste no puede ser menor a la fecha de impresión de la facturación");    
+                        $arrResponse = ["status"=>false,"msg"=>"La fecha que ingresaste no puede ser menor a la fecha de impresión de la facturación"];    
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"La fecha que ingresaste se encuentra bloqueada");
+                    $arrResponse = ["status"=>false,"msg"=>"La fecha que ingresaste se encuentra bloqueada"];
                 }
     
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -112,7 +112,7 @@
 
                 $requestDatos = $this->model->getDatosUsuario($numeroFactura);
                 if ($requestDatos["estado_pago"] == false) {
-                    $arrResponse = array("status"=>false,"msg"=>"La factura que ingresaste debe estar pendiente de pago");
+                    $arrResponse = ["status"=>false,"msg"=>"La factura que ingresaste debe estar pendiente de pago"];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                     die();
                 }
@@ -121,12 +121,12 @@
                 $requestConceptos = $this->model->getConceptosFactura($listadoFacturas, $numeroFactura);
 
                 if ($requestConceptos["status"] == false) {
-                    $arrResponse = array("status"=>false,"msg"=>"No se encontraron conceptos para la factura ingresada");
+                    $arrResponse = ["status"=>false,"msg"=>"No se encontraron conceptos para la factura ingresada"];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                     die();
                 }
 
-                $arrResponse = array("status"=>true, "data" => $requestDatos, "conceptos" => $requestConceptos["data"]);    
+                $arrResponse = ["status"=>true, "data" => $requestDatos, "conceptos" => $requestConceptos["data"]];    
     
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -186,11 +186,11 @@
                     // 6. Inserta auditoria de movimiento
                     $this->model->auditoria($documentoId);
                     
-                    $arrResponse = array("status"=>true,"msg"=>"Guardado ha sido exitoso","id" => $documentoId);   
+                    $arrResponse = ["status"=>true,"msg"=>"Guardado ha sido exitoso","id" => $documentoId];   
 
                 } catch (Exception $e) {
                     $this->model->reversaGuardado($formData);
-                    $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage());   
+                    $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage()];   
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -210,10 +210,10 @@
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $request["data"],
                     "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -1,6 +1,6 @@
 <?php
     class AuxiliarIngresosModel extends Mysql{
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -29,7 +29,7 @@
                 $fecha = $request['vigencia'];
             }
 
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"D",
                 "comprobante"=>"Presupuesto inicial",
                 "consecutivo"=>"",
@@ -38,9 +38,9 @@
                 "valor"=>$total,
                 "tercero"=>"",
                 "objeto"=>""
-            ));
+            ]);
 
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectReduccion($filtros){
@@ -79,7 +79,7 @@
                     }else {
                         $tipoActo = 'Decreto';
                     }
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/2/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
@@ -89,18 +89,18 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
 
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total reducción",
                 "valor"=>$total,
-            ));
+            ]);
 
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectAdicion($filtros){
@@ -139,7 +139,7 @@
                     }else {
                         $tipoActo = 'Decreto';
                     }
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/1/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
@@ -149,18 +149,18 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
 
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total adición",
                 "valor"=>$total,
-            ));
+            ]);
 
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRecaudoFacturaAcuerdo($filtros){
@@ -195,7 +195,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = URL."/serv-visualizarAcuerdoPago?id=".$e['codigo_acuerdo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo acuerdo servicios públicos",
@@ -205,11 +205,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$e['documento']."-".$e['nombre_suscriptor'],
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectCumariboSpAntiguo($filtros){
@@ -234,7 +234,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = URL."/serv-visualizar-recaudo.php?codRec=".$e['id_recibos'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo servicios públicos",
@@ -244,11 +244,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRecaudoFactura($filtros){
@@ -276,7 +276,7 @@
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Recaudo servicios públicos",
@@ -286,11 +286,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRetencionOrdenPago($filtros){
@@ -326,7 +326,7 @@
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-egresoverccpet.php?idop=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Orden Pago",
@@ -336,11 +336,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRetencionOtrosEgresos($filtros){
@@ -371,7 +371,7 @@
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Otros Egresos",
@@ -381,11 +381,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRetencionPagoTerceros($filtros){
@@ -515,7 +515,7 @@
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
@@ -525,11 +525,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectCumariboSp($filtros){
@@ -563,7 +563,7 @@
                     foreach ($request as $e) {
                         $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                         $estado = "";
-                        array_push($arrData,array(
+                        array_push($arrData,[
                             "tipo"=>"D",
                             "comprobante"=>"Recaudos servicios publicos Cumaribo",
                             "consecutivo"=>$e['idrecibo'],
@@ -572,14 +572,14 @@
                             "valor"=>$e['valor'],
                             "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                             "objeto"=>""
-                        ));
+                        ]);
                         $total+=$e['valor'];
                     }
                 }
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectTransferencias($filtros){
@@ -611,7 +611,7 @@
                     $estado = "";
                     $url = URL."/teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
                     $reflejar = URL."/ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -622,11 +622,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectNotasBancarias($filtros){
@@ -658,7 +658,7 @@
                     foreach ($request as $e) {
                         $estado = "";
                         $url = URL."/teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
-                        array_push($arrData,array(
+                        array_push($arrData,[
                             "url"=>$url,
                             "tipo"=>"D",
                             "comprobante"=>"Notas bancarias",
@@ -668,13 +668,13 @@
                             "valor"=>$e['valor'],
                             "tercero"=>"",
                             "objeto"=>$e['concepto']
-                        ));
+                        ]);
                         $total+=$e['valor'];
                     }
                 }
-                return array("data"=>$arrData,"total"=>$total);
-            } catch (\Throwable $th) {
-                return array("data"=>[],"total"=>0);
+                return ["data"=>$arrData,"total"=>$total];
+            } catch (\Throwable) {
+                return ["data"=>[],"total"=>0];
             }
             
         }
@@ -709,7 +709,7 @@
                     $url = URL."/teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = URL."/ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
 
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -720,12 +720,12 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$requestObj['concepto']
-                    ));
+                    ]);
 
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectBienesYServicios($filtros){
@@ -764,7 +764,7 @@
                     $url = URL."/teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
                     $reflejar = "#";
                     
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -775,11 +775,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectSuperavit($filtros){
@@ -805,7 +805,7 @@
                 foreach ($request as $e) {
                     $estado = "";
                     $url = URL."/teso-verSuperavit-ccpet.php?is=".$e['id'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Superavit",
@@ -815,11 +815,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectRecibos($filtros){
@@ -869,7 +869,7 @@
                         $estado = "";
                         $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                         $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
-                        array_push($arrData,array(
+                        array_push($arrData,[
                             "reflejar"=>$reflejar,
                             "url"=>$url,
                             "tipo"=>"D",
@@ -880,13 +880,13 @@
                             "valor"=>$e['valor'],
                             "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                             "objeto"=>$e['descripcion']
-                        ));
+                        ]);
                         $total+=$e['valor'];
                     }
                 }
-                return array("data"=>$arrData,"total"=>$total);
-            }catch (\Throwable $th) {
-                return array("data"=>[],"total"=>0);
+                return ["data"=>$arrData,"total"=>$total];
+            }catch (\Throwable) {
+                return ["data"=>[],"total"=>0];
             }
 
         }
@@ -919,7 +919,7 @@
                     $estado = "";
                     $url = URL."/tesoreria/ica/retenciones/ver/".$e['idrecibo'];
 
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "reflejar"=>$reflejar,
                         "url"=>$url,
                         "tipo"=>"D",
@@ -930,12 +930,12 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
 
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
 
         public function selectReservas($filtros){
@@ -959,7 +959,7 @@
                 foreach ($request as $e) {
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     $url = URL."/teso-verReservas-ccpet.php?is=".$e['id'];
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Reservas",
@@ -969,11 +969,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
     }
 ?>

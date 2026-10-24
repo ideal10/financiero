@@ -570,9 +570,9 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] && $_POST['encontro'] == '1') {
 				switch ($_POST['tiporec']) {
 					case 1: { //********PREDIAL
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -621,9 +621,9 @@ date_default_timezone_set("America/Bogota");
 						}
 						break;
 					case 2: { //***********INDUSTRIA Y COMERCIO
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -644,9 +644,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case 3: { ///*****************otros recaudos *******************
 							$_POST['trec'] = 'OTROS RECAUDOS';
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if (@$_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -754,7 +754,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							if ($numerorecaudos == 0) {
 								try {
-									(new PropertyTax())->recordPaymentReceipt($_POST['totalc'], (int) $_POST['idrecaudo']);
+									new PropertyTax()->recordPaymentReceipt($_POST['totalc'], (int) $_POST['idrecaudo']);
 								} catch (\AMS\ApiException $e) {
 									echo "<script>despliegamodalm('visible','2','No se pudo registrar el recibo de pago en AMS, intente de nuevo.');</script>";
 									die();
@@ -2604,7 +2604,7 @@ date_default_timezone_set("America/Bogota");
                                         if ($count == 0) {
                                             $sqlr = "SELECT concepto, cuentapres FROM tesoingresos_ica_det WHERE codigo = '$codingreso' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codingreso') ORDER BY concepto";
                                             $res = mysqli_query($linkbd, $sqlr);
-                                        
+
                                             while ($row = mysqli_fetch_row($res)) {
                                                 switch ($row[0]) {
                                                     case '00': {

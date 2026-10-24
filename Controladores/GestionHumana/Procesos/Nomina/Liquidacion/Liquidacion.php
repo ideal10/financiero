@@ -244,7 +244,7 @@
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
                 
                 if( empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     try {
                         $this->model->beginTransaction();
@@ -279,17 +279,17 @@
                         if($opcion == 1){
                             $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             $this->model->updateLiquidacionDet($intConsecutivo,$arrData,$intTipo);
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente."];
                         } 
 
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage());
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage()];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -308,7 +308,7 @@
                 }else{
                     $consecutivo = $this->model->selectConsecutivos($intTipo);
                     $consecutivo = $consecutivo[count($consecutivo)-1]['id'];
-                    $arrResponse = array("status"=>false,"consecutivo"=>$consecutivo);
+                    $arrResponse = ["status"=>false,"consecutivo"=>$consecutivo];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -339,11 +339,11 @@
                 $request = $this->model->updateLiquidacion($id,$intModo,$intTipo);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",4,"Anular",$id,"Liquidaciones de nomina","hum_funciones");
-                    $arrResponse = array("status"=>true,"msg"=>$intModo ? "Liquidacion eliminada con éxito" : "Liquidación anulada con éxito");
+                    $arrResponse = ["status"=>true,"msg"=>$intModo ? "Liquidacion eliminada con éxito" : "Liquidación anulada con éxito"];
                 }else if($request == "existe"){
-                    $arrResponse = array("status"=>false,"msg"=>"La liquidación ya tiene solicitud de cdp, deberá anularlo.");
+                    $arrResponse = ["status"=>false,"msg"=>"La liquidación ya tiene solicitud de cdp, deberá anularlo."];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                    $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -425,7 +425,7 @@
             $arrTerceros = array_unique(array_column($arrTempData,"documento"));
             $arrData = [];
             foreach ($arrTerceros as $tercero) {
-                $arr = array_filter($arrTempData,function($e)use($tercero){ return $tercero == $e['documento'];});
+                $arr = array_filter($arrTempData,fn($e) => $tercero == $e['documento']);
                 $totalAporteCcf = 0;
                 $totalAporteEsap = 0;
                 $totalAporteIcbf = 0;
@@ -441,7 +441,7 @@
                 $totalEmpleado = 0;
                 $totalResultado = 0;
                 $totalFondo = 0;
-                $arrPagoSalario = array_filter($arr,function($e){return $e['tipo_pago'] == "01";});
+                $arrPagoSalario = array_filter($arr,fn($e) => $e['tipo_pago'] == "01");
 
                 if(count($arrPagoSalario) > 0){
                     $keys = array_keys($arrPagoSalario);

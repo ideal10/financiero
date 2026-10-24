@@ -332,7 +332,7 @@ class Recaudos extends Controllers{
 
                 $errores = validator()->validate($arrFields, $arrValid)->getErrors();
                 if(!empty($errores)){
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                 }else{
                     $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
                     $infoDetalle = [];
@@ -408,9 +408,9 @@ class Recaudos extends Controllers{
                                 $info["cabecera"][0] = "Consecutivo|".$intId;
                                 HelperVarios::auditoria($intId, 'crear',"",$info);
 
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$intId];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
+                                $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro."];
                             }
                         }else if($consecutivo != "" && checkPermiso("u",$this->rutas[$strTipoRecaudo])){
                             $request = $this->model->selectDato($data["consecutivo"],$strTipoRecaudo);
@@ -421,9 +421,9 @@ class Recaudos extends Controllers{
                                 $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
                                 HelperVarios::auditoria($data["consecutivo"], 'editar',"",$info);
 
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede actualizar.","errores"=>[]);
+                                $arrResponse = ["status"=>false,"msg"=>"Este documento fue anulado, no se puede actualizar.","errores"=>[]];
                             }
                         }
 
@@ -431,11 +431,11 @@ class Recaudos extends Controllers{
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
+                $arrResponse = ["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -491,22 +491,22 @@ class Recaudos extends Controllers{
                                 $info
                             );
 
-                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos reflejados."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]);
+                            $arrResponse = ["status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]];
                         }
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"No es posible reflejar, la fecha está bloqueada.");
+                $arrResponse = ["status"=>false,"msg"=>"No es posible reflejar, la fecha está bloqueada."];
             }
         }else{
-            $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados.");
+            $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados."];
         }
         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         die();
@@ -571,22 +571,22 @@ class Recaudos extends Controllers{
             if(checkPermiso("r",$this->rutas[$strTipoRecaudo]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 $request = $this->getDatosOrdenados($id,$strTipoRecaudo);
                 if(!empty($request)){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>getConsecutivos(
                             $this->arrTipoComprobante[$strTipoRecaudo],
                             $this->arrCodigos[$strTipoRecaudo]
                         ),
-                    );
+                    ];
                 }else{
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>false,
                         "consecutivo"=>searchConsec(
                             $this->arrTipoComprobante[$strTipoRecaudo],
                             $this->arrCodigos[$strTipoRecaudo]
                         )-1
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -636,18 +636,18 @@ class Recaudos extends Controllers{
                             ];
     
                             HelperVarios::auditoria($id, 'anular',"",$info);
-                            $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                            $arrResponse = ["status"=>false,"msg"=>"El registro que intenta anular no existe."];
                         }
     
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

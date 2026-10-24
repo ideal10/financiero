@@ -78,7 +78,7 @@
                 AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
                 GROUP BY i.codigo ORDER BY CAST(i.codigo AS INT) ASC")->fetch_assoc()['total']);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }

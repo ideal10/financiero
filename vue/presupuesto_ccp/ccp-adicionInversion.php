@@ -2,7 +2,7 @@
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action="show";
 
@@ -208,7 +208,7 @@
 				$grupo=$_GET['grupo'];
 				$sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo like '$grupo'";
 				$res = mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -220,7 +220,7 @@
 				$grupo=$_GET['grupo'];
 				$sql = "SELECT titulo FROM ccpetservicios WHERE grupo like '$grupo'";
 				$res = mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -245,7 +245,7 @@
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubproductos%' AND version='$maxversion' AND LENGTH(grupo) = '7' $idt";
 				$res = mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -271,7 +271,7 @@
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
-					$codigos = array();
+					$codigos = [];
 					while($row=mysqli_fetch_row($res))
 					{
 						array_push($codigos, $row);
@@ -298,7 +298,7 @@
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
-					$codigos = array();
+					$codigos = [];
 					while($row=mysqli_fetch_row($res))
 					{
 						array_push($codigos, $row);
@@ -325,7 +325,7 @@
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
-					$codigos = array();
+					$codigos = [];
 					while($row=mysqli_fetch_row($res))
 					{
 						array_push($codigos, $row);
@@ -351,7 +351,7 @@
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubclase%' AND version='$maxversion' AND LENGTH(grupo) = '5' $idt";
 				$res = mysqli_query($linkbd,$sql);
-				$subClases = array();
+				$subClases = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($subClases, $row);
@@ -376,7 +376,7 @@
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu,'', cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubclase%' AND version='$maxversion' AND LENGTH(grupo) = '5' $idt";
 				$res = mysqli_query($linkbd,$sql);
-				$subClases = array();
+				$subClases = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($subClases, $row);
@@ -393,7 +393,7 @@
 					$maxversion=$row[0];
 					$sql = "SELECT indicador_producto,cod_producto,producto FROM ccpetproductos WHERE codigo_indicador = '".$_POST['codigo']."' AND version='$maxversion'";
 					$res = mysqli_query($linkbd,$sql);
-					$codigos = array();
+					$codigos = [];
 					while($row=mysqli_fetch_row($res))
 					{
 						array_push($codigos, $row);
@@ -409,7 +409,7 @@
 				$maxversion=$row[0];
 				$sqlr = "SELECT nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE codigo = '".$_GET['programa']."' AND version='$maxversion'";
 				$res=mysqli_query($linkbd,$sqlr);
-				$programas = array();
+				$programas = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($programas, $row);
@@ -424,7 +424,7 @@
 				$maxversion=$row[0];
 				$sqlr="SELECT nombre FROM ccpetsectores WHERE codigo='".$_GET['sector']."' AND version='$maxversion'";
 				$res = mysqli_query($linkbd,$sqlr);
-				$sectores = array();
+				$sectores = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($sectores, $row);
@@ -435,7 +435,7 @@
 			{
 				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 				$res = mysqli_query($linkbd,$sqlr);
-				$anio = array();
+				$anio = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($anio, $row);
@@ -449,8 +449,8 @@
 
 				$sqlProyectosProductos = "SELECT sector,programa,subprograma,producto,indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $id AND estado = 'S'";
 				$resProyectosProductos = mysqli_query($linkbd,$sqlProyectosProductos);
-				$codigos = array();
-				$nombres = array();
+				$codigos = [];
+				$nombres = [];
 				while($rowProyectosProductos = mysqli_fetch_row($resProyectosProductos))
 				{
 					$sqlNombres = "SELECT S.nombre,P.nombre,P.nombre_subprograma,U.nombre,PR.producto,PR.indicador_producto FROM ccpetsectores S, ccpetprogramas P, pptouniejecu U, ccpetproductos PR WHERE S.codigo = $rowProyectosProductos[0] AND P.codigo = $rowProyectosProductos[1] AND P.codigo_subprograma = $rowProyectosProductos[2] AND U.id_cc = '$unidadEjercutora' AND PR.cod_producto = $rowProyectosProductos[3] AND PR.codigo_indicador = $rowProyectosProductos[4] ";
@@ -467,7 +467,7 @@
 
 				//$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T3.meta_pdm,T4.nombre,T5.indicador_producto,T6.nombre,T7.nombre FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN ccpet_metapdm AS T3 ON T1.metas = T3.id INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador INNER JOIN ccpet_politicapublica AS T6 ON T1.politicas_publicas = T6.codigo INNER JOIN ccpet_vigenciadelgasto AS T7 ON T1.vigencia_gasto = T7.codigo WHERE T1.codproyecto = $id ";
 				
-				$presupuestoGasto = array();
+				$presupuestoGasto = [];
 				$resPresupuesto = mysqli_query($linkbd,$sqlPresupuesto);
 				while($rowPresupuesto = mysqli_fetch_row($resPresupuesto))
 				{
@@ -485,7 +485,7 @@
 				$sql="SELECT codigo, nombre, tipo FROM cuentasingresosccpet ORDER BY id";
 
 				$res=mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -505,7 +505,7 @@
 				$numidecla=count($idclasificador);
 				if($numidecla > 0)
 				{
-					$codigos = array();
+					$codigos = [];
 					for($x=0;$x < $numidecla;$x++)
 					{
 						if($idclasificador[$x]!='')
@@ -524,8 +524,8 @@
 			{
 				$sqlActos = "SELECT consecutivo, numero_acuerdo, valoradicion FROM ccpetacuerdos WHERE estado = 'S' AND valoradicion > 0 ";
 				$resActos = mysqli_query($linkbd,$sqlActos);
-				$codigos = array();
-				$valorAdicion = array();
+				$codigos = [];
+				$valorAdicion = [];
 
 				while($row = mysqli_fetch_row($resActos))
 				{
@@ -546,7 +546,7 @@
 			{
 				$sql="SELECT * FROM ccpet_metapdm ORDER BY id";
 				$res=mysqli_query($linkbd,$sql);
-				$codigos = array();
+				$codigos = [];
 				while($row=mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
@@ -557,7 +557,7 @@
 			{
 				$sqlProyectos = "SELECT id,nombre,descripcion,valortotal,idunidadej,codigo,vigencia FROM ccpproyectospresupuesto WHERE estado = 'S' ORDER BY id ";
 				$resProyectos = mysqli_query($linkbd,$sqlProyectos);
-				$codigos = array();
+				$codigos = [];
 
 				while($rowProyectos = mysqli_fetch_row($resProyectos))
 				{

@@ -10,7 +10,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -43,7 +43,7 @@
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
-            $temporal = array();
+            $temporal = [];
 
             if ($rowTerceros[6] == "31") {
 

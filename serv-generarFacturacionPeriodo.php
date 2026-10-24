@@ -277,22 +277,22 @@ if (!checkPermisoLegacy("w", "serv-menuFacturacionNew.php")) {
 		<?php
 
 		$corte = $_POST['codigo'];
-		$id_cliente = array();
-		$numero_facturacion = array();
-		$tipoMovimiento = array();
-		$fechaMovimiento = array();
-		$id_servicio = array();
-		$id_tipo_cobro = array();
-		$credito = array();
-		$debito = array();
-		$saldo = array();
+		$id_cliente = [];
+		$numero_facturacion = [];
+		$tipoMovimiento = [];
+		$fechaMovimiento = [];
+		$id_servicio = [];
+		$id_tipo_cobro = [];
+		$credito = [];
+		$debito = [];
+		$saldo = [];
 		$año = '2022';
 
 		//srvcortes_detalles
-		$id_cliente2 = array();
-		$id_corte = array();
-		$numero_facturacion2 = array();
-		$estado_pago = array();
+		$id_cliente2 = [];
+		$id_corte = [];
+		$numero_facturacion2 = [];
+		$estado_pago = [];
 
 		//Variables publicas
 		$valortotalLectura = 0;
@@ -302,10 +302,10 @@ if (!checkPermisoLegacy("w", "serv-menuFacturacionNew.php")) {
 		$contFacturacion = 0;
 
 		//id's de otros cobros, subsidios, exoneraciones y contribución
-		$idOtrosCobros    = array();
-		$idSubsidios      = array();
-		$idExoneraciones  = array();
-		$idContribuciones = array();
+		$idOtrosCobros    = [];
+		$idSubsidios      = [];
+		$idExoneraciones  = [];
+		$idContribuciones = [];
 
 
 		if (@$_POST['oculto'] == "3") {

@@ -104,7 +104,7 @@
                     array_push($data, $arrayTemp);
                 }
 
-                $arrResponse = array("status"=>true, "consecutivo"=>$consecutivo, "data"=>$data);
+                $arrResponse = ["status"=>true, "consecutivo"=>$consecutivo, "data"=>$data];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -269,10 +269,10 @@
                         }
                     }
 
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }
                 else {
-                    $arrResponse = array("status"=>false,"");
+                    $arrResponse = ["status"=>false,""];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

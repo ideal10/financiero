@@ -334,13 +334,13 @@ titlepag();
 					$res = mysqli_query($linkbd_v7, $sqlr);
 					$consec = 0;
 					//echo $sqlr."<br>";
-					$_POST['mddescuentos'] = array();
-					$_POST['mtdescuentos'] = array();
-					$_POST['mddesvalores'] = array();
-					$_POST['mddesvalores2'] = array();
-					$_POST['mdndescuentos'] = array();
-					$_POST['ddescuentos'] = array();
-					$_POST['mdctas'] = array();
+					$_POST['mddescuentos'] = [];
+					$_POST['mtdescuentos'] = [];
+					$_POST['mddesvalores'] = [];
+					$_POST['mddesvalores2'] = [];
+					$_POST['mdndescuentos'] = [];
+					$_POST['ddescuentos'] = [];
+					$_POST['mdctas'] = [];
 					while ($r = mysqli_fetch_row($res)) {
 						//echo $r[1]."-".$r[2]."-".$r[3]."-".$r[4]."<br>";
 						$_POST['dtdescuentos'][] = $r[2];
@@ -375,7 +375,7 @@ titlepag();
 						$check3 = 'checked';
 				}
 
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				if ($_POST['bt'] == '1') {
 					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {

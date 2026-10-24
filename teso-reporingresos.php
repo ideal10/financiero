@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Inicial:</td>
-				<td><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" onchange="" name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td>
+				<td><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" onchange="" name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Fecha Final: </td>
 				<td><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onchange="" onKeyDown="mascara(this,'/',patron,true)">
 					<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
@@ -161,16 +161,16 @@ date_default_timezone_set("America/Bogota");
 
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto']) {
-				$listaRecibos = array();
-				$listaNumero = array();
-				$listaNombre = array();
-				$listaConcepto = array();
-				$listaFecha = array();
-				$listaUsuario = array();
-				$listaValor = array();
-				$listaLiquidacion = array();
-				$listaTipo = array();
-				$listaEstado = array();
+				$listaRecibos = [];
+				$listaNumero = [];
+				$listaNombre = [];
+				$listaConcepto = [];
+				$listaFecha = [];
+				$listaUsuario = [];
+				$listaValor = [];
+				$listaLiquidacion = [];
+				$listaTipo = [];
+				$listaEstado = [];
 
 				function consultar_ingresos($cod, $v = 1, $tipo = '')
 				{
@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+				$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 				while ($row = mysqli_fetch_row($resp)) {
 
 					$ingresos = consultar_ingresos($row[0], 1, $row[10]);

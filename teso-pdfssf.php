@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
@@ -74,7 +74,7 @@ while($row=mysql_fetch_row($res))
 
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

@@ -58,7 +58,7 @@ require "funciones.inc";
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<?php
-		$_POST[indica] = $_GET[ind];
+		$_POST['indica'] = $_GET['ind'];
 		?>
 		<table class="inicio" align="center">
 			<tr>
@@ -72,20 +72,20 @@ require "funciones.inc";
 				<td class="saludo1">Documento:
 				</td>
 				<td><input name="documento" type="text" id="documento" value=""> <input type="submit" name="Submit" value="Buscar">
-					<input name="oculto" type="hidden" value="1"><input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+					<input name="oculto" type="hidden" value="1"><input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="indica" id="indica" value="<?php echo $_POST[indica]; ?>">
+		<input type="hidden" name="indica" id="indica" value="<?php echo $_POST['indica']; ?>">
 	</form>
 	<?php
 	$oculto = $_POST['oculto'];
 	$linkbd = conectar_bd();
 	$crit1 = " ";
 	$crit2 = " ";
-	if ($_POST[nombre] != "")
-		$crit1 = " AND (t.nombre1 like '%" . $_POST[nombre] . "%' OR t.nombre2 like '%" . $_POST[nombre] . "%' OR t.apellido1 like '%" . $_POST[nombre] . "%' OR t.apellido2 like '%" . $_POST[nombre] . "%' ) ";
-	if ($_POST[documento] != "")
+	if ($_POST['nombre'] != "")
+		$crit1 = " AND (t.nombre1 like '%" . $_POST['nombre'] . "%' OR t.nombre2 like '%" . $_POST['nombre'] . "%' OR t.apellido1 like '%" . $_POST['nombre'] . "%' OR t.apellido2 like '%" . $_POST['nombre'] . "%' ) ";
+	if ($_POST['documento'] != "")
 		$crit2 = " and t.cedulanit like '%$_POST[documento]%' ";
 	//sacar el consecutivo 
 	$sqlr = "SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo" . $crit1 . $crit2 . " order by t.apellido1, t.apellido2, t.nombre1, t.nombre2";
@@ -104,7 +104,7 @@ require "funciones.inc";
 			$ntercero = $row[3] . ' ' . $row[4] . ' ' . $row[1] . ' ' . $row[2];
 		}
 		$dependencia = strtoupper(buscarareatrabajo($row[25]));
-	?><tr class="<?php echo $iter ?>" onClick="javascript:ponprefijo('<?php echo $row[12] ?>','<?php echo $ntercero ?>','<?php echo $dependencia ?>','<?php echo $row[25] ?>','<?php echo $_POST[tobjeto] ?>','<?php echo $_POST[tnobjeto] ?>','<?php echo $_POST[tobjeto2] ?>','<?php echo $_POST[tobjeto3] ?>')">
+	?><tr class="<?php echo $iter ?>" onClick="javascript:ponprefijo('<?php echo $row[12] ?>','<?php echo $ntercero ?>','<?php echo $dependencia ?>','<?php echo $row[25] ?>','<?php echo $_POST['tobjeto'] ?>','<?php echo $_POST['tnobjeto'] ?>','<?php echo $_POST['tobjeto2'] ?>','<?php echo $_POST['tobjeto3'] ?>')">
 		<?php echo "<td>$con</td><td >" . strtoupper($dependencia) . "</td><td >" . strtoupper($row[24]) . "</td><td>" . strtoupper($row[3]) . "</td><td>" . strtoupper($row[4]) . "</td><td >" . strtoupper($row[1]) . "</td><td >" . strtoupper($row[2]) . "<td>$row[12] </td></tr>";
 		$con += 1;
 		$aux = $iter;

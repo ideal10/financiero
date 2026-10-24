@@ -5,7 +5,7 @@
 	session_start();
 	class MYPDF extends TCPDF 
 	{
-		
+
 		public function Header() 
 		{
 			$linkbd=conectar_bd();
@@ -30,7 +30,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(100,7,' Tareas Programadas Por Dependencia.','T',0,'L',false,0,1); 
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+			if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 			{
 				$this->SetY(33);
 				$this->SetX(62);
@@ -71,7 +71,7 @@
 				$dirweb=utf8_encode(strtoupper($row[3]));
 				$coemail=utf8_encode(strtoupper($row[2]));
 			}
-			
+
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
 			$txt = <<<EOD
@@ -97,9 +97,9 @@ EOD;
 	$pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 17);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -107,9 +107,9 @@ EOD;
 	$linkbd=conectar_bd();
 	$crit1="";
 	$crit2="";
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$crit2=" AND TB3.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
-	if ($_POST[nombre]!=""){$crit1="AND nombrearea like '%$_POST[nombre]%'";}
+	if ($_POST['nombre']!=""){$crit1="AND nombrearea like '%$_POST[nombre]%'";}
 	$sqlr="SELECT * FROM planacareas WHERE estado='S' $crit1";
 	$resp = mysql_query($sqlr,$linkbd);
 	$concolor=0;
@@ -127,7 +127,7 @@ EOD;
 		$cont2=0; //sin contestar
 		$cont3=0; //Vencidas
 		$cont4=0; //total
-		
+
 		$conit++;
 		$fechahoy= explode("-",date("d-m-Y")); 
 		while ($row2 = mysql_fetch_row($resp2)) 

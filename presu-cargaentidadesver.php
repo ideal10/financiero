@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -170,45 +170,45 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-	$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$vigencia = $vigusu;
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$linkbd = conectar_bd();
 
 		$sqlr = "select *from pptoacuerdos where (pptoacuerdos.valoradicion>0) or (pptoacuerdos.valorreduccion>0) and pptoacuerdos.tipo='M' ORDER BY vigencia DESC, consecutivo ";
 		$res = mysql_query($sqlr, $linkbd);
 		$contacu = 0;
-		$_POST[actual] = $_GET[idac];
-		$_POST[unidad] = $_GET[uni];
-		$_POST[fecha] = $_GET[fec];
-		$_POST[trimestre] = $_GET[trime];
-		$_POST[vigencia] = $_GET[vig];
+		$_POST['actual'] = $_GET['idac'];
+		$_POST['unidad'] = $_GET['uni'];
+		$_POST['fecha'] = $_GET['fec'];
+		$_POST['trimestre'] = $_GET['trime'];
+		$_POST['vigencia'] = $_GET['vig'];
 
 		$sqlr1 = "select *from entidadesgastos where entidadesgastos.unidad='$_POST[unidad]' and entidadesgastos.vigencia='$_POST[vigencia]' and entidadesgastos.trimestre='$_POST[trimestre]' and entidadesgastos.fecha='$_POST[fecha]' ORDER BY cuenta";
 		//echo $sqlr1;
 		$res1 = mysql_query($sqlr1, $linkbd);
 		$con = 0;
 		while ($row1 = mysql_fetch_row($res1)) {
-			$_POST[dcuentas][$con] = $row1[0];
-			$_POST[inicial][$con] = $row1[2];
-			$_POST[adicion][$con] = $row1[3];
-			$_POST[reduccion][$con] = $row1[4];
-			$_POST[creditos][$con] = $row1[5];
-			$_POST[contracreditos][$con] = $row1[6];
-			$_POST[definitivo][$con] = $row1[7];
-			$_POST[disponibilidad][$con] = $row1[8];
-			$_POST[compromiso][$con] = $row1[9];
-			$_POST[obligacion][$con] = $row1[10];
-			$_POST[compromisoejecu][$con] = $row1[11];
-			$_POST[pago][$con] = $row1[12];
-			$_POST[cxp][$con] = $row1[13];
-			$_POST[saldo][$con] = $row1[14];
+			$_POST['dcuentas'][$con] = $row1[0];
+			$_POST['inicial'][$con] = $row1[2];
+			$_POST['adicion'][$con] = $row1[3];
+			$_POST['reduccion'][$con] = $row1[4];
+			$_POST['creditos'][$con] = $row1[5];
+			$_POST['contracreditos'][$con] = $row1[6];
+			$_POST['definitivo'][$con] = $row1[7];
+			$_POST['disponibilidad'][$con] = $row1[8];
+			$_POST['compromiso'][$con] = $row1[9];
+			$_POST['obligacion'][$con] = $row1[10];
+			$_POST['compromisoejecu'][$con] = $row1[11];
+			$_POST['pago'][$con] = $row1[12];
+			$_POST['cxp'][$con] = $row1[13];
+			$_POST['saldo'][$con] = $row1[14];
 			$con++;
 		}
 	}
 	?>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="hab" id="hab" value="<?php echo $_POST[hab] ?>">
+		<input type="hidden" name="hab" id="hab" value="<?php echo $_POST['hab'] ?>">
 		<table class="inicio" align="center" width="80%">
 			<tr>
 				<td class="titulos" style="width:95%;" colspan="2">.: Consolidacion Entidad - Ejecucion Gastos</td>
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 									$sqlr = "SELECT * FROM pptouniejecu WHERE estado='S' AND entidad='N' AND id_cc='$_POST[unidad]'";
 									$res = mysql_query($sqlr, $linkbd);
 									while ($row = mysql_fetch_row($res)) {
-										if ($row[0] == $_POST[cc]) {
+										if ($row[0] == $_POST['cc']) {
 											echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 										} else {
 											echo "<option value=$row[0]>$row[0] - $row[1]</option>";
@@ -236,29 +236,29 @@ date_default_timezone_set("America/Bogota");
 							</td>
 							<td style="width:5%;" class="saludo1">Fecha: </td>
 							<td style="width:7%;">
-								<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:100%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
+								<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:100%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
 
 							</td>
 							<td style="width:12%;" class="saludo1">Trimestre:</td>
 							<td style="width:25%;" valign="middle">
 								<select name="trimestre" id="trimestre" disabled>
-									<option value="1" <?php if ($_POST[trimestre] == "1") {
+									<option value="1" <?php if ($_POST['trimestre'] == "1") {
 															echo "SELECTED";
 														} ?>>Enero-Marzo</option>
-									<option value="2" <?php if ($_POST[trimestre] == "2") {
+									<option value="2" <?php if ($_POST['trimestre'] == "2") {
 															echo "SELECTED";
 														} ?>>Abril-Junio</option>
-									<option value="3" <?php if ($_POST[trimestre] == "3") {
+									<option value="3" <?php if ($_POST['trimestre'] == "3") {
 															echo "SELECTED";
 														} ?>>Julio-Septiembre</option>
-									<option value="4" <?php if ($_POST[trimestre] == "4") {
+									<option value="4" <?php if ($_POST['trimestre'] == "4") {
 															echo "SELECTED";
 														} ?>>Octubre-Diciembre</option>
 								</select>
 							</td>
 							<td style="width:8%;" class="saludo1">Vigencia:</td>
 							<td style="width:10%;">
-								<input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia] ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
+								<input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vigencia'] ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
 							</td>
 						</tr>
 					</table>
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 		</table>
 
 		<?php
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 		?>
 			<script>
 				document.form2.fecha.focus();
@@ -278,11 +278,11 @@ date_default_timezone_set("America/Bogota");
 			<?php
 		}
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
+		if ($_POST['bc'] != '') {
 
-			$nresul = buscacuentapres($_POST[cuenta], $_POST[tipocta]);
+			$nresul = buscacuentapres($_POST['cuenta'], $_POST['tipocta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			?>
 				<script>
 					document
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -325,23 +325,23 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
 
 					echo "<tr class='$iter'>
-			<td><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='inicial[]' value='" . $_POST[inicial][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='adicion[]' value='" . $_POST[adicion][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='reduccion[]' value='" . $_POST[reduccion][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='creditos[]' value='" . $_POST[creditos][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='contracreditos[]' value='" . $_POST[contracreditos][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='definitivo[]' value='" . $_POST[definitivo][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='disponibilidad[]' value='" . $_POST[disponibilidad][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='compromiso[]' value='" . $_POST[compromiso][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='obligacion[]' value='" . $_POST[obligacion][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='compromisoejecu[]' value='" . $_POST[compromisoejecu][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='pago[]' value='" . $_POST[pago][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='cxp[]' value='" . $_POST[cxp][$x] . "' type='text' style='width:100%;' readonly></td>
-			<td><input name='saldo[]' value='" . $_POST[saldo][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='inicial[]' value='" . $_POST['inicial'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='adicion[]' value='" . $_POST['adicion'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='reduccion[]' value='" . $_POST['reduccion'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='creditos[]' value='" . $_POST['creditos'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='contracreditos[]' value='" . $_POST['contracreditos'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='definitivo[]' value='" . $_POST['definitivo'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='disponibilidad[]' value='" . $_POST['disponibilidad'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='compromiso[]' value='" . $_POST['compromiso'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='obligacion[]' value='" . $_POST['obligacion'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='compromisoejecu[]' value='" . $_POST['compromisoejecu'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='pago[]' value='" . $_POST['pago'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='cxp[]' value='" . $_POST['cxp'][$x] . "' type='text' style='width:100%;' readonly></td>
+			<td><input name='saldo[]' value='" . $_POST['saldo'][$x] . "' type='text' style='width:100%;' readonly></td>
 		</tr>";
 					$aux = $iter;
 					$iter = $iter2;

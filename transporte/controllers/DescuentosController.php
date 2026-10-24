@@ -14,7 +14,7 @@
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['tipo']) || empty($_POST['porcentaje'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $strFecha = ucfirst(strtolower(replaceChar(strClean($_POST['fecha']))));
@@ -31,13 +31,13 @@
                     if($request > 0){
                         if($opcion == 1){
                             insertAuditoria("trans_auditoria","trans_funciones_id",15,"Crear",$request,"Descuentos","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("trans_auditoria","trans_funciones_id",15,"Editar",$intConsecutivo,"Descuentos","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -49,9 +49,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_descuentos","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_descuentos","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_descuentos","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_descuentos","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -70,7 +70,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -82,9 +82,9 @@
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("trans_auditoria","trans_funciones_id",15,"Editar estado",$id,"Descuentos","trans_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

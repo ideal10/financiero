@@ -3,9 +3,9 @@
 require_once ('jpgraph/src/jpgraph.php');
 require_once ('jpgraph/src/jpgraph_line.php');
 
-$datay1 = array(20,15,23,15,80,20,45,10,5,45,60);
-$datay2 = array(12,9,12,8,41,15,30,8,48,36,14,25);
-$datay3 = array(5,17,32,24,4,2,36,2,9,24,21,23);
+$datay1 = [20,15,23,15,80,20,45,10,5,45,60];
+$datay2 = [12,9,12,8,41,15,30,8,48,36,14,25];
+$datay3 = [5,17,32,24,4,2,36,2,9,24,21,23];
 
 // Setup the graph
 $graph = new Graph(900,350);
@@ -26,7 +26,7 @@ $graph->yaxis->HideTicks(false,false);
 
 $graph->xgrid->Show();
 $graph->xgrid->SetLineStyle("solid");
-$graph->xaxis->SetTickLabels(array('Ene','Feb','Mar','Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Nov', 'Oct', 'Dic'));
+$graph->xaxis->SetTickLabels(['Ene','Feb','Mar','Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Nov', 'Oct', 'Dic']);
 $graph->xgrid->SetColor('#E3E3E3');
 
 // Create the first line

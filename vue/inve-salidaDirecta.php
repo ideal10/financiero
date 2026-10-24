@@ -10,7 +10,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -20,10 +20,10 @@
 
     if($action == 'show')
     {
-        $bodegas = array();
-        $centroCostos = array();
-        $destinoSalida = array();
-        $sectores = array();
+        $bodegas = [];
+        $centroCostos = [];
+        $destinoSalida = [];
+        $sectores = [];
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
@@ -102,7 +102,7 @@
         $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
     
         foreach ($rowArticulos as $key => $articulo) {
-            $datos = array();
+            $datos = [];
             $saldoValorTotal = $articulo['total_valor_entradas'] - $articulo['total_valor_salidas'];
             $valorUnitario = $saldoValorTotal / $articulo['saldo'];
 
@@ -150,9 +150,9 @@
         $bodega = $_POST['bodega'];
         $cc = $_POST['cc'];
         $modulo = 3;
-        $codigosEntrada = array();
-        $codigosSalida = array();
-        $listadoArticulos = array();
+        $codigosEntrada = [];
+        $codigosSalida = [];
+        $listadoArticulos = [];
         //Tipo de comprobantes
         
         //Entrada
@@ -178,7 +178,7 @@
             $saldoArticulo = 0;
             $valorTotalEntradas = 0;
             $valorTotalSalidas = 0;
-            $datos = array();
+            $datos = [];
 
             for ($i=0; $i < count($codigosEntrada); $i++) { 
                 $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
@@ -242,9 +242,9 @@
         $cc = $_GET['cc'];
         $articulo = $_GET['articulo'];
         $modulo = 3;
-        $codigosEntrada = array();
-        $codigosSalida = array();
-        $listadoArticulos = array();
+        $codigosEntrada = [];
+        $codigosSalida = [];
+        $listadoArticulos = [];
         //Tipo de comprobantes
         
         //Entrada
@@ -270,7 +270,7 @@
             $saldoArticulo = 0;
             $valorTotalEntradas = 0;
             $valorTotalSalidas = 0;
-            $datos = array();
+            $datos = [];
 
             for ($i=0; $i < count($codigosEntrada); $i++) { 
                 $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
@@ -322,7 +322,7 @@
 
     if ($action == 'buscarContrucciones') {
         
-        $contrucciones = array();
+        $contrucciones = [];
 
         $sqlContruccion = "SELECT orden, fecha, descripcion, cuenta FROM acti_construccion WHERE estado = 'S' ORDER BY orden ASC";
         $resContruccion = mysqli_query($linkbd, $sqlContruccion);
@@ -335,7 +335,7 @@
 
     if ($action == 'buscarMontajes') {
         
-        $montajes = array();
+        $montajes = [];
 
         $sqlMontajes = "SELECT orden, fecha, descripcion, supervisor, cuenta FROM acti_montajes WHERE estado = 'S' ORDER BY orden ASC";
         $resMontajes = mysqli_query($linkbd, $sqlMontajes);
@@ -354,7 +354,7 @@
         
         if ($destino == 'AG' || $destino == 'AC' || $destino == 'AP') {
 
-            $cuentas = array();
+            $cuentas = [];
             $cc = $_GET['cc'];
 
             $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
@@ -369,7 +369,7 @@
 
         if ($destino == 'AI') {
 
-            $cuentas = array();
+            $cuentas = [];
             $sector = $_GET['sector'];
             $cc = $_GET['cc'];
 

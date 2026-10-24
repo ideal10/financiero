@@ -6,7 +6,7 @@ require "funciones.inc";
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 				<td class="tamano01">Paga salud:</td>
 				<td>
 					<div class="swsino">
-						<input type="checkbox" name="swsalud" class="swsino-checkbox" id="idswsalud" value="<?php echo $_POST[swsalud]; ?>" <?php if ($_POST[swsalud] == 'S') {
+						<input type="checkbox" name="swsalud" class="swsino-checkbox" id="idswsalud" value="<?php echo $_POST['swsalud']; ?>" <?php if ($_POST['swsalud'] == 'S') {
 																																				echo "checked";
 																																			} ?> onChange="cambiocheck('3');" />
 						<label class="swsino-label" for="idswsalud">
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						?>
 					</select>
-					<input type="hidden" name="inversionnom" id="inversionnom" value="<?php echo $_POST[funtemporalnom] ?>">
+					<input type="hidden" name="inversionnom" id="inversionnom" value="<?php echo $_POST['funtemporalnom'] ?>">
 				</td>
 				<td class="tamano01">Temporal Inversi&oacute;n: </td>
 				<td colspan="3">

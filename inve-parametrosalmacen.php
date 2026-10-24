@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -116,17 +116,17 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post">
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[oculto] == "") {
-			$_POST[diacorte] = 1;
-			$_POST[tabgroup1] = 1;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['oculto'] == "") {
+			$_POST['diacorte'] = 1;
+			$_POST['tabgroup1'] = 1;
 			$sql = "SELECT cuentapatrimonio FROM almparametros";
 			$res = mysql_query($sql, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[cuenta] = $row[0];
-			$_POST[ncuenta] = buscacuenta($row[0]);
+			$_POST['cuenta'] = $row[0];
+			$_POST['ncuenta'] = buscacuenta($row[0]);
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -136,9 +136,9 @@ date_default_timezone_set("America/Bogota");
 			case 3:
 				$check3 = 'checked';
 		}
-		if ($_POST[bc] == '1') {
-			$_POST[ncuenta] = buscacuenta($_POST[cuenta]);
-			$_POST[bc] = '0';
+		if ($_POST['bc'] == '1') {
+			$_POST['ncuenta'] = buscacuenta($_POST['cuenta']);
+			$_POST['bc'] = '0';
 		}
 		?>
 		<div class="tabsic" style="height:68%; width:99.6%;">
@@ -156,22 +156,22 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td style="width:15%;" class="saludo1">Cuenta Patrimonio:</td>
 							<td style="width:13%;">
-								<input type="text" id="cuenta" name="cuenta" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" placeholder='cuenta contable' onKeyDown="llamarventanacta(event)" />&nbsp;<a href="#" onClick="mypop=window.open('cuentas-ventanageneral.php?objeto=cuenta&nobjeto=ncuenta','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+								<input type="text" id="cuenta" name="cuenta" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" placeholder='cuenta contable' onKeyDown="llamarventanacta(event)" />&nbsp;<a href="#" onClick="mypop=window.open('cuentas-ventanageneral.php?objeto=cuenta&nobjeto=ncuenta','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 							</td>
 							<td colspan="4">
-								<input name="ncuenta" id="ncuenta" type="text" style="width:100%;" value="<?php echo $_POST[ncuenta] ?>" readonly />
+								<input name="ncuenta" id="ncuenta" type="text" style="width:100%;" value="<?php echo $_POST['ncuenta'] ?>" readonly />
 							</td>
 						</tr>
 
 					</table>
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 					<input type="hidden" value="0" name="bc">
 				</div>
 			</div>
 		</div>
 		<?php
 
-		$oculto = $_POST[oculto];
+		$oculto = $_POST['oculto'];
 		if ($oculto == "2") {
 			$fecha = date('Y-m-d');
 			$sql = "DELETE FROM almparametros";

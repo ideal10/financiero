@@ -30,12 +30,12 @@
     ->setCategory("reportes");
 
         $objPHPExcel->getActiveSheet()->getStyle('A:S')->applyFromArray(
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                )
-            )
+                ]
+            ]
         );
         
         $objPHPExcel->setActiveSheetIndex(0)
@@ -102,15 +102,15 @@
         $objPHPExcel-> getActiveSheet ()
             -> getStyle ('A1:A2')
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         
         $objPHPExcel-> getActiveSheet ()->getStyle ("A1")->getFont()->getColor()->setRGB($colores['white']['hex']);
         $objPHPExcel-> getActiveSheet ()->getStyle ("A3")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);

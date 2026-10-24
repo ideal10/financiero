@@ -1,7 +1,7 @@
 <?php
 
 class UsuariosModel extends Mysql {
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -516,7 +516,7 @@ class UsuariosModel extends Mysql {
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data"=>$row,"total"=>$totalPages);
+        return ["data"=>$row,"total"=>$totalPages];
     }
 
     /**

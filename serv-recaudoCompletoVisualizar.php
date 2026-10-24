@@ -203,18 +203,18 @@ date_default_timezone_set("America/Bogota");
 						$_POST['consecutivo'] = $_GET['idban'];
 
 						//declaracion variables
-						$cargoFijo = array();
-						$consumoBasico = array();
-						$consumoConMedidor = array();
-						$interesMoratorio = array();
-						$subsidio = array();
-						$exoneracion = array();
-						$contribucion = array();
-						$saldoFacturaVencida = array();
-						$acuerdoPago = array();
-						$codigoServicio = array();
-						$nombreServicio = array();
-						$valorReal = array();
+						$cargoFijo = [];
+						$consumoBasico = [];
+						$consumoConMedidor = [];
+						$interesMoratorio = [];
+						$subsidio = [];
+						$exoneracion = [];
+						$contribucion = [];
+						$saldoFacturaVencida = [];
+						$acuerdoPago = [];
+						$codigoServicio = [];
+						$nombreServicio = [];
+						$valorReal = [];
 						$c = 0;
 
 						//base srvrecibo_caja

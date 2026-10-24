@@ -18,7 +18,7 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['detalle'],true);
                 if(empty($_POST['tercero']) || empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $strTercero =strClean($_POST['tercero']);
                     $strConsecutivo = strClean($_POST['consecutivo']);
@@ -51,12 +51,12 @@
                     }
                     if($request > 0){
                         if($opcion == 1){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$strTercero);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$strTercero];
                         }else{
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -74,14 +74,14 @@
                         array_push($arrData,[
                             "tipo"=>$e['tipo'],
                             "cuenta_bancaria"=>$e['ncuentaban'],
-                            "cuenta"=>array_values(array_filter($arrCuentas,function($f)use($e){return $f['codigo']==$e['cuenta'];}))[0]
+                            "cuenta"=>array_values(array_filter($arrCuentas,fn($f) => $f['codigo']==$e['cuenta']))[0]
                         ]);
                     }
-                    $arrResponse = array("status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"),"terceros"=>getTerceros(),
-                    "cuentas"=>$this->selectCuentas());
+                    $arrResponse = ["status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"),"terceros"=>getTerceros(),
+                    "cuentas"=>$this->selectCuentas()];
                 }else{
                     $consecutivos = getConsecutivos("tesobancosctas","tercero");
-                    $arrResponse = array("status"=>false,"consecutivo"=>$consecutivos[count($consecutivos)-1]['id']);
+                    $arrResponse = ["status"=>false,"consecutivo"=>$consecutivos[count($consecutivos)-1]['id']];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -101,9 +101,9 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$cuenta,$estado);
                 if($request == 1){
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

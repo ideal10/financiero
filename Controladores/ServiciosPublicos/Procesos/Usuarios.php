@@ -97,14 +97,14 @@ class Usuarios extends Controllers{
     --------------------------- */
     public function getDataCrear() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "codigo_usuario" => $this->model->getCodigoUsuario(),
                 "estratos" => selectAllEstratos(),
                 "clases" => selectAllClasesUso(),
                 "barrios" => selectAllBarrios(),
                 "rutas" => selectAllRutas(),
                 "servicios" => $this->model->getAsignacionServicios(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -123,10 +123,10 @@ class Usuarios extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -198,7 +198,7 @@ class Usuarios extends Controllers{
     public function getDataVer() {
         if(!empty($_SESSION)) {
             $clienteId = $_POST['clienteId'];
-            $arrResponse = array(
+            $arrResponse = [
                 "data_cliente" => $this->model->getDataCliente($clienteId),
                 "estratos" => selectAllEstratos(),
                 "clases" => selectAllClasesUso(),
@@ -206,7 +206,7 @@ class Usuarios extends Controllers{
                 "rutas" => selectAllRutas(),
                 "servicios" => $this->model->getDataAsignacionServicios($clienteId),
                 "consecutivos" => getConsecutivos("srvclientes", "id")
-            );
+            ];
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -272,9 +272,9 @@ class Usuarios extends Controllers{
 
     public function getDataEstratos() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "estratos" => selectAllEstratos(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -299,10 +299,10 @@ class Usuarios extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

@@ -40,9 +40,9 @@
                     $pdf->SetFooterMargin(17);// set margins
                     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
                     // set some language-dependent strings (optional)
-                    if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+                    if (@file_exists(__DIR__.'/lang/spa.php'))
                     {
-                        require_once(dirname(__FILE__).'/lang/spa.php');
+                        require_once(__DIR__.'/lang/spa.php');
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
@@ -111,13 +111,11 @@
 
                     foreach ($arrDet as $item) {
                         $codigo = $item['codigo_ingreso'];
-                        if (!isset($agrupadoPorCodigo[$codigo])) {
-                            $agrupadoPorCodigo[$codigo] = [
-                                'codigo_ingreso' => $codigo,
-                                'nombre_ingreso' => $item['nombre_ingreso'],
-                                'valor' => 0
-                            ];
-                        }
+                        $agrupadoPorCodigo[$codigo] ??= [
+                            'codigo_ingreso' => $codigo,
+                            'nombre_ingreso' => $item['nombre_ingreso'],
+                            'valor' => 0
+                        ];
                         $agrupadoPorCodigo[$codigo]['valor'] += $item['valor'];
                     }
 
@@ -279,12 +277,12 @@
                 $arrData = json_decode($_POST['full_data'],true);
                 $objPHPExcel = new PHPExcel();
                 $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
-                    array(
-                        'alignment' => array(
+                    [
+                        'alignment' => [
                             'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                             'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                        )
-                    )
+                        ]
+                    ]
                 );
                 $objPHPExcel->getProperties()
                     ->setCreator("IDEAL 10")
@@ -324,21 +322,21 @@
                 $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                 $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3:G3")
                     -> getFill ()
                     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
-                $borders = array(
-                    'borders' => array(
-                        'allborders' => array(
+                $borders = [
+                    'borders' => [
+                        'allborders' => [
                             'style' => PHPExcel_Style_Border::BORDER_THIN,
-                        'color' => array('argb' => 'FF000000'),
-                        )
-                    ),
-                );
+                        'color' => ['argb' => 'FF000000'],
+                        ]
+                    ],
+                ];
 
                 $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
                 $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);

@@ -34,11 +34,11 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:H3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -51,14 +51,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
-	$borders = array(
-		'borders' => array(
-		'allborders' => array(
+	$borders = [
+		'borders' => [
+		'allborders' => [
 			'style' => PHPExcel_Style_Border::BORDER_THIN,
-			'color' => array('argb' => 'FF000000'),
-		)
-		),
-	);
+			'color' => ['argb' => 'FF000000'],
+		]
+		],
+	];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
@@ -71,17 +71,17 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(11);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array('Radicación', "Fecha \nRadicado"," Fecha \nVencimiento", 'Fecha Respuesta', 'Tercero', 'Descripción', 'Estado', 'Concluida'), NULL, 'A3');
+	$objWorksheet->fromArray(['Radicación', "Fecha \nRadicado"," Fecha \nVencimiento", 'Fecha Respuesta', 'Tercero', 'Descripción', 'Estado', 'Concluida'], NULL, 'A3');
 	$cont=4;
 	for ($x=0;$x<count($_POST['vradica']);$x++)
 	{
-		$objWorksheet->fromArray(array($_POST['vradica'][$x], $_POST['vfecharad'][$x], $_POST['vfechaven'][$x], $_POST['vfechares'][$x], $_POST['vtercero'][$x], $_POST['vdescrip'][$x], $_POST['vestado'][$x], $_POST['vconclu'][$x]),NULL,"A$cont");
+		$objWorksheet->fromArray([$_POST['vradica'][$x], $_POST['vfecharad'][$x], $_POST['vfechaven'][$x], $_POST['vfechares'][$x], $_POST['vtercero'][$x], $_POST['vdescrip'][$x], $_POST['vestado'][$x], $_POST['vconclu'][$x]],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:H$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet ()->getStyle("E$cont:F$cont")->getAlignment()->setWrapText(true);
 		$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ("A$cont:H$cont")
 		-> getAlignment ()
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,) );  
+		-> applyFromArray ( [ 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,] );  
 		$cont=$cont+1;	
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja

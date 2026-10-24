@@ -352,7 +352,7 @@ function generaSaldoCXP($id_compro,$vigencia){
 
 function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 {
-	$ejecucionxcuenta=Array();
+	$ejecucionxcuenta=[];
 	$fechaf=$vigenciai."-01-01";
 	$fechaf2=$vigenciaf."-12-31";
 	$linkbd = conectar_v7();
@@ -818,7 +818,7 @@ function buscar_barriodirecc($idcliente)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select barrio,direccion from servclientes where codigo='$idcliente'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$valor=array();
+	$valor=[];
 	while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
 	return $valor;
 }
@@ -855,7 +855,7 @@ function buscar_intereses($codigo)
  //Eliminar de una digitacion los caracteres ", ', ;
  function eliminar_comillas($texto)
  {
-	 $norequeridos = array("\"", "'", ";");
+	 $norequeridos = ["\"", "'", ";"];
 	 $sincomillas=str_replace($norequeridos, "", $texto);
 	 return $sincomillas;	
  }

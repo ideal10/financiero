@@ -21,17 +21,17 @@
 					$_POST['vigencia']=$vigusu;
 			
 //echo "oculto:".$_POST[oculto]." Elimina:".$_POST[elimina]."  agrega:".$_POST[agregadet];
-	  $_POST['dccs']=array();
-  	  $_POST['ddocban']=array();
-	  $_POST['dcts']=array();
-	  $_POST['dbancos']=array();
-  	  $_POST['dgbancarios']=array();
-	  $_POST['dngbancarios']=array();
-	  $_POST['dnbancos']=array();
-  	  $_POST['dcbs']=array();
-	  $_POST['dvalores']=array();
-	  $_POST['drps']=array();
-	  $_POST['drubros']=array();
+	  $_POST['dccs']=[];
+  	  $_POST['ddocban']=[];
+	  $_POST['dcts']=[];
+	  $_POST['dbancos']=[];
+  	  $_POST['dgbancarios']=[];
+	  $_POST['dngbancarios']=[];
+	  $_POST['dnbancos']=[];
+  	  $_POST['dcbs']=[];
+	  $_POST['dvalores']=[];
+	  $_POST['drps']=[];
+	  $_POST['drubros']=[];
 				}
 			?>
   			<table class="inicio" align="center" >
@@ -357,7 +357,7 @@
 		  									if($r2[3]=='B')
 		  									{
 												//*** Cuenta BANCO **
-												
+
 		  									}
 										}//*****FIN GASTO
 		 								if($r[8]=='I')//*****SI ES DE INGRESO *****
@@ -379,7 +379,7 @@
 		  									if($r2[3]=='B')
 		  									{
 												//*** Cuenta BANCO **
-												
+
 		  									}
 										}//*****FIN INGRESO	
 	 								}

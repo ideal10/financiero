@@ -282,9 +282,9 @@ date_default_timezone_set("America/Bogota");
 					$cont = $cont + 1;
 				}
 			}
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "select distinct *, tesorecaudotransferencialiquidar.estado as estadoRec from tesorecaudotransferencialiquidar, tesorecaudotransferencialiquidar_det   where	tesorecaudotransferencialiquidar.tipo_mov = '101' AND  tesorecaudotransferencialiquidar.id_recaudo=$_POST[idcomp]  AND tesorecaudotransferencialiquidar.ID_recaudo=tesorecaudotransferencialiquidar_det.ID_recaudo and tesorecaudotransferencialiquidar_det.id_recaudo=$_POST[idcomp]";
 			$res = mysqli_query($linkbd, $sqlr);
 			$cont = 0;

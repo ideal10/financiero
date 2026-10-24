@@ -497,9 +497,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<div class="subpantallac4">
 					<?php
 					//*** busca contenido del rp
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dvalores'] = [];
 					$sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp]";
 					//echo $sqlr;
 					$res = mysql_query($sqlr, $linkbd);
@@ -610,7 +610,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 												}
 											}
 											//CONCEPTO DE PAGO******
-											$cuentas = array();
+											$cuentas = [];
 											$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc']);
 											$tam = count($cuentas);
 											for ($cta = 0; $cta < $tam; $cta++) {

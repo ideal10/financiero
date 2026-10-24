@@ -10,7 +10,7 @@
     $maxVersion = ultimaVersionGastosCCPET();
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -26,12 +26,12 @@
 
     if($action == 'clasificadoresDeInversion'){
 
-        $nombreSectores = array();
-        $nombreProgramas = array();
-        $nombreSubProgramas = array();
-        $nombreSubProgramasOp = array();
-        $nombreProductos = array();
-        $nombreProgramatico = array();
+        $nombreSectores = [];
+        $nombreProgramas = [];
+        $nombreSubProgramas = [];
+        $nombreSubProgramasOp = [];
+        $nombreProductos = [];
+        $nombreProgramatico = [];
 
         $sqlrSectores = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
         $respSectores = mysqli_query($linkbd, $sqlrSectores);
@@ -213,16 +213,16 @@
 
         }
 
-        $cuentasCcpetUsadasProy = array();
-        $cuentasCcpetUsadasCdpInv = array();
-        $cuentasCcpetUsadasRpInv = array();
-        $cuentasCcpetUsadasCxpInv = array();
-        $cuentasCcpetUsadasEgresoInv = array();
-        $cuentasCcpetUsadasIniInv = array();
-        $cuentasCcpetUsadasAdInv = array();
-        $cuentasCcpetUsadasRedInv = array();
-        $cuentasCcpetUsadasTrasladoCredInv = array();
-        $cuentasCcpetUsadasTrasladoContraCredInv = array();
+        $cuentasCcpetUsadasProy = [];
+        $cuentasCcpetUsadasCdpInv = [];
+        $cuentasCcpetUsadasRpInv = [];
+        $cuentasCcpetUsadasCxpInv = [];
+        $cuentasCcpetUsadasEgresoInv = [];
+        $cuentasCcpetUsadasIniInv = [];
+        $cuentasCcpetUsadasAdInv = [];
+        $cuentasCcpetUsadasRedInv = [];
+        $cuentasCcpetUsadasTrasladoCredInv = [];
+        $cuentasCcpetUsadasTrasladoContraCredInv = [];
 
         $x = 0;
         $tamFuentes = count($_POST["fuentes"]);

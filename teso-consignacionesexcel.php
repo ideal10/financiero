@@ -44,14 +44,14 @@ $objPHPExcel-> getActiveSheet ()
 -> getStartColor ()
 -> setRGB ('99CCFF');
 
-$borders = array(
-    'borders' => array(
-        'allborders' => array(
+$borders = [
+    'borders' => [
+        'allborders' => [
             'style' => PHPExcel_Style_Border::BORDER_THIN,
-        'color' => array('argb' => 'FF000000'),
-        )
-    ),
-);
+        'color' => ['argb' => 'FF000000'],
+        ]
+    ],
+];
 $objPHPExcel->getActiveSheet()->getStyle('A1:E1')->applyFromArray($borders);
 $objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 

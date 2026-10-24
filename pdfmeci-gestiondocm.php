@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 	$linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
@@ -22,7 +22,7 @@ function Header()
 		$nit=$row[0];
 		$rs=$row[1];
 	}
-	if($_POST[tinforme]==1){
+	if($_POST['tinforme']==1){
 		$listado= "PROCESO";
 	}else{
 		$listado= "DOCUMENTO";
@@ -61,12 +61,12 @@ function Header()
 
 
 
-	$ncc=$_POST[listado];
+	$ncc=$_POST['listado'];
 	if($ncc==0){
 		$ncc='TODOS';
 	}else {
 		$linkbd=conectar_bd();
-		if ($_POST[tinforme]==1) {
+		if ($_POST['tinforme']==1) {
 			$sqlr="SELECT nombre FROM calprocesos where id=$ncc";
 			$res=mysql_query($sqlr,$linkbd);
 			$ncc=mysql_fetch_row($res);
@@ -93,9 +93,9 @@ function Header()
 	$this->RoundedRect(10,61, 199, 5, 1,'' );
 
 
-	if ($_POST[tinforme]==2) {
+	if ($_POST['tinforme']==2) {
 		//********************************************************************************************************************************
-		
+
 		$this->SetFont('Arial','B',9);
 		$this->SetY(61);
 		$this->Cell(18,5,'Item ',0,1,'C'); 
@@ -107,14 +107,14 @@ function Header()
 		$this->Cell(220,5, 'Titulo',0,1,'C');
 		$this->SetY(61);
 		$this->Cell(340,5, 'Proceso',0,1,'C');
-		
+
 		$this->line(10,67,209,67);
 		$this->ln(2);
-				
+
 		//***********************************************************************************************************************************
 	}else {
 		//********************************************************************************************************************************
-		
+
 		$this->SetFont('Arial','B',9);
 		$this->SetY(61);
 		$this->Cell(18,5,'Item ',0,1,'C'); 
@@ -126,16 +126,16 @@ function Header()
 		$this->Cell(195,5, 'Titulo',0,1,'C');
 		$this->SetY(61);
 		$this->Cell(310,5, 'Documentos',0,1,'C');
-		
+
 		$this->line(10,67,209,67);
 		$this->ln(2);
-				
+
 		//***********************************************************************************************************************************
 	}
 
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);
@@ -157,13 +157,13 @@ $pdf->SetFont('Times','',8);
 $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(68); 
 
-if($_POST[tinforme]==2){
+if($_POST['tinforme']==2){
 	$linkbd=conectar_bd();
 	$crit1=" ";
 	$crit2=" ";
 	$namearch="informacion/temp/documentos_en_mejora.csv";
-	if ($_POST[listado]!="0"){$crit1=" AND documento='$_POST[listado]'";}
-	if ($_POST[documento]!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
+	if ($_POST['listado']!="0"){$crit1=" AND documento='$_POST[listado]'";}
+	if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
 	$sqlr="SELECT distinct documento FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY documento, id";
 	$resp = mysql_query($sqlr,$linkbd);
 	$ntr = mysql_num_rows($resp);
@@ -242,14 +242,14 @@ if($_POST[tinforme]==2){
 		$iter=$iter2;
 		$iter2=$aux;
 	}
-}else if ($_POST[tinforme]==1) {
+}else if ($_POST['tinforme']==1) {
 
 	$linkbd=conectar_bd();
 	$crit1=" ";
 	$crit2=" ";
 	$namearch="informacion/temp/documentos_en_mejora.csv";
-	if ($_POST[listado]!="0"){$crit1=" AND proceso='$_POST[listado]'";}
-	if ($_POST[documento]!=""){$crit2=" AND codigospid LIKE '%$_POST[documento]%' ";}
+	if ($_POST['listado']!="0"){$crit1=" AND proceso='$_POST[listado]'";}
+	if ($_POST['documento']!=""){$crit2=" AND codigospid LIKE '%$_POST[documento]%' ";}
 	$sqlr="SELECT distinct proceso FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY proceso, id";
 	$resp = mysql_query($sqlr,$linkbd);
 	$ntr = mysql_num_rows($resp);

@@ -7,7 +7,7 @@ use AMS\Payroll;
 class ValidarModel extends Mysql{
     private $intConsecutivo;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
     public function selectLiquidaciones(){
@@ -31,7 +31,7 @@ class ValidarModel extends Mysql{
     }
 
     public function selectFormato(int $intVigencia, int $intMes) {
-        return (new Payroll())->getRawPayrollSheet($intVigencia, $intMes);
+        return new Payroll()->getRawPayrollSheet($intVigencia, $intMes);
     }
 
     public function selectLiquidacion(int $intConsecutivo){

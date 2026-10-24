@@ -1,7 +1,7 @@
 <?php
     class DeclaracionRetencionesModel extends Mysql{
         private $contabilizaRete;
-        function __construct(){
+        public function __construct(){
             $this->contabilizaRete = HelperTesoreria::getContabilizaPago();
             parent::__construct();
         }

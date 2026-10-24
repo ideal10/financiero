@@ -438,15 +438,15 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				</table>
 				<?php
 				if ($_POST['buscaproc'] == "1") {
-					$_POST['codcatastral']  = array();
-					$_POST['terceros'] = array();
-					$_POST['nterceros'] = array();
-					$_POST['predial'] = array();
-					$_POST['ambiental'] = array();
-					$_POST['bomberil'] = array();
-					$_POST['total'] = array();
-					$_POST['rangovig'] = array();
-					$_POST['tipo'] = array();
+					$_POST['codcatastral']  = [];
+					$_POST['terceros'] = [];
+					$_POST['nterceros'] = [];
+					$_POST['predial'] = [];
+					$_POST['ambiental'] = [];
+					$_POST['bomberil'] = [];
+					$_POST['total'] = [];
+					$_POST['rangovig'] = [];
+					$_POST['tipo'] = [];
 
 					$sql = "SELECT rangovigencia,codcatastral,predial,bomberil,ambiental,valortotal,tercero,tipo FROM tesoprefacturacion_det WHERE tesoprefacturacion_det.codigo_factura='$_POST[codigo]' AND NOT EXISTS(SELECT 1 FROM tesoprefacturacion WHERE tesoprefacturacion.codigo_factura = tesoprefacturacion_det.codigo_factura AND tesoprefacturacion.tipomov='301') ";
 					$res = mysql_query($sql, $linkbd);

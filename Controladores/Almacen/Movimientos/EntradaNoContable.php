@@ -110,10 +110,10 @@ class EntradaNoContable extends Controllers
     public function getDataCreate() {
         if(checkPermiso("r", "inve-menu-registro-no-contable")){
             $vigencia = strtoupper($this->request["vigencia"]);
-            $arrResponse = array(
+            $arrResponse = [
                 "rps" => $this->model->getAllRps($vigencia),
                 "bodegas" => $this->model->getAllBodegas()
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -132,10 +132,10 @@ class EntradaNoContable extends Controllers
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "articulos" => $request["data"],
                 "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -150,9 +150,9 @@ class EntradaNoContable extends Controllers
             $articulos = $this->model->getArticulosRegistroContrato($vigencia, $codigoCdp, $codigoRp);
 
             if ($articulos != false) {
-                $arrResponse = array('status' => true, 'data' => $articulos);
+                $arrResponse = ['status' => true, 'data' => $articulos];
             } else {
-                $arrResponse = array('status' => false);
+                $arrResponse = ['status' => false];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -186,7 +186,7 @@ class EntradaNoContable extends Controllers
             if ($id > 0) {
                 $request = $this->model->saveRegistroNoContableDet($id, $items);
                 if ($request) {
-                    $arrResponse = array('status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id);
+                    $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
 
                     /* Auditoria */
                     $infoDetalle = [];                   
@@ -219,10 +219,10 @@ class EntradaNoContable extends Controllers
                     HelperVarios::auditoria($consecutivo, 'crear',"",$info);
 
                 } else {
-                    $arrResponse = array('status' => false, 'msg' => 'Error al guardar el registro.');
+                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
                 }
             } else {
-                $arrResponse = array('status' => false, 'msg' => 'Error al guardar el registro.');
+                $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -248,10 +248,10 @@ class EntradaNoContable extends Controllers
             }
             $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -303,12 +303,12 @@ class EntradaNoContable extends Controllers
 
                     HelperVarios::auditoria($consecutivo, 'anular', "", $info);
 
-                    $arrResponse = array('status' => true, 'msg' => 'Registro anulado correctamente.');
+                    $arrResponse = ['status' => true, 'msg' => 'Registro anulado correctamente.'];
                 } else {
-                    $arrResponse = array('status' => false, 'msg' => 'Error al anular el registro.');
+                    $arrResponse = ['status' => false, 'msg' => 'Error al anular el registro.'];
                 }
             } else {
-                $arrResponse = array('status' => false, 'msg' => 'Debes anular primero la salida!');
+                $arrResponse = ['status' => false, 'msg' => 'Debes anular primero la salida!'];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -426,14 +426,14 @@ class EntradaNoContable extends Controllers
 
                 HelperVarios::auditoria($consecutivo, 'editar', "", $info);
 
-                $arrResponse = array('status' => true, 'msg' => 'Registro actualizado correctamente.');
+                $arrResponse = ['status' => true, 'msg' => 'Registro actualizado correctamente.'];
             } else {
-                $arrResponse = array('status' => false, 'msg' => $result["msg"] ?? 'Error al actualizar el registro.');
+                $arrResponse = ['status' => false, 'msg' => $result["msg"] ?? 'Error al actualizar el registro.'];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         } else {
-            echo json_encode(array('status' => false, 'msg' => 'No tiene permisos para actualizar.'), JSON_UNESCAPED_UNICODE);
+            echo json_encode(['status' => false, 'msg' => 'No tiene permisos para actualizar.'], JSON_UNESCAPED_UNICODE);
         }
         die();
     }
@@ -444,13 +444,13 @@ class EntradaNoContable extends Controllers
             $request = $this->model->getDataView($id);
             $vigencia = $request["data_cab"]["vig_rp"] ?? date('Y');
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data_cab" => $request["data_cab"],
                 "data_det" => $request["data_det"],
                 "consecutivos" => $request["consecs"],
                 "bodegas" => $this->model->getAllBodegas(),
                 "rps" => $this->model->getAllRps($vigencia)
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

@@ -90,40 +90,40 @@
 		-> getStartColor ()
 		-> setRGB ('e79a32');
     
-    $bordersTitle = array(
-        'borders' => array(
-            'allborders' => array(
+    $bordersTitle = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'ffffffff'),
-            )
-        ),
-        'font' => array(
+                'color' => ['argb' => 'ffffffff'],
+            ]
+        ],
+        'font' => [
             'bold' => true,
             'size' => 12,
-            'color' => array('argb' => 'ffffffff'),
-        ),
-    );
+            'color' => ['argb' => 'ffffffff'],
+        ],
+    ];
 
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
 
-    $borders2 = array(
-		'borders' => array(
-			'allborders' => array(
+    $borders2 = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-        'font' => array(
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+        'font' => [
             'bold' => true
-        ),
-	);
+        ],
+	];
  
 
 	$objPHPExcel->getActiveSheet()->getStyle('A4:W4')->applyFromArray($bordersTitle);

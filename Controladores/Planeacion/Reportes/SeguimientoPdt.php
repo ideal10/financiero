@@ -61,7 +61,7 @@ class SeguimientoPdt extends Controllers{
     public function getLineas() {
         if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
             $id = intval($_POST['id']);
-            $arrResponse = array("lineas_estrategicas" => $this->model->selectLineas($id));
+            $arrResponse = ["lineas_estrategicas" => $this->model->selectLineas($id)];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

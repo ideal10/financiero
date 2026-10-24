@@ -68,7 +68,7 @@
                 $limit
             ";
             $row = $this->select_all($sql);
-            
+
             $sqlTotal = "
                 SELECT 
                     COUNT(*) AS total
@@ -89,10 +89,10 @@
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
 
-            return array(
+            return [
                 "data" => $row,
                 "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas
-            );
+            ];
         }
 
         public function get_ids() {

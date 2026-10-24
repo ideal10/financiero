@@ -12,7 +12,7 @@
         private $strModoPago;
         private $strTercero;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -129,9 +129,7 @@
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    $arrPago = array_values(array_filter($requestPago,function($e) use($cuota){
-                        return $e['mes'] == $cuota['mes'];
-                    }))[0];
+                    $arrPago = array_values(array_filter($requestPago,fn($e) => $e['mes'] == $cuota['mes']))[0];
                     if(!empty($arrPago)){
                         $cuota['id_descuento'] = "";
                         $cuota['id_nomina'] = $arrPago['id_aprob'];
@@ -152,7 +150,7 @@
             $request = $this->select_all($sql);
             $arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
             foreach ($request as $data) {
-                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
+                $idContrato = array_values(array_filter($arrContratos,fn($e) => $e['tercero'] == $data['empleado']))[0]['id'];
                 $estadoCuota =$data['estado'];
                 $estadoDescuento =$data['estado'];
                 $totalCuotas = $data['ncuotas'];
@@ -231,7 +229,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
         public function selectVariablesPago(){

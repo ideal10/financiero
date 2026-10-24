@@ -166,15 +166,15 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<?php
-		$arregloCdp = array();
-		$arregloComprobante = array();
+		$arregloCdp = [];
+		$arregloComprobante = [];
 		$totalreg = 0;
 
 		function obtenerCombinacion($cdp, $tipomovent, $tipomovrevpar, $tipomovrevtot, $vigencia, $numcuenta, $fechai, $fechaf)
 		{
 			global $linkbd, $totalreg;
-			$arregloPos = array();
-			$arregloPosFin = array();
+			$arregloPos = [];
+			$arregloPosFin = [];
 			$total = 0;
 			$acumularp = 0;
 			$acumulacxp = 0;

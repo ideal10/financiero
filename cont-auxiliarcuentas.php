@@ -238,7 +238,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		<input type="hidden" value="0" name="bc">
 		<input name="oculto" type="hidden" value="1">
 		<?php
-		$cuentav = array();
+		$cuentav = [];
 		$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna='$_POST[cuenta]'";
 		$rs = mysqli_query($linkbd, $sqlr1);
 		while ($row = mysqli_fetch_row($rs)) {

@@ -14,7 +14,7 @@
         private $intConsecutivo;
         private $intTotal;
         private $strConcepto;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -111,7 +111,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function selectVigencias(){
             $sql = "SELECT vigencia as nombre FROM trans_base_gravable GROUP BY vigencia ORDER BY vigencia DESC";

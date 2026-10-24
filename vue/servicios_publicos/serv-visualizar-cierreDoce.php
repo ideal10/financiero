@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -34,7 +34,7 @@
         $out['totalCaja'] = number_format($rowCab['total_caja'],2);
         $out['totalBanco'] = number_format($rowCab['total_banco'],2);
 
-        $detalles = array();
+        $detalles = [];
 
         $sqlDet = "SELECT codigo_recaudo, detalle, valor, tipo, forma_pago FROM srvcierre_diario_det WHERE consecutivo_cierre = $consecutivo";
         $resDet = mysqli_query($linkbd, $sqlDet);

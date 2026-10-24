@@ -161,9 +161,9 @@ date_default_timezone_set("America/Bogota");
 						} else if ($type_file == '.txt') {
 							header("location:teso-importapredial.php?msg=Upload file with .txt extension only");
 						} else {
-							$datosTipo1 = array();
-							$datosTipo2 = array();
-							$datosTipo3 = array();
+							$datosTipo1 = [];
+							$datosTipo2 = [];
+							$datosTipo3 = [];
 							while (false !== ($line = fgets($handle))) {
 								$tipo = trim(substr($line, 31, 1));
 								switch ($tipo) {
@@ -192,7 +192,7 @@ date_default_timezone_set("America/Bogota");
 										$avaluo = (int)(trim(substr($line, 139, 12)));
 										$vigencia = (int)substr(trim(substr($line, 151, 8)), -4);
 
-										$datosTipo1[] = array(
+										$datosTipo1[] = [
 											"departamento" => $departamento,
 											"municipio" => $municipio,
 											"resolucion" => $resolucion,
@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 											"areaconst" => $areaconst,
 											"avaluo" => $avaluo,
 											"vigencia" => $vigencia
-										);
+										];
 
 										if ($cancelainscribe == "C") {
 											$sql = "SELECT 1 from tesopredios WHERE documento='$numerodoc' AND estado='S' AND cedulacatastral='$predio' ";
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 
 										break;
 									case '2':
-										$datosTipo2[] = array(
+										$datosTipo2[] = [
 											"departamento" => trim(substr($line, 0, 2)),
 											"municipio" => trim(substr($line, 2, 3)),
 											"resolucion" => trim(substr($line, 5, 4)),
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 											"zonafisica2" => trim(substr($line, 74, 2)),
 											"zonaecono2" => trim(substr($line, 76, 2)),
 											"areaterreno2" => trim(substr($line, 78, 10))
-										);
+										];
 										break;
 									case '3':
 										$departamento = trim(substr($line, 0, 2));
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 										$decreto = trim(substr($line, 38, 70));
 										$espacios = trim(substr($line, 108, 51));
 
-										$datosTipo3[] = array(
+										$datosTipo3[] = [
 											"departamento" => $departamento,
 											"municipio" => $municipio,
 											"resolucion" => $resolucion,
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 											"totalregistros" => $totalregistros,
 											"decretos" => $decreto,
 											"espacios" => $espacios
-										);
+										];
 										//Verifica decreto
 										if (substr($decreto, 0, 7) == "DECRETO") {
 											$posAno = strpos($decreto, "ANO:");

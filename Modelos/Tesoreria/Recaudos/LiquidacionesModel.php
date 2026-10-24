@@ -28,7 +28,7 @@ class LiquidacionesModel extends Mysql {
 
     private $arrComprobante;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->intComp = 26;
     }
@@ -279,12 +279,12 @@ class LiquidacionesModel extends Mysql {
 
         $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
 
-        $arrResponse = array(
+        $arrResponse = [
             "data"=>$request,
             "start_page"=>$startPage,
             "limit_page"=>$limitPages,
             "total_pages"=>$totalPages,
-        );
+        ];
 
         return $arrResponse;
     }

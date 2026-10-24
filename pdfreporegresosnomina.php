@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
@@ -36,9 +36,9 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -51,17 +51,17 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,20,'TESORERIA - REPORTE EGRESOS NOMINA',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',10);
-	
+
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,$_POST[fecha].' - '.$_POST[fecha2],'T','L');
-	
+	$this->multiCell(110.7,7,$_POST['fecha'].' - '.$_POST['fecha2'],'T','L');
+
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','T',0,'L');
-	
-	
-	
+
+
+
 	//$this->SetY(35.5);
     //$this->Cell(162);
 	//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -70,9 +70,9 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(50.2);
 
 	$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 //********************************************************************************************************************************
 //	$this->line(10.1,42,209,42);
 //	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -80,10 +80,10 @@ while($row=mysql_fetch_row($res))
 //	$this->SetY(42.5);
  //   $this->Cell(0.1);
 //	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-    
-	
-			
-			
+
+
+
+
 	//		$this->SetY(48);
      //   	$this->Cell(101);
 ///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -92,18 +92,18 @@ while($row=mysql_fetch_row($res))
 //			$this->Cell(5,5,'C.C.',0,1,'C');
 //			$this->SetY(48);
  //       	$this->Cell(137);
-			
+
 //			$this->Cell(31,5,'DEBITO',0,1,'C');
 //			$this->SetY(48);
  //       	$this->Cell(168);
 //			$this->Cell(31,5,'CREDITO',0,1,'C');
 			//$this->line(10.1,49,209,49);
 				$this->ln(12);
-			
+
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
 
@@ -162,7 +162,7 @@ $pdf->SetFont('Arial','',8);
 			 	$pdf->SetFont('Arial','',7);
 				$con=0;
 				$anterior="";
- for($x=0;$x<count($_POST[egresos]);$x++)
+ for($x=0;$x<count($_POST['egresos']);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -172,13 +172,13 @@ $pdf->SetFont('Arial','',8);
 	  }
 	  $con+=1;
 	 	$pdf->Cell(9,4,''.$con,'',0,'C',1);
-		$pdf->Cell(10,4,''.$_POST[egresos][$x],'',0,'C',1);
-		$pdf->Cell(15.4,4,''.substr($_POST[ordenes][$x],0,40),'',0,'C',1);
-		$pdf->Cell(51,4,''.substr($_POST[nterceros][$x],0,60),'',0,'L',1);
-		$pdf->Cell(19,4,''.$_POST[fechas][$x],'',0,'C',1);
-		$pdf->Cell(35,4,''.$_POST[valores][$x],'',0,'R',1);
-		$pdf->Cell(40,4,''.substr($_POST[conceptos][$x],0,25),'',0,'L',1);
-		$pdf->Cell(10,4,''.$_POST[estados][$x],'',1,'C',1);				
+		$pdf->Cell(10,4,''.$_POST['egresos'][$x],'',0,'C',1);
+		$pdf->Cell(15.4,4,''.substr($_POST['ordenes'][$x],0,40),'',0,'C',1);
+		$pdf->Cell(51,4,''.substr($_POST['nterceros'][$x],0,60),'',0,'L',1);
+		$pdf->Cell(19,4,''.$_POST['fechas'][$x],'',0,'C',1);
+		$pdf->Cell(35,4,''.$_POST['valores'][$x],'',0,'R',1);
+		$pdf->Cell(40,4,''.substr($_POST['conceptos'][$x],0,25),'',0,'L',1);
+		$pdf->Cell(10,4,''.$_POST['estados'][$x],'',1,'C',1);				
 		$con=$con+1;
 	}
 	 $pdf->SetFillColor(245,245,245);

@@ -10,7 +10,7 @@
                 $arrAuto = json_decode($_POST['automotor'],true);
                 $arrTotales = json_decode($_POST['totales'],true);
                 if(empty($arrImpuestos) || empty($arrAuto)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos."];
                 }else{
                     $strFecha = date_format(date_create("now"),"Y-m-d");
                     $intVigencia = intval($_POST['vigencia']);
@@ -20,12 +20,12 @@
                         $requestDet = $this->insertDataDet($request,$intVigencia,$strFecha,$arrAuto,$arrImpuestos);
                         if($requestDet > 0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",51,"Crear",$request,"Acto administrativo - impuesto vehicular","trans_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se pudo actualizar la cartera.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se pudo actualizar la cartera."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -37,9 +37,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_acto_impuesto","id"));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("trans_acto_impuesto","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("trans_acto_impuesto","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("trans_acto_impuesto","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -47,9 +47,9 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "vigencias"=>$this->selectVigencias(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -71,7 +71,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -82,9 +82,9 @@
                 $request = $this->updateStatus($id);
                 if($request == 1){
                     insertAuditoria("trans_auditoria","trans_funciones_id",51,"Anular",$id,"Acto administrativo - impuesto vehicular","trans_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
+                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

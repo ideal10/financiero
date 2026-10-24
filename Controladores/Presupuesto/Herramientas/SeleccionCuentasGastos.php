@@ -54,7 +54,7 @@ class SeleccionCuentasGastos extends Controllers{
     --------------------------- */
     public function getDataInitial() {
         if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")) {
-            $arrResponse = array("dependencias" => getAllDependencias());
+            $arrResponse = ["dependencias" => getAllDependencias()];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -78,7 +78,7 @@ class SeleccionCuentasGastos extends Controllers{
            
             $request = $this->model->getCuentasGastos($codigoDependencia, $filtro);
 
-            $arrResponse = array("cuentas" => $request);
+            $arrResponse = ["cuentas" => $request];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -90,7 +90,7 @@ class SeleccionCuentasGastos extends Controllers{
             $codigoDependencia = $_POST['codigo_dependencia'];
             
             $requestCuentas = $this->model->getCuentasIngresosAuxiliaresByRubro($rubro, $codigoDependencia);
-            $arrResponse = array("cuentas_auxiliares" => $requestCuentas);
+            $arrResponse = ["cuentas_auxiliares" => $requestCuentas];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -154,7 +154,7 @@ class SeleccionCuentasGastos extends Controllers{
             $cuentasCaptura = $this->model->getAllCuentasSeleccionadas($codigoDependencia);
             $cuentasMayores = $this->model->getAllCuentasMayores();
 
-            $arrResponse = array("cuentas_captura" => $cuentasCaptura, "cuentas_mayores" => $cuentasMayores);
+            $arrResponse = ["cuentas_captura" => $cuentasCaptura, "cuentas_mayores" => $cuentasMayores];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

@@ -45,9 +45,9 @@
 	$pdf->SetFooterMargin(0);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 0);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->setBarcode(date('Y-m-d H:i:s'));
@@ -59,7 +59,7 @@
 	$codpreini=	$row1[0];
 	$codprefin=	$row1[1];
 	// define barcode style
-	$style = array(
+	$style = [
 		'position' => 'C',
 		'align' => 'C',
 		'stretch' => false,
@@ -68,12 +68,12 @@
 		'border' => false,
 		'hpadding' => 'auto',
 		'vpadding' => 'auto',
-		'fgcolor' => array(0,0,0),
+		'fgcolor' => [0,0,0],
 		'bgcolor' => false, //array(255,255,255),
 		'text' => false,
 		'font' => 'helvetica',
 		'fontsize' => 8,
-		'stretchtext' => 1);
+		'stretchtext' => 1];
 	$cod01="7709998803862";	//codigo GS1 Asignado
 	$cod02="01"; //codigo tipo recaudo
 	$cod04=""; 
@@ -87,7 +87,7 @@
 		$resp2 = mysql_query($sqlr2,$linkbd);
 		$row2 =mysql_fetch_row($resp2);
 		$pdf->AddPage();
-		$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+		$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 		$pdf->SetY(28);
 		$pdf->SetFont('dejavusans','B',10);
 		$pdf->Cell(190,20,utf8_encode('No. ').$codpreli,0,0,'R'); 
@@ -247,7 +247,7 @@
 		$pdf->Cell(40,4,date('d-m-Y',strtotime($row1[3])),0,0,'C');
 		$pdf->Cell(40,4,number_format($row2[17],2,',','.'),0,0,'C');
 		//*****************************************************************************************************************************
-		$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+		$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 		$pdf->ln(4);
 		$posy=$pdf->GetY();
 		$pdf->write1DBarcode($codtot, 'C128', '', '', 110, 18, 0.4, $style, 'N');
@@ -257,7 +257,7 @@
 		$pdf->Cell(190,2,utf8_encode('Copia Banco'),0,1,'C');
 		$pdf->Line(10,160,200,160);
 		//*****************************************************************************************************************************
-		$pdf->SetLineStyle(array('width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
+		$pdf->SetLineStyle(['width' => 0.1, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 		$pdf->SetFont('dejavusans','',6);
 		$pdf->SetY(218);
 		$pdf->Cell(190,5,$rs,0,0,'C'); 
@@ -292,7 +292,7 @@
 		$pdf->Cell(40,4,date('d-m-Y',strtotime($row1[3])),0,0,'C');
 		$pdf->Cell(40,4,number_format($row2[17],2,',','.'),0,0,'C');
 		//*****************************************************************************************************************************
-		$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
+		$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 		$pdf->Line(10,215,200,215);
 		$pdf->ln(5);
 		$pdf->write1DBarcode($codtot,'C128', '', '', 110, 18, 0.4, $style, 'N');

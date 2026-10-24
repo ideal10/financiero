@@ -7,13 +7,13 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
 
     if($_GET){
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
         $critNumContrato = '';
@@ -60,7 +60,7 @@
                     }
 
                     $saldoPorEjecu = 0;
-                    $det = array();
+                    $det = [];
 
                     array_push($det, $row['contrato']);
                     array_push($det, $row['consvigencia']);
@@ -136,7 +136,7 @@
 
             }
             if($_GET['check'] != ''){
-                $det = array();
+                $det = [];
                 array_push($det, $row['contrato']);
                 array_push($det, $row['consvigencia']);
                 array_push($det, $row['vigencia']);
@@ -159,12 +159,12 @@
         $request = $contratos;
         $objPHPExcel = new PHPExcel();
         $objPHPExcel->getActiveSheet()->getStyle('A:S')->applyFromArray(
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                )
-            )
+                ]
+            ]
         );
         $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
@@ -198,24 +198,24 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:S3')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A3', 'Contrato')
         ->setCellValue('B3', "RP")
@@ -275,15 +275,15 @@
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("Q$row")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("R$row")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("S$row")
             -> getAlignment ()
-            -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
             $row++;
         }
         $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);

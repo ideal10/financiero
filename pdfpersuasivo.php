@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -23,7 +23,7 @@ class PDF extends FPDF
 		  $rs=$row[1];
 		  $nalca=$row[6];
 		}
-		 
+
 		     //Parte Izquierda
 		    $this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -50,19 +50,19 @@ class PDF extends FPDF
 		    $this->Cell(149,18,'CITACION DE COBRO PERSUASIVO',0,0,'C'); 
 			//************************************
 		    $this->SetFont('Arial','B',10);
-			
+
 			$this->SetY(27);
 		    $this->Cell(161.1);
 			$this->Cell(37.8,14,'','TL',0,'L');
-			
+
 			$this->SetY(28.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'FECHA','B',0,'C');
-			
+
 			$this->SetY(34.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
-			
+
 			//$this->SetY(35.5);
 		    //$this->Cell(162);
 			//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -71,9 +71,9 @@ class PDF extends FPDF
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 		//	$this->line(10.1,42,209,42);
 		//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -81,10 +81,10 @@ class PDF extends FPDF
 		//	$this->SetY(42.5);
 		 //   $this->Cell(0.1);
 		//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-		    
-			
-					
-					
+
+
+
+
 			//		$this->SetY(48);
 		     //   	$this->Cell(101);
 		///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -93,18 +93,18 @@ class PDF extends FPDF
 		//			$this->Cell(5,5,'C.C.',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(137);
-					
+
 		//			$this->Cell(31,5,'DEBITO',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(168);
 		//			$this->Cell(31,5,'CREDITO',0,1,'C');
 					//$this->line(10.1,49,209,49);
 						$this->ln(2);
-					
+
 	//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',8);
@@ -116,18 +116,18 @@ class PDF extends FPDF
 //$pdf=new PDF('P','mm',array(210,140));
 $pdf=new PDF('P','mm','Legal'); 
 
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
-$numresolucion=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
+$numresolucion=[];
 $fecha="";
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
@@ -189,7 +189,7 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
+
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
 		while($row=mysqli_fetch_row($res))
@@ -197,7 +197,7 @@ for($v=0;$v<$disc;$v++)
 			$direccion=$row[7];
 			$tercero=$row[5];
 			$ntercero=$row[6];
-			
+
  		}
 		$actual=$dcodcatas[$v];
 		$cont=$v;
@@ -230,11 +230,11 @@ for($v=0;$v<$disc;$v++)
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',14);
 		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST['expediente']." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST['numresolucion']." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
-		
+
 		\n Su deuda a la fecha es de $ ".number_format($totalPredial,2).".
 
 		En consecuencia, solicito a usted que dentro de los diez (10) días siguientes a la fecha del recibido de la presente comunicación, se acerque a esta oficina con el fin de aclarar la situación y si es del caso, realizar el pago efectivo de la deuda, evitando así el inicio del Proceso Administrativo Coactivo. 
- 
+
 		\n \n Cordialmente, "),0,'J');			
 		$sqlr="select *from  tesoparametros where estado='S'";
 		//echo $sqlr;
@@ -251,7 +251,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 	$nr=$nr+1;
-	
+
 	$sqlr="UPDATE tesocobroreporte SET expediente='' WHERE numresolucion='$_POST[numresolucion]'";
 	mysqli_query($linkbd, $sqlr);
 	$sq="UPDATE tesocobroreporte SET expediente='$_POST[expediente]' WHERE numresolucion='$_POST[numresolucion]'";

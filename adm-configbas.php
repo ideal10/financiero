@@ -8,7 +8,7 @@ $_SESSION["usuario"];
 $_SESSION["perfil"];
 $_SESSION["linkset"];
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -81,41 +81,41 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post">
 		<?php
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$sqlr = "Select * from configbasica";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[nit] = $row[0];
-				$_POST[razon] = $row[1];
-				$_POST[direccion] = $row[2];
-				$_POST[telefono] = $row[3];
-				$_POST[web] = $row[4];
-				$_POST[email] = $row[5];
-				$_POST[ntercero] = $row[6];
-				$_POST[estado] = $row[7];
-				$_POST[contaduria] = $row[8];
-				$_POST[igac] = $row[9];
-				$_POST[sigla] = $row[10];
-				$_POST[liquidacion] = $row[11];
-				$_POST[orden] = $row[12];
-				$_POST[tercero] = $row[13];
-				$_POST[dpto] = $row[14];
-				$_POST[mnpio] = $row[15];
+				$_POST['nit'] = $row[0];
+				$_POST['razon'] = $row[1];
+				$_POST['direccion'] = $row[2];
+				$_POST['telefono'] = $row[3];
+				$_POST['web'] = $row[4];
+				$_POST['email'] = $row[5];
+				$_POST['ntercero'] = $row[6];
+				$_POST['estado'] = $row[7];
+				$_POST['contaduria'] = $row[8];
+				$_POST['igac'] = $row[9];
+				$_POST['sigla'] = $row[10];
+				$_POST['liquidacion'] = $row[11];
+				$_POST['orden'] = $row[12];
+				$_POST['tercero'] = $row[13];
+				$_POST['dpto'] = $row[14];
+				$_POST['mnpio'] = $row[15];
 			}
 		}
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
-			$_POST[regimen] = buscaregimen($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
+			$_POST['regimen'] = buscaregimen($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
-				if ($_POST[regimen] == 1) {
-					$_POST[iva] = round($_POST[valor] - $_POST[valor] / (1.16), 1);
+				$_POST['ntercero'] = $nresul;
+				if ($_POST['regimen'] == 1) {
+					$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.16), 1);
 				} else {
-					$_POST[iva] = 0;
+					$_POST['iva'] = 0;
 				}
-				$_POST[base] = $_POST[valor] - $_POST[iva];
+				$_POST['base'] = $_POST['valor'] - $_POST['iva'];
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 		?>
@@ -126,13 +126,13 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style='width:8%'>Razon Social: </td>
-				<td style='width:16%'><input name="razon" type="text" id="razon" value="<?php echo $_POST[razon] ?>" style='width:100%'></td>
+				<td style='width:16%'><input name="razon" type="text" id="razon" value="<?php echo $_POST['razon'] ?>" style='width:100%'></td>
 				<td class="saludo1" style='width:8%'>Nit:</td>
-				<td style='width:16%'><input name="nit" type="text" id="nit" value="<?php echo $_POST[nit] ?>" style='width:100%'></td>
+				<td style='width:16%'><input name="nit" type="text" id="nit" value="<?php echo $_POST['nit'] ?>" style='width:100%'></td>
 				<td class="saludo1" style='width:8%'>Sigla:</td>
-				<td style='width:8%'><input name="sigla" type="text" id="sigla" value="<?php echo $_POST[sigla] ?>" style='width:100%'></td>
+				<td style='width:8%'><input name="sigla" type="text" id="sigla" value="<?php echo $_POST['sigla'] ?>" style='width:100%'></td>
 				<td class="saludo1" style='width:8%'>Direccion:</td>
-				<td><input name="direccion" type="text" id="direccion" value="<?php echo $_POST[direccion] ?>" style='width:100%'></td>
+				<td><input name="direccion" type="text" id="direccion" value="<?php echo $_POST['direccion'] ?>" style='width:100%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Dpto: </td>
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[1] ";
 							$i = $row[1];
-							if ($i == $_POST[dpto]) {
+							if ($i == $_POST['dpto']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[2] . "</option>";
@@ -158,12 +158,12 @@ date_default_timezone_set("America/Bogota");
 				<td><select name="mnpio" id="mnpio" style='width:100%'>
 						<option value="-1">:::: Seleccione Municipio ::::</option>
 						<?php
-						$sqlr = "Select * from danemnpio where  danemnpio.danedpto=" . $_POST[dpto] . " order by nom_mnpio";
+						$sqlr = "Select * from danemnpio where  danemnpio.danedpto=" . $_POST['dpto'] . " order by nom_mnpio";
 						$resp = mysql_query($sqlr, $link);
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[2] ";
 							$i = $row[2];
-							if ($i == $_POST[mnpio]) {
+							if ($i == $_POST['mnpio']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[3] . "</option>";
@@ -171,46 +171,46 @@ date_default_timezone_set("America/Bogota");
 						?>
 					</select><input name="oculto" type="hidden" value="1"></td>
 				<td class="saludo1">Telefonos:</td>
-				<td><input name="telefono" type="text" id="telefono" value="<?php echo $_POST[telefono] ?>" style='width:100%'></td>
+				<td><input name="telefono" type="text" id="telefono" value="<?php echo $_POST['telefono'] ?>" style='width:100%'></td>
 				<td class="saludo1">Email:</td>
-				<td><input name="email" type="text" id="email" value="<?php echo $_POST[email] ?>" style='width:100%'></td>
+				<td><input name="email" type="text" id="email" value="<?php echo $_POST['email'] ?>" style='width:100%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Web: </td>
-				<td><input name="web" type="text" id="web" value="<?php echo $_POST[web] ?>" style='width:100%'></td>
+				<td><input name="web" type="text" id="web" value="<?php echo $_POST['web'] ?>" style='width:100%'></td>
 				<td class="saludo1">IGAC:</td>
-				<td><input name="igac" type="text" id="igac" value="<?php echo $_POST[igac] ?>" style='width:100%'></td>
+				<td><input name="igac" type="text" id="igac" value="<?php echo $_POST['igac'] ?>" style='width:100%'></td>
 				<td class="saludo1">Cod CGR:</td>
-				<td><input name="contaduria" type="text" id="contaduria" value="<?php echo $_POST[contaduria] ?>" style='width:100%'></td>
+				<td><input name="contaduria" type="text" id="contaduria" value="<?php echo $_POST['contaduria'] ?>" style='width:100%'></td>
 				<td class="saludo1">Orden:</td>
 				<td><select name="orden" onKeyUp="return tabular(event,this)" style='width:100%'>
 						<option value="">Seleccione ...</option>
-						<option value="Nacional" <?php if ($_POST[orden] == 'Nacional') echo "SELECTED" ?>>Nacional</option>
-						<option value="Dptal" <?php if ($_POST[orden] == 'Dptal') echo "SELECTED" ?>>Dptal</option>
-						<option value="Mnpal" <?php if ($_POST[orden] == 'Mnpal') echo "SELECTED" ?>>Mnpal</option>
+						<option value="Nacional" <?php if ($_POST['orden'] == 'Nacional') echo "SELECTED" ?>>Nacional</option>
+						<option value="Dptal" <?php if ($_POST['orden'] == 'Dptal') echo "SELECTED" ?>>Dptal</option>
+						<option value="Mnpal" <?php if ($_POST['orden'] == 'Mnpal') echo "SELECTED" ?>>Mnpal</option>
 					</select></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Liquidacion: </td>
 				<td><select name="liquidacion" onKeyUp="return tabular(event,this)" style='width:100%'>
 						<option value="">Seleccione ...</option>
-						<option value="S" <?php if ($_POST[liquidacion] == 'S') echo "SELECTED" ?>>SI</option>
-						<option value="N" <?php if ($_POST[liquidacion] == 'N') echo "SELECTED" ?>>NO</option>
+						<option value="S" <?php if ($_POST['liquidacion'] == 'S') echo "SELECTED" ?>>SI</option>
+						<option value="N" <?php if ($_POST['liquidacion'] == 'N') echo "SELECTED" ?>>NO</option>
 					</select></td>
 				<td class="saludo1">Cedula Rep Legal:</td>
-				<td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" style='width:80%'><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">&nbsp;<img src="imagenes/buscarep.png" style='width:16px'></a></td>
+				<td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style='width:80%'><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">&nbsp;<img src="imagenes/buscarep.png" style='width:16px'></a></td>
 				<td class="saludo1">Rep Legal:</td>
-				<td colspan="3"><input name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" readonly style='width:100%'></td>
+				<td colspan="3"><input name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" readonly style='width:100%'></td>
 			</tr>
 		</table>
 		<?php
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
-			$_POST[regimen] = buscaregimen($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
+			$_POST['regimen'] = buscaregimen($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 		?>
 				<script>
 					alert("Tercero Incorrecto o no Existe")
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<?php
-		$oculto = $_POST[oculto];
+		$oculto = $_POST['oculto'];
 		if ($oculto == "2") {
 			$linkbd = conectar_bd();
 			$sqlr = "delete from configbasica";

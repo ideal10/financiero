@@ -18,7 +18,7 @@ $tabla='<table width="100%" class="titulos2" >
 	</tr>';
 	$j=$vigenciai;
 	for($i=$vigenciai;$i<=$vigenciaf;$i++){
-		$arreglo=Array();
+		$arreglo=[];
 		$sql1="SELECT TB4.cuentap,TB4.valor,TB3.vigencia FROM presucdpplandesarrollo AS TB1,pptorp AS TB2,tesoordenpago AS TB3,pptocdp AS TB5,tesoordenpago_det AS TB4 WHERE TB1.codigo_meta='$meta' AND TB1.id_cdp=TB5.consvigencia AND  TB5.tipo_mov='201' AND TB2.idcdp=TB1.id_cdp AND TB1.vigencia='$i' AND TB2.tipo_mov='201' AND TB2.vigencia='$i' AND TB3.id_rp=TB2.consvigencia AND TB3.tipo_mov='201' AND TB3.id_orden=TB4.id_orden AND TB3.vigencia='$i' AND NOT EXISTS (SELECT 1 FROM tesoegresos AS TEGRE WHERE TEGRE.tipo_mov='401' AND TEGRE.id_orden=TB3.id_orden) ";
 	    $result=mysql_query($sql1, $linkbd);
 		while($row=mysql_fetch_array($result)){
@@ -48,7 +48,7 @@ $tabla='<table width="100%" class="titulos2" >
 	
 $tabla.='</table>';
 	
-$data_row = array('detalle'=>$tabla);
+$data_row = ['detalle'=>$tabla];
 header('Content-Type: application/json');
 echo json_encode($data_row);
 

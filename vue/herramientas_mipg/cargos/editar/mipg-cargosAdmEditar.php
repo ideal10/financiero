@@ -46,30 +46,28 @@
                                 $requisitos = $tipo['requisitos'];
                                 for ($k=0; $k < count($requisitos)  ; $k++) {
                                     $requisito = $requisitos[$k];
-                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                        return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id'];
-                                    });
+                                    $cargoReq = array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                    && $areas['id'] == $e['funciones_id']);
                                     $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                     $requisitos[$k] = $requisito;
                                 }
                                 $tipos[$j]['requisitos'] = $requisitos;
-                                $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                             }
                             $arrRequisitos[$i]['tipos'] = $tipos;
-                            $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                         }
                     }
-					$arrData = array(
+					$arrData = [
 						"iniJefe"=>$this->selectJefe(),
 						"iniDependencia"=>$this->selectDependencia(),
 						"iniNSalarial"=>$this->selectNSalarial(),
                         "requisitos"=>$arrRequisitos,
 						"status"=>true,
 						"data"=>$request
-					);
+					];
 				}else{
-					$arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
+					$arrData = ["status"=>false,"consecutivo"=>$this->selectConsecutivo()-1];
 				}
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
@@ -100,7 +98,7 @@
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 0;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -113,7 +111,7 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM planaccargos ORDER BY codcargo ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,function($e){return $e['codcargo'] == $this->intId;}))[0];
+			$data = array_values(array_filter($request,fn($e) => $e['codcargo'] == $this->intId))[0];
 
             $sqlReq = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
             FROM planaccargos_requisitos pr
@@ -123,7 +121,7 @@
             WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $this->intId";
 
             $data['requisitos'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlReq),MYSQLI_ASSOC);
-			return array("consecutivos"=>$request,"data"=>$data);
+			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codcargo) AS max FROM planaccargos";
@@ -155,14 +153,14 @@
 				$varTipo = $_POST['tcargo'];
 				$varGrado = $_POST['gcargo'];
                 $arrRequisitos = json_decode($_POST['requisitos'],true);
-				$request = $this->updateData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel, "tipo"=>$varTipo, "grado"=>$varGrado),$arrRequisitos);
+				$request = $this->updateData(["codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel, "tipo"=>$varTipo, "grado"=>$varGrado],$arrRequisitos);
 				if(is_numeric($request) && $request> 0 ){
                     insertAuditoria("mipg_auditoria","mipg_funciones_id",4,"Editar",$varCodigo);
-					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+					$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 				}else if($request =="existe"){
-					$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+					$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 				}else{
-					$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+					$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -92,16 +92,16 @@ date_default_timezone_set("America/Bogota");
 
 								<?php
 								$oculto = $_POST['oculto'];
-								if ($_POST[oculto]) {
+								if ($_POST['oculto']) {
 								?>
 									<div id="main">
 										<?php
 										$linkbd = conectar_bd();
 										$crit1 = " ";
 										$crit2 = " ";
-										if ($_POST[nombre] != "")
-											$crit1 = " and (caldocumentos.nombre like '%" . $_POST[nombre] . "%') ";
-										if ($_POST[documento] != "")
+										if ($_POST['nombre'] != "")
+											$crit1 = " and (caldocumentos.nombre like '%" . $_POST['nombre'] . "%') ";
+										if ($_POST['documento'] != "")
 											$crit2 = " and caldocumentos.id like '%$_POST[documento]%' ";
 										//sacar el consecutivo 
 										$crit3 = "and padre ='0'";

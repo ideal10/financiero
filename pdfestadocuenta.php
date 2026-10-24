@@ -9,7 +9,7 @@
 	class MYPDF extends TCPDF 
 	{
 		//Cabecera de página
-		function Header()
+		public function Header()
 		{
 			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
@@ -88,7 +88,7 @@
 			//			$this->Cell(5,5,'C.C.',0,1,'C');
 			//			$this->SetY(48);
 			//       	$this->Cell(137);
-					
+
 			//			$this->Cell(31,5,'DEBITO',0,1,'C');
 			//			$this->SetY(48);
 			//       	$this->Cell(168);
@@ -98,7 +98,7 @@
 			//************************	***********************************************************************************************************
 		}
 		//Pie de página
-		function Footer()
+		public function Footer()
 		{
 			$this->SetY(-15);
 			$this->SetFont('dejavusans','I',10);

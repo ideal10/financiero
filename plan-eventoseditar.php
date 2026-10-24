@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 $scroll = $_GET['scrtop'];
@@ -109,8 +109,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -132,17 +132,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</div>
 	<form name="form2" method="post">
 		<?php
-		if ($_GET[idevento] != "") {
+		if ($_GET['idevento'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idevento];</script>";
 		}
 		$sqlr = "SELECT MIN(CONVERT(valor_inicial, SIGNED INTEGER)), MAX(CONVERT(valor_inicial, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER)";
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[minimo] = $r[0];
-		$_POST[maximo] = $r[1];
-		if ($_POST[oculto] == "") {
-			if ($_POST[codrec] != "" || $_GET[idevento] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['minimo'] = $r[0];
+		$_POST['maximo'] = $r[1];
+		if ($_POST['oculto'] == "") {
+			if ($_POST['codrec'] != "" || $_GET['idevento'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial='$_POST[codrec]'";
 				} else {
 					$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial ='$_GET[idevento]'";
@@ -152,15 +152,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[oculid] = $row[0];
+			$_POST['oculid'] = $row[0];
 		}
 
-		if ($_POST[oculto] != "2") {
-			$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial=" . $_POST[oculid];
+		if ($_POST['oculto'] != "2") {
+			$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial=" . $_POST['oculid'];
 			$res = mysql_query($sqlr, $linkbd);
 			$rowEmp = mysql_fetch_assoc($res);
-			$_POST[granombre] = $rowEmp[descripcion_valor];
-			$_POST[gradescr] = $rowEmp[descripcion_dominio];
+			$_POST['granombre'] = $rowEmp['descripcion_valor'];
+			$_POST['gradescr'] = $rowEmp['descripcion_dominio'];
 		}
 		//NEXT
 		$sqln = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND CONVERT(valor_inicial, SIGNED INTEGER) > CONVERT('$_POST[oculid]', SIGNED INTEGER) ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) ASC LIMIT 1";
@@ -182,20 +182,20 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td class="saludo1" style="width:7%">:&middot; Nombre:</td>
 				<td style="width:25%">
 					<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="granombre" id="granombre" style="width:70%" value="<?php echo $_POST[granombre] ?>">
+					<input type="text" name="granombre" id="granombre" style="width:70%" value="<?php echo $_POST['granombre'] ?>">
 					<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-					<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+					<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 				<td class="saludo1" style="width:9%">:&middot; Descripci&oacute;n:</td>
-				<td><input type="text" name="gradescr" id="gradescr" style="width:70%" value="<?php echo $_POST[gradescr] ?>"></td>
+				<td><input type="text" name="gradescr" id="gradescr" style="width:70%" value="<?php echo $_POST['gradescr'] ?>"></td>
 			</tr>
 		</table>
 		<input type="hidden" id="oculto" name="oculto" value="1">
-		<input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid] ?>">
+		<input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST['oculid'] ?>">
 		<?php
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "UPDATE dominios SET  descripcion_valor = '$_POST[granombre]',descripcion_dominio = '$_POST[gradescr]' WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial =  '$_POST[oculid]'";
 
 			if (!mysql_query($sqlr, $linkbd)) {

@@ -23,7 +23,7 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrData = array(
+                $arrData = [
                     "secciones"=>$this->selectSecciones(),
                     "vigencias"=>$this->selectVigencias(),
                     "fuentes"=>$this->selectFuentes(),
@@ -33,7 +33,7 @@
                     "orden"=>$this->selectOrden(),
                     "programas"=>$this->selectProgramas(),
                     "sectores"=>$this->selectSectores(),
-                );
+                ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -77,7 +77,7 @@
                 //Contra crédito
                 array_push($arrData,$arrContraCredito['data']);
                 //Definitivo
-                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+                array_push($arrData,[["tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo]]);
                 //Cdp
                 array_push($arrData,$arrCdp['data']);
                 //Rp
@@ -87,16 +87,16 @@
                 //Nomina
                 array_push($arrData,$arrNomina['data']);
                 //Total obligaciones
-                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
+                array_push($arrData,[["tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones]]);
                 //Egresos
                 array_push($arrData,$arrEgresos['data']);
                 array_push($arrData,$arrEgresosNomina['data']);
                 //Total egresos
-                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
+                array_push($arrData,[["tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos]]);
                 //Total saldo
-                array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
+                array_push($arrData,[["tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo]]);
                 $arrData = $this->fixArrayInfo($arrData);
-                $arrResponse = array("status"=>true,"html"=>$this->getHtml($arrData));
+                $arrResponse = ["status"=>true,"html"=>$this->getHtml($arrData)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -176,7 +176,7 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'teso-pagonominaver.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos nomina",
@@ -186,11 +186,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectEgresos($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $vigenciaIni = explode("-",$strFechaInicial)[0];
@@ -216,7 +216,7 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
@@ -226,11 +226,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['concepto']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectNomina($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -253,7 +253,7 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'hum-aprobarnominaver.php?idr='.$e['id_aprob'],
                         "tipo"=>"D",
                         "comprobante"=>"Obligacion nomina",
@@ -263,11 +263,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectCxp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $vigenciaIni = explode("-",$strFechaInicial)[0];
@@ -294,7 +294,7 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'teso-egresoverccpet.php?idop='.$e['id_orden'],
                         "tipo"=>"D",
                         "comprobante"=>"Obligacion",
@@ -304,11 +304,11 @@
                         "valor"=>$e['valor'],
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['conceptorden']
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            return array("data"=>$arrData,"total"=>$total);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectRp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $vigenciaIni = explode("-",$strFechaInicial)[0];
@@ -350,7 +350,7 @@
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Compromisos",
@@ -360,16 +360,16 @@
                         "valor"=>$valor,
                         "tercero"=>$arrTercero['documento']."-".$arrTercero['nombre'],
                         "objeto"=>$e['detalle']
-                    ));
+                    ]);
                     $total+=$valor;
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total compromisos",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectCdp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -407,7 +407,7 @@
                     ELSE razonsocial END AS nombre FROM terceros  WHERE CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) = '$e[solicita]'
                     OR razonsocial = '$e[solicita]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Disponibilidad",
@@ -417,16 +417,16 @@
                         "valor"=>$valor,
                         "tercero"=>!empty($arrTercero) ? $arrTercero['documento']."-".$arrTercero['nombre'] : $e['solicita'],
                         "objeto"=>$e['objeto']
-                    ));
+                    ]);
                     $total+=$valor;
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total disponibilidad",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectTraslados($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal,$tipo){
             $arrData = [];
@@ -453,7 +453,7 @@
                     }else {
                         $tipoActo = 'Decreto';
                     }
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>"ccp-visualizaTraslado.php?id=".$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>$tipo == "C" ? "Credito" :"Contra credito",
@@ -463,16 +463,16 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>$tipo == "C" ? "Total creditos" :"Total contra creditos",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -499,7 +499,7 @@
                     }else {
                         $tipoActo = 'Decreto';
                     }
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
                         "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
@@ -508,16 +508,16 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total reducción",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -544,7 +544,7 @@
                     }else {
                         $tipoActo = 'Decreto';
                     }
-                    array_push($arrData,array(
+                    array_push($arrData,[
                         "url"=>'ccp-visualizaAdicion.php?id='.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
@@ -554,16 +554,16 @@
                         "valor"=>$e['valor'],
                         "tercero"=>"",
                         "objeto"=>""
-                    ));
+                    ]);
                     $total+=$e['valor'];
                 }
             }
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"T",
                 "comprobante"=>"Total adición",
                 "valor"=>$total,
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         public function selectInicial($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
             $arrData = [];
@@ -592,7 +592,7 @@
                 $fecha = $request['vigencia'];
             }
 
-            array_push($arrData,array(
+            array_push($arrData,[
                 "tipo"=>"D",
                 "comprobante"=>"Presupuesto inicial",
                 "consecutivo"=>"",
@@ -601,8 +601,8 @@
                 "valor"=>$total,
                 "tercero"=>"",
                 "objeto"=>""
-            ));
-            return array("data"=>$arrData,"total"=>$total);
+            ]);
+            return ["data"=>$arrData,"total"=>$total];
         }
         /******************Funciones para datos iniciales********************* */
         public function selectProgramas(){

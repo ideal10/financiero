@@ -7,10 +7,10 @@
     class DevolucionComisionController extends DevolucionComisionModel {
         public function getInitialDataCreate() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "obligaciones" => $this->getAllObligaciones(),
                     "bancos" => getCuentasBancos(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -92,11 +92,11 @@
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-                $arrResponse = array(
+                $arrResponse = [
                     "fecha_bloqueo" => getFechaBlock($_SESSION["cedulausu"]),
                     "devoluciones" => $request["data"],
                     "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -121,10 +121,10 @@
         public function getInitialDataView() {
             if(!empty($_SESSION)){
                 $id = $_POST["consecutivo"];
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $this->getDevolucionId($id),
                     "consecutivos" => $this->getAllIds()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

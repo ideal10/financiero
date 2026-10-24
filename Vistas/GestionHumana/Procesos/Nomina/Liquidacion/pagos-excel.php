@@ -27,12 +27,12 @@
 
         $objPHPExcel->getSheet(0)->getStyle('A:J')->applyFromArray(
 
-            array(
-                'alignment' => array(
+            [
+                'alignment' => [
                     'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                     'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                    )
-                    )
+                    ]
+                    ]
                 );
 
         $objPHPExcel->getProperties()
@@ -103,24 +103,24 @@
         $objPHPExcel-> getSheet (0)
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getSheet (0)
         -> getStyle ('A4:j4')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A2")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-        $borders = array(
-            'borders' => array(
-                'allborders' => array(
+        $borders = [
+            'borders' => [
+                'allborders' => [
                     'style' => PHPExcel_Style_Border::BORDER_THIN,
-                'color' => array('argb' => 'FF000000'),
-                )
-            ),
-        );
+                'color' => ['argb' => 'FF000000'],
+                ]
+            ],
+        ];
         $objPHPExcel->getSheet(0)
         ->setCellValue('A7', 'Tipo')
         ->setCellValue('B7', "Empleado")
@@ -282,19 +282,19 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B3')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B4')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B5')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B6')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A3")
         -> getFill ()
@@ -336,7 +336,7 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A2")
         -> getFill ()
@@ -414,7 +414,7 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ('A4:'.$col.'4')
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 
 
 
@@ -513,7 +513,7 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A$row")
         -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,) );
+        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
 
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A$row")
@@ -587,9 +587,7 @@
         for ($i=0; $i < $totalFilas ; $i++) {
 
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){
-                return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false;
-            }))[0];
+            $arrFilaEmpleado = array_values(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false))[0];
 
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
@@ -615,8 +613,8 @@
             for ($j=0; $j < $totalColumnas; $j++) {
 
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
-                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
+                $arrColumnaEmpleado = array_values(array_filter($data,fn($e) => $e['tipo_pago'] === $columna && $e['valor_neto'] != 0))[0];
+                $arrColumnaValor = array_values(array_filter($data,fn($e) => $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0));
                 
                 $valorTotal = 0;
                 foreach($arrColumnaValor as $val){
@@ -627,10 +625,10 @@
                     $valorTotal+=$val['total'];
                 }
 
-                array_push($arrFilaEmpleado['columnas'],array(
+                array_push($arrFilaEmpleado['columnas'],[
                     "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
                     "valor"=>$valorTotal,
-                ));
+                ]);
 
                 $intTotalDevengado +=$valorTotal;
             }
@@ -639,8 +637,8 @@
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
                 $columna = $arrColumnasNominaDesc[$j];
-                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] === $columna;}))[0];
-                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] === $columna && $fila === $e['tercero'];}));
+                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,fn($e) => $e['tipo_retencion'] === $columna))[0];
+                $arrColumnaValor = array_values(array_filter($arrDescuentos,fn($e) => $e['tipo_retencion'] === $columna && $fila === $e['tercero']));
                 
                 //Se valida cuando hay varios valores del mismo descuento
                 if(count($arrColumnaValor) > 0){
@@ -648,16 +646,16 @@
 
                     foreach($arrColumnaValor as $descuento){ $valorDescuento+=$descuento['valor']; }
 
-                    array_push($arrFilaEmpleado['columnas_descuentos'],array(
+                    array_push($arrFilaEmpleado['columnas_descuentos'],[
                         "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
                         "valor"=>$valorDescuento,
-                    ));
+                    ]);
                     $intTotalDescuentos +=$valorDescuento;
                 }else{
-                    array_push($arrFilaEmpleado['columnas_descuentos'],array(
+                    array_push($arrFilaEmpleado['columnas_descuentos'],[
                         "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
                         "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['valor'] : 0,
-                    ));
+                    ]);
                     $intTotalDescuentos +=$arrColumnaValor[0]['valor'];
                 }
 

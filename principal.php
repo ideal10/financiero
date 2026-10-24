@@ -51,14 +51,14 @@
 
 			//login correcto
 			$_SESSION['vigencia'] = $vigencia;
-			$_SESSION['usuario'] = array();
+			$_SESSION['usuario'] = [];
 			$_SESSION['usuario'] = $user;
 			$_SESSION['perfil'] = $perf;
 			$_SESSION['idusuario'] = $idusu;
 			$_SESSION['nickusu'] = $nick;
 			$_SESSION['cedulausu'] = $cedusu;
 			$_SESSION['nivel'] = $niv;
-			$_SESSION['linkmod'] = array();
+			$_SESSION['linkmod'] = [];
 			if($dirfoto == ""){
 				$_SESSION['fotousuario'] = "imagenes/usuario_on.png";
 			}else{

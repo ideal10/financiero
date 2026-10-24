@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -57,11 +57,11 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:10%;"> Mes Inicial:</td>
 				<td style="width:11%;">
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 				<td class="saludo1" style="width:10%;"> Mes Final:</td>
 				<td style="width:11%;">
-					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="4" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="4" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 				<td class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
 				<td style="width:25%;">
@@ -71,8 +71,8 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY codigo";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[3] == $_POST[tipocomprobante]) {
-								$_POST[ntipocomp] = $row[1];
+							if ($row[3] == $_POST['tipocomprobante']) {
+								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED> $row[1]</option>";
 							} else {
 								echo "<option value='$row[3]'>$row[3]) $row[1]</option>";
@@ -88,9 +88,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Cuenta Inicial:</td>
-				<td><input name="cuenta1" type="text" id="cuenta1" style="width:80%;" value="<?php echo $_POST[cuenta1]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="6" />&nbsp;<a href="#" tabindex="7" onClick="despliegamodal2('visible','cuenta1')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta1" type="text" id="cuenta1" style="width:80%;" value="<?php echo $_POST['cuenta1']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="6" />&nbsp;<a href="#" tabindex="7" onClick="despliegamodal2('visible','cuenta1')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Cuenta Final:</td>
-				<td><input name="cuenta2" type="text" id="cuenta2" style="width:80%;" value="<?php echo $_POST[cuenta2]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta2" type="text" id="cuenta2" style="width:80%;" value="<?php echo $_POST['cuenta2']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Centro Costo:</td>
 				<td colspan="2" style="width:25%;">
 					<select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:90%;" tabindex="10">
@@ -99,9 +99,9 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[cc]) {
+							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
-								$_POST[tipocc] = $row[3];
+								$_POST['tipocc'] = $row[3];
 							} else {
 								echo "<option value=$row[0]>$row[0] - $row[1]</option>";
 							}
@@ -121,17 +121,17 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<div class="subpantalla" style="height:68%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			if ($_POST['oculto']) {
 				$crit1 = " AND cab.tipo_comp!='1'  AND cab.tipo_comp!='2'  AND cab.tipo_comp!='3' AND cab.tipo_comp!='4'  AND cab.tipo_comp!='5'  AND cab.tipo_comp!='10' AND cab.tipo_comp!='11x' ";
 
-				if ($_POST[tipocomprobante] != "") {
+				if ($_POST['tipocomprobante'] != "") {
 					$crit1 += "AND cab.tipo_comp='$_POST[tipocomprobante]'";
 				}
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 				$oculto = $_POST['oculto'];
@@ -147,12 +147,12 @@ date_default_timezone_set("America/Bogota");
 							AND cab.estado='1'
 							ORDER BY cab.tipo_comp";
 				//echo $sqlr;
-				$fechaf = $_POST[fecha];
-				$fechaf2 = $_POST[fecha2];
+				$fechaf = $_POST['fecha'];
+				$fechaf2 = $_POST['fecha2'];
 				echo "
 						<table class='inicio' >
 							<tr><td colspan='9' class='titulos'>.: Comprobantes Completos</td></tr>";
-				$nc = buscacuenta($_POST[cuenta]);
+				$nc = buscacuenta($_POST['cuenta']);
 				echo "
 							<tr>
 								<td class='titulos2' style='width: 15%;'>TIPO COMPROBANTE</td>

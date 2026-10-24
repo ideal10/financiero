@@ -62,12 +62,12 @@ class ReconocimientoLiquidacion extends Controllers{
                         "fecha_final"=>$strFechaFinal,
                     ]);
 
-                    $arrResponse = array("status"=>true,"msg"=>"Datos restaurados correctamente.");
+                    $arrResponse = ["status"=>true,"msg"=>"Datos restaurados correctamente."];
                     
                     $this->model->commit();
                 } catch (Exception $e) {
                     $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido restaurar, intente de nuevo.","error"=>$e->getMessage());
+                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido restaurar, intente de nuevo.","error"=>$e->getMessage()];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -90,12 +90,12 @@ class ReconocimientoLiquidacion extends Controllers{
                         "fecha_final"=>$strFechaFinal,
                     ]);
 
-                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
+                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente."];
                     
                     $this->model->commit();
                 } catch (Exception $e) {
                     $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage()];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

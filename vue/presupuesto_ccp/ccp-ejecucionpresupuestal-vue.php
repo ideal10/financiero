@@ -10,7 +10,7 @@
     $maxVersion = ultimaVersionGastosCCPET();
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -177,32 +177,32 @@
 
         }
 
-        $cuentasCcpet = array();
-        $cuentasCcpetUsadasFun = array();
-        $cuentasCcpetUsadas = array();
-        $cuentasCcpetUsadasAd = array();
-        $cuentasCcpetUsadasRed = array();
-        $cuentasCcpetUsadasCred = array();
-        $cuentasCcpetUsadasContraCred = array();
-        $cuentasCcpetUsadasProy = array();
-        $nombreSectores = array();
-        $nombreProgramas = array();
-        $nombreSubProgramas = array();
-        $nombreProductos = array();
-        $nombreProgramatico = array();
-        $cuentasCcpetUsadasCdp = array();
-        $cuentasCcpetUsadasCdpInv = array();
-        $cuentasCcpetUsadasRpInv = array();
-        $cuentasCcpetUsadasRp = array();
-        $cuentasCcpetUsadasCxpInv = array();
-        $cuentasCcpetUsadasCxp = array();
-        $cuentasCcpetUsadasEgreso = array();
-        $cuentasCcpetUsadasEgresoInv = array();
-        $cuentasCcpetUsadasIniInv = array();
-        $cuentasCcpetUsadasAdInv = array();
-        $cuentasCcpetUsadasRedInv = array();
-        $cuentasCcpetUsadasTrasladoCredInv = array();
-        $cuentasCcpetUsadasTrasladoContraCredInv = array();
+        $cuentasCcpet = [];
+        $cuentasCcpetUsadasFun = [];
+        $cuentasCcpetUsadas = [];
+        $cuentasCcpetUsadasAd = [];
+        $cuentasCcpetUsadasRed = [];
+        $cuentasCcpetUsadasCred = [];
+        $cuentasCcpetUsadasContraCred = [];
+        $cuentasCcpetUsadasProy = [];
+        $nombreSectores = [];
+        $nombreProgramas = [];
+        $nombreSubProgramas = [];
+        $nombreProductos = [];
+        $nombreProgramatico = [];
+        $cuentasCcpetUsadasCdp = [];
+        $cuentasCcpetUsadasCdpInv = [];
+        $cuentasCcpetUsadasRpInv = [];
+        $cuentasCcpetUsadasRp = [];
+        $cuentasCcpetUsadasCxpInv = [];
+        $cuentasCcpetUsadasCxp = [];
+        $cuentasCcpetUsadasEgreso = [];
+        $cuentasCcpetUsadasEgresoInv = [];
+        $cuentasCcpetUsadasIniInv = [];
+        $cuentasCcpetUsadasAdInv = [];
+        $cuentasCcpetUsadasRedInv = [];
+        $cuentasCcpetUsadasTrasladoCredInv = [];
+        $cuentasCcpetUsadasTrasladoContraCredInv = [];
 
         $sqlrMaxLargo = "SELECT codigo FROM cuentasccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
         $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo);
@@ -465,8 +465,8 @@
                     $totalRpInv = round($rowRpInv[5] - $rowRpInvRev[0], 2);
 
                     $cxpNominaNueva = [];
-                        
-                    
+
+
                     array_push($cxpNominaNueva, $rowRpInv[0]);
                     array_push($cxpNominaNueva, $rowRpInv[1]);
                     array_push($cxpNominaNueva, $rowRpInv[2]);
@@ -476,7 +476,7 @@
                     array_push($cxpNominaNueva, $rowRpInv[6]);
                     array_push($cxpNominaNueva, $unidad);
                     array_push($cxpNominaNueva, $nombre);
-                    
+
                     array_push($cuentasCcpetUsadasCxpInv, $cxpNominaNueva);
 
                     //array_push($cuentasCcpetUsadasEgresoInv, $cxpNominaNueva);
@@ -510,7 +510,7 @@
                     $cxpNominaNueva = [];
                     $resp = mysqli_query($linkmulti, $sqlr);
                     if(mysqli_num_rows($resp) > 0){
-                        
+
                         array_push($cxpNominaNueva, $rowRp[0]);
                         array_push($cxpNominaNueva, $rowRp[1]);
                         array_push($cxpNominaNueva, $rowRp[2]);
@@ -519,7 +519,7 @@
                         array_push($cxpNominaNueva, $totalRp);
                         array_push($cxpNominaNueva, $unidad);
                         array_push($cxpNominaNueva, $nombre);
-                        
+
 
                         array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
                     } */
@@ -536,7 +536,7 @@
 
                     $totalRp = round($rowRp[5] - $rowRpRev[0], 2);
                     $cxpNominaNueva = [];
-                    
+
                     array_push($cxpNominaNueva, $rowRp[0]);
                     array_push($cxpNominaNueva, $rowRp[1]);
                     array_push($cxpNominaNueva, $rowRp[2]);
@@ -545,7 +545,7 @@
                     array_push($cxpNominaNueva, $totalRp);
                     array_push($cxpNominaNueva, $unidad);
                     array_push($cxpNominaNueva, $nombre);
-                    
+
 
                     array_push($cuentasCcpetUsadasCxp, $cxpNominaNueva);
 

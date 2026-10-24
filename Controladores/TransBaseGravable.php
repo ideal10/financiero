@@ -79,7 +79,7 @@
                             $modelo = $sheet->getCell($colModelo."3")->getValue();
                             $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
                             if($modelo!="" && $valor!=""){
-                                $data = array(
+                                $data = [
                                     "id"=>$id,
                                     "tipo"=>$arrTablas[0]['id'],
                                     "clase"=>$arrTablas[1]['id'],
@@ -91,7 +91,7 @@
                                     "modelo"=>$modelo,
                                     "valor"=>$valor,
                                     "vigencia"=>$intVigencia
-                                );
+                                ];
                                 array_push($arrData,$data);
                             }
                             $colModelo++;
@@ -137,7 +137,7 @@
                     $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
-                $arrResponse = array("data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas);
+                $arrResponse = ["data"=>$arrData,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

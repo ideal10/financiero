@@ -7,11 +7,11 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                    "terceros" => getTerceros(),
                    "obligaciones" => $this->get_obligaciones(),
                    "conceptos" => $this->get_conceptos_contables()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -19,9 +19,9 @@
 
         public function getCuentaContable() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                    "cuenta" => $this->get_cuenta_contable($_POST["codigo"]),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -40,13 +40,13 @@
                 $items = json_decode($_POST["items"], true);
                 $nombres = $_POST['nombres'] ?? [];
 
-                $form = array(
+                $form = [
                     "fecha" => $fecha,
                     "codObligacion" => $codObligacion,
                     "valorObligacion" => $valorObligacion,
                     "detalle" => $detale,
                     "valorLegalizacion" => $valorLegalizacion
-                );
+                ];
 
 
                 $result = $this->insert_cab($form);
@@ -84,17 +84,17 @@
                         }
                     }
                     
-                    $arrResponse = array(
+                    $arrResponse = [
                         "id" => $result["consecutivo"],
                         "status" => true,
                         "msg" => "Guardado existoso con el consecutivo $result[consecutivo]",
-                    );
+                    ];
                 }
                 else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error al guardar!",
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
@@ -105,10 +105,10 @@
         public function search() {
             if (!empty($_SESSION)) {
 
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $this->get_data_legalizacion(),
                     "fechaBloqueo" => getFechaBlock($_SESSION["cedulausu"])
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
@@ -123,21 +123,21 @@
                     $request = $this->update_status($consecutivo, "N");
 
                     if ($request) {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => true,
                             "msg" => "Anulado existoso!",
-                        );
+                        ];
                     } else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Error al anular!",
-                        );
+                        ];
                     }
                 } else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Fecha de documento ha sido bloqueda, no se puede anular!"
-                    );
+                    ];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
@@ -149,12 +149,12 @@
         public function visualizar() {
             if (!empty($_SESSION)) {
                 $consectivo = $_POST["consecutivo"];
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $this->get_data_visualizar($consectivo),
                     "items" => $this->get_data_visualizar_items($consectivo),
                     "anexos" => $this->get_data_anexos($consectivo),
                     "consecutivos" => getConsecutivos('teso_legalizacion', 'consecutivo')
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();

@@ -32,9 +32,9 @@
                     $request['columna'] = $data;
                     $request['consecutivo'] = $id;
                     $request['max'] = $max;
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"max"=>$max);
+                    $arrResponse = ["status"=>false,"max"=>$max];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -43,15 +43,15 @@
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['nombre'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->insertData($_POST['id'],ucwords($_POST['nombre']));
                     if(is_numeric($request) && $request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La columna ya existe, pruebe con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"La columna ya existe, pruebe con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

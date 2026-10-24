@@ -18,7 +18,7 @@
         private $strBuscar;
         private $intInicio;
         private $intVigencia;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->arrTablas = [
                 ['nombre'=>"","tabla"=>"trans_caracterizacion_tipo"],
@@ -131,7 +131,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function checkCaracterizacion($tipo,$clase,$cilindraje,$pasajeros,$capacidad,$marca,$linea){
             $this->arrTablas[0]['nombre'] = $tipo;

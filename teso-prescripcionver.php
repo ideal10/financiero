@@ -78,10 +78,10 @@ date_default_timezone_set("America/Bogota");
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			$_POST['idpres'] = $_GET['idpres'];
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "select *from  tesoparametros where estado='S' ";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {

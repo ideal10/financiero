@@ -29,7 +29,7 @@
                 $sql_det = "SELECT placa, nombre, fechact AS fechaCompra, valor AS valorActivo, valord AS valorDepreciado, valorad AS valorADepreciar, valdep AS valorDepreciarMensual FROM actidepactivo_det WHERE id_dep = $consecutivo ORDER BY id ASC";
                 $activos = $this->select_all($sql_det);
 
-                $arrResponse = array("status"=>true,"cabecera"=>$data,"activos"=>$activos);
+                $arrResponse = ["status"=>true,"cabecera"=>$data,"activos"=>$activos];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

@@ -51,9 +51,9 @@
                     $arrData = json_decode($_POST['data'],true);
                     $request = $this->model->updateDatos($arrData);
                     if($request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                     }
                     
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -68,15 +68,15 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("pptoseccion_presupuestal","id"),
                             "secciones"=>$this->model->selectSecciones(),
                             "entidades"=>$this->model->selectAesgpriet()
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("pptoseccion_presupuestal ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("pptoseccion_presupuestal ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -87,13 +87,13 @@
         public function getDatosIniciales(){
             if(checkPermiso("r")){
                 $meta = configBasica()["meta"];
-                $arrResponse = array(
+                $arrResponse = [
                     "otros"=> [
                         "meta"=>boolval($meta)
                     ],
                     "funcionamiento"=>$this->model->selectDatos('funcionamiento'),
                     "inversion"=>$this->model->selectDatos('inversion')
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

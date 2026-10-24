@@ -5,7 +5,7 @@
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	
@@ -21,7 +21,7 @@
 		}else{
 			$tipomov='01';
 		}
-		$fpfecha=split("/",$_POST[fecha]);
+		$fpfecha=split("/",$_POST['fecha']);
 		$fechaf=$fpfecha[2]."-".$fpfecha[1]."-".$fpfecha[0];	
 		$sqlc="select * from pptocomprobante_det where numerotipo='".$rowcdp[0]."' and vigencia='2016'";
 		$resc=mysql_query($sqlc,$linkbd);

@@ -8,7 +8,7 @@
         private $intTipo;
         private $intTipoEgreso;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -35,9 +35,7 @@
                 $arrCdpDet = $this->selectNominaCdpDet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
-                    $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
-                        return $det['id'] == $e['codFuncionario'];
-                    }));
+                    $cdpDet = array_values(array_filter($arrCdpDet,fn($e) => $det['id'] == $e['codFuncionario']));
 
                     if(!empty($arrCdpDet)){
                         $det['presupuesto'] = $cdpDet;
@@ -294,7 +292,7 @@
                 $request = $this->checkDescuentos($request,$nit);
             }
 
-            $arrResponse = array("data"=>$request,"start_page"=>1,"limit_page"=>1,"total_pages"=>1);
+            $arrResponse = ["data"=>$request,"start_page"=>1,"limit_page"=>1,"total_pages"=>1];
             return $arrResponse;
         }
 

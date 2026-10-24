@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -82,8 +82,8 @@ date_default_timezone_set("America/Bogota");
   <tr>
     <td colspan="3">
       <?php
-      $procesos[] = array();
-      $tprocesos[] = array();
+      $procesos[] = [];
+      $tprocesos[] = [];
       $linkbd = conectar_bd();
       $sqlr = "Select * from dominios where dominios.nombre_dominio='PROCESOS_CALIDAD' order by valor_final ";
       $resp = mysql_query($sqlr, $linkbd);
@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
         $procesos[$row[0]][3] = $row[3];
         $procesos[$row[0]][4] = $row[4];
       }
-      $_POST[codigo] = $mx + 1;
+      $_POST['codigo'] = $mx + 1;
       ?>
       <table class="inicio">
         <tr>

@@ -36,16 +36,16 @@
             if(!empty($_SESSION)){
                 //dep($arrData);exit;
                 if(empty($codigo) || empty($nombre)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $nombre = ucwords($nombre);
                     $request = $this->insertData($codigo,$nombre);
                     if(is_numeric($request) && $request > 0){
-                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados"];
                     }else if($request=="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, intente con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"El nombre ya existe, intente con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, no se ha podido guardar."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

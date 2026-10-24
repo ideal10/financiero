@@ -30,10 +30,10 @@
                 $sql = "INSERT INTO actiubicacion (id_cc, nombre, estado) VALUES (?, ?, ?)";
                 $this->insert($sql, [$consecutivo, $name, "S"]);
 
-                $arrResponse = array("status"=>true,"msg"=>"Guardado exitoso");
+                $arrResponse = ["status"=>true,"msg"=>"Guardado exitoso"];
             }
             else {
-                $arrResponse = array("status"=>false,"msg"=>"Sesión cerrada");
+                $arrResponse = ["status"=>false,"msg"=>"Sesión cerrada"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -49,7 +49,7 @@
                     $ubicaciones[$key]['is_status'] = $ubicacion['estado'] == "S" ? 1 : 0;
                 }
 
-                $arrResponse = array("status"=>true,"ubicaciones"=>$ubicaciones);
+                $arrResponse = ["status"=>true,"ubicaciones"=>$ubicaciones];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -64,7 +64,7 @@
                 $sql_update = "UPDATE actiubicacion SET estado = ? WHERE id_cc = '$consecutivo'";
 
                 $this->update($sql_update, [$estado]);
-                $arrResponse = array("status"=>true);
+                $arrResponse = ["status"=>true];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -76,7 +76,7 @@
                 $sql = "SELECT id_cc, nombre FROM actiubicacion WHERE id_cc = '$consecutivo'";
                 $data = $this->select($sql);
                 
-                $arrResponse = array("status"=>true, "data"=>$data);
+                $arrResponse = ["status"=>true, "data"=>$data];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -90,10 +90,10 @@
                 $sql = "UPDATE actiubicacion SET nombre = ? WHERE id_cc = '$consecutivo'";
                 $this->update($sql, [$name]);
 
-                $arrResponse = array("status"=>true,"msg"=>"Guardado exitoso");
+                $arrResponse = ["status"=>true,"msg"=>"Guardado exitoso"];
             }
             else {
-                $arrResponse = array("status"=>false,"msg"=>"Sesión cerrada");
+                $arrResponse = ["status"=>false,"msg"=>"Sesión cerrada"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

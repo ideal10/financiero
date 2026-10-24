@@ -22,7 +22,7 @@
             if(move_uploaded_file($temp['tmp_name'], $filetowrite)){ 
                 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on' ? "https://" : "http://"; 
                 $baseurl = URL."/".$filetowrite; 
-                echo json_encode(array('location' => $baseurl)); 
+                echo json_encode(['location' => $baseurl]); 
             }else{ 
                 header("HTTP/1.1 400 Upload failed."); 
                 return; 

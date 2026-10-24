@@ -6,10 +6,10 @@
     class ReporteEgresoController extends ReporteEgresoModel{
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "fuentes"=>$this->selectFuentes(),
                     "terceros"=>$this->selectTerceros()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -24,14 +24,14 @@
                     $strFuente = strClean($_POST['fuente']);
                     $request = $this->selectData($strFechaInicial,$strFechaFinal,$strTercero,$intEgreso,$strFuente);
                     if(!empty($request)){
-                        $arrGastos = array(
+                        $arrGastos = [
                             1=>"1 - Vigencia actual",
                             2=>"2 - Reservas",
                             3=>"3 - Cuentas por pagar",
                             4=>"4 - Vigencias futuras - vigencia actual",
                             5=>"5 - Vigencias futuras - reservas",
                             6=>"6 - Vigencias futuras - cuentas por pagar",
-                        );
+                        ];
                         $total = count($request);
                         for ($i=0; $i < $total ; $i++) {
                             $data = $request[$i];

@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "planes" => $this->planesDesarrolloTerritorial(), "fuentes" => $this->fuentes(), "sectores" => $this->sectores());
+                $arrResponse = ["status" => true, "planes" => $this->planesDesarrolloTerritorial(), "fuentes" => $this->fuentes(), "sectores" => $this->sectores()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -17,7 +17,7 @@
         public function getDataPdt() {
             if (!empty($_SESSION)) {
                 $pdtId = $_POST["pdtId"];
-                $arrResponse = array("status" => true, "ejes" => $this->getEjesEstrategicos($pdtId), "periodoGobierno" => $this->periodoGobierno($pdtId));
+                $arrResponse = ["status" => true, "ejes" => $this->getEjesEstrategicos($pdtId), "periodoGobierno" => $this->periodoGobierno($pdtId)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -26,7 +26,7 @@
         public function getPrograma() {
             if (!empty($_SESSION)) {
                 $sectorCod = $_POST["sectorCod"];
-                $arrResponse = array("status" => true, "programas" => $this->programas($sectorCod));
+                $arrResponse = ["status" => true, "programas" => $this->programas($sectorCod)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -45,10 +45,10 @@
                 $id = $this->insertPlanPlurianual($dataValues);
                 if ($id > 0) {
                     $this->insertPlanPlurianualFuentes($fuentes, $id);
-                    $arrResponse = array("status" => true, "msg" => "Plan plurianual creado con exito", "id" => $id);
+                    $arrResponse = ["status" => true, "msg" => "Plan plurianual creado con exito", "id" => $id];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -59,7 +59,7 @@
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->getDataSearch());
+                $arrResponse = ["status" => true, "data" => $this->getDataSearch()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -100,10 +100,10 @@
                 $request = $this->updatePlanPlurianual($id, $dataValues);
                 if ($request > 0) {
                     $this->insertPlanPlurianualFuentes($fuentes, $id);
-                    $arrResponse = array("status" => true, "msg" => "Plan plurianual actualizado con exito", "id" => $id);
+                    $arrResponse = ["status" => true, "msg" => "Plan plurianual actualizado con exito", "id" => $id];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en actualizar, vuelva a intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en actualizar, vuelva a intentar"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

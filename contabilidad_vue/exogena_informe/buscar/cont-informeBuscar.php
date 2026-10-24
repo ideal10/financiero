@@ -38,13 +38,13 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['formato']) || empty($_POST['fecha'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $formato = $_POST['formato'];
                         $fecha = $_POST['fecha'];
                         $columnas = $this->selectColumnas($formato);
                         $filas = $this->selectFilas($formato,$fecha,$columnas);
-                        $arrResponse = array("status"=>true,"columnas"=>$columnas,"filas"=>$filas);
+                        $arrResponse = ["status"=>true,"columnas"=>$columnas,"filas"=>$filas];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -53,7 +53,7 @@
         }
 
         public function selectFilas($formato,$fecha,$columnas){
-            $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
+            $arrColumnas = array_values(array_filter($columnas,fn($e) => $e['tipo'] == 2));
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
@@ -81,7 +81,7 @@
                     }
                 }
                 //filtro las columnas que tiene valor mínimo que actuarán como principales
-                $arrMainColumnas = array_values(array_filter($arrNewColumnas,function($e){return $e['valor']!=0;}));
+                $arrMainColumnas = array_values(array_filter($arrNewColumnas,fn($e) => $e['valor']!=0));
                 $totalValorColumna = 0;
                 foreach ($arrMainColumnas as $col) {
                     $totalValorColumna+=$col['valor_cuenta'];
@@ -110,9 +110,7 @@
             }
 
             $arrFilas = $arrNewFilas;
-            usort($arrFilas,function($a,$b){
-                return strcmp($a['cedulanit'],$b['cedulanit']);
-            });
+            usort($arrFilas,fn($a, $b) => strcmp($a['cedulanit'],$b['cedulanit']));
 
             return $arrFilas;
         }
@@ -160,9 +158,7 @@
             //Iteración para reasignar columnas a la fila correspondiente
             for ($i=0; $i < count($arrFilas); $i++) {
                 //ordeno las columnas por id de columna que va en cada fila o movimiento
-                usort($arrFilas[$i]['columnas_info'],function($a,$b){
-                    return strcmp($a['columna'],$b['columna']);
-                });
+                usort($arrFilas[$i]['columnas_info'],fn($a, $b) => strcmp($a['columna'],$b['columna']));
                 $columnas = $arrFilas[$i]['columnas_info'];
                 $newColumnas = [];
                 $moverColumnas = [];
@@ -195,7 +191,7 @@
 
                 //Identifico la cuenta padre donde deben ir las filas que no corresponden a la fila original
                 if(!empty($newColumnas)){
-                    $cuentaPadre = array_values(array_filter($newColumnas,function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
+                    $cuentaPadre = array_values(array_filter($newColumnas,fn($e) => !$e['is_main']))[0]['cuenta_padre'];
                 }else if(!empty($moverColumnas)){
                     $cuentaPadre = $moverColumnas[0]['cuenta_padre'];
                 }
@@ -304,7 +300,7 @@
                                 $valor = abs($movimiento['credito']-$movimiento['debito']);
                             }
                             //Asigno el valor, tipo y la columna correspondiente
-                            $movimiento['columnas_info'] = [array(
+                            $movimiento['columnas_info'] = [[
                                 "columna"=>$concepto['columna_id'],
                                 "tipo"=>$concepto['tipo'],
                                 "valor"=>$valor,
@@ -313,7 +309,7 @@
                                 "cuenta"=>$movimiento['cuenta'],
                                 "cuenta_padre"=>$movimiento['cuenta_padre'],
                                 "is_main"=>$movimiento['is_main']
-                            )];
+                            ]];
 
                             $arrMovimientosCuenta[] = $movimiento;
                         }
@@ -449,7 +445,7 @@
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
             }
-            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
+            return ["data"=>$arrCriterio,"str_data"=>$strCriterio];
         }
 
     }

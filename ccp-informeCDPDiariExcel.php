@@ -68,13 +68,13 @@
         //Abro archivo en memoria para escritura
         $filePointer = fopen('php://memory',"w");
         //Agrego encabezados
-        $headers = array("idCdp","detalleCdpObjeto","vigencia","macroCampo","codigoPresupuestal","fuente","nombreRubro","fechaCdp","valorCdp");
+        $headers = ["idCdp","detalleCdpObjeto","vigencia","macroCampo","codigoPresupuestal","fuente","nombreRubro","fechaCdp","valorCdp"];
         fputcsv($filePointer,$headers,$delimiter);
 
         //lleno las demas filas
         $totalRows = count($request);
         for ($i=0; $i < $totalRows; $i++) {
-            $row = array(
+            $row = [
                 $request[$i]['id'],
                 replaceChar($request[$i]['detalle']),
                 $request[$i]['vigencia'],
@@ -84,7 +84,7 @@
                 replaceChar($request[$i]['nombre']),
                 $request[$i]['fecha'],
                 $request[$i]['valor']
-            );
+            ];
             fwrite($filePointer, implode($delimiter, $row) . "\n");
         }
         //Reinicio el puntero que estaba usando para escribir un archivo

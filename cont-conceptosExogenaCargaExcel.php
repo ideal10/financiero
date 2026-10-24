@@ -45,12 +45,12 @@
     $objPHPExcel->createSheet(1);
     $objPHPExcel->createSheet(2);
     $objPHPExcel->getSheet(0)->getStyle('A:C')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
     $objPHPExcel->getSheet(0)->setTitle("Formatos");
     $objPHPExcel->getSheet(1)->setTitle("Conceptos");
@@ -87,24 +87,24 @@
     $objPHPExcel->getSheet(0)
     -> getStyle ('A1:A2')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ('A3:B3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ("A2")
     -> getFill ()
     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
     $objPHPExcel->getSheet(0)
     ->setCellValue('A3', 'Formato')
     ->setCellValue('B3', "Nombre");
@@ -126,12 +126,12 @@
     //Hoja conceptos
 
     $objPHPExcel->getSheet(1)->getStyle('A:C')->applyFromArray(
-        array(
-            'alignment' => array(
+        [
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-            )
-        )
+            ]
+        ]
     );
 
     $objPHPExcel->getSheet(1)
@@ -156,24 +156,24 @@
     $objPHPExcel->getSheet(1)
     -> getStyle ('A1:A2')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel->getSheet(1)
     -> getStyle ('A3:C3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel->getSheet(1)
     -> getStyle ("A2")
     -> getFill ()
     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
     $objPHPExcel->getSheet(1)
     ->setCellValue('A3', 'formato')
     ->setCellValue('B3', "codigo")
@@ -218,24 +218,24 @@
     $objPHPExcel-> getSheet(2)
     -> getStyle ('A1:A3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getSheet(2)
     -> getStyle ('A3:C3')
     -> getAlignment ()
-    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel-> getSheet(2)
     -> getStyle ("A2")
     -> getFill ()
     -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
 
-    $borders = array(
-        'borders' => array(
-            'allborders' => array(
+    $borders = [
+        'borders' => [
+            'allborders' => [
                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'),
-            )
-        ),
-    );
+            'color' => ['argb' => 'FF000000'],
+            ]
+        ],
+    ];
     $objPHPExcel->getSheet(2)
     ->setCellValue('A3', 'Tipo')
     ->setCellValue('B3', "Nombre");

@@ -186,9 +186,9 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	if ($_POST['oculto'] == "") {
-		$_POST['dcuentas'] = array();
-		$_POST['dncuentas'] = array();
-		$_POST['dtipos'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuentas'] = [];
+		$_POST['dtipos'] = [];
 	}
 	if ($_POST['bct'] == '1') {
 		$nresul = buscacuenta($_POST['cuentas']);
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 				$numctas = count($_POST['dcuentas']);
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				$tipos = array('', 'Debito', 'Credito', 'Saldos');
+				$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 				for ($x = 0; $x < $numctas; $x++) {
 					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\"><td><input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'> " . $_POST['dcuentas'][$x] . "</td><td><input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'> " . $_POST['dncuentas'][$x] . "</td><td><input type='hidden' name='dtipos[]' value='" . $_POST['dtipos'][$x] . "'> " . $tipos[$_POST['dtipos'][$x]] . "</td><td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";

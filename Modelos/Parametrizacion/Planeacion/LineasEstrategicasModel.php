@@ -1,6 +1,6 @@
 <?php
     class LineasEstrategicasModel extends Mysql{
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
@@ -108,9 +108,7 @@
                 return "en_uso";
             }
 
-            return $this->transaction(function() use ($id){
-                return $this->update("UPDATE plan_eje_estrategico SET estado = ? WHERE id = ?", ['N', $id]);
-            });
+            return $this->transaction(fn() => $this->update("UPDATE plan_eje_estrategico SET estado = ? WHERE id = ?", ['N', $id]));
         }
 
         public function selectDatos(int $id){

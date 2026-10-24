@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -226,8 +226,8 @@ date_default_timezone_set("America/Bogota");
 						</script>";
 			}
 		}
-		if ($_POST[bcp] != '') {
-			$nresul = buscacuentapres($_POST[cuentap], 2);
+		if ($_POST['bcp'] != '') {
+			$nresul = buscacuentapres($_POST['cuentap'], 2);
 			if ($nresul != '') {
 				echo "
 							<script>
@@ -281,14 +281,14 @@ date_default_timezone_set("America/Bogota");
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
-							<input type='hidden' name='dcodigo[]' value='" . $_POST[dcodigo][$x] . "'/>
-							<input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/>
-							<input type='hidden' name='dconceptos[]' value='" . $_POST[dconceptos][$x] . "'/>
+							<input type='hidden' name='dcodigo[]' value='" . $_POST['dcodigo'][$x] . "'/>
+							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
+							<input type='hidden' name='dconceptos[]' value='" . $_POST['dconceptos'][$x] . "'/>
 							<tr class='$iter'>
 								<td>" . ($x + 1) . "</td>
-								<td>" . $_POST[dcodigo][$x] . "</td>
-								<td>" . $_POST[dncuentas][$x] . "</td>
-								<td>" . $_POST[dconceptos][$x] . "</td>
+								<td>" . $_POST['dcodigo'][$x] . "</td>
+								<td>" . $_POST['dncuentas'][$x] . "</td>
+								<td>" . $_POST['dconceptos'][$x] . "</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>
 							</tr>";
 					$aux = $iter;

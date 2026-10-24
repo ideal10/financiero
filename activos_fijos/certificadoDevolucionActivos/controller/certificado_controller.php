@@ -7,10 +7,10 @@
 
         public function get_data_create() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "consecutivo" => $this->searchConsecutive(),
                     "terceros" => $this->searchTerceros()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
 
@@ -19,9 +19,9 @@
 
         public function get_data_search() {
             if (!empty($_SESSION)) {
-                $arrResponse = array(
+                $arrResponse = [
                     "certificados" => $this->certificadosCreados()
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -46,9 +46,9 @@
 
                 $consecutivo = intval($_POST["numCertificado"]);
                 
-                $arrResponse = array(
+                $arrResponse = [
                     "activos" => $this->activosAgregados($consecutivo)
-                );
+                ];
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

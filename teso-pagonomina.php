@@ -737,14 +737,14 @@ date_default_timezone_set("America/Bogota");
 					$_POST['brp'] = 0;
 
 					//*** busca contenido del rp
-					$_POST['drcuentas'] = array();
-					$_POST['drncuentas'] = array();
-					$_POST['drvalores'] = array();
-					$_POST['drsaldos'] = array();
-					$_POST['drubros'] = array();
-					$_POST['drfuentes'] = array();
-					$_POST['drprogramatico'] = array();
-					$_POST['drbpim'] = array();
+					$_POST['drcuentas'] = [];
+					$_POST['drncuentas'] = [];
+					$_POST['drvalores'] = [];
+					$_POST['drsaldos'] = [];
+					$_POST['drubros'] = [];
+					$_POST['drfuentes'] = [];
+					$_POST['drprogramatico'] = [];
+					$_POST['drbpim'] = [];
 
 					$sqlr = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '" . $_POST['vigencia'] . "' AND tipo_mov = '201' AND consvigencia != 0";
 					$res = mysqli_query($linkbd, $sqlr);
@@ -895,12 +895,12 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$_POST['totalc'] = 0;
-							$veps[] = array();
-							$veps2[] = array();
-							$vafp[] = array();
-							$vafp2[] = array();
-							$vasec[] = array();
-							$varp[] = array();
+							$veps[] = [];
+							$veps2[] = [];
+							$vafp[] = [];
+							$vafp2[] = [];
+							$vasec[] = [];
+							$varp[] = [];
 
 							//primera parte de los detalles de la orden de pago DATOS EMPLEADOS
 							$sqlr = "

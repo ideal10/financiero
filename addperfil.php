@@ -163,8 +163,8 @@ date_default_timezone_set("America/Bogota");
 						<td class='titulos2' width='30'><center>Modulo</center></td>
 						<td class='titulos2' width='10' height='25'><center> Sel </center></td></tr>";
 			//********Sacar los privilegios****
-			$_SESSION['idexacli'] = array();
-			$_SESSION['valexacli'] = array();
+			$_SESSION['idexacli'] = [];
+			$_SESSION['valexacli'] = [];
 			$sqlr = "SELECT * FROM modulos ORDER BY nombre";
 			$sqlr2 = "SELECT MR.ID_modulo, M.nombre, R.ID_ROL, MR.ID_ROL FROM ROLES R, modulo_rol MR, modulos M WHERE MR.ID_modulo=M.id_modulo ";
 			$sqlr2 = $sqlr2 . "and R.ID_ROL=MR.id_rol and MR.ID_ROL=$cr";

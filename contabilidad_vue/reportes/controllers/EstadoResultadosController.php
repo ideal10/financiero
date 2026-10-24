@@ -22,7 +22,7 @@
                     $totalActual = count($arrDataActual['data']);
                     for ($i=0; $i < $totalActual; $i++) {
                         $data = $arrDataActual['data'][$i];
-                        $anterior = array_values(array_filter($arrDataAnterior['data'],function($e) use($data){return $data['comprobante'] == $e['comprobante'];}));
+                        $anterior = array_values(array_filter($arrDataAnterior['data'],fn($e) => $data['comprobante'] == $e['comprobante']));
                         $arrDataActual['data'][$i]['anterior']= [] ;
                         if(!empty($anterior)){
                             $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
@@ -54,7 +54,7 @@
                     ];
                     $totalUtilidadActual = $totalIngresosActual+$totalGastosActual;
                     $totalUtilidadAnterior = $totalIngresosAnterior+$totalGastosAnterior;
-                    $arrResponse = array(
+                    $arrResponse = [
                         "data"=>$arrDataActual,
                         "utilidad_actual"=>[
                             "ingresos"=>$totalIngresosActual,
@@ -66,7 +66,7 @@
                             "gastos"=>$totalGastosAnterior,
                             "utilidad"=>$totalUtilidadAnterior
                         ]
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -125,14 +125,14 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_values(array_filter($arrNombresCuentas,function($e)use($comprobante){return $comprobante==$e['cuenta'];}))[0];
+                        $arrNombre = array_values(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']))[0];
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;
                     }
                 }
             }
-            $arrDataPrincipales = array_filter($arrData,function($e){return strlen($e['comprobante'])==1;});
+            $arrDataPrincipales = array_filter($arrData,fn($e) => strlen($e['comprobante'])==1);
             foreach ($arrDataPrincipales as $data) {
                 $totalSaldo += round($data['saldo'],2);
                 $totalCredito += round($data['credito'],2);
@@ -142,7 +142,7 @@
             $totalSaldo = round($totalSaldo,2);
             $totalCredito = round($totalCredito,2);
             $totalDebito = round($totalDebito,2);
-            return array("data"=>$arrData,"saldo"=>$totalSaldo,"debito"=>$totalDebito,"credito"=>$totalCredito,"saldo_final"=>$totalSaldoFinal);
+            return ["data"=>$arrData,"saldo"=>$totalSaldo,"debito"=>$totalDebito,"credito"=>$totalCredito,"saldo_final"=>$totalSaldoFinal];
         }
     }
     if($_POST){

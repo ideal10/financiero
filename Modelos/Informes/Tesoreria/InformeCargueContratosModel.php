@@ -1,7 +1,7 @@
 <?php
 	class InformeCargueContratosModel extends Mysql {
 
-		function __construct(){
+		public function __construct(){
 			parent::__construct();
 		}
 
@@ -9,7 +9,7 @@
 			$strFechaInicial = strClean($data['fecha_inicial']); 
 			$strFechaFinal = strClean($data['fecha_final']);
 			$infoReporte = $this->selectContratos($strFechaInicial,$strFechaFinal);
-			
+
 			return $infoReporte;
 		}
 		public function selectContratos(string $strFechaInicial,string $strFechaFinal){

@@ -26,12 +26,12 @@
 
                     $objPHPExcel = new PHPExcel();
                     $objPHPExcel->getActiveSheet()->getStyle('A:D')->applyFromArray(
-                        array(
-                            'alignment' => array(
+                        [
+                            'alignment' => [
                                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
                                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
-                            )
-                        )
+                            ]
+                        ]
                     );
                     $objPHPExcel->getProperties()
                     ->setCreator("IDEAL 10")
@@ -76,20 +76,20 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A4:D4')
                     -> getAlignment ()
-                    -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 
-                    $borders = array(
-                        'borders' => array(
-                            'allborders' => array(
+                    $borders = [
+                        'borders' => [
+                            'allborders' => [
                                 'style' => PHPExcel_Style_Border::BORDER_THIN,
-                            'color' => array('argb' => 'FF000000'),
-                            )
-                        ),
-                    );
+                            'color' => ['argb' => 'FF000000'],
+                            ]
+                        ],
+                    ];
 
                     $objPHPExcel->getActiveSheet()->getStyle("A1")->getFont()->setBold(true);
                     $objPHPExcel->getActiveSheet()->getStyle("A3:D3")->getFont()->setBold(true);
@@ -110,16 +110,16 @@
                     $totalPasivoAnteriorCorriente = 0;
                     $totalPasivoAnteriorNoCorriente = 0;
 
-                    $arrActivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0;});
-                    $arrActivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1;});
+                    $arrActivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0);
+                    $arrActivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1);
 
-                    $arrPasivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0;});
-                    $arrPasivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1;});
-                    $arrMayoresTotales = array_values(array_filter($arrDet,function($e){return strlen($e['comprobante']) == 1;}));
+                    $arrPasivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0);
+                    $arrPasivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1);
+                    $arrMayoresTotales = array_values(array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1));
 
                     foreach ($arrDet as $e) {
                         if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){
@@ -377,9 +377,9 @@
                 $pdf->SetFooterMargin(17);// set margins
                 $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
                 // set some language-dependent strings (optional)
-                if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+                if (@file_exists(__DIR__.'/lang/spa.php'))
                 {
-                    require_once(dirname(__FILE__).'/lang/spa.php');
+                    require_once(__DIR__.'/lang/spa.php');
                     $pdf->setLanguageArray($l);
                 }
                 $pdf->AddPage();
@@ -414,16 +414,16 @@
                 $totalPasivoAnteriorCorriente = 0;
                 $totalPasivoAnteriorNoCorriente = 0;
 
-                $arrActivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0;});
-                $arrActivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1;});
+                $arrActivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0);
+                $arrActivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1);
 
-                $arrPasivosCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0;});
-                $arrPasivosNoCorrientes = array_filter($arrDet,function($e){return strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1;});
-                $arrMayoresTotales = array_values(array_filter($arrDet,function($e){return strlen($e['comprobante']) == 1;}));
+                $arrPasivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0);
+                $arrPasivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1);
+                $arrMayoresTotales = array_values(array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1));
 
                 foreach ($arrDet as $e) {
                     if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){

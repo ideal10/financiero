@@ -256,7 +256,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			?>
 			<form name="form2" method="post" action="">
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+				$meses = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 				if ($_POST['bt'] == '1') {
 					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
@@ -315,8 +315,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<td class="saludo1">Retenciones e Ingresos:</td>
 						<td colspan="1">
 							<?php
-							$reten = array();
-							$nreten = array();
+							$reten = [];
+							$nreten = [];
 							?>
 							<select name="retencion" onChange="validar()" onKeyUp="return tabular(event,this)">
 								<option value="">Seleccione ...</option>
@@ -475,14 +475,14 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						</tr>
 						<?php
 
-						$_POST['mddescuentos'] = array();
-						$_POST['mnbancos'] = array();
-						$_POST['mctanbancos'] = array();
-						$_POST['mtdescuentos'] = array();
-						$_POST['mddesvalores'] = array();
-						$_POST['mddesvalores2'] = array();
-						$_POST['mdndescuentos'] = array();
-						$_POST['mdctas'] = array();
+						$_POST['mddescuentos'] = [];
+						$_POST['mnbancos'] = [];
+						$_POST['mctanbancos'] = [];
+						$_POST['mtdescuentos'] = [];
+						$_POST['mddesvalores'] = [];
+						$_POST['mddesvalores2'] = [];
+						$_POST['mdndescuentos'] = [];
+						$_POST['mdctas'] = [];
 						$totalpagar = 0;
 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);

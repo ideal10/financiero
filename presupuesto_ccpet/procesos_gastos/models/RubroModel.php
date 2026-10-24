@@ -8,7 +8,7 @@
     class RubroModel extends Mysql{
         private $intVigencia;
 
-        function __construct($vigencia=""){
+        public function __construct($vigencia=""){
             parent::__construct();
             $this->intVigencia = $vigencia == "" ? getVigenciaActual() : $vigencia;
         }

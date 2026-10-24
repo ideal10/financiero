@@ -64,10 +64,10 @@ date_default_timezone_set("America/Bogota");
 			$anos = $anos . $rowa[0] . ", ";
 		}
 		$_POST['periodos'] = $anos;
-		$_POST['dcuentas'] = array();
-		$_POST['dncuentas'] = array();
-		$_POST['dtcuentas'] = array();
-		$_POST['dvalores'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuentas'] = [];
+		$_POST['dtcuentas'] = [];
+		$_POST['dvalores'] = [];
 		$sqlrq = "SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]' AND ord='$_POST[ordt]' AND tot='$_POST[tot]'";
 		$resq = mysqli_query($linkbd, $sqlrq);
 		while ($rowq = mysqli_fetch_row($resq)) {

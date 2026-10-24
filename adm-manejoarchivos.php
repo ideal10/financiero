@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -44,8 +44,8 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form name="form2" method="post" enctype="multipart/form-data" action="">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[oculto] = "1";
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['oculto'] = "1";
 		} ?>
 		<table class="inicio">
 			<tr>
@@ -59,13 +59,13 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="tamano01">:&middot; Escudo:</td>
 				<input type="hidden" name="oculto" id="oculto" value="1" />
-				<td><input type="file" name="adnimagen1" id="adnimagen1" value="<?php echo $_POST[adnimagen1]; ?>" title="Cargar Imagen" /> </td>
+				<td><input type="file" name="adnimagen1" id="adnimagen1" value="<?php echo $_POST['adnimagen1']; ?>" title="Cargar Imagen" /> </td>
 				<td><input type="button" name="pri" value="cargar" onClick="cargarfuncion()" /></td>
 
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			if (is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
 				$archivo = $_FILES['adnimagen1']['name'];
 				$tipo = $_FILES['adnimagen1']['type'];

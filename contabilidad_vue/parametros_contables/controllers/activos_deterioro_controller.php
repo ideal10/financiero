@@ -7,11 +7,11 @@
 
         public function initialData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "cuentas"=>$this->selectCuentas(),
                     "centros"=>$this->selectCentroCostos(),
                     "activos"=>$this->selectActivos()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -20,7 +20,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['nombre']) || empty($_POST['data'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $intId = strClean($_POST['consecutivo']);
                         $strClase = strClean($_POST['clase']);
@@ -45,20 +45,20 @@
                                 $request_det = $this->insertDataDetalle($request,$arrData,$strTipoDet);
                                 if($request_det > 0){
                                     if($option == 1){
-                                        $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request);
+                                        $arrResponse = ["status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request];
                                     }else{
-                                        $arrResponse = array("status"=>true,"msg"=>"Los datos se han actualizado correctamente.");
+                                        $arrResponse = ["status"=>true,"msg"=>"Los datos se han actualizado correctamente."];
                                     }
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en el detalle.");
+                                    $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en el detalle."];
                                 }
                             }else if($request=="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"El activo ya existe, pruebe con otro.");
+                                $arrResponse = ["status"=>false,"msg"=>"El activo ya existe, pruebe con otro."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"El concepto no puede guardarse sin cuentas contables.");
+                            $arrResponse = ["status"=>false,"msg"=>"El concepto no puede guardarse sin cuentas contables."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -74,15 +74,9 @@
                     $total = count($request);
                     for ($i=0; $i < $total ; $i++) {
                         $element = $request[$i];
-                        $nombreClase = strtolower(array_values(array_filter($arrActivos,function($e) use($element){
-                            return $e['codigo']==$element['clase'] && $e['niveluno'] == 0;
-                        }))[0]['nombre']);
-                        $nombreGrupo = array_values(array_filter($arrActivos,function($e) use($element){
-                            return $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase'];
-                        }))[0]['nombre'];
-                        $nombreTipo = array_values(array_filter($arrActivos,function($e) use($element){
-                            return $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase'];
-                        }))[0]['nombre'];
+                        $nombreClase = strtolower(array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['clase'] && $e['niveluno'] == 0))[0]['nombre']);
+                        $nombreGrupo = array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase']))[0]['nombre'];
+                        $nombreTipo = array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase']))[0]['nombre'];
                         $request[$i]['clase_nombre'] = ucfirst(strtolower($nombreClase));
                         $request[$i]['grupo_nombre'] = ucfirst(strtolower($nombreGrupo));
                         $request[$i]['tipo_nombre'] = ucfirst(strtolower($nombreTipo));
@@ -97,16 +91,16 @@
                 $id = strClean($_POST['codigo']);
                 $request = $this->selectInfo($id);
                 if(!empty($request)){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>$this->selectConsecutivos(),
                         "cuentas"=>$this->selectCuentas(),
                         "centros"=>$this->selectCentroCostos(),
                         "activos"=>$this->selectActivos()
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
+                    $arrResponse = ["status"=>false,"consecutivo"=>$this->selectConsecutivo()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -118,9 +112,9 @@
                 $estado = strClean($_POST['estado']);
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

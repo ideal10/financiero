@@ -10,7 +10,7 @@ use Illuminate\Support\Arr;
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -22,7 +22,7 @@ use Illuminate\Support\Arr;
         
         $servicioId = $_GET['servicio'];
         $claseId = $_GET['clase'];
-        $tarifas = array();
+        $tarifas = [];
 
         $sqlUbicacion = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S' ORDER BY id_ubicacion";
         $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
@@ -34,7 +34,7 @@ use Illuminate\Support\Arr;
             $resRangoConsumo = mysqli_query($linkbd, $sqlRangoConsumo);
             while ($rowRangoConsumo = mysqli_fetch_row($resRangoConsumo)) {
                 
-                $datos = array();
+                $datos = [];
 
                 // Recorre 3 veces
                 $sqlTarifaConsumo = "SELECT valor, subsidio, contribucion FROM srv_tarifa_consumo WHERE id_servicio = $servicioId AND id_ubicacion = $rowUbicacion[0] AND id_clase = $claseId AND id_rango = $rowRangoConsumo[0]";

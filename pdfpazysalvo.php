@@ -129,9 +129,9 @@
     $pdf->SetHeaderMargin(40);// set margins
     $pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+	if (@file_exists(__DIR__.'/lang/spa.php'))
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -205,7 +205,7 @@
 	$pdf->SetFont('times','',12);
 	$pdf->ln(6);
 
-	$meses=array("","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
+	$meses=["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 	$mm=substr($_POST['fecha'],3,2)*1;
 	$texto="Se Expide, a los ".substr($_POST['fecha'],0,2)." dias del Mes de ".$meses[$mm]." de ".substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'L');

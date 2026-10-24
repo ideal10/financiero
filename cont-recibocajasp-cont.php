@@ -146,7 +146,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 			$sqlr = "select T.id_recibos, T.valor, T.estado,T.id_comp,T.recaudado from servreciboscaja T where  $queryDate $crit2 group by T.id_recibos";
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = array();
+			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
 			while ($row = mysqli_fetch_row($resp)) {

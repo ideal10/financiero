@@ -226,7 +226,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$sqlr = "select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where  $queryDate $crit2 $crit3 $crit4 $crit5 group by T.id_recibos";
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = array();
+			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
 			while ($row = mysqli_fetch_row($resp)) {

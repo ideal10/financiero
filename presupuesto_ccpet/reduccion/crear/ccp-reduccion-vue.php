@@ -10,7 +10,7 @@
 	$linkbd -> set_charset("utf8");
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
     $maxVersionIngresos = ultimaVersionIngresosCCPET();
@@ -43,22 +43,22 @@
         $action = $_GET['action'];
     }
     if(isset($_POST['action']) && $_POST['action'] == "get"){
-        $arrData = array(
+        $arrData = [
             "sectores"=>selectSectores(),
             "programas"=>selectProgramas(),
             "orden"=>selectOrden()
-        );
+        ];
         $out['data'] = $arrData;
     }
     if($action == 'cargarDet'){
 
-        $detalles = array();
+        $detalles = [];
         $totalIng = 0;
         $totalGastos = 0;
         $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor, area  FROM ccpet_reducciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
-            $detallesAgregar = array();
+            $detallesAgregar = [];
             array_push($detallesAgregar, $row[0]);
             array_push($detallesAgregar, $row[1]);
             array_push($detallesAgregar, $row[2]);
@@ -160,7 +160,7 @@
 
     if($action == 'cargarCuentas'){
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         $inicioCuenta = $_GET['inicioCuenta'];
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
@@ -176,7 +176,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         $inicioCuenta = $_GET['inicioCuenta'];
 
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
@@ -190,7 +190,7 @@
 
     if($action == 'cargarCuentasIng'){
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos ORDER BY id ASC";
 
         $sqlr = "SELECT 
@@ -211,7 +211,7 @@
     }
 
     if($action == 'actosAdm'){
-        $actosAdm = array();
+        $actosAdm = [];
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I' AND valorreduccion > 0";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_row($res)){
@@ -227,7 +227,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
 
         //$sqlr = "SELECT * FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $sqlr = "
@@ -257,7 +257,7 @@
 
         $keywordCuenta=$_POST['keywordCuenta'];
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
         $inicioCuenta = $_GET['inicioCuenta'];
 
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
@@ -271,7 +271,7 @@
 
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
-        $resultBusquedaCuenta = array();
+        $resultBusquedaCuenta = [];
 
         //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
 
@@ -296,7 +296,7 @@
 
     if($action == 'buscarCuenta'){
         $cuenta = $_GET['cuenta'];
-        $resultBusquedaCuenta = array();
+        $resultBusquedaCuenta = [];
 
         $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -312,7 +312,7 @@
 
     if($action == 'cargarFuentes'){
 
-        $fuentes = array();
+        $fuentes = [];
         $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
         $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
         $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
@@ -334,9 +334,9 @@
 
     if($action == 'cargarProgramaticos'){
 
-        $cuentasCcpet = array();
+        $cuentasCcpet = [];
 
-        $programaticos = array();
+        $programaticos = [];
         $proyecto = $_GET['proyecto'];
         $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
         $res = mysqli_query($linkbd, $sqlr);
@@ -344,9 +344,9 @@
         while($row = mysqli_fetch_row($res)){
             $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
             $resP = mysqli_query($linkbd, $sqlrP);
-            $programatico = array();
+            $programatico = [];
             while($rowP = mysqli_fetch_row($resP)){
-                $programatico = array();
+                $programatico = [];
                 $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
                 $resNom = mysqli_query($linkbd, $sqlrNom);
                 $rowNom = mysqli_fetch_row($resNom);
@@ -426,7 +426,7 @@
 
     if($action == 'buscarCuentaIngreso'){
         $cuenta = $_GET['cuenta'];
-        $resultBusquedaCuenta = array();
+        $resultBusquedaCuenta = [];
 
         //$sqlr = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$cuenta' ORDER BY id ASC";
         $sqlr = "

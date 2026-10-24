@@ -3,7 +3,7 @@ require '../comun.inc';
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 
-$out = array('error' => false);
+$out = ['error' => false];
 
 // $codigo = "";
 
@@ -22,7 +22,7 @@ ON ccpetsectores.codigo = (SELECT ccpet_cuentasectores.id_sector FROM ccpet_cuen
 WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo GROUP BY ccpet_cuentasectores.id_sector) 
 WHERE ccpet_cuentasectores.id_sector IS NULL";
     $res=mysqli_query($linkbd,$sql);
-    $sectores = array();
+    $sectores = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -35,7 +35,7 @@ WHERE ccpet_cuentasectores.id_sector IS NULL";
 if(isset($_GET['mostrar_cuentas'])){
     $sql="SELECT cuenta, nombre FROM cuentasnicsp WHERE LENGTH(cuenta) = 4 AND LEFT(cuenta, 2) = 55";
     $res=mysqli_query($linkbd,$sql);
-    $cuentas = array();
+    $cuentas = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -50,7 +50,7 @@ if(isset($_GET['mostrar_cuentasectores'])){
     FROM ccpet_cuentasectores, ccpetsectores AS S, cuentasnicsp  AS C
     WHERE id_sector = S.codigo AND id_cuenta = C.cuenta ORDER BY ccpet_cuentasectores.id ASC";
     $res=mysqli_query($linkbd,$sql);
-    $cuenta_sectores = array();
+    $cuenta_sectores = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -79,7 +79,7 @@ if($action == 'insert'){
     $cuenta=$_POST['cod_cuenta'];
     $sql="INSERT INTO ccpet_cuentasectores (id_sector, id_cuenta) VALUES ('$sector', '$cuenta')";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 }
 
 
@@ -95,7 +95,7 @@ if($action=='search'){
     ON ccpetsectores.codigo = (SELECT ccpet_cuentasectores.id_sector FROM ccpet_cuentasectores
     WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo)  WHERE ccpet_cuentasectores.id_sector IS NULL AND concat_ws(' ', codigo, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
 	while($row=mysqli_fetch_row($res))
     {

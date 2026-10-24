@@ -58,9 +58,9 @@
                 ];
 
                 $request = $this->model->getLegalizaciones($params);
-                $arrResponse = array(     
+                $arrResponse = [     
                     "data" => $request
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

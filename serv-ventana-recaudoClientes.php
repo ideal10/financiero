@@ -91,7 +91,7 @@ date_default_timezone_set("America/Bogota");
                 <?php
                 //condiciones
                 if ($_POST['nombre_documento'] != '') {
-                    $nombredividido = array();
+                    $nombredividido = [];
                     $nombredividido = explode(" ", $_POST['nombre_documento']);
 
                     for ($i = 0; $i < count($nombredividido); $i++) {

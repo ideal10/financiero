@@ -1,7 +1,7 @@
 <?php
 
 class RutasModel extends Mysql {
-    function __construct(){
+    public function __construct(){
         parent::__construct();
     }
 
@@ -76,7 +76,7 @@ class RutasModel extends Mysql {
         $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
-        return array("data"=>$resultRutas,"total"=>$totalPaginas);
+        return ["data"=>$resultRutas,"total"=>$totalPaginas];
     }
 
     /**

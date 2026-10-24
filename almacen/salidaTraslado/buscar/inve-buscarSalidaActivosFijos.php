@@ -6,7 +6,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class buscarEntradaCompra extends Mysql {
         public function searchData() {
@@ -60,11 +60,11 @@
             }
             $limitePagina = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
 
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $row,
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePagina,"total_pages"=>$totalPaginas,
                 "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
-            );
+            ];
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -76,7 +76,7 @@
             $rowOrdenActivacion = $this->select($sqlOrdenActivacion);
             
             if ($rowOrdenActivacion['total_row'] > 0) {
-                $arrResponse = array("status" => false, "msg" => "Este documento ya tiene ordenes de activación en el modulo de activos fijos");
+                $arrResponse = ["status" => false, "msg" => "Este documento ya tiene ordenes de activación en el modulo de activos fijos"];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 return;
             }
@@ -89,9 +89,9 @@
             $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
 
             if ($requestKardex > 0 && $requestCont > 0 && $requestAnulaSalidaDevolutivos > 0) {
-                $arrResponse = array("status" => true);
+                $arrResponse = ["status" => true];
             } else {
-                $arrResponse = array("status" => false, "msg" => "Error en anular salida de devolutivos");
+                $arrResponse = ["status" => false, "msg" => "Error en anular salida de devolutivos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 

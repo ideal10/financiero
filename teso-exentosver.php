@@ -92,10 +92,10 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			//$_POST[codcat]=$_GET[idpredial];
 			$_POST['idpres'] = $_GET['idpres'];
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 
 			$sqlr = "SELECT max(id) from tesoexentos";
 			$res = mysqli_query($linkbd, $sqlr);

@@ -32,10 +32,10 @@ require "funciones.inc";
 <body>
   <form action="" method="post" enctype="multipart/form-data" name="form1">
     <?php
-    if ($_POST[oculto] == "") {
-      $_POST[tobjeto] = $_GET[objeto];
-      $_POST[tnobjeto] = $_GET[nobjeto];
-      $_POST[tserv] = $_GET[servicio];
+    if ($_POST['oculto'] == "") {
+      $_POST['tobjeto'] = $_GET['objeto'];
+      $_POST['tnobjeto'] = $_GET['nobjeto'];
+      $_POST['tserv'] = $_GET['servicio'];
     }
     ?>
     <table class="inicio" align="center">
@@ -50,20 +50,20 @@ require "funciones.inc";
         <td class="saludo1">Documento:
         </td>
         <td><input name="documento" type="text" id="documento" value=""> <input type="submit" name="Submit" value="Buscar">
-          <input name="oculto" type="hidden" value="1"><input name="tserv" type="hidden" value="<?php echo $_POST[tserv] ?>"><input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+          <input name="oculto" type="hidden" value="1"><input name="tserv" type="hidden" value="<?php echo $_POST['tserv'] ?>"><input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>"><input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
         </td>
       </tr>
     </table>
   </form>
   <?php
   $oculto = $_POST['oculto'];
-  if ($_POST[oculto]) {
+  if ($_POST['oculto']) {
     $linkbd = conectar_bd();
     $crit1 = " ";
     $crit2 = " ";
-    if ($_POST[nombre] != "")
-      $crit1 = " and (terceros.nombre1 like '%" . $_POST[nombre] . "%' or terceros.nombre2 like '%" . $_POST[nombre] . "%' or terceros.apellido1 like '%" . $_POST[nombre] . "%' or terceros.apellido2 like '%" . $_POST[nombre] . "%' or terceros.razonsocial like '%" . $_POST[nombre] . "%' or terceros.cedulanit like '%$_POST[documento]%) ";
-    if ($_POST[documento] != "")
+    if ($_POST['nombre'] != "")
+      $crit1 = " and (terceros.nombre1 like '%" . $_POST['nombre'] . "%' or terceros.nombre2 like '%" . $_POST['nombre'] . "%' or terceros.apellido1 like '%" . $_POST['nombre'] . "%' or terceros.apellido2 like '%" . $_POST['nombre'] . "%' or terceros.razonsocial like '%" . $_POST['nombre'] . "%' or terceros.cedulanit like '%$_POST[documento]%) ";
+    if ($_POST['documento'] != "")
       $crit2 = " and terceros_servicios.cedulanit like '%$_POST[documento]%' ";
     //sacar el consecutivo 
     $sqlr = "select terceros.razonsocial,terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2, terceros.cedulanit, terceros_servicios.consecutivo, terceros.tipodoc from terceros, terceros_servicios where terceros_servicios.cedulanit=terceros.cedulanit and terceros_servicios.servicio like '%$_POST[tserv]%' and terceros.estado='S'" . $crit1 . $crit2 . " order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2";
@@ -81,8 +81,8 @@ require "funciones.inc";
       } else {
         $ntercero = $row[1] . ' ' . $row[2] . ' ' . $row[3] . ' ' . $row[4];
       }
-  ?><tr onClick="javascript:ponprefijo('<?php echo $row[6] ?>','<?php echo  $row[5] . " - " . $ntercero ?>','<?php echo  $_POST[tobjeto] ?>','<?php echo  $_POST[tnobjeto] ?>')">
-    <?php echo "<td class='$iter'>$con</td><td class='$iter'>" . strtoupper($row[6]) . "</td><td class='$iter'>" . strtoupper($_POST[tserv]) . "</td><td class='$iter'>" . strtoupper($row[0]) . "</td><td class='$iter'>" . strtoupper($row[1]) . "</td><td class='$iter'>" . strtoupper($row[2]) . "</td><td class='$iter'>" . strtoupper($row[3]) . "</td><td class='$iter'>" . strtoupper($row[4]) . "<td class='$iter'>$row[5] </td></tr>";
+  ?><tr onClick="javascript:ponprefijo('<?php echo $row[6] ?>','<?php echo  $row[5] . " - " . $ntercero ?>','<?php echo  $_POST['tobjeto'] ?>','<?php echo  $_POST['tnobjeto'] ?>')">
+    <?php echo "<td class='$iter'>$con</td><td class='$iter'>" . strtoupper($row[6]) . "</td><td class='$iter'>" . strtoupper($_POST['tserv']) . "</td><td class='$iter'>" . strtoupper($row[0]) . "</td><td class='$iter'>" . strtoupper($row[1]) . "</td><td class='$iter'>" . strtoupper($row[2]) . "</td><td class='$iter'>" . strtoupper($row[3]) . "</td><td class='$iter'>" . strtoupper($row[4]) . "<td class='$iter'>$row[5] </td></tr>";
       $con += 1;
       $aux = $iter;
       $iter = $iter2;

@@ -9,7 +9,7 @@
 	$linkbd -> set_charset("utf8");
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -21,7 +21,7 @@
 
         /* $out['errorS'] = var_dump('envuarl'); */
         //echo "shola";
-        $reducciones = array();
+        $reducciones = [];
 
         $critFecha = '';
         $critNumAcuerdo = '';

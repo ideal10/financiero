@@ -33,7 +33,7 @@
         public function save(string $codigo,string $nombre, string $codunspsc,string $medida){
             //dep($_POST);exit;
             if(empty($nombre) || empty($codunspsc)){
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }else{
                 $this->strCodigoArticulo = $codigo;
                 $this->strNombre = $nombre;
@@ -56,12 +56,12 @@
                             
                             $request = mysqli_query($this->linkbd,$sql);
                         }
-                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados");
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo"];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -91,9 +91,9 @@
                         "SELECT grupo, titulo 
                         FROM ccpetbienestransportables 
                         WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC"),MYSQLI_ASSOC);
-                $arrResponse = array("status"=>true,"data"=>$request);
+                $arrResponse = ["status"=>true,"data"=>$request];
             }else{
-                $arrResponse = array("status"=>false);
+                $arrResponse = ["status"=>false];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
@@ -114,12 +114,12 @@
                     )->fetch_assoc();
                 }
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"msg"=>"Datos encontrados","data"=>$request);
+                    $arrResponse = ["status"=>true,"msg"=>"Datos encontrados","data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados");
+                    $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

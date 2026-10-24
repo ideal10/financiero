@@ -220,17 +220,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				if (($_POST['oculto'] != 2 && ($_POST['oculto'] == 1 || $_POST['oculto'] == "")) && ($_POST['elimina'] == '' && $_POST['agregadet'] != '1')) {
 					//echo "oculto:".$_POST[oculto]." Elimina:".$_POST[elimina]."  agrega:".$_POST[agregadet];
-					$_POST['dccs'] = array();
-					$_POST['ddocban'] = array();
-					$_POST['dcts'] = array();
-					$_POST['dbancos'] = array();
-					$_POST['dgbancarios'] = array();
-					$_POST['dngbancarios'] = array();
-					$_POST['dnbancos'] = array();
-					$_POST['dcbs'] = array();
-					$_POST['dvalores'] = array();
-					$_POST['drps'] = array();
-					$_POST['drubros'] = array();
+					$_POST['dccs'] = [];
+					$_POST['ddocban'] = [];
+					$_POST['dcts'] = [];
+					$_POST['dbancos'] = [];
+					$_POST['dgbancarios'] = [];
+					$_POST['dngbancarios'] = [];
+					$_POST['dnbancos'] = [];
+					$_POST['dcbs'] = [];
+					$_POST['dvalores'] = [];
+					$_POST['drps'] = [];
+					$_POST['drubros'] = [];
 					$sqlr = "select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp] and tesonotasbancarias_cab.tipo_mov='" . $_POST["tipomovimientov"] . "'";
 					//echo $sqlr;
 					$cont = 0;

@@ -10,7 +10,7 @@ class CdpNominaModel extends Mysql
 	private $medioPago;
 	public $cacheSaldos = [];
 
-	function __construct()
+	public function __construct()
 	{
 		parent::__construct();
 		$this->cedula = $_SESSION["cedulausu"];
@@ -37,12 +37,12 @@ class CdpNominaModel extends Mysql
 		$vSolic = $this->select_all($sql);
 		foreach ($vSolic as &$solic) {
 			if ($this->valida_exist_solicitud($solic["idSolicitud"])) {
-				$dataArray = array(
+				$dataArray = [
 					"solicitud" => $solic["idSolicitud"],
 					"fecha" => $solic["sFecha"],
 					"nomina" => $solic["idNomina"],
 					"descripcion" => $solic["sDescrip"]
-				);
+				];
 				array_push($data, $dataArray);
 			}
 		}
@@ -78,7 +78,7 @@ class CdpNominaModel extends Mysql
 		$maxVersion = $this->versionGastos;
 		$id = 0;
 		$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE id_nom = ? AND detalle <> 'VACACIONES - SUELDO PERSONAL DE NOMINA'";
-		$arrData = array($nomina);
+		$arrData = [$nomina];
 		$this->update($sql, $arrData);
 		$sql = "SELECT cedulanit, 
 			SUM(totaldev) AS stotaldev, 
@@ -165,7 +165,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$valor = round((($liq["stotaldev"] * $porcentaje) / 100) * 100, 2);
 						$saldoParametros['dependencia'] = $pago['seccion'];
-						$dataArray = array(
+						$dataArray = [
 							"id" => (int)($id  ?? 0),
 							"idAux" => (int)($id  ?? 0),
 							"documento" => $liq["cedulanit"] ?? "",
@@ -187,12 +187,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto ?? "",
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -213,7 +213,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta"=>$liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -269,7 +269,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$valor = round((($liq["ssaludemp"] * $porcentaje) / 100) * 100, 2);
 						$saldoParametros['dependencia'] = $pago['seccion'];
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -290,12 +290,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -316,7 +316,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -360,7 +360,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$valor = round((($liq["spensionemp"] * $porcentaje) / 100) * 100, 2);
 						$saldoParametros['dependencia'] = $pago['seccion'];
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -381,12 +381,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -407,7 +407,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -451,7 +451,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["sarp"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -472,12 +472,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -498,7 +498,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -542,7 +542,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["scajacf"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -563,12 +563,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -589,7 +589,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -633,7 +633,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["sicbf"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -654,12 +654,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -680,7 +680,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -724,7 +724,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["ssena"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -745,12 +745,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -771,7 +771,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -815,7 +815,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["sinstecnicos"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -836,12 +836,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -862,7 +862,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -906,7 +906,7 @@ class CdpNominaModel extends Mysql
 						$porcentaje = $pago['porcentaje'] / 100;
 						$saldoParametros['dependencia'] = $pago['seccion'];
 						$valor = round((($liq["sesap"] * $porcentaje) / 100) * 100, 2);
-						$dataArray = array(
+						$dataArray = [
 							"id" => $id,
 							"idAux" => $id,
 							"documento" => $liq["cedulanit"],
@@ -927,12 +927,12 @@ class CdpNominaModel extends Mysql
 							"tipoGasto" => $tipoGasto,
 							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
-						);
+						];
 						array_push($data, $dataArray);
 					}
 				} else {
 					$nombre_seccionP = $this->nombre_seccionPresupuestal($liq["seccion_presupuestal"]);
-					$dataArray = array(
+					$dataArray = [
 						"id" => $id,
 						"idAux" => $id,
 						"documento" => $liq["cedulanit"],
@@ -953,7 +953,7 @@ class CdpNominaModel extends Mysql
 						"tipoGasto" => $tipoGasto,
 						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
-					);
+					];
 					array_push($data, $dataArray);
 				}
 			}
@@ -1058,9 +1058,7 @@ class CdpNominaModel extends Mysql
 		if (is_array($data)) {
 			foreach ($data as $fila) {
 				$codigoFuente = $fila['codigo_fuente'];
-				if (!isset($fuentes[$codigoFuente])) {
-					$fuentes[$codigoFuente] = $fila;
-				}
+				$fuentes[$codigoFuente] ??= $fila;
 			}
 		}
 
@@ -1069,9 +1067,7 @@ class CdpNominaModel extends Mysql
 		if (is_array($data)) {
 			foreach ($data as $fila) {
 				$codigoFuente = $fila['codigo_fuente'];
-				if (!isset($fuentes[$codigoFuente])) {
-					$fuentes[$codigoFuente] = $fila;
-				}
+				$fuentes[$codigoFuente] ??= $fila;
 			}
 		}
 
@@ -1080,9 +1076,7 @@ class CdpNominaModel extends Mysql
 		if (is_array($data)) {
 			foreach ($data as $fila) {
 				$codigoFuente = $fila['codigo_fuente'];
-				if (!isset($fuentes[$codigoFuente])) {
-					$fuentes[$codigoFuente] = $fila;
-				}
+				$fuentes[$codigoFuente] ??= $fila;
 			}
 		}
 		return array_values($fuentes);

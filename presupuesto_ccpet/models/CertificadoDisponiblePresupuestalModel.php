@@ -65,7 +65,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE consecutivo = ? AND vigencia = ?";
             $request = $this->update($sql,["S", $this->intConsecutivo, $vigencia]);        
-        } catch (\Throwable $th) {
+        } catch (\Throwable) {
             //throw $th;
         }
         return $request;
@@ -157,7 +157,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
             
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
-            return array("data"=>$request,"total"=>$totalPages, "full_data"=>$requestFullData);   
+            return ["data"=>$request,"total"=>$totalPages, "full_data"=>$requestFullData];   
         }
 
     }
@@ -191,7 +191,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
     
         $saldoCdp = $valorCdp - $valorRpDet;
     
-        return array("saldoCdp" => [$valorCdp, $saldoCdp]);
+        return ["saldoCdp" => [$valorCdp, $saldoCdp]];
 
     }
 

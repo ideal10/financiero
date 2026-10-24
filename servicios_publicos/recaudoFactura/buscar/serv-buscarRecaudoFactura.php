@@ -37,9 +37,9 @@
         public function show(string $consecutivo,string $codigo,string $factura, string $fechaInicio, string $fechaFinal,int $currentPage){
 
             if($fechaInicio !="" && $fechaFinal ==""){
-                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+                $arrResponse = ["status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
             }elseif($fechaInicio =="" && $fechaFinal !=""){
-                $arrResponse = array("status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo.");
+                $arrResponse = ["status"=>false,"msg"=>"Para buscar por fechas, debe llenar ambos campos. Inténtelo de nuevo."];
             }else{
                 $this->strCodigo = $codigo;
                 $this->strFactura = $factura;
@@ -86,7 +86,7 @@
                 WHERE recaudo.cod_usuario LIKE '$this->strCodigo%' 
                 AND recaudo.numero_factura LIKE '$this->strFactura%' AND recaudo.codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")->fetch_assoc()['total']);
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-                $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+                $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             }
             
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

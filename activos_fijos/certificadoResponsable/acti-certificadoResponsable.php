@@ -8,7 +8,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -24,7 +24,7 @@
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
-            $temporal = array();
+            $temporal = [];
 
             if ($rowTerceros[6] == "31") {
 
@@ -59,8 +59,8 @@
         $listadoActivos = [];
         $placas = [];
         $documento = $codDependencia = "";
-        $documento = (isset($_POST['documento'])) ? $_POST['documento'] : "0";
-        $codDependencia = (isset($_POST['dependencia'])) ? $_POST['dependencia'] : "";
+        $documento = $_POST['documento'] ?? "0";
+        $codDependencia = $_POST['dependencia'] ?? "";
 
         if ($codDependencia == "") {
             $filtro = "";

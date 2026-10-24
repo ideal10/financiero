@@ -67,7 +67,7 @@ date_default_timezone_set("America/Bogota");
             $searchApellido = '';
 
             if ($_POST['apellido'] != '') { // Buscar por Apellido
-                $nombredividido = array();
+                $nombredividido = [];
                 $nombredividido = explode(" ", $_POST['apellido']);
 
                 for ($i = 0; $i < count($nombredividido); $i++) {

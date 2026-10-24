@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "planes" => $this->planesDesarrolloTerritorial(), "fuentes" => $this->fuentes());
+                $arrResponse = ["status" => true, "planes" => $this->planesDesarrolloTerritorial(), "fuentes" => $this->fuentes()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -17,7 +17,7 @@
         public function getDataPdt() {
             if (!empty($_SESSION)) {
                 $pdtId = $_POST["pdtId"];
-                $arrResponse = array("periodoGobierno" => $this->periodoGobierno($pdtId), "indicadorProductos" => $this->searchIndicadorProductos($pdtId));
+                $arrResponse = ["periodoGobierno" => $this->periodoGobierno($pdtId), "indicadorProductos" => $this->searchIndicadorProductos($pdtId)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -26,7 +26,7 @@
         public function getLinea() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("lineas" => $this->searchLineasEstrategicas($id));
+                $arrResponse = ["lineas" => $this->searchLineasEstrategicas($id)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -35,7 +35,7 @@
         public function checkBpin() {
             if (!empty($_SESSION)) {
                 $bpin = (int) $_POST["bpin"];
-                $arrResponse = array("cantidad" => $this->searchBpin($bpin));
+                $arrResponse = ["cantidad" => $this->searchBpin($bpin)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -60,10 +60,10 @@
                 if ($id > 0) {
                     $this->saveFuentes($id, $fuentes);
                     $this->saveBpins($id, $bpins);
-                    $arrResponse = array("status" => true, "msg" => "Plan indicativo guardado con exito", "id" => $id);
+                    $arrResponse = ["status" => true, "msg" => "Plan indicativo guardado con exito", "id" => $id];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error al guardar, intente de nuevo");
+                    $arrResponse = ["status" => false, "msg" => "Error al guardar, intente de nuevo"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -73,7 +73,7 @@
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("data" => $this->getSearchData());
+                $arrResponse = ["data" => $this->getSearchData()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -120,10 +120,10 @@
                     $bpins = json_decode($_POST['bpins'],true);
                     $this->saveFuentes($id, $fuentes);
                     $this->saveBpins($id, $bpins);
-                    $arrResponse = array("status" => true, "msg" => "Plan indicativo actualizado con exito");
+                    $arrResponse = ["status" => true, "msg" => "Plan indicativo actualizado con exito"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error al actualizar, intente de nuevo");
+                    $arrResponse = ["status" => false, "msg" => "Error al actualizar, intente de nuevo"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

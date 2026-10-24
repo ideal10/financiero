@@ -14,7 +14,7 @@
         private $intPaginaNow;
         private $intInicio;
         private $arrTipos;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->arrTipos = [1=>"Por pronto pago"];
         }
@@ -65,7 +65,7 @@
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['tipo'] = $this->arrTipos[$request[$i]['tipo']];
             }
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function updateStatus(int $intConsecutivo,string $estado){
             $this->intConsecutivo = $intConsecutivo;

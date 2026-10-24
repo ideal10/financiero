@@ -107,9 +107,9 @@
     $pdf->SetFooterMargin(17);// set margins
     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+    if (@file_exists(__DIR__.'/lang/spa.php')) 
     {
-        require_once(dirname(__FILE__).'/lang/spa.php');
+        require_once(__DIR__.'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }	
     $pdf->AddPage();
@@ -216,8 +216,8 @@
     $pdf->Cell(35,6,"CODIGO",1,0,'C',1);
     $pdf->Cell(100,6,"DESCRIPCIÓN",1,1,'C',1);
 
-    $codigo = array("1", "2", "4", "7");
-    $desc = array("he", "12", "ht", "yy");
+    $codigo = ["1", "2", "4", "7"];
+    $desc = ["he", "12", "ht", "yy"];
     $pdf->SetFont('helvetica','',12);
     for($x=0;$x<count($_POST['productos']);$x++)
 	{

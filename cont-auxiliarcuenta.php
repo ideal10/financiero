@@ -147,14 +147,14 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		}
 
 		// Normalizar valores de checkboxes: por defecto 1 (marcado) si no viene POST
-		$resumido_val = isset($_POST['resumido']) ? $_POST['resumido'] : 1;
+		$resumido_val = $_POST['resumido'] ?? 1;
 		if ($resumido_val == 1) {
 			$chk = " checked";
 		} else {
 			$chk = " ";
 		}
 
-		$sinReversion_val = isset($_POST['sinReversion']) ? $_POST['sinReversion'] : 1;
+		$sinReversion_val = $_POST['sinReversion'] ?? 1;
 		$checkRev = $sinReversion_val == '1' ? 'checked' : '';
 		?>
 		<table align="center" class="inicio">
@@ -214,7 +214,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		<input type="hidden" value="0" name="bc">
 		<input name="oculto" type="hidden" value="1">
 		<?php
-		$cuentav = array();
+		$cuentav = [];
 		$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna='$_POST[cuenta]'";
 		$rs = mysqli_query($linkbd, $sqlr1);
 		while ($row = mysqli_fetch_row($rs)) {

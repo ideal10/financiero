@@ -8,7 +8,7 @@
         private $strDescripcion;
         private $strFechaBusqueda;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         
@@ -291,7 +291,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            $arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
             return $arrResponse;
         }
 
@@ -537,7 +537,7 @@
             $netoTotalResultado = 0;
 
             foreach ($arrTerceros as $tercero) {
-                $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
+                $detalle = array_values(array_filter($arrDet,fn($e) => $tercero == $e['documento']));
                 $totalValor = 0;
                 $totalBaseIBC = 0;
                 $totalBasePara = 0;
@@ -592,7 +592,7 @@
                     $totalEmpleado +=$det['valor_empleado'];
                     $totalNeto += $det['valor_neto'];
                     $totalValor+=$det['total'];
-                    array_push($arrLiquidacion,array(
+                    array_push($arrLiquidacion,[
                         "type"=>"det",
                         "tipo_pago"=>$det['tipo_pago'],
                         "id"=>$det['id'],
@@ -661,7 +661,7 @@
                         "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf']),
                         "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst']),
                         "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap']),
-                    ));
+                    ]);
                 }
 
                 $valorNetoSaludEmpleado+= $valorTotalSaludEmpleado;
@@ -688,10 +688,10 @@
                 $netoTotalEmpleado+=$totalEmpleado;
                 $netoTotalResultado+=$totalResultado;
 
-                array_push($arrLiquidacion,array(
+                array_push($arrLiquidacion,[
                     "documento"=>$tercero,
                     "type"=>"total",
-                    "total"=> array(
+                    "total"=> [
                         'total_valor' =>$totalValor,
                         'total_base_ibc' => $totalBaseIBC,
                         'total_base_para' => $totalBasePara,
@@ -720,19 +720,19 @@
                         "valor_total_fondo_empleado"=>$valorTotalFondoEmpleado,
                         "valor_total_pension"=>($valorTotalPensionEmpleado+$totalPensionEmpresa),
                         "valor_total_salud"=>($valorTotalSaludEmpleado+$totalSaludEmpresa)
-                    )
-                ));
+                    ]
+                ]);
             }
 
-            $arrResponse = array(
+            $arrResponse = [
                 "status"=>true,
-                "data"=>array(
+                "data"=>[
                     "id"=>$request['id_nom'],
                     "mes"=>$request['mes'],
                     "fecha"=>$request['fecha'],
                     "estado"=>$request['estado'],
                     "vigencia"=>$request['vigencia'],
-                    "detalle"=>array(
+                    "detalle"=>[
                         "liquidacion"=>$arrLiquidacion,
                         "neto"=>[
                             "neto_ccf"=>$netoAporteCcf,
@@ -761,9 +761,9 @@
                             "valor_neto_salud"=>$valorNetoSaludEmpleado+$netoSaludEmpresa,
                             "valor_neto_pension"=>$valorNetoPensionEmpleado+$netoPensionEmpresa
                         ],
-                    ),
-                ),
-            );
+                    ],
+                ],
+            ];
 
             return $arrResponse;
         }

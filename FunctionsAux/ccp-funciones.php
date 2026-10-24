@@ -13,7 +13,7 @@ switch ($_POST['proceso']) {
 		$ResultCcpetAcuerdos = $CcpetAcuerdos->buscarAcuerdos($_POST);
 		echo $ResultCcpetAcuerdos;
 		break;
-	case 'CCPETACUERDOS_GUARDAR';
+	case 'CCPETACUERDOS_GUARDAR':
 	case 'CCPETACUERDOS_EDITAR':
 		$CcpetAcuerdos = new CcpetAcuerdosController();
 		$ResultCcpetAcuerdos = $CcpetAcuerdos->guardarAcuerdos($_POST);

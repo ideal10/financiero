@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
@@ -147,8 +147,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -290,15 +290,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[conceptoDian]) {
+							if ($i == $_POST['conceptoDian']) {
 								echo "SELECTED";
-								$_POST[nconceptoDian] = $row[2] . " - " . $row[3];
+								$_POST['nconceptoDian'] = $row[2] . " - " . $row[3];
 							}
 							echo " >" . $row[2] . " - " . $row[3] . "</option>";
 						}
 						?>
 					</select>
-					<input id="nconceptoDian" name="nconceptoDian" type="hidden" value="<?php echo $_POST[nconceptoDian] ?>">
+					<input id="nconceptoDian" name="nconceptoDian" type="hidden" value="<?php echo $_POST['nconceptoDian'] ?>">
 				</td>
 				<td class="tamano01" style="width:10%">Columnas: </td>
 				<td style="width:20%">
@@ -312,15 +312,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[columna]) {
+							if ($i == $_POST['columna']) {
 								echo "SELECTED";
-								$_POST[ncolumna] = $row[2] . " - " . $row[3];
+								$_POST['ncolumna'] = $row[2] . " - " . $row[3];
 							}
 							echo " >" . $row[2] . " - " . $row[3] . "</option>";
 						}
 						?>
 					</select>
-					<input id="ncolumna" name="ncolumna" type="hidden" value="<?php echo $_POST[ncolumna] ?>">
+					<input id="ncolumna" name="ncolumna" type="hidden" value="<?php echo $_POST['ncolumna'] ?>">
 				</td>
 				<td style="padding-bottom:0px"><em class="botonflecha" onClick="agregardetalle()">Agregar</em></td>
 			</tr>
@@ -329,8 +329,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</table>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bcp] != '') {
-			$nresul = buscacuentapres($_POST[cuentap], 2);
+		if ($_POST['bcp'] != '') {
+			$nresul = buscacuentapres($_POST['cuentap'], 2);
 			if ($nresul != '') {
 				echo "
 							<script>

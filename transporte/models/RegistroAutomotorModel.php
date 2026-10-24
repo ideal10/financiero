@@ -197,7 +197,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$row_automotores,"total"=>$totalPages);
+            return ["data"=>$row_automotores,"total"=>$totalPages];
         }
 
         public function getAutomotorEdit($id) {

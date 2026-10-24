@@ -35,7 +35,7 @@
                     
                 }
                 $arrInfo = $this->fixArrayInfo($arrInfo);
-                $arrResponse = array("data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data']));
+                $arrResponse = ["data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data'])];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -51,11 +51,11 @@
                     }
                 }
             }
-            return array(
+            return [
                 "total_valor"=>$total,
                 "total_valor_letras"=>convertir($total)." PESOS M/CTE",
                 "data"=>$arrData
-            );
+            ];
         }
         public function getHtml($data){
             $total = count($data);

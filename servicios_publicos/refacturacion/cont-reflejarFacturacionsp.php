@@ -7,12 +7,12 @@
 	$linkbd -> set_charset("utf8");
     ini_set('max_execution_time',9999999999);
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
     // CACHÉ OPTIMIZADO para cuentas - evita N+1 queries
-    $cuentasCache = array();
+    $cuentasCache = [];
     
     function concepto_cuentasn2_cached($concepto, $tipo, $modulo, $centrocosto, $fecha, &$cache, &$linkbd) {
         $cacheKey = "$concepto-$tipo-$modulo-$centrocosto-$fecha";
@@ -21,7 +21,7 @@
             return $cache[$cacheKey];
         }
         
-        $valor = array();
+        $valor = [];
         
         $sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND debito='S')";
         
@@ -114,7 +114,7 @@
         }
 
         // OPTIMIZACIÓN: Pre-cargar TODOS los servicios (evita N+1)
-        $serviciosCache = array();
+        $serviciosCache = [];
         $sqlServicios = "SELECT id, cargo_fijo_u, consumo_u, subsidio_cf_u, subsidio_cs_u, contribucion_u, nombre, cc FROM srvservicios";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
         while ($rowServ = mysqli_fetch_assoc($resServicios)) {

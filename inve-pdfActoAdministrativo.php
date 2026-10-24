@@ -14,7 +14,7 @@
 
     $_POST['ppto'][] = $rowCargo[0];
     $_POST['nomcargo'][] = $rowCargo[1];
-	
+
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -46,7 +46,7 @@
 				$this->MultiCell(200,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
 				$this->SetY(18);
 			}
-			
+
             //--------------------- CONTENIDO DENTRO DEL RECUADRO DEL ENCABEZADO -----------------------------------------
 
 			$this->SetX(40);  //Posicion Numero Nit
@@ -114,10 +114,10 @@
 			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(102, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 10, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			
+
 		}
 	}
-	
+
     //----------------------------------------------------------------------
 
 	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
@@ -133,9 +133,9 @@
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 
@@ -240,7 +240,7 @@
 		$pdf->AddPage();
 		$v=$pdf->gety();
 	}
-	
+
 	for($x=0;$x<count($_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);

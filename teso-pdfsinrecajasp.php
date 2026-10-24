@@ -12,7 +12,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 if ($_POST['estadoc']=='ANULADO'){
 		    $this->Image('imagenes/anulado.jpg',50,15,150,80);
@@ -67,7 +67,7 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(38,15,'','LT',0,'L');
 	
 	 $this->SetFont('Arial','B',10);
-	$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
+	$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
 	$tiporc=$_POST['tiporec'];
 	$this->SetY(26);
 	$this->Cell(50.2);
@@ -88,7 +88,7 @@ while($row=mysql_fetch_row($res))
 
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(1);

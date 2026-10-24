@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -112,19 +112,19 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">.: Codigo:</td>
-				<td style="width:13%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:98%;" onKeyUp="return tabular(event,this)" onBlur="valcodigo();" /></td>
+				<td style="width:13%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:98%;" onKeyUp="return tabular(event,this)" onBlur="valcodigo();" /></td>
 				<td class="saludo1" style="width:15%;">.: Nombre Unidad Ejecutora:</td>
-				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style="width:80%;" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:80%;" onKeyUp="return tabular(event,this)" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">.: Tipo:</td>
 				<td>
 					<select name="tipo" id="tipo" style="width:98%;">
 						<option value="">Seleccione...</option>
-						<option value="S" <?php if ($_POST[tipo] == "S") {
+						<option value="S" <?php if ($_POST['tipo'] == "S") {
 												echo "selected";
 											} ?>>Entidad</option>
-						<option value="N" <?php if ($_POST[tipo] == "N") {
+						<option value="N" <?php if ($_POST['tipo'] == "N") {
 												echo "selected";
 											} ?>>Externo</option>
 					</select>
@@ -132,10 +132,10 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">.: Activo:</td>
 				<td>
 					<select name="estado" id="estado" style="width:8%;">
-						<option value="S" <?php if ($_POST[estado] == "S") {
+						<option value="S" <?php if ($_POST['estado'] == "S") {
 												echo "selected";
 											} ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == "N") {
+						<option value="N" <?php if ($_POST['estado'] == "N") {
 												echo "selected";
 											} ?>>NO</option>
 					</select>
@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<input type="hidden" name="valfocus" id="valfocus" value="1" />
 		<?php
-		if ($_POST[oculto] == "8") {
+		if ($_POST['oculto'] == "8") {
 			$sqlr = "SELECT * FROM pptouniejecu WHERE id_cc='$_POST[codigo]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($res);
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 								document.getElementById('valfocus').value='2';
 							</script>";
 		}
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "INSERT INTO pptouniejecu (id_cc,nombre,estado,entidad)VALUES ('$_POST[codigo]','$_POST[nombre]','$_POST[estado]', '$_POST[tipo]')";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";

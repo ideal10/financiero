@@ -140,10 +140,10 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 	}
 	if ($_POST['chacuerdo'] == '2') {
-		$_POST['dcuentas'] = array();
-		$_POST['dncuetas'] = array();
-		$_POST['dingresos'] = array();
-		$_POST['dgastos'] = array();
+		$_POST['dcuentas'] = [];
+		$_POST['dncuetas'] = [];
+		$_POST['dingresos'] = [];
+		$_POST['dgastos'] = [];
 		$_POST['diferencia'] = 0;
 		$_POST['cuentagas'] = 0;
 		$_POST['cuentaing'] = 0;
@@ -170,15 +170,15 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST['buscav'] == '1') {
-			$_POST['dvigencias'] = array();
-			$_POST['davaluos'] = array();
-			$_POST['dtodos'] = array();
-			$_POST['dtots'] = array();
-			$_POST['dords'] = array();
-			$_POST['doc'] = array();
-			$_POST['ords'] = array();
-			$_POST['ntercero'] = array();
-			$_POST['tercero'] = array();
+			$_POST['dvigencias'] = [];
+			$_POST['davaluos'] = [];
+			$_POST['dtodos'] = [];
+			$_POST['dtots'] = [];
+			$_POST['dords'] = [];
+			$_POST['doc'] = [];
+			$_POST['ords'] = [];
+			$_POST['ntercero'] = [];
+			$_POST['tercero'] = [];
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " order by ord";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {

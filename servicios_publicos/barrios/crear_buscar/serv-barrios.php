@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -25,7 +25,7 @@
 
     if ($action == "ubicacion") {
 
-        $ubicaciones = array();
+        $ubicaciones = [];
 
         $sqlUbicacion = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S'";
         $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
@@ -39,7 +39,7 @@
 
     if ($action == "departamentos") {
 
-        $departamentos = array();
+        $departamentos = [];
 
         $sqlDepartamentos = "SELECT DISTINCT codigo_departamento, nombre_departamento FROM srv_centros_poblados";
         $resDepartamentos = mysqli_query($linkbd, $sqlDepartamentos);
@@ -54,7 +54,7 @@
     if ($action == "filtraDepartamentos") {
 
         $keywordDepartamento = $_POST['keywordDepartamento'];
-        $departamentos = array();
+        $departamentos = [];
 
         $sqlDepartamentos = "SELECT DISTINCT codigo_departamento, nombre_departamento FROM srv_centros_poblados WHERE concat_ws(' ', codigo_departamento, nombre_departamento) LIKE '%$keywordDepartamento%'";
         $resDepartamentos = mysqli_query($linkbd, $sqlDepartamentos);
@@ -69,7 +69,7 @@
     if ($action == "municipios") {
         
         $codigoDepartamento = $_GET['departamento'];
-        $municipios = array();
+        $municipios = [];
     
         $sqlMunicipios = "SELECT DISTINCT codigo_municipio, nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio LIKE '$codigoDepartamento%'";
         $resMunicipios = mysqli_query($linkbd, $sqlMunicipios);
@@ -85,7 +85,7 @@
 
         $keywordMunicipio = $_POST['keywordMunicipio'];
         $codigoDepartamento = $_GET['departamento'];
-        $municipios = array();
+        $municipios = [];
     
         $sqlMunicipios = "SELECT DISTINCT codigo_municipio, nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio LIKE '$codigoDepartamento%' AND nombre_municipio LIKE '%$keywordMunicipio%'";
         $resMunicipios = mysqli_query($linkbd, $sqlMunicipios);
@@ -101,7 +101,7 @@
     if ($action == "centroPoblados") {
 
         $codigoMunicipio = $_GET['municipio'];
-        $centrosPoblados = array();
+        $centrosPoblados = [];
 
         $sqlCentroPoblado = "SELECT DISTINCT codigo_centro_poblado, nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado LIKE '$codigoMunicipio%'";
         $resCentroPoblado = mysqli_query($linkbd, $sqlCentroPoblado);
@@ -117,7 +117,7 @@
 
         $keywordCentroPoblado = $_POST['keywordCentroPoblado'];
         $codigoMunicipio = $_GET['municipio'];
-        $centrosPoblados = array();
+        $centrosPoblados = [];
 
         $sqlCentroPoblado = "SELECT DISTINCT codigo_centro_poblado, nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado LIKE '$codigoMunicipio%' AND nombre_centro_poblado LIKE '%$keywordCentroPoblado%'";
         $resCentroPoblado = mysqli_query($linkbd, $sqlCentroPoblado);
@@ -153,7 +153,7 @@
 
     if ($action == "buscarBarrios") {
 
-        $barrios = array();
+        $barrios = [];
 
         $sqlBarrios = "SELECT id, nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE estado = 'S' ORDER BY id ASC";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
@@ -161,7 +161,7 @@
             
             $departamento = "";
             $municipio = "";
-            $datos = array();
+            $datos = [];
             $departamento = substr($rowBarrios[2], 0, 2);
             $municipio = substr($rowBarrios[2], 0, 5);
 
@@ -192,7 +192,7 @@
     if ($action == "filtrarBarrios") {
 
         $barrio = $_GET['barrio'];
-        $barrios = array();
+        $barrios = [];
 
         $sqlBarrios = "SELECT id, nombre, centro_poblado FROM srvbarrios WHERE estado = 'S' AND CONCAT_WS(' ', ID, nombre) LIKE '%$barrio%' ORDER BY id ASC";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
@@ -200,7 +200,7 @@
             
             $departamento = "";
             $municipio = "";
-            $datos = array();
+            $datos = [];
             $departamento = substr($rowBarrios[2], 0, 2);
             $municipio = substr($rowBarrios[2], 0, 5);
 

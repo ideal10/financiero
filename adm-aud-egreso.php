@@ -5,10 +5,10 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
-$_POST[oculto2] = $_GET[oculto2];
+$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -52,7 +52,7 @@ $_POST[oculto2] = $_GET[oculto2];
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>">
+		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>">
 		<table class='inicio' align='center'>
 			<tr>
 				<td colspan='6' class='titulos'>.: Buscar Egresos</td>
@@ -62,27 +62,27 @@ $_POST[oculto2] = $_GET[oculto2];
 				<td style="width:10%;">
 					<select name="anio" onchange="document.form2.submit()" style="width:100%;">
 						<option value="0">Seleccione...</option>
-						<option value="1" <?php if ($_POST[anio] == 1) echo 'selected="selected"'; ?>>2016</option>
-						<option value="2" <?php if ($_POST[anio] == 2) echo 'selected="selected"'; ?>>2015</option>
-						<option value="3" <?php if ($_POST[anio] == 3) echo 'selected="selected"'; ?>>2014</option>
+						<option value="1" <?php if ($_POST['anio'] == 1) echo 'selected="selected"'; ?>>2016</option>
+						<option value="2" <?php if ($_POST['anio'] == 2) echo 'selected="selected"'; ?>>2015</option>
+						<option value="3" <?php if ($_POST['anio'] == 3) echo 'selected="selected"'; ?>>2014</option>
 					</select>
 				</td>
 				<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Mes"); ?></td>
 				<td style="width:10%;">
 					<select name="mes" onchange="document.form2.submit()" style="width:100%;">
 						<option value="0">Todo</option>
-						<option value="1" <?php if ($_POST[mes] == 1) echo 'selected="selected"'; ?>>Enero</option>
-						<option value="2" <?php if ($_POST[mes] == 2) echo 'selected="selected"'; ?>>Febrero</option>
-						<option value="3" <?php if ($_POST[mes] == 3) echo 'selected="selected"'; ?>>Marzo</option>
-						<option value="4" <?php if ($_POST[mes] == 4) echo 'selected="selected"'; ?>>Abril</option>
-						<option value="5" <?php if ($_POST[mes] == 5) echo 'selected="selected"'; ?>>Mayo</option>
-						<option value="6" <?php if ($_POST[mes] == 6) echo 'selected="selected"'; ?>>Junio</option>
-						<option value="7" <?php if ($_POST[mes] == 7) echo 'selected="selected"'; ?>>Julio</option>
-						<option value="8" <?php if ($_POST[mes] == 8) echo 'selected="selected"'; ?>>Agosto</option>
-						<option value="9" <?php if ($_POST[mes] == 9) echo 'selected="selected"'; ?>>Septiembre</option>
-						<option value="10" <?php if ($_POST[mes] == 10) echo 'selected="selected"'; ?>>Octubre</option>
-						<option value="11" <?php if ($_POST[mes] == 11) echo 'selected="selected"'; ?>>Noviembre</option>
-						<option value="12" <?php if ($_POST[mes] == 12) echo 'selected="selected"'; ?>>Diciembre</option>
+						<option value="1" <?php if ($_POST['mes'] == 1) echo 'selected="selected"'; ?>>Enero</option>
+						<option value="2" <?php if ($_POST['mes'] == 2) echo 'selected="selected"'; ?>>Febrero</option>
+						<option value="3" <?php if ($_POST['mes'] == 3) echo 'selected="selected"'; ?>>Marzo</option>
+						<option value="4" <?php if ($_POST['mes'] == 4) echo 'selected="selected"'; ?>>Abril</option>
+						<option value="5" <?php if ($_POST['mes'] == 5) echo 'selected="selected"'; ?>>Mayo</option>
+						<option value="6" <?php if ($_POST['mes'] == 6) echo 'selected="selected"'; ?>>Junio</option>
+						<option value="7" <?php if ($_POST['mes'] == 7) echo 'selected="selected"'; ?>>Julio</option>
+						<option value="8" <?php if ($_POST['mes'] == 8) echo 'selected="selected"'; ?>>Agosto</option>
+						<option value="9" <?php if ($_POST['mes'] == 9) echo 'selected="selected"'; ?>>Septiembre</option>
+						<option value="10" <?php if ($_POST['mes'] == 10) echo 'selected="selected"'; ?>>Octubre</option>
+						<option value="11" <?php if ($_POST['mes'] == 11) echo 'selected="selected"'; ?>>Noviembre</option>
+						<option value="12" <?php if ($_POST['mes'] == 12) echo 'selected="selected"'; ?>>Diciembre</option>
 
 					</select>
 				</td>
@@ -97,25 +97,25 @@ $_POST[oculto2] = $_GET[oculto2];
 		// $row =mysql_fetch_row($r);
 		// $ntr=$row[0];
 
-		if ($_POST[anio] != 0) {
-			if ($_POST[anio] == 1) {
+		if ($_POST['anio'] != 0) {
+			if ($_POST['anio'] == 1) {
 				$fanio = 2016;
 			}
-			if ($_POST[anio] == 2) {
+			if ($_POST['anio'] == 2) {
 				$fanio = 2015;
 			}
-			if ($_POST[anio] == 3) {
+			if ($_POST['anio'] == 3) {
 				$fanio = 2014;
 			}
 		} else {
 			$fanio = 2016;
 		}
-		if ($_POST[mes] != 0) {
-			if ($_POST[mes] < 10) {
-				$fmes = "0" . $_POST[mes];
+		if ($_POST['mes'] != 0) {
+			if ($_POST['mes'] < 10) {
+				$fmes = "0" . $_POST['mes'];
 				$fimes = $fmes;
 			} else {
-				$fmes = $_POST[mes];
+				$fmes = $_POST['mes'];
 				$fimes = $fmes;
 			}
 		} else {
@@ -167,25 +167,25 @@ $_POST[oculto2] = $_GET[oculto2];
 		<div class="subpantallac5" style="height:30%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<table class='inicio' align='center'>
 				<?php
-				if ($_POST[anio] != 0) {
-					if ($_POST[anio] == 1) {
+				if ($_POST['anio'] != 0) {
+					if ($_POST['anio'] == 1) {
 						$fanio = 2016;
 					}
-					if ($_POST[anio] == 2) {
+					if ($_POST['anio'] == 2) {
 						$fanio = 2015;
 					}
-					if ($_POST[anio] == 3) {
+					if ($_POST['anio'] == 3) {
 						$fanio = 2014;
 					}
 				} else {
 					$fanio = 2016;
 				}
-				if ($_POST[mes] != 0) {
-					if ($_POST[mes] < 10) {
-						$fmes = "0" . $_POST[mes];
+				if ($_POST['mes'] != 0) {
+					if ($_POST['mes'] < 10) {
+						$fmes = "0" . $_POST['mes'];
 						$fimes = $fmes;
 					} else {
-						$fmes = $_POST[mes];
+						$fmes = $_POST['mes'];
 						$fimes = $fmes;
 					}
 				} else {

@@ -293,7 +293,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					$fechaf2 = $fechaFinal;
 					$f2 = mktime(0, 0, 0, $fec[1], $fec[0], $fec[2]);
 
-					$cuentav = array();
+					$cuentav = [];
 					$vncuenta = $_POST['ncuenta'];
 					$nconsolidado = '1';
 					$ntipocc = 'N';
@@ -397,18 +397,18 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$condicionIni = "AND cab.tipo_comp <> '7'";
 					}
 
-					$fechas = array();
-					$vtipocomps = array();
-					$tipocomps = array();
-					$ncomps = array();
-					$ccs = array();
-					$terceros = array();
-					$nterceros = array();
-					$detalles = array();
-					$saldanteriores = array();
-					$debitos = array();
-					$creditos = array();
-					$nuevosaldos = array();
+					$fechas = [];
+					$vtipocomps = [];
+					$tipocomps = [];
+					$ncomps = [];
+					$ccs = [];
+					$terceros = [];
+					$nterceros = [];
+					$detalles = [];
+					$saldanteriores = [];
+					$debitos = [];
+					$creditos = [];
+					$nuevosaldos = [];
 
 					if ($nresumido == 1) {
 						$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, 

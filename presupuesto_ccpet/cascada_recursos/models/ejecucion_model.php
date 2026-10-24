@@ -8,7 +8,7 @@
     class EjecucionModel extends Mysql{
         private $intVigencia;
         private $intMes;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
 
