@@ -706,7 +706,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							$totaldes = 0;
 							$iter = "zebra1";
 							$iter2 = "zebra2";
-							for ($x = 0; $x < count($_POST['dciiu']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dciiu']); $x++) {
 								echo "
 										<input type='hidden' name='dciiu[]' value='" . $_POST['dciiu'][$x] . "'/>
 										<input type='hidden' name='dnciiu[]' value='" . $_POST['dnciiu'][$x] . "'/>
@@ -1339,12 +1339,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								</script>";
 					}
 					//***********ALMACENAMIENTO DE LOS CIIU ************************
-					for ($x = 0; $x < count($_POST['dciiu']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dciiu']); $x++) {
 						$sqlr = "INSERT INTO tesoindustria_ciiu(id_industria, codigociiu, tarifa, ingreso, valor, estado, id, vigencia) VALUES  ('$idliquidacion', '" . $_POST['dciiu'][$x] . "', '" . $_POST['dtarifas'][$x] . "', '" . $_POST['dingresoact'][$x] . "', '" . $_POST['dvalores'][$x] . "', 'S', '$x', '" . $_POST['ageliquida'] . "')";
 						mysqli_query($linkbd, $sqlr);
 					}
 					//***********ALMACENAMIENTO DESCUENTOS ************************
-					for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$consecsan = selconsecutivo("tesoindustria_san", "idsanciones");
 						$sqlr = "INSERT INTO tesoindustria_san(idsanciones, id_industria, ddescuentos, dndescuentos, dporcentajes,ddesvalores, estado) VALUES  ('$consecsan', '$idliquidacion', '" . $_POST['ddescuentos'][$x] . "', '" . $_POST['dndescuentos'][$x] . "', '" . $_POST['dporcentajes'][$x] . "', '" . $_POST['ddesvalores'][$x] . "', 'S')";
 						mysqli_query($linkbd, $sqlr);

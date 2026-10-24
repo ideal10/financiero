@@ -368,7 +368,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								document.form2.cuenta.focus();	
 							</script>";
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "<tr>
 									<td class='saludo2'>
 										<input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='80' readonly>
@@ -396,9 +396,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			mysqli_query($linkbd, $sqlr);
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			echo count($_POST['dcuentas']);
+			echo count((array) $_POST['dcuentas']);
 			//************** modificacion del presupuesto **************
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				$sqlr = "insert into tesobancosctas (cuenta,tercero,ncuentaban,tipo,estado) values('" . $_POST['dcuentas'][$x] . "','$_POST[tercero]','" . $_POST['dcbs'][$x] . "','" . $_POST['dtcuentas'][$x] . "','S')";
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "

@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -308,7 +308,7 @@ date_default_timezone_set("America/Bogota");
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			//************** modificacion del presupuesto **************
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				$sqlr = "insert into tesobancosctas (cuenta,tercero,ncuentaban,tipo,estado) values('" . $_POST['dcuentas'][$x] . "','$_POST[tercero]','" . $_POST['dcbs'][$x] . "','" . $_POST['dtcuentas'][$x] . "','S')";
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "

@@ -446,7 +446,7 @@ ini_set('max_execution_time', 3600);
 				if (mysqli_query($linkbd, $sqlr)) {
 					$id = $idtabla;
 					echo "<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-					$conta = count($_POST['conexogena']);
+					$conta = count((array) $_POST['conexogena']);
 					for ($x = 0; $x < $conta; $x++) {
 						$sqlr = "INSERT INTO exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) VALUES ($id,'" . $_POST['conexogena'][$x] . "','" . $_POST['egresos'][$x] . "','" . $_POST['ordenes'][$x] . "','" . $_POST['fechas'][$x] . "','" . $_POST['terceros'][$x] . "','" . $_POST['conceptos'][$x] . "','" . $_POST['valoresb'][$x] . "','" . $_POST['valores'][$x] . "','" . $_POST['valoresiv'][$x] . "','" . $_POST['estados'][$x] . "', '" . $_POST['tipo'][$x] . "')";
 						mysqli_query($linkbd, $sqlr);

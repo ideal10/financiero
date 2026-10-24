@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				if (isset($_POST['dcoding'])) {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						echo "
 								<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'/>
 								<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'/>
@@ -534,7 +534,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
 				if ($_POST['causacion'] != '2') {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "') ";
 						$resi = mysqli_query($linkbd, $sqlri);
@@ -570,7 +570,7 @@ date_default_timezone_set("America/Bogota");
 				//************ insercion de cabecera recaudos ************
 
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado,fuente,cc) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S','" . $_POST['dfuente'][$x] . "','" . $_POST['dcc'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						//mysqli_query($linkbd, $sqlr);

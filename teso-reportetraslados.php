@@ -120,7 +120,7 @@ session_start();
         <a href="teso-reportetraslados.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo" /></a>
         <a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar" /> </a>
         <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar" /></a>
-        <a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reportetraslados.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" alt="csv" title="csv"></a>
+        <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "-reportetraslados.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" alt="csv" title="csv"></a>
         <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
       </td>
     </tr>
@@ -138,14 +138,14 @@ session_start();
             <td width="179"><input name="numero" type="text" value="" size="15">
             </td>
             <td width="131" class="saludo1">Fecha Inicial: </td>
-            <td width="131"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+            <td width="131"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
               <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
             </td>
             <td width="147" class="saludo1">Fecha Final: </td>
-            <td width="149"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+            <td width="149"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
               <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
             </td>
-            <input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+            <input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
           </tr>
         </table>
         <?php
@@ -155,16 +155,16 @@ session_start();
       <div class="subpantallap">
         <?php
         $oculto = $_POST['oculto'];
-        if ($_POST[oculto]) {
+        if ($_POST['oculto']) {
           $linkbd = conectar_bd();
           $crit1 = " ";
           $crit2 = " ";
-          if ($_POST[numero] != "")
-            $crit1 = " and tesotraslados_cab.id_consignacion like '%" . $_POST[numero] . "%' ";
-          if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+          if ($_POST['numero'] != "")
+            $crit1 = " and tesotraslados_cab.id_consignacion like '%" . $_POST['numero'] . "%' ";
+          if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+            preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaini'], $fecha);
             $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+            preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechafin'], $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             $crit2 = " and tesotraslados_cab.fecha between '$fechai' and '$fechaf'  ";
           }
@@ -175,7 +175,7 @@ session_start();
           $resp = mysql_query($sqlr, $linkbd);
           $ntr = mysql_num_rows($resp);
           $con = 1;
-          $namearch = "archivos/" . $_SESSION[usuario] . "-reportetraslados.csv";
+          $namearch = "archivos/" . $_SESSION['usuario'] . "-reportetraslados.csv";
           $Descriptor1 = fopen($namearch, "w+");
           fputs($Descriptor1, "TRASLADO;FECHA;CONCEPTO TRASLADO;BANCO ORIGEN;CUENTA ORIGEN;BANCO DESTINO;CUENTA DESTINO;VALOR;ESTADO\r\n");
           echo "<table class='inicio' align='center' ><tr><td colspan='9' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='9'>Traslados Encontrados: $ntr</td></tr><tr><td width='3%' class='titulos2'>No Traslado</td><td class='titulos2' width='8%'>Fecha</td><td class='titulos2'>Concepto Traslado</td><td class='titulos2'>Banco Origen</td><td class='titulos2'>Cuenta Origen</td><td class='titulos2'>Banco Destino</td><td class='titulos2'>Cuenta Destino</td><td class='titulos2'>Valor</td><td width='5%' class='titulos2'>Estado</td></tr>";

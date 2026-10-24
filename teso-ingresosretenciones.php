@@ -377,7 +377,7 @@ titlepag();
 					<?php
 					$totaldes = 0;
 					//		echo "v:".$_POST[valor];
-					for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'></td>";
 						echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
 					}
@@ -437,7 +437,7 @@ titlepag();
 						$_POST['mdctas'] = array();
 						$totalpagar = 0;
 						//**** buscar movimientos
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$tm = strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********
 							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
@@ -572,7 +572,7 @@ titlepag();
 						// echo "<br>c...".count($_POST[mddescuentos]);		 
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							// echo "<br>".count($_POST[mddescuentos]);		 
 							echo "
 		 <tr class=$iter>
@@ -629,7 +629,7 @@ titlepag();
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd, $sqlr);
 						//echo "<br>C:".count($_POST[mddescuentos]);
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['mddesvalores'][$x] . ",0,'1','" . $vigusu . "')";
 							//	echo "$sqlr <br>";
 							mysqli_query($linkbd, $sqlr);

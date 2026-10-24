@@ -355,7 +355,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 
 					echo "
 

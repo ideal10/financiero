@@ -353,7 +353,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     echo "
 							<tr class='$iter'>
 								<td><input type='text' name='dccs[]' value='" . $_POST['dccs'][$x] . "' readonly class='inpnovisibles'  style='width:100%'/></td>
@@ -411,7 +411,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 $idcomp = mysqli_insert_id($linkbd);
                 echo "<input type='hidden' name='ncomp' value='$idcomp'>";
                 //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     //**** consignacion  BANCARIA*****
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $consec','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
                     mysqli_query($linkbd, $sqlr);
@@ -424,7 +424,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 mysqli_query($linkbd, $sqlr);
                 $idconsig = mysqli_insert_id($linkbd);
                 //************** insercion de consignaciones **************
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                     $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago, cheque,valor,estado) values($idconsig,'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
                     if (!mysqli_query($linkbd, $sqlr)) {
                         echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";

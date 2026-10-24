@@ -629,7 +629,7 @@
 									<?php
 									$totaldes = 0;
 									if (isset($_POST['ddescuentosRet'])) {
-										for ($x = 0; $x < count($_POST['ddescuentosRet']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['ddescuentosRet']); $x++) {
 											echo "
 														<input type='hidden' name='dndescuentosRet[]' value='" . $_POST['dndescuentosRet'][$x] . "'>
 														<input type='hidden' name='ddescuentosRet[]' value='" . $_POST['ddescuentosRet'][$x] . "' >
@@ -800,7 +800,7 @@
 
 
 
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 								//**********
 								echo "<tr>
@@ -901,7 +901,7 @@
 									$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ({$_POST['idcomp']}, 15, '$fechaf', '{$_POST['concepto']}', 0, $totalpagar, $totalpagar, 0, 1)";
 									mysqli_query($linkbd, $sqlr);
 									$cuentaDebRete = '';
-									for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 										$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
@@ -921,7 +921,7 @@
 									}
 									// Retenciones
 									$cc = $_POST['cc'];
-									$cantDescuentos = count($_POST['ddescuentosRet']);
+									$cantDescuentos = count((array) $_POST['ddescuentosRet']);
 									for ($x = 0; $x < $cantDescuentos; $x++) {
 										$dd = $_POST['ddescuentosRet'][$x];
 										$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";

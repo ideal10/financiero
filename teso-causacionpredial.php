@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $_POST['vigencias'] . "-01-15";
 
 			$maximo = 0;
-			$numecomp = round(count($_POST['codcatastral']) / 40, 0);
+			$numecomp = round(count((array) $_POST['codcatastral']) / 40, 0);
 
 			$numecomp = $numecomp + 1;
 			$np1 = 0;

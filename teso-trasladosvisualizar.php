@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dtipotraslado']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dtipotraslado']); $x++) {
                     switch ($_POST['dtipotraslado'][$x]) {
                         case "INT":
                             $tipotraslado = 'Interno';

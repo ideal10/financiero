@@ -77,8 +77,8 @@
 	
 		$objWorksheet->fromArray(array(utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')),NULL,'A3');
 
-		if (count($_POST['codigo'])>0) {
-			for ($i=0; $i < count($_POST['codigo']); $i++) 
+		if (count((array) $_POST['codigo'])>0) {
+			for ($i=0; $i < count((array) $_POST['codigo']); $i++) 
 			{ 
 				$x=$i+4;
 				

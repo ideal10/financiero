@@ -5,7 +5,7 @@ require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -295,7 +295,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<a href="teso-reportepredios.php" class="mgbt"> <img src="imagenes/buscad.png" alt="Buscar" title="Buscar" /></a>
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a>
-				<a href="#" <?php if ($_POST[oculto] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"> <img src="imagenes/print.png" alt="Buscar" title="Imprimir" /></a>
+				<a href="#" <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"> <img src="imagenes/print.png" alt="Buscar" title="Imprimir" /></a>
 				<a href="#" target="_blank" onClick="excel()" class="mgbt"><img src="imagenes/csv.png" alt="csv" title="csv"></a>
 				<a href="teso-informespredios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
@@ -304,15 +304,15 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = $_SESSION[vigencia];
-			$vact = $_SESSION[vigencia];
-			$_POST[fechaact]  = date("d/m/Y");
+			$vigencia = $_SESSION['vigencia'];
+			$vact = $_SESSION['vigencia'];
+			$_POST['fechaact']  = date("d/m/Y");
 			$sql = "SELECT MAX(codigo_factura) FROM tesofacturacion";
 			$res = mysql_query($sql, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[codigo] = $row[0] + 1;
-			if (empty($_POST[tipomovimiento])) {
-				$_POST[tipomovimiento] = "101";
+			$_POST['codigo'] = $row[0] + 1;
+			if (empty($_POST['tipomovimiento'])) {
+				$_POST['tipomovimiento'] = "101";
 			}
 
 			?>
@@ -326,7 +326,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<td class="titulos" style="width:100%;">.: Tipo de Movimiento
 							<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;">
 								<?php
-								$user = $_SESSION[cedulausu];
+								$user = $_SESSION['cedulausu'];
 								$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 								$res = mysql_query($sql, $linkbd);
 								$num = mysql_num_rows($res);
@@ -334,7 +334,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 									$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='1' OR id='3')";
 									$resp = mysql_query($sqlr, $linkbd);
 									while ($row = mysql_fetch_row($resp)) {
-										if ($_POST[tipomovimiento] == $row[0] . $row[1]) {
+										if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 											echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 										} else {
 											echo "<option value='$row[0]$row[1]'>$row[0]$row[1]-$row[2]</option>";
@@ -344,7 +344,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 									$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='THA' ";
 									$res = mysql_query($sql, $linkbd);
 									while ($row = mysql_fetch_row($res)) {
-										if ($_POST[tipomovimiento] == $row[0]) {
+										if ($_POST['tipomovimiento'] == $row[0]) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
 											echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
@@ -368,19 +368,19 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					<tr>
 					<tr>
 						<td class="saludo3" style="width: 10%">Codigo: </td>
-						<td style="width:6%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo]; ?>" id="codigo" <?php if ($_POST[tipomovimiento] == "101") {
+						<td style="width:6%;"><input name="codigo" type="text" value="<?php echo $_POST['codigo']; ?>" id="codigo" <?php if ($_POST['tipomovimiento'] == "101") {
 																																		echo "style='width: 90%; ' readonly";
 																																	} else {
 																																		echo "style='width: 70%' onBlur='buscarProceso()' ";
-																																	} ?> /> <?php if ($_POST[tipomovimiento] != "101") {
+																																	} ?> /> <?php if ($_POST['tipomovimiento'] != "101") {
 																																				echo "<a href='#' onClick='' title='Buscar Proceso Prefacturacion'><img src='imagenes/find02.png' style='width:20px;'></a>";
 																																			} ?> </td>
-						<td class="saludo3" style="width: 10%"> <?php if ($_POST[tipomovimiento] == "101") {
+						<td class="saludo3" style="width: 10%"> <?php if ($_POST['tipomovimiento'] == "101") {
 																	echo "Fecha de facturacion:";
 																} else {
 																	echo "Fecha de reversion";
 																} ?></td>
-						<td style="width:13%;"><input name="fechaact" type="text" value="<?php echo $_POST[fechaact] ?>" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" readonly />&nbsp;<a style="cursor:pointer;" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
+						<td style="width:13%;"><input name="fechaact" type="text" value="<?php echo $_POST['fechaact'] ?>" id="fc_1198971545" title="DD/MM/YYYY" style="width:80%;" readonly />&nbsp;<a style="cursor:pointer;" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
 
 						<td class="saludo3" style="width: 10%">Zona: </td>
 						<td style="width: 15%">
@@ -390,7 +390,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							echo "<select name='zona' id='zona' style='width:95%'> ";
 							echo "<option value='' >Seleccione...</option>";
 							while ($rowz = mysql_fetch_row($resz)) {
-								if ($_POST[zona] == $rowz[0])
+								if ($_POST['zona'] == $rowz[0])
 									echo "<option value='$rowz[0]' SELECTED>$rowz[1]</option>";
 								else
 									echo "<option value='$rowz[0]'>$rowz[1]</option>";
@@ -409,67 +409,67 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</td>
 						<td>
 							<input type="button" name="buscar" value="  Buscar  " onClick="validar()" style="margin-left: 10%">
-							<input name="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>">
+							<input name="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>">
 						</td>
 					</tr>
 				</table>
 				<?php
-				if ($_POST[buscaproc] == "1") {
+				if ($_POST['buscaproc'] == "1") {
 
-					$_POST[codcatastral]  = array();
-					$_POST[terceros] = array();
-					$_POST[nterceros] = array();
-					$_POST[predial] = array();
-					$_POST[ambiental] = array();
-					$_POST[bomberil] = array();
-					$_POST[total] = array();
-					$_POST[rangovig] = array();
-					$_POST[tipo] = array();
+					$_POST['codcatastral']  = array();
+					$_POST['terceros'] = array();
+					$_POST['nterceros'] = array();
+					$_POST['predial'] = array();
+					$_POST['ambiental'] = array();
+					$_POST['bomberil'] = array();
+					$_POST['total'] = array();
+					$_POST['rangovig'] = array();
+					$_POST['tipo'] = array();
 
 					$sql = "SELECT rangovigencia,codcatastral,predial,bomberil,ambiental,valortotal,tercero,tipo FROM tesofacturacion_det WHERE codigo_factura='$_POST[codigo]'  ";
 					$res = mysql_query($sql, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						$_POST[rangovig][] = $row[0];
-						$_POST[codcatastral][] = $row[1];
-						$_POST[predial][] = $row[2];
-						$_POST[bomberil][] = $row[3];
-						$_POST[ambiental][] = $row[4];
-						$_POST[total][] = $row[5];
-						$_POST[terceros][] = $row[6];
-						$_POST[nterceros][] = buscatercero($row[6]);
-						$_POST[tipo][] = $row[7];
+						$_POST['rangovig'][] = $row[0];
+						$_POST['codcatastral'][] = $row[1];
+						$_POST['predial'][] = $row[2];
+						$_POST['bomberil'][] = $row[3];
+						$_POST['ambiental'][] = $row[4];
+						$_POST['total'][] = $row[5];
+						$_POST['terceros'][] = $row[6];
+						$_POST['nterceros'][] = buscatercero($row[6]);
+						$_POST['tipo'][] = $row[7];
 					}
-					$_POST[buscaproc] = "";
+					$_POST['buscaproc'] = "";
 				}
 
 				?>
 
 				<!-- Variables Ocultas Necesarias para ejecutar el metodo de funciones.inc -->
-				<input type="hidden" name="basepredial" id="basepredial" value="<?php echo $_POST[basepredial]; ?>" />
-				<input type="hidden" name="basepredialamb" id="basepredialamb" value="<?php echo $_POST[basepredialamb]; ?>" />
-				<input type="hidden" name="aplicapredial" id="aplicapredial" value="<?php echo $_POST[aplicapredial]; ?>" />
-				<input type="hidden" name="vigmaxdescint" id="vigmaxdescint" value="<?php echo $_POST[vigmaxdescint]; ?>" />
-				<input type="hidden" name="porcdescint" id="porcdescint" value="<?php echo $_POST[porcdescint]; ?>" />
-				<input type="hidden" name="aplicadescint" id="aplicadescint" value="<?php echo $_POST[aplicadescint]; ?>" />
-				<input type="hidden" name="fecha" id="fecha" value="<?php echo $_POST[fecha]; ?>" />
-				<input type="hidden" name="fechaav" id="fechaav" value="<?php echo $_POST[fechaav]; ?>" />
-				<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]; ?>" />
-				<input type="hidden" name="tasamora" id="tasamora" value="<?php echo $_POST[tasamora]; ?>" />
-				<input type="hidden" name="tasa" id="tasa" value="<?php echo $_POST[tasa]; ?>" />
-				<input type="hidden" name="descuento" id="descuento" value="<?php echo $_POST[descuento]; ?>" />
-				<input type="hidden" name="catastral" id="catastral" value="<?php echo $_POST[catastral]; ?>" />
-				<input type="hidden" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]; ?>" />
-				<input type="hidden" name="tercero" id="tercero" value="<?php echo $_POST[tercero]; ?>" />
-				<input type="hidden" name="direccion" id="direccion" value="<?php echo $_POST[direccion]; ?>" />
-				<input type="hidden" name="avaluo2" id="avaluo2" value="<?php echo $_POST[avaluo2]; ?>" />
-				<input type="hidden" name="vavaluo" id="vavaluo" value="<?php echo $_POST[vavaluo]; ?>" />
-				<input type="hidden" name="tipop" id="tipop" value="<?php echo $_POST[tipop]; ?>" />
-				<input type="hidden" name="rangos" id="rangos" value="<?php echo $_POST[rangos]; ?>" />
-				<input type="hidden" name="estrato" id="estrato" value="<?php echo $_POST[estrato]; ?>" />
-				<input type="hidden" name="var1" id="var1" value="<?php echo $_POST[var1]; ?>" />
-				<input type="hidden" name="var2" id="var2" value="<?php echo $_POST[var2]; ?>" />
+				<input type="hidden" name="basepredial" id="basepredial" value="<?php echo $_POST['basepredial']; ?>" />
+				<input type="hidden" name="basepredialamb" id="basepredialamb" value="<?php echo $_POST['basepredialamb']; ?>" />
+				<input type="hidden" name="aplicapredial" id="aplicapredial" value="<?php echo $_POST['aplicapredial']; ?>" />
+				<input type="hidden" name="vigmaxdescint" id="vigmaxdescint" value="<?php echo $_POST['vigmaxdescint']; ?>" />
+				<input type="hidden" name="porcdescint" id="porcdescint" value="<?php echo $_POST['porcdescint']; ?>" />
+				<input type="hidden" name="aplicadescint" id="aplicadescint" value="<?php echo $_POST['aplicadescint']; ?>" />
+				<input type="hidden" name="fecha" id="fecha" value="<?php echo $_POST['fecha']; ?>" />
+				<input type="hidden" name="fechaav" id="fechaav" value="<?php echo $_POST['fechaav']; ?>" />
+				<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']; ?>" />
+				<input type="hidden" name="tasamora" id="tasamora" value="<?php echo $_POST['tasamora']; ?>" />
+				<input type="hidden" name="tasa" id="tasa" value="<?php echo $_POST['tasa']; ?>" />
+				<input type="hidden" name="descuento" id="descuento" value="<?php echo $_POST['descuento']; ?>" />
+				<input type="hidden" name="catastral" id="catastral" value="<?php echo $_POST['catastral']; ?>" />
+				<input type="hidden" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']; ?>" />
+				<input type="hidden" name="tercero" id="tercero" value="<?php echo $_POST['tercero']; ?>" />
+				<input type="hidden" name="direccion" id="direccion" value="<?php echo $_POST['direccion']; ?>" />
+				<input type="hidden" name="avaluo2" id="avaluo2" value="<?php echo $_POST['avaluo2']; ?>" />
+				<input type="hidden" name="vavaluo" id="vavaluo" value="<?php echo $_POST['vavaluo']; ?>" />
+				<input type="hidden" name="tipop" id="tipop" value="<?php echo $_POST['tipop']; ?>" />
+				<input type="hidden" name="rangos" id="rangos" value="<?php echo $_POST['rangos']; ?>" />
+				<input type="hidden" name="estrato" id="estrato" value="<?php echo $_POST['estrato']; ?>" />
+				<input type="hidden" name="var1" id="var1" value="<?php echo $_POST['var1']; ?>" />
+				<input type="hidden" name="var2" id="var2" value="<?php echo $_POST['var2']; ?>" />
 				<input type="hidden" name="contadorChecks" id="contadorChecks" value="0" />
-				<input type="hidden" name="buscaproc" id="buscaproc" value="<?php echo $_POST[buscaproc]; ?>" />
+				<input type="hidden" name="buscaproc" id="buscaproc" value="<?php echo $_POST['buscaproc']; ?>" />
 
 				<div class="subpantallac" style="height:50%; overflow-x:hidden;">
 					<table class="inicio">
@@ -477,7 +477,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							<td class="titulos" colspan="16">Predios Encontrados</td>
 						</tr>
 						<tr>
-							<td class='titulos2'><input type="checkbox" name="todos" id="todos" onClick="seleccionarTodos(this)" <?php if (!empty($_POST[todos])) {
+							<td class='titulos2'><input type="checkbox" name="todos" id="todos" onClick="seleccionarTodos(this)" <?php if (!empty($_POST['todos'])) {
 																																		echo "CHECKED";
 																																	} ?> /></td>
 							<td class='titulos2'><img src='imagenes/plus.gif'></td>
@@ -513,25 +513,25 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<?php
 						ini_set('max_execution_time', 7200);
 
-						if (empty($_POST[totpredial])) {
-							$_POST[totpredial] = 0;
+						if (empty($_POST['totpredial'])) {
+							$_POST['totpredial'] = 0;
 						}
 
-						if (empty($_POST[totambiental])) {
-							$_POST[totambiental] = 0;
+						if (empty($_POST['totambiental'])) {
+							$_POST['totambiental'] = 0;
 						}
 
-						if (empty($_POST[totbomberil])) {
-							$_POST[totbomberil] = 0;
+						if (empty($_POST['totbomberil'])) {
+							$_POST['totbomberil'] = 0;
 						}
 
-						if (empty($_POST[totalpred])) {
-							$_POST[totalpred] = 0;
+						if (empty($_POST['totalpred'])) {
+							$_POST['totalpred'] = 0;
 						}
-						if ($_POST[oculto] == 1) {
+						if ($_POST['oculto'] == 1) {
 							$np = 0;
 							$anoact = date("Y") - 1;
-							if ($_POST[tipomovimiento] == "101") {
+							if ($_POST['tipomovimiento'] == "101") {
 								$sqlr = "select tesopredios.cedulacatastral from tesopredios where tesopredios.estado!='N' AND tesopredios.tipo='$_POST[tipo]' AND tesopredios.zona='$_POST[zona]' AND tesopredios.estado!='N' AND (EXISTS (SELECT 1 FROM tesoprediosavaluos WHERE tesoprediosavaluos.codigocatastral = tesopredios.cedulacatastral AND tesoprediosavaluos.vigencia='$anoact' AND tesoprediosavaluos.pago='S' AND tesoprediosavaluos.estado!='N' ) OR EXISTS (SELECT 1 FROM tesoacuerdopredial WHERE tesoacuerdopredial.codcatastral = tesopredios.cedulacatastral AND tesoacuerdopredial.estado!='N')) GROUP BY tesopredios.cedulacatastral HAVING tesopredios.cedulacatastral!='' LIMIT 0,100";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res)) {
@@ -568,7 +568,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 											$sqlvig = "SELECT CONCAT(MIN(vigencia),'-',MAX(vigencia)) FROM tesoprediosavaluos WHERE codigocatastral='$row[0]' AND pago='N' ";
 											$resvig = mysql_query($sqlvig, $linkbd);
 											$rangovigencia = mysql_fetch_row($resvig);
-											if (!empty($_POST[seleccion][$np])) {
+											if (!empty($_POST['seleccion'][$np])) {
 												$checked = "CHECKED";
 											}
 											echo "<tr class='saludo3'>
@@ -599,10 +599,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 									}
 								}
 							} else {
-								for ($i = 0; $i < count($_POST[codcatastral]); $i++) {
+								for ($i = 0; $i < count((array) $_POST['codcatastral']); $i++) {
 
-									$arregloFinal = generaReporteSinPagos($_POST[codcatastral][$i], $vigencia);
-									$codcasarr = explode("-", limpiaNumero($_POST[codcatastral][$i]));
+									$arregloFinal = generaReporteSinPagos($_POST['codcatastral'][$i], $vigencia);
+									$codcasarr = explode("-", limpiaNumero($_POST['codcatastral'][$i]));
 									$codcas = $codcasarr[0];
 									$numceros = $codcasarr[1];
 									echo "<tr class='saludo3'>
@@ -612,15 +612,15 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 											<img id='img" . $i . "' src='imagenes/plus.gif'>
 										</a>
 									</td>
-									<td><input type='hidden' class='inpnovisibles' name='rangovig[]' value='" . $_POST[rangovig][$i] . "' readonly/>" . $_POST[rangovig][$i] . "</td>
-									<td><input type='hidden' name='codcatastral[]' value='" . $_POST[codcatastral][$i] . "'/>" . $_POST[codcatastral][$i] . "</td>
-									<td><input type='hidden' name='terceros[]' value='" . $_POST[terceros][$i] . "'/>" . $_POST[terceros][$i] . "</td>
-									<td><input type='hidden' name='nterceros[]' value='" . $_POST[nterceros][$i] . "'/>" . $_POST[nterceros][$i] . "</td>
-									<td><input type='hidden' name='tipo[]' value='" . $_POST[tipo][$i] . "'/>" . $_POST[tipo][$i] . "</td>
-									<td width='10%'><input type='text' class='inpnovisibles' name='predial[]' value='" . $_POST[predial][$i] . "' readonly/></td>
-									<td width='10%'><input type='text' class='inpnovisibles' name='bomberil[]' value='" . $_POST[bomberil][$i] . "' readonly/></td>
-									<td width='10%'><input type='text' class='inpnovisibles' name='ambiental[]' value='" . $_POST[ambiental][$i] . "' readonly/></td>
-									<td width='10%'><input type='text' class='inpnovisibles' name='total[]' value='" . $_POST[total][$i] . "' readonly/></td>
+									<td><input type='hidden' class='inpnovisibles' name='rangovig[]' value='" . $_POST['rangovig'][$i] . "' readonly/>" . $_POST['rangovig'][$i] . "</td>
+									<td><input type='hidden' name='codcatastral[]' value='" . $_POST['codcatastral'][$i] . "'/>" . $_POST['codcatastral'][$i] . "</td>
+									<td><input type='hidden' name='terceros[]' value='" . $_POST['terceros'][$i] . "'/>" . $_POST['terceros'][$i] . "</td>
+									<td><input type='hidden' name='nterceros[]' value='" . $_POST['nterceros'][$i] . "'/>" . $_POST['nterceros'][$i] . "</td>
+									<td><input type='hidden' name='tipo[]' value='" . $_POST['tipo'][$i] . "'/>" . $_POST['tipo'][$i] . "</td>
+									<td width='10%'><input type='text' class='inpnovisibles' name='predial[]' value='" . $_POST['predial'][$i] . "' readonly/></td>
+									<td width='10%'><input type='text' class='inpnovisibles' name='bomberil[]' value='" . $_POST['bomberil'][$i] . "' readonly/></td>
+									<td width='10%'><input type='text' class='inpnovisibles' name='ambiental[]' value='" . $_POST['ambiental'][$i] . "' readonly/></td>
+									<td width='10%'><input type='text' class='inpnovisibles' name='total[]' value='" . $_POST['total'][$i] . "' readonly/></td>
 								</tr>
 								<tr>
 									<td align='center'></td>
@@ -641,10 +641,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					<table class="inicio">
 						<tr class="saludo3">
 							<td width="60%"></td>
-							<td width="10%"><input type="text" id="totpredial" name="totpredial" value="<?php echo $_POST[totpredial]; ?>" readonly /></td>
-							<td width="10%"><input type="text" id="totbomberil" name="totbomberil" value="<?php echo $_POST[totbomberil]; ?>" readonly /></td>
-							<td width="10%"><input type="text" id="totambiental" name="totambiental" value="<?php echo $_POST[totambiental]; ?>" readonly /></td>
-							<td width="10%"><input type="text" id="totalpred" name="totalpred" value="<?php echo $_POST[totalpred]; ?>" readonly /></td>
+							<td width="10%"><input type="text" id="totpredial" name="totpredial" value="<?php echo $_POST['totpredial']; ?>" readonly /></td>
+							<td width="10%"><input type="text" id="totbomberil" name="totbomberil" value="<?php echo $_POST['totbomberil']; ?>" readonly /></td>
+							<td width="10%"><input type="text" id="totambiental" name="totambiental" value="<?php echo $_POST['totambiental']; ?>" readonly /></td>
+							<td width="10%"><input type="text" id="totalpred" name="totalpred" value="<?php echo $_POST['totalpred']; ?>" readonly /></td>
 						</tr>
 					</table>
 				</div>
@@ -657,22 +657,22 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 
 				<?php
 				//------- GUARDANDO DATOS
-				if ($_POST[oculto] == 2) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				if ($_POST['oculto'] == 2) {
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fecha = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					$user = $_SESSION[nickusu];
-					$vigencia = $_SESSION[vigencia];
-					$rangovigencias = $_POST[vigini] . " - " . $_POST[vigfin];
-					if ($_POST[tipomovimiento] == "101") {
-						$sql = "INSERT INTO tesofacturacion(codigo_factura, fecha_factura,totpredial,totbomberil,totambiental,valortotal,tipomov,usuario,vigencia,estado) VALUES ($_POST[codigo],'$fecha'," . $_POST[totpredial] . ", " . $_POST[totbomberil] . "," . $_POST[totambiental] . "," . $_POST[totalpred] . ",'" . $_POST[tipomovimiento] . "','$user','$vigencia','S')";
+					$user = $_SESSION['nickusu'];
+					$vigencia = $_SESSION['vigencia'];
+					$rangovigencias = $_POST['vigini'] . " - " . $_POST['vigfin'];
+					if ($_POST['tipomovimiento'] == "101") {
+						$sql = "INSERT INTO tesofacturacion(codigo_factura, fecha_factura,totpredial,totbomberil,totambiental,valortotal,tipomov,usuario,vigencia,estado) VALUES ($_POST[codigo],'$fecha'," . $_POST['totpredial'] . ", " . $_POST['totbomberil'] . "," . $_POST['totambiental'] . "," . $_POST['totalpred'] . ",'" . $_POST['tipomovimiento'] . "','$user','$vigencia','S')";
 
 						$res = mysql_query($sql, $linkbd);
 						if ($res) {
-							for ($i = 0; $i < count($_POST[seleccion]); $i++) {
+							for ($i = 0; $i < count((array) $_POST['seleccion']); $i++) {
 								try {
-									if (!empty($_POST[seleccion])) {
-										$codcatastral = $_POST[codcatastral][$i];
-										$sql = "INSERT INTO tesofacturacion_det (codigo_factura, rangovigencia, codcatastral, predial,bomberil,ambiental,valortotal) VALUES ($_POST[codigo],'" . $_POST[rangovig][$i] . "','" . $_POST[codcatastral][$i] . "','" . $_POST[predil][$i] . "','" . $_POST[bomberil][$i] . "','" . $_POST[ambiental][$i] . "','" . $_POST[total][$i] . "')";
+									if (!empty($_POST['seleccion'])) {
+										$codcatastral = $_POST['codcatastral'][$i];
+										$sql = "INSERT INTO tesofacturacion_det (codigo_factura, rangovigencia, codcatastral, predial,bomberil,ambiental,valortotal) VALUES ($_POST[codigo],'" . $_POST['rangovig'][$i] . "','" . $_POST['codcatastral'][$i] . "','" . $_POST['predil'][$i] . "','" . $_POST['bomberil'][$i] . "','" . $_POST['ambiental'][$i] . "','" . $_POST['total'][$i] . "')";
 										$res = mysql_query($sql, $linkbd);
 										if (!$res) {
 											echo "<script>despliegamodalm('visible','2','Error al insertar el registro $codcatastral'); </script>";
@@ -688,7 +688,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							}
 						}
 					} else {
-						$sql = "INSERT INTO tesofacturacion(codigo_factura, fecha_factura,rangovigencias,totpredial,totbomberil,totambiental,valortotal,tipomov,usuario,vigencia,estado) VALUES ($_POST[codigo],'$fecha','$rangovigencias',0, 0,0,0,'" . $_POST[tipomovimiento] . "','$user','$vigencia','R')";
+						$sql = "INSERT INTO tesofacturacion(codigo_factura, fecha_factura,rangovigencias,totpredial,totbomberil,totambiental,valortotal,tipomov,usuario,vigencia,estado) VALUES ($_POST[codigo],'$fecha','$rangovigencias',0, 0,0,0,'" . $_POST['tipomovimiento'] . "','$user','$vigencia','R')";
 						$res = mysql_query($sql, $linkbd);
 						if ($res) {
 							echo "<script>despliegamodalm('visible','2','Se ha reversado exitosamente el proceso'); </script>";
@@ -701,7 +701,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				function registrarDetallePredial($ind, $iddet)
 				{
 					global $linkbd;
-					$objunserializado = unserialize($_POST[serializados][$ind]);
+					$objunserializado = unserialize($_POST['serializados'][$ind]);
 					for ($i = 0; $i < count($objunserializado); $i++) {
 
 						$codcatastral = $objunserializado[$i]["catastro"];

@@ -154,7 +154,7 @@
 	$pdf->SetFont('helvetica','',8);
 	$pdf->ln(1);
 	$con=0;
-	while ($con<count($_POST['dcoding'][$con]))
+	while ($con<count((array) $_POST['dcoding'][$con]))
 	{	
 
 		if ($con%2==0)

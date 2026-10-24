@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 						$idcomp = mysqli_insert_id($linkbd);
 						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 							$resi = mysqli_query($linkbd, $sqlri);
@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 						//echo $sqlr;
 						//$idrec=mysql_insert_id();
 						//************** insercion de consignaciones **************
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							$sqlr = "insert into tesosinrecaudossp_det (id_recaudo,ingreso,valor,estado) values($consec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

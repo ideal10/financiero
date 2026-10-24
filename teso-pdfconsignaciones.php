@@ -143,7 +143,7 @@ EOD;
 	}
 	$pdf->AddPage();
 	$con=0;
-	while ($con<count($_POST['dccs']))
+	while ($con<count((array) $_POST['dccs']))
 	{	
 		if ($con%2==0) {$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}

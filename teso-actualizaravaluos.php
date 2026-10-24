@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 					$co = "zebra1";
 					$co2 = "zebra2";
 					$_POST['ultimo'] = '';
-					$tam = count($_POST['dvigencias']);
+					$tam = count((array) $_POST['dvigencias']);
 					for ($x = 0; $x < $tam; $x++) {
 						echo "
 									<tr>
@@ -448,7 +448,7 @@ date_default_timezone_set("America/Bogota");
 			require_once __DIR__ . '/vendor/autoload.php';
 			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php)');
 			//******crear y actualizar predio avaluos	
-			$tam = count($_POST['dvigencias']);
+			$tam = count((array) $_POST['dvigencias']);
 			$sql = "UPDATE tesopredios SET ha=$_POST[ha],met2=$_POST[mt2],areacon=$_POST[areac] WHERE cedulacatastral='" . $_POST['catastral'] . "' ";
 			mysqli_query($linkbd, $sql);
 			for ($x = 0; $x < $tam; $x++) {

@@ -427,7 +427,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$totaldes = 0;
 						//echo "v:".$_POST[valor];
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "<tr>
 								<td class='saludo2'>
 									<input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly>
@@ -497,7 +497,7 @@ date_default_timezone_set("America/Bogota");
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//**** buscar movimientos
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$tm = strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********
 							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {

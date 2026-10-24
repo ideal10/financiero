@@ -59,7 +59,7 @@
 	->setCellValue('G2', 'ESTADO');
 	
     $i=3;
-    for($xx=0; $xx<count($_POST['id_recaudo']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['id_recaudo']); $xx++)
     {
         if($_POST['estadoComp'][$xx]=='POR IDENTIFICAR')
         {

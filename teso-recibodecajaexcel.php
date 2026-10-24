@@ -84,7 +84,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
     $i=4;
 
-    for($x = 0; $x < count($_POST['nreciboE']); $x++ )
+    for($x = 0; $x < count((array) $_POST['nreciboE']); $x++ )
     {
         $sqlr = "SELECT direccion FROM terceros WHERE cedulanit = '{$_POST['numContribuyenteE'][$x]}'";
 		$resp = mysqli_query($linkbd, $sqlr);

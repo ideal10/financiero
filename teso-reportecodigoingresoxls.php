@@ -78,7 +78,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST['item']);$x++)
+for($x=0;$x<count((array) $_POST['item']);$x++)
 {               
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['item'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['id_recibos'][$x]);

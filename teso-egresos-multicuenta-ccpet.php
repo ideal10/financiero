@@ -965,7 +965,7 @@ date_default_timezone_set("America/Bogota");
 																		$iter2=$aux; */
 								}
 
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									echo "
 												<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 												<input type='hidden' name='dregalias[]' value='" . $ar[0] . "'/>
@@ -1136,7 +1136,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['totalc'] = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								$chk = '';
 								$sqlrCuentaCont = "SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$_POST[orden]' AND rubro = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND codigo_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'"; //echo $sqlrCuentaCont."<br>";
 
@@ -1275,7 +1275,7 @@ date_default_timezone_set("America/Bogota");
 					$co = "saludo1a";
 					$co2 = "saludo2";
 					$valordiferencia = $totalegreso = $totalvsuma = 0;
-					for ($x = 0; $x < count($_POST['vterceroAux']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['vterceroAux']); $x++) {
 						echo "
 									<input type='hidden' name='vterceroAux[]' value='" . $_POST['vterceroAux'][$x] . "'/>
 									<input type='hidden' name='vnterceroAux[]' value='" . $_POST['vnterceroAux'][$x] . "'/>
@@ -1502,7 +1502,7 @@ date_default_timezone_set("America/Bogota");
 							$resp = mysqli_query($linkbd, $sqt);
 							$rw = mysqli_fetch_assoc($resp);
 
-							for ($j = 0; $j < count($_POST['dcuentas']); $j++) {
+							for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
 								if ($opcion == '2') {
 									$cantDescuentos = count($gdndescuentos);
 									for ($x = 0; $x < $cantDescuentos; $x++) {
@@ -1673,7 +1673,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 
-								$cantCuentas = count($_POST['dcuentas']);
+								$cantCuentas = count((array) $_POST['dcuentas']);
 								$cuentaResta = 0;
 								$vigusu = $_POST['vigencia'];
 								for ($x = 0; $x < $cantCuentas; $x++) {

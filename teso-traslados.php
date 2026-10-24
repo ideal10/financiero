@@ -839,7 +839,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$_POST['totalc'] = 0;
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						if ($_POST['dtipotraslado'][$x] == 1) {
 							$tipotraslado = 'Interno';
 							$nomdestino = '--';
@@ -931,7 +931,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 				if ($_POST['tipotras'] == '1') {
 					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$idtraslados', '$idcomp', '$fechaf', '{$_POST['vigencia']}', 'S', '{$_POST['concepto']}','{$_POST['dorigen']}', '201', '0', '', '$vusurio')";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						//**** consignacion  BANCARIA*****
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos'][$x]);
@@ -954,7 +954,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 							mysqli_query($linkbd, $sqlr);
 						}
 					}
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf','{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', {$_POST['dvalores'][$x]}, 'S','INT','','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							echo "
@@ -1003,7 +1003,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$sqlr = "UPDATE tesotraslados_cab SET id_destino = '{$_POST['tipotrasext']}', descripcion_rev = '$consecsal' WHERE id_consignacion = '$idtraslados'";
 					mysqli_query($linkbd, $sqlr);
 
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$debito = 0;
 						$credito = $_POST['dvalores'][$x];
 						$cuentaAux = '';
@@ -1029,7 +1029,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						mysqli_query($linkmulti, $sqlr);
 					}
 					//***************CREACION DE LA TABLA EN CTRASLADOS *********************
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";

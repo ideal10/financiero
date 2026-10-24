@@ -514,7 +514,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				if (isset($_POST['dcoding'])) {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						echo "
 									<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'/>
 									<input type='hidden' name='dfuente[]' value='" . $_POST['dfuente'][$x] . "'/>
@@ -584,7 +584,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				$cuentaCredito = '';
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlrGravado = "SELECT gravado FROM tesoingresos WHERE codigo='" . $_POST['dcoding'][$x] . "'";
 					$resGravado = mysqli_query($linkbd, $sqlrGravado);
 					$rowGravado = mysqli_fetch_row($resGravado);
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 				$idrec = mysqli_insert_id($linkbd);
 
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into tesorecaudos_det (id_recaudo,ingreso,valor,estado,fuente) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S','" . $_POST['dfuente'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						$e = mysqli_error($linkbd);

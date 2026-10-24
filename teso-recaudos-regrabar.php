@@ -165,20 +165,20 @@ session_start();
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
 			<?php
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 				$check1 = "checked";
 				$fec = date("d/m/Y");
-				$_POST[vigencia] = $vigencia;
+				$_POST['vigencia'] = $vigencia;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[cuentacaja] = $row[1];
+					$_POST['cuentacaja'] = $row[1];
 				}
 
 				$link = conectar_bd();
@@ -186,10 +186,10 @@ session_start();
 				$res = mysql_query($sqlr, $link);
 				//echo $sqlr;
 				$r = mysql_fetch_row($res);
-				$_POST[maximo] = $r[0];
-				$_POST[ncomp] = $_POST[maximo];
-				if ($_GET[idrec] != "") {
-					$_POST[ncomp] = $_GET[idrec];
+				$_POST['maximo'] = $r[0];
+				$_POST['ncomp'] = $_POST['maximo'];
+				if ($_GET['idrec'] != "") {
+					$_POST['ncomp'] = $_GET['idrec'];
 				}
 				$check1 = "checked";
 				$fec = date("d/m/Y");
@@ -199,48 +199,48 @@ session_start();
 				//$_POST[valorretencion]=0;
 				//$_POST[valoregreso]=0;
 				//$_POST[totaldes]=0;
-				$_POST[vigencia] = $vigusu;
-				$sqlr = "select * from tesorecaudos where id_recaudo=" . $_POST[ncomp];
+				$_POST['vigencia'] = $vigusu;
+				$sqlr = "select * from tesorecaudos where id_recaudo=" . $_POST['ncomp'];
 				//echo "$sqlr";
 				$res = mysql_query($sqlr, $linkbd);
 				$consec = 0;
 				while ($r = mysql_fetch_row($res)) {
-					$_POST[fecha] = $r[2];
-					$_POST[compcont] = $r[1];
+					$_POST['fecha'] = $r[2];
+					$_POST['compcont'] = $r[1];
 					$consec = $r[0];
-					$_POST[rp] = $r[4];
+					$_POST['rp'] = $r[4];
 				}
-				$_POST[idcomp] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				$_POST['idcomp'] = $consec;
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-				$_POST[fecha] = $fechaf;
+				$_POST['fecha'] = $fechaf;
 			}
 			$linkbd = conectar_bd();
 			$sqlr = "select *from tesorecaudos where tesorecaudos.id_recaudo=$_POST[idcomp] ";
 			//echo "$sqlr";
-			$_POST[encontro] = "";
+			$_POST['encontro'] = "";
 			$res = mysql_query($sqlr, $linkbd);
 			//  echo $sqlr;
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[concepto] = $row[6];
-				$_POST[valorecaudo] = $row[5];
-				$_POST[totalc] = $row[5];
-				$_POST[tercero] = $row[4];
-				$_POST[ntercero] = buscatercero($row[4]);
+				$_POST['concepto'] = $row[6];
+				$_POST['valorecaudo'] = $row[5];
+				$_POST['totalc'] = $row[5];
+				$_POST['tercero'] = $row[4];
+				$_POST['ntercero'] = buscatercero($row[4]);
 				//	 $_POST[idcomp]=$row[0];
-				$_POST[fecha] = $row[2];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				$_POST['fecha'] = $row[2];
+				preg_match("#([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})#", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-				$_POST[fecha] = $fechaf;
-				$_POST[valor] = 0;
-				$_POST[encontro] = 1;
-				$_POST[numerocomp] = $row[1];
+				$_POST['fecha'] = $fechaf;
+				$_POST['valor'] = 0;
+				$_POST['encontro'] = 1;
+				$_POST['numerocomp'] = $row[1];
 				if ($row[7] == 'S')
-					$_POST[estadoc] = 'ACTIVO';
+					$_POST['estadoc'] = 'ACTIVO';
 				if ($row[7] == 'P')
-					$_POST[estadoc] = 'PAGO';
+					$_POST['estadoc'] = 'PAGO';
 				if ($row[7] == 'N')
-					$_POST[estadoc] = 'ANULADO';
+					$_POST['estadoc'] = 'ANULADO';
 			}
 			/*$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='2' and EXTRACT(YEAR FROM fecha)=".$vigusu;
 	$res=mysql_query($sqlr,$linkbd);
@@ -251,7 +251,7 @@ session_start();
 	 }
 	 $consec+=1;*/
 
-			switch ($_POST[tabgroup1]) {
+			switch ($_POST['tabgroup1']) {
 				case 1:
 					$check1 = 'checked';
 					break;
@@ -270,26 +270,26 @@ session_start();
 					</tr>
 					<tr>
 						<td width="141" class="saludo1">Numero Liquidacion:</td>
-						<td width="209"><a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a><input name="idcomp" type="text" size="5" value="<?php echo $_POST[idcomp] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()"><input name="ncomp" type="hidden" value="<?php echo $_POST[ncomp] ?>"><a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> <input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente"><input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo"></td>
+						<td width="209"><a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a><input name="idcomp" type="text" size="5" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()"><input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp'] ?>"><a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> <input type="hidden" value="a" name="atras"><input type="hidden" value="s" name="siguiente"><input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo"></td>
 						<td class="saludo1">Fecha: </td>
-						<td width="224"><input name="fecha" type="text" onKeyDown="mascara(this,'/',patron,true)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[fecha] ?>" size="10" maxlength="10" readonly> </td>
+						<td width="224"><input name="fecha" type="text" onKeyDown="mascara(this,'/',patron,true)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['fecha'] ?>" size="10" maxlength="10" readonly> </td>
 						<td width="65" class="saludo1">Vigencia:</td>
 						<td width="42"><input type="text" id="vigencia" name="vigencia" size="8" onKeyPress="javascript:return solonumeros(event)"
-								onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia] ?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly> </td>
+								onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vigencia'] ?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly> </td>
 						<td width="78" class="saludo1">Estado</td>
-						<td width="84"><input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" size="15" readonly></td>
+						<td width="84"><input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" size="15" readonly></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Concepto Liquidacion:</td>
-						<td colspan="8"><input name="concepto" type="text" value="<?php echo $_POST[concepto] ?>" size="113" readonly></td>
+						<td colspan="8"><input name="concepto" type="text" value="<?php echo $_POST['concepto'] ?>" size="113" readonly></td>
 					</tr>
 					<tr>
 						<td class="saludo1">CC/NIT: </td>
-						<td><input name="tercero" type="text" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[tercero] ?>" size="20" readonly>
+						<td><input name="tercero" type="text" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero'] ?>" size="20" readonly>
 							<a href="#" onClick="mypop=window.open('terceros-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 						</td>
 						<td class="saludo1">Contribuyente:</td>
-						<td colspan="3"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero] ?>" size="55" onKeyUp="return tabular(event,this) " readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb] ?>"><input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct] ?>">
+						<td colspan="3"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero'] ?>" size="55" onKeyUp="return tabular(event,this) " readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb'] ?>"><input type="hidden" id="ct" name="ct" value="<?php echo $_POST['ct'] ?>">
 
 							<input type="hidden" value="1" name="oculto">
 						</td>
@@ -297,13 +297,13 @@ session_start();
 					</tr>
 					<tr>
 						<td class="saludo1">Cod Ingreso:</td>
-						<td><input name="codingreso" type="text" id="codingreso" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[codingreso] ?>" size="10" readonly>
+						<td><input name="codingreso" type="text" id="codingreso" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['codingreso'] ?>" size="10" readonly>
 							<a href="#" onClick="mypop=window.open('ingresos-ventana.php?ti=I&modulo=4','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0">
-								<input name="ningreso" type="text" id="ningreso" value="<?php echo $_POST[ningreso] ?>" size="40" readonly>
+								<input name="ningreso" type="text" id="ningreso" value="<?php echo $_POST['ningreso'] ?>" size="40" readonly>
 							</a>
 						</td>
 						<td class="saludo1" width="101">Valor:</td>
-						<td><input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valor] ?>" size="30" readonly></td>
+						<td><input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valor'] ?>" size="30" readonly></td>
 						<td colspan="2"><input type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"></td>
 					</tr>
 				</table>
@@ -311,14 +311,14 @@ session_start();
 					<?php
 					$linkbd = conectar_bd();
 					$sqlr = "select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idcomp] ";
-					$_POST[dcoding] = array();
-					$_POST[dncoding] = array();
-					$_POST[dvalores] = array();
+					$_POST['dcoding'] = array();
+					$_POST['dncoding'] = array();
+					$_POST['dvalores'] = array();
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						$_POST[dcoding][] = $row[2];
-						$_POST[dncoding][] = buscaingreso($row[2]);
-						$_POST[dvalores][] = $row[3];
+						$_POST['dcoding'][] = $row[2];
+						$_POST['dncoding'][] = buscaingreso($row[2]);
+						$_POST['dvalores'][] = $row[3];
 					}
 
 					?>
@@ -334,22 +334,22 @@ session_start();
 							<td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'></td>
 						</tr>
 						<?php
-						if ($_POST[elimina] != '') {
+						if ($_POST['elimina'] != '') {
 							//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
-							$posi = $_POST[elimina];
+							$posi = $_POST['elimina'];
 
-							unset($_POST[dcoding][$posi]);
-							unset($_POST[dncoding][$posi]);
-							unset($_POST[dvalores][$posi]);
-							$_POST[dcoding] = array_values($_POST[dcoding]);
-							$_POST[dncoding] = array_values($_POST[dncoding]);
-							$_POST[dvalores] = array_values($_POST[dvalores]);
+							unset($_POST['dcoding'][$posi]);
+							unset($_POST['dncoding'][$posi]);
+							unset($_POST['dvalores'][$posi]);
+							$_POST['dcoding'] = array_values($_POST['dcoding']);
+							$_POST['dncoding'] = array_values($_POST['dncoding']);
+							$_POST['dvalores'] = array_values($_POST['dvalores']);
 						}
-						if ($_POST[agregadet] == '1') {
-							$_POST[dcoding][] = $_POST[codingreso];
-							$_POST[dncoding][] = $_POST[ningreso];
-							$_POST[dvalores][] = $_POST[valor];
-							$_POST[agregadet] = 0;
+						if ($_POST['agregadet'] == '1') {
+							$_POST['dcoding'][] = $_POST['codingreso'];
+							$_POST['dncoding'][] = $_POST['ningreso'];
+							$_POST['dvalores'][] = $_POST['valor'];
+							$_POST['agregadet'] = 0;
 						?>
 							<script>
 								//document.form2.cuenta.focus();	
@@ -361,32 +361,32 @@ session_start();
 							</script>
 						<?php
 						}
-						$_POST[totalc] = 0;
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
-							echo "<tr><td class='saludo1'><input name='dcoding[]' value='" . $_POST[dcoding][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dncoding[]' value='" . $_POST[dncoding][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
-							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
-							$_POST[totalcf] = number_format($_POST[totalc], 2);
+						$_POST['totalc'] = 0;
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
+							echo "<tr><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
 						}
-						$resultado = convertir($_POST[totalc]);
-						$_POST[letras] = $resultado . " Pesos";
+						$resultado = convertir($_POST['totalc']);
+						$_POST['letras'] = $resultado . " Pesos";
 						echo "<tr><td></td><td class='saludo2'>Total</td><td class='saludo1'><input name='totalcf' type='text' value='$_POST[totalcf]' readonly><input name='totalc' type='hidden' value='$_POST[totalc]'></td></tr><tr><td class='saludo1'>Son:</td><td colspan='5' ><input name='letras' type='text' value='$_POST[letras]' size='90'></td></tr>";
 						?>
 					</table>
 				</div>
 				<?php
-				if ($_POST[oculto] == '2') {
+				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					/*	$p1=substr($_POST[fecha],0,2);
 	$p2=substr($_POST[fecha],3,2);
 	$p3=substr($_POST[fecha],6,4);
 	$fechaf=$p3."-".$p2."-".$p1;	*/
-					$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
+					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					if ($bloq >= 1) {
 						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 						//***busca el consecutivo del comprobante contable
-						if ($_POST[estadoc] == 'ANULADO') {
+						if ($_POST['estadoc'] == 'ANULADO') {
 							$sqlr = "update comprobante_cab set estado=0 where tipo_comp=2 and numerotipo=$_POST[idcomp]";
 							mysql_query($sqlr, $linkbd);
 							$sqlr = "update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=2 and numerotipo=$_POST[idcomp]";
@@ -400,9 +400,9 @@ session_start();
 							//***cabecera comprobante
 							//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
-								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia=$vigusu";
+								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 								$resi = mysql_query($sqlri, $linkbd);
 								//	echo "$sqlri <br>";	    
 								while ($rowi = mysql_fetch_row($resi)) {
@@ -413,14 +413,14 @@ session_start();
 									while ($rowc = mysql_fetch_row($resc)) {
 										$porce = $rowi[5];
 										if ($rowc[6] == 'S') {
-											$valordeb = $_POST[dvalores][$x] * ($porce / 100);
+											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
 											$valorcred = 0;
 										} else {
-											$valorcred = $_POST[dvalores][$x] * ($porce / 100);
+											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
 										}
 
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('2 $_POST[idcomp]','" . $rowc[4] . "','" . $_POST[tercero] . "','" . $rowc[5] . "','Causacion " . $_POST[dncoding][$x] . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST[vigencia] . "')";
+										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('2 $_POST[idcomp]','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Causacion " . $_POST['dncoding'][$x] . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
 										mysql_query($sqlr, $linkbd);
 										//echo "Conc: $sqlr <br>";
 									}

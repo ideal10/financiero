@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -74,7 +74,7 @@ date_default_timezone_set("America/Bogota");
 				<td style='width:20%'><input type="text" name="propietc" value="" style="width:95%"></td>
 				<td class="saludo1" style='width:10%'>Tipo:</td>
 				<td>
-					<select name="tipop" id="tipop" value="<?php echo $_POST[tipop]; ?>">
+					<select name="tipop" id="tipop" value="<?php echo $_POST['tipop']; ?>">
 						<option value="">Seleccione ...</option>
 						<?php
 						$linkbd = conectar_bd();
@@ -82,14 +82,14 @@ date_default_timezone_set("America/Bogota");
 						//ECHO "hola".$sql;
 						$result = mysql_query($sql, $linkbd);
 						$check = "";
-						if (isset($_POST[codigo])) {
-							if (!empty($_POST[codigo])) {
+						if (isset($_POST['codigo'])) {
+							if (!empty($_POST['codigo'])) {
 								$check = "SELECTED";
 							}
 						}
 						while ($row = mysql_fetch_array($result)) {
 							if (!empty($check)) {
-								if ($row[0] == $_POST[codigo]) {
+								if ($row[0] == $_POST['codigo']) {
 									echo "<option value='$row[0]' $check >$row[1]</option>";
 								} else {
 									echo "<option value='$row[0]'>$row[1]</option>";
@@ -101,7 +101,7 @@ date_default_timezone_set("America/Bogota");
 
 						?>
 					</select>
-					<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST[codigo]; ?>" />
+					<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST['codigo']; ?>" />
 				</td>
 				<input name="oculto" type="hidden" value="1">
 			</tr>
@@ -121,22 +121,22 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$crit1 = " ";
 				$crit2 = " ";
 				$crit3 = " ";
-				if ($_POST[codigoc] != "") {
-					$crit1 = "WHERE cedulacatastral like '%" . $_POST[codigoc] . "%' ";
+				if ($_POST['codigoc'] != "") {
+					$crit1 = "WHERE cedulacatastral like '%" . $_POST['codigoc'] . "%' ";
 				}
-				if ($_POST[propietc] != "") {
-					if ($_POST[codigoc] != "") {
-						$crit2 = "AND nombrepropietario like '%" . $_POST[propietc] . "%' ";
+				if ($_POST['propietc'] != "") {
+					if ($_POST['codigoc'] != "") {
+						$crit2 = "AND nombrepropietario like '%" . $_POST['propietc'] . "%' ";
 					} else {
-						$crit2 = "WHERE nombrepropietario like '%" . $_POST[propietc] . "%' ";
+						$crit2 = "WHERE nombrepropietario like '%" . $_POST['propietc'] . "%' ";
 					}
 				}
-				if ($_POST[tipop] != "") {
-					if (($_POST[codigoc] != "") || ($_POST[propietc] != "")) {
+				if ($_POST['tipop'] != "") {
+					if (($_POST['codigoc'] != "") || ($_POST['propietc'] != "")) {
 						$crit3 = "AND clasifica='$_POST[tipop]' ";
 					} else {
 						$crit3 = "WHERE clasifica='$_POST[tipop]' ";

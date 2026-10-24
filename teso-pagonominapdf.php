@@ -253,7 +253,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['decuentas']);$x++)
+	for($x=0;$x<count((array) $_POST['decuentas']);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}

@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -166,12 +166,12 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			$sql = "SELECT MAX(id) FROM zonas ";
 			$res = mysql_query($sql, $linkbd);
 			$numrows = mysql_fetch_row($res);
-			$_POST[codigo] = $numrows[0] + 1;
+			$_POST['codigo'] = $numrows[0] + 1;
 
-			if (!$_POST[oculto]) {
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			if (!$_POST['oculto']) {
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$fec = date("d/m/Y");
-				$_POST[vigencia] = $vigusu;
+				$_POST['vigencia'] = $vigusu;
 			}
 			?>
 			<form name="form2" method="post" action="">
@@ -182,14 +182,14 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					</tr>
 					<tr>
 						<td width="10%" class="saludo1">Codigo: </td>
-						<td width="10%"> <input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo] ?>" style="width:90%" onKeyPress="javascript:return solonumeros(event)" readonly> </td>
+						<td width="10%"> <input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" style="width:90%" onKeyPress="javascript:return solonumeros(event)" readonly> </td>
 						<td width="10%" class="saludo1">Nombre:</td>
-						<td width="15%"> <input name="nombre" id="nombre" type="text" value="<?php echo $_POST[nombre] ?>" style="width: 90%" /></td>
+						<td width="15%"> <input name="nombre" id="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" style="width: 90%" /></td>
 						<td width="10%" class="saludo1">Descripcion:</td>
-						<td width="35%"><input name="descripcion" id="descripcion" type="text" value="<?php echo $_POST[descripcion] ?>" style="width: 90%" placeholder="*** Opcional" /></td>
+						<td width="35%"><input name="descripcion" id="descripcion" type="text" value="<?php echo $_POST['descripcion'] ?>" style="width: 90%" placeholder="*** Opcional" /></td>
 					</tr>
 				</table>
-				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 				<input id="pac-input" class="controls" type="text" placeholder="Busqueda...">
 				<div id="map"></div>
 			</form>
@@ -202,7 +202,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			</div>
 
 			<?php
-			if ($_POST[oculto] == "2") {
+			if ($_POST['oculto'] == "2") {
 				$sql = "INSERT INTO zonas (nombre,descripcion,estado) VALUES ('$_POST[nombre]','$_POST[descripcion]','S')";
 				$res = mysql_query($sql, $linkbd);
 				if (!$res) {

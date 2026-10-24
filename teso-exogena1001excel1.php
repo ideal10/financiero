@@ -21,7 +21,7 @@
 	// Agregar Informacion
     $xy=4;
     
-    for ($x=0 ; $x < count($_POST[conexogena]) ; $x++)
+    for ($x=0 ; $x < count((array) $_POST['conexogena']) ; $x++)
 	{
 			
 			$filbor="A".$xy.":J".$xy;
@@ -35,16 +35,16 @@
 			-> setRGB ('000000');
 			$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 			$objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A".$xy, utf8_encode($_POST[conexogena][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("B".$xy, utf8_encode($_POST[egresos][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C".$xy, utf8_encode($_POST[ordenes][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("D".$xy, utf8_encode($_POST[fechas][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("E".$xy, utf8_encode($_POST[terceros][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("F".$xy, utf8_encode($_POST[conceptos][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("G".$xy, utf8_encode($_POST[valoresb][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("H".$xy, utf8_encode($_POST[valores][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("I".$xy, utf8_encode($_POST[valoresiv][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("J".$xy, utf8_encode($_POST[estados][$x]), PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("A".$xy, utf8_encode($_POST['conexogena'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("B".$xy, utf8_encode($_POST['egresos'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C".$xy, utf8_encode($_POST['ordenes'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("D".$xy, utf8_encode($_POST['fechas'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("E".$xy, utf8_encode($_POST['terceros'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("F".$xy, utf8_encode($_POST['conceptos'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("G".$xy, utf8_encode($_POST['valoresb'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("H".$xy, utf8_encode($_POST['valores'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("I".$xy, utf8_encode($_POST['valoresiv'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("J".$xy, utf8_encode($_POST['estados'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING);
 			$xy++;	
 	}
 	// Renombrar Hoja
@@ -53,7 +53,7 @@
 	$objPHPExcel->setActiveSheetIndex(0);
 	// Se modifican los encabezados del HTTP para indicar que se envia un archivo de Excel.
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST[vigencias].'.xlsx"');
+	header('Content-Disposition: attachment;filename="fmt1001_'.$_POST['vigencias'].'.xlsx"');
 	header('Cache-Control: max-age=0');
 	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 	$objWriter->save('php://output');

@@ -37,20 +37,20 @@
 	$linkbd=conectar_bd();
 	
 	
-	$varconta= count($_POST[dvigencias]);
+	$varconta= count((array) $_POST['dvigencias']);
 	$ejem=2;
 	$xx=1;
 	$i=3;
 	while ($xx < $varconta)
 		{
-			$sqlr="select distinct nombrepropietario from tesopredios where tesopredios.cedulacatastral=".$_POST[dcodcatas][$xx]." and tesopredios.estado='S'";
+			$sqlr="select distinct nombrepropietario from tesopredios where tesopredios.cedulacatastral=".$_POST['dcodcatas'][$xx]." and tesopredios.estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
 			$rp=mysql_fetch_row($resp);
 			$objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A".$i, str_pad($_POST[dcodcatas][$xx],10,"0", STR_PAD_LEFT), PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("A".$i, str_pad($_POST['dcodcatas'][$xx],10,"0", STR_PAD_LEFT), PHPExcel_Cell_DataType :: TYPE_STRING);
 			$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$rp[0]);
-			$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[dvigencias][$xx]);
-			$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[davaluos][$xx]);
+			$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['dvigencias'][$xx]);
+			$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['davaluos'][$xx]);
 			
 			$i++;
 			$xx++;

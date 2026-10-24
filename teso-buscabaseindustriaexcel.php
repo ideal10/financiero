@@ -69,7 +69,7 @@
 	->setCellValue('D2', 'FECHA')
 	->setCellValue('E2', 'ESTADO');
 	$i = 3;
-    for($xx=0; $xx<count($_POST['id']); $xx++){
+    for($xx=0; $xx<count((array) $_POST['id']); $xx++){
         if($_POST['estado'][$xx]=='N' || $_POST['estado'][$xx]=='R' || $_POST['estado'][$xx]==''){
 			$estadoContrato = 'ANULADO';
 		}else{

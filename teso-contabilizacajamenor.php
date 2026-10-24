@@ -286,7 +286,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$_POST['total'] = 0;
-				for ($x = 0; $x < count($_POST['acc']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['acc']); $x++) {
 					echo "
 							<input type='hidden' name='adetalle[]' value='" . $_POST['adetalle'][$x] . "'/>
 							<input type='hidden' name='acc[]' value='" . $_POST['acc'][$x] . "'/>
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysqli_query($linkbd_V7, $sqlr)) {
 					echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['acc']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['acc']); $x++) {
 						$sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado) VALUES ($_POST[codigo],'" . $_POST['tercero'] . "','" . $_POST['adetalle'][$x] . "','" . $_POST['acc'][$x] . "','" . $_POST['avalor'][$x] . "','" . $_POST['aiva'][$x] . "','1')";
 						if (!mysqli_query($linkbd_V7, $sqlr)) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";

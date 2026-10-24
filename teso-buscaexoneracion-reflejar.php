@@ -6,7 +6,7 @@ require "funciones.inc";
 setlocale(LC_ALL, "es_ES");
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 			</script>";
 	$gidcta = $_GET['idcta'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -126,27 +126,27 @@ date_default_timezone_set("America/Bogota");
 	<tr>
 		<td colspan="3" class="tablaprin">
 			<?php
-			if ($_GET[numpag] != "") {
-				$oculto = $_POST[oculto];
+			if ($_GET['numpag'] != "") {
+				$oculto = $_POST['oculto'];
 				if ($oculto != 2) {
-					$_POST[numres] = $_GET[limreg];
-					$_POST[numpos] = $_GET[limreg] * ($_GET[numpag] - 1);
-					$_POST[nummul] = $_GET[numpag] - 1;
+					$_POST['numres'] = $_GET['limreg'];
+					$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+					$_POST['nummul'] = $_GET['numpag'] - 1;
 				}
 			} else {
-				if ($_POST[nummul] == "") {
-					$_POST[numres] = 10;
-					$_POST[numpos] = 0;
-					$_POST[nummul] = 0;
+				if ($_POST['nummul'] == "") {
+					$_POST['numres'] = 10;
+					$_POST['numpos'] = 0;
+					$_POST['nummul'] = 0;
 				}
 			}
 			?>
 			<form name="form2" method="post" action="" action="teso-buscaexoneraciones.php">
 				<?php
-				if ($_POST[oculto] == "") {
-					$_POST[tabgroup1] = 1;
+				if ($_POST['oculto'] == "") {
+					$_POST['tabgroup1'] = 1;
 				}
-				switch ($_POST[tabgroup1]) {
+				switch ($_POST['tabgroup1']) {
 					case 1:
 						$check1 = 'checked';
 						break;
@@ -158,9 +158,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 				}
 				?>
-				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 
 				<table class="inicio" align="center">
 					<tr>
@@ -171,22 +171,22 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td style="width:3.5cm" class="saludo1">C&oacute;digo Catastral:</td>
 						<td style="width:70%">
-							<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST[nombre] ?>">
+							<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST['nombre'] ?>">
 							<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-							<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>">
-							<input type="hidden" name="var1" id="var1" value="<?php echo $_POST[var1] ?>" />
+							<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>">
+							<input type="hidden" name="var1" id="var1" value="<?php echo $_POST['var1'] ?>" />
 						</td>
 					</tr>
 				</table>
 				<form name="form2" method="post" action="cont-buscapagonomina-reflejar.php">
-					<?php if ($_POST[oculto] == "") {
-						$_POST[numres] = 10;
-						$_POST[numpos] = 0;
-						$_POST[nummul] = 0;
+					<?php if ($_POST['oculto'] == "") {
+						$_POST['numres'] = 10;
+						$_POST['numpos'] = 0;
+						$_POST['nummul'] = 0;
 					} ?>
-					<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-					<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-					<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+					<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+					<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+					<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 					<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 						<?php
 						$oculto = $_POST['oculto'];
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 						$resp = mysql_query($sqlr, $linkbd);
 						$ntr = mysql_num_rows($resp);
 						$con = 1;
-						if ($_POST[iddeshff] == 1) {
+						if ($_POST['iddeshff'] == 1) {
 							$tff01 = 10;
 							$tff02 = 11;
 						} else {
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = $iter2;
 							$iter2 = $aux;
 						}
-						if ($_POST[oculto] == 2) {
+						if ($_POST['oculto'] == 2) {
 
 							$linkbd = conectar_bd();
 							$sqlr = "select * from tesoexentos where id=$_POST[var1]";

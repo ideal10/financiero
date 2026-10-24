@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -93,13 +93,13 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:10%'>Tipo:</td>
 				<td>
-					<select name="tipop" id="tipop" value="<?php echo $_POST[tipop]; ?>">
+					<select name="tipop" id="tipop" value="<?php echo $_POST['tipop']; ?>">
 						<option value="">Seleccione ...</option>
 						<option value="si">Estratificado</option>
 						<option value="no">No estratificado</option>
 						<option value="todos">Todos</option>
 					</select>
-					<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST[codigo]; ?>" />
+					<input type="hidden" name='codigo' id="codigo" value="<?php echo $_POST['codigo']; ?>" />
 				</td>
 				<td class="saludo1" style='width:10%'>Codigo Catastral:</td>
 				<td style='width:20%'>
@@ -130,44 +130,44 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 
 				$fTipo = "";
 				$fProp = "";
 				$sqlr = "";
 				//Si no se envian parametros, traiga todos los registros.
-				if ($_POST[codigoc] === "" && $_POST[propietc] === "" && $_POST[tipop] === "") {
+				if ($_POST['codigoc'] === "" && $_POST['propietc'] === "" && $_POST['tipop'] === "") {
 					$sqlr = "SELECT * FROM tesopredios ORDER BY cedulacatastral, vigencia DESC";
 				}
-				if ($_POST[codigoc] != "") {
-					if ($_POST[propietc] != "") {
-						$fProp = "AND nombrepropietario like '%" . $_POST[propietc] . "%' ";
+				if ($_POST['codigoc'] != "") {
+					if ($_POST['propietc'] != "") {
+						$fProp = "AND nombrepropietario like '%" . $_POST['propietc'] . "%' ";
 					}
-					$sqlr = "SELECT * FROM tesopredios WHERE cedulacatastral like '%" . $_POST[codigoc] . "%' $fProp ORDER BY cedulacatastral, vigencia DESC ";
+					$sqlr = "SELECT * FROM tesopredios WHERE cedulacatastral like '%" . $_POST['codigoc'] . "%' $fProp ORDER BY cedulacatastral, vigencia DESC ";
 				} else {
-					if ($_POST[tipop] != "") {
-						if ($_POST[tipop] === "si") {
+					if ($_POST['tipop'] != "") {
+						if ($_POST['tipop'] === "si") {
 							$fTipo = "WHERE ((tipopredio <> '' AND tipopredio IS NOT NULL) AND (clasifica <> '' AND clasifica IS NOT NULL) AND
 								 (estratos <> '' AND estratos IS NOT NULL))";
 						}
-						if ($_POST[tipop] === "no") {
+						if ($_POST['tipop'] === "no") {
 							$fTipo = "WHERE ((tipopredio = '' OR tipopredio IS NULL) OR (clasifica = '' OR clasifica IS NULL) OR
 								(estratos = '' OR estratos IS NULL))";
 						}
-						if ($_POST[propietc] != "") {
-							$fProp = "AND nombrepropietario like '%" . $_POST[propietc] . "%' ";
+						if ($_POST['propietc'] != "") {
+							$fProp = "AND nombrepropietario like '%" . $_POST['propietc'] . "%' ";
 						}
 
 						$sqlr = "SELECT * FROM tesopredios $fTipo $fProp ORDER BY cedulacatastral, vigencia DESC";
 
-						if ($_POST[tipop] === "todos") {
-							if ($_POST[propietc] != "") {
-								$sqlr = "SELECT * FROM tesopredios WHERE nombrepropietario like '%" . $_POST[propietc] . "%' ORDER BY cedulacatastral, vigencia DESC";
+						if ($_POST['tipop'] === "todos") {
+							if ($_POST['propietc'] != "") {
+								$sqlr = "SELECT * FROM tesopredios WHERE nombrepropietario like '%" . $_POST['propietc'] . "%' ORDER BY cedulacatastral, vigencia DESC";
 							}
 						}
 					} else {
-						if ($_POST[propietc] != "") {
-							$sqlr = "SELECT * FROM tesopredios WHERE nombrepropietario like '%" . $_POST[propietc] . "%' ORDER BY cedulacatastral, vigencia DESC";
+						if ($_POST['propietc'] != "") {
+							$sqlr = "SELECT * FROM tesopredios WHERE nombrepropietario like '%" . $_POST['propietc'] . "%' ORDER BY cedulacatastral, vigencia DESC";
 						}
 					}
 				}

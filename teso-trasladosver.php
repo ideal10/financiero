@@ -7,7 +7,7 @@ require "conversor.php";
 sesion();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 ?>
 <html lang="es">
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$_POST['idcomp'] = selconsecutivo('tesotraslados_cab', 'id_consignacion');
 	}
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+	preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 	$_POST['vigencia'] = $fecha[3];
 	?>
 	<form name="form2" method="post" action="">
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 							</script>";
 				}
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 					if ($_POST['dtipotraslado'][$x] == 1) {
 						$tipotraslado = 'Interno';
 						$nomdestino = '--';
@@ -499,7 +499,7 @@ date_default_timezone_set("America/Bogota");
 				$numerorecaudos = $r[0];
 			}
 			if ($numerorecaudos == 0) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$consec = 0;
 				$consec = $_POST['idcomp'];
@@ -511,7 +511,7 @@ date_default_timezone_set("America/Bogota");
 				$idtraslados = mysqli_insert_id();
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				if ($_POST['tipotras'] == '1') {
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						//**** consignacion  BANCARIA*****
 						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '', 0, " . $_POST['dvalores'][$x] . ", '1', '" . $_POST['vigencia'] . "')";
 						mysqli_query($linkbd, $sqlr);
@@ -519,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos2'][$x] . "', '" . $_POST['dcts2'][$x] . "', '" . $_POST['dccs2'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x] . "', '', " . $_POST['dvalores'][$x] . ", 0, '1', '" . $_POST['vigencia'] . "')";
 						mysqli_query($linkbd, $sqlr);
 					}
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf','" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S','INT','','201')";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
@@ -543,7 +543,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto) VALUES ($idcompsal, '$fechaf', '" . $_POST['vigencia'] . "', 'S', '" . $_POST['concepto'] . "')";
 					mysqli_query($linkmulti, $sqlr);
 					$idtrasladossal = mysqli_insert_id();
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$debito = 0;
 						$credito = $_POST['dvalores'][$x];
 						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '',$debito, $credito, '1', '" . $_POST['vigencia'] . "')";
@@ -558,7 +558,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkmulti, $sqlr);
 					}
 					//***************CREACION DE LA TABLA EN CTRASLADOS *********************
-					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf', '" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', 'EXT','','201')";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov) VALUES ('$idtraslados', '$fechaf', '" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', 'EXT','','201')";

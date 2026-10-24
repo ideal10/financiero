@@ -470,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 									document.form2.valor.value='';
 								</script>";
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 								<tr>
 									<td class='saludo2'><input name='dcuentasc[]' value='" . $_POST['dcuentasc'][$x] . "' type='text' size='8' readonly></td>
@@ -494,7 +494,7 @@ date_default_timezone_set("America/Bogota");
 	$oculto = $_POST['oculto'];
 	if ($_POST['oculto'] == '2') {
 		$suma = 0;
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 			$suma = $suma + $_POST['dvalores'][$x];
 		}
 		if ($suma == '0' or $suma == '100') {
@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					//****COMPUESTO	
 					if ($_POST['tipo'] == 'C') {
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							$sqlr = "INSERT INTO tesoretenciones_det (codigo,cuenta,cuentapres,porcentaje,estado,cuentac, vigencia) VALUES ('$idin', '" . $_POST['dcuentas'][$x] . "','" . $_POST['dcuentasp'][$x] . "','" . $_POST['dvalores'][$x] . "','S','" . $_POST['dcuentasc'][$x] . "', $vigusu)";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "
