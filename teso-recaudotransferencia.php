@@ -523,7 +523,7 @@ $linkbd->set_charset("utf8");
 						</tr>
 						<?php
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr class='saludo1'>
 									<td style='width:5%;'>
 										<input name='dcoding[]' class='inpnovisibles' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -591,7 +591,7 @@ $linkbd->set_charset("utf8");
 						echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
 
 						if ($_POST['medioDePago'] != 2) {
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 
 								$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
@@ -627,7 +627,7 @@ $linkbd->set_charset("utf8");
 								}
 							}
 						} elseif ($_POST['mediodepagosgr'] != '') {
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "SELECT concepto, porcentaje, cuentapres  FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' )";
 								$resi = mysqli_query($linkbd, $sqlri);
@@ -665,7 +665,7 @@ $linkbd->set_charset("utf8");
 						//************** insercion de consignaciones **************
 
 
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							$sqlr = "INSERT INTO tesorecaudotransferencia_det (id_recaudo, ingreso, valor, estado) VALUES ($idrec, '" . $_POST['dcoding'][$x] . "', " . round($_POST['dvalores'][$x], 2) . ", 'S')";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

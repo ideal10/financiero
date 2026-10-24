@@ -532,7 +532,7 @@ titlepag();
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						if (isset($_POST['ddescuentos'])) {
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								echo "
 										<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 										<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -613,7 +613,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$_POST['totalc'] = 0;
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td>

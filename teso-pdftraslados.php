@@ -123,7 +123,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(50);   
 $con=0;
 
-while ($con<count($_POST['dnbancos']))
+while ($con<count((array) $_POST['dnbancos']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}

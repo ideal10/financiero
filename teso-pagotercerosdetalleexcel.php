@@ -69,7 +69,7 @@ require('comun.inc');
  	$retencion = $_POST['mdndescuentos'][0];
 	$acumulador = 0;
     $baseTotalRete = 0;
-	for ($x=0;$x<count($_POST['mddescuentos']);$x++)
+	for ($x=0;$x<count((array) $_POST['mddescuentos']);$x++)
 	{
 		/*$row[3]=str_replace(".",",",round($row[3],2));
 		$row[4]=str_replace(".",",",round($row[4],2));
@@ -91,7 +91,7 @@ require('comun.inc');
 		}
 		$acumulador += round($_POST['mddesvalores'][$x],0);
         $baseTotalRete += round($_POST['mdctas'][$x],0);
-		if($x == count($_POST['mdndescuentos']) - 1){
+		if($x == count((array) $_POST['mdndescuentos']) - 1){
 			printf($ft2,'Total de retencion '.$retencion,'','',$baseTotalRete,$acumulador);
 			$acumulador = 0;
             $baseTotalRete = 0;

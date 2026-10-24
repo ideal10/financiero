@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -116,19 +116,19 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		</tr>
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><a href="#"><img src="imagenes/add2.png" alt="Nuevo" /></a> <img src="imagenes/guardad.png" alt="Guardar" /> <a onClick="document.form2.submit();" href="#"><img src="imagenes/busca.png" alt="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> <a href="#" onClick="pdf()"><img src="imagenes/print.png" alt="imprimir"></a> <a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reporteegresos.csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a></td>
+			<td colspan="3" class="cinta"><a href="#"><img src="imagenes/add2.png" alt="Nuevo" /></a> <img src="imagenes/guardad.png" alt="Guardar" /> <a onClick="document.form2.submit();" href="#"><img src="imagenes/busca.png" alt="Buscar" /></a> <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> <a href="#" onClick="pdf()"><img src="imagenes/print.png" alt="imprimir"></a> <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a></td>
 		</tr>
 	</table>
 	<tr>
 		<td colspan="3" class="tablaprin">
 			<form name="form2" method="post" action="teso-reporcxp.php">
 				<?php
-				if ($_POST[bc] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
+				if ($_POST['bc'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 					}
 				}
 				?>
@@ -141,18 +141,18 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					<tr>
 						<td class="saludo1">Tercero:</td>
 						<td valign="middle"><input type="text" id="tercero" name="tercero" size="20" onKeyPress="javascript:return solonumeros(event)"
-								onKeyUp="return tabular(event,this)" onBlur="buscatercero(event)" value="<?php echo $_POST[tercero] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-						<td><input name="ntercero" type="text" id="ntercero" value="<?php echo $_POST[ntercero] ?>" size="70" readonly></td>
+								onKeyUp="return tabular(event,this)" onBlur="buscatercero(event)" value="<?php echo $_POST['tercero'] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+						<td><input name="ntercero" type="text" id="ntercero" value="<?php echo $_POST['ntercero'] ?>" size="70" readonly></td>
 						<td class="saludo1">Fecha Inicial:</td>
-						<td><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+						<td><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 						<td class="saludo1">Fecha Final: </td>
-						<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td>
+						<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td>
 					</tr>
 					<?php
-					if ($_POST[bc] == '1') {
-						$nresul = buscatercero($_POST[tercero]);
+					if ($_POST['bc'] == '1') {
+						$nresul = buscatercero($_POST['tercero']);
 						if ($nresul != '') {
-							$_POST[ntercero] = $nresul;
+							$_POST['ntercero'] = $nresul;
 					?>
 							<script>
 								document.form2.fecha.focus();
@@ -160,7 +160,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							</script>
 						<?php
 						} else {
-							$_POST[ntercero] = "";
+							$_POST['ntercero'] = "";
 						?>
 							<script>
 								alert("Tercero Incorrecta");
@@ -174,22 +174,22 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<div class="subpantallap">
 					<?php
 					$oculto = $_POST['oculto'];
-					if ($_POST[oculto]) {
+					if ($_POST['oculto']) {
 						$linkbd = conectar_bd();
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha2'], $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$crit1 = " ";
 						$crit2 = " ";
-						if ($_POST[tercero] != "") {
-							$crit3 = " and tesoegresos.tercero like '%" . $_POST[tercero] . "%' ";
+						if ($_POST['tercero'] != "") {
+							$crit3 = " and tesoegresos.tercero like '%" . $_POST['tercero'] . "%' ";
 						}
-						if ($_POST[numero] != "") {
-							$crit1 = " and tesoegresos.id_egreso like '%" . $_POST[numero] . "%' ";
+						if ($_POST['numero'] != "") {
+							$crit1 = " and tesoegresos.id_egreso like '%" . $_POST['numero'] . "%' ";
 						}
-						if ($_POST[nombre] != "") {
-							$crit2 = " and tesoegresos.concepto like '%" . $_POST[nombre] . "%'  ";
+						if ($_POST['nombre'] != "") {
+							$crit2 = " and tesoegresos.concepto like '%" . $_POST['nombre'] . "%'  ";
 						}
 						//sacar el consecutivo 
 						//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
@@ -200,7 +200,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						$ntr = mysql_num_rows($resp);
 
 						$con = 1;
-						$namearch = "archivos/" . $_SESSION[usuario] . "-reporteegresos.csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv";
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "EGRESO;ORDEN PAGO;Doc Tercero;TERCERO;FECHA;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 						echo "<table class='inicio' align='center' ><tr><td colspan='9' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='9' class='saludo3'>Pagos Encontrados: " . ($ntr + $ntr2 + $ntr3 + $ntr4) . "</td></tr><tr><td  class='titulos2'>Egreso</td><td  class='titulos2'>Orden Pago</td><td class='titulos2'>Doc Tercero</td><td class='titulos2'>Tercero</td><td class='titulos2'>Fecha</td><td class='titulos2'>Valor</td><td class='titulos2'>Valor Pago</td><td class='titulos2'>Concepto</td><td class='titulos2' width='3%'><center>Estado</td></tr>";

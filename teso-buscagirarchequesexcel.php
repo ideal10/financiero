@@ -83,25 +83,25 @@
 	->setCellValue('I3', 'Medio de Pago');
 	
     $i=4;
-    for($xx=0; $xx<count($_POST[egreso]); $xx++)
+    for($xx=0; $xx<count((array) $_POST['egreso']); $xx++)
     {
 		$estadoContrato='';
 
-        if($_POST[estado][$xx]=='N' || $_POST[estado][$xx]=='R' || $_POST[estado][$xx]=='')
+        if($_POST['estado'][$xx]=='N' || $_POST['estado'][$xx]=='R' || $_POST['estado'][$xx]=='')
             $estadoContrato = 'Reversado';
         else
             $estadoContrato = 'Activo';
         
         $objPHPExcel->setActiveSheetIndex(0)
-		    ->setCellValueExplicit ("A$i", $_POST[egreso][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("B$i", $_POST[ordenpago][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST[tercero][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		    ->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombre][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		    ->setCellValueExplicit ("E$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		    ->setCellValueExplicit ("F$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		    ->setCellValueExplicit ("G$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[concepto][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		    ->setCellValueExplicit ("A$i", $_POST['egreso'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("B$i", $_POST['ordenpago'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", $_POST['tercero'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		    ->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombre'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		    ->setCellValueExplicit ("E$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		    ->setCellValueExplicit ("F$i", $_POST['valor'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		    ->setCellValueExplicit ("G$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['concepto'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		    ->setCellValueExplicit ("H$i", $estadoContrato, PHPExcel_Cell_DataType :: TYPE_STRING)
-		    ->setCellValueExplicit ("I$i", $_POST[mediopago][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
+		    ->setCellValueExplicit ("I$i", $_POST['mediopago'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
         
             $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		$i++;

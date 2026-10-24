@@ -849,14 +849,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									</script>";
 					}
 					if ($_POST['buscap'] == '1') {
-						for ($x = 0; $x < count($_POST['dcuentasp']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentasp']); $x++) {
 							$sqlr = "SELECT nombre FROM pptocuentas WHERE cuenta='" . $_POST['dcuentasp'][$x] . "' AND vigencia='$vigusu'";
 							$res = mysqli_query($linkbd, $sqlr);
 							$row = mysqli_fetch_row($res);
 							$_POST['dncuentasp'][$x] = $row[0];
 						}
 					}
-					for ($x = 0; $x < count($_POST['dconceptocausa']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dconceptocausa']); $x++) {
 						echo "
 										<input type='hidden' name='dconceptocausa[]' value='" . $_POST['dconceptocausa'][$x] . "'>
 										<input type='hidden' name='dnconceptocausa[]' value='" . $_POST['dnconceptocausa'][$x] . "'>
@@ -891,7 +891,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['oculto'] == '2') {
 			$sumaTotal = 0;
 			$evaluar = 0;
-			for ($x = 0; $x < count($_POST['dconceptocausa']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dconceptocausa']); $x++) {
 				$sumaCausa = 0;
 				$sumaSgr = 0;
 				$valorRete = $_POST['dvalores'][$x];
@@ -975,7 +975,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						$errores++;
 					} else {
-						for ($x = 0; $x < count($_POST['dconceptocausa']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dconceptocausa']); $x++) {
 							$rw[0] += 1;
 							$sqlr = "INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr,destino)VALUES ('$_POST[ids]','$rw[0]','" . $_POST['dconceptocausa'][$x] . "','" . $_POST['dconceptoingreso'][$x] . "','4','RE-RI','" . $_POST['dvalores'][$x] . "','S','" . $_POST['dconceptosgr'][$x] . "','" . $_POST['destinoRetencion'][$x] . "')";
 							if (!mysqli_query($linkbd, $sqlr)) {

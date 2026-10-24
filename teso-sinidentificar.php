@@ -474,7 +474,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1c';
 				$iter2 = 'saludo2c';
-				for ($x = 0; $x < count(@$_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) @$_POST['dcoding']); $x++) {
 					echo "
 							<input type='hidden' name='dcoding[]' value='" . @$_POST['dcoding'][$x] . "'/>
 							<input type='hidden' name='dncoding[]' value='" . @$_POST['dncoding'][$x] . "'/>
@@ -533,7 +533,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ($consec,27,'$fechaf','" . strtoupper($_POST['concepto']) . "', 0,'" . $_POST['totalc'] . "','" . $_POST['totalc'] . "',0,'1')";
 						mysqli_query($linkbd, $sqlr);
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 							$resi = mysqli_query($linkbd, $sqlri);
@@ -563,7 +563,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						$sqlr = "INSERT INTO tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban, concepto,tercero,cc,valortotal,estado,tipo_mov,usuario) VALUES ($idcomp,'','$fechaf', '" . $_POST["vigencia"] . "','" . $_POST['ter'] . "','" . $_POST['cb'] . "','" . strtoupper($_POST['concepto']) . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['totalc'] . "','S','" . $_POST['tipomovimiento'] . "','" . $_SESSION['usuario'] . "')";
 						mysqli_query($linkbd, $sqlr);
 						//************** insercion de consignaciones **************
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							$sqlr = "INSERT INTO tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) VALUES ($idcomp,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S', '" . $_POST['tipomovimiento'] . "')";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "<table >
@@ -602,7 +602,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ($consec,27,'$fechaf', '" . strtoupper($_POST['descripcion']) . "',0,'" . $_POST['totalc'] . "','" . $_POST['totalc'] . "',0,'2')";
 				mysqli_query($linkbd, $sqlr);
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 					$resi = mysqli_query($linkbd, $sqlri);
@@ -631,7 +631,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 				$sqlr = "insert into tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov,usuario) values($consec,'','$fechaf','" . $_POST["vigencia"] . "','$_POST[ter]','$_POST[cb]','" . strtoupper($_POST['descripcion']) . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['totalc'] . "','R','" . $_POST['tipomovimiento'] . "','" . $_SESSION['usuario'] . "')";
 				mysqli_query($linkbd, $sqlr);
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "UPDATE tesosinidentificar_det SET estado='R' WHERE id_recaudo='$consec'";
 					mysqli_query($linkbd, $sqlr);
 					$sqlr = "insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'R','$_POST[tipomovimiento]')";

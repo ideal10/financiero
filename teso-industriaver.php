@@ -630,7 +630,7 @@ $filtro3 = $_GET['filtro3'];
 						$totaldes = 0;
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST['dciiu']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dciiu']); $x++) {
 							echo "
 									<input type='hidden' name='dciiu[]' value='" . $_POST['dciiu'][$x] . "'/>
 									<input type='hidden' name='dnciiu[]' value='" . $_POST['dnciiu'][$x] . "'/>
@@ -835,7 +835,7 @@ $filtro3 = $_GET['filtro3'];
 						<?php
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "
 									<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'/>
 									<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "'/>

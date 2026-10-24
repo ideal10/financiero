@@ -554,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 							<tbody style='max-height: 10vh;'>
 								<?php
 								$totaldes = 0;
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 									if ($x % 2 == 0) {
 										$iter = 'saludo1a';
 									} else {
@@ -676,7 +676,7 @@ date_default_timezone_set("America/Bogota");
 							</script>";
 				}
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 							<tr class='saludo1'>
 								<td style='width:5%;'>
@@ -756,7 +756,7 @@ date_default_timezone_set("America/Bogota");
 							//Cuenta 3
 							//Fuente recurso		
 
-							for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 								$dd = $_POST['ddescuentos'][$x];
 								$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "'";
 								$rowdes = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
@@ -796,7 +796,7 @@ date_default_timezone_set("America/Bogota");
 
 							$noGuarda = 0;
 							//************** insercion de consignaciones **************
-							for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 								$sqlr = "insert into tesorecaudotransferenciaretencionsgr (id_recaudo,descuento,valor,estado) values($idrec,'" . $_POST['ddescuentos'][$x] . "'," . $_POST['ddesvalores'][$x] . ",'S')";
 								if (!mysqli_query($linkbd, $sqlr)) {
 									echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -806,7 +806,7 @@ date_default_timezone_set("America/Bogota");
 									$noGuarda += 1;
 								}
 							}
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								$sqlr = "insert into tesorecaudotransferenciasgr_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S','" . $_POST['tipomovimiento'] . "')";
 								if (!mysqli_query($linkbd, $sqlr)) {
 									echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

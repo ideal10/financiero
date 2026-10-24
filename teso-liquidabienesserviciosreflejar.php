@@ -776,7 +776,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlv);
 						}
 						//Retenciones
-						for ($xy = 0; $xy < count($_POST['ddescuentos']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['ddescuentos']); $xy++) {
 							$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
 
 							$sql_codR = "SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = '$codrete' AND tipoconce = 'RE-RI'";

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -119,11 +119,11 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			?>
 			<?php
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-			if (!$_POST[oculto]) {
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			if (!$_POST['oculto']) {
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$fec = date("d/m/Y");
-				$_POST[vigencia] = $vigusu;
-				$_POST[fecha] = $fec;
+				$_POST['vigencia'] = $vigusu;
+				$_POST['fecha'] = $fec;
 			}
 			?>
 			<form name="form2" method="post" action="">
@@ -140,14 +140,14 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 								<option value="uvt">SMMLV</option>
 							</select> </td>
 						<td width="10%" class="saludo1">Valor:</td>
-						<td width="15%"><input name="valorunidad" type="text" value="<?php echo $_POST[valorunidad] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align: right; "> </td>
+						<td width="15%"><input name="valorunidad" type="text" value="<?php echo $_POST['valorunidad'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align: right; "> </td>
 						<td width="10%" class="saludo1">Vigencia:</td>
-						<td width="25%"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia] ?>" maxlength="4" size="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"> </td>
+						<td width="25%"><input name="vigencia" type="text" value="<?php echo $_POST['vigencia'] ?>" maxlength="4" size="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"> </td>
 					</tr>
 				</table>
-				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 				<?php
-				if ($_POST[oculto] == '2') {
+				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
 					$sqlr = "select *from tesounidadpred where vigencia=$_POST[vigencia]";
 					$resp = (mysql_query($sqlr, $linkbd));
@@ -160,7 +160,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</script>
 						<?php
 					} else {
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//************** modificacion del presupuesto **************
 

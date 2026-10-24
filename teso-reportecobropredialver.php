@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST['vigencia']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['vigencia']); $x++) {
 
 							echo "<tr class='$iter'>
 								<td><input name='vigencia[]' value='" . $_POST['vigencia'][$x] . "' type='text' style='width:100%;' readonly></td>
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "2") {
 			$sql = "DELETE FROM tesocobroreporte_adj WHERE numresolucion='$_POST[numresolucion]' and vigencia='$vigusu' and ruta='$ruta' and proceso='$proce'";
 			mysqli_query($linkbd, $sql);
-			for ($i = 0; $i < count($_POST['nomarchivos']); $i++) {
+			for ($i = 0; $i < count((array) $_POST['nomarchivos']); $i++) {
 				$nombre = $_POST['nomarchivos'][$i];
 				$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i];
 				$sqlr = "INSERT INTO tesocobroreporte_adj(numresolucion,codcatastral,nombre,vigencia,ruta,proceso) VALUES ('$_POST[numresolucion]','" . $_POST['codigcatas'] . "','$nombre','$vigusu','$ruta','$proce') ";

@@ -9,7 +9,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -124,15 +124,15 @@ date_default_timezone_set("America/Bogota");
 			</IFRAME>
 		</div>
 	</div>
-	<?php if ($_POST[oculto] == "") {
-		$_POST[numres] = 10;
-		$_POST[numpos] = 0;
-		$_POST[nummul] = 0;
+	<?php if ($_POST['oculto'] == "") {
+		$_POST['numres'] = 10;
+		$_POST['numpos'] = 0;
+		$_POST['nummul'] = 0;
 	} ?>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<table class="inicio">
 			<tr>
 				<td class="titulos" colspan="13">Preliquidaci&oacute;n Predial Masiva</td>
@@ -150,13 +150,13 @@ date_default_timezone_set("America/Bogota");
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto] == 3) {
+			if ($_POST['oculto'] == 3) {
 				require_once __DIR__ . '/vendor/autoload.php';
 				\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Cartera predial (teso-ams-cartera_predials.php)');
-				$_POST[oculto] = 2;
+				$_POST['oculto'] = 2;
 				$sqlr = "SELECT diasplazo FROM servparametros";
 				$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
 				$diaplazo = $row[0];
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 						$restr = mysql_query($sqlrtr, $linkbd);
 						$rowtr = mysql_fetch_row($restr);
 						$tasapre = $rowtr[0];
-						$predial = round($base * ($rowtr[0] / 1000) - $base * ($rowtr[0] / 1000) * ($_POST[deduccion] / 100), 2);
+						$predial = round($base * ($rowtr[0] / 1000) - $base * ($rowtr[0] / 1000) * ($_POST['deduccion'] / 100), 2);
 						$sqlrht = "SELECT TB2.predial,TB1.areacon FROM tesoliquidapredial TB1, tesoliquidapredial_det TB2 WHERE TB1.idpredial=TB2.idpredial AND TB1.vigencia='$vigenciaanterior' AND TB1.codigocatastral='$row[0]' ";
 						$resht = mysql_query($sqlrht, $linkbd);
 						$rowht = mysql_fetch_row($resht);
@@ -250,7 +250,7 @@ date_default_timezone_set("America/Bogota");
 							if ($r3[5] > 0 && $r3[5] < 100) {
 								if ($r3[2] == '03') {
 									if ($basepredial == 1) {
-										$tasabomberil = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
+										$tasabomberil = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
 									}
 									if ($basepredial == 2) {
 										$tasabomberil = round($predial * ($r3[5] / 100), 0);
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								if ($r3[2] == '02') {
 									if ($basepredialamb == 1) {
-										$tasaambiental = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST[deduccion] / 100));
+										$tasaambiental = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
 									}
 									if ($basepredialamb == 2) {
 										$tasaambiental = round($predial * ($r3[5] / 100), 0);
@@ -287,23 +287,23 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM tesopreliquidacion_gen WHERE estado='S'";
 			$resp = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($resp);
-			$_POST[numtop] = $ntr;
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = $ntr;
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
-			if ($_POST[numres] != "-1") {
+			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 			}
 			$sqlr = "SELECT * FROM tesopreliquidacion_gen WHERE estado='S' ORDER BY codpregen DESC $cond2 ";
 			$resp = mysql_query($sqlr, $linkbd);
-			$numcontrol = $_POST[nummul] + 1;
-			if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+			$numcontrol = $_POST['nummul'] + 1;
+			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 			} else {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -318,32 +318,32 @@ date_default_timezone_set("America/Bogota");
 						<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 								<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 								<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 								<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 								<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
 								<option value='-1'";
-			if ($_POST[renumres] == '-1') {
+			if ($_POST['renumres'] == '-1') {
 				echo 'selected';
 			}
 			echo ">Todos</option>
@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 				</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

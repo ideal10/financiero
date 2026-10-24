@@ -18,7 +18,7 @@
 	echo "<table bordercolor=#333333 border=1 ><tr><td colspan='5' style='color:#000000; font-weight:bold;' align='center' >RETENCIONES E INGRESOS PARA TERCEROS</td></tr>";
   	echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>BANCO</td><td style='color:#000000; font-weight:bold;'>CUENTA BANCARIA</td><td style='color:#000000; font-weight:bold;'>CONTABILIDAD</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";  
 	$ft="<tr><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td></tr>";
-	for ($x=0;$x<count($_POST['mddescuentos']);$x++)
+	for ($x=0;$x<count((array) $_POST['mddescuentos']);$x++)
 	{
 		/*$row[3]=str_replace(".",",",round($row[3],2));
 		$row[4]=str_replace(".",",",round($row[4],2));

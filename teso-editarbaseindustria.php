@@ -844,7 +844,7 @@ date_default_timezone_set("America/Bogota");
 								document.form2.razonSocial.focus();	
 							</script>";
 			}
-			for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['numMatriculaDet']); $x++) {
 				echo "
 							<input type='hidden' name='numMatriculaDet[]' value='" . $_POST['numMatriculaDet'][$x] . "'/>
 							<input type='hidden' name='fechaMatriculaDet[]' value='" . $_POST['fechaMatriculaDet'][$x] . "'/>
@@ -881,7 +881,7 @@ date_default_timezone_set("America/Bogota");
 								<select name="nuMatriculaCiiu" id="nuMatriculaCiiu" style="width:80%;">
 									<option value="-1">Seleccione ....</option>
 									<?php
-									for ($y = 0; $y < count($_POST['numMatriculaDet']); $y++) {
+									for ($y = 0; $y < count((array) $_POST['numMatriculaDet']); $y++) {
 										if ($_POST['numMatriculaDet'][$y] == $_POST['nuMatriculaCiiu']) {
 											echo "<option value='" . $_POST['numMatriculaDet'][$y] . "' SELECTED>" . $_POST['numMatriculaDet'][$y] . " - " . $_POST['razonSocialDet'][$y] . "</option>";
 										}
@@ -899,7 +899,7 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2" style="width:20%">N&uacute;mero de matr&iacute;cula</td>
 						<td class="titulos2" style="width:6%">Eliminar</td>
 						<?php
-						for ($x = 0; $x < count($_POST['ciiuDet']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ciiuDet']); $x++) {
 							//echo $_POST[estadoCiiuDet][$x]."<br>";
 							echo "
 										<input type='hidden' name='ciiuDet[]' value='" . $_POST['ciiuDet'][$x] . "'/>
@@ -955,7 +955,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "saludo1a";
 						$co2 = "saludo2";
-						for ($x = 0; $x < count($_POST['ciiuDet']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ciiuDet']); $x++) {
 							if ($_POST['estadoCiiuDet'][$x] == "S") {
 								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti = "#0F0";
@@ -1061,7 +1061,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['numMatriculaDet']); $x++) {
 					/*if($_POST[estadoDet][$x]=='S')
 							{
 								$posicion = $_POST[idDet][$x];

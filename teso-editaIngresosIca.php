@@ -1127,14 +1127,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<?php
 							}
 							if ($_POST['buscap'] == '1') {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='" . $_POST['dcuentas'][$x] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
 									$row = mysqli_fetch_row($res);
 									$_POST['dncuentas'][$x] = $row[0];
 								}
 							}
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $_POST['dcuentas'][$x] . "'";
 								$res = mysqli_query($linkbd, $sqlr);
 								$row = mysqli_fetch_row($res);
@@ -1293,7 +1293,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 								echo "</pre></center></td></tr></table>";
 							} else {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 									$sqlr = "INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado, cuenta_clasificadora, fuente)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','S', '" . $_POST['cuentaClasificadora'][$x] . "', '" . $_POST['dfuentes'][$x] . "' )";
 									echo $sqlr;
