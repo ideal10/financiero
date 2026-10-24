@@ -47,7 +47,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('K2', 'Estratos o Rangos Avaluo');
 
 $con=4;
-while ($con<count($_POST['codcath'])+4) 
+while ($con<count((array) $_POST['codcath'])+4) 
 {
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue("A".$con, $con-3)

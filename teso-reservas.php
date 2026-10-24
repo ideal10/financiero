@@ -392,7 +392,7 @@ session_start();
 					<input type='hidden' name='elimina' id='elimina'>
 					<?php
 					// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
 				<tr>
 					<td class='saludo2'>
@@ -464,7 +464,7 @@ session_start();
 						} else {
 							echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado la Reserva con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 						}
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST['dcuentas'][$x] . "','','Reservas','" . $_POST['dgastos'][$x] . "',0,'1','$_POST[vigencia]',25,$_POST[numero],1,'','','$fechaf')";
 							mysql_query($sqlr, $linkbd);
 							echo $sqlr . "<br>";

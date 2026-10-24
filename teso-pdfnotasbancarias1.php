@@ -259,7 +259,7 @@ $pdf->line(10.1,$y + 5,209,$y + 5);
 			$_POST['nomcargo'][]=$row1[1];
 		}
 	};
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

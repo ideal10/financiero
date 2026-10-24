@@ -537,7 +537,7 @@ titlepag();
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 									 			<td class='saludo1' style='width:8%;'>
 									 				<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -590,7 +590,7 @@ titlepag();
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);

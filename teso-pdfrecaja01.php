@@ -193,7 +193,7 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['dcoding']))
+	while ($con<count((array) $_POST['dcoding']))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
@@ -209,7 +209,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['dcoding'])){	
+	while ($con<8-count((array) $_POST['dcoding'])){	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
@@ -233,7 +233,7 @@ EOD;
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
-	for ($x = 0; $x < count($_POST['ppto']); $x++) {
+	for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
 		$pdf->ln(14);
 		$v = $pdf->gety();
 		if ($v >= 251) {

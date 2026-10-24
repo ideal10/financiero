@@ -465,9 +465,9 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral=$_POST[catastral] and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral and tesoprediosavaluos.ord='" . $_POST['ord'] . "'  and tesoprediosavaluos.tot='" . $_POST['tot'] . "' and tesopredios.ord='" . $_POST['ord'] . "'  and tesopredios.tot='" . $_POST['tot'] . "' and tesoprediosavaluos.vigencia<='$vigproy' order by tesoprediosavaluos.vigencia ASC";
 				$res = mysql_query($sqlr, $linkbd);
 				//				$cuentavigencias = mysql_num_rows($res);
-				$cuentavigencias = count($_POST['dselvigencias']);
+				$cuentavigencias = count((array) $_POST['dselvigencias']);
 				while ($r = mysql_fetch_row($res)) {
-					$cuentavigencias = count($_POST['dselvigencias']);
+					$cuentavigencias = count((array) $_POST['dselvigencias']);
 					//$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$r[19]' and estratos=$r[20]";
 					$sqlr2 = "select *from tesotarifaspredial where vigencia='" . $r[0] . "' and tipo='$r[21]' and estratos=$r[22]";
 					$res2 = mysql_query($sqlr2, $linkbd);
@@ -563,7 +563,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado La Autorizacion N� $npaz <img src='imagenes\confirm.png'></td></tr></table>";
 				$idps = mysql_insert_id();
 				$_POST['numpredial'] = $idps;
-				for ($x = 0; $x < count($_POST['dselvigencias']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dselvigencias']); $x++) {
 					$sqlr = "insert into tesoautorizapredial_det (id_auto,codcatastral,vigencia,estado) values ($npaz,'$_POST[codcat]','" . $_POST['dselvigencias'][$x] . "','S')";
 					mysql_query($sqlr, $linkbd);
 					//echo $sqlr;

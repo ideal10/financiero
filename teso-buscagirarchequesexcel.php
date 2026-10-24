@@ -83,7 +83,7 @@
 	->setCellValue('I3', 'Medio de Pago');
 	
     $i=4;
-    for($xx=0; $xx<count($_POST['egreso']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['egreso']); $xx++)
     {
 		$estadoContrato='';
 

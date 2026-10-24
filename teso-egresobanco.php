@@ -867,7 +867,7 @@ date_default_timezone_set("America/Bogota");
 
 				mysql_query($sqlr, $linkbd);
 
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlr = "insert into tesoegresos_det (id_egreso,vigencia,cuenta,fuente,valor,tipo_mov) values ('$_POST[egreso]','$_POST[vigencia]','" . $_POST['dcuentas'][$x] . "','" . $_POST['drecursos'][$x] . "','" . $_POST['dvalores'][$x] . "','401')";
 
 					mysql_query($sqlr, $linkbd);

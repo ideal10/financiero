@@ -197,13 +197,13 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<td><select id="listavar" name="listavar">
 								<option value="">Seleccione...</option>
 								<?php
-								for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 									echo "<option value=" . $_POST['listavariables'][$x] . " >" . $_POST['listavariables'][$x] . "</option>";
 								}
 								?>
 							</select> <input type="button" name="agregarv" id="agregarv" value="   Insertar Variable   " onClick="agregardetallev()"><input type="hidden" value="0" name="agregadetv">
 							<?php
-							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 								echo "<input type='hidden' name='listavariables[]' value=" . $_POST['listavariables'][$x] . " >";
 							}
 							?> </td>
@@ -269,7 +269,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						fclose($Descriptor1);
 						echo "<div class='saludo1'>PLANTILLA CREADA <img src='imagenes\confirm.png'> <a href='$namearch' target='_BLANK'>$namearch</a></div>";
 						$id = mysql_insert_id();
-						for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST['listavariables'][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 						}

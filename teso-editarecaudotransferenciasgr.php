@@ -616,7 +616,7 @@ session_start();
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr class='$iter'>
                                     <td>" . $_POST['dcoding'][$x] . "</td>
                                     <td>" . $_POST['dncoding'][$x] . "</td>

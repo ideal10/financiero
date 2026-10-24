@@ -176,7 +176,7 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['dcoding']))
+	while ($con<count((array) $_POST['dcoding']))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
@@ -196,7 +196,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['dcoding']))
+	while ($con<8-count((array) $_POST['dcoding']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
@@ -219,7 +219,7 @@ EOD;
 	$con=0;
 	$ltrb = '';
 
-	while ($con<count($_POST['dcuenta']))
+	while ($con<count((array) $_POST['dcuenta']))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);

@@ -600,7 +600,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						</script>
 					<?php
 					}
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "<tr>
      						<td class='saludo2'>
      							<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly>
@@ -643,8 +643,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						//******
 						$sqlr = "delete from tesoingresossf_det where codigo ='$_POST[codigo]'";
 						mysql_query($sqlr, $linkbd);
-						if (count($_POST['dcuentas']) > 0) {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						if (count((array) $_POST['dcuentas']) > 0) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								$sqlr = "INSERT INTO tesoingresossf_det (codigo,conceing,concegas,cuentacongas,cuentapresing,cuentapresgas,estado,vigencia)VALUES ('$_POST[codigo]', '$_POST[concecont]','$_POST[concecontgas]','$_POST[cuentag]','$_POST[cuentap]','" . $_POST['dcuentas'][$x] . "','S', $vigusu)";
 								//echo $sqlr;
 								if (!mysql_query($sqlr, $linkbd)) {

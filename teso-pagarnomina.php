@@ -517,7 +517,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 											$valopb = $row2[4];
 											//***buscar retenciones
 											//	echo "<br>c:".count($_POST[ddescuentos]);
-											for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+											for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 												$sqlr = "select *from tesoretenciones_det inner join tesoretenciones on tesoretenciones_det.codigo=tesoretenciones.id where tesoretenciones.codigo='" . $_POST['ddescuentos'][$x] . "'";
 												$resdes = mysql_query($sqlr);
 												$valordes = 0;

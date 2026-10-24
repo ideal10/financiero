@@ -366,7 +366,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$co = "zebra1";
 					$co2 = "zebra2";
-					$tam = count($_POST['dvigencias']);
+					$tam = count((array) $_POST['dvigencias']);
 					for ($x = 0; $x < $tam; $x++) {
 						echo "
 									<tr>
@@ -418,7 +418,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == '2') {
 			//******crear y actualizar predio avaluos	
-			$tam = count($_POST['dvigencias']);
+			$tam = count((array) $_POST['dvigencias']);
 			for ($x = 0; $x < $tam; $x++) {
 				$sqlr = "insert into tesoprediosavaluos (vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon) values ('" . $_POST['dvigencias'][$x] . "','" . $_POST['catastral'] . "','" . $_POST['davaluos'][$x] . "','" . $_POST['dtodos'][$x] . "','S','" . $_POST['dtots'][$x] . "','" . $_POST['dords'][$x] . "',$_POST[ha],$_POST[mt2],$_POST[areac])";
 				mysql_query($sqlr, $linkbd);

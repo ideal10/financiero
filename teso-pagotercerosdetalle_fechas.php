@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$totaldes = 0;
 						//echo "v:".$_POST[valor];
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "<tr>
 											<td class='saludo2'>
 												<input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly>
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//**** buscar movimientos
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$tm = strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********
 							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
@@ -860,7 +860,7 @@ date_default_timezone_set("America/Bogota");
 						$retencion = $_POST['mdndescuentos'][0];
 						$acumulador = 0;
 						$baseTotalRete = 0;
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							// echo "<br>".count($_POST[mddescuentos]);
 							if ($retencion != $_POST['mdndescuentos'][$x]) {
 								$ncheck = 'check' . $x;
@@ -910,7 +910,7 @@ date_default_timezone_set("America/Bogota");
 							$retencion = $_POST['mdndescuentos'][$x];
 							$acumulador += round($_POST['mddesvalores'][$x], 0);
 							$baseTotalRete += round($_POST['mdctas'][$x], 0);
-							if ($x == count($_POST['mdndescuentos']) - 1) {
+							if ($x == count((array) $_POST['mdndescuentos']) - 1) {
 								$ncheck = 'check' . $x;
 								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
 											<td colspan = '5' >
@@ -964,7 +964,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd, $sqlr);
 						//echo "<br>C:".count($_POST[mddescuentos]);
-						for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['mddesvalores'][$x] . ",0,'1','" . $vigusu . "')";
 							//	echo "$sqlr <br>";
 							mysqli_query($linkbd, $sqlr);

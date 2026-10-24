@@ -43,7 +43,7 @@
 		}
 		function Footer()
 		{
-			$totalineas=count($_POST['codcath']);
+			$totalineas=count((array) $_POST['codcath']);
 			$ntotap=ceil($totalineas / 30);
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',8);
@@ -58,7 +58,7 @@
 	$pdf->SetAutoPageBreak(true,20);
 	$interv=4.5;
 	$con=0;
-	while ($con<count($_POST['codcath'])) 
+	while ($con<count((array) $_POST['codcath'])) 
 	{
 		if($interv==4.5)
 		{

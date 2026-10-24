@@ -614,7 +614,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					/*	 	 $sqlr="delete from pptoretencionpago where idrecibo=$ideg ";
 		  						 mysql_query($sqlr,$linkbd);*/
 					//  echo "<br>PB:".$valopb;							 
-					for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$valorp = $valorp - round($_POST['valororden'] * $_POST['dporcentajes'][$x] / 1000, 0);
 						// $sqlr="select *from tesoretenciones_det where codigo=(select id from tesoretenciones where codigo='".$_POST[ddescuentos][$x]."')";
 						$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $_POST['ddescuentos'][$x] . "' and tesoretenciones_det.vigencia='$vigusu'";
@@ -653,7 +653,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$totaldes = 0;
 					$numrub = 0;
 					$totpago = 0;
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dvalores'][$x] > 0) {
 							$numrub += 1;
 							$totpago += $_POST['dvalores'][$x];

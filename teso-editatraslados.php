@@ -542,7 +542,7 @@ $cont=$cont+1;
 						}
 						$_POST['totalc'] = 0;
 						// echo "C".count($_POST[dbancos]); 
-						for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							echo "<tr><td class='saludo2'><input name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "' type='text' size='40'></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST['dconsig'][$x] . "' type='text' ></td><td class='saludo2'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dbancos[]' value='" . $_POST['dbancos'][$x] . "' type='hidden' ><input name='dcts[]' value='" . $_POST['dcts'][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST['dcbs'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dccs2[]' value='" . $_POST['dccs2'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dcts2[]' value='" . $_POST['dcts2'][$x] . "' type='hidden' ><input name='dnbancos2[]' value='" . $_POST['dnbancos2'][$x] . "' type='hidden' ><input name='dbancos2[]' value='" . $_POST['dbancos2'][$x] . "' type='hidden' ><input name='dcbs2[]' value='" . $_POST['dcbs2'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
@@ -597,7 +597,7 @@ $cont=$cont+1;
 						//	 mysql_query($sqlr,$linkbd);
 						//	echo "$_POST[tipotras] <br>";	 
 						if ($_POST['tipotras'] == '1') {
-							for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 								//**** consignacion  BANCARIA*****
 								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('10 $_POST[idcomp]','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1'," . $_SESSION['vigencia'] . ")";
 								//echo "$sqlr <br>";
@@ -610,7 +610,7 @@ $cont=$cont+1;
 						}
 
 						if ($_POST['tipotras'] == '2') {
-							for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 								if ($_POST['tipotrasext'] == '1') {
 									$debito = $_POST['dvalores'][$x];
 									$credito = 0;
@@ -641,7 +641,7 @@ $cont=$cont+1;
 						$sqlr = "delete from tesotraslados where id_trasladocab='$idconsig'";
 						mysql_query($sqlr, $linkbd);
 
-						for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							$sqlr = "insert into tesotraslados (id_trasladocab,fecha,ntransaccion,cco,ncuentaban1,tercero1,ccd,ncuentaban2,tercero2,valor,estado) values($idconsig,'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs2'][$x] . "','" . $_POST['dcbs2'][$x] . "','" . $_POST['dcts2'][$x] . "'," . $_POST['dvalores'][$x] . ",'$_POST[estado]')";
 
 							if (!mysql_query($sqlr, $linkbd)) {

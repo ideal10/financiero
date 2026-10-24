@@ -625,7 +625,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['totalc'] = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								$chk = '';
 								// echo "a".$_POST[dcuentas][$x];
 								$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);

@@ -611,7 +611,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						</tr>
 						<?php
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 							if ($ch == '1') {
@@ -672,8 +672,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						$_POST['idcomp'] = $idcomp;
 						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-						for ($y = 0; $y < count($_POST['rubros']); $y++) {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 									//***BUSCAR CUENTA PPTAL ***************
 									$sqlr = "select * from tesoingresossf_det where cuentapresgas='" . $_POST['dcuentas'][$x] . "' and vigencia=" . $_POST['vigencia'];
@@ -754,8 +754,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 
 						//**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
-						for ($y = 0; $y < count($_POST['rubros']); $y++) {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 									$sqlr2 = "update pptorp_detalle set saldo=saldo-" . $_POST['dvalores'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and consvigencia=" . $_POST['rp'] . " and vigencia=" . $vigusu;
 									$res2 = mysql_query($sqlr2, $linkbd);
@@ -778,8 +778,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						//echo "<br>$sqlr";
 						$idorden = mysql_insert_id();
 						//****** DETALLE ORDEN DE PAGO
-						for ($y = 0; $y < count($_POST['rubros']); $y++) {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 									$sqlr = "insert into tesossfegreso_det (id_egreso,cuentap,cc,valor,codssf,estado) values ($consec,'" . $_POST['dcuentas'][$x] . "','" . $_POST['cc'] . "'," . $_POST['dvalores'][$x] . ",'" . $_POST['dcodssf'][$x] . "','S')";
 									//	  echo "<br>".$sqlr;
