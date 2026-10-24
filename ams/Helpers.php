@@ -14,9 +14,9 @@ if (! function_exists('ams_load_env')) {
 
         $loaded = true;
 
-        // "Unsafe" = also putenv(), as phpdotenv 3's create() did, so
-        // getenv() keeps seeing these values alongside $_ENV/$_SERVER.
-        \Dotenv\Dotenv::createUnsafeImmutable(__DIR__ . '/..', '.env')->safeLoad();
+        // Populates $_ENV/$_SERVER (not putenv()/getenv(), which are not
+        // thread-safe); values already set there, e.g. by the web server, win.
+        \Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->safeLoad();
     }
 }
 
@@ -31,9 +31,9 @@ if (! function_exists('ams_env')) {
      */
     function ams_env(string $key): string
     {
-        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+        $value = $_ENV[$key] ?? $_SERVER[$key] ?? '';
 
-        if ($value === false || $value === '') {
+        if ($value === '') {
             throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
         }
 
