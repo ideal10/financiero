@@ -474,7 +474,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "update acticlasificacion set  codigo='$_POST[numero]',nombre='$_POST[nombre]', deprecia='$_POST[deprecia]',  agedep=$_POST[agedep], estado='S' where codigo='$_POST[numero]'";
 		if (!mysql_query($sqlr, $linkbd)) {
