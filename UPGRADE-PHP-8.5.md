@@ -29,6 +29,11 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `refactor: …`, `fix: replace removed ereg()…`, `build(rector): skip…` | Blocker 4. |
 | `refactor: drop the array_any()/array_every() fallbacks` | Calls use the PHP 8.4 built-ins `array_any()`/`array_all()`; `ForeachToArrayAnyRector` runs on every file again. |
 | `fix(planeacion): make plan-indicadores.php compile…` | The page had never compiled (`$rv[]` read at line 153); it now reads `tipo` and uses `conectar_v7()`/`mysqli_*`. |
+| `fix(tesoreria): drop the require of the removed Librerias/vendor/autoload.php` | 4 pages (blocker 5); each already loads the root `vendor/autoload.php`. |
+| `fix(docker): log PHP warnings in production…` | Deploy `php.ini`: `display_errors=Off`, logs `E_ALL & ~E_DEPRECATED`. |
+| `build(docker): install Node.js 24 LTS…` | Dev image off the end-of-life Node.js 20. |
+| `chore: remove the committed archivosfacsp/composer.phar` | 1.9 MB Composer binary. |
+| `fix: replace the deprecated strftime()…` | The 5 live files now use `mesletras()`/`date()`, which also fixes English month names in Spanish text. |
 
 ## Blockers
 
@@ -118,16 +123,8 @@ Skipped permanently in `rector.php` (see the comments there):
 
 ### 5. Loaders pointing at paths that no longer exist
 
-- `Librerias/vendor/autoload.php` (removed by the Composer consolidation):
-  `teso-exogena1476.php`, `teso-exogena1476excel.php`,
-  `tesoreria/historico_predial/buscar/teso-historicoBuscar.php`,
-  `tesoreria/reconocimiento_predial/buscar/teso-reconocimientoPredial.php`.
-  Replace with the root `vendor/autoload.php`.
+- `Librerias/vendor/autoload.php`: done.
 - `PHPExcel/Classes/PHPExcel.php`: the 8 files in blocker 1.
-
-## Unused files
-
-`archivosfacsp/composer.phar` (a committed Composer binary).
 
 ## Already broken on PHP 7.4
 
@@ -157,20 +154,17 @@ Static tools cannot find these; they need the app exercised on PHP 8.5:
 - Passing `null` to non-nullable internal parameters (`strlen(null)`,
   `str_replace(..., null)`) is deprecated since 8.1.
 - Dynamic properties on plain classes are deprecated since 8.2.
-- `strftime()`/`gmstrftime()` deprecated since 8.1: 31 files, 6 live (mostly
-  `hum-liquidarnomina*`). Replace with `IntlDateFormatter` or `date()`.
+- `strftime()`/`gmstrftime()` deprecated since 8.1: the live files are done;
+  the rest are in the dead generation.
 - Undefined variables/array keys are now warnings, not notices.
 
 ## Configuration
 
-- `docker/deploy/php.ini` (production) has `display_errors=On` and hides
-  `E_WARNING`. On PHP 8 most legacy mistakes are warnings, so the deploy image
-  will hide them from logs while still risking error output to users. Suggest
-  `display_errors=Off` and logging `E_ALL & ~E_DEPRECATED`.
+- Neither image installs the `intl` extension, but
+  `Librerias/core/Helpers.php` and `teso-ams-pdf_factura_masivas.php` use
+  `NumberFormatter`, which fails with `Class "NumberFormatter" not found`.
 - The deploy workflow now publishes `ghcr.io/ideal10/financiero:main`; staging
   must pull that tag instead of `feat-ams-api`.
-- The dev image installs Node.js 20 (end of life since 2026-04-30); move
-  `setup_20.x` to a current LTS.
 - financiero has no automated tests. Before deploying, smoke-test at least
   login, one page per module, the Excel/PDF exports and the `api/*.php`
   endpoints AMS calls.
