@@ -61,7 +61,7 @@
                 if(!empty($request)){
                     $data['titulo_pagina'] = "INSCRIPCIÓN DE PROYECTO BPIN";
                     $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                    $data['nombre_archivo'] ="inscripcion_proyecto_bpin_".rand()*1000;
+                    $data['nombre_archivo'] ="inscripcion_proyecto_bpin_".random_int(0, mt_getrandmax())*1000;
                     $data['data'] = $request;
                     $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-pdf",$data,true);
                 }else{

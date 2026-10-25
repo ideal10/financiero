@@ -62,10 +62,10 @@
                     $data['objeto'] = $this;
                     $data['data'] = $request;
                     if($intTipo == 1){
-                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".random_int(0, mt_getrandmax())*1000;
                         $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
                     }else{
-                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".random_int(0, mt_getrandmax())*1000;
                         $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
                     }
                 }

@@ -1,7 +1,7 @@
 # PHP 8.5 upgrade inventory
 
 What is left to do on `chore/upgrade-php-8.5` before financiero can run in
-production on PHP 8.5. Numbers come from Rector 2.7 (`rector.php`), PHPStan 2
+production on PHP 8.5. Numbers (except where a section is marked done) come from Rector 2.7 (`rector.php`), PHPStan 2
 level 0 and a token-based scan (strings and comments excluded) of the 5,000
 tracked `*.php`/`*.inc` files, taken on 2026-10-24 after the commits listed in
 [Done](#done).
@@ -24,6 +24,18 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `style: …` | 17 style-only Rector rules, 2,041 files (listed in `.git-blame-ignore-revs`). |
 | `fix(ams): …` | `AMS\Client` reads error responses from Guzzle 8's `ResponseException`. |
 | `build(composer): remove unused…` | Dropped `illuminate/database`, `geekcom/phpjasper`, `nesbot/carbon`, `picqer/php-barcode-generator`, the two `conexion.php` Eloquent bootstraps (hardcoded DB credentials) and the orphan `inve-gestioninventarioentrada1.php` that required one. |
+| `fix(comun): keep PHP 7.4 mysqli error reporting…` | `mysqli_report(MYSQLI_REPORT_OFF)` in `comun.inc` (blocker 3). |
+| `build(rector): add a rule that quotes…`, `fix: quote bare-word array keys…` | Blocker 2. |
+| `refactor: …`, `fix: replace removed ereg()…`, `build(rector): skip…` | Blocker 4. |
+| `refactor: drop the array_any()/array_every() fallbacks` | Calls use the PHP 8.4 built-ins `array_any()`/`array_all()`; `ForeachToArrayAnyRector` runs on every file again. |
+| `fix(planeacion): make plan-indicadores.php compile…` | The page had never compiled (`$rv[]` read at line 153); it now reads `tipo` and uses `conectar_v7()`/`mysqli_*`. |
+| `fix(tesoreria): drop the require of the removed Librerias/vendor/autoload.php` | 4 pages (blocker 5); each already loads the root `vendor/autoload.php`. |
+| `fix(docker): log PHP warnings in production…` | Deploy `php.ini`: `display_errors=Off`, logs `E_ALL & ~E_DEPRECATED`. |
+| `build(docker): install Node.js 24 LTS…` | Dev image off the end-of-life Node.js 20. |
+| `chore: remove the committed archivosfacsp/composer.phar` | 1.9 MB Composer binary. |
+| `fix: replace the deprecated strftime()…` | The live files now use `mesletras()`/`date()`, which also fixes English month names in Spanish text. |
+| `build(docker): install the intl extension…` | `NumberFormatter` in `Librerias/core/Helpers.php` works in both images. |
+| `chore: remove the unused teso-ams-pdf_factura_masivas.php` | Unreferenced dead page. |
 
 ## Blockers
 
@@ -62,27 +74,19 @@ Options: port its rules into a local Rector rule set, or migrate by hand,
 module by module. Watch the 0-based → 1-based column index change; it is the
 easiest to get wrong.
 
-### 2. Bare-word array keys (96 live files, 948 occurrences)
+### 2. Bare-word array keys: done
 
 `$_POST[codpag]` relied on PHP < 8 treating an undefined constant as the string
-`'codpag'`. PHP 8 throws `Error: Undefined constant`. Fix: quote the key,
-`$_POST['codpag']` (inside double-quoted strings, `"$a[key]"` is valid and
-must be left alone).
+`'codpag'`; PHP 8 throws `Error: Undefined constant`. The custom rule
+`tools/rector/QuoteBareWordArrayKeyRector.php` (registered in `rector.php`)
+quoted 40,245 lines in 949 files (96 live) in `fix: quote bare-word array
+keys for PHP 8`, and the token scan finds none left. The rule keeps real
+constants: PHP's own, those a file declares itself, and the shared-include
+names listed in `rector.php`; add a name there if a new shared include
+defines one.
 
-| | Live | Dead gen. |
-|---|---:|---:|
-| Files | 96 | 849 |
-| Occurrences | 948 | ~42,100 |
-
-Worst live files: `inve-ajusteentrada.php` (133), `ccp-cdpnomina.php` (123),
-`lotespdf.php` (79), `serv-conceCrearPrescripcion.php` (79),
-`serv-pdffactura.php` (65), `hum-liquidarnominaexcel-anterior.php` (39).
-
-Do **not** use Rector's `SensitiveConstantNameRector` for this (it is skipped
-in `rector.php`): it rewrites `$_GET[codpag]` to `$_GET[\CODPAG]`, which is
-still an undefined constant. A small custom Rector rule that turns
-`ArrayDimFetch` with an undefined `ConstFetch` key into a `String_` key would
-fix all of them in one reviewable pass.
+Rector's `SensitiveConstantNameRector` stays skipped: it rewrites
+`$_GET[codpag]` to `$_GET[\CODPAG]`, which is still undefined.
 
 ### 3. mysqli throws exceptions by default (1,685 live files)
 
@@ -103,41 +107,26 @@ would silently undo that. Pages that do not include `comun.inc` still get the
 strict default. Next step: opt modules into strict mode as they get proper
 error handling.
 
-### 4. Remaining Rector rules (484 files)
+### 4. Remaining Rector rules: done
 
-`vendor/bin/rector process --dry-run` with `rector.php` still reports these
-behavior-changing rules. Apply them in their own commit after reviewing the
-risky ones:
+`vendor/bin/rector process --dry-run` reports nothing left. Applied in four
+reviewed passes, one commit each:
 
-| Rule | Files | Notes |
-|---|---:|---|
-| `EregToPregMatchRector` | 164 | `ereg*()` was removed in PHP 7.0; 257 of the 272 `ereg` files are dead generation. Check the generated regex delimiters/escaping. |
-| `Utf8DecodeEncodeToMbConvertEncodingRector` | 154 | `utf8_encode/decode` deprecated in 8.2. Equivalent conversion. |
-| `StrStartsWithRector` / `StrContainsRector` / `StrEndsWithRector` | 69 / 28 / 7 | Differs only for an empty needle (`str_contains($h, '')` is `true`, `strpos` was `false`). |
-| `ArrayFirstLastRector` | 64 | `reset()`/`end()` → `array_first()`/`array_last()` (8.5). Unsafe where code relies on the moved internal pointer (`current()`, `next()`, `each()` afterwards). |
-| `RoundingModeEnumRector` | 26 | `PHP_ROUND_*` → `RoundingMode::*` (8.4). Equivalent. |
-| `RandomFunctionRector` | 25 | `rand()` → `random_int()`, `mt_*` renames. Only cache-busting/IDs seen. |
-| `AddEscapeArgumentRector` | 16 | Explicit `escape` for `fgetcsv`/`fputcsv` (8.4 deprecation). Equivalent. |
-| `FunctionFirstClassCallableRector` | 15 | `'fn'` string callables → `fn(...)`. Breaks code that inspects the callable as a string. |
-| `ReturnNeverTypeRector` | 11 | Adds `: never`. Throws if the function can actually return. |
-| 16 smaller rules | 1–7 each | `BinaryOpBetweenNumberAndString`, `OptionalParametersAfterRequired`, `Php4Constructor`, … |
+| Commit | Rules | Files |
+|---|---|---:|
+| `refactor: replace PHP 8.x deprecated calls…` | `utf8_*` → `mb_convert_encoding`, `RoundingMode`, `fgetcsv`/`fputcsv` escape, `ord()`, `imagedestroy()`, `Pdo\Mysql`, optional-before-required params, `AssignArrayToString`, … | 293 |
+| `refactor: use str_starts_with/…` | `StrStartsWith` / `StrContains` / `StrEndsWith` | 124 |
+| `fix: replace removed ereg()/split()…` | `EregToPregMatch` (only literal date regexes and `/`/`-` splits) | 280 |
+| `refactor: apply the remaining PHP 8.x Rector rules` | `BinaryOpBetweenNumberAndString`, `array_first()`, `random_int()`, first-class callables, `<=>`, `array_all/any()`, promotion/readonly | 120 |
 
-Three rules are permanently skipped in `rector.php` because they break this
-codebase (see the comments there): `SensitiveConstantNameRector`,
-`RemoveExtraParametersRector`, `ChangeSwitchToMatchRector`.
+Skipped permanently in `rector.php` (see the comments there):
+`SensitiveConstantNameRector`, `RemoveExtraParametersRector`,
+`ChangeSwitchToMatchRector` and `ReturnNeverTypeRector`.
 
 ### 5. Loaders pointing at paths that no longer exist
 
-- `Librerias/vendor/autoload.php` (removed by the Composer consolidation):
-  `teso-exogena1476.php`, `teso-exogena1476excel.php`,
-  `tesoreria/historico_predial/buscar/teso-historicoBuscar.php`,
-  `tesoreria/reconocimiento_predial/buscar/teso-reconocimientoPredial.php`.
-  Replace with the root `vendor/autoload.php`.
+- `Librerias/vendor/autoload.php`: done.
 - `PHPExcel/Classes/PHPExcel.php`: the 8 files in blocker 1.
-
-## Unused files
-
-`archivosfacsp/composer.phar` (a committed Composer binary).
 
 ## Already broken on PHP 7.4
 
@@ -167,20 +156,14 @@ Static tools cannot find these; they need the app exercised on PHP 8.5:
 - Passing `null` to non-nullable internal parameters (`strlen(null)`,
   `str_replace(..., null)`) is deprecated since 8.1.
 - Dynamic properties on plain classes are deprecated since 8.2.
-- `strftime()`/`gmstrftime()` deprecated since 8.1: 31 files, 6 live (mostly
-  `hum-liquidarnomina*`). Replace with `IntlDateFormatter` or `date()`.
+- `strftime()`/`gmstrftime()` deprecated since 8.1: the live files are done;
+  the rest are in the dead generation.
 - Undefined variables/array keys are now warnings, not notices.
 
 ## Configuration
 
-- `docker/deploy/php.ini` (production) has `display_errors=On` and hides
-  `E_WARNING`. On PHP 8 most legacy mistakes are warnings, so the deploy image
-  will hide them from logs while still risking error output to users. Suggest
-  `display_errors=Off` and logging `E_ALL & ~E_DEPRECATED`.
 - The deploy workflow now publishes `ghcr.io/ideal10/financiero:main`; staging
   must pull that tag instead of `feat-ams-api`.
-- The dev image installs Node.js 20 (end of life since 2026-04-30); move
-  `setup_20.x` to a current LTS.
 - financiero has no automated tests. Before deploying, smoke-test at least
   login, one page per module, the Excel/PDF exports and the `api/*.php`
   endpoints AMS calls.

@@ -57,7 +57,7 @@ try {
 
     $linkbd->close();
 
-    $results = array_map('terceroToSearchResult', $rows);
+    $results = array_map(terceroToSearchResult(...), $rows);
 } catch (\Throwable) {
     // financiero database unavailable: report an empty result set, matching AMS's own graceful-degradation contract.
 }

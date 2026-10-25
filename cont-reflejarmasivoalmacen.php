@@ -267,7 +267,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				$_POST['cc'] = $r[13];
 			}
 			//	$_POST[idcomp]=$consec;	
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST['fecha'] = $fechaf;
 			$_POST['vigencia'] = $fecha[1];
@@ -283,7 +283,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				$_POST['tercero'] = $row[6];
 				$_POST['ntercero'] = buscatercero($row[6]);
 				$_POST['fecha'] = $row[1];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['fecha'] = $fechaf;
 				$_POST['vigencia'] = $fecha[1];
@@ -413,9 +413,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<?php
 				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					$anioact = split("/", $_POST['fecha']);
+					$anioact = preg_split("#\\/#m", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
 					//echo $anioact[2]." anio: ".count($_POST[anio]);
 					for ($x = 0; $x < count($_POST['anio']); $x++) {

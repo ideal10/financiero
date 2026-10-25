@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 			$resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
 			$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
-			if (substr($_POST['cuenta'], 0, 5) == '2.1.1') {
+			if (str_starts_with($_POST['cuenta'], '2.1.1')) {
 				$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 				$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 				$con = 1;
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = $aux;
 				}
 				echo "</table>";
-			} else if (substr($_POST['cuenta'], 0, 5) == '2.3.1') {
+			} else if (str_starts_with($_POST['cuenta'], '2.3.1')) {
 				$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 				$resCuentaContable = mysqli_query($linkbd, $sqlrCuentaContable);
 				$con = 1;
@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
-					if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3') {
+					if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || !str_starts_with($_POST['cuenta'], '2.3')) {
 						$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
 						$con2 = $con + $_POST['numpos'];

@@ -129,7 +129,7 @@
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    $arrPago = array_values(array_filter($requestPago,fn($e) => $e['mes'] == $cuota['mes']))[0];
+                    $arrPago = array_first(array_filter($requestPago,fn($e) => $e['mes'] == $cuota['mes']));
                     if(!empty($arrPago)){
                         $cuota['id_descuento'] = "";
                         $cuota['id_nomina'] = $arrPago['id_aprob'];
@@ -150,7 +150,7 @@
             $request = $this->select_all($sql);
             $arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
             foreach ($request as $data) {
-                $idContrato = array_values(array_filter($arrContratos,fn($e) => $e['tercero'] == $data['empleado']))[0]['id'];
+                $idContrato = array_first(array_filter($arrContratos,fn($e) => $e['tercero'] == $data['empleado']))['id'];
                 $estadoCuota =$data['estado'];
                 $estadoDescuento =$data['estado'];
                 $totalCuotas = $data['ncuotas'];

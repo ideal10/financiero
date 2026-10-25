@@ -89,7 +89,7 @@
                     $arrBases = getBases();
                     $strSeccion = "01";
 
-                    $base = array_values(array_filter($arrBases, fn($e) => $e['codigo'] == $strSeccion))[0];
+                    $base = array_first(array_filter($arrBases, fn($e) => $e['codigo'] == $strSeccion));
 
                     $con = connectBase($base['base'], $base['usuario']);
                     $filtros['con'] = $con;
