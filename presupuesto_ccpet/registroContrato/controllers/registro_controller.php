@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/registro_models.php';
     session_start();
@@ -80,7 +82,7 @@
                 $tmpfname = $_FILES['file']['tmp_name'];
 
                 try {
-                    $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                    $excelReader = IOFactory::createReaderForFile($tmpfname);
                     $excelObj    = $excelReader->load($tmpfname);
                 } catch (Exception) {
                     $arrResponse = [
