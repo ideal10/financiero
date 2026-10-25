@@ -1,4 +1,11 @@
 <?php 
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
     
 	ini_set('max_execution_time',3600);echo "hola";
 	require"comun.inc";
@@ -7,7 +14,7 @@
 	session_start();
 	$linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("Ideal SAS")
 	   ->setLastModifiedBy("HAFR")
 	   ->setTitle("Lista saldos rp´s")
@@ -23,7 +30,7 @@
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -37,27 +44,27 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:D3')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3:D3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('22C6CB');
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -70,7 +77,7 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('B:C')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(80);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(20);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
@@ -112,13 +119,13 @@
 
             $objPHPExcel->getActiveSheet()->getStyle("A$cont:D$cont")->applyFromArray($borders);
             $objPHPExcel->getActiveSheet()->getStyle("D$cont:D$cont")->getNumberFormat()
-            ->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-            $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
-            $objPHPExcel->getActiveSheet()->getStyle('A4:D4')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
-            $objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
-            $objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
-            $objPHPExcel->getActiveSheet()->getStyle('A:D')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
-            $objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+            ->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+            $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->getAlignment()->applyFromArray(['vertical' => Alignment::VERTICAL_CENTER,]);
+            $objPHPExcel->getActiveSheet()->getStyle('A4:D4')->getAlignment()->applyFromArray(['vertical' => Alignment::VERTICAL_CENTER,]);
+            $objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(['horizontal' => Alignment::HORIZONTAL_CENTER,]);
+            $objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(['horizontal' => Alignment::HORIZONTAL_CENTER,]);
+            $objPHPExcel->getActiveSheet()->getStyle('A:D')->getAlignment()->applyFromArray(['vertical' => Alignment::VERTICAL_CENTER,]);
+            $objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => Alignment::HORIZONTAL_CENTER,]);
             $objPHPExcel-> getActiveSheet()-> getStyle ("A3:D3")-> getFont ()-> setBold ( true );
                 
             
@@ -135,7 +142,7 @@
 	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 	header ('Pragma: public'); // HTTP/1.0
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
