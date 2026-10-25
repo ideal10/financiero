@@ -268,7 +268,7 @@ session_start();
 				<?php
 				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					if ($_POST['tipop'] == 'urbano')
 						$esra = $_POST['estrato'];

@@ -68,7 +68,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(7);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Item', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Cuenta', 'UTF-8', 'ISO-8859-1'),'Descripción',mb_convert_encoding('Tipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Naturaleza', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 	$x=3;
 	if (count($_POST['item'])>0) {

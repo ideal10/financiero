@@ -185,7 +185,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		}
     
-		if( substr($_POST['codigoCuenta'][$ii], 0, 9) == '1.1.02.05' && $_POST['cpc'][$ii] == ""){
+		if( str_starts_with($_POST['codigoCuenta'][$ii], '1.1.02.05') && $_POST['cpc'][$ii] == ""){
 			$objPHPExcel-> getActiveSheet()
 				-> getStyle ("A$i:R$i")
 				-> getFill ()

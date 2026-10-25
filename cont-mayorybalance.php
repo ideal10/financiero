@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_free_result($rescta);
 						for ($mini = $_POST['periodo1']; $mini <= $_POST['periodo2']; $mini++) {
 							$formato = mktime(0, 0, 0, $mini, 1, $vigusu);
-							$mf = strtoupper(strftime("%B", $formato));
+							$mf = strtoupper(mesletras(date('n', $formato)));
 							//$mesp="PERIODO: $mini";
 							//$_POST[dncuentas][]="$mini".date("M",$mini);
 							//echo "<input type='hidden' name='dcuentas[]' value= '$mesp'> <input type='hidden' name='dncuentas[]' value= '$mf'><input type='hidden' name='dsaldoant[]' value= ''> <input type='hidden' name='ddebitos[]' value= ''> <input type='hidden' name='dcreditos[]' value= ''><input type='hidden' name='dsaldo[]' value= ''>";

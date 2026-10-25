@@ -245,8 +245,8 @@
                     $detFormato = array_values(array_filter($arrFormato,fn($e) => $tercero == $e['identification_number']));
                     $vacacionesFormato = array_values(array_filter($detFormato,fn($e) => $e['is_vacation']==1));
                     $incapacidadFormato = array_values(array_filter($detFormato,fn($e) => $e['is_sick_leave']==1));
-                    $sueldoFormato = array_values(array_filter($detFormato,fn($e) => $e['is_sick_leave']==0 && $e['is_vacation']==0))[0];
-                    $liquidacion = array_values(array_filter($detLiquidacion,fn($e) => $e['type']=="total"))[0]['total'];
+                    $sueldoFormato = array_first(array_filter($detFormato,fn($e) => $e['is_sick_leave']==0 && $e['is_vacation']==0));
+                    $liquidacion = array_first(array_filter($detLiquidacion,fn($e) => $e['type']=="total"))['total'];
                     $liquidacionVacaciones = array_values(array_filter($detLiquidacion,fn($e) => $e['nombre']=="VACACIONES - SUELDO PERSONAL DE NOMINA"));
                     $liquidacionIncapacidad = array_values(array_filter($detLiquidacion,fn($e) => $e['nombre']=="INCAPACIDADES - SUELDO PERSONAL DE NOMINA"));
 

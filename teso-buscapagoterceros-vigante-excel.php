@@ -77,7 +77,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(27);
 
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Codigo'),utf8_encode('Concepto'),'Fecha',utf8_encode('Beneficiario'),utf8_encode('Valor')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Codigo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Concepto', 'UTF-8', 'ISO-8859-1'),'Fecha',mb_convert_encoding('Beneficiario', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Valor', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 	$x = 4;
 

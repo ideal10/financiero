@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 		function limpiarnum($numero)
 		{
 			$acum = "";
-			if (strpos($numero, "$") === false) {
+			if (!str_contains($numero, "$")) {
 				return $numero;
 			} else {
 				for ($i = 0; $i < strlen($numero); $i++) {

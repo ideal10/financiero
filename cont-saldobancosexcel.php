@@ -71,7 +71,7 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechafin'],$fecha);
     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
@@ -85,7 +85,7 @@ for($ii=0;$ii<=count ($_POST['nitercero']);$ii++)
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['cuentacont'][$ii]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['cuentaban'][$ii]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['tipocuenta'][$ii]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,utf8_encode($_POST['saldo'][$ii]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,mb_convert_encoding($_POST['saldo'][$ii], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i=$i+1;
 }

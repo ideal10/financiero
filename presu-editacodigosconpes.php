@@ -209,7 +209,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['bc'] != '') {
 			$nresul = buscacuentapres($_POST['cuenta'], 1);
 			if ($nresul != '') {
-				$_POST['ncuenta'] = utf8_decode($nresul);
+				$_POST['ncuenta'] = mb_convert_encoding($nresul, 'ISO-8859-1');
 			} else {
 				$_POST['ncuenta'] = "";
 			}
@@ -266,7 +266,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$linkbd = conectar_bd();
 		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "update presuingresoconpes  set nombre='" . utf8_decode($_POST['nombre']) . "',estado='S' where codigo = '$_POST[codigo]'";
+			$sqlr = "update presuingresoconpes  set nombre='" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "',estado='S' where codigo = '$_POST[codigo]'";
 			//echo "sqlr:".$sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

@@ -15,7 +15,7 @@
                 if(!empty($arrData)){
                     $request = configBasica();
                     $strRazon = $request['razonsocial'];
-                    $strFileName = "reporte_comision_".strtolower($strRazon)."_".(rand()*1000).".xlsx";
+                    $strFileName = "reporte_comision_".strtolower($strRazon)."_".(random_int(0, mt_getrandmax())*1000).".xlsx";
                     $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -196,7 +196,7 @@
                     $arrFechaFinal = explode("-",$_POST['fecha_final']);
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-                    $strFileName = "reporte_comision_".strtolower($strRazon)."_".(rand()*1000).".pdf";
+                    $strFileName = "reporte_comision_".strtolower($strRazon)."_".(random_int(0, mt_getrandmax())*1000).".pdf";
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);

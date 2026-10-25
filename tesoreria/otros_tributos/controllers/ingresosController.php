@@ -127,8 +127,8 @@
                                     $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                 }
                             }
-                            $seccion = array_values(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']))[0];
-                            $fuente = array_values(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']))[0];
+                            $seccion = array_first(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']));
+                            $fuente = array_first(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']));
                             $concepto = explode("-",$arrDetalles[$i]['concepto']);
                             
                             $nombreCuenta = $this->selectCuentas($arrDetalles[$i]['cuentapres'])['data'][0]['nombre'];

@@ -687,7 +687,7 @@ date_default_timezone_set("America/Bogota");
             if ($_POST['oculto'] == '2') {
                 $scsolicita = eliminar_comillas($_POST['solicita']);
                 $scobjeto = eliminar_comillas($_POST['objeto']);
-                ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+                preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
                 $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
                 $bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
                 if ($bloq >= 1) {

@@ -13,7 +13,7 @@ $arrModulo = [];
 
 $idModulo = $_SESSION['permisos']['modulo'];
 $navegacion = is_array($_SESSION['navegacion']) ? $_SESSION['navegacion'] : [];
-$arrModulo = array_values(array_filter($navegacion,fn($e) => $e['id'] == $idModulo))[0];
+$arrModulo = array_first(array_filter($navegacion,fn($e) => $e['id'] == $idModulo));
 
 if(!isset($data['titulo'])){
     $titulo.=" - ".$arrModulo['nombre'];

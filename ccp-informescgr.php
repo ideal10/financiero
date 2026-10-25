@@ -442,7 +442,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								if ($rowSumDet[1] == '201') {
 									$sumaRp += round($rowSumDet[0], 2);
-								} else if (substr($rowSumDet[1], 0, 1) == '4') {
+								} else if (str_starts_with($rowSumDet[1], '4')) {
 									$sumaRp -= round($rowSumDet[0], 2);
 								}
 							}

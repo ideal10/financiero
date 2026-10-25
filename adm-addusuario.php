@@ -346,7 +346,7 @@ date_default_timezone_set("America/Bogota");
 		echo "<tr >";
 		echo "<td class='titulos2' width='10%'><center>Item</center></td>";
 		echo "<td class='titulos2' width='25%'><center>Modulo</center></td>";
-		echo utf8_decode("<td class='titulos2' width='25%'><center>Transacción</center></td>");
+		echo mb_convert_encoding("<td class='titulos2' width='25%'><center>Transacción</center></td>", 'ISO-8859-1');
 		echo "<td class='titulos2' width='30%'><center>Movimiento</center></td>";
 		echo "<td class='titulos2' width='10%' height='25'><center> <img src='imagenes/del.png'> </center></td></tr>";
 		if ($_POST['elimina'] == 2) {

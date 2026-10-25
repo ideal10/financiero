@@ -737,7 +737,7 @@ date_default_timezone_set("America/Bogota");
 				$errores = "";
 				$numerror = 0;
 				$consec = selconsecutivo('hum_prenomina', 'codigo');
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechap = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$sqlrg = "INSERT INTO hum_prenomina (codigo,fecha,mes,vigencia,num_liq,tipo_mov,user,estado) VALUES ('$consec','$fechap','$_POST[periodo]', '$_POST[vigencia]','0','201','" . $_SESSION["nickusu"] . "','S')";
 				if (mysql_query($sqlrg, $linkbd)) {

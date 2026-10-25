@@ -720,9 +720,9 @@ $filtro = "'" . $_GET['idcta'] . "'";
 	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
 		$_POST['valor'] = str_replace(".", "", $_POST['valor']);
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechact'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechact'], $fecha);
 		$fechafact = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$nmesesdep = $_POST['agedep'] * 12;
 		$vmendep = $_POST['valor'] / $nmesesdep;

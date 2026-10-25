@@ -75,9 +75,9 @@
                     $total = count($request);
                     for ($i=0; $i < $total ; $i++) {
                         $element = $request[$i];
-                        $nombreClase = strtolower(array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['clase'] && $e['niveluno'] == 0))[0]['nombre']);
-                        $nombreGrupo = array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase']))[0]['nombre'];
-                        $nombreTipo = array_values(array_filter($arrActivos,fn($e) => $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase']))[0]['nombre'];
+                        $nombreClase = strtolower(array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['clase'] && $e['niveluno'] == 0))['nombre']);
+                        $nombreGrupo = array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase']))['nombre'];
+                        $nombreTipo = array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase']))['nombre'];
                         $request[$i]['clase_nombre'] = ucfirst(strtolower($nombreClase));
                         $request[$i]['grupo_nombre'] = ucfirst(strtolower($nombreGrupo));
                         $request[$i]['tipo_nombre'] = ucfirst(strtolower($nombreTipo));

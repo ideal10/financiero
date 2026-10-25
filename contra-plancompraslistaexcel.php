@@ -93,7 +93,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('K')->setWidth(19);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('L')->setWidth(50);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('C�digo adquisici�n'),utf8_encode('C�digos UNSPSC'),utf8_encode('Descripci�n'),utf8_encode('Fecha estimada inicial'),utf8_encode('Duraci�n estimada del contrato'),utf8_encode('Modalidad Selecci�n'),'Fuente de los recursos','Valor total Estimado',"Valor Estimado \nVigencia Actual",utf8_encode('�Se requieren vigencias futuras?'),utf8_encode('Estado de solicitud vigencias futuras'),'Datos del contacto responsable'],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('C�digo adquisici�n', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('C�digos UNSPSC', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Descripci�n', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha estimada inicial', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Duraci�n estimada del contrato', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Modalidad Selecci�n', 'UTF-8', 'ISO-8859-1'),'Fuente de los recursos','Valor total Estimado',"Valor Estimado \nVigencia Actual",mb_convert_encoding('�Se requieren vigencias futuras?', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado de solicitud vigencias futuras', 'UTF-8', 'ISO-8859-1'),'Datos del contacto responsable'],NULL,'A3');
 	$cont=4;
 	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2 ORDER BY length(codplan),codplan ASC";
 	$resp = mysqli_query($linkbd,$sqlr);
@@ -120,7 +120,7 @@
 		if($duraciones[0]>1 && $duraciones[1]>1){$duramostrar ="$duramostrar y ";}
 		if($duraciones[1]>1 ){$duramostrar = "$duraciones[1] Meses";}
 		elseif($duraciones[1]==1){$duramostrar ="$duraciones[1] Mes";}
-		$objWorksheet->fromArray([$row[0],$comcodigo,utf8_encode($row[5]),date('d-m-Y',strtotime($row[6])),$duramostrar,utf8_encode($row2[0]),utf8_encode($row3[0]),$row[10],$row[11],$row4[0],$estados,$row[15]],NULL,"A$cont");
+		$objWorksheet->fromArray([$row[0],$comcodigo,mb_convert_encoding($row[5], 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[6])),$duramostrar,mb_convert_encoding($row2[0], 'UTF-8', 'ISO-8859-1'),mb_convert_encoding($row3[0], 'UTF-8', 'ISO-8859-1'),$row[10],$row[11],$row4[0],$estados,$row[15]],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

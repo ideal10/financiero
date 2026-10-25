@@ -189,9 +189,9 @@ date_default_timezone_set("America/Bogota");
                     <td valign="top" align="center">
                         <div class="minicalendario">
                             <div class="minicalendario_age"><a href="#" onClick="prueba() "><?php echo $age ?></a></div>
-                            <div class="minicalendario_mes"><?php echo strtoupper(strftime('%B', $lastday)) ?></div>
+                            <div class="minicalendario_mes"><?php echo strtoupper(mesletras(date('n', $lastday))) ?></div>
                             <div class="minicalendario_dia"><?php echo $dia ?></div>
-                            <div class="minicalendario_base">::: <?php echo ucfirst(strftime('%A', $lastday)) ?> :::
+                            <div class="minicalendario_base">::: <?php echo ['Domingo', 'Lunes', 'Martes', 'Mi&eacute;rcoles', 'Jueves', 'Viernes', 'S&aacute;bado'][date('w', $lastday)] ?> :::
                             </div>
                         </div>
                         <input type="date" name="fecha" id="fecha" onChange="document.form2.submit()"

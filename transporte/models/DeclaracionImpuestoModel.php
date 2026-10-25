@@ -81,9 +81,9 @@
                                 $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
-                                $arrConceptoVigencia = array_values(array_filter(
+                                $arrConceptoVigencia = array_first(array_filter(
                                     getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                ))[0];
+                                ));
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
                                 array_push($arrConceptos,$arrConceptoVigencia);
@@ -162,9 +162,9 @@
                                 $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
-                                $arrConceptoVigencia = array_values(array_filter(
+                                $arrConceptoVigencia = array_first(array_filter(
                                     getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                ))[0];
+                                ));
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
                                 //Se agrega

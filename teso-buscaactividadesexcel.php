@@ -42,7 +42,7 @@
 	$resp = mysqli_query($linkbd,$sqlr);
 	while ($row =mysqli_fetch_row($resp)) {
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[1]));
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1'));
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
 		$i+=1;
 	}

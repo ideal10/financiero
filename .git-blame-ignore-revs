@@ -1,2 +1,5 @@
 # Mechanical style-only Rector pass (array() -> [], explicit public, ...)
 256351d76fd06d8e5639dfeddce5a867d3933ee6
+
+# fix: quote bare-word array keys for PHP 8 (QuoteBareWordArrayKeyRector)
+646baa18cc502d5c234351c357f09cae9a75fa50

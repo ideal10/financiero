@@ -37,7 +37,7 @@ class SeguimientoPdt extends Controllers{
             $data['vue'] = true;
             $data['titulo_pagina'] = "SEGUIMIENTO PLAN DE DESARROLLO TERRITORIAL";
             $data['modulo'] = "PLANEACIÓN - $entidad[razonsocial]";
-            $data['nombre_archivo'] ="seguimiento_pdt_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+            $data['nombre_archivo'] ="seguimiento_pdt_$entidad[razonsocial]_$entidad[nit]_".random_int(0, mt_getrandmax())*1000;
             $data['objeto'] = $this;
             $data['data'] = $request;
             $this->view->getView($this,"Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-excel",$data,true);

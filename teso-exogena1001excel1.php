@@ -33,16 +33,16 @@
 			-> setRGB ('000000');
 			$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 			$objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A".$xy, utf8_encode($_POST['conexogena'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("B".$xy, utf8_encode($_POST['egresos'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C".$xy, utf8_encode($_POST['ordenes'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("D".$xy, utf8_encode($_POST['fechas'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("E".$xy, utf8_encode($_POST['terceros'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("F".$xy, utf8_encode($_POST['conceptos'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("G".$xy, utf8_encode($_POST['valoresb'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("H".$xy, utf8_encode($_POST['valores'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("I".$xy, utf8_encode($_POST['valoresiv'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("J".$xy, utf8_encode($_POST['estados'][$x]), PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("A".$xy, mb_convert_encoding($_POST['conexogena'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("B".$xy, mb_convert_encoding($_POST['egresos'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C".$xy, mb_convert_encoding($_POST['ordenes'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("D".$xy, mb_convert_encoding($_POST['fechas'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("E".$xy, mb_convert_encoding($_POST['terceros'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("F".$xy, mb_convert_encoding($_POST['conceptos'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("G".$xy, mb_convert_encoding($_POST['valoresb'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("H".$xy, mb_convert_encoding($_POST['valores'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("I".$xy, mb_convert_encoding($_POST['valoresiv'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("J".$xy, mb_convert_encoding($_POST['estados'][$x], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING);
 			$xy++;	
 	}
 	// Renombrar Hoja

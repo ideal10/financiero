@@ -1674,7 +1674,7 @@ ini_set('max_execution_time', 1800);
 									$sqlBienesTrans = "SELECT valor, id FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 									$resBienesTrans = mysqli_query($linkmulti, $sqlBienesTrans);
 									while ($rowBienesTrans = mysqli_fetch_row($resBienesTrans)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1700,7 +1700,7 @@ ini_set('max_execution_time', 1800);
 									$sqlServicios = "SELECT valor, id FROM ccpetinicialservicios WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 									$resServicios = mysqli_query($linkmulti, $sqlServicios);
 									while ($rowServicios = mysqli_fetch_row($resServicios)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1726,7 +1726,7 @@ ini_set('max_execution_time', 1800);
 									$sqlValorGastos = "SELECT valor, id FROM ccpetinicialvalorgastos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 									$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
 									while ($rowValorGastos = mysqli_fetch_row($resValorGastos)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1757,7 +1757,7 @@ ini_set('max_execution_time', 1800);
 										WHERE P.vigencia = '$vigusu'";
 									$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 									while ($rowProyectos = mysqli_fetch_row($resProyectos)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1797,7 +1797,7 @@ ini_set('max_execution_time', 1800);
 									$sqlAdicion = "SELECT valor, id_adicion, vigencia_gasto FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1827,7 +1827,7 @@ ini_set('max_execution_time', 1800);
 									$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, P.codigo FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 									$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 									while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1871,7 +1871,7 @@ ini_set('max_execution_time', 1800);
 									$sqlReduccion = "SELECT valor, id_reduccion FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 									while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1902,7 +1902,7 @@ ini_set('max_execution_time', 1800);
 										WHERE T1.rubro = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 									while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1947,7 +1947,7 @@ ini_set('max_execution_time', 1800);
 									$sqlCredito = "SELECT valor, id FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -1973,7 +1973,7 @@ ini_set('max_execution_time', 1800);
 									$sqlContracreditoCredito = "SELECT valor, id FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
 									while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)) {
-										if (substr($rowcta[0], 0, 4) != '2.3.') {
+										if (!str_starts_with($rowcta[0], '2.3.')) {
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 										} elseif ($rowredglobal[1] == 'regalias') {
@@ -2234,7 +2234,7 @@ ini_set('max_execution_time', 1800);
 										//else {$politicapublica[] = 'NO APLICA';}
 										$politicapublica[] = 'NO APLICA';
 										$terceroschip = 0;
-										if (substr($rowrp[8], 0, 1) == '2') {
+										if (str_starts_with($rowrp[8], '2')) {
 											$compromisos[] = round($rowrp[3]);
 										} else {
 											$compromisos[] = -1 * round($rowrp[3]);
@@ -2335,7 +2335,7 @@ ini_set('max_execution_time', 1800);
 										$politicapublica[] = 'NO APLICA';
 										$terceroschip = 0;
 										$compromisos[] = 0;
-										if (substr($rowcxp[7], 0, 1) == '2') {
+										if (str_starts_with($rowcxp[7], '2')) {
 											$obligaciones[] = round($rowcxp[8]);
 										} else {
 											$obligaciones[] = -1 * round($rowcxp[8]);
@@ -2526,7 +2526,7 @@ ini_set('max_execution_time', 1800);
 										$terceroschip = 0;
 										$compromisos[] = 0;
 										$obligaciones[] = 0;
-										if (substr($rowegreso[8], 0, 1) == '2') {
+										if (str_starts_with($rowegreso[8], '2')) {
 											$pagos[] = round($rowegreso[9]);
 										} else {
 											$pagos[] = -1 * round($rowegreso[9]);
@@ -2621,7 +2621,7 @@ ini_set('max_execution_time', 1800);
 										$terceroschip = 0;
 										$compromisos[] = 0;
 										$obligaciones[] = 0;
-										if (substr($rowegresonom[8], 0, 1) == '2') {
+										if (str_starts_with($rowegresonom[8], '2')) {
 											$pagos[] = round($rowegresonom[9]);
 										} else {
 											$pagos[] = -1 * round($rowegresonom[9]);

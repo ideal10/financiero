@@ -13,7 +13,7 @@
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     if(!empty($arrData)){
-                        $strFileName = "recibo_liquidacion_recaudo_".rand()*1000;
+                        $strFileName = "recibo_liquidacion_recaudo_".random_int(0, mt_getrandmax())*1000;
                         $strModulo = "ÁREA DE MOVILIDAD";
                         $strTitulo = "RECIBO LIQUIDACIÓN DE TRÁMITE";
                         $arrFecha = explode("-",$arrData['fecha']);
@@ -137,7 +137,7 @@
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
                     if(!empty($arrData)){
-                        $strFileName = "reporte_liquidacion_tramites_".rand()*1000;
+                        $strFileName = "reporte_liquidacion_tramites_".random_int(0, mt_getrandmax())*1000;
                         $strModulo = "ÁREA DE MOVILIDAD";
                         $strTitulo = "REPORTE LIQUIDACIÓN DE TRÁMITES";
                         $strFecha = date_format(date_create("now"),"d/m/Y");
@@ -218,7 +218,7 @@
         }
         public function exportExcel(){
             if(!empty($_SESSION)){
-                $strFileName = "reporte_liquidacion_tramites_".rand()*1000;
+                $strFileName = "reporte_liquidacion_tramites_".random_int(0, mt_getrandmax())*1000;
                 $strModulo = "ÁREA DE MOVILIDAD";
                 $strTitulo = "REPORTE LIQUIDACIÓN DE TRÁMITES";
                 $arrData = json_decode($_POST['data'],true);

@@ -729,7 +729,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					$tm = strlen($_POST['ddescuentos'][$x]);
 					//********** RETENCIONES *********
-					if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+					if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
 						
 						$query = "SELECT conta_pago FROM tesoparametros";
 						$resultado = mysqli_query($linkbd, $query);
@@ -1060,7 +1060,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 					}
 					//****** INGRESOS *******
 
-					if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+					if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 
 						//	$sqlr="select  tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco, tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
 						$sqlr = "select tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco, tesoreciboscaja.cuentacaja, tesoreciboscaja.id_recibos from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' AND tesoreciboscaja.tipo=3 and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='" . $_POST['vigencias'] . "' and tesoreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by tesoreciboscaja_det.ingreso";
@@ -1078,7 +1078,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 								$sqlr_cont = "select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 								$res3 = mysqli_query($linkbd, $sqlr_cont);
 								while ($row3 = mysqli_fetch_row($res3)) {
-									if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
+									if (str_starts_with($row3[4], '2') || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
 										$vpor = $row2[5];
 										$newval = $row[1] * ($vpor / 100);
 										/* if($_POST['ajuste']=='1'){
@@ -1117,7 +1117,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 								$sqlr = "select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 								$res3 = mysqli_query($linkbd, $sqlr);
 								while ($row3 = mysqli_fetch_row($res3)) {
-									if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
+									if (str_starts_with($row3[4], '2') || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
 										$vpor = $row2[5];
 										$newval = $row[1] * ($vpor / 100);
 										/* 	if($_POST['ajuste']=='1'){
@@ -1158,7 +1158,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 								$sqlr = "select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' group by cuenta ORDER BY cuenta DESC";
 								$res3 = mysqli_query($linkbd, $sqlr);
 								while ($row3 = mysqli_fetch_row($res3)) {
-									if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '4' || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
+									if (str_starts_with($row3[4], '2') || str_starts_with($row3[4], '4') || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
 										$vpor = $row2[5];
 										$newval = $row[1] * ($vpor / 100);
 										/* if($_POST['ajuste']=='1'){

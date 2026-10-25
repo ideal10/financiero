@@ -70,11 +70,11 @@
                     if($strTipo=="I"){
                         $request = $this->getIngresos($filtros);
                         $data['titulo_pagina'] = "REPORTE AUXILIAR DE INGRESOS";
-                        $data['nombre_archivo'] ="reporte_auxiliar_ingresos_".rand()*1000;
+                        $data['nombre_archivo'] ="reporte_auxiliar_ingresos_".random_int(0, mt_getrandmax())*1000;
                     }else{
                         $request = $this->getGastos($filtros);
                         $data['titulo_pagina'] = "REPORTE AUXILIAR DE GASTOS";
-                        $data['nombre_archivo'] ="reporte_auxiliar_gastos_".rand()*1000;
+                        $data['nombre_archivo'] ="reporte_auxiliar_gastos_".random_int(0, mt_getrandmax())*1000;
                     }
 
                     $data['modulo'] = "PRESUPUESTO";

@@ -42,7 +42,7 @@
 	$pdf->SetFont('helvetica', '', 11);
 
 	// add a page
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
+	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	 $fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	 $_POST['fecha']=$fechaimp;
@@ -100,7 +100,7 @@
 	$cedcatastral=$_POST['codcatastral'];//Ingresar Cedula catastral
 	$codsuscriptor=$_POST['concepto'];//Ingresar el Codigo del Suscriptor
 	$ciclo="";//ingresar Ciclo
-	$nomsuscriptor=utf8_decode($_POST['ntercero']);//Ingresar el Nombre del Suscriptor
+	$nomsuscriptor=mb_convert_encoding($_POST['ntercero'], 'ISO-8859-1');//Ingresar el Nombre del Suscriptor
 	$direccion=$_POST['direccion'];//ingresar Direccio
 	$barrio=$_POST['barrio'];//Ingresar Barrio
 	$uso=$_POST['uso'];//Ingresar Barrio

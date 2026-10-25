@@ -724,7 +724,7 @@
 								$vcont = '';
 								$tm = strlen($_POST['retencion']);
 
-								if (substr($_POST['retencion'], 0, 1) == 'R') {
+								if (str_starts_with($_POST['retencion'], 'R')) {
 									$sqlr = "SELECT conceptoingreso, modulo, tipoconce FROM tesoretenciones_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "'";
 
 									$res2 = mysqli_query($linkbd, $sqlr);
@@ -743,7 +743,7 @@
 									}
 								}
 								//************
-								if (substr($_POST['retencion'], 0, 1) == 'I') {
+								if (str_starts_with($_POST['retencion'], 'I')) {
 									$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "')";
 
 									$res2 = mysqli_query($linkbd, $sqlr);

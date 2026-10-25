@@ -39,7 +39,7 @@
                 ]);
     
                 $data['titulo_pagina'] = "REPORTE DE COMPROMISOS";
-                $data['nombre_archivo'] ="reporte_compromisos_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_compromisos_".random_int(0, mt_getrandmax())*1000;
     
                 $data['modulo'] = "PRESUPUESTO";
                 $data['filtros'] = $filtros;

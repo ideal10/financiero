@@ -87,7 +87,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('Q')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(40);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('No'),utf8_encode('Placa'),utf8_encode('Fecha Activacion'),utf8_encode('Fecha Compra'),utf8_encode('Nombre'),utf8_encode('Clasificacion'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Ref.'),utf8_encode('Mod.'),utf8_encode('Serial'),utf8_encode('Origen'),'Valor','Valor Depreciado','Valor de Correccion','Valor por Depreciar',utf8_encode('Fecha Ultima Depreciacion'),utf8_encode('Ubicacion')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('No', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Placa', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha Activacion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha Compra', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Clasificacion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Grupo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Ref.', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Mod.', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Serial', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Origen', 'UTF-8', 'ISO-8859-1'),'Valor','Valor Depreciado','Valor de Correccion','Valor por Depreciar',mb_convert_encoding('Fecha Ultima Depreciacion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Ubicacion', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 
 	$vigencia=date('Y');
