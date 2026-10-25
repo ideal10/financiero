@@ -158,49 +158,49 @@ always agree on what is done.
 
 ## Module: servicios-publicos (Servicios públicos)
 
-41 files. Review notes: none yet.
+41 files. Review notes: fully automatic.
 
-- [ ] `Controladores/ServiciosPublicos/Procesos/CargueLecturas.php`
-- [ ] `Controladores/ServiciosPublicos/Procesos/OrdenEntregaRuta.php`
-- [ ] `serv-buscarAcuerdoPagoExcel.php`
-- [ ] `serv-buscaRadicadosPqrExcel.php`
-- [ ] `serv-buscaRespuestasPqrExcel.php`
-- [ ] `serv-buscarRecaudoFacturaExcel.php`
-- [ ] `serv-excel-acuerdoPago.php`
-- [ ] `serv-excel-anticipos-doce.php`
-- [ ] `serv-excelCarteraIntereses.php`
-- [ ] `serv-excel-facturacion-cont-doce.php`
-- [ ] `serv-excelHistoricoConsumos.php`
-- [ ] `serv-excel-ingresos-doce.php`
-- [ ] `serv-excel-lecturas.php`
-- [ ] `serv-excel-recaudo.php`
-- [ ] `serv-excel_reporte_cartera.php`
-- [ ] `serv-excelReporteFacturacion.php`
-- [ ] `serv-excel-reporteIGAC-acueducto-doce.php`
-- [ ] `serv-excel-reporteIGAC-acueducto.php`
-- [ ] `serv-excel-reporteIGAC-alcantarillado.php`
-- [ ] `serv-excel-reporteIGAC-aseo.php`
-- [ ] `serv-excel-reporteRecaudoCartera.php`
-- [ ] `serv-excel-reporte-suspensiones.php`
-- [ ] `serv-informePqrExcel.php`
-- [ ] `serv-informe-recaudos-excel-doce.php`
-- [ ] `serv-informeSubsidiosExcel.php`
-- [ ] `serv-informeSubsidioUsuarioExcel.php`
-- [ ] `serv-recaudosbuscarexcel.php`
-- [ ] `serv-reporteLecturasEXCEL.php`
-- [ ] `serv-reporteLiquidacionSIGLOXXIExcel.php`
-- [ ] `serv-reporteRecaudosExcel.php`
-- [ ] `serv-reporteRecaudosPorServicioExcel.php`
-- [ ] `serv-reporteSubsidiosExcel.php`
-- [ ] `serv-verEstadoCarteraExcel.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-excel-buscar.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-formato-crear.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/Criticas/criticas-excel-buscar.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/OrdenEntregaRuta/orden-entrega-ruta-formato.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-excel-buscar.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-excel.php`
-- [ ] `Vistas/ServiciosPublicos/Procesos/Usuarios/usuarios-excel-buscar.php`
-- [ ] `Vistas/ServiciosPublicos/Recursos/OtrosCobros/otros-cobros-excel-buscar.php`
+- [x] `Controladores/ServiciosPublicos/Procesos/CargueLecturas.php`
+- [x] `Controladores/ServiciosPublicos/Procesos/OrdenEntregaRuta.php`
+- [x] `serv-buscarAcuerdoPagoExcel.php`
+- [x] `serv-buscaRadicadosPqrExcel.php`
+- [x] `serv-buscaRespuestasPqrExcel.php`
+- [x] `serv-buscarRecaudoFacturaExcel.php`
+- [x] `serv-excel-acuerdoPago.php`
+- [x] `serv-excel-anticipos-doce.php`
+- [x] `serv-excelCarteraIntereses.php`
+- [x] `serv-excel-facturacion-cont-doce.php`
+- [x] `serv-excelHistoricoConsumos.php`
+- [x] `serv-excel-ingresos-doce.php`
+- [x] `serv-excel-lecturas.php`
+- [x] `serv-excel-recaudo.php`
+- [x] `serv-excel_reporte_cartera.php`
+- [x] `serv-excelReporteFacturacion.php`
+- [x] `serv-excel-reporteIGAC-acueducto-doce.php`
+- [x] `serv-excel-reporteIGAC-acueducto.php`
+- [x] `serv-excel-reporteIGAC-alcantarillado.php`
+- [x] `serv-excel-reporteIGAC-aseo.php`
+- [x] `serv-excel-reporteRecaudoCartera.php`
+- [x] `serv-excel-reporte-suspensiones.php`
+- [x] `serv-informePqrExcel.php`
+- [x] `serv-informe-recaudos-excel-doce.php`
+- [x] `serv-informeSubsidiosExcel.php`
+- [x] `serv-informeSubsidioUsuarioExcel.php`
+- [x] `serv-recaudosbuscarexcel.php`
+- [x] `serv-reporteLecturasEXCEL.php`
+- [x] `serv-reporteLiquidacionSIGLOXXIExcel.php`
+- [x] `serv-reporteRecaudosExcel.php`
+- [x] `serv-reporteRecaudosPorServicioExcel.php`
+- [x] `serv-reporteSubsidiosExcel.php`
+- [x] `serv-verEstadoCarteraExcel.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-excel-buscar.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-formato-crear.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/Criticas/criticas-excel-buscar.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/OrdenEntregaRuta/orden-entrega-ruta-formato.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-excel-buscar.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-excel.php`
+- [x] `Vistas/ServiciosPublicos/Procesos/Usuarios/usuarios-excel-buscar.php`
+- [x] `Vistas/ServiciosPublicos/Recursos/OtrosCobros/otros-cobros-excel-buscar.php`
 
 ## Module: presupuesto (Presupuesto)
 
