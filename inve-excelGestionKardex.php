@@ -1,4 +1,11 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 	header("Content-Type: text/html;charset=utf-8");
     require "comun.inc";
     require "funciones.inc";
@@ -106,12 +113,12 @@
     if($_GET){
         $obj = new Articulo();
         $request = $obj->selectMovimientos($_GET['articulo'],$_GET['bodega'],$_GET['fecha_inicial'],$_GET['fecha_final']);
-        $objPHPExcel = new PHPExcel();
+        $objPHPExcel = new Spreadsheet();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
             [
                 'alignment' => [
-                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
-                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                    'horizontal' => Alignment::HORIZONTAL_CENTER,
+                    'vertical' => Alignment::VERTICAL_CENTER
                 ]
             ]
         );
@@ -133,7 +140,7 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
         $objPHPExcel-> getActiveSheet ()
@@ -147,20 +154,20 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:P3')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+        -> setFillType (Fill :: FILL_SOLID);
 
         $borders = [
             'borders' => [
-                'allborders' => [
-                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
                 'color' => ['argb' => 'FF000000'],
                 ]
             ],
@@ -180,23 +187,23 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("E3:P3")
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("E3:H3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('ffeb3b');
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("I3:L3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('7D2181');
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("M3:P3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('ff0000');
 
@@ -241,27 +248,27 @@
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowHead:P$rowHead")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('3399cc');
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowSubH:P$rowSubH")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowHead:D$rowHead")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_LEFT]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("E$rowHead:P$rowHead")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowSubH:P$rowSubH")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
 
             $objPHPExcel->getActiveSheet()->getStyle("A$rowHead:P$rowHead")->getFont()->getColor()->setRGB("ffffff");
             $objPHPExcel->getActiveSheet()->getStyle("A$rowHead:P$rowHead")->getFont()->setBold(true);
@@ -270,56 +277,56 @@
             $totalMovs = count($arrMov);
             for ($j=0; $j < $totalMovs ; $j++) {
                 $objPHPExcel->setActiveSheetIndex(0)
-                ->setCellValueExplicit ("A$rowMov", $arrMov[$j]['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("B$rowMov", $arrMov[$j]['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("C$rowMov", $arrMov[$j]['movimiento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("D$rowMov", $arrMov[$j]['centro'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("E$rowMov", $arrMov[$j]['unidad'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("F$rowMov", $arrMov[$j]['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("G$rowMov", $arrMov[$j]['entrada'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("H$rowMov", $arrMov[$j]['total_entrada'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("I$rowMov", $arrMov[$j]['unidad'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("J$rowMov", $arrMov[$j]['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("K$rowMov", $arrMov[$j]['salida'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("L$rowMov", $arrMov[$j]['total_salida'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("M$rowMov", $arrMov[$j]['unidad'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("N$rowMov", $arrMov[$j]['cantidad_saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("O$rowMov", $arrMov[$j]['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("P$rowMov", $arrMov[$j]['total_saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                ->setCellValueExplicit ("A$rowMov", $arrMov[$j]['fecha'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("B$rowMov", $arrMov[$j]['documento'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("C$rowMov", $arrMov[$j]['movimiento'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("D$rowMov", $arrMov[$j]['centro'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("E$rowMov", $arrMov[$j]['unidad'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("F$rowMov", (float) $arrMov[$j]['valor'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("G$rowMov", (float) $arrMov[$j]['entrada'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("H$rowMov", (float) $arrMov[$j]['total_entrada'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("I$rowMov", $arrMov[$j]['unidad'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("J$rowMov", (float) $arrMov[$j]['valor'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("K$rowMov", (float) $arrMov[$j]['salida'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("L$rowMov", (float) $arrMov[$j]['total_salida'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("M$rowMov", $arrMov[$j]['unidad'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("N$rowMov", (float) $arrMov[$j]['cantidad_saldo'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("O$rowMov", (float) $arrMov[$j]['valor'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("P$rowMov", (float) $arrMov[$j]['total_saldo'], DataType :: TYPE_NUMERIC);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("F$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("H$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("K$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("J$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("L$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("M$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("N$rowMov")
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
 
                 if($arrMov[$j]['estado_contable'] == 2){
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$rowMov:P$rowMov")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('7D2181');
 
@@ -329,7 +336,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$rowMov:P$rowMov")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('ff0000');
                     $objPHPExcel->getActiveSheet()->getStyle("A$rowMov:P$rowMov")->getFont()->getColor()->setRGB("ffffff");
@@ -339,33 +346,33 @@
             }
            $objPHPExcel->setActiveSheetIndex(0)
             ->mergeCells('A'.$rowMov.':M'.$rowMov)
-            ->setCellValueExplicit ("A$rowMov", "En bodega: ", PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("N$rowMov", $request[$i]['cantidad_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("O$rowMov", "Valor total: ", PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("P$rowMov", $request[$i]['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$rowMov", "En bodega: ", DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("N$rowMov", (float) $request[$i]['cantidad_total'], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("O$rowMov", "Valor total: ", DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("P$rowMov", (float) $request[$i]['valor_total'], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$rowMov:P$rowMov")->applyFromArray($borders);
             $objPHPExcel->getActiveSheet()->getStyle("A$rowMov:P$rowMov")->getFont()->setBold(true);
             $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$rowMov:P$rowMov")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('C8C8C8');
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$rowMov")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
 
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("O$rowMov")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT]);
 
             if($request[$i]['cantidad_total'] < 0){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$rowMov:P$rowMov")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('ffeb3b');
             }
@@ -394,7 +401,7 @@
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="reporte-kardex.xlsx"');
         header('Cache-Control: max-age=0');
-        $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+        $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
         $objWriter->save('php://output');
         die();
     }

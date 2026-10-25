@@ -49,17 +49,17 @@ always agree on what is done.
 
 ## Module: almacen (Almacén y activos fijos)
 
-9 files. Review notes: none yet.
+9 files. Review notes: fully automatic; the two leftovers are comments.
 
-- [ ] `acti-depreciaractivosexcel.php`
-- [ ] `acti-excelReporteActivosFijos.php`
-- [ ] `acti-reporteactivoscsv.php`
-- [ ] `inve-buscarArticulosExcel.php`
-- [ ] `inve-disponibilidadInventarioExcel.php`
-- [ ] `inve-editagestioninventarioexcel.php`
-- [ ] `inve-excelGestionKardex.php`
-- [ ] `inve-historialInventarioExcel.php`
-- [ ] `Vistas/Almacen/Informes/SeguimientoPaa/seguimiento-paa-excel.php`
+- [x] `acti-depreciaractivosexcel.php`
+- [x] `acti-excelReporteActivosFijos.php`
+- [x] `acti-reporteactivoscsv.php`
+- [x] `inve-buscarArticulosExcel.php`
+- [x] `inve-disponibilidadInventarioExcel.php`
+- [x] `inve-editagestioninventarioexcel.php`
+- [x] `inve-excelGestionKardex.php`
+- [x] `inve-historialInventarioExcel.php`
+- [x] `Vistas/Almacen/Informes/SeguimientoPaa/seguimiento-paa-excel.php`
 
 ## Module: gestion-humana (Gestión humana)
 
