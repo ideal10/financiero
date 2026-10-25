@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "insert into srvmovimientos (codigo,tipom,nombre,estado) values ('$_POST[numero]','$_POST[tipom]','$_POST[nombre]','S')";
 		if (!mysql_query($sqlr, $linkbd)) {

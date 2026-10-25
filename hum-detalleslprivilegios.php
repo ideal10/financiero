@@ -36,9 +36,9 @@
 	{				
 		$tabla.="<tr class='$iter'>
 			<td style='text-align:center;'>$ii</td>
-			<td>".utf8_encode($row[8])."</td>
-			<td>".utf8_encode($row[9])."</td>
-			<td>".utf8_encode($row[1])."</td>
+			<td>".mb_convert_encoding($row[8], 'UTF-8', 'ISO-8859-1')."</td>
+			<td>".mb_convert_encoding($row[9], 'UTF-8', 'ISO-8859-1')."</td>
+			<td>".mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1')."</td>
 		</tr>";
 		$aux=$iter;
 		$iter=$iter2;

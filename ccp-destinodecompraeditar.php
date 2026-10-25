@@ -866,7 +866,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$rowtem = mysqli_fetch_row($restem);
 						$temconcepto = $rowtem[0];
 						$temtipo = $rowtem[1];
-						if (substr($_POST['codCuenta'][$xyz], 0, 5) == '2.1.1') {
+						if (str_starts_with($_POST['codCuenta'][$xyz], '2.1.1')) {
 							$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = [];
@@ -885,7 +885,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											document.getElementsByName('cuentaCredito[]').item('$xyz').value = '$cuentasCredito[0]';
 										</script>";
 							}
-						} else if (substr($_POST['codCuenta'][$xyz], 0, 5) == '2.3.1') {
+						} else if (str_starts_with($_POST['codCuenta'][$xyz], '2.3.1')) {
 							$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = [];
@@ -910,7 +910,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$cuentasDebito = [];
 							$cuentasCredito = [];
 							while ($rowtem = mysqli_fetch_row($restem)) {
-								if (substr($rowtem[0], 0, 4) == $temsector || substr($_POST['codCuenta'][$xyz], 0, 3) != '2.3') {
+								if (substr($rowtem[0], 0, 4) == $temsector || !str_starts_with($_POST['codCuenta'][$xyz], '2.3')) {
 									$cuentasDebito[] = $rowtem[0];
 									$cuentasCredito[] = $rowtem[1];
 								}

@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['maximo'] = $r[0];
 		$_POST['ncomp'] = $r[0];
 		$_POST['fecha'] = $r[2];
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 		$_POST['concepto'] = $r[3];
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 			while ($r = mysql_fetch_row($res)) {
 				if ($_POST['oculto'] == 2) {
 					$_POST['fecha'] = $r[2];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST['fecha'] = $fechaf;
 				}

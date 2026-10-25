@@ -942,7 +942,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 								while ($row = mysqli_fetch_row($res)) {
 									$vig = $row[0];
-									if (substr($row[2], 0, 2) == '00') {
+									if (str_starts_with($row[2], '00')) {
 										if ($vig == $vigusu) {
 											$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo = '03'";
 											$res2 = mysqli_query($linkbd, $sqlr2);

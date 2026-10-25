@@ -85,10 +85,10 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(12);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('S')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Articulo'),utf8_encode('Codigo'),utf8_encode('Fecha Entrada'),utf8_encode('Documento Soporte Entrada'),utf8_encode('Movimiento'),utf8_encode('Cantidad Entrada'),'Unidad de Medida','Valor Unitario',"Costo Total",utf8_encode('Cantidad Salida'),'Unidad de Medida','Valor Unitario',"Costo Total",utf8_encode('Cantidad Saldo'),'Unidad de Medida','Valor Unitario',"Costo Total","Cantidad en Bodega","Saldo Total"],NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
+	$objWorksheet->fromArray([mb_convert_encoding('Articulo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Codigo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha Entrada', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Documento Soporte Entrada', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Movimiento', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Cantidad Entrada', 'UTF-8', 'ISO-8859-1'),'Unidad de Medida','Valor Unitario',"Costo Total",mb_convert_encoding('Cantidad Salida', 'UTF-8', 'ISO-8859-1'),'Unidad de Medida','Valor Unitario',"Costo Total",mb_convert_encoding('Cantidad Saldo', 'UTF-8', 'ISO-8859-1'),'Unidad de Medida','Valor Unitario',"Costo Total","Cantidad en Bodega","Saldo Total"],NULL,'A3');
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	//**************************************************************************************************************************************
 	
@@ -170,7 +170,7 @@
 						$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
 													
 						$objWorksheet = $objPHPExcel->getActiveSheet();
-						$objWorksheet->fromArray([utf8_decode($row[2]),"$row[0]$row[1]",date('d-m-Y',strtotime($wkar[0])),$wkar[1],$rowtmv[0],$wkar[5],$wkar[6],number_format($promedio,2,',','.'),number_format($subtotala,2,',','.'),0,0,0,0,$saldos,$wkar[6],number_format($promedio,2,',','.'),number_format($subtotalb,2,',','.'),$canbod,number_format($cansal,2,',','.')],NULL,"A$cont");
+						$objWorksheet->fromArray([mb_convert_encoding($row[2], 'ISO-8859-1'),"$row[0]$row[1]",date('d-m-Y',strtotime($wkar[0])),$wkar[1],$rowtmv[0],$wkar[5],$wkar[6],number_format($promedio,2,',','.'),number_format($subtotala,2,',','.'),0,0,0,0,$saldos,$wkar[6],number_format($promedio,2,',','.'),number_format($subtotalb,2,',','.'),$canbod,number_format($cansal,2,',','.')],NULL,"A$cont");
 						
 						$objPHPExcel->getActiveSheet()->getStyle("A$cont:S$cont")->applyFromArray($borders);
 						$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
@@ -208,7 +208,7 @@
 						$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
 						
 						$objWorksheet = $objPHPExcel->getActiveSheet();
-						$objWorksheet->fromArray([utf8_decode($row[2]),"$row[0]$row[1]",date('d-m-Y',strtotime($wkar[0])),$wkar[1],$rowtmv[0],0,0,0,0,$wkar[11],$wkar[6],number_format($promedio,2,',','.'),number_format($subtotala,2,',','.'),$saldos,$wkar[6],number_format($promedio,2,',','.'),number_format($subtotalb,2,',','.'),$canbod,number_format($cansal,2,',','.')],NULL,"A$cont");
+						$objWorksheet->fromArray([mb_convert_encoding($row[2], 'ISO-8859-1'),"$row[0]$row[1]",date('d-m-Y',strtotime($wkar[0])),$wkar[1],$rowtmv[0],0,0,0,0,$wkar[11],$wkar[6],number_format($promedio,2,',','.'),number_format($subtotala,2,',','.'),$saldos,$wkar[6],number_format($promedio,2,',','.'),number_format($subtotalb,2,',','.'),$canbod,number_format($cansal,2,',','.')],NULL,"A$cont");
 						
 						$objPHPExcel->getActiveSheet()->getStyle("A$cont:S$cont")->applyFromArray($borders);
 						$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

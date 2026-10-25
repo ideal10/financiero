@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			if($_POST['nomdep']!=""){$titulo1="Listado $_POST[nomdep]";}
 			else{$titulo1="Listado General";}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -65,10 +65,10 @@
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
@@ -138,7 +138,7 @@ EOD;
 		$ancini=21;
 		$altini=6;
 		$coti=0;
-		$datosn = [utf8_encode($row[0]), utf8_encode($nomniv), utf8_encode($nomeps), utf8_encode($nomarp), utf8_encode($nomafp), utf8_encode($nomfce)];
+		$datosn = [mb_convert_encoding($row[0], 'UTF-8', 'ISO-8859-1'), mb_convert_encoding($nomniv, 'UTF-8', 'ISO-8859-1'), mb_convert_encoding($nomeps, 'UTF-8', 'ISO-8859-1'), mb_convert_encoding($nomarp, 'UTF-8', 'ISO-8859-1'), mb_convert_encoding($nomafp, 'UTF-8', 'ISO-8859-1'), mb_convert_encoding($nomfce, 'UTF-8', 'ISO-8859-1')];
 		for ($xx = 0; $xx <= 5; $xx++)
 		{
 			$cantidad_lineas= strlen($datosn[$xx]);
@@ -147,7 +147,7 @@ EOD;
 			{
 				$coti++;
 				$cant_espacios = $cantidad_lineas/$ancini;
-				$rendondear=round($cant_espacios,0,PHP_ROUND_HALF_UP);
+				$rendondear=round($cant_espacios,0,\RoundingMode::HalfAwayFromZero);
 				$altaux=$altini*round($cant_espacios);
 			}
 			if($altaux>$altura){$altura=$altaux;}

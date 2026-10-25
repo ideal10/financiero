@@ -61,7 +61,7 @@
 	    $this->SetFont('Arial','B',10);
 		$this->SetY(27);
 		$this->Cell(50.2);
-		$this->multiCell(209.5,4,''.utf8_decode($_POST['nombre']),'T','L');
+		$this->multiCell(209.5,4,''.mb_convert_encoding($_POST['nombre'], 'ISO-8859-1'),'T','L');
 
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -175,7 +175,7 @@ while($row=mysqli_fetch_array($res)){
     $pdf->Cell(15,4,$cont,0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[0],0,0,'L',1);//descrip
     $pdf->Cell(30,4,$row[1],0,0,'L',1);//descrip
-	$pdf->MultiCell(63,4,utf8_decode($row[2]),0,'L',true);//descrip
+	$pdf->MultiCell(63,4,mb_convert_encoding($row[2], 'ISO-8859-1'),0,'L',true);//descrip
 	$w=$pdf->gety();
 	$pdf->SetY($v);
 	$pdf->SetX(155);
@@ -228,13 +228,13 @@ if($_POST['tipomov']==1)
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: '.utf8_decode($rowCargo[0]),0,0,'L');
+    $pdf->Cell(200,6,'Nombre: '.mb_convert_encoding($rowCargo[0], 'ISO-8859-1'),0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'C.C: ',0,0,'L');
-    $pdf->Cell(200,6,'Cargo: '.utf8_decode($rowCargo[1]),0,0,'L');
+    $pdf->Cell(200,6,'Cargo: '.mb_convert_encoding($rowCargo[1], 'ISO-8859-1'),0,0,'L');
     $w=$pdf->gety();
     $pdf->line(30,$w+4,100,$w+4);
     $pdf->ln(5.5);
@@ -277,13 +277,13 @@ if($_POST['tipomov']==1)
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: ' . utf8_decode($rowCargo[0]),0,0,'L');
+		$pdf->Cell(200,6,'Nombre: ' . mb_convert_encoding($rowCargo[0], 'ISO-8859-1'),0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,130,$w+4);
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'C.C: ',0,0,'L');
-		$pdf->Cell(200,6,'Cargo: ' . utf8_decode($rowCargo[1]),0,0,'L');
+		$pdf->Cell(200,6,'Cargo: ' . mb_convert_encoding($rowCargo[1], 'ISO-8859-1'),0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(30,$w+4,100,$w+4);
 		$pdf->ln(5.5);
@@ -327,13 +327,13 @@ else
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: ' . utf8_decode($rowCargo[0]),0,0,'L');
+    $pdf->Cell(200,6,'Nombre: ' . mb_convert_encoding($rowCargo[0], 'ISO-8859-1'),0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'C.C: ',0,0,'L');
-    $pdf->Cell(200,6,'Cargo: ' . utf8_decode($rowCargo[1]),0,0,'L');
+    $pdf->Cell(200,6,'Cargo: ' . mb_convert_encoding($rowCargo[1], 'ISO-8859-1'),0,0,'L');
     $w=$pdf->gety();
     $pdf->line(30,$w+4,100,$w+4);
     $pdf->ln(5.5);

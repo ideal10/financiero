@@ -47,8 +47,8 @@ while ($row =mysql_fetch_row($resp))
 {
     
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[13]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($row[4]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($row[13], 'UTF-8', 'ISO-8859-1'));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,mb_convert_encoding($row[4], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[5]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[6]);
 

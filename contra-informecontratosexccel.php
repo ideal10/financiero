@@ -90,7 +90,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('U')->setWidth(12);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('V')->setWidth(12);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode("N° Contrato"),"Objeto","Nombre Contratista",utf8_encode('Identificación'),"Rubro presupuestal","Tipo rubro","",utf8_encode('Modalidad de Selección'),"Procedimiento","Fecha de Suscripcion","Fecha de inicio",utf8_encode('Fecha Finalización'),utf8_encode('Tiempo Ejecución (dias)'),"Valor",utf8_encode("N° CDP"),"Fecha CDP","Valor CDP",utf8_encode("N° RP"),"Fecha RP","Valor RP","Prorrogas","Adiciones"],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding("N° Contrato", 'UTF-8', 'ISO-8859-1'),"Objeto","Nombre Contratista",mb_convert_encoding('Identificación', 'UTF-8', 'ISO-8859-1'),"Rubro presupuestal","Tipo rubro","",mb_convert_encoding('Modalidad de Selección', 'UTF-8', 'ISO-8859-1'),"Procedimiento","Fecha de Suscripcion","Fecha de inicio",mb_convert_encoding('Fecha Finalización', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tiempo Ejecución (dias)', 'UTF-8', 'ISO-8859-1'),"Valor",mb_convert_encoding("N° CDP", 'UTF-8', 'ISO-8859-1'),"Fecha CDP","Valor CDP",mb_convert_encoding("N° RP", 'UTF-8', 'ISO-8859-1'),"Fecha RP","Valor RP","Prorrogas","Adiciones"],NULL,'A3');
 	$cont=4;
 	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$cond1=" AND TB1.fecha_registro BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
@@ -158,14 +158,14 @@
 		$objPHPExcel->getActiveSheet ()->getStyle("F$cont:G$cont")->getAlignment()->setWrapText(true);
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$cont", "$row[0]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$cont", utf8_encode($row[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$cont", utf8_encode($contratista), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$cont", mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$cont", mb_convert_encoding($contratista, 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$cont", "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$cont", "$rubropresupuestal", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$cont", "$nomrubropresupuestal", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("G$cont", "$tiporubro", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$cont", utf8_encode($rowm[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$cont", utf8_encode($rowcl[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$cont", mb_convert_encoding($rowm[0], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$cont", mb_convert_encoding($rowcl[0], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J$cont", date('d-m-Y',strtotime($row[8])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("K$cont", date('d-m-Y',strtotime($row[9])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("L$cont", date('d-m-Y',strtotime($row[10])), PHPExcel_Cell_DataType :: TYPE_STRING)

@@ -2200,7 +2200,7 @@ ini_set('max_execution_time', 1800);
 										} else {
 											$terceroschip = 1;
 										}
-										if (substr($rowrp[8], 0, 1) == '2') {
+										if (str_starts_with($rowrp[8], '2')) {
 											$compromisos[] = round($rowrp[3]);
 										} else {
 											$compromisos[] = -1 * round($rowrp[3]);
@@ -2313,7 +2313,7 @@ ini_set('max_execution_time', 1800);
 											$terceroschip = 1;
 										}
 										$compromisos[] = 0;
-										if (substr($rowcxp[7], 0, 1) == '2') {
+										if (str_starts_with($rowcxp[7], '2')) {
 											$obligaciones[] = round($rowcxp[8]);
 										} else {
 											$obligaciones[] = -1 * round($rowcxp[8]);
@@ -2526,7 +2526,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$compromisos[] = 0;
 										$obligaciones[] = 0;
-										if (substr($rowegreso[8], 0, 1) == '2') {
+										if (str_starts_with($rowegreso[8], '2')) {
 											$pagos[] = round($rowegreso[9]);
 										} else {
 											$pagos[] = -1 * round($rowegreso[9]);
@@ -2638,7 +2638,7 @@ ini_set('max_execution_time', 1800);
 										$terceroschip = 1;
 										$compromisos[] = 0;
 										$obligaciones[] = 0;
-										if (substr($rowegresonom[8], 0, 1) == '2') {
+										if (str_starts_with($rowegresonom[8], '2')) {
 											$pagos[] = round($rowegresonom[9]);
 										} else {
 											$pagos[] = -1 * round($rowegresonom[9]);
