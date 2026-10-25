@@ -1,5 +1,8 @@
 <?php
 
+// JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
+ini_set('display_errors', '0');
+
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialShared.php';
