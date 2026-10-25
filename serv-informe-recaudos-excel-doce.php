@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     require "Librerias/core/Helpers.php";
@@ -7,7 +16,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -23,27 +32,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:I2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -102,15 +111,15 @@
         $diferencia = $recaudo["valor_pago"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", "Recaudo factura", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $recaudo["consecutivo"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $recaudo["numero_factura"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $recaudo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($recaudo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $recaudo['tipo_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $recaudo['valor_pago'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", "Recaudo factura", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $recaudo["consecutivo"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $recaudo["numero_factura"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $recaudo["cod_usuario"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($recaudo['fecha'])), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $recaudo['tipo_pago'], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", (float) $recaudo['valor_pago'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", (float) $rowComprobante['valor_total'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", (float) $diferencia, DataType :: TYPE_NUMERIC);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
@@ -123,15 +132,15 @@
         $diferencia = $acuerdo["valor_abono"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", "Acuerdo de pago", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $acuerdo["id"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $acuerdo["numero_factura"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $acuerdo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($acuerdo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $acuerdo['medio_pago'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $acuerdo['valor_abono'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", "Acuerdo de pago", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $acuerdo["id"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $acuerdo["numero_factura"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $acuerdo["cod_usuario"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($acuerdo['fecha'])), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $acuerdo['medio_pago'], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", (float) $acuerdo['valor_abono'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", (float) $rowComprobante['valor_total'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", (float) $diferencia, DataType :: TYPE_NUMERIC);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
@@ -144,15 +153,15 @@
         $diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", "Recaudo por anticipo", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $anticipo["id"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", "N/A", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $anticipo["cod_usuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($anticipo['fecha'])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $anticipo['recaudo_en'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $anticipo['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $rowComprobante['valor_total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("I$i", $diferencia, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", "Recaudo por anticipo", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $anticipo["id"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", "N/A", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $anticipo["cod_usuario"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", date('d-m-Y',strtotime($anticipo['fecha'])), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $anticipo['recaudo_en'], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", (float) $anticipo['valor_total'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", (float) $rowComprobante['valor_total'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", (float) $diferencia, DataType :: TYPE_NUMERIC);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 
@@ -174,7 +183,7 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="informe_recaudos.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
