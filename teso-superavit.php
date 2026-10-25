@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 					$highestRow         = $worksheet->getHighestRow(); // e.g. 10
 					$highestColumn      = $worksheet->getHighestColumn(); // e.g 'F'
 					$highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
-					$nrColumns = ord($highestColumn) - 64;
+					$nrColumns = ord($highestColumn[0]) - 64;
 					for ($row = 3; $row <= $highestRow; ++$row) {
 						echo "<tr class='$co'>";
 						$cell = $worksheet->getCell([1, $row]);
