@@ -1,16 +1,23 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
     require "comun.inc";
     require "funciones.inc";
 	require "funcionesSP.inc.php";
     session_start();
 	$linkbd = conectar_v7();
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
 	$objPHPExcel->getActiveSheet()->getStyle('A:I')->applyFromArray(
 		[
 			'alignment' => [
-				'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
-				'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+				'horizontal' => Alignment::HORIZONTAL_CENTER,
+				'vertical' => Alignment::VERTICAL_CENTER
 			]
 		]
 	);
@@ -32,7 +39,7 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -46,27 +53,27 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A1:A2')
 	-> getAlignment ()
-	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+	-> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:j3')
 	-> getAlignment ()
-	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+	-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A3:I3")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('22C6CB');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 			'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -104,15 +111,15 @@
 		$responsable = trim($responsable);
 
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$rowExcel", $value['codplan'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$rowExcel", $value['descripcion'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$rowExcel", $duracion, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$rowExcel", "$value[modalidad] - $modalidad", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$rowExcel", "$value[fuente] - $fuente", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$rowExcel", number_format($value['valortotalest'], 2), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$rowExcel", number_format($value['valorestvigactual'], 2), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$value['codigosunspsc']), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$rowExcel", $responsable, PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$rowExcel", $value['codplan'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$rowExcel", $value['descripcion'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$rowExcel", $duracion, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$rowExcel", "$value[modalidad] - $modalidad", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$rowExcel", "$value[fuente] - $fuente", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$rowExcel", number_format($value['valortotalest'], 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$rowExcel", number_format($value['valorestvigactual'], 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$value['codigosunspsc']), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$rowExcel", $responsable, DataType :: TYPE_STRING);
 
 		$objPHPExcel->getActiveSheet()->getStyle("A$rowExcel:I$rowExcel")->applyFromArray($borders);
 		$cont++;
@@ -137,7 +144,7 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="reporte-plan-anual.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
     die();
 

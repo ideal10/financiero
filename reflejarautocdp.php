@@ -21,7 +21,7 @@
 		}else{
 			$tipomov='01';
 		}
-		$fpfecha=split("/",$_POST['fecha']);
+		$fpfecha=preg_split("#\\/#m",$_POST['fecha']);
 		$fechaf=$fpfecha[2]."-".$fpfecha[1]."-".$fpfecha[0];	
 		$sqlc="select * from pptocomprobante_det where numerotipo='".$rowcdp[0]."' and vigencia='2016'";
 		$resc=mysql_query($sqlc,$linkbd);

@@ -157,9 +157,9 @@ date_default_timezone_set("America/Bogota");
 		$_POST['vigencia'] = $vigusu;
 		//validacion ppto
 		if ($_POST['oculto'] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -253,9 +253,9 @@ date_default_timezone_set("America/Bogota");
 			//echo $todos;
 			if ($correcto == 1) {
 				if ($todos == 0) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$fechafa = ($fecha[3] - 1) . "-01-01";
 					$fechaf2a = ($fecha[3] - 1) . "-12-31";
@@ -567,9 +567,9 @@ date_default_timezone_set("America/Bogota");
 					$sumapred = 0;
 					$sumapcr = 0;
 					$sumapccr = 0;
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					$linkbd = conectar_bd();

@@ -44,7 +44,7 @@
                     $cont++;
                 }
             }
-            $chars = implode($chars);
+            $chars = implode('', $chars);
             throw new Exception($e->getMessage().": columns = $totalColumns, sent values = $totalValues, difference = $totalDifference, failed query = $chars");
         }
 		

@@ -699,7 +699,7 @@ date_default_timezone_set("America/Bogota");
                     echo "<tr class='$co' style='text-transform:uppercase; $estilo'  >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format(round($miles, 2, PHP_ROUND_HALF_UP), 2, ",", ".") . "</td>
+							<td $negrilla align='right'>" . number_format(round($miles, 2, \RoundingMode::HalfAwayFromZero), 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format($rowc[2], 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format($dif, 2, ",", ".") . "</td>";
                     echo "

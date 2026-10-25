@@ -78,7 +78,7 @@
 
                 $data['titulo_pagina'] = $documento == "documento" 
                 ? "DECLARACIÓN DE RETENCIONES POR DOCUMENTO" : "DECLARACIÓN DE RETENCIONES POR BANCO";
-                $data['nombre_archivo'] ="{$data['titulo_pagina']}"."_".rand()*1000;
+                $data['nombre_archivo'] ="{$data['titulo_pagina']}"."_".random_int(0, mt_getrandmax())*1000;
                 $data['modulo'] = "TESORERIA";
                 $data['data'] = $arrInfo;
                 $data["banco"] = $arrInfo["banco"];

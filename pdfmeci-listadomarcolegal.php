@@ -82,9 +82,9 @@ class PDF extends FPDF
         $this->SetY(61);
         $this->Cell(55,5,'Clase',0,1,'C');		
         $this->SetY(61);
-        $this->Cell(105,5,utf8_decode('Categoría'),0,1,'C');		
+        $this->Cell(105,5,mb_convert_encoding('Categoría', 'ISO-8859-1'),0,1,'C');		
         $this->SetY(61);
-        $this->Cell(180,5,utf8_decode('Descripción'),0,1,'C');
+        $this->Cell(180,5,mb_convert_encoding('Descripción', 'ISO-8859-1'),0,1,'C');
         $this->SetY(61);
         $this->Cell(260,5,'Fecha',0,1,'C');
         $this->SetY(61);

@@ -30,9 +30,9 @@ class MYPDF extends TCPDF {
 		$this->Cell(270,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'],$fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'AUXILIAR CUENTA PRESUPUESTAL DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		$this->SetY(20);

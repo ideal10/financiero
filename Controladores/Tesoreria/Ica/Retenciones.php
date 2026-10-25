@@ -81,7 +81,7 @@
                 $strNombreArchivo = "retenciones_pdf_";
                 $data['titulo_pagina'] = "Retenciones Industria y Comercio";
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] = $strNombreArchivo.rand()*1000;
+                $data['nombre_archivo'] = $strNombreArchivo.random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $this->model->selectEdit($intId);
                 $this->view->getView($this,"retenciones-pdf-ver",$data);
             }else{

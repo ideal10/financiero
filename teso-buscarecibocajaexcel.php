@@ -64,10 +64,10 @@ while ($row =mysql_fetch_row($resp))
     }
     $ntercero=buscatercero($rowt[0]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[11]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($row[11], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[0]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($ntercero));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,mb_convert_encoding($ntercero, 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[8]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[4]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$tipos[$row[10]-1]);

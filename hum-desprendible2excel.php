@@ -1,8 +1,17 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
 		->setLastModifiedBy("SPID")
@@ -17,27 +26,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15); 
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:Y2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -74,31 +83,31 @@
     $i=3;
     for($x=0; $x < $totallista;$x++){
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['nom01'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $_POST['nom02'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['nom03'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['nom04'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST['nom05'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST['nom06'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", $_POST['nom07'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", $_POST['nom08'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", $_POST['nom09'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R$i", $_POST['nom10'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("S$i", $_POST['nom11'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("T$i", $_POST['nom12'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("U$i", $_POST['nom13'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("V$i", $_POST['nom14'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("W$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("X$i", $_POST['nom15'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Y$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", (float) $_POST['nom01'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['nom02'][$x], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['nom03'][$x], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['nom04'][$x], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", (float) $_POST['nom05'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("F$i", (float) $_POST['nom06'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", 0, DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", (float) $_POST['nom07'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", (float) $_POST['nom08'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", (float) $_POST['nom09'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", (float) $_POST['nom10'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S$i", (float) $_POST['nom11'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T$i", (float) $_POST['nom12'][$x], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("U$i", (float) $_POST['nom13'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V$i", (float) $_POST['nom14'][$x], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X$i", (float) $_POST['nom15'][$x], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Y$i", 0, DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:Y$i")->applyFromArray($borders);
 		$i++;
 	}
@@ -136,7 +145,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="REPORTE GENERAL DESCUENTOS.xls"');
 header('Cache-Control: max-age=0');
 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 

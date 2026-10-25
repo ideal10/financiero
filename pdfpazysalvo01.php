@@ -160,15 +160,15 @@ $pdf->SetAutoPageBreak(true,20);
 	$otros="";
 	if($_POST['tot']>'001')
 	$otros=" y otros ";
-$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4);
+$texto=mb_convert_encoding("Que el Predio No. ", 'ISO-8859-1').$_POST['codcat'].mb_convert_encoding(" Inscrito en el Listado de Catastro para este Municipio a nombre de ", 'ISO-8859-1').$_POST['ntercero'].mb_convert_encoding(" CC/NIT ", 'ISO-8859-1').$_POST['tercero'].$otros.mb_convert_encoding(" Denominado ", 'ISO-8859-1').$_POST['direccion'].mb_convert_encoding(" con una Extension de ", 'ISO-8859-1').$_POST['ha'].mb_convert_encoding(" Hectareas, ", 'ISO-8859-1').$_POST['mt2'].mb_convert_encoding(" Metros y ", 'ISO-8859-1').$_POST['areac'].mb_convert_encoding(" AC. Avaluo de $", 'ISO-8859-1').$_POST['avaluo'].mb_convert_encoding(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ", 'ISO-8859-1').substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(10);
-	$texto=utf8_decode("Valido para: ".$_POST['destino']);
+	$texto=mb_convert_encoding("Valido para: ".$_POST['destino'], 'ISO-8859-1');
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(6);
 	$meses=["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 	$mm=substr($_POST['fecha'],3,2)*1;
-	$texto=utf8_decode("Se Expide, a los ").substr($_POST['fecha'],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST['fecha'],6,4);
+	$texto=mb_convert_encoding("Se Expide, a los ", 'ISO-8859-1').substr($_POST['fecha'],0,2).mb_convert_encoding(" dias del Mes de ", 'ISO-8859-1').$meses[$mm].mb_convert_encoding(" de ", 'ISO-8859-1').substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(30);
 	$pdf->SetFont('times','B',9);

@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 	//********** GUARDAR EL COMPROBANTE ***********
 	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_v7();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 		$sqlr = "INSERT INTO srvtipo_movimiento (codigo,tipo_movimiento,nombre,estado) VALUES ('$_POST[numero]','$_POST[tipom]','$_POST[nombre]','S')";

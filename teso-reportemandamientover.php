@@ -632,7 +632,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Tamaño") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Tamaño", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 
                                             </tr>";
@@ -698,7 +698,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Tamaño") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Tamaño", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -776,7 +776,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			mysql_query($sql, $linkbd);
 			$sql = "DELETE FROM tesoreportemandamiento_adj WHERE codmandamiento=$_POST[codigo]";
 			mysql_query($sql, $linkbd);
-			if (strpos($_POST['fechaman'], "-") === false) {
+			if (!str_contains($_POST['fechaman'], "-")) {
 				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaman'], $fechafina);
 				$fechaman = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 			} else {

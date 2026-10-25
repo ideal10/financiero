@@ -1,4 +1,10 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -14,12 +20,12 @@
     $contrato = $filtros['contrato'];
     $descripcion = $filtros['descripcion'];
 
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
     $objPHPExcel->getActiveSheet()->getStyle('A:H')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -47,7 +53,7 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
     $objPHPExcel-> getActiveSheet ()
@@ -61,17 +67,17 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A3:G3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -125,11 +131,11 @@
         $objPHPExcel->getActiveSheet()
             ->getStyle("F4:F$lastRow")
             ->applyFromArray([
-                'numberformat' => [
-                    'code' => '$#,##0.00'
+                'numberFormat' => [
+                    'formatCode' => '$#,##0.00'
                 ],
                 'alignment' => [
-                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_RIGHT,
+                    'horizontal' => Alignment::HORIZONTAL_RIGHT,
                     'indent' => 1 // Agrega un pequeño margen a la derecha
                 ]
             ]);
@@ -146,6 +152,6 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strFileName.'.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
 ?>

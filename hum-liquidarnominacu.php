@@ -628,17 +628,17 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['diasnov'][$con] > 0 && $ch != '1') {
 									if ($ch != '1') {
 										$deven2 = round(($valordia * $diaspagnorm) + ($valordianov * $_POST['diasnov'][$con]) + $horex, 0);
-										$diasarp = round(($valordia * $diaspagnorm), 0, PHP_ROUND_HALF_DOWN);
+										$diasarp = round(($valordia * $diaspagnorm), 0, \RoundingMode::HalfTowardsZero);
 									}
 								} else {
 									//****modificacion temporal - suspension auxilio alim al IBC
 									$deven2 = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0);
 									if ($ch == '1') {
-										$diasarp = round(($valordia * ($diaslabarp)) + $auxalimtot + $auxtratot + $horex, 0, PHP_ROUND_HALF_DOWN);
+										$diasarp = round(($valordia * ($diaslabarp)) + $auxalimtot + $auxtratot + $horex, 0, \RoundingMode::HalfTowardsZero);
 										$deven2 = round(($valordia * (30)) + $auxalimtot2 + $auxtratot + $horex, 0);
 										$deven = (round($valordia * $diaslab, 0) + round($valordianov * $_POST['diasnov'][$con], 0));
 									} else {
-										$diasarp = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0, PHP_ROUND_HALF_DOWN);
+										$diasarp = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0, \RoundingMode::HalfTowardsZero);
 									}
 								}
 								//****modificacion temporal - suspension auxilio alim al IBC
@@ -661,13 +661,13 @@ date_default_timezone_set("America/Bogota");
 								$pfcp[$rowrp[7]] += $auxtratot;
 								//****
 								if ($ch == 1) {
-									$bparafiscales2 = round($salario + $auxalimtot2, -3, PHP_ROUND_HALF_DOWN);
+									$bparafiscales2 = round($salario + $auxalimtot2, -3, \RoundingMode::HalfTowardsZero);
 								} else {
-									$bparafiscales2 = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
+									$bparafiscales2 = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
 								}
 								if ($tipoinca != 'L') {
-									$basearp = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
-									$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
+									$basearp = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
+									$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
 								} else {
 									$basearp = $bparafiscales = 0;
 								}
@@ -693,30 +693,30 @@ date_default_timezone_set("America/Bogota");
 											{
 												if ($rowf[0] != $_POST['tarp']) {
 													if ($pagapara == 'S') {
-														$pf[$rowf[0]][$rowcc[0]] += round(($bparafiscales * $rowf[3]) / 100, -2, PHP_ROUND_HALF_DOWN);
+														$pf[$rowf[0]][$rowcc[0]] += round(($bparafiscales * $rowf[3]) / 100, -2, \RoundingMode::HalfTowardsZero);
 													} else {
-														$pf[$rowf[0]][$rowcc[0]] += round(($basearp * $rowf[3]) / 100, -2, PHP_ROUND_HALF_DOWN);
+														$pf[$rowf[0]][$rowcc[0]] += round(($basearp * $rowf[3]) / 100, -2, \RoundingMode::HalfTowardsZero);
 													}
 												}
 												if ($rowf[0] == $_POST['tarp']) //riesgos profecionales
 												{
-													$pf[$rowf[0]][$rowcc[0]] += round(($basearp * $rowf[3]) / 100, -2, PHP_ROUND_HALF_DOWN);
+													$pf[$rowf[0]][$rowcc[0]] += round(($basearp * $rowf[3]) / 100, -2, \RoundingMode::HalfTowardsZero);
 												}
 											} else {
 												if ($rowf[0] == $_POST['tpensionemr']) //pension empleador
 												{
 													if ($tipofondopension != 'N/A') {
-														$pf[$rowf[0]][$rowcc[0]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $pensionpor) / 100));
+														$pf[$rowf[0]][$rowcc[0]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $pensionpor) / 100));
 														//$pf[$rowf[0]][$rowcc[0]]+=((round(ceil (($bparafiscales2*16)/100),-2,PHP_ROUND_HALF_DOWN))*75)/100;
 													}
 												} else {
 													if ($rowf[0] == $_POST['tsaludemr']) //salud empleador
 													{
-														$pf[$rowf[0]][$rowcc[0]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $saludpor) / 100);
+														$pf[$rowf[0]][$rowcc[0]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $saludpor) / 100);
 														//$pf[$rowf[0]][$rowcc[0]]+= ((round(ceil (($bparafiscales2*12.5)/100),-2,PHP_ROUND_HALF_DOWN))*68)/100;
 													} else {
 														//$pf[$rowf[0]][$rowcc[0]]+= round(($rowf[3]/100)*$bparafiscales,-2,PHP_ROUND_HALF_DOWN);
-														$pf[$rowf[0]][$rowcc[0]] += round(($bparafiscales * $rowf[3]) / 100, -2, PHP_ROUND_HALF_DOWN);
+														$pf[$rowf[0]][$rowcc[0]] += round(($bparafiscales * $rowf[3]) / 100, -2, \RoundingMode::HalfTowardsZero);
 														echo $rowf[3] . " - ";
 													}
 												}
@@ -736,7 +736,7 @@ date_default_timezone_set("America/Bogota");
 													$resrp = mysql_query($sqlr, $linkbd);
 													$rowrp = mysql_fetch_row($resrp);
 
-													$pfcp[$rowrp[6]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $pensionpor) / 100));
+													$pfcp[$rowrp[6]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $pensionpor) / 100));
 													//$pfcp[$rowrp[6]]+=((round(ceil (($bparafiscales2*16)/100),-2,PHP_ROUND_HALF_DOWN))*75)/100;
 												}
 											} else {
@@ -744,19 +744,19 @@ date_default_timezone_set("America/Bogota");
 												$resrp = mysql_query($sqlr, $linkbd);
 												$rowrp = mysql_fetch_row($resrp);
 												if ($rowf[0] == $_POST['tsaludemr']) {
-													$pfcp[$rowrp[6]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $saludpor) / 100);
+													$pfcp[$rowrp[6]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $saludpor) / 100);
 													//$pfcp[$rowrp[6]]+=((round(ceil (($bparafiscales2*12.5)/100),-2,PHP_ROUND_HALF_DOWN))*68)/100;
 												} else {
 													if ($rowf[0] == $_POST['tarp']) {
 														if ($pagapara == 'S') {
-															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $basearp, -2, PHP_ROUND_HALF_DOWN);
+															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $basearp, -2, \RoundingMode::HalfTowardsZero);
 														}
 													}
 													if ($rowf[0] != $_POST['tarp']) {
 														if ($pagapara == 'S') {
-															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $bparafiscales, -2, PHP_ROUND_HALF_DOWN);
+															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $bparafiscales, -2, \RoundingMode::HalfTowardsZero);
 														} else {
-															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $basearp, -2, PHP_ROUND_HALF_DOWN);
+															$pfcp[$rowrp[6]] += round(($rowf[3] / 100) * $basearp, -2, \RoundingMode::HalfTowardsZero);
 														}
 													}
 												}
@@ -769,7 +769,7 @@ date_default_timezone_set("America/Bogota");
 								$rsaludemp = ($saludporemr / 100) * $bparafiscales2;
 								$valsaludtot = ceil(($rsalud + $rsaludemp) / 100) * 100;
 								if ($tpf != 'N/A') {
-									$valpensiontot = round(($pensionportot / 100) * $bparafiscales, -2, PHP_ROUND_HALF_DOWN);
+									$valpensiontot = round(($pensionportot / 100) * $bparafiscales, -2, \RoundingMode::HalfTowardsZero);
 									$rpension = ($pensionpor * $bparafiscales2) / 100;
 									$rpensionemp = ($pensionporemp * $bparafiscales2) / 100;
 									//******////
@@ -789,7 +789,7 @@ date_default_timezone_set("America/Bogota");
 
 								//ARREGLO PROVICIONAL PARA NOMINA AGOSTO 2016 PUERTO RICO
 								//devengado
-								$valdevengado = round(($salario / 30) * $_POST['diast'][$con], 0, PHP_ROUND_HALF_DOWN);
+								$valdevengado = round(($salario / 30) * $_POST['diast'][$con], 0, \RoundingMode::HalfTowardsZero);
 								//horas extras
 								$valhorext = $_POST['horaextra'][$con];
 								if ($valhorext == '') {
@@ -797,38 +797,38 @@ date_default_timezone_set("America/Bogota");
 								}
 								//total salario devengado = devengado + auxilio alimentaci�n
 								if ($ch == '1') {
-									$valcalculos = round($salario + $auxalimtot2, -3, PHP_ROUND_HALF_DOWN);
+									$valcalculos = round($salario + $auxalimtot2, -3, \RoundingMode::HalfTowardsZero);
 								} else {
-									$valcalculos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
+									$valcalculos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
 								}
 								if ($tipoinca != 'L') {
-									$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
+									$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
 								} else {
 									$valcalculosotos = 0;
 								}
 								//**Pension
 								$valpensiontot = ceil(($valcalculos * 16) / 100);
-								$valpensiontot = round($valpensiontot, -2, PHP_ROUND_HALF_DOWN);
+								$valpensiontot = round($valpensiontot, -2, \RoundingMode::HalfTowardsZero);
 								$rpension = ($valcalculos * $pensionpor) / 100;
 								$rpensionemp = $valpensiontot - $rpension;
 								//**Salud
 								$valsaludtotsin = ($valcalculos * 12.5) / 100;
 								$valsaludtot = ceil(($valcalculos * 12.5) / 100);
-								$valsaludtot = round($valsaludtot, -2, PHP_ROUND_HALF_DOWN);
+								$valsaludtot = round($valsaludtot, -2, \RoundingMode::HalfTowardsZero);
 								$rsalud = ($valcalculos * $saludpor) / 100;
 								$rsaludemp = $valsaludtot - $rsalud;
 								//**ARP
-								$valarp = round(($valcalculosotos * 0.522) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valarp = round(($valcalculosotos * 0.522) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**CCF
-								$valccf = round(($valcalculosotos * 4) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valccf = round(($valcalculosotos * 4) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**SENA
-								$valsena = round(($valcalculosotos * 0.5) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valsena = round(($valcalculosotos * 0.5) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**ICBF
-								$valicbf = round(($valcalculosotos * 3) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valicbf = round(($valcalculosotos * 3) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**INSTITUTOS TECNICOS
-								$valinstec = round(($valcalculosotos * 1) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valinstec = round(($valcalculosotos * 1) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**ESAP
-								$valesap = round(($valcalculosotos * 0.5) / 100, -2, PHP_ROUND_HALF_DOWN);
+								$valesap = round(($valcalculosotos * 0.5) / 100, -2, \RoundingMode::HalfTowardsZero);
 								//**Total descuentos
 								$totalretenciones = $rsalud + $rpension + $otrasrete + $fondosol;
 								//**Neto a Pagar
@@ -1227,7 +1227,7 @@ date_default_timezone_set("America/Bogota");
 			$rval = mysql_fetch_row($respval);
 			if ($rval[0] <= 10) {
 				$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "insert into humnomina (id_nom,fecha, periodo,mes,diasp,mesnum,cc,vigencia,estado) values ('$_POST[idcomp]','$fechaf','$_POST[tperiodo]','$_POST[periodo]','$_POST[diasperiodo]','$_POST[mesnum]','$_POST[cc]','$vigusu','S')";
 				if (!mysql_query($sqlr, $linkbd)) {

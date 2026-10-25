@@ -876,7 +876,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlid = "SELECT MAX(codigo) FROM planacresponsables ";
 					$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
 					$numid = $rowid[0] + 1;
-					$pos = strpos($_POST['horres'], $_POST['docres'][$x]);
+					$pos = strpos($_POST['horres'], (string) $_POST['docres'][$x]);
 					if ($pos === false) {
 						$horain = date('H:i:s');
 					} else {

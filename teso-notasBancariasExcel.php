@@ -1,4 +1,11 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
 	header("Content-Type: text/html;charset=utf-8");
     require "comun.inc";
@@ -40,12 +47,12 @@
         $obj = new Plantilla();
         $request = $obj->search($_GET['search']);
         //dep($request);exit;
-        $objPHPExcel = new PHPExcel();
+        $objPHPExcel = new Spreadsheet();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
             [
                 'alignment' => [
-                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER
                 ]
             ]
         );
@@ -67,7 +74,7 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
         $objPHPExcel-> getActiveSheet ()
@@ -81,20 +88,20 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:D3')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+        -> setFillType (Fill :: FILL_SOLID);
 
         $borders = [
             'borders' => [
-                'allborders' => [
-                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
                 'color' => ['argb' => 'FF000000'],
                 ]
             ],
@@ -107,7 +114,7 @@
         $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A3:D3")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
         $objPHPExcel->getActiveSheet()->getStyle("A3:D3")->getFont()->setBold(true);
@@ -121,15 +128,15 @@
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
             $objPHPExcel->setActiveSheetIndex(0)
-                ->setCellValueExplicit ("A$row", $request[$i]['codigo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("B$row", $request[$i]['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("C$row", $request[$i]['tipo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("D$row", $request[$i]['estado'] =="S" ? "Activo":"Inactivo" , PHPExcel_Cell_DataType :: TYPE_STRING);
+                ->setCellValueExplicit ("A$row", $request[$i]['codigo'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("B$row", $request[$i]['nombre'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("C$row", $request[$i]['tipo'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("D$row", $request[$i]['estado'] =="S" ? "Activo":"Inactivo" , DataType :: TYPE_STRING);
             if($request[$i]['estado'] == "S"){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("D$row")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('198754');
                 $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
@@ -138,7 +145,7 @@
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("D$row")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('ff0000');
                 $objPHPExcel->getActiveSheet()->getStyle("D$row")->getFont()->getColor()->setRGB("ffffff");
@@ -154,7 +161,7 @@
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="reporte-notas_bancarias.xlsx"');
         header('Cache-Control: max-age=0');
-        $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+        $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
         $objWriter->save('php://output');
         die();
     }

@@ -153,8 +153,8 @@ date_default_timezone_set("America/Bogota");
 				$row = mysql_num_rows($resp);
 				$totalfac1 = 0;
 				while ($row = mysql_fetch_row($resp)) {
-					$totalfac1 += round($row[4], 0, PHP_ROUND_HALF_UP);
-					$vsubsi[(int)$row[1]][(int)$row[0]] = round($row[4], 0, PHP_ROUND_HALF_UP);
+					$totalfac1 += round($row[4], 0, \RoundingMode::HalfAwayFromZero);
+					$vsubsi[(int)$row[1]][(int)$row[0]] = round($row[4], 0, \RoundingMode::HalfAwayFromZero);
 				}
 				$crips01 = "";
 				if ($_POST['cdc'] != "") {

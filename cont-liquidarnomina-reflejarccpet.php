@@ -159,7 +159,7 @@ ini_set('max_execution_time', 7200);
                                 echo "<option value='$row[0]' SELECTED>$row[0]</option>";
                                 $_POST['periodo'] = $row[3];
                                 $_POST['cc'] = $row[4];
-                                ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1], $fecha);
+                                preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[1], $fecha);
                                 $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
                                 $_POST['fecha'] = $fechaf;
                                 $_POST['fechafi'] = $row[1];
@@ -1426,7 +1426,7 @@ ini_set('max_execution_time', 7200);
             mysqli_query($linkbd, $sqlr);
             $sqlr = "DELETE FROM comprobante_det WHERE numerotipo='$id' AND tipo_comp='4'";
             mysqli_query($linkbd, $sqlr);
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+            preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             $lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $_POST['vigenomi']);
             if ($_POST['causacion'] != '2') {
@@ -1438,7 +1438,7 @@ ini_set('max_execution_time', 7200);
             mysqli_query($linkbd, $sqlr);
             if ($_POST['causacion'] != '2') {
                 for ($x = 0; $x < count($listacuentas); $x++) {
-                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','" . utf8_encode($listadetalles[$x]) . "','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
+                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','" . mb_convert_encoding($listadetalles[$x], 'UTF-8', 'ISO-8859-1') . "','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
                     mysqli_query($linkbd, $sqlr);
                 }
             }

@@ -1,8 +1,11 @@
 <?php  
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+
 require "comun.inc";
 require "funciones.inc";
 session_start();
-$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
@@ -56,14 +59,14 @@ while ($row =mysqli_fetch_row($resp))
         $est="PAGO";
 
     $ntr=buscatercero($row[6]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[3]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[4]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[6] . " - " . $ntr);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[7]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[10]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[2]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$est);
+    $objPHPExcel->getActiveSheet()->setCellValue([1, $i], $row[0]);
+    $objPHPExcel->getActiveSheet()->setCellValue([2, $i], $row[3]);
+    $objPHPExcel->getActiveSheet()->setCellValue([3, $i], $row[4]);
+    $objPHPExcel->getActiveSheet()->setCellValue([4, $i], $row[6] . " - " . $ntr);
+    $objPHPExcel->getActiveSheet()->setCellValue([5, $i], iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[7]));
+    $objPHPExcel->getActiveSheet()->setCellValue([6, $i], $row[10]);
+    $objPHPExcel->getActiveSheet()->setCellValue([7, $i], $row[2]);
+    $objPHPExcel->getActiveSheet()->setCellValue([8, $i], $est);
         /*echo "<input name='iteme[]'  type='hidden'  value='$row[0]' >
                 <input name='vigenciae[]'  type='hidden'  value='$row[3]' >
                 <input name='nrpe[]'  type='hidden'  value='$row[4]' >
@@ -106,7 +109,7 @@ header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
 header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 header ('Pragma: public'); // HTTP/1.0
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->save('php://output');
 exit;
 

@@ -197,9 +197,9 @@
                                         }
                                     }
                                     //Se busca la cuenta débito la cual se comportará como crédito
-                                    $arrConceptoVigencia = array_values(array_filter(
+                                    $arrConceptoVigencia = array_first(array_filter(
                                         getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                    ))[0];
+                                    ));
                                     $arrConceptoVigencia['debito'] = "N";
                                     $arrConceptoVigencia['credito'] = "S";
                                     //Se agregan los conceptos y se agrega la cuenta contable del banco que se comporta como débito

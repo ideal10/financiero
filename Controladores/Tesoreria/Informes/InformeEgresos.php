@@ -44,7 +44,7 @@ class InformeEgresos extends Controllers{
             ]);
 
             $strTitulo = "INFORME DE EGRESOS";
-            $strNombreArchivo = "informe_egresos_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+            $strNombreArchivo = "informe_egresos_$entidad[razonsocial]_$entidad[nit]_".random_int(0, mt_getrandmax())*1000;
             $data['titulo_pagina'] = $strTitulo;
             $data['modulo'] = "INFORMES - $entidad[razonsocial]";
             $data['nombre_archivo'] =$strNombreArchivo;

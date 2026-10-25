@@ -380,7 +380,7 @@ titlepag();
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {
 				$lista = [$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $row[8]];
-				fputcsv($Descriptor1, $lista, ";");
+				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
 			fclose($Descriptor1);
 			echo "<script>document.location='$namearch'</script>";
@@ -390,7 +390,7 @@ titlepag();
 			$usersave = $_SESSION['cedulausu'];
 			$namearch = "informacion/temp/us$usersave/" . $_POST['nimagen1'];
 			if (($gestor = fopen($namearch, "r")) !== FALSE) {
-				while (($datos = fgetcsv($gestor, 1000, ";")) !== FALSE) {
+				while (($datos = fgetcsv($gestor, 1000, ";", escape: '\\')) !== FALSE) {
 					$verifica = 0;
 					$sqlr = "SELECT * FROM opciones WHERE nom_opcion='$datos[1]' AND modulo='$datos[6]' AND niv_opcion='$datos[3]'";
 					$res = mysqli_query($linkbd, $sqlr);

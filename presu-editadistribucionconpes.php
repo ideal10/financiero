@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 		$row = mysql_fetch_row($res);
 		$_POST['codigo'] = $row[0];
 		$_POST['concepto'] = $row[1];
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[2], $fecha);
+		preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[2], $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 
@@ -372,7 +372,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $p3 . "-" . $p2 . "-" . $p1;
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "delete from comprobante_cab where tipo_comp=24 and numerotipo=$_POST[codigo] ";
 				mysql_query($sqlr, $linkbd);

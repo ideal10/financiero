@@ -270,10 +270,10 @@
                         $dataFactura["cargo_f"] = $getCargoFijo["costo_unidad"];
                         if ($getCargoFijo["subsidio"] > 0) {
                             $subsidio_cf = $getCargoFijo["subsidio"] / 100;
-                            $dataFactura["subsidio_cf"] = round(($getCargoFijo["costo_unidad"] * $subsidio_cf), 2, PHP_ROUND_HALF_DOWN);
+                            $dataFactura["subsidio_cf"] = round(($getCargoFijo["costo_unidad"] * $subsidio_cf), 2, \RoundingMode::HalfTowardsZero);
                         } else if ($getCargoFijo["contribucion"] > 0) {
                             $contribucion_cf = $getCargoFijo["contribucion"] / 100;
-                            $dataFactura["contribucion_cf"] = round(($getCargoFijo["costo_unidad"] * $contribucion_cf), 2, PHP_ROUND_HALF_DOWN);
+                            $dataFactura["contribucion_cf"] = round(($getCargoFijo["costo_unidad"] * $contribucion_cf), 2, \RoundingMode::HalfTowardsZero);
                         }
                     }
                 }
@@ -310,9 +310,9 @@
                                 if ($consumo <= 0) break; // Detenemos si ya no hay consumo restante
                             }
 
-                            $dataFactura["consumo_b"] = round($rangos["rango1"]["consumo"] * $rangos["rango1"]["costoUnidad"],2, PHP_ROUND_HALF_DOWN);
-                            $dataFactura["consumo_c"] = round($rangos["rango2"]["consumo"] * $rangos["rango2"]["costoUnidad"],2, PHP_ROUND_HALF_DOWN);
-                            $dataFactura["consumo_s"] = round($rangos["rango3"]["consumo"] * $rangos["rango3"]["costoUnidad"],2, PHP_ROUND_HALF_DOWN);
+                            $dataFactura["consumo_b"] = round($rangos["rango1"]["consumo"] * $rangos["rango1"]["costoUnidad"],2, \RoundingMode::HalfTowardsZero);
+                            $dataFactura["consumo_c"] = round($rangos["rango2"]["consumo"] * $rangos["rango2"]["costoUnidad"],2, \RoundingMode::HalfTowardsZero);
+                            $dataFactura["consumo_s"] = round($rangos["rango3"]["consumo"] * $rangos["rango3"]["costoUnidad"],2, \RoundingMode::HalfTowardsZero);
                             $dataFactura["subsidio_cb"] = round($dataFactura["consumo_b"] * ($rangos["rango1"]["subsidio"] / 100), PHP_ROUND_HALF_DOWN);
                             $dataFactura["subsidio_cc"] = round($dataFactura["consumo_c"] * ($rangos["rango2"]["subsidio"] / 100), PHP_ROUND_HALF_DOWN);
                             $dataFactura["subsidio_cs"] = round($dataFactura["consumo_s"] * ($rangos["rango3"]["subsidio"] / 100), PHP_ROUND_HALF_DOWN);
@@ -325,10 +325,10 @@
                             $dataFactura["consumo_b"] = $getConsumoEstandar["costo_unidad"];
                             if ($getConsumoEstandar["subsidio"] > 0) {
                                 $subsidio_cb = $getConsumoEstandar["subsidio"] / 100;
-                                $dataFactura["subsidio_cb"] = round(($getConsumoEstandar["costo_unidad"] * $subsidio_cb), 2, PHP_ROUND_HALF_DOWN);
+                                $dataFactura["subsidio_cb"] = round(($getConsumoEstandar["costo_unidad"] * $subsidio_cb), 2, \RoundingMode::HalfTowardsZero);
                             } else if ($getConsumoEstandar["contribucion"] > 0) {
                                 $contribucion_cb = $getConsumoEstandar["contribucion"] / 100;
-                                $dataFactura["contribucion_cb"] = round(($getConsumoEstandar["costo_unidad"] * $contribucion_cb), 2, PHP_ROUND_HALF_DOWN);
+                                $dataFactura["contribucion_cb"] = round(($getConsumoEstandar["costo_unidad"] * $contribucion_cb), 2, \RoundingMode::HalfTowardsZero);
                             }
                         }
                     }

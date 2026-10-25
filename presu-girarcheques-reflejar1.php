@@ -304,7 +304,7 @@ session_start();
 				$_POST['transferencia'] = $r[12];
 				$_POST['fecha'] = $r[3];
 			}
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST['fecha'] = $fechaf;
 			$_POST['egreso'] = $consec;
@@ -661,7 +661,7 @@ session_start();
 						$estado = 0;
 					else
 						$estado = 1;
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					//************CREACION DEL COMPROBANTE CONTABLE ************************

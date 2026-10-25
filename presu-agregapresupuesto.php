@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 			//echo "fin:".$_POST[finalizar]." oc:".$_POST[oculto]; 
 			if ($_POST['oculto'] == '2') {
 				if ($_POST['finalizar'] == 'S' && $_POST['oculto'] == '2') {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "SELECT MAX(numerotipo) FROM comprobante_cab WHERE tipo_comp=19 ";
 					$res = mysql_query($sqlr, $linkbd);

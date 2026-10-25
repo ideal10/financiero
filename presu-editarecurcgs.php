@@ -199,7 +199,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$linkbd = conectar_v7();
 		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "update pptosidefrecursos set codigo='$_POST[codigo]',nombre='" . utf8_decode($_POST['	']) . "',estado='$_POST[estado]' where codigo='$_POST[idrecurso]'";
+			$sqlr = "update pptosidefrecursos set codigo='$_POST[codigo]',nombre='" . mb_convert_encoding($_POST['	'], 'ISO-8859-1') . "',estado='$_POST[estado]' where codigo='$_POST[idrecurso]'";
 			//echo "sqlr:".$sqlr;
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

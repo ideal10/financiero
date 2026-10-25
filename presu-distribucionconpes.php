@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $p3 . "-" . $p2 . "-" . $p1;
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$consec = 0;
 				$sqlr = "insert into presuconpes (nombre_conpes,fecha,tipo_conpes,vigencia,estado) values('" . $_POST['concepto'] . "','$fechaf',''," . $vigusu . ",'S')";

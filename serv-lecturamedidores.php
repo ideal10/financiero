@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	if ($_POST['oculto'] == '2') {
 		if ($_POST['fecha'] != "" && $_POST['cliente'] != "" && $_POST['lectura'] != "" &&  $_POST['servicio'] != "") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			$nr = "1";

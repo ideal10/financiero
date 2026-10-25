@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
@@ -6,7 +15,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -22,27 +31,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:P2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -50,8 +59,8 @@
 
     $borders2 = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -84,22 +93,22 @@
 	for($ii=0;$ii<count ($_POST['placa']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['placa'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $_POST['nombre'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['fechaCreacion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $_POST['fechaCompra'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $_POST['fechaActivacion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST['clase'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $_POST['grupo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $_POST['tipo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$i", $_POST['dependencia'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $_POST['ubicacion'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K$i", $_POST['responsable'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $_POST['valorActivoModulo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", $_POST['valorActivo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$i", $_POST['valorDepreciado'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("O$i", $_POST['valorCorrecion'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("P$i", $_POST['ValorXDepreciar'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $_POST['placa'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['nombre'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['fechaCreacion'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['fechaCompra'][$ii], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$i", $_POST['fechaActivacion'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['clase'][$ii], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $_POST['grupo'][$ii], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $_POST['tipo'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$i", $_POST['dependencia'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $_POST['ubicacion'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K$i", $_POST['responsable'][$ii], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$i", (float) $_POST['valorActivoModulo'][$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", (float) $_POST['valorActivo'][$ii], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$i", (float) $_POST['valorDepreciado'][$ii], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("O$i", (float) $_POST['valorCorrecion'][$ii], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("P$i", (float) $_POST['ValorXDepreciar'][$ii], DataType :: TYPE_NUMERIC);
 		
         if ($_POST['placa'][$ii] == "") {
             $objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders2);
@@ -133,7 +142,7 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="reporteDeActivoFijos.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

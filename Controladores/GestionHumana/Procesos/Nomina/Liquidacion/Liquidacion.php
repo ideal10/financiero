@@ -182,11 +182,11 @@
                 $data['modulo'] = "GESTIÓN HUMANA";
                 if($intTipo == 1){
                     $data['titulo_pagina'] = "PAGO EMPLEADOS Y DESCUENTOS";
-                    $data['nombre_archivo'] ="liquidacion_pago_empleados_descuentos_".rand()*1000;
+                    $data['nombre_archivo'] ="liquidacion_pago_empleados_descuentos_".random_int(0, mt_getrandmax())*1000;
                     $this->view->getView($this,"pagos-excel",$data);
                 }else{
                     $data['titulo_pagina'] = "PLANILLA";
-                    $data['nombre_archivo'] ="liquidacion_planilla_".rand()*1000;
+                    $data['nombre_archivo'] ="liquidacion_planilla_".random_int(0, mt_getrandmax())*1000;
                     $this->view->getView($this,"planilla-excel",$data);
                 }
             }else{
@@ -208,11 +208,11 @@
 
                 if($intTipo == 1){
                     $data['titulo_pagina'] = "PAGO EMPLEADOS Y DESCUENTOS";
-                    $data['nombre_archivo'] ="liquidacion_pago_empleados_descuentos_".rand()*1000;
+                    $data['nombre_archivo'] ="liquidacion_pago_empleados_descuentos_".random_int(0, mt_getrandmax())*1000;
                     $this->view->getView($this,"pagos-pdf",$data);
                 }else{
                     $data['titulo_pagina'] = "PLANILLA";
-                    $data['nombre_archivo'] ="liquidacion_planilla_".rand()*1000;
+                    $data['nombre_archivo'] ="liquidacion_planilla_".random_int(0, mt_getrandmax())*1000;
                     $this->view->getView($this,"planilla-pdf",$data);
                 }
             }else{

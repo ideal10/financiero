@@ -125,7 +125,7 @@ function codifica($cadena,$cadena2)
 	$nuevacadena='';
  	for ($x=0;$x<$tam;$x++)
   	{
-		$asci=  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
+		$asci=  abs(((ord(substr($cadena,$x,1)[0])+ord(substr($cadena2,$con,1)[0]))));
 		$asci=abs($asci-255);	
    		$nuevacadena.=chr($asci);
     	if($con<($tam2-1)){$con+=1;}
@@ -141,8 +141,8 @@ function decodifica($cadena,$cadena2)
 	$nuevacadena='';
  	for ($x=0;$x<$tam;$x++)
   	{
-		$asci=abs(ord(substr($cadena,$x,1))-255);  
-		$asci=abs($asci-ord(substr($cadena2,$con,1)));
+		$asci=abs(ord(substr($cadena,$x,1)[0])-255);  
+		$asci=abs($asci-ord(substr($cadena2,$con,1)[0]));
    		$nuevacadena.=chr($asci);
       	if($con<$tam2-1){$con+=1;}
    		else{$con=0;}  
@@ -167,8 +167,8 @@ function software()
 	if($estado=='A')
 	{
 	 	$decfin=decodifica($f2,$cadena2);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
+	 	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fec,$fecha);
+	 	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $decfin,$fecha2);
 	 	$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
 	 	$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	 
 	 	if(($fechafin-$fechactual)<0)
@@ -862,11 +862,11 @@ function buscacodssfnom($codigo)
 //***activos ****
 function diferenciamesesfechas($fechainicial,$fechafinal)
 {
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechainicial,$fecha);
+	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $fechainicial,$fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechafinal,$fecha);
+  	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $fechafinal,$fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -888,11 +888,11 @@ function sumamesesfecha($fechainicial,$meses)
  } 
  function diferenciamesesfechas_f2($fechainicial,$fechafinal)
  {
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechainicial,$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fechainicial,$fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechafinal,$fecha);
+  	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fechafinal,$fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -903,11 +903,11 @@ function sumamesesfecha($fechainicial,$meses)
  }
  function diferenciamesesfechas_f3($fechainicial,$fechafinal)
  {
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechainicial,$fecha);
+	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $fechainicial,$fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechafinal,$fecha);
+  	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $fechafinal,$fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -1097,7 +1097,7 @@ function menu_desplegable($modulo)
 {
 	//$nombre_archivo = parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);
 	$nombre_archivo = $_SERVER['REQUEST_URI'];
-	if ( strpos($nombre_archivo, '/') !== FALSE )
+	if ( str_contains($nombre_archivo, '/') )
   	$nombre_archivo = array_pop(explode('/', $nombre_archivo));
 	switch ($modulo) 
 	{

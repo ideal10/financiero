@@ -69,7 +69,7 @@
         $filePointer = fopen('php://memory',"w");
         //Agrego encabezados
         $headers = ["idCdp","detalleCdpObjeto","vigencia","macroCampo","codigoPresupuestal","fuente","nombreRubro","fechaCdp","valorCdp"];
-        fputcsv($filePointer,$headers,$delimiter);
+        fputcsv($filePointer,$headers,$delimiter, escape: '\\');
 
         //lleno las demas filas
         $totalRows = count($request);

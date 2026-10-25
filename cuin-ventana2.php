@@ -142,7 +142,7 @@ date_default_timezone_set("America/Bogota");
 									<td width="5%" class='titulos' style="font: 100% sans-serif;">Depto</td>
 									<td width="5%" class='titulos' style="font: 100% sans-serif;">Municipio</td>
 									<td width="5%" class='titulos' style="font: 100% sans-serif;">Consecutivo</td>
-									<td width="15%" class='titulos' style="font: 100% sans-serif; text-align:center; border-radius: 0px 5px 0px 0px;"><?php echo utf8_decode("Código CUIN") ?></td>
+									<td width="15%" class='titulos' style="font: 100% sans-serif; text-align:center; border-radius: 0px 5px 0px 0px;"><?php echo mb_convert_encoding("Código CUIN", 'ISO-8859-1') ?></td>
 								</tr>
 							</thead>
 						</table>

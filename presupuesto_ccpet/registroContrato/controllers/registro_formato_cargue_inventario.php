@@ -1,4 +1,14 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\NamedRange;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+    use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     session_start();
@@ -21,7 +31,7 @@
             $articulosExistentes[$key]['nombre'] = ucfirst(mb_strtolower($nombre, 'UTF-8'));
         }
 
-        $objPHPExcel = new PHPExcel();
+        $objPHPExcel = new Spreadsheet();
         $objPHPExcel->getProperties()
             ->setCreator("IDEAL 10")
             ->setTitle("Plantilla cargue inventario - Registro contrato")
@@ -32,26 +42,26 @@
         $headerStyle = [
             'font' => ['bold' => true, 'size' => 10],
             'fill' => [
-                'type' => PHPExcel_Style_Fill::FILL_SOLID,
+                'fillType' => Fill::FILL_SOLID,
                 'color' => ['rgb' => '99DDFF']
             ],
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
-                'wrap' => true
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true
             ],
             'borders' => [
-                'allborders' => ['style' => PHPExcel_Style_Border::BORDER_THIN]
+                'allBorders' => ['borderStyle' => Border::BORDER_THIN]
             ]
         ];
 
         $cellStyle = [
             'alignment' => [
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
-                'wrap' => true
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true
             ],
             'borders' => [
-                'allborders' => ['style' => PHPExcel_Style_Border::BORDER_THIN]
+                'allBorders' => ['borderStyle' => Border::BORDER_THIN]
             ]
         ];
 
@@ -63,7 +73,7 @@
         $sheet1->mergeCells('A1:F1');
         $sheet1->setCellValue('A1', 'PLANTILLA CARGUE DE CÓDIGOS DE INVENTARIO');
         $sheet1->getStyle('A1')->getFont()->setBold(true)->setSize(12);
-        $sheet1->getStyle('A1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $sheet1->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet1->getRowDimension(1)->setRowHeight(25);
 
         $sheet1->setCellValue('A2', 'Ingrese los códigos de inventario en las filas siguientes. Consulte la pestaña "Inventario existente" para ver los códigos ya creados en el sistema.');
@@ -105,7 +115,7 @@
         $sheet2->mergeCells('A1:C1');
         $sheet2->setCellValue('A1', 'CÓDIGOS DE INVENTARIO CREADOS EN EL SISTEMA');
         $sheet2->getStyle('A1')->getFont()->setBold(true)->setSize(12);
-        $sheet2->getStyle('A1')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+        $sheet2->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet2->getRowDimension(1)->setRowHeight(25);
 
         $sheet2->setCellValue('A2', 'Listado de códigos de inventario existentes. Use estos códigos en la pestaña "Cargue inventario" para el registro de contratos.');
@@ -125,9 +135,9 @@
 
         $fila = 5;
         foreach ($articulosExistentes as $art) {
-            $sheet2->setCellValueExplicit('A' . $fila, $art['codigo_inventario'], PHPExcel_Cell_DataType::TYPE_STRING);
+            $sheet2->setCellValueExplicit('A' . $fila, $art['codigo_inventario'], DataType::TYPE_STRING);
             $sheet2->setCellValue('B' . $fila, $art['nombre']);
-            $sheet2->setCellValueExplicit('C' . $fila, $art['unidad'], PHPExcel_Cell_DataType::TYPE_STRING);
+            $sheet2->setCellValueExplicit('C' . $fila, $art['unidad'], DataType::TYPE_STRING);
             $sheet2->getStyle('A' . $fila . ':C' . $fila)->applyFromArray($cellStyle);
             $fila++;
         }
@@ -136,14 +146,14 @@
         $lastRow = $fila - 1;
         if ($lastRow >= 5) {
             $range = '$A$5:$A$' . $lastRow;
-            $namedRange = new PHPExcel_NamedRange('codigos_inventario', $sheet2, $range);
+            $namedRange = new NamedRange('codigos_inventario', $sheet2, $range);
             $objPHPExcel->addNamedRange($namedRange);
 
             // Aplicar validación de lista en la pestaña 1 (filas 5-50)
             for ($r = 5; $r <= 50; $r++) {
                 $validation = $sheet1->getCell('A' . $r)->getDataValidation();
-                $validation->setType(PHPExcel_Cell_DataValidation::TYPE_LIST);
-                $validation->setErrorStyle(PHPExcel_Cell_DataValidation::STYLE_STOP);
+                $validation->setType(DataValidation::TYPE_LIST);
+                $validation->setErrorStyle(DataValidation::STYLE_STOP);
                 $validation->setAllowBlank(true);
                 $validation->setShowInputMessage(true);
                 $validation->setShowErrorMessage(true);
@@ -170,16 +180,16 @@
         }
 
         // Formato numérico: cantidad entero, valor unitario y subtotal con 2 decimales
-        $sheet1->getStyle('D5:D50')->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER);
+        $sheet1->getStyle('D5:D50')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER);
         $sheet1->getStyle('E5:E50')->getNumberFormat()->setFormatCode('#,##0.00');
         $sheet1->getStyle('F5:F50')->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet1->getStyle('D5:F50')->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+        $sheet1->getStyle('D5:F50')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
         $nombreArchivo = 'plantilla_cargue_inventario_' . date('Ymd_His') . '.xlsx';
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="' . $nombreArchivo . '"');
         header('Cache-Control: max-age=0');
-        $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+        $objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
         $objWriter->save('php://output');
         exit;
     }

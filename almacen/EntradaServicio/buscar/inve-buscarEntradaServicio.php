@@ -1,7 +1,5 @@
 <?php
 
-    use Illuminate\Contracts\Auth\Guard;
-
     require '../../../comun.inc';
     require '../../../funciones.inc';
 

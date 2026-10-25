@@ -2,15 +2,13 @@
     $arrData = $data['data'];
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
-            private $intConsecutivo;
             private $strFecha;
             private $strTitulo;
             private $strModulo;
             private $strEstado;
 
-            public function __construct($consecutivo) {
+            public function __construct(private $intConsecutivo) {
                 parent::__construct('P','mm','Letter', true, 'iso-8859-1', false);
-                $this->intConsecutivo = $consecutivo;
             }
     
             public function Header(){

@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/carguePaa_model.php';
     session_start();
@@ -25,7 +27,7 @@
                 $vigencia = $_POST["vigencia"];
                 $fecha = $_POST["fecha"];
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $hojaDatos = $excelObj->getSheet(0);
                 $lastRowFormatos = $hojaDatos->getHighestRow();

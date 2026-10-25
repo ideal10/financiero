@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../tcpdf/tcpdf_include.php';
     require_once '../../tcpdf/tcpdf.php';
@@ -18,12 +25,12 @@
                     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
 
-                    $objPHPExcel = new PHPExcel();
+                    $objPHPExcel = new Spreadsheet();
                     $objPHPExcel->getActiveSheet()->getStyle('A:P')->applyFromArray(
                         [
                             'alignment' => [
-                                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                                'vertical' => Alignment::VERTICAL_CENTER
                             ]
                         ]
                     );
@@ -45,7 +52,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A1")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('C8C8C8');
                     $objPHPExcel-> getActiveSheet ()
@@ -59,20 +66,20 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A3:P3')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A2")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+                    -> setFillType (Fill :: FILL_SOLID);
 
                     $borders = [
                         'borders' => [
-                            'allborders' => [
-                                'style' => PHPExcel_Style_Border::BORDER_THIN,
+                            'allBorders' => [
+                                'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => 'FF000000'],
                             ]
                         ],
@@ -95,8 +102,8 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle('A5')
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
                         $objPHPExcel->setActiveSheetIndex(0)
                         ->mergeCells('A5:P5')
                         ->setCellValue('A5', "RECAUDOS");
@@ -105,8 +112,8 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle('A5')
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
 
                     $worksheet = $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue('A6', 'Nombre fuente')
@@ -138,25 +145,25 @@
                     $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A3")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A4")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A5:P5")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A6:P6")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
                     $objPHPExcel->getActiveSheet()->getStyle('A1:P1')->applyFromArray($borders);
@@ -211,16 +218,16 @@
 
                     foreach ($sumatorias as $fuente) {
                         $worksheet = $objPHPExcel->setActiveSheetIndex(0)
-                        ->setCellValueExplicit ("A$row", $fuente['nombre'], PHPExcel_Cell_DataType::TYPE_STRING)
-                        ->setCellValueExplicit ("B$row", $fuente['codigo'], PHPExcel_Cell_DataType::TYPE_STRING);
+                        ->setCellValueExplicit ("A$row", $fuente['nombre'], DataType::TYPE_STRING)
+                        ->setCellValueExplicit ("B$row", $fuente['codigo'], DataType::TYPE_STRING);
 
                         $i = 0;
                         foreach ($mesesUnicos as $mes) {
-                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['recaudos'][$mes], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['recaudos'][$mes], DataType::TYPE_NUMERIC);
                             $i++;
                         }
 
-                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['sumaRecaudos'], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['sumaRecaudos'], DataType::TYPE_NUMERIC);
 
                         //->setCellValueExplicit ("C$row", $data['vigencia'], PHPExcel_Cell_DataType :: TYPE_STRING)
                         //->setCellValueExplicit ("D$row", $data['recaudo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -294,8 +301,8 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle("A$row")
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
                         $objPHPExcel->setActiveSheetIndex(0)
                         ->mergeCells("A$row:P$row")
                         ->setCellValue("A$row", "PAGOS");
@@ -304,12 +311,12 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle("A$row")
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:P$row")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
 
@@ -359,7 +366,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:P$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
 
@@ -375,16 +382,16 @@
 
                     foreach ($sumatorias as $fuente) {
                         $worksheet = $objPHPExcel->setActiveSheetIndex(0)
-                        ->setCellValueExplicit ("A$row", $fuente['nombre'], PHPExcel_Cell_DataType::TYPE_STRING)
-                        ->setCellValueExplicit ("B$row", $fuente['codigo'], PHPExcel_Cell_DataType::TYPE_STRING);
+                        ->setCellValueExplicit ("A$row", $fuente['nombre'], DataType::TYPE_STRING)
+                        ->setCellValueExplicit ("B$row", $fuente['codigo'], DataType::TYPE_STRING);
 
                         $i = 0;
                         foreach ($mesesUnicos as $mes) {
-                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['pagos'][$mes], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['pagos'][$mes], DataType::TYPE_NUMERIC);
                             $i++;
                         }
 
-                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['sumaPagos'], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['sumaPagos'], DataType::TYPE_NUMERIC);
 
                         $row++;
                     }
@@ -397,8 +404,8 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle("A$row")
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
                         $objPHPExcel->setActiveSheetIndex(0)
                         ->mergeCells("A$row:P$row")
                         ->setCellValue("A$row", "DIFERENCIAS");
@@ -407,12 +414,12 @@
                     $objPHPExcel->getActiveSheet()
                         ->getStyle("A$row")
                         ->getAlignment()
-                        ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER)
-                        ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+                        ->setVertical(Alignment::VERTICAL_CENTER);
                         $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A$row:P$row")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('3399cc');
 
@@ -462,7 +469,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:P$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
 
@@ -478,16 +485,16 @@
 
                     foreach ($sumatorias as $fuente) {
                         $worksheet = $objPHPExcel->setActiveSheetIndex(0)
-                        ->setCellValueExplicit ("A$row", $fuente['nombre'], PHPExcel_Cell_DataType::TYPE_STRING)
-                        ->setCellValueExplicit ("B$row", $fuente['codigo'], PHPExcel_Cell_DataType::TYPE_STRING);
+                        ->setCellValueExplicit ("A$row", $fuente['nombre'], DataType::TYPE_STRING)
+                        ->setCellValueExplicit ("B$row", $fuente['codigo'], DataType::TYPE_STRING);
 
                         $i = 0;
                         foreach ($mesesUnicos as $mes) {
-                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['diferencias'][$mes], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                            $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['diferencias'][$mes], DataType::TYPE_NUMERIC);
                             $i++;
                         }
 
-                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, $fuente['sumaDiferencias'], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+                        $worksheet->setCellValueExplicit(chr(67 + $i) . $row, (float) $fuente['sumaDiferencias'], DataType::TYPE_NUMERIC);
 
                         $row++;
                     }
@@ -511,7 +518,7 @@
                     header('Content-Type: application/vnd.ms-excel');
                     header('Content-Disposition: attachment;filename="reporte_fuente_de_recursos.xlsx"');
                     header('Cache-Control: max-age=0');
-                    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
                     $objWriter->save('php://output');
                 }
             }

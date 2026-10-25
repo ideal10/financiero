@@ -37,7 +37,7 @@
                 $data['fecha_final'] =date_format(date_create($strFechaFinal),"d/m/Y");
                 $data['titulo_pagina'] = "DESPRENDIBLE DE NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="desprendible_nomina_".rand()*1000;
+                $data['nombre_archivo'] ="desprendible_nomina_".random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $request;
                 $this->view->getView($this,"desprendible-nomina-pdf",$data);
             }else{

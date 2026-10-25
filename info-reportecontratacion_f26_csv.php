@@ -13,7 +13,7 @@
     fputs($f, "\xEF\xBB\xBF"); // BOM para UTF-8
     
     $fields = ['(C) Número De Contrato', '(C) Objeto Del Contrato', '(F) Fecha De Suscripción', '(D) Valor Del Contrato', '(C) Modalidad', '(C) Nit O Cedula Del Contratista', '(C) Nombre Del Contratista', '(C) Afectación Presupuestal'];
-    fputcsv($f, $fields, $delimiter,"\t\n\r");
+    fputcsv($f, $fields, $delimiter,"\t\n\r", escape: '\\');
 
 	$cantidad = count($_POST['contrato']);
     for($i=0; $i<$cantidad; $i++){
@@ -26,7 +26,7 @@
             $fechaInicioFormateada = $fechaInicio[0] . "/" . $fechaInicio[1] . "/" . $fechaInicio[2];
 
 			$lineData = [$_POST['contrato'][$i], $objeto, $fechaInicioFormateada, $_POST['valor'][$i], $_POST['modalidadFut'][$i], $_POST['tercero'][$i], str_replace($caracteres, "",$_POST['nombreTercero'][$i]), $_POST['afectacion'][$i]];
-			fputcsv($f, $lineData, $delimiter,"\t\n\r");
+			fputcsv($f, $lineData, $delimiter,"\t\n\r", escape: '\\');
 		
 	}
     fseek($f, 0);

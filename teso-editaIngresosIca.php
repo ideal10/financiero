@@ -617,7 +617,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$nresul = buscaNombreCuentaCCPET($_POST['cuenta'], 1);
 
 					if ($nresul != '') {
-						$_POST['ncuenta'] = utf8_decode($nresul);
+						$_POST['ncuenta'] = mb_convert_encoding($nresul, 'ISO-8859-1');
 					} else {
 						$_POST['ncuenta'] = "";
 					}
@@ -1029,7 +1029,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					if ($_POST['bc'] != '') {
 						$nresul = buscaNombreCuentaCCPET($_POST['cuenta'], 1);
 						if ($nresul != '') {
-							$_POST['ncuenta'] = utf8_decode($nresul);
+							$_POST['ncuenta'] = mb_convert_encoding($nresul, 'ISO-8859-1');
 					?>
 							<script>
 								document.getElementById('agregar').focus();
@@ -1234,9 +1234,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					else
 						$dest = 1;
 					if ($_POST['terceros'] != '') {
-						$sqlr = "UPDATE tesoingresos_ica SET nombre='" . utf8_decode($_POST['nombre']) . "',tipo='$_POST[tipo]',estado='S',terceros='$dest',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
+						$sqlr = "UPDATE tesoingresos_ica SET nombre='" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "',tipo='$_POST[tipo]',estado='S',terceros='$dest',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
 					} else {
-						$sqlr = "UPDATE tesoingresos_ica  SET nombre='" . utf8_decode($_POST['nombre']) . "',tipo='$_POST[tipo]',estado='S',terceros='',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
+						$sqlr = "UPDATE tesoingresos_ica  SET nombre='" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "',tipo='$_POST[tipo]',estado='S',terceros='',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' WHERE codigo = '$_POST[codigo]'";
 					}
 
 					//echo "sqlr:".$sqlr;

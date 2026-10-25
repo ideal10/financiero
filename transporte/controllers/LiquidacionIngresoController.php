@@ -154,9 +154,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 101))[0];
+                        $arrData['recibo'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 101));
                         if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 301))[0];
+                            $arrData['reversado'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 301));
                         }
                         $arrResponse = ["status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("trans_sin_recaudos_cab","id_recaudo")];
                     }else{

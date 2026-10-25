@@ -632,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 					$res2 = mysqli_query($linkbd_v7, $sql);
 					$ro = mysqli_fetch_row($res2);
 
-					if (substr($row[1], 0, 1) == '2' || substr($row[1], 0, 1) == '3' || substr($row[1], 0, 1) == '4') {
+					if (str_starts_with($row[1], '2') || str_starts_with($row[1], '3') || str_starts_with($row[1], '4')) {
 						$var1 = number_format($miles, 0, ",", ".");
 						$var2 = number_format($rowc[2], 0, ",", ".");
 						$sumvar = $var1 + $var2;

@@ -77,7 +77,7 @@ function buscarNombreMeta($meta){
 
 }
 
-function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
 
     $linkbd = conectar_v7();
 
@@ -109,7 +109,7 @@ function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '',
 
 }
 
-function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
 
     $linkbd = conectar_v7();
 
@@ -141,7 +141,7 @@ function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', 
 
 }
 
-function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
 
     $linkbd = conectar_v7();
 
@@ -173,7 +173,7 @@ function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '',
 
 }
 
-function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
 
     $linkbd = conectar_v7();
 

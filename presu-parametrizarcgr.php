@@ -310,7 +310,7 @@ ini_set('max_execution_time', 720);
 
 							while ($row = mysql_fetch_array($query)) {
 								echo "<label for='" . $row[0] . "'>";
-								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . utf8_encode($row[1]) . " ";
+								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . " ";
 								echo "</label>";
 							}
 							?>
@@ -342,9 +342,9 @@ ini_set('max_execution_time', 720);
 		<?php
 
 		if ($_POST['oculto'] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -440,8 +440,8 @@ ini_set('max_execution_time', 720);
 			<?php
 			$_POST['vigencia'] = $_SESSION['vigencia'];
 			//$vigencia=$_SESSION[vigencia];
-			$fech1 = split("/", $_POST['fecha']);
-			$fech2 = split("/", $_POST['fecha2']);
+			$fech1 = preg_split("#\\/#m", $_POST['fecha']);
+			$fech2 = preg_split("#\\/#m", $_POST['fecha2']);
 			$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$cuentaInicial = '';
@@ -612,8 +612,8 @@ ini_set('max_execution_time', 720);
 
 			$ejecucionxcuenta[0] = $presuDefinitivo;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -631,8 +631,8 @@ ini_set('max_execution_time', 720);
 				}
 			}
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -656,8 +656,8 @@ ini_set('max_execution_time', 720);
 			}
 			$ejecucionxcuenta[1] = $totentAdicion;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -681,8 +681,8 @@ ini_set('max_execution_time', 720);
 
 			$ejecucionxcuenta[2] = $totentReduccion;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -724,8 +724,8 @@ ini_set('max_execution_time', 720);
 			$pos = 0;
 			$pos1 = 0;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -758,8 +758,8 @@ ini_set('max_execution_time', 720);
 			$pos = 0;
 			$pos1 = 0;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -790,8 +790,8 @@ ini_set('max_execution_time', 720);
 			$totalCxPEnt = 0.0;
 			$totalCxPSal = 0.0;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];
@@ -855,8 +855,8 @@ ini_set('max_execution_time', 720);
 
 			$totalEgresoSal = 0.0;
 			if ($regalias == 'S') {
-				$fecha1 = split("-", $fechaf);
-				$fecha2 = split("-", $fechaf2);
+				$fecha1 = preg_split("#\\-#m", $fechaf);
+				$fecha2 = preg_split("#\\-#m", $fechaf2);
 				$fechar1 = $vigenciari . "-" . $fecha1[1] . "-" . $fecha1[2];
 				$fechar2 = $vigenciari . "-" . $fecha2[1] . "-" . $fecha2[2];
 				$fechar3 = $vigenciarf . "-" . $fecha1[1] . "-" . $fecha1[2];

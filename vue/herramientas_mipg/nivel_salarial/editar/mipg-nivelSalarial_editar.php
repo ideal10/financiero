@@ -80,7 +80,7 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM humnivelsalarial ORDER BY id_nivel ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,fn($e) => $e['id_nivel'] == $this->intId))[0];
+			$data = array_first(array_filter($request,fn($e) => $e['id_nivel'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){

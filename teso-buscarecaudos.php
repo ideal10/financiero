@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv";
 			$Descriptor1 = fopen($namearch, "w+");
 			$lista = ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'];
-			fputcsv($Descriptor1, $lista, ";");
+			fputcsv($Descriptor1, $lista, ";", escape: '\\');
 
 			echo "
 					<table class='tablamv3'  id='divdet'>
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 				$ntercero = buscatercero($row[4]);
 				unset($lista);
 				$lista = [$row[0], $row[6], $row[2], $row[4], $ntercero, number_format($row[5], 2, ",", ""), $row[7]];
-				fputcsv($Descriptor1, $lista, ";");
+				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {

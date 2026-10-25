@@ -227,7 +227,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				$linkbd = conectar_bd();
 				if ($_POST['nombre'] != "" and $_POST['codigo'] != "") {
 					$nr = "1";
-					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[cuenta]','$_POST[tercero]','S')";
+					$sqlr = "INSERT INTO tesomediodepago (id,nombre,cuentacontable,tercero,estado)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[cuenta]','$_POST[tercero]','S')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 						//	 $e =mysql_error($respquery);

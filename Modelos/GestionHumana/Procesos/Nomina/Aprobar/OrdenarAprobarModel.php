@@ -36,7 +36,7 @@
 
 				for ($i=0; $i < $total ; $i++) {
 					$det = $detalle[$i];
-					$arrProvisiones = array_values(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $det['tipo_pago']))[0]['provisiones'];
+					$arrProvisiones = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $det['tipo_pago']))['provisiones'];
 					if($det['ptto_salario'] == "I"){
 						$det['ptto_salario'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
@@ -334,8 +334,7 @@
 
 		private function getParametros($data,$llave,$llaveFiltro){
 			$arrParametros = HelperNomina::getParametrosNomina();
-			return array_values(
-				array_filter($data,fn($e) => $e[$llave] == $arrParametros[$llaveFiltro]))[0];
+			return array_first(array_filter($data,fn($e) => $e[$llave] == $arrParametros[$llaveFiltro]));
 		}
 
 		private function selectCuentaDescuento($codigo,$medio="CSF"){

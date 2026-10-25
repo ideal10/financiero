@@ -703,17 +703,17 @@ titlepag();
 				if (($sqlValorXServicio[0] != '' and $sqlValorXServicio[0] != NULL) || ($sqlValorXServicio[1] != '' and $sqlValorXServicio[1] != NULL)) {
 					$valorServicio = $sqlValorXServicio[0] - $sqlValorXServicio[1];
 
-					$valorServicio = round($valorServicio, 2, PHP_ROUND_HALF_UP);
+					$valorServicio = round($valorServicio, 2, \RoundingMode::HalfAwayFromZero);
 
 					$abonoValorServicio = ($valorServicio / $valorFactura) * $valorAbono;
 
 					$valorServicioMenosAbono = $valorServicio - $abonoValorServicio;
 
-					$valorServicioMenosAbono = round($valorServicioMenosAbono, 2, PHP_ROUND_HALF_UP);
+					$valorServicioMenosAbono = round($valorServicioMenosAbono, 2, \RoundingMode::HalfAwayFromZero);
 
 					$valorCuotaServicio = $valorServicioMenosAbono / $numeroCuotas;
 
-					$valorCuotaServicio = round($valorCuotaServicio, 2, PHP_ROUND_HALF_UP);
+					$valorCuotaServicio = round($valorCuotaServicio, 2, \RoundingMode::HalfAwayFromZero);
 
 					$sqlAcuerdoDet = "INSERT INTO srv_acuerdo_det (codigo_acuerdo, id_servicio, valor_cuota_servicio) VALUES ($codAcuerdo, $rowServicios[0], $valorCuotaServicio)";
 					mysqli_query($linkbd, $sqlAcuerdoDet);

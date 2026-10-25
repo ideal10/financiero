@@ -132,7 +132,7 @@
                     define("NOMBRE",$arrData['nombre']);
                     define("CC",$arrData['propietario']);
                     define("ESTADO",$arrData['estado']);
-                    $strFileName = 'acto_impuesto_vehicular_'.$arrData['nombre']."_".$arrFecha[2]."_".(rand()*1000).'.pdf';
+                    $strFileName = 'acto_impuesto_vehicular_'.$arrData['nombre']."_".$arrFecha[2]."_".(random_int(0, mt_getrandmax())*1000).'.pdf';
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);

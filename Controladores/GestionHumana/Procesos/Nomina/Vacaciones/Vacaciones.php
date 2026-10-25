@@ -182,7 +182,7 @@
                         $arrMeses = $this->model->selectMeses();
                         $arrDet = $request['det'];
                         $totalDet = count($arrDet);
-                        $contrato = array_values(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']))[0];
+                        $contrato = array_first(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']));
                         $contrato['salario'] = $request['salario'];
                         $request['contrato'] = $contrato;
                         $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;
@@ -190,7 +190,7 @@
                         $request['paga_para'] = $request['paga_para'] == "S" ? 1 : 0;
                         for ($i=0; $i < $totalDet ; $i++) {
                             $e = $arrDet[$i];
-                            $e['mes'] = array_values(array_filter($arrMeses,fn($f) => $f['id'] == $e['mes']))[0];
+                            $e['mes'] = array_first(array_filter($arrMeses,fn($f) => $f['id'] == $e['mes']));
                             $e['valor_dia'] = intval($e['valor_dia']);
                             $e['valor_total'] = intval($e['valor_total']);
                             $arrDet[$i] = $e;

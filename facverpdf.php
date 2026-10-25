@@ -87,7 +87,7 @@
 			$this->SetFont('Arial','B',11);
 			$this->SetY(45);
 			$this->Cell(10);
-			$this->Cell(185,7,'Se'.utf8_decode('ñ').'ores: ',1,1,'L');
+			$this->Cell(185,7,'Se'.mb_convert_encoding('ñ', 'ISO-8859-1').'ores: ',1,1,'L');
 			//...................................................................
 			$this->SetFont('Arial','I',8);
 			$this->SetY(45);

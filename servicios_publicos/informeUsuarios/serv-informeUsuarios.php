@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Arr;
-
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     session_start();

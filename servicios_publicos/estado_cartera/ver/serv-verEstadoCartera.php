@@ -98,10 +98,7 @@
             usort($arrMovimientos,function($a,$b){
                 $fechaA = new DateTime($a['fecha']);
                 $fechaB = new DateTime($b['fecha']);
-                if($fechaA == $fechaB){
-                    return 0;
-                }
-                return ($fechaA < $fechaB) ? -1 : 1;
+                return $fechaA <=> $fechaB;
             });
             $arrLength = count($arrMovimientos);
             for ($i=0; $i < $arrLength; $i++) { 

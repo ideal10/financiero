@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
           $res = mysql_query($sqlr, $linkbd);
           $rowEmp = mysql_fetch_row($res);
           $tipo = $rowEmp[1];
-          echo "<tr ><td class='$iter'>" . strtoupper($row[0]) . "</td><td class='$iter'>" . utf8_decode(strtoupper($row[1])) . "</td><td class='$iter'>$tipo </td><td class='$iter'>$row[2] </td><td class='$iter'><a href='contra-editaanexos.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
+          echo "<tr ><td class='$iter'>" . strtoupper($row[0]) . "</td><td class='$iter'>" . mb_convert_encoding(strtoupper($row[1]), 'ISO-8859-1') . "</td><td class='$iter'>$tipo </td><td class='$iter'>$row[2] </td><td class='$iter'><a href='contra-editaanexos.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
           $con += 1;
           $aux = $iter;
           $iter = $iter2;

@@ -611,7 +611,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$tm = strlen($_POST['ddescuentos'][$x]);
-						if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+						if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
 							// $sqlr="select *from tesoretenciones_det where codigo='".$_POST[ddescuentos][$x]."' ";
 							$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "'  and tesoretenciones_det.codigo=tesoretenciones.id  ";
 
@@ -636,7 +636,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							}
 						}
 						//************
-						if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+						if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 							$sqlr = "select distinct tesorecaudos_det.ingreso from tesorecaudos, tesorecaudos_det where  tesorecaudos_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo ";
 							$res = mysql_query($sqlr, $linkbd);
 							// 		  echo "<br> - ".$sqlr;
@@ -649,7 +649,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 									$res3 = mysql_query($sqlr, $linkbd);
 									//echo "<br>$row2[1] - ".$sqlr;
 									while ($row3 = mysql_fetch_row($res3)) {
-										if (substr($row3[4], 0, 1) == '2') {
+										if (str_starts_with($row3[4], '2')) {
 											$vpor = $row2[5];
 											//$_POST[dtdescuentos][]='I';
 											//$_POST[dvalores][]=$row[1]*($vpor/100);

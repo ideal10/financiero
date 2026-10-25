@@ -232,12 +232,12 @@ date_default_timezone_set("America/Bogota");
 			$_POST['detalles'] = [];
 			$_POST['debitos'] = [];
 			$_POST['creditos'] = [];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$agetra = $fecha[3];
 			$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 			$f1 = $fechafa2;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 			$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 			//********** calcular saldo inicial ***********
@@ -355,9 +355,9 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == '2') {
 			$fec = date("Y-m-d");
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 			$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "delete from conciliacion_cab where cuenta='$_POST[cuenta]' and periodo1 ='$fechaf' and periodo2 ='$fechaf2'";
 			mysql_query($sqlr, $linkbd);
@@ -387,15 +387,15 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			if ($_POST['banco'] != "-1") {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$f1 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 				$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 				$sumad = 0;
 				$sumac = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$nc = buscacuenta($_POST['cuenta']);
 				echo "
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 					if ($ch == 1) {
 						$chk = "checked";
 					}
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[3], $fecha);
+					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[3], $fecha);
 					$fcc = mktime(0, 0, 0, $fecha[2], $fecha[3], $fecha[1]);
 					//if($concnulas==0)
 					//{

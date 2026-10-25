@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 		$p2 = substr($row[3], 5, 2);
 		$p3 = substr($row[3], 8, 2);
 		$_POST['fecha'] = $row[3];
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 		$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		// $_POST[dcuentas]=$row[3]; 			 
 		$_POST['solicita'] = $row[6];
@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 						<input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 					<td style='width:45%;'>
 						<input name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "' type='hidden'>
-						<input name='dfuentes[]' value='" . utf8_decode($_POST['dfuentes'][$x]) . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
+						<input name='dfuentes[]' value='" . mb_convert_encoding($_POST['dfuentes'][$x], 'ISO-8859-1') . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 					<td style='width:13%;'>
 						<input name='dgastos[]' value='" . number_format($_POST['dgastos'][$x], 2, ".", ",") . "' type='text' style='width:100%;text-align:right;' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'>
 					</td>
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['estado'] == 'C') {
 				$estadof = 4;
 			}
-			$fpfecha = split("/", $_POST['fecha']);
+			$fpfecha = preg_split("#\\/#m", $_POST['fecha']);
 			$fechaf = $fpfecha[2] . "-" . $fpfecha[1] . "-" . $fpfecha[0];
 			// echo $fechaf;
 			$sqlr = "delete from  pptocomprobante_cab where numerotipo=$_POST[numero] and tipo_comp=6";

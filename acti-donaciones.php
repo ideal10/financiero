@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['fecha'] = date('d/m/Y');
 	}
 
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+	preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 	$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 	$_POST['valord'] ??= 0;
 

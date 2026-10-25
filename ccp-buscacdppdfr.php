@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -60,10 +60,10 @@
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -116,9 +116,9 @@ EOD;
 	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaini'],$fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechafin'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
@@ -133,8 +133,8 @@ EOD;
 		$altini=6;
 		$ancini=35;
 		$altaux=0;
-		$colst01=strlen(utf8_encode($row[9]));
-		$colst02=strlen(utf8_encode($row[10]));
+		$colst01=strlen(mb_convert_encoding($row[9], 'UTF-8', 'ISO-8859-1'));
+		$colst02=strlen(mb_convert_encoding($row[10], 'UTF-8', 'ISO-8859-1'));
 		if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -153,8 +153,8 @@ EOD;
 		$pdf->Cell(20,$altura,$row[2],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(40,$altura,"$ ".number_format((float)$row[4],2,",",".")." ",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(40,$altura,"$ ".number_format((float)$row1[0],2,",",".")." ",1,0,'R',true,0,0,false,'T','C');
-		$pdf->MultiCell(70,$altura,utf8_encode($row[9]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(70,$altura,utf8_encode($row[10]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(70,$altura,mb_convert_encoding($row[9], 'UTF-8', 'ISO-8859-1'),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(70,$altura,mb_convert_encoding($row[10], 'UTF-8', 'ISO-8859-1'),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(20,$altura,date('d-m-Y',strtotime($row[3])),1,1,'C',true,0,0,false,'T','C');
 	}
 	// ---------------------------------------------------------

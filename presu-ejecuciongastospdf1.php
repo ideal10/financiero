@@ -33,9 +33,9 @@ class MYPDF extends TCPDF {
 		$this->SetY(15);
 		$this->Cell(270,20,'PRESUPUESTO',0,0,'C'); 
 		$this->SetY(20);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'],$fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'EJECUCION DE GASTOS DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		//encabezado ppto

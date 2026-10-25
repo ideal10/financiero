@@ -1,4 +1,6 @@
 <?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 class OrdenEntregaRuta extends Controllers{
     public function __construct(){
         session_start();
@@ -108,7 +110,7 @@ class OrdenEntregaRuta extends Controllers{
             $data = [];
             $error = false;
             $tmpfname = $_FILES['file']['tmp_name'];
-            $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+            $excelReader = IOFactory::createReaderForFile($tmpfname);
             $excelObj = $excelReader->load($tmpfname);
             $hojaDatos = $excelObj->getSheet(0);
             $lastRowFormatos = $hojaDatos->getHighestRow();

@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -55,10 +55,10 @@
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
@@ -114,7 +114,7 @@ EOD;
 		{
 			$pdf->SetFillColor(100,0,0,10,false,'');
 			$pdf->SetFont('helvetica','BI',9);
-			$pdf->Cell(44.8,5,"Articulo:".utf8_encode(ucwords(strtolower($row[2]))),1,0,'L',true,'',1,false,'T','C');
+			$pdf->Cell(44.8,5,"Articulo:".mb_convert_encoding(ucwords(strtolower($row[2])), 'UTF-8', 'ISO-8859-1'),1,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(78.4,10,"Entradas",1,0,'C',true,'',0,false,'T','C');
 			$pdf->Cell(78.4,10,"Salidas",1,0,'C',true,'',0,false,'T','C');
 			$pdf->Cell(78.4,10,"Saldo",1,1,'C',true,'',0,false,'T','C');
@@ -241,7 +241,7 @@ EOD;
 		else {$pdf->AddPage();
 			$pdf->SetFillColor(100,0,0,10,false,'');
 			$pdf->SetFont('helvetica','BI',9);
-			$pdf->Cell(44.8,5,"Articulo:".utf8_encode(ucwords(strtolower($row[2]))),1,0,'L',true,'',1,false,'T','C');
+			$pdf->Cell(44.8,5,"Articulo:".mb_convert_encoding(ucwords(strtolower($row[2])), 'UTF-8', 'ISO-8859-1'),1,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(78.4,10,"Entradas",1,0,'C',true,'',0,false,'T','C');
 			$pdf->Cell(78.4,10,"Salidas",1,0,'C',true,'',0,false,'T','C');
 			$pdf->Cell(78.4,10,"Saldo",1,1,'C',true,'',0,false,'T','C');

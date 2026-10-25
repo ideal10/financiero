@@ -1,4 +1,7 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     class TransBaseGravable extends Controllers{
         public function __construct(){
             session_start();
@@ -30,7 +33,7 @@
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "BASE GRAVABLE DE VEHICULOS'";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
-                $data['nombre_archivo'] ="plantilla_base_gravable_".rand()*1000;
+                $data['nombre_archivo'] ="plantilla_base_gravable_".random_int(0, mt_getrandmax())*1000;
                 $this->view->getView($this,"trans-base-gravable-excel-plantilla",$data);
             }else{
                 header("location: ".URL);
@@ -43,13 +46,13 @@
 
                 $intVigencia = intval($_POST['vigencia']);
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
                 $lastRow = $sheet->getHighestRow();
                 $lastColumnString = $sheet->getHighestColumn();
-                $startColumnInt = PHPExcel_Cell::columnIndexFromString("I");
-                $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
+                $startColumnInt = Coordinate::columnIndexFromString("I");
+                $lastColumnInt = Coordinate::columnIndexFromString($lastColumnString);
                 $arrData = [];
                 $strTipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B4")->getValue()))));
                 $tipo = $this->model->select("SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '$strTipo'");
@@ -78,7 +81,7 @@
                         for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
                             $modelo = $sheet->getCell($colModelo."3")->getValue();
                             $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
-                            if($modelo!="" && $valor!=""){
+                            if($modelo!="" && $valor!=0.0){
                                 $data = [
                                     "id"=>$id,
                                     "tipo"=>$arrTablas[0]['id'],

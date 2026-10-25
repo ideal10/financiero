@@ -284,9 +284,9 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['numero'] != "")
 							$crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
 						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";
 						}
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
 							//echo $nrub."hola";
 							$tercero = buscatercero($row[5]);
 							if ($nrub != "") {
-								ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[4], $fecha);
+								preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[4], $fecha);
 								$fechaf = $fecha[1] . "/" . $fecha[2] . "/" . $fecha[3];
 								echo "<tr class='$iter'>
 			 <td >$row[1]</td>
@@ -348,9 +348,9 @@ date_default_timezone_set("America/Bogota");
 						$Descriptor1 = fopen($namearch, "w+");
 
 						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 
@@ -364,9 +364,9 @@ date_default_timezone_set("America/Bogota");
 						$sumapred = 0;
 						$sumapcr = 0;
 						$sumapccr = 0;
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$vigenciaTr = $fecha[3];
 						$iter = "zebra1";
@@ -616,9 +616,9 @@ date_default_timezone_set("America/Bogota");
 						fputs($Descriptor1, "(C) Codigo;(C) Descripcion;(C) Fuente De Recursos;(D) Apropiacion Inicial;(D) Adiciones;(D) Reducciones;(D) Creditos;(D) Contracreditos;(D) Apropiacion Definitiva;(D) Compromisos;(D) Saldo Por Comprometer;(D) Obligaciones;(D) Compromisos Por Ejecutar;(D) Pagos;(D) Obligaciones Por Pagar\r\n");
 
 						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and  (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "') and tipo='Auxiliar' order by cuenta";
@@ -845,9 +845,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case 5:  //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PRO CULTURA)
 						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 
@@ -874,9 +874,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case 6: //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)
 						if ($_POST['fecha'] != "" and $_POST['fecha2'] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$namearch = "archivos/" . $_SESSION['usuario'] . "informecdm_" . $informes[$_POST['reporte']] . ".csv";
@@ -1003,7 +1003,7 @@ date_default_timezone_set("America/Bogota");
 								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
 									$tm = strlen($_POST['ddescuentos'][$x]);
 									//********** RETENCIONES *********
-									if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+									if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
 										$sqlr = "select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),MONTH(tesoegresos.fecha) from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoordenpago_retenciones.id_retencion='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden group by MONTH(tesoegresos.fecha),tesoordenpago_retenciones.id_retencion";
 										$res = mysql_query($sqlr, $linkbd);
 										// echo "$row[0] - ".$sqlr;
@@ -1012,7 +1012,7 @@ date_default_timezone_set("America/Bogota");
 											$res2 = mysql_query($sqlr, $linkbd);
 											// echo "$row[0] - ".$sqlr;
 											while ($row2 = mysql_fetch_row($res2)) {
-												if (substr($row2[2], 0, 1) == '2') {
+												if (str_starts_with($row2[2], '2')) {
 													$vpor = $row2[4];
 													$_POST['mtdescuentos'][] = 'R';
 													$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
@@ -1027,7 +1027,7 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 									//****** INGRESOS *******
-									if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+									if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 										$sqlr = "select distinct tesoreciboscaja_det.ingreso, sum(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja,MONTH(tesoreciboscaja.fecha) from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos group by MONTH(tesoreciboscaja.fecha), tesoreciboscaja_det.ingreso";
 										$res = mysql_query($sqlr, $linkbd);
 										// echo "<br> - ".$sqlr; 
@@ -1040,7 +1040,7 @@ date_default_timezone_set("America/Bogota");
 												$res3 = mysql_query($sqlr, $linkbd);
 												// echo "$row2[1] - ".$sqlr;
 												while ($row3 = mysql_fetch_row($res3)) {
-													if (substr($row3[4], 0, 1) == '2') {
+													if (str_starts_with($row3[4], '2')) {
 														$vpor = $row2[5];
 														$_POST['mtdescuentos'][] = 'I';
 														$_POST['mdmes'][] = $row[4];
@@ -1072,7 +1072,7 @@ date_default_timezone_set("America/Bogota");
 											$res3 = mysql_query($sqlr, $linkbd);
 											// echo "$row2[1] - ".$sqlr;
 											while ($row3 = mysql_fetch_row($res3)) {
-												if (substr($row3[4], 0, 1) == '2') {
+												if (str_starts_with($row3[4], '2')) {
 													$vpor = $row2[5];
 													$_POST['mdmes'][] = $row[4];
 													$_POST['mtdescuentos'][] = 'I';
@@ -1238,11 +1238,11 @@ date_default_timezone_set("America/Bogota");
 										$mes2 = substr($_POST['periodo'], 3, 2);
 										$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
 										$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST['vigencias'];
-										ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+										preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 										$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-										ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+										preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 										$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-										ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+										preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 										$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 										$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 										$f1 = $fechafa2;

@@ -405,7 +405,7 @@ date_default_timezone_set("America/Bogota");
 
 	if ($_POST['oculto'] == 2) {
 		$fec = date("d/m/Y");
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec, $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fec, $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 	?>
@@ -460,7 +460,7 @@ date_default_timezone_set("America/Bogota");
 				mysql_query($inserta, $linkbd);
 			}
 
-			$sqlr = "INSERT INTO pptocuentas (cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sidefdest,futcoding,codconficontable,futsituacion,vigencia,nomina,vigenciaf, pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuenta']) . "','" . utf8_decode($_POST['descripcion']) . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrdest]','$_POST[futcoding]','$_POST[concecont]','$_POST[situacion]','" . $vigi . "','N','" . $vigf . "', 0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+			$sqlr = "INSERT INTO pptocuentas (cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sidefdest,futcoding,codconficontable,futsituacion,vigencia,nomina,vigenciaf, pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuenta']) . "','" . mb_convert_encoding($_POST['descripcion'], 'ISO-8859-1') . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrdest]','$_POST[futcoding]','$_POST[concecont]','$_POST[situacion]','" . $vigi . "','N','" . $vigf . "', 0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

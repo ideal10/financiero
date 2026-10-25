@@ -1652,7 +1652,7 @@
 		$con = 0;
 		$nuevacadena = '';
 		for ($x = 0; $x < $tam; $x++){
-			$asci =  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
+			$asci =  abs(((ord(substr($cadena,$x,1)[0])+ord(substr($cadena2,$con,1)[0]))));
 			$asci = abs($asci-255);
 			$nuevacadena.=chr($asci);
 			if($con<($tam2-1)){
@@ -1669,8 +1669,8 @@
 		$con = 0;
 		$nuevacadena='';
 		for ($x=0; $x<$tam; $x++){
-			$asci = abs(ord(substr($cadena,$x,1))-255);
-			$asci = abs($asci-ord(substr($cadena2,$con,1)));
+			$asci = abs(ord(substr($cadena,$x,1)[0])-255);
+			$asci = abs($asci-ord(substr($cadena2,$con,1)[0]));
 			$nuevacadena.=chr($asci);
 			if($con<$tam2-1){
 				$con+= 1;
@@ -2901,11 +2901,11 @@
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
             if(!isset($arrModulo['niveles'])){
                 $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+                $arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
             }
         }else if(isset($_SESSION['permisos'])){
 			$idModulo = $_SESSION['permisos']['modulo'];
-			$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+			$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
 		}else{
             $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
             foreach ($arrOpcionesPermisos as $permiso) {
@@ -2914,7 +2914,7 @@
 
 				if($rutaCoincidencia == $urlCoincidencia){
 					$idModulo = $permiso['modulo'];
-					$arrModulo = array_values(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo))[0];
+					$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
 					break;
 				}
 			}
@@ -4742,7 +4742,7 @@
 
 		return $row[0];
 	}
-	function reporteGastosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpet($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -4924,7 +4924,7 @@
 				{
 					$totalCDPEnt+=round($rowCdp[2],2);
 				}
-				else if( substr($rowCdp[3],0,1) == '4' )
+				else if( str_starts_with($rowCdp[3], '4') )
 				{
 					$totalCDPEnt-=round($rowCdp[2],2);
 				}
@@ -4954,7 +4954,7 @@
 					$totalRPEnt+=$rowRp[3];
 					$arregloRP[]=$rowRp[0];
 				}
-				else if( substr($rowRp[4],0,1) == '4')
+				else if( str_starts_with($rowRp[4], '4'))
 				{
 					$totalRPEnt-=$rowRp[3];
 				}
@@ -5063,7 +5063,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteGastosCcpetCgr($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpetCgr($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5214,7 +5214,7 @@
 					$totalCDPEntArray[$rowCdp[4]] += round($rowCdp[2],2);
 					//$totalCDPEnt+=round($rowCdp[2],2);
 				}
-				else if( substr($rowCdp[3],0,1) == '4' )
+				else if( str_starts_with($rowCdp[3], '4') )
 				{
 					$totalCDPEntArray[$rowCdp[4]] -= round($rowCdp[2],2);
 					//$totalCDPEnt-=round($rowCdp[2],2);
@@ -5246,7 +5246,7 @@
 					//$totalRPEnt+=$rowRp[3];
 					$arregloRP[]=$rowRp[0];
 				}
-				else if( substr($rowRp[4],0,1) == '4')
+				else if( str_starts_with($rowRp[4], '4'))
 				{
 					$totalRPEntArray[$rowRp[5]] -= round($rowRp[3],2);
 					//$totalRPEnt-=$rowRp[3];
@@ -5358,7 +5358,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteGastosCcpetCgr2022($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteGastosCcpetCgr2022($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5465,7 +5465,7 @@
 					$totalCDPEntArray[$rowCdp[4]] += round($rowCdp[2],2);
 					//$totalCDPEnt+=round($rowCdp[2],2);
 				}
-				else if( substr($rowCdp[3],0,1) == '4' )
+				else if( str_starts_with($rowCdp[3], '4') )
 				{
 					$totalCDPEntArray[$rowCdp[4]] -= round($rowCdp[2],2);
 					//$totalCDPEnt-=round($rowCdp[2],2);
@@ -5496,7 +5496,7 @@
 					//$totalRPEnt+=$rowRp[3];
 					$arregloRP[]=$rowRp[0];
 				}
-				else if( substr($rowRp[4],0,1) == '4')
+				else if( str_starts_with($rowRp[4], '4'))
 				{
 					$totalRPEntArray[$rowRp[5]] -= round($rowRp[3],2);
 					//$totalRPEnt-=$rowRp[3];
@@ -5608,7 +5608,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteProyectos2022($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin){
+	function reporteProyectos2022($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -5783,7 +5783,7 @@
 					$totalCDPEntArray[$rowCdp[4]] += round($rowCdp[2],2);
 					//$totalCDPEnt+=round($rowCdp[2],2);
 				}
-				else if( substr($rowCdp[3],0,1) == '4' )
+				else if( str_starts_with($rowCdp[3], '4') )
 				{
 					$totalCDPEntArray[$rowCdp[4]] -= round($rowCdp[2],2);
 					//$totalCDPEnt-=round($rowCdp[2],2);
@@ -5815,7 +5815,7 @@
 					//$totalRPEnt+=$rowRp[3];
 					$arregloRP[]=$rowRp[0];
 				}
-				else if( substr($rowRp[4],0,1) == '4')
+				else if( str_starts_with($rowRp[4], '4'))
 				{
 					$totalRPEntArray[$rowRp[5]] += round($rowRp[3],2);
 					//$totalRPEnt-=$rowRp[3];
@@ -5927,7 +5927,7 @@
 
 		return $arregloPorCuentaGastos;
 	}
-	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%', $vigencia_gasto = '%'){
+	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago = null, $vigencia = null, $fechaIni = null, $fechaFin = null, $fuente = '%', $vigencia_gasto = '%'){
 		$inicial = 0;
 		$adicion = 0;
 		$reduccion = 0;
@@ -6370,35 +6370,35 @@
 
                     
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                    $nivel['secciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                    $nivel['secciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                    $nivel['secciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                    $nivel['secciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                    $nivel['secciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                    $nivel['secciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                    $nivel['secciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
     
                     $nivel['opciones']['data'] = $arrOpciones;
-                    $nivel['opciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                    $nivel['opciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                    $nivel['opciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                    $nivel['opciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                    $nivel['opciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                    $nivel['opciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                    $nivel['opciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                    $nivel['opciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     
                     if(!empty($arrSecciones)){
-                        $nivel["r"]=array_any_funcion($arrSecciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any_funcion($arrSecciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any_funcion($arrSecciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any_funcion($arrSecciones,fn($e) => $e['d']);
+                        $nivel["r"]=array_any($arrSecciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrSecciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrSecciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrSecciones,fn($e) => $e['d']);
                     }else{
-                        $nivel["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                        $nivel["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     }
 
                 }
                 $modulo['niveles']['data'] = $arrNiveles;
-                $modulo['niveles']["r"]=array_any_funcion($arrNiveles,fn($e) => $e['r']);
-                $modulo['niveles']["w"]=array_any_funcion($arrNiveles,fn($e) => $e['w']);
-                $modulo['niveles']["u"]=array_any_funcion($arrNiveles,fn($e) => $e['u']);
-                $modulo['niveles']["d"]=array_any_funcion($arrNiveles,fn($e) => $e['d']);
+                $modulo['niveles']["r"]=array_any($arrNiveles,fn($e) => $e['r']);
+                $modulo['niveles']["w"]=array_any($arrNiveles,fn($e) => $e['w']);
+                $modulo['niveles']["u"]=array_any($arrNiveles,fn($e) => $e['u']);
+                $modulo['niveles']["d"]=array_any($arrNiveles,fn($e) => $e['d']);
                 $modulo["r"] = $modulo['niveles']["r"];
                 $modulo["w"] = $modulo['niveles']["w"];
                 $modulo["u"] = $modulo['niveles']["u"];
@@ -6469,24 +6469,6 @@
         $cadena
         );
         return $cadena;
-    }
-
-	function array_every_funcion(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if(!$callback($e)){
-                return false;
-            }
-        }
-        return true;
-    }
-
-    function array_any_funcion(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if($callback($e)){
-                return true;
-            }
-        }
-        return false;
     }
 
 	function getTemplateLegacy(string $name,$data=""){

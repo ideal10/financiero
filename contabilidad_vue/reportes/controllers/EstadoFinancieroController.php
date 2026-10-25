@@ -132,7 +132,7 @@
             $arrComp = array_column($data,"comprobante");
             $arrData = [];
             $arrCorriente = [11,13,15,19,24,25,29];
-            usort($arrComp, 'strcmp');
+            usort($arrComp, strcmp(...));
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
             $totalData = count($data);
@@ -145,7 +145,7 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_values(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']))[0];
+                        $arrNombre = array_first(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']));
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         $arrInfo['tipo'] = 1;
                         if(in_array(substr($comprobante,0,2),$arrCorriente)){

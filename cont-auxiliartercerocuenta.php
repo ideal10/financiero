@@ -418,7 +418,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
                 //$_SESSION['csv_actual'] = $nombreCSV;
 				$Descriptor1 = fopen($namearch, "w+");
 				$lista = ['FECHA', 'TIPO COMP', 'No COMP', 'CC', 'CUENTA', 'NOM CUENTA', 'TERCERO', 'DETALLE', 'SALDO ANT', 'DEBITO', 'CREDITO', 'SALDO'];
-				fputcsv($Descriptor1, $lista, ";");
+				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				$sqlr = "SELECT distinct * FROM comprobante_cab, comprobante_det WHERE comprobante_det.tercero LIKE '%$_POST[tercero]%' and  comprobante_cab.fecha between 	'" . $_POST['fecha'] . "' and '" . $_POST['fecha2'] . "' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]'  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' AND comprobante_det.centrocosto like '%$_POST[cc]%' GROUP BY comprobante_det.id_det order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				while ($row = mysqli_fetch_row($res)) {
@@ -486,7 +486,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					$saldant = $ns;
 					unset($lista);
 					$lista = [$row[3], $row2[1], $row[1], $row[14], $row[12], $nc, $nt, $row[15], number_format($saldant, 2, ",", ""), number_format($row[17], 2, ",", ""), number_format($row[18], 2, ",", ""), number_format($ns, 2, ",", "")];
-					fputcsv($Descriptor1, $lista, ";");
+					fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				}
 				fclose($Descriptor1);
 				$ns = $compinicial + $sumad - $sumac;

@@ -38,8 +38,8 @@ date_default_timezone_set("America/Bogota");
 	<?php titlepag(); ?>
 	<?php
 
-	$fech1 = split("/", $_POST['fecha']);
-	$fech2 = split("/", $_POST['fecha2']);
+	$fech1 = preg_split("#\\/#m", $_POST['fecha']);
+	$fech2 = preg_split("#\\/#m", $_POST['fecha2']);
 	$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 	$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 	?>

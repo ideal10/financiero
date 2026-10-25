@@ -126,7 +126,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 					$_POST['fecha'] = $row[3];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST['fecha'] = $fechaf;
 					$_POST['tercero'] = $row[4];
@@ -328,7 +328,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 
 				if ($_POST['nombre'] != "") {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$nr = "1";
 					$sqlr = "update humretenempleados set descripcion='" . $_POST['nombre'] . "', id_retencion='$_POST[retencion]',fecha='$fechaf',empleado='$_POST[tercero]',deuda=$_POST[deuda],ncuotas=$_POST[cuotas],sncuotas=0,valorcuota=$_POST[vcuotas], habilitado='$_POST[habilita]',ESTADO='P'  where id='$_POST[codigo]'";

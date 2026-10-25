@@ -208,8 +208,8 @@ date_default_timezone_set("America/Bogota");
                         <td class='icoop'>$row[0]</td>
                         <td class='icoop'>$row[1]</td>
                         <td class='icoop'>$row[7]</td>
-                        <td class='icoop'>" . utf8_decode($nombre) . "</td>
-                        <td class='icoop'>" . utf8_decode($row[8]) . "</td>
+                        <td class='icoop'>" . mb_convert_encoding($nombre, 'ISO-8859-1') . "</td>
+                        <td class='icoop'>" . mb_convert_encoding($row[8], 'ISO-8859-1') . "</td>
                         <td class='icoop'>$row[9]</td>
                     </tr>
                     ";

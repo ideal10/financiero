@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Shared\Date;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -12,12 +19,12 @@
 
     $arrColores = getColores();
 
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
     $objPHPExcel->getActiveSheet()->getStyle('A:E')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -51,7 +58,7 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1:Q1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ($arrColores['primary']['hex']);
     $objPHPExcel-> getActiveSheet ()
@@ -65,11 +72,11 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -80,7 +87,7 @@
     $row = 2;
     foreach ($infoReporte['info_reporte'] as $item) {
         $fechaTimestamp = strtotime($item['fecha']);
-        $fechaExcel = PHPExcel_Shared_Date::PHPToExcel($fechaTimestamp);
+        $fechaExcel = Date::PHPToExcel($fechaTimestamp);
         $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']);
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", $item['tercero'])
@@ -133,6 +140,6 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strFileName.'.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
 ?>

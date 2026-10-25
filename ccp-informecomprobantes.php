@@ -307,9 +307,9 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<?php
 		if ($_POST['oculto'] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 		}
 		//**** busca cuenta
@@ -434,9 +434,9 @@ date_default_timezone_set("America/Bogota");
 			echo "</thead>";
 			echo "<tbody>";
 
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 			$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlcdp = "SELECT pptocdp.consvigencia,SUM(IF(pptocdp.tipo_mov=201,pptocdp_detalle.valor,0)) AS valentrada,SUM(IF(pptocdp.tipo_mov=401,pptocdp_detalle.valor,0)) AS valrevertot,SUM(IF(pptocdp.tipo_mov=402,pptocdp_detalle.valor,0)) AS valreverpac  FROM pptocdp,pptocdp_detalle WHERE pptocdp.consvigencia=pptocdp_detalle.consvigencia AND pptocdp.vigencia='$_POST[valor]' AND pptocdp_detalle.cuenta='$numCuenta'  AND pptocdp_detalle.tipo_mov=pptocdp.tipo_mov AND pptocdp_detalle.vigencia=pptocdp.vigencia AND pptocdp.fecha BETWEEN '$fechaf'  AND '$fechaf2' GROUP BY pptocdp.consvigencia ";
 			//echo $sqlcdp;

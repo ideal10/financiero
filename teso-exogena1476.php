@@ -2,7 +2,6 @@
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
-require_once './Librerias/vendor/autoload.php';
 require './vendor/autoload.php';
 
 use AMS\PropertyTax;

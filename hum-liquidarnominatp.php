@@ -613,17 +613,17 @@
 									if ($listadiasincapacidad[$con] > 0 && $ch != '1') {
 										if ($ch != '1') {
 											$deven2 = round(($valordia * $diaspagnorm) + ($valordianov * $listadiasincapacidad[$con]) + $horex, 0);
-											$diasarp = round(($valordia * $diaspagnorm), 0, PHP_ROUND_HALF_DOWN);
+											$diasarp = round(($valordia * $diaspagnorm), 0, \RoundingMode::HalfTowardsZero);
 										}
 									} else {
 										//****modificacion temporal - suspension auxilio alim al IBC
 										$deven2 = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0);
 										if ($ch == '1') {
-											$diasarp = round(($valordia * ($diaslabarp)) + $auxalimtot + $auxtratot + $horex, 0, PHP_ROUND_HALF_DOWN);
+											$diasarp = round(($valordia * ($diaslabarp)) + $auxalimtot + $auxtratot + $horex, 0, \RoundingMode::HalfTowardsZero);
 											$deven2 = round(($valordia * (30)) + $auxalimtot2 + $auxtratot + $horex, 0);
 											$deven = (round($valordia * $diaslab, 0) + round($valordianov * $listadiasincapacidad[$con], 0));
 										} else {
-											$diasarp = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0, PHP_ROUND_HALF_DOWN);
+											$diasarp = round(($valordia * $diaslab) + $auxalimtot + $auxtratot + $horex, 0, \RoundingMode::HalfTowardsZero);
 										}
 									}
 									//****modificacion temporal - suspension auxilio alim al IBC
@@ -647,9 +647,9 @@
 									$pfcp[$rowrp[7]] += $auxtratot;
 									//****
 									if ($ch == 1) {
-										$bparafiscales2 = round($salario + $auxalimtot2, -3, PHP_ROUND_HALF_DOWN);
+										$bparafiscales2 = round($salario + $auxalimtot2, -3, \RoundingMode::HalfTowardsZero);
 									} else {
-										$bparafiscales2 = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, PHP_ROUND_HALF_DOWN);
+										$bparafiscales2 = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, -3, \RoundingMode::HalfTowardsZero);
 									}
 
 									if ($tipoinca != 'L') {
@@ -658,8 +658,8 @@
 											if ($salrioaux == "S") {
 												if ($redondeoibcarp == 1) {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])) + $auxalimtot;
-													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
-													$basearp = round($basearp, $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
+													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
+													$basearp = round($basearp, $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
 													//$basearp=ceil($basearp/1000)*1000;
 												} else {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])) + $auxalimtot;
@@ -668,8 +668,8 @@
 											} else {
 												if ($redondeoibcarp == 1) {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con]));
-													$basearp = round($basearp, $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
-													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
+													$basearp = round($basearp, $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
+													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
 												} else {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con]));
 													$bparafiscales = (($salario / 30) * $_POST['diast'][$con]);
@@ -678,16 +678,16 @@
 										} else {
 											if ($salrioaux == "S") {
 												if ($redondeoibcarp == 1) {
-													$basearp = round((($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])) + $auxalimtot, $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
-													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
+													$basearp = round((($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])) + $auxalimtot, $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
+													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
 												} else {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])) + $auxalimtot;
 													$bparafiscales = (($salario / 30) * $_POST['diast'][$con]) + $auxalimtot;
 												}
 											} else {
 												if ($redondeoibcarp == 1) {
-													$basearp = round((($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])), $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
-													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibca1, PHP_ROUND_HALF_DOWN);
+													$basearp = round((($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con])), $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
+													$bparafiscales = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibca1, \RoundingMode::HalfTowardsZero);
 												} else {
 													$basearp = (($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con]));
 													$bparafiscales = (($salario / 30) * $_POST['diast'][$con]);
@@ -724,12 +724,12 @@
 													if ($rowf[0] == $_POST['tpensionemr']) //pension empleador
 													{
 														if ($tipofondopension != 'N/A') {
-															$pf[$rowf[0]][$rowcc[0]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $pensionpor) / 100));
+															$pf[$rowf[0]][$rowcc[0]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $pensionpor) / 100));
 														}
 													} else {
 														if ($rowf[0] == $_POST['tsaludemr']) //salud empleador
 														{
-															$pf[$rowf[0]][$rowcc[0]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $saludpor) / 100);
+															$pf[$rowf[0]][$rowcc[0]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $saludpor) / 100);
 														} else {
 															//$pf[$rowf[0]][$rowcc[0]]+=round (($bparafiscales*$rowf[3])/100,-2,PHP_ROUND_HALF_DOWN);
 															$pf[$rowf[0]][$rowcc[0]] += ceil(($bparafiscales * $rowf[3]) / 10000) * 100;
@@ -751,14 +751,14 @@
 														$resrp = mysql_query($sqlr, $linkbd);
 														$rowrp = mysql_fetch_row($resrp);
 
-														$pfcp[$rowrp[6]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $pensionpor) / 100));
+														$pfcp[$rowrp[6]] += ((round((ceil(($bparafiscales2 * 16) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $pensionpor) / 100));
 													}
 												} else {
 													$sqlr = "select * from humparafiscales_det where codigo='$rowf[0]' and cc='$rowcc[0]' and estado='S' and vigencia='$vigusu'";
 													$resrp = mysql_query($sqlr, $linkbd);
 													$rowrp = mysql_fetch_row($resrp);
 													if ($rowf[0] == $_POST['tsaludemr']) {
-														$pfcp[$rowrp[6]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, PHP_ROUND_HALF_DOWN)) - (($bparafiscales2 * $saludpor) / 100);
+														$pfcp[$rowrp[6]] += (round((ceil(($bparafiscales2 * 12.5) / 100)), -2, \RoundingMode::HalfTowardsZero)) - (($bparafiscales2 * $saludpor) / 100);
 													} else {
 														if ($rowf[0] == $_POST['tarp']) {
 
@@ -784,7 +784,7 @@
 									$rsaludemp = ($saludporemr / 100) * $bparafiscales2;
 									$valsaludtot = ceil(($rsalud + $rsaludemp) / 100) * 100;
 									if ($tpf != 'N/A') {
-										$valpensiontot = round(($pensionportot / 100) * $bparafiscales, -2, PHP_ROUND_HALF_DOWN);
+										$valpensiontot = round(($pensionportot / 100) * $bparafiscales, -2, \RoundingMode::HalfTowardsZero);
 										$rpension = ($pensionpor * $bparafiscales2) / 100;
 										$rpensionemp = ($pensionporemp * $bparafiscales2) / 100;
 										$valpensiontot = $rpension + $rpensionemp + $fondosol;
@@ -809,7 +809,7 @@
 									//ARREGLO PROVICIONAL PARA NOMINA AGOSTO 2016 PUERTO RICO
 									//devengado
 
-									$valdevengado = round(($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con]), 0, PHP_ROUND_HALF_DOWN) + round($valordianov * ($listadiasincapacidad[$con]), 0, PHP_ROUND_HALF_DOWN);
+									$valdevengado = round(($salario / 30) * ($_POST['diast'][$con] - $listadiasincapacidad[$con]), 0, \RoundingMode::HalfTowardsZero) + round($valordianov * ($listadiasincapacidad[$con]), 0, \RoundingMode::HalfTowardsZero);
 									//horas extras
 									$valhorext = $_POST['horaextra'][$con];
 									if ($valhorext == '') {
@@ -847,13 +847,13 @@
 											if ($salrioaux == "S") {
 												if ($pagapara == 'S') {
 													if ($redondeoibcpara == 1) {
-														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibcp1, PHP_ROUND_HALF_DOWN);
+														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibcp1, \RoundingMode::HalfTowardsZero);
 													} else {
 														$valcalculosotos = (($salario / 30) * $_POST['diast'][$con]) + $auxalimtot;
 													}
 												} else {
 													if ($redondeoibcpara == 1) {
-														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibcp2, PHP_ROUND_HALF_DOWN);
+														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]) + $auxalimtot, $tiporedondeoibcp2, \RoundingMode::HalfTowardsZero);
 													} else {
 														$valcalculosotos = (($salario / 30) * $_POST['diast'][$con]) + $auxalimtot;
 													}
@@ -861,13 +861,13 @@
 											} else {
 												if ($pagapara == 'S') {
 													if ($redondeoibcpara == 1) {
-														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibcp2, PHP_ROUND_HALF_DOWN);
+														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibcp2, \RoundingMode::HalfTowardsZero);
 													} else {
 														$valcalculosotos = (($salario / 30) * $_POST['diast'][$con]);
 													}
 												} else {
 													if ($redondeoibcpara == 1) {
-														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibcp2, PHP_ROUND_HALF_DOWN);
+														$valcalculosotos = round((($salario / 30) * $_POST['diast'][$con]), $tiporedondeoibcp2, \RoundingMode::HalfTowardsZero);
 													} else {
 														$valcalculosotos = (($salario / 30) * $_POST['diast'][$con]);
 													}
@@ -886,7 +886,7 @@
 										$sqlr = "select * from humfondosoli where estado='S' and $salario between (rangoinicial*$_POST[salmin]) and (rangofinal*$_POST[salmin])";
 										$resp2 = mysql_query($sqlr, $linkbd);
 										$row2 = mysql_fetch_row($resp2);
-										$fondosol = round((($row2[3] / 2) / 100) * (round($salario + $auxalimtot2, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+										$fondosol = round((($row2[3] / 2) / 100) * (round($salario + $auxalimtot2, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 									}
 
 									//**Pension
@@ -1365,7 +1365,7 @@
 				$rval = mysql_fetch_row($respval);
 				if ($rval[0] <= 10) {
 					$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into humnomina (id_nom,fecha, periodo,mes,diasp,mesnum,cc,vigencia,estado) values ('$_POST[idcomp]','$fechaf','$_POST[tperiodo]','$_POST[periodo]','$_POST[diasperiodo]','$_POST[mesnum]','$_POST[cc]','$vigusu','S')";
 					if (!mysql_query($sqlr, $linkbd)) {

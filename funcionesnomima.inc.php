@@ -680,7 +680,7 @@
 	function producto_servicio_nomina ($cuenta,$vigencia){
 		$linkbd = conectar_v7();
 		$varcarga = [];
-		if(substr($cuenta,0,3) == "2.1"){
+		if(str_starts_with($cuenta, "2.1")){
 			$total = 0;
 			$sql = "SELECT medioPago FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
 			$res = mysqli_query($linkbd,$sql);

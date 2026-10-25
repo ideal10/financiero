@@ -1,9 +1,17 @@
 <?php
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Color;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 require "comun.inc";
 require "funciones.inc";
 ini_set('max_execution_time',99999999);
 session_start();
-$objPHPExcel = new PHPExcel();
+$objPHPExcel = new Spreadsheet();
 $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
@@ -32,10 +40,10 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 $objFont->setName('Arial');
 $objFont->setSize(16);
 $objFont->setBold(true);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objFont->getColor()->setARGB( Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 
 $objPHPExcel->getActiveSheet()->mergeCells('A2:F2');
 $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', $nit);
@@ -43,10 +51,10 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A2')->getFont();
 $objFont->setName('Arial');
 $objFont->setSize(12);
 $objFont->setBold(true);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objFont->getColor()->setARGB( Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A2')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 
 $objPHPExcel->getActiveSheet()->mergeCells('A3:F3');
 $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A3', 'Balance de prueba');
@@ -54,10 +62,10 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A3')->getFont();
 $objFont->setName('Arial');
 $objFont->setSize(12);
 $objFont->setBold(true);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objFont->getColor()->setARGB( Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A3')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 
 $objPHPExcel->getActiveSheet()->mergeCells('A4:F4');
 $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A4', $_POST['fecha'].' - '.$_POST['fecha2']);
@@ -65,30 +73,30 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A4')->getFont();
 $objFont->setName('Arial');
 $objFont->setSize(12);
 $objFont->setBold(true);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_WHITE);
+$objFont->getColor()->setARGB( Color::COLOR_WHITE);
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 
 
 $objPHPExcel-> getActiveSheet ()
 -> getStyle ("A1:F4")
 -> getFill ()
--> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+-> setFillType (Fill :: FILL_SOLID)
 -> getStartColor ()
 -> setRGB ('61CBF3');
 
 $objPHPExcel-> getActiveSheet ()
 -> getStyle ("A5:F5")
 -> getFill ()
--> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+-> setFillType (Fill :: FILL_SOLID)
 -> getStartColor ()
 -> setRGB ('4D93D9');
 
 $borders = [
     'borders' => [
-        'allborders' => [
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+            'borderStyle' => Border::BORDER_THIN,
         'color' => ['argb' => 'FF000000'],
         ]
     ],
@@ -96,19 +104,19 @@ $borders = [
 $bordersTitle = [
     'borders' => [
         'top' => [
-            'style' => PHPExcel_Style_Border::BORDER_THICK,
+            'borderStyle' => Border::BORDER_THICK,
             'color' => ['argb' => 'FF000000'],
         ],
         'bottom' => [
-            'style' => PHPExcel_Style_Border::BORDER_THICK,
+            'borderStyle' => Border::BORDER_THICK,
             'color' => ['argb' => 'FF000000'],
         ],
         'left' => [
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
         ],
         'right' => [
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
         ],
     ],
@@ -142,12 +150,12 @@ for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
     $saldo = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldo'][$x])));
 
     $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValueExplicit("A$i", $_POST['dcuentas'][$x], PHPExcel_Cell_DataType::TYPE_NUMERIC)
-        ->setCellValueExplicit("B$i", $_POST['dncuentas'][$x], PHPExcel_Cell_DataType::TYPE_STRING)
-        ->setCellValueExplicit("C$i", $saldoant, PHPExcel_Cell_DataType::TYPE_NUMERIC)
-        ->setCellValueExplicit("D$i", $debitos, PHPExcel_Cell_DataType::TYPE_NUMERIC)
-        ->setCellValueExplicit("E$i", $creditos, PHPExcel_Cell_DataType::TYPE_NUMERIC)
-        ->setCellValueExplicit("F$i", $saldo, PHPExcel_Cell_DataType::TYPE_NUMERIC);
+        ->setCellValueExplicit("A$i", (float) $_POST['dcuentas'][$x], DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("B$i", $_POST['dncuentas'][$x], DataType::TYPE_STRING)
+        ->setCellValueExplicit("C$i", (float) $saldoant, DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("D$i", (float) $debitos, DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("E$i", (float) $creditos, DataType::TYPE_NUMERIC)
+        ->setCellValueExplicit("F$i", (float) $saldo, DataType::TYPE_NUMERIC);
 
     // Aplica bordes a las celdas
     $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
@@ -162,15 +170,15 @@ for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
         ]);
     }
     $objPHPExcel->getActiveSheet()->getStyle('A5:F' . $i)->getFont()->setSize(10);
-    $objPHPExcel->getActiveSheet()->getStyle('C5:F' . $i)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+    $objPHPExcel->getActiveSheet()->getStyle('C5:F' . $i)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
     $objPHPExcel->getActiveSheet()->getStyle('A1:F' . $i )->applyFromArray([
         'borders' => [
             'left' => [
-                'style' => PHPExcel_Style_Border::BORDER_THICK,
+                'borderStyle' => Border::BORDER_THICK,
                 'color' => ['argb' => 'FF000000'],
             ],
             'right' => [
-                'style' => PHPExcel_Style_Border::BORDER_THICK,
+                'borderStyle' => Border::BORDER_THICK,
                 'color' => ['argb' => 'FF000000'],
             ],
         ],
@@ -205,7 +213,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Teso-balanceprueba.xls"');
 header('Cache-Control: max-age=0');
 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 

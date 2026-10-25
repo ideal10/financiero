@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 		if ($suma == '0' or $suma == '100') {
 			if ($_POST['nombre'] != "") {
 				$nr = "1";
-				$sqlr = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S', '$_POST[retencion]','$_POST[terceros]','$_POST[iva]','$_POST[tiporet]','$_POST[nomina]')";
+				$sqlr = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipo]' ,'S', '$_POST[retencion]','$_POST[terceros]','$_POST[iva]','$_POST[tiporet]','$_POST[nomina]')";
 				//echo "sqlr:".$sqlr;
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "

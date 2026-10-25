@@ -1,8 +1,15 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -23,7 +30,7 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -37,27 +44,27 @@
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A1:A2')
 	-> getAlignment ()
-	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+	-> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ('A3:W3')
 	-> getAlignment ()
-	-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+	-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A2")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A3:X3")
 	-> getFill ()
-	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> setFillType (Fill :: FILL_SOLID)
 	-> getStartColor ()
 	-> setRGB ('22C6CB');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 			'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -99,30 +106,30 @@
 
 		$objPHPExcel->setActiveSheetIndex(0)
 		
-		->setCellValueExplicit ("A$i", $registro['codigo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $registro['periodo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("C$i", $registro['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $registro['contribuyente'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("E$i", $registro['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $registro['industria'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $registro['avisos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $registro['bomberil'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $registro['retenciones'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $registro['sanciones'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", $registro['intereses'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", $registro['interes_ica'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", $registro['interes_avisos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", $registro['interes_bomberil'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", $registro['anticipo_vigencia_anterior'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", $registro['anticipo_vigencia_actual'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", $registro['saldo_afavor_periodo_anterior'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R$i", $registro['descuento_ica'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("S$i", $registro['descuento_avisos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("T$i", $registro['descuento_bomberil'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("U$i", $registro['pago_voluntario'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("V$i", $registro['autoretencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("W$i", $registro['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("X$i", $registro['estado'], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", (float) $registro['codigo'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", (float) $registro['periodo'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("C$i", $registro['fecha'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", (float) $registro['contribuyente'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("E$i", $registro['nombre'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", (float) $registro['industria'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", (float) $registro['avisos'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", (float) $registro['bomberil'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", (float) $registro['retenciones'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", (float) $registro['sanciones'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", (float) $registro['intereses'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", (float) $registro['interes_ica'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", (float) $registro['interes_avisos'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", (float) $registro['interes_bomberil'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", (float) $registro['anticipo_vigencia_anterior'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", (float) $registro['anticipo_vigencia_actual'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", (float) $registro['saldo_afavor_periodo_anterior'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", (float) $registro['descuento_ica'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S$i", (float) $registro['descuento_avisos'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T$i", (float) $registro['descuento_bomberil'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("U$i", (float) $registro['pago_voluntario'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V$i", (float) $registro['autoretencion'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W$i", (float) $registro['valor'], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X$i", $registro['estado'], DataType :: TYPE_STRING);
 		
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:X$i")->applyFromArray($borders);
 		
@@ -143,7 +150,7 @@
 header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Teso-Liquida-Industria-y-Comerc.xlsx"');
 header('Cache-Control: max-age=0');
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 ?>

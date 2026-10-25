@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			if($_POST['tinforme']==''){$titulo1="Listado General";}
 			elseif($_POST['tinforme']=='1'){$titulo1="Listado Tareas Internas";}
 			else{$titulo1="Listado Tareas Externas";}
@@ -94,10 +94,10 @@
 			$resp=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 
 			$this->SetY(-16);
@@ -160,12 +160,12 @@ EOD;
 	$concolor=0;
 	while ($row = mysql_fetch_row($resp)) 
 	{
-		$col01=utf8_encode($row[18]);
+		$col01=mb_convert_encoding($row[18], 'UTF-8', 'ISO-8859-1');
 		$col02=date('d-m-Y',strtotime($row[2]));
 		if($row[19]=="AC" || $row[19]=="AN"){$col03=date('d-m-Y',strtotime($row[16]));}
 		else{$col03="Sin Limite";}
-		$col04=utf8_encode(buscaresponsable($row[4]));
-		$col05=strtoupper(utf8_encode($row[17]));
+		$col04=mb_convert_encoding(buscaresponsable($row[4]), 'UTF-8', 'ISO-8859-1');
+		$col05=strtoupper(mb_convert_encoding($row[17], 'UTF-8', 'ISO-8859-1'));
 		switch($row[6])
 		{
 			case "LN":	$col06="Informativa";$col07="Sin Revisar";break;
@@ -188,7 +188,7 @@ EOD;
 		{
 			$coti++;
 			$cant_espacios = $cantidad_lineas/$ancini;
-			$rendondear=round($cant_espacios,0,PHP_ROUND_HALF_UP);
+			$rendondear=round($cant_espacios,0,\RoundingMode::HalfAwayFromZero);
 			$altaux=$altini*round($cant_espacios);
 		}
 		if($altaux>$altura){$altura=$altaux;}

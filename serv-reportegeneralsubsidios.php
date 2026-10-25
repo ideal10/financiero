@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 				$ti02 = "";
 				while ($row = mysql_fetch_row($resp)) {
 
-					$totalfac1 += round($row[4], 0, PHP_ROUND_HALF_UP);
+					$totalfac1 += round($row[4], 0, \RoundingMode::HalfAwayFromZero);
 					if ($row[0] != $row[3]) {
 						$mesfac = mesletras($row[0]) . " a " . mesletras($row[3]);
 					} else {

@@ -114,7 +114,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('H')->setWidth(14);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('i')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Radicación'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Asignada Por',utf8_encode('Descripción'),'Estado','','Concluida'],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Radicación', 'UTF-8', 'ISO-8859-1'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Asignada Por',mb_convert_encoding('Descripción', 'UTF-8', 'ISO-8859-1'),'Estado','','Concluida'],NULL,'A3');
 	$objWorksheet->fromArray(["Usuario","Tarea"],NULL,'G4');
 	$cont=5;
 	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
@@ -243,15 +243,15 @@
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet ()->getStyle("F".$cont)->getAlignment()->setWrapText(true);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A".$cont, utf8_encode($row[18]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("A".$cont, mb_convert_encoding($row[18], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B".$cont, date('d-m-Y',strtotime($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C".$cont, "$feclim", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D".$cont, "$fecres", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E".$cont, utf8_encode($nresul), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$cont, utf8_encode($row[17]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G".$cont, utf8_encode($estadosol), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H".$cont, utf8_encode($imgtar), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I".$cont, utf8_encode($imgcon), PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("E".$cont, mb_convert_encoding($nresul, 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$cont, mb_convert_encoding($row[17], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G".$cont, mb_convert_encoding($estadosol, 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H".$cont, mb_convert_encoding($imgtar, 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I".$cont, mb_convert_encoding($imgcon, 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ($filbor)
 		-> getAlignment ()

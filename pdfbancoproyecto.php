@@ -21,7 +21,7 @@
 	if(!empty($meses) && $meses!=null){
 		$dias+=$meses;
 	} 
-	$duracion=convertir((int)$dias)."(".$dias.") DIAS O A LA ".utf8_decode("TERMINACIÓN")." DE LAS ACTIVIDADES";
+	$duracion=convertir((int)$dias)."(".$dias.") DIAS O A LA ".mb_convert_encoding("TERMINACIÓN", 'ISO-8859-1')." DE LAS ACTIVIDADES";
 	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codid']."'";
 	$res=mysqli_query($linkbd,$sqlr);
 	$row =mysqli_fetch_row($res);
@@ -51,8 +51,8 @@
 		$sql1="SELECT valor,nombre_valor FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' AND cod_meta='0' ORDER BY LENGTH(valor),cod_meta ASC ";
 		$res1=mysqli_query($linkbd,$sql1);
 		while($row1 = mysqli_fetch_row($res1)){
-			$_POST['tam'][$cont]=strlen($row1[0])+strlen(strtoupper(utf8_decode($row1[1])))+1;
-			$_POST['datoaux'][$cont]=' '.$row1[0].' '.strtoupper(utf8_decode($row1[1]));
+			$_POST['tam'][$cont]=strlen($row1[0])+strlen(strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1')))+1;
+			$_POST['datoaux'][$cont]=' '.$row1[0].' '.strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1'));
 			$cont++;
 		}$cont=0;
 	}
@@ -194,7 +194,7 @@
 	$pdf->Cell(50,6.5,'SE SOLICITA A','RTL',0,'C');
 	$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('times','',9);
-	$pdf->Cell(147,6.5,utf8_decode(' BANCO DE PROGRAMAS Y PROYECTOS DE INVERSIÓN MUNICIPAL'),'TLR',1,'L');
+	$pdf->Cell(147,6.5,mb_convert_encoding(' BANCO DE PROGRAMAS Y PROYECTOS DE INVERSIÓN MUNICIPAL', 'ISO-8859-1'),'TLR',1,'L');
 	$pdf->SetFillColor(235,235,235);
 	$pdf->SetFont('times','B',9);	
 	if($modulo==$tamano){
@@ -214,7 +214,7 @@
 	$sql="SELECT planproyectos.nombre FROM contrasolicitudproyecto,planproyectos WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]' AND contrasolicitudproyecto.codproyecto=planproyectos.codigo ";
 	$res=mysqli_query($linkbd,$sql);
 	$fila=mysqli_fetch_row($res);
-	$pdf->MultiCell(147,6.5,' '.strtoupper(utf8_encode($fila[0])),'T',1,'L');
+	$pdf->MultiCell(147,6.5,' '.strtoupper(mb_convert_encoding($fila[0], 'UTF-8', 'ISO-8859-1')),'T',1,'L');
 	$pdf->RoundedRect(10, 66.5 ,197 , 26, 0,'' );
 	$pdf->line(60,72,60,92.2);
 	$posy=$pdf->GetY();
@@ -236,19 +236,19 @@
 						$pdf->Cell(0.1);
 						$pdf->SetFillColor(235,235,235);
 						  if(!empty($_POST["matmetas1$x"][$cont])){
-								$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(utf8_decode($_POST['datoaux'][$cont])));
+								$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(mb_convert_encoding($_POST['datoaux'][$cont], 'ISO-8859-1')));
 								$modulo=$_POST['tam'][$cont]%80;
 								if($modulo==$_POST['tam'][$cont]){
-									$pdf->Cell(50,4.4,' '.strtoupper(utf8_decode($wres[0])),1,1,'C',TRUE);
+									$pdf->Cell(50,4.4,' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 								}else{
 									$multi=(round($_POST['tam'][$cont]/80));
 									if($_POST['tam'][$cont]>=80){
-										$pdf->Cell(50,(4.2*2),' '.strtoupper(utf8_decode($wres[0])),1,1,'C',TRUE);
+										$pdf->Cell(50,(4.2*2),' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 									}else{
 										if($modulo>=37){
-											$pdf->Cell(50,(4.1*$multi),' '.strtoupper(utf8_decode($wres[0])),1,1,'C',TRUE);
+											$pdf->Cell(50,(4.1*$multi),' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 										}else{
-											$pdf->Cell(50,(4.36*$multi),' '.strtoupper(utf8_decode($wres[0])),1,1,'C',TRUE);
+											$pdf->Cell(50,(4.36*$multi),' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 										}
 									}
 									
@@ -273,10 +273,10 @@
 		$sql1="SELECT valor,nombre_valor FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' AND cod_meta='0' ORDER BY LENGTH(valor),cod_meta ASC ";
 		$res1=mysqli_query($linkbd,$sql1);
 		while($row1 = mysqli_fetch_row($res1)){
-			$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(utf8_decode($_POST['datoaux'][$cont])));
-			$tam=strlen($row1[0])+strlen(strtoupper(utf8_decode($row1[1])))+1;
+			$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(mb_convert_encoding($_POST['datoaux'][$cont], 'ISO-8859-1')));
+			$tam=strlen($row1[0])+strlen(strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1')))+1;
 			$pdf->Cell(50.1);
-			$pdf->MultiCell(147,4.4,' '.$row1[0].'    '.strtoupper(utf8_decode($row1[1])),1,1,'L');
+			$pdf->MultiCell(147,4.4,' '.$row1[0].'    '.strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1')),1,1,'L');
 			
 		}
 	}

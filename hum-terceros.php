@@ -494,9 +494,9 @@ date_default_timezone_set("America/Bogota");
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n terceros');</script>";
 				} else {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechain'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechain'], $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechan'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechan'], $fecha);
 					$fechana = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "INSERT INTO terceros_nomina (`cedulanit`, `fechaing`, `fechanac`, `eps`, `arp`, `afp`, `fondocesantias`, `cargo`, `asignacion`, `cc`, `estado`, `fondopensionestipo`,`pcesantias`)VALUES ('$_POST[documento]','$fechai','$fechana','$_POST[eps]','$_POST[arp]','$_POST[afp]','$_POST[fondocesa]',$_POST[cargo],$_POST[asigbas],'$_POST[cc]','S','$_POST[tipo]','$_POST[pagces]')";
 					mysql_query($sqlr, $linkbd);

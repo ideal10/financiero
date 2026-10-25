@@ -1,4 +1,13 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
@@ -13,7 +22,7 @@
 	$listaTipo = unserialize($_POST['lista_tipo']);
 	$listaEstado = unserialize($_POST['lista_estado']);
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL")
 		->setLastModifiedBy("IDEAL")
@@ -28,27 +37,27 @@
 	$objFont->setName('SansSerif');
 	$objFont->setSize(8); 
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:J2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -69,16 +78,16 @@
     for($ii=0;$ii<count($listaRecibos);$ii++){
         $valor = str_replace(['.', ','], '', $listaValor[$ii]);
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $listaRecibos[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $listaNumero[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("C$i", $listaNombre[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $listaConcepto[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $listaFecha[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $listaUsuario[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $listaLiquidacion[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $listaTipo[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $listaEstado[$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", (float) $listaRecibos[$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", (float) $listaNumero[$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("C$i", $listaNombre[$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $listaConcepto[$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $listaFecha[$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $listaUsuario[$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", (float) $valor, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", (float) $listaLiquidacion[$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $listaTipo[$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $listaEstado[$ii], DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
 
         $objPHPExcel->getActiveSheet()
@@ -106,7 +115,7 @@
 header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="REPORTE GENERAL INGRESOS.xls"');
 header('Cache-Control: max-age=0');
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 

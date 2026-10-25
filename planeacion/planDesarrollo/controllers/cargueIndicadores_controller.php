@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     require '../../../comun.inc';
     require '../../../funciones.inc';
     require_once "../../../funcionesSP.inc.php";
@@ -16,7 +18,7 @@
         public function upload() {
             if (!empty($_SESSION)) {
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $hojaDatos = $excelObj->getSheet(0);
 

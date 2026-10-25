@@ -38,7 +38,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
 
         foreach ($request as $req) {
             if(!in_array($req['codigo'],$predios)){
-                $tipoPredio = substr($req['codigo'],0,2) == "00" ? 21 : 20;
+                $tipoPredio = str_starts_with($req['codigo'], "00") ? 21 : 20;
                 $req['predial'] = $req['predial'] + $req['descuento'];
                 $req['concepto_predio'] = $tipoPredio;
                 $req['concepto_ambiental'] = 33;

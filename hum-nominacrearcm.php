@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 					$auxtra = 0;
 				}
 				$valotrospagos = 0;
-				$totaldevengado = round($saldev + $auxalim + $auxtra + $valotrospagos, 0, PHP_ROUND_HALF_DOWN);
+				$totaldevengado = round($saldev + $auxalim + $auxtra + $valotrospagos, 0, \RoundingMode::HalfTowardsZero);
 				//calculos IBC salario nomina
 				if ($_POST['salrioaux'] == 1) {
 					if ($_POST['tipoliquidacion'] == 0) {
@@ -703,7 +703,7 @@ date_default_timezone_set("America/Bogota");
 					if ($valdeci > 5) {
 						$valarp = ceil(($ibcarp * $porcentaje) / 10000) * 100;
 					} else {
-						$valarp = round(($ibcarp * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+						$valarp = round(($ibcarp * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 					}
 					if ($row[7] == "17328104") {
 						$valarp = $valarp / 2;
@@ -714,21 +714,21 @@ date_default_timezone_set("America/Bogota");
 					if ($valdeci1 > 5) {
 						$valarp1 = ceil(($ibcarp1 * $porcentaje) / 10000) * 100;
 					} else {
-						$valarp1 = round(($ibcarp1 * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+						$valarp1 = round(($ibcarp1 * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 					}
 					//Vacaciones
 					$valdeci2 = (int) substr(number_format(($ibcarp2 * $porcentaje) / 100, 0), -2);
 					if ($valdeci2 > 5) {
 						$valarp2 = ceil(($ibcarp2 * $porcentaje) / 10000) * 100;
 					} else {
-						$valarp2 = round(($ibcarp2 * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+						$valarp2 = round(($ibcarp2 * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 					}
 					//Vacaciones
 					$valdeci3 = (int) substr(number_format(($ibcarp3 * $porcentaje) / 100, 0), -2);
 					if ($valdeci3 > 5) {
 						$valarp3 = ceil(($ibcarp3 * $porcentaje) / 10000) * 100;
 					} else {
-						$valarp3 = round(($ibcarp3 * $porcentaje) / 100, -2, PHP_ROUND_HALF_DOWN);
+						$valarp3 = round(($ibcarp3 * $porcentaje) / 100, -2, \RoundingMode::HalfTowardsZero);
 					}
 					//total
 					$valdeci = $valdeci1 + $valdeci2 + $valdeci3;
@@ -811,9 +811,9 @@ date_default_timezone_set("America/Bogota");
 					$respfs = mysql_query($sqlrfs, $linkbd);
 					$rowfs = mysql_fetch_row($respfs);
 					if ($_POST['tipofondosol'] == 0) {
-						$fondosol = round((($rowfs[3] / 2) / 100) * (round($ibcnomina, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
+						$fondosol = round((($rowfs[3] / 2) / 100) * (round($ibcnomina, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 					} else {
-						$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($ibcnomina, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
+						$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($ibcnomina, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
 					}
 					$pf[$_POST['tpensionemr']][$row[13]] += $rpensionemp;
 					if ($row[18] == 'PR') {
@@ -1446,7 +1446,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == 2) {
 			$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlrcn = "SELECT mes,vigencia FROM hum_prenomina WHERE codigo='$_POST[idpreli]' ";
 			$respcn = mysql_query($sqlrcn, $linkbd);

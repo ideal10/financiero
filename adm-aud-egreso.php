@@ -58,7 +58,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				<td colspan='6' class='titulos'>.: Buscar Egresos</td>
 			</tr>
 			<tr>
-				<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Año"); ?></td>
+				<td style="width:10%;" class="saludo1"><?php echo mb_convert_encoding("Año", 'ISO-8859-1'); ?></td>
 				<td style="width:10%;">
 					<select name="anio" onchange="document.form2.submit()" style="width:100%;">
 						<option value="0">Seleccione...</option>
@@ -67,7 +67,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 						<option value="3" <?php if ($_POST['anio'] == 3) echo 'selected="selected"'; ?>>2014</option>
 					</select>
 				</td>
-				<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Mes"); ?></td>
+				<td style="width:10%;" class="saludo1"><?php echo mb_convert_encoding("Mes", 'ISO-8859-1'); ?></td>
 				<td style="width:10%;">
 					<select name="mes" onchange="document.form2.submit()" style="width:100%;">
 						<option value="0">Todo</option>
@@ -136,14 +136,14 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		$row = mysql_fetch_row($r);
 		$eec = $row[0];
 
-		echo utf8_decode("
+		echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>
                                     <td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
                                 </tr>
                                 <tr>
                                     <td colspan='6'>Egresos Encontrados: Tesoreria: $eet - Contabilidad: $eec</td>
-                                </tr>");
+                                </tr>", 'ISO-8859-1');
 
 
 		echo "<tr class='titulos ' style='text-align:center;'>

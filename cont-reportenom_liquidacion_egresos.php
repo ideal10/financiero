@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 						if ($varidegreso == "") {
 							$varidegreso = $roweg[0];
 						} else {
-							$pos = strpos($varidegreso, $roweg[0]);
+							$pos = strpos($varidegreso, (string) $roweg[0]);
 							if ($pos !== false) {
 								$varidegreso = $varidegreso;
 							} else {
@@ -649,7 +649,7 @@ date_default_timezone_set("America/Bogota");
 				$nemp = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[11]);
 				$fechar = date('d-m-Y', strtotime($row[3]));
 				$numegr = strlen($row[8]);
-				if ($numegr == "" || $numegr > 4 || $row[7] != $row[11]) {
+				if ($numegr == 0 || $numegr > 4 || $row[7] != $row[11]) {
 					$estilo = 'background-color:#FF9';
 				} else {
 					$estilo = '';

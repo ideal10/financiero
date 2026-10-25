@@ -159,7 +159,7 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,utf8_encode($_POST['ntercero']),0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,mb_convert_encoding($_POST['ntercero'], 'UTF-8', 'ISO-8859-1'),0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');

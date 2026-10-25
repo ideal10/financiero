@@ -326,7 +326,7 @@ if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones.php")) {
 
     <script src="node_modules/vue/dist/vue.min.js"></script>
     <script src="node_modules/axios/dist/axios.min.js"></script>
-    <script type="module" src="planeacion/paa/js/paa_functions.js?v=<?= rand() ?>"></script>
+    <script type="module" src="planeacion/paa/js/paa_functions.js?v=<?= random_int(0, mt_getrandmax()) ?>"></script>
 
 </body>
 

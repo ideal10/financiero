@@ -73,9 +73,9 @@
 		->setCellValueExplicit ("C$i", $listames[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $listavigencia[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $listadocumento[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", utf8_encode($listafuncionario[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", utf8_encode($listanomdescuento[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", round ($listavaldescuento[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("F$i", mb_convert_encoding($listafuncionario[$ii], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", mb_convert_encoding($listanomdescuento[$ii], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", round ($listavaldescuento[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
 		$i++;
 	}

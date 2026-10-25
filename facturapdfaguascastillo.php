@@ -62,7 +62,7 @@
 		$facturas = [$facturas];
 	}
 
-	$facturas_limpias = array_map('intval', $facturas);
+	$facturas_limpias = array_map(intval(...), $facturas);
 	$lista_facturas = implode(',', $facturas_limpias);
 
 	$sqlDatosUsuario = "SELECT DISTINCT num_factura, nombre_suscriptor, cod_usuario, id_ruta, cliente, estado FROM srvfacturas WHERE num_factura IN ($lista_facturas)";

@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST['oculto'] == "2") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$_POST['idcomp'] = selconsecutivo('humnomina_aprobado', 'id_aprob');
 			$sqlr = "insert into humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,persoaprobo,estado) values ($_POST[idcomp],$_POST[idliq], '$fechaf','$_POST[rp]','$_SESSION[usuario]','S')";

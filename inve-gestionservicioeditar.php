@@ -1046,7 +1046,7 @@ date_default_timezone_set("America/Bogota");
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Tamaño") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Tamaño", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -1257,8 +1257,8 @@ date_default_timezone_set("America/Bogota");
 				$cfinaliza = 0;
 			}
 			$linkbd = conectar_bd();
-			if (strpos($_POST['fechaent'], "-") === false) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaent'], $fecha);
+			if (!str_contains($_POST['fechaent'], "-")) {
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaent'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			} else {
 				$fechaf = $_POST['fechaent'];

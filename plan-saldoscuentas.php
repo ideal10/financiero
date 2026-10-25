@@ -276,7 +276,7 @@ error_reporting(0);
 
 							while ($row = mysql_fetch_array($query)) {
 								echo "<label for='" . $row[0] . "'>";
-								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . utf8_encode($row[1]) . " ";
+								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . " ";
 								echo "</label>";
 							}
 							?>
@@ -381,9 +381,9 @@ error_reporting(0);
 		<?php
 
 		if ($_POST['oculto'] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -479,8 +479,8 @@ error_reporting(0);
 			<?php
 			$_POST['vigencia'] = $_SESSION['vigencia'];
 			//$vigencia=$_SESSION[vigencia];
-			$fech1 = split("/", $_POST['fecha']);
-			$fech2 = split("/", $_POST['fecha2']);
+			$fech1 = preg_split("#\\/#m", $_POST['fecha']);
+			$fech2 = preg_split("#\\/#m", $_POST['fecha2']);
 			$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$cuentaInicial = '';

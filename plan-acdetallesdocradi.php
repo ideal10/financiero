@@ -47,8 +47,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			<td>$horarad</td>
 			<td>$fechares</td>
 			<td>$horares</td>
-			<td>$row[3] - ".utf8_encode($usuasig)."</td>
-			<td>$row[4] - ".utf8_encode($usucon)."</td>
+			<td>$row[3] - ".mb_convert_encoding($usuasig, 'UTF-8', 'ISO-8859-1')."</td>
+			<td>$row[4] - ".mb_convert_encoding($usucon, 'UTF-8', 'ISO-8859-1')."</td>
 			<td>$row[0]</td>
 		</tr>";
 	}

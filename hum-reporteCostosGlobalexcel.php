@@ -1,4 +1,9 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+
 	require "comun.inc";
 	require "funciones.inc";
 	
@@ -6,7 +11,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -20,8 +25,8 @@
 	
 	
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	
 	$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValue('A1', 'CODIGO')
@@ -254,10 +259,10 @@
 						}
 					}
 					$objPHPExcel->setActiveSheetIndex(0)
-					->setCellValueExplicit ("A$ii", $tipoCargo, PHPExcel_Cell_DataType :: TYPE_STRING)
+					->setCellValueExplicit ("A$ii", $tipoCargo, DataType :: TYPE_STRING)
 					->setCellValue("B$ii", $tipoCargoN)
-					->setCellValueExplicit ("G$ii", $cantIndi, PHPExcel_Cell_DataType :: TYPE_STRING)
-					->setCellValueExplicit ("H$ii", $cantIndi, PHPExcel_Cell_DataType :: TYPE_STRING);
+					->setCellValueExplicit ("G$ii", $cantIndi, DataType :: TYPE_STRING)
+					->setCellValueExplicit ("H$ii", $cantIndi, DataType :: TYPE_STRING);
 					$cargoIni = $tipoCargo;$ii++;
 				}
 				$i++;
@@ -278,36 +283,36 @@
 				$vacaciones = $info['vacaciones'] ?? 0;
 
 				$objPHPExcel->setActiveSheetIndex(0)
-				->setCellValueExplicit ("A$ii", $tipoCargo, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("B$ii", $tipoCargoN, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("C$ii", $contador, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("D$ii", $nombrecc, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("E$ii", $nomCargo, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("F$ii", $grado, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("G$ii", $totalCargo, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("H$ii", $totalCargo, PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("I$ii", '', PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("J$ii", $salario, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("K$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("L$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("M$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("N$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("O$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("P$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("Q$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("R$ii", $subAlimentacion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("S$ii", $subTransporte, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("T$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("U$ii", $boniDireccion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("V$ii", $primaServicios, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("W$ii", $primaNavidad, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("X$ii", $boniServicios, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("Y$ii", $boniEspecialRecre, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("Z$ii", $boniGestionTerri, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("AA$ii", $vacaciones, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("AB$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("AC$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("AD$ii", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+				->setCellValueExplicit ("A$ii", $tipoCargo, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$ii", $tipoCargoN, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$ii", $contador, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D$ii", $nombrecc, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("E$ii", $nomCargo, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("F$ii", $grado, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$ii", $totalCargo, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("H$ii", $totalCargo, DataType :: TYPE_STRING)
+				->setCellValueExplicit ("I$ii", '', DataType :: TYPE_STRING)
+				->setCellValueExplicit ("J$ii", (float) $salario, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("K$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("L$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("M$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("N$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("O$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("P$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Q$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("R$ii", (float) $subAlimentacion, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("S$ii", (float) $subTransporte, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("T$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("U$ii", (float) $boniDireccion, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("V$ii", (float) $primaServicios, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("W$ii", (float) $primaNavidad, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("X$ii", (float) $boniServicios, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Y$ii", (float) $boniEspecialRecre, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Z$ii", (float) $boniGestionTerri, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("AA$ii", (float) $vacaciones, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("AB$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("AC$ii", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("AD$ii", 0, DataType :: TYPE_NUMERIC);
 				$ii++;
 			}
 		}
@@ -356,7 +361,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Nomina.xls"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 

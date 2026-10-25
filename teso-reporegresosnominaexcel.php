@@ -86,7 +86,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('J')->setWidth(19);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('K')->setWidth(19);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Egreso'),utf8_encode('Orden de pago'),utf8_encode('Doc Tercero'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Cheque/Transferencia'),'Valor','Valor Pago',"Retencion",utf8_encode('Concepto'),utf8_encode('Estado')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Egreso', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Orden de pago', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Doc Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Cheque/Transferencia', 'UTF-8', 'ISO-8859-1'),'Valor','Valor Pago',"Retencion",mb_convert_encoding('Concepto', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha2'],$fecha);
@@ -98,7 +98,7 @@
 	while ($row =mysql_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
-		$objWorksheet->fromArray([$row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS NOMINA".$row[8]),$row[13]],NULL,"A$cont");
+		$objWorksheet->fromArray([$row[0],$row[2],$row[11],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[3])),$row[10],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS NOMINA".$row[8]),$row[13]],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:K$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

@@ -72,7 +72,7 @@
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['titulo_pagina'] = "CONTRATO LABORAL";
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="contrato_laboral_".rand()*1000;
+                $data['nombre_archivo'] ="contrato_laboral_".random_int(0, mt_getrandmax())*1000;
                 $data['con'] = $this->model;
                 $this->view->getView($this,"contratos-pdf",$data);
             }else{

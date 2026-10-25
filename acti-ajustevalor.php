@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 						if ($origen != "") {
 							$arr = explode('-', $origen);
 							$cod = trim($arr[1]);
-							if (substr($origen, 0, 1) == 'A') {
+							if (str_starts_with($origen, 'A')) {
 								$sqlb = "SELECT nombre FROM almdestinocompra WHERE codigo='$cod'";
 							} else {
 								$sqlb = "SELECT nombre FROM actiorigenes WHERE codigo='$cod'";
@@ -493,7 +493,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		$_POST['valor'] = str_replace(".", "", $_POST['valor']);
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		//	$sqlr="insert into acticrearact (codigo, fechareg, origen, documento, valor, estado) values ('$_POST[orden]', '$fechaf', '$_POST[origen]','$_POST[docgen]','$_POST[valdoc]', 'S')";
 		/*if(!mysql_query($sqlr,$linkbd)) {

@@ -102,7 +102,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 			$row = mysqli_fetch_row($r);
 			$ntr = $row[0];
 
-			echo utf8_decode("
+			echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>
                                     <td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
@@ -113,7 +113,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
                                 <tr>
                                     <td class='titulos2' style='width:90%;'>Año</td>
                                     <td class='titulos2' style='width:10%;'>Estado</td>
-                                </tr>");
+                                </tr>", 'ISO-8859-1');
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;

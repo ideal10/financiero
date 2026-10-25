@@ -88,15 +88,15 @@ titlepag();
 			$sqlr = "select anio from admbloqueoanio ORDER BY anio DESC LIMIT 0,1";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$arreglo = mysqli_fetch_array($resp);
-			echo utf8_decode("
+			echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>
                                     <td colspan='5' class='titulos'>.: Agregar año de bloqueo:</td>
                                 </tr>
                                 
-                                 ");
-			echo utf8_decode("<tr><td class='tamano01' style='width:4cm;''>:&middot; Año: </td>
-      				<td colspan='2'>");
+                                 ", 'ISO-8859-1');
+			echo mb_convert_encoding("<tr><td class='tamano01' style='width:4cm;''>:&middot; Año: </td>
+      				<td colspan='2'>", 'ISO-8859-1');
 
 			echo "<select style='width: 15%;height: 0.8cm' onchange='refrescar()' id='anio' name='anio'>";
 			for ($i = ($arreglo[0] + 1); $i < 2030; $i++) {

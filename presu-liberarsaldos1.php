@@ -450,7 +450,7 @@ date_default_timezone_set("America/Bogota");
 	//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 	$oculto = $_POST['oculto'];
 	if ($_POST['oculto'] == '2') {
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$linkbd = conectar_bd();
 		$sqlr = "insert into pptoliberarsaldos_cab  (id_rp, id_cdp, vigencia, fecha, detallelib, estado) values($_POST[rp],$_POST[cdp],'$vigusu','$fechaf','$_POST[detalle]','S' )";

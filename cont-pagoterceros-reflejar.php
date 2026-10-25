@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['centroCosto'][$x] = $_POST['cc'];
 					}
 					$vcont = '';
-					if (substr($_POST['mdndescuentos'][$x], 0, 1) == 'R') {
+					if (str_starts_with($_POST['mdndescuentos'][$x], 'R')) {
 						$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='" . $_POST['ddescuentos'][$x] . "'  and tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones_det.destino != 'M'";
 						$res2 = mysqli_query($linkbd_v7, $sqlr);
 						while ($row2 = mysqli_fetch_row($res2)) {
@@ -509,7 +509,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 
-					if (substr($_POST['mdndescuentos'][$x], 0, 1) == 'I') {
+					if (str_starts_with($_POST['mdndescuentos'][$x], 'I')) {
 						$sqlr = "select *from  tesoingresos_det where codigo='" . $_POST['ddescuentos'][$x] . "'";
 						$res2 = mysqli_query($linkbd_v7, $sqlr);
 						while ($row2 = mysqli_fetch_row($res2)) {

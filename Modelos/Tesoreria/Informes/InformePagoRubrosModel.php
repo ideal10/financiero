@@ -130,8 +130,8 @@ class InformePagoRubrosModel extends Mysql {
             $codigoRubro = $arrRubro["codigo"];
 
             if($filtroRubro != ""){
-                $coincideCodigo = (strpos($codigoRubro, $filtroRubro) === 0);
-                $coincideLlave  = (strpos($llaveBanco, $filtroRubro) === 0);
+                $coincideCodigo = (str_starts_with($codigoRubro, (string) $filtroRubro));
+                $coincideLlave  = (str_starts_with($llaveBanco, (string) $filtroRubro));
 
                 if (!$coincideCodigo && !$coincideLlave) {
                     continue;

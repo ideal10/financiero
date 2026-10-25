@@ -732,7 +732,7 @@ sesion();
 								}
 							}
 						}
-						echo "<table class='inicio'><tr><td class='saludo1'><center>" . utf8_decode("Años Liquidados:") . " $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";
+						echo "<table class='inicio'><tr><td class='saludo1'><center>" . mb_convert_encoding("Años Liquidados:", 'ISO-8859-1') . " $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";
 					}
 				}
 				?>

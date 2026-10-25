@@ -31,7 +31,7 @@ class PDF extends FPDF
             case "PCL": $clase="POLITICA DE CALIDAD";break;
             case "OBJ": $clase="OBJETIVOS";break;
         }
-        $clase=utf8_decode($clase);
+        $clase=mb_convert_encoding($clase, 'ISO-8859-1');
 
         //Parte Izquierda
         $this->Image('imagenes/eng.jpg',22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
@@ -92,9 +92,9 @@ class PDF extends FPDF
         $this->SetY(61);
         $this->Cell(60,5,'Clase',0,1,'C');		
         $this->SetY(61);
-        $this->Cell(160,5,utf8_decode('Descripción'),0,1,'C');
+        $this->Cell(160,5,mb_convert_encoding('Descripción', 'ISO-8859-1'),0,1,'C');
         $this->SetY(61);
-        $this->Cell(260,5,utf8_decode('Versión'),0,1,'C');
+        $this->Cell(260,5,mb_convert_encoding('Versión', 'ISO-8859-1'),0,1,'C');
         $this->SetY(61);
         $this->Cell(320,5,'Fecha',0,1,'C');
         $this->SetY(61);
@@ -153,7 +153,7 @@ if($_POST['proceso']!="TODO")
             $imgsem="Activo";
             $desc = substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80);
 
-            $clase=utf8_decode($clase);
+            $clase=mb_convert_encoding($clase, 'ISO-8859-1');
 
             $pdf->Cell(15,5,$con,0,0,'C');
             $pdf->Cell(30,5,$clase,0,0,'C');
@@ -193,7 +193,7 @@ if($_POST['proceso']!="TODO")
             $imgsem="Activo";
             $desc = substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80);
 
-            $clase=utf8_decode($clase);
+            $clase=mb_convert_encoding($clase, 'ISO-8859-1');
             $pdf->Cell(15,5,$con,0,0,'C');
             $pdf->Cell(30,5,$clase,0,0,'C');
             $x=$pdf->GetX(); $y=$pdf->GetY(); 

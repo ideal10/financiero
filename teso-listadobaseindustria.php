@@ -68,13 +68,13 @@
 		{
 			if ($rowt[0]=='1'){$ntercero=$rowt[5];}
 			else {$ntercero="$rowt[3] $rowt[4] $rowt[1] $rowt[2]";}
-			$direcc=utf8_decode($rowt[6]);
+			$direcc=mb_convert_encoding($rowt[6], 'ISO-8859-1');
 			$telef=$rowt[7];
 			$celu=$rowt[8];
 			$email=$rowt[9];
 		}
 		//$nombre=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ntercero);
-		$nombre=utf8_decode($ntercero);
+		$nombre=mb_convert_encoding($ntercero, 'ISO-8859-1');
 		$posi=$cont+2;
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$posi", $cont, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -155,13 +155,13 @@
 		{
 			if ($rowt[0]=='1'){$ntercero=$rowt[5];}
 			else {$ntercero="$rowt[3] $rowt[4] $rowt[1] $rowt[2]";}
-			$direcc=utf8_decode($rowt[6]);
+			$direcc=mb_convert_encoding($rowt[6], 'ISO-8859-1');
 			$telef=$rowt[7];
 			$celu=$rowt[8];
 			$email=$rowt[9];
 		}
 		//$nombre=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ntercero);
-		$nombre=utf8_decode($ntercero);
+		$nombre=mb_convert_encoding($ntercero, 'ISO-8859-1');
 		$posi=$cont+2;
 		$objPHPExcel->setActiveSheetIndex(1)
 		->setCellValueExplicit ("A$posi", $cont, PHPExcel_Cell_DataType :: TYPE_NUMERIC)

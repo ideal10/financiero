@@ -69,9 +69,9 @@ else {$crit1=" AND TB1.vigencia ='$vig' ";}
 if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+	preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechafin'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
@@ -88,8 +88,8 @@ while ($row =mysql_fetch_row($resp))
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,(float)$row[6]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,(float)$row1[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($row[9]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,utf8_encode($row[10]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,mb_convert_encoding($row[9], 'UTF-8', 'ISO-8859-1'));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,mb_convert_encoding($row[10], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,date('d-m-Y',strtotime($row[3])));
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i=$i+1;

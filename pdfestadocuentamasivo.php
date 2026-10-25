@@ -277,7 +277,7 @@ if($_POST['tipop']=='rural')
 	$pdf->Cell(199,4,'ESTADO DE CUENTA IMPUESTO PREDIAL','B',0,'C',1);	
 	$pdf->SetY(73.7); 	
 	$pdf->Cell(25,4,'AVALUO','BR',0,'C');
-	$pdf->Cell(10,4,'A'.utf8_decode('Ñ').'O','LBR',0,'C');
+	$pdf->Cell(10,4,'A'.mb_convert_encoding('Ñ', 'ISO-8859-1').'O','LBR',0,'C');
 	$pdf->Cell(10,4,'TASA','LBR',0,'C');
 	$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
 	$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
@@ -285,7 +285,7 @@ if($_POST['tipop']=='rural')
 	$pdf->Cell(20,4,'INT/SOBRET','LBR',0,'C');
 	$pdf->Cell(22,4,'BOMBEROS','LBR',0,'C');
 	$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
-	$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+	$pdf->Cell(26,4,'TOTAL A'.mb_convert_encoding('Ñ', 'ISO-8859-1').'O','LB',0,'C');
 
 	$pdf->SetY(77.7);
 	for($x=0;$x<count($_POST['dselvigencias']);$x++)
@@ -341,9 +341,9 @@ while($cont<(6-count($_POST['dselvigencias'])))
 	$pdf->RoundedRect(10, 69, 199, $y-69, 1.2,'' );
 	$pdf->ln(110);
 	$pdf->SetFont('Times','',12);
-	$pdf->MultiCell(190,4,utf8_decode("Señor contribuyente, la alcaldía de cubarral lo invita a pagar su impuesto predial. Recuerde que para realizar su pago, deben acercarse a la secretaría de hacienda municipal y reclamar la liquidación correspondiente.
+	$pdf->MultiCell(190,4,mb_convert_encoding("Señor contribuyente, la alcaldía de cubarral lo invita a pagar su impuesto predial. Recuerde que para realizar su pago, deben acercarse a la secretaría de hacienda municipal y reclamar la liquidación correspondiente.
 	
-	'Evitese sanciones y embargos'."),0,'C');
+	'Evitese sanciones y embargos'.", 'ISO-8859-1'),0,'C');
 
 	//$pdf->multicell(199,4,'Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 	//$pdf->multicell(199,4,'Consignar a la Cuenta Corriente 04523000012-2 Banco Agrario. Nota: El Valor a Pagar Aplica a La Fecha del Estado de Cuenta',0);

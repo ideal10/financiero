@@ -81,7 +81,7 @@
                 if(!empty($request)){
                     $data['titulo_pagina'] = "SOLICITUD DE PROYECTO BPIN";
                     $data['modulo'] = "PLANEACIÓN ESTRATÉGICA";
-                    $data['nombre_archivo'] ="solicitud_proyecto_bpin_".rand()*1000;
+                    $data['nombre_archivo'] ="solicitud_proyecto_bpin_".random_int(0, mt_getrandmax())*1000;
                     $data['data'] = $request;
                     $this->view->getView($this,"Planeacion/Procesos/SolicitudProyecto/solicitud-proyecto-pdf",$data,true);
                 }else{

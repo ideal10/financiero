@@ -1,4 +1,9 @@
 <?php  
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Color;
+    use PhpOffice\PhpSpreadsheet\Style\Font;
+
     require "comun.inc";
     require "funciones.inc";
     session_start();
@@ -24,12 +29,12 @@
     $objFont->setName('Courier New'); 
     $objFont->setSize(15); 
     $objFont->setBold(true); 
-    $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-    $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+    $objFont->setUnderline(Font::UNDERLINE_SINGLE);
+    $objFont->getColor()->setARGB( Color::COLOR_BLACK);
 
     $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-    $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-    $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+    $objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+    $objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 
     $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A2', 'Codigo')
@@ -53,11 +58,11 @@
     }else if($row[3]=="N"){
         $estado="ANULADO";
     }
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[1]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$cp);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$concep);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$estado);
+    $objPHPExcel->getActiveSheet()->setCellValue([1, $i], $row[0]);
+    $objPHPExcel->getActiveSheet()->setCellValue([2, $i], $row[1]);
+    $objPHPExcel->getActiveSheet()->setCellValue([3, $i], $cp);
+    $objPHPExcel->getActiveSheet()->setCellValue([4, $i], $concep);
+    $objPHPExcel->getActiveSheet()->setCellValue([5, $i], $estado);
                /* echo "<input name='nliquidacion[]'  type='hidden'  value='$row[0]'>
                         <input name='ccatastral[]'  type='hidden'  value='$row[1]'>
                         <input name='efecha[]'  type='hidden'  value='$row[2]'>
@@ -89,7 +94,7 @@
     header('Content-Disposition: attachment;filename="Teso-ArchM-Ingresos.xls"');
     header('Cache-Control: max-age=0');
     
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
     $objWriter->save('php://output');
     exit;
 

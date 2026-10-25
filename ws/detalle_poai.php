@@ -31,7 +31,7 @@ $tabla='<table class="titulos" width="70%">
 	}
 		$tabla.='<tr '.$editaplan.''.$row[0].'&vigini='.$row[4].'&vigfin='.$row[5].'&padre='.$padre.'&buscta='.$row[6].'")\' '.$puntero.'>
 			<td class="cssdeta" '.$negrilla.'>'.$row[0].'</td>
-			<td class="cssdeta" '.$negrilla.'>'.utf8_encode($row[1]).'</td>';
+			<td class="cssdeta" '.$negrilla.'>'.mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1').'</td>';
 		for($z=$vigencia1;$z<=$vigencia2;$z++)
 		{	$contador='';
 			$sqlr="SELECT sum(valor) FROM planfuentes WHERE meta='$row[0]' AND vigencia='$z'";

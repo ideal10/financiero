@@ -569,7 +569,7 @@
         $arrCuentasSecundarias = array_values(array_filter($arrCuentas,fn($e) => $e['tipo'] == "C"));
 
         $arrColumCuentasPrincipales = array_column($arrCuentasPrincipales,'codigo');
-        usort($arrColumCuentasPrincipales,'strnatcmp');
+        usort($arrColumCuentasPrincipales,strnatcmp(...));
         if($_POST['unidad'] != -1){
             $strUnidad = $_POST['unidad'];
             $arrUnidades = array_values(array_filter($arrUnidades,fn($e) => $e['id'] == $strUnidad));
@@ -708,7 +708,7 @@
                                             $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                             $saldo = $totalDefinitivo-$totalCdp;
                                             $codigoFuente = $arbolDetData[$i][1];
-                                            $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
+                                            $nombreFuente = array_first(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))['nombre'];
                                             array_push($arrCuentasDet,[
                                                 'codigo_cuenta' => $arbolDetData[$i][0],
                                                 'codigo_fuente' => $arbolDetData[$i][1],
@@ -750,7 +750,7 @@
                                         $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                         $saldo = $totalDefinitivo-$totalCdp;
                                         $codigoFuente = $arbolDetData[$i][1];
-                                        $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
+                                        $nombreFuente = array_first(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))['nombre'];
                                         array_push($arrCuentasDet,[
                                             'codigo_cuenta' => $arbolDetData[$i][0],
                                             'codigo_fuente' => $arbolDetData[$i][1],
@@ -861,7 +861,7 @@
                     ]
                 );
                 //Filtro los programas por sector
-                $programas = array_values(array_filter($arrProgramas,fn($pro) => strpos($pro['codigo'],$sector['codigo']) === 0));
+                $programas = array_values(array_filter($arrProgramas,fn($pro) => str_starts_with($pro['codigo'], (string) $sector['codigo'])));
                 if(!empty($programas)){
 
                     foreach ($programas as $pro) {
@@ -909,9 +909,9 @@
                             );
 
                             //Filtro los productos que pertenecen al subprograma
-                            $productos = array_values(array_filter($arrProductos,fn($e) => strpos($e['cod_producto'],$sub['codigo'])  ===0));
+                            $productos = array_values(array_filter($arrProductos,fn($e) => str_starts_with($e['cod_producto'], (string) $sub['codigo'])));
                             foreach ($productos as $p) {
-                                $programaticos = array_values(array_filter($arrProgramatico,fn($e) => strpos($e['cod_producto'],$p['cod_producto'])  ===0));
+                                $programaticos = array_values(array_filter($arrProgramatico,fn($e) => str_starts_with($e['cod_producto'], (string) $p['cod_producto'])));
 
                                 if(!empty($programaticos)){
                                     array_push($arbolInversion,
@@ -1030,7 +1030,7 @@
                                                 $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                                 $saldo = $totalDefinitivo-$totalCdp;
                                                 $codigoFuente = $arbolDetData[2];
-                                                $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
+                                                $nombreFuente = array_first(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))['nombre'];
                                                 array_push($arrCuentasDet,[
                                                     'codigo_cuenta' => $rubro,
                                                     'codigo_fuente' => $arbolDetData[2],
@@ -1178,7 +1178,7 @@
             for ($j=0; $j < $totalArbolInfo ; $j++) {
                 $info = $arbolInfo[$j];
                 $arrNiveles = array_values(array_filter(
-                    $arbolInfo,fn($e) => strpos($e['codigo'],$info['codigo'])===0
+                    $arbolInfo,fn($e) => str_starts_with($e['codigo'], (string) $info['codigo'])
                 ));
                 if(!empty($arrNiveles)){
                     $totalInicial = 0;
