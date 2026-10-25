@@ -85,7 +85,7 @@ class Comprobante extends Controllers{
         if(!empty($_SESSION)){
             $data['titulo_pagina'] = "FORMATO CARGUE DE COMPROBANTE CONTABLE";
             $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] ="formato_comprobante_manual_".rand()*1000;;
+            $data['nombre_archivo'] ="formato_comprobante_manual_".random_int(0, mt_getrandmax())*1000;;
             $data['data'] = $_POST['data'];
             $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-formato-crear",$data,true);
         }else{

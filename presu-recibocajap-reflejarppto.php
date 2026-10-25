@@ -254,7 +254,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						}
 						$_POST['modorec'] = $row[5];
 						$_POST['banco'] = $row[7];
-						ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 						$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 						break;
 					case 2:
@@ -283,7 +283,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$_POST['estadoc'] = '1';
 							$_POST['estado'] = "ACTIVO";
 						}
-						ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 						$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 						$_POST['modorec'] = $row[5];
 						$_POST['banco'] = $row[7];
@@ -316,7 +316,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						}
 						$_POST['modorec'] = $row[5];
 						$_POST['banco'] = $row[7];
-						ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+						preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 						$_POST['fecha'] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 						//echo "mre:".$_POST[modorec];
 						break;
@@ -603,7 +603,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<?php
 				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					if ($bloq >= 1) {
@@ -639,7 +639,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 										$cajas = "";
 										$cbancos = $_POST['banco'];
 									}
-									ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+									preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 									$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 									//************ insercion de cabecera recaudos ************
 									$concecc = $_POST['idcomp'];
@@ -1305,7 +1305,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								break;
 							case 2:  //********** INDUSTRIA Y COMERCIO
 								//echo "INDUSTRIA";
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 								$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 								$res = mysql_query($sqlr, $linkbd);
@@ -1550,7 +1550,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								$sqlr = "delete from pptosinrecibocajappto where idrecibo=$_POST[idcomp]";
 								//echo $sqlr;		
 								mysql_query($sqlr, $linkbd);
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 								//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 								//***busca el consecutivo del comprobante contable

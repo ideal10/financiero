@@ -8,7 +8,7 @@
     $arrVigenciasSeleccionadas = [];
 
     foreach ($arrPeriodos as $p) {
-        $periodo = array_values(array_filter($arrVigencias,fn($e) => $e['periodo'] == $p))[0];
+        $periodo = array_first(array_filter($arrVigencias,fn($e) => $e['periodo'] == $p));
         $arrVigenciasSeleccionadas[] = $periodo;
     }
 

@@ -30,7 +30,7 @@
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "BASE GRAVABLE DE VEHICULOS'";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
-                $data['nombre_archivo'] ="plantilla_base_gravable_".rand()*1000;
+                $data['nombre_archivo'] ="plantilla_base_gravable_".random_int(0, mt_getrandmax())*1000;
                 $this->view->getView($this,"trans-base-gravable-excel-plantilla",$data);
             }else{
                 header("location: ".URL);
@@ -78,7 +78,7 @@
                         for ($j=$startColumnInt; $j <= $lastColumnInt; $j++) {
                             $modelo = $sheet->getCell($colModelo."3")->getValue();
                             $valor = doubleval(str_replace([",","$","."],"",$sheet->getCell($colModelo.$i)->getValue()));
-                            if($modelo!="" && $valor!=""){
+                            if($modelo!="" && $valor!=0.0){
                                 $data = [
                                     "id"=>$id,
                                     "tipo"=>$arrTablas[0]['id'],

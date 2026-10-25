@@ -303,7 +303,7 @@ date_default_timezone_set("America/Bogota");
 											"espacios" => $espacios
 										];
 										//Verifica decreto
-										if (substr($decreto, 0, 7) == "DECRETO") {
+										if (str_starts_with($decreto, "DECRETO")) {
 											$posAno = strpos($decreto, "ANO:");
 											$arregloDecretoAno = explode(" ", substr($decreto, $posAno));
 											$ano = substr($arregloDecretoAno[1], -4);
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 										}
 
 										//Verifica inscripcion
-										if (substr($decreto, 0, 11) == "INSCRIPCION") {
+										if (str_starts_with($decreto, "INSCRIPCION")) {
 											$arregloDecreto = explode(" ", $decreto);
 											$ano = substr($arregloDecreto[2], -4);
 											$posVal = strpos($decreto, "$") + 1;

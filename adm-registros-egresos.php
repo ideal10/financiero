@@ -62,7 +62,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				<td style="width:10%;">
 					<select name="metodo" onchange="document.form2.submit()" style="width:100%;">
 						<option value="">Seleccione...</option>
-						<option value="1" <?php if ($_POST['metodo'] == 1) echo 'selected="selected"'; ?>><?php echo utf8_decode("Por Año"); ?></option>
+						<option value="1" <?php if ($_POST['metodo'] == 1) echo 'selected="selected"'; ?>><?php echo mb_convert_encoding("Por Año", 'ISO-8859-1'); ?></option>
 						<option value="2" <?php if ($_POST['metodo'] == 2) echo 'selected="selected"'; ?>>Por Mes</option>
 						<option value="3" <?php if ($_POST['metodo'] == 3) echo 'selected="selected"'; ?>>Por Periodo</option>
 					</select>
@@ -70,7 +70,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				<?php
 				if ($_POST['metodo'] == 1) {
 				?>
-					<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Año"); ?></td>
+					<td style="width:10%;" class="saludo1"><?php echo mb_convert_encoding("Año", 'ISO-8859-1'); ?></td>
 					<td>
 						<input type="text" name="anio" id="anio" value="<?php echo $_POST['anio'] ?>" onchange="document.form2.submit()">
 					</td>
@@ -81,7 +81,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				if ($_POST['metodo'] == 2) {
 					$_POST['vig'] = 0;
 				?>
-					<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Año"); ?></td>
+					<td style="width:10%;" class="saludo1"><?php echo mb_convert_encoding("Año", 'ISO-8859-1'); ?></td>
 					<td>
 						<input type="text" name="anio" id="anio" value="<?php echo $_POST['anio'] ?>" onchange="document.form2.submit()">
 					</td>
@@ -111,7 +111,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				}
 				if ($_POST['metodo'] == 3) {
 				?>
-					<td style="width:10%;" class="saludo1"><?php echo utf8_decode("Año"); ?></td>
+					<td style="width:10%;" class="saludo1"><?php echo mb_convert_encoding("Año", 'ISO-8859-1'); ?></td>
 					<td>
 						<input type="text" name="anio" id="anio" value="<?php echo $_POST['anio'] ?>" onchange="document.form2.submit()">
 					</td>

@@ -75,7 +75,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(80);
     $objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(20);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('No Cxp'),utf8_encode('Vigencia'),utf8_encode('Tercero'),utf8_encode('Documento tercero'),utf8_encode('Detalle'),utf8_encode('Saldo')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('No Cxp', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Vigencia', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Documento tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Detalle', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Saldo', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
     $_POST['vigencia'] = $fecha[3];
@@ -92,7 +92,7 @@
         $nomter=buscatercero($row[6]);
 
 		$scrit="";
-        $objWorksheet->fromArray([$row[0],$row[3],utf8_encode($nomter),round($row[6],0),utf8_encode($row[7]),round($row[10],2)],NULL,"A$cont");
+        $objWorksheet->fromArray([$row[0],$row[3],mb_convert_encoding($nomter, 'UTF-8', 'ISO-8859-1'),round($row[6],0),mb_convert_encoding($row[7], 'UTF-8', 'ISO-8859-1'),round($row[10],2)],NULL,"A$cont");
 
         $objPHPExcel->getActiveSheet()->getStyle("A$cont:F$cont")->applyFromArray($borders);
         $objPHPExcel->getActiveSheet()->getStyle("D$cont:F$cont")->getNumberFormat()

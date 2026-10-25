@@ -448,7 +448,7 @@ titlepag();
 		mysqli_query($linkbd, $sqlr);
 
 
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "insert into almorigenes (codigo,nombre,estado) values ('$_POST[numero]','$_POST[nombre]','S')";
 		//echo $sqlr;

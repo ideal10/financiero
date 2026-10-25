@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 														$_POST['dcontras'][] = $row2[5];
 														$_POST['dcreditos'][] = 0;
 													}
-													if (substr($row2[4], 0, 1) == '1') {
+													if (str_starts_with($row2[4], '1')) {
 														//$_POST[dcreditos][]=$row2[5];
 														//$_POST[dcontras][]=0;
 														$nresul = buscacuentapres($row2[4], 1);
@@ -641,7 +641,7 @@ date_default_timezone_set("America/Bogota");
 							$val1 = trim($cell->getValue());
 							//$val1 = str_replace(".", "",$val1);
 							$cell = $worksheet->getCellByColumnAndRow(1, $row);
-							$val2 = utf8_decode($cell->getValue());
+							$val2 = mb_convert_encoding($cell->getValue(), 'ISO-8859-1');
 							$cell = $worksheet->getCellByColumnAndRow(2, $row);
 							$val3 = $cell->getValue();
 							$cell = $worksheet->getCellByColumnAndRow(3, $row);
@@ -769,7 +769,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_bd();
 		if ($_POST['acuerdo'] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 

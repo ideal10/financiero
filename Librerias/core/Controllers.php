@@ -18,7 +18,7 @@
             $this->modelFile = str_replace(".php","Model.php",$this->modelFile);
             $strViewFile = implode("/",$arrView);
 			$this->view->setViewFile($strViewFile);
-			$model = get_class($this)."Model";
+			$model = static::class."Model";
 			if(file_exists($this->modelFile)){
 				require_once($this->modelFile);
 				$this->model = new $model();

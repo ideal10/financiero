@@ -378,7 +378,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST['oculto'] == '2') {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			//************CREACION DEL COMPROBANTE CONTABLE ************************
 			$sqlr = "select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
@@ -937,7 +937,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 							<input type='hidden' name='dccs[]' value='$ccpersona'/>
 							<input type='hidden' name='drecursos[]' value='$ctapres'/>
-							<input type='hidden' name='dvalores[]' value='" . round($row2[18], 0, PHP_ROUND_HALF_UP) . "'/>
+							<input type='hidden' name='dvalores[]' value='" . round($row2[18], 0, \RoundingMode::HalfAwayFromZero) . "'/>
 							<input type='hidden' name='detalles[]' value='$row2[2]'/>
 							<input type='hidden' name='iddescuento[]' value=''/>
 							<input type='hidden' name='saldevengado[]' value='$row2[9]'/>
@@ -953,7 +953,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$ccpersona</td>
 								<td>Salario Empleado</td>
 								<td>$ctapres</td>
-								<td style='text-align:right;'>$ " . number_format(round($row2[18], 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+								<td style='text-align:right;'>$ " . number_format(round($row2[18], 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 								<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($row2[1],$i);'  $dsb  class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 							</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $row2[18];
@@ -989,7 +989,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 								<input type='hidden' name='dccs[]' value='$rowcc[0]'/>
 								<input type='hidden' name='drecursos[]' value='$ctapres'/>
-								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, PHP_ROUND_HALF_UP) . "'/>
+								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 								<input type='hidden' name='detalles[]' value='$row2[2]'>
 								<input type='hidden' name='iddescuento[]' value=''>
 								<tr class='$iter' id='filas$i'>
@@ -999,7 +999,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td>$rowcc[0]</td>
 									<td>Salud Empresa</td>
 									<td>$ctapres</td>
-									<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+									<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
@@ -1036,7 +1036,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dncuentas[]' value='" . $ntercero . "-EO'/>
 								<input type='hidden' name='dccs[]' value='$rowcc[0]'/>
 								<input type='hidden' name='drecursos[]' value='$ctapres'/>
-								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, PHP_ROUND_HALF_UP) . "'/>
+								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 								<input type='hidden' name='detalles[]' value='$row2[2]'>
 								<input type='hidden' name='iddescuento[]' value=''>
 								<tr class='$iter' id='filas$i'>
@@ -1046,7 +1046,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td>$rowcc[0]</td>
 									<td>Salud Empleados</td>
 		 							<td>$ctapres</td>
-		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
@@ -1084,7 +1084,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 								<input type='hidden' name='dccs[]' value='$rowcc[0]'/>
 								<input type='hidden' name='drecursos[]' value='$ctapres'/>
-								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, PHP_ROUND_HALF_UP) . "'/>
+								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 								<input type='hidden' name='detalles[]' value='$row2[2]'/>
 								<input type='hidden' name='iddescuento[]' value='$sectortercero[1]'/>
 								<tr class='$iter' id='filas$i'>
@@ -1094,7 +1094,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td>$rowcc[0]</td>
 									<td>Pensión Empresa</td>
 		 							<td>$ctapres</td>
-		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
@@ -1130,7 +1130,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 								<input type='hidden' name='dccs[]' value='$rowcc[0]'/>
 								<input type='hidden' name='drecursos[]' value='$ctapres'/>
-								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, PHP_ROUND_HALF_UP) . "'/>
+								<input type='hidden' name='dvalores[]' value='" . round($valrubros, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 								<input type='hidden' name='detalles[]' value='$row2[2]'>
 								<input type='hidden' name='iddescuento[]' value=''>
 								<tr class='$iter' id='filas$i'>
@@ -1140,7 +1140,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td>$rowcc[0]</td>
 									<td>Pensión Empleados</td>
 									<td>$ctapres</td>
-		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 							<td style='text-align:right;'>$ " . number_format(round($valrubros, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
@@ -1177,7 +1177,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dncuentas[]' value='$ntercero - $row2[9]'/>
 							<input type='hidden' name='dccs[]' value='" . $vccemp[$row2[2]] . "'/>
 							<input type='hidden' name='drecursos[]' value='" . $vcpemp[$row2[2]] . "'/>
-							<input type='hidden' name='dvalores[]' value='" . round($row2[3], 0, PHP_ROUND_HALF_UP) . "'>
+							<input type='hidden' name='dvalores[]' value='" . round($row2[3], 0, \RoundingMode::HalfAwayFromZero) . "'>
 							<input type='hidden' name='detalles[]' value='$row2[2]'>
 							<input type='hidden' name='iddescuento[]' value='$row2[1]'>
 							<tr class='$iter' id='filas$i'>
@@ -1187,7 +1187,7 @@ date_default_timezone_set("America/Bogota");
 		 						<td>" . $vccemp[$row2[2]] . "</td>
 								<td>Descuantos y Libranzas</td>
 		 						<td>" . $vcpemp[$row2[2]] . "</td>
-		 						<td style='text-align:right;'>$ " . number_format(round($row2[3], 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 						<td style='text-align:right;'>$ " . number_format(round($row2[3], 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 						<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);'   $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 							</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1243,7 +1243,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											<input type='hidden' name='dccs[]' value='$row2[4]'/>
 											<input type='hidden' name='drecursos[]' value='$ctapres'/>
-											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											<input type='hidden' name='detalles[]' value='$row2[2]'/>
 											<input type='hidden' name='iddescuento[]' value='$row2[1]'/>
 											<tr class='$iter'  id='filas$i'>
@@ -1253,7 +1253,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 		 										<td>$ctapres</td>
-		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 		 									</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1284,7 +1284,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											<input type='hidden' name='dccs[]' value='$row2[4]'/>
 											<input type='hidden' name='drecursos[]' value='$ctapres'>
-											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											<input type='hidden' name='detalles[]' value='$row2[2]'>
 											<input type='hidden' name='iddescuento[]' value='$row2[1]'>
 											<tr class='$iter'  id='filas$i'>
@@ -1294,7 +1294,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 		 										<td>$ctapres</td>
-												<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+												<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1325,7 +1325,7 @@ date_default_timezone_set("America/Bogota");
 											 <input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											 <input type='hidden' name='drecursos[]' value='$ctapres'/>
 											 <input type='hidden' name='dccs[]' value='$row2[4]'/>
-											 <input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											 <input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											 <input type='hidden' name='detalles[]' value='$row2[2]'>
 											 <input type='hidden' name='iddescuento[]' value='$row2[1]'>
 											 <tr class='$iter' id='filas$i'>
@@ -1335,7 +1335,7 @@ date_default_timezone_set("America/Bogota");
 												<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 												<td>$ctapres</td>
-												<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+												<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 												<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1366,7 +1366,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											<input type='hidden' name='dccs[]' value='$row2[4]'/>
 											<input type='hidden' name='drecursos[]' value='$ctapres'/>
-											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											<input type='hidden' name='detalles[]' value='$row2[2]'/>
 											<input type='hidden' name='iddescuento[]' value='$row2[1]'/>
 											<tr class='$iter'  id='filas$i'>
@@ -1376,7 +1376,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 		 										<td>$ctapres</td>
-		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1407,7 +1407,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											<input type='hidden' name='dccs[]' value='$row2[4]'/>
 											<input type='hidden' name='drecursos[]' value='$ctapres'/>
-											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											<input type='hidden' name='detalles[]' value='$row2[2]'>
 											<input type='hidden' name='iddescuento[]' value='$row2[1]'>
 											<tr class='$iter'  id='filas$i'>
@@ -1417,7 +1417,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 		 										<td>$ctapres</td>
-		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
@@ -1448,7 +1448,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 											<input type='hidden' name='dccs[]' value='$row2[4]'/>
 											<input type='hidden' name='drecursos[]' value='$ctapres'/>
-											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, PHP_ROUND_HALF_UP) . "'/>
+											<input type='hidden' name='dvalores[]' value='" . round($valores, 0, \RoundingMode::HalfAwayFromZero) . "'/>
 											<input type='hidden' name='detalles[]' value='$row2[2]'>
 											<input type='hidden' name='iddescuento[]' value='$row2[1]'>
 											<tr class='$iter' id='filas$i'>
@@ -1458,7 +1458,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td>$row2[4]</td>
 												<td>$vatipa $rowpf[1]%</td>
 		 										<td>$ctapres</td>
-		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, PHP_ROUND_HALF_UP), 2, '.', ',') . "</td>
+		 										<td style='text-align:right;'>$ " . number_format(round($valores, 0, \RoundingMode::HalfAwayFromZero), 2, '.', ',') . "</td>
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;

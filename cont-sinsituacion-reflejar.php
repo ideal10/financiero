@@ -373,7 +373,7 @@ session_start();
 					$linkbd = conectar_bd();
 					//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 					//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					$anioact = split("-", $_POST['fecha']);
+					$anioact = preg_split("#\\-#m", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[0];
 					for ($x = 0; $x < count($_POST['anio']); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {

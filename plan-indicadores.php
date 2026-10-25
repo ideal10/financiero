@@ -88,10 +88,10 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			<form name="form2" method="post">
 				<?php
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S' order by VALOR_INICIAL";
-				$res = mysql_query($sqlr, $linkbd);
-				while ($row = mysql_fetch_row($res)) {
+				$res = mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($res)) {
 					$_POST['vigenciai'] = $row[0];
 					$_POST['vigenciaf'] = $row[1];
 				}
@@ -148,9 +148,9 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$c = 0;
 							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
-								$res = mysql_query($sqlr, $linkbd);
-								while ($rv = mysql_fetch_row($res)) {
-									echo "<td><input type='hidden' name='tipoind[]' value='" . $rv[] . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
+								$res = mysqli_query($linkbd, $sqlr);
+								while ($rv = mysqli_fetch_row($res)) {
+									echo "<td><input type='hidden' name='tipoind[]' value='" . $rv[6] . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
 									$c += 1;
 								}
 							}
@@ -172,8 +172,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$c = 0;
 							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
-								$res = mysql_query($sqlr, $linkbd);
-								while ($rv = mysql_fetch_row($res)) {
+								$res = mysqli_query($linkbd, $sqlr);
+								while ($rv = mysqli_fetch_row($res)) {
 									$sqlr = "select distinct * from  pptocdp,pptocdp_detalle,presucdpplandesarrollo where presucdpplandesarrollo.codigo_meta='$_POST[meta]' and presucdpplandesarrollo.id_cdp =pptocdp_detalle.consvigencia and presucdpplandesarrollo.vigencia=$x and pptocdp_detalle.vigencia=$x and pptocdp_detalle.consvigencia=pptocdp.consvigencia and pptocdp.vigencia=$x";
 									echo "<br>" . $sqlr;
 									echo "<td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
@@ -192,15 +192,15 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				//********guardar
 				if ($_POST['oculto'] == "2") {
 					$sqlr = "insert into calvaraccion (nombre,estado) values ('$_POST[nombre]','$_POST[estado]') ";
-					if (!mysql_query($sqlr, $linkbd)) {
+					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<script>alert('ERROR EN LA CREACION DEL INDICADOR');document.form2.nombre.focus();</script>";
 						echo $sqlr;
 					} else {
-						$nid = mysql_insert_id($linkbd);
+						$nid = mysqli_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 						for ($x = 0; $x < count($_POST['dnvars']); $x++) {
 							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 						}
 					}
 				}

@@ -128,31 +128,31 @@
 		->setCellValueExplicit ("C$i", $nomfuncionario, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $listasalariobasico[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $listadiaslaborados[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", round ($listadevengados[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round ($listaauxalimentacion[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", round ($listaauxtrasporte[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", round ($listaotrospagos[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", round ($listatotaldevengados[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", round ( $listaibc[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", round ($listabaseparafiscales[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", round ($listabasearp[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", round ($listaarp[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", round ($listasaludempleado[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", round ($listasaludempresa[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", round ($listasaludtotal[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R$i", round ($listapensionempleado[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("S$i", round ($listapensionempresa[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("T$i", round ($listapensiontotal[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("U$i", round ($listafondosolidaridad[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("V$i", round ($listaretenciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("W$i", round ($listaotrasdeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("X$i", round ($listatotaldeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Y$i", round ($listanetoapagar[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Z$i", round ($listaccf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AA$i", round ($listasena[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AB$i", round ($listaicbf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AC$i", round ($listainstecnicos[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AD$i",	round ($listaesap[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("F$i", round ($listadevengados[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", round ($listaauxalimentacion[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", round ($listaauxtrasporte[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", round ($listaotrospagos[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", round ($listatotaldevengados[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", round ( $listaibc[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", round ($listabaseparafiscales[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", round ($listabasearp[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", round ($listaarp[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", round ($listasaludempleado[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", round ($listasaludempresa[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", round ($listasaludtotal[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", round ($listapensionempleado[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S$i", round ($listapensionempresa[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T$i", round ($listapensiontotal[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("U$i", round ($listafondosolidaridad[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V$i", round ($listaretenciones[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W$i", round ($listaotrasdeducciones[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X$i", round ($listatotaldeducciones[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Y$i", round ($listanetoapagar[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Z$i", round ($listaccf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AA$i", round ($listasena[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AB$i", round ($listaicbf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AC$i", round ($listainstecnicos[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AD$i",	round ($listaesap[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:AD$i")->applyFromArray($borders);
 		if($listatipopago[$ii]=='NN')
 		{$objPHPExcel->getActiveSheet()->getStyle("A$i:AD$i")->getFill()->setFillType (PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor()->setRGB('A1E103');}
@@ -273,31 +273,31 @@
 				if($listatcodigofuncionario[$x]==$listatcodigofuncionario[$xy]) 
 				{
 					$totaldias+=$listadiaslaborados[$xy];
-					$totaldeven+=round ($listadevengados[$xy],0,PHP_ROUND_HALF_UP);
-					$totalauxalim+=round ($listaauxalimentacion[$xy],0,PHP_ROUND_HALF_UP);
-					$totalauxtrans+=round ($listaauxtrasporte[$xy],0,PHP_ROUND_HALF_UP);
-					$totalotrospag+=round ($listaotrospagos[$xy],0,PHP_ROUND_HALF_UP);
-					$totalrdevenga+=round ($listatotaldevengados[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsumibc+=round ($listaibc[$xy],0,PHP_ROUND_HALF_UP);
-					$totalibcpara+=round ($listabaseparafiscales[$xy],0,PHP_ROUND_HALF_UP);
-					$totalibcarl+=round ($listabasearp[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsumarl+=round ($listaarp[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsaludempl+=round ($listasaludempleado[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsaludempr+=round ($listasaludempresa[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsalud+=round ($listasaludtotal[$xy],0,PHP_ROUND_HALF_UP);
-					$totalpensionempl+=round ($listapensionempleado[$xy],0,PHP_ROUND_HALF_UP);
-					$totalpensionempr+=round ($listapensionempresa[$xy],0,PHP_ROUND_HALF_UP);
-					$totalpension+=round ($listapensiontotal[$xy],0,PHP_ROUND_HALF_UP);
-					$totalfondosol+=round ($listafondosolidaridad[$xy],0,PHP_ROUND_HALF_UP);
-					$totalretefuente+=round ($listaretenciones[$xy],0,PHP_ROUND_HALF_UP);
-					$totalotrasdedu+=round ($listaotrasdeducciones[$xy],0,PHP_ROUND_HALF_UP);
-					$totaldeducciones+=round ($listatotaldeducciones[$xy],0,PHP_ROUND_HALF_UP);
-					$totalnetoapagar+=round ($listanetoapagar[$xy],0,PHP_ROUND_HALF_UP);
-					$totalccf+=round ($listaccf[$xy],0,PHP_ROUND_HALF_UP);
-					$totalsena+=round ($listasena[$xy],0,PHP_ROUND_HALF_UP);
-					$totalicbf+=round ($listaicbf[$xy],0,PHP_ROUND_HALF_UP);
-					$totalinstecnicos+=round ($listainstecnicos[$xy],0,PHP_ROUND_HALF_UP);
-					$totalesap+=round ($listaesap[$xy],0,PHP_ROUND_HALF_UP);
+					$totaldeven+=round ($listadevengados[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalauxalim+=round ($listaauxalimentacion[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalauxtrans+=round ($listaauxtrasporte[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalotrospag+=round ($listaotrospagos[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalrdevenga+=round ($listatotaldevengados[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsumibc+=round ($listaibc[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalibcpara+=round ($listabaseparafiscales[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalibcarl+=round ($listabasearp[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsumarl+=round ($listaarp[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsaludempl+=round ($listasaludempleado[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsaludempr+=round ($listasaludempresa[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsalud+=round ($listasaludtotal[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalpensionempl+=round ($listapensionempleado[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalpensionempr+=round ($listapensionempresa[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalpension+=round ($listapensiontotal[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalfondosol+=round ($listafondosolidaridad[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalretefuente+=round ($listaretenciones[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalotrasdedu+=round ($listaotrasdeducciones[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totaldeducciones+=round ($listatotaldeducciones[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalnetoapagar+=round ($listanetoapagar[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalccf+=round ($listaccf[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalsena+=round ($listasena[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalicbf+=round ($listaicbf[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalinstecnicos+=round ($listainstecnicos[$xy],0,\RoundingMode::HalfAwayFromZero);
+					$totalesap+=round ($listaesap[$xy],0,\RoundingMode::HalfAwayFromZero);
 				}
 			}
 			$nomfuncionario=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaempleados[$x]);
@@ -319,19 +319,19 @@
 			->setCellValueExplicit ("O$i", $totalsaludempl, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 			->setCellValueExplicit ("P$i", $totalsaludempr, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 			->setCellValueExplicit ("Q$i", $totalsalud, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("R$i", round ($listapensionempleado[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("S$i", round ($listapensionempresa[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("T$i", round ($listapensiontotal[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("U$i", round ($listafondosolidaridad[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("R$i", round ($listapensionempleado[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("S$i", round ($listapensionempresa[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("T$i", round ($listapensiontotal[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("U$i", round ($listafondosolidaridad[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 			->setCellValueExplicit ("V$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("W$i", round ($listaotrasdeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("X$i", round ($listatotaldeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("Y$i", round ($listanetoapagar[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("Z$i", round ($listaccf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("AA$i", round ($listasena[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("AB$i", round ($listaicbf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("AC$i", round ($listainstecnicos[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-			->setCellValueExplicit ("AD$i",	round ($listaesap[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+			->setCellValueExplicit ("W$i", round ($listaotrasdeducciones[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("X$i", round ($listatotaldeducciones[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("Y$i", round ($listanetoapagar[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("Z$i", round ($listaccf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("AA$i", round ($listasena[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("AB$i", round ($listaicbf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("AC$i", round ($listainstecnicos[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("AD$i",	round ($listaesap[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:AD$i")->applyFromArray($borders);
 			
 			$i++;
@@ -380,7 +380,7 @@
 		->setCellValueExplicit ("A$i", $_POST['codpara'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['codnpara'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['porpara'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", round ($_POST['valpara'][$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", round ($_POST['valpara'][$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $tipoaporte, PHPExcel_Cell_DataType ::  TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 		$i++;
@@ -389,7 +389,7 @@
 	->setCellValueExplicit ("A$i", "--", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "SALUD ", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", "4", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", round (array_sum($listasaludempleadog),0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", round (array_sum($listasaludempleadog),0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTE EMPLEADOS", PHPExcel_Cell_DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -397,7 +397,7 @@
 	->setCellValueExplicit ("A$i", "--", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "SALUD ", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", "8.5", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", round (array_sum($listasaludempresag),0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", round (array_sum($listasaludempresag),0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPRESA", PHPExcel_Cell_DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -405,7 +405,7 @@
 	->setCellValueExplicit ("A$i", "--", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "PENSION ", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", "4", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", round (array_sum($listapensionempleadog),0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", round (array_sum($listapensionempleadog),0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTE EMPLEADOS", PHPExcel_Cell_DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -413,7 +413,7 @@
 	->setCellValueExplicit ("A$i", "--", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "PENSION ", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", "12", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", round (array_sum($listapensionempresag),0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", round (array_sum($listapensionempresag),0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPRESA", PHPExcel_Cell_DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -421,7 +421,7 @@
 	->setCellValueExplicit ("A$i", "--", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "fONDO SOLIRARIDAD ", PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", "--", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", round (array_sum($listafondosolidaridadg),0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", round (array_sum($listafondosolidaridadg),0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPLEADOS", PHPExcel_Cell_DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;

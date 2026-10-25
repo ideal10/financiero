@@ -231,7 +231,7 @@
 						{
 							$totalCDPEnt+=round($rowCdp[2],2);
 						}
-						else if( substr($rowCdp[3],0,1) == '4' )
+						else if( str_starts_with($rowCdp[3], '4') )
 						{
 							$totalCDPEnt-=round($rowCdp[2],2);
 						}
@@ -255,7 +255,7 @@
 							$totalRPEnt+=$rowRp[3];
 							$arregloRP[]=$rowRp[0];
 						}
-						else if( substr($rowRp[4],0,1) == '4')
+						else if( str_starts_with($rowRp[4], '4'))
 						{
 							$totalRPEnt-=$rowRp[3];
 						}
@@ -519,7 +519,7 @@
 						{
 							$totalCDPEnt+=round($rowCdp[2],2);
 						}
-						else if( substr($rowCdp[3],0,1) == '4' )
+						else if( str_starts_with($rowCdp[3], '4') )
 						{
 							$totalCDPEnt-=round($rowCdp[2],2);
 						}
@@ -543,7 +543,7 @@
 							$totalRPEnt+=$rowRp[3];
 							$arregloRP[]=$rowRp[0];
 						}
-						else if( substr($rowRp[4],0,1) == '4')
+						else if( str_starts_with($rowRp[4], '4'))
 						{
 							$totalRPEnt-=$rowRp[3];
 						}
@@ -798,7 +798,7 @@
 						{
 							$totalCDPEnt+=round($rowCdp[2],2);
 						}
-						else if( substr($rowCdp[3],0,1) == '4' )
+						else if( str_starts_with($rowCdp[3], '4') )
 						{
 							$totalCDPEnt-=round($rowCdp[2],2);
 						}
@@ -823,7 +823,7 @@
 							$totalRPEnt+=$rowRp[3];
 							$arregloRP[]=$rowRp[0];
 						}
-						else if( substr($rowRp[4],0,1) == '4')
+						else if( str_starts_with($rowRp[4], '4'))
 						{
 							$totalRPEnt-=$rowRp[3];
 						}
@@ -1121,7 +1121,7 @@
 						{
 							$totalCDPEnt+=round($rowCdp[2],2);
 						}
-						else if( substr($rowCdp[3],0,1) == '4' )
+						else if( str_starts_with($rowCdp[3], '4') )
 						{
 							$totalCDPEnt-=round($rowCdp[2],2);
 						}
@@ -1145,7 +1145,7 @@
 							$totalRPEnt+=$rowRp[3];
 							$arregloRP[]=$rowRp[0];
 						}
-						else if( substr($rowRp[4],0,1) == '4')
+						else if( str_starts_with($rowRp[4], '4'))
 						{
 							$totalRPEnt-=$rowRp[3];
 						}

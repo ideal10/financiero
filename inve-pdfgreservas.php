@@ -30,15 +30,15 @@ class MYPDF extends TCPDF {
 		//*****************************************************************************************************************************
 		$this->SetFont('dejavusans','B',12);
 		$this->SetY(10);
-		$this->Cell(190,20,utf8_encode('SECRETARÍA DE HACIENDA MUNICIPAL'),0,0,'C');
+		$this->Cell(190,20,mb_convert_encoding('SECRETARÍA DE HACIENDA MUNICIPAL', 'UTF-8', 'ISO-8859-1'),0,0,'C');
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		$this->Cell(190,20,utf8_encode('DIRECCIÓN DE IMPUESTOS MUNICIPALES'),0,0,'C'); 
+		$this->Cell(190,20,mb_convert_encoding('DIRECCIÓN DE IMPUESTOS MUNICIPALES', 'UTF-8', 'ISO-8859-1'),0,0,'C'); 
 		$this->SetY(20);
-		$this->Cell(190,20,utf8_encode('COMPROBANTE DE RESERVA'),0,0,'C'); 
+		$this->Cell(190,20,mb_convert_encoding('COMPROBANTE DE RESERVA', 'UTF-8', 'ISO-8859-1'),0,0,'C'); 
 		//************************************
 		$this->SetY(28);
-		$this->Cell(180,20,utf8_encode('Reserva No. ').$_POST['codigo'],0,0,'R'); 
+		$this->Cell(180,20,mb_convert_encoding('Reserva No. ', 'UTF-8', 'ISO-8859-1').$_POST['codigo'],0,0,'R'); 
 
 //************************	***********************************************************************************************************
 	}
@@ -117,16 +117,16 @@ $pdf->ln(5);
 $pdf->RoundedRect(10, 41, 190, 19, 1.2, '1111', '');
 $pdf->SetFont('dejavusans','',8);
 $pdf->SetY(42);
-$pdf->Cell(140,4,utf8_encode('NOMBRE'),0,0,'L');
+$pdf->Cell(140,4,mb_convert_encoding('NOMBRE', 'UTF-8', 'ISO-8859-1'),0,0,'L');
 $tercero= buscatercero($r[2]);
 $pdf->Line(10,51,200,51);
-$pdf->Cell(30,4,utf8_encode('CÉDULA / NIT'),0,1,'L');
-$pdf->Cell(140,4,utf8_encode(substr(strtoupper($tercero),0,50)),0,0,'L');
+$pdf->Cell(30,4,mb_convert_encoding('CÉDULA / NIT', 'UTF-8', 'ISO-8859-1'),0,1,'L');
+$pdf->Cell(140,4,mb_convert_encoding(substr(strtoupper($tercero),0,50), 'UTF-8', 'ISO-8859-1'),0,0,'L');
 $pdf->Cell(30,4,$r[2],0,1,'L');
 $pdf->ln(1);
-$pdf->Cell(140,4,utf8_encode('DEPENDENCIA'),0,0,'L');
+$pdf->Cell(140,4,mb_convert_encoding('DEPENDENCIA', 'UTF-8', 'ISO-8859-1'),0,0,'L');
 $pdf->Line(148,41,148,60);
-$pdf->Cell(30,4,utf8_encode('FECHA DE LIQUIDACIÓN'),0,1,'L');
+$pdf->Cell(30,4,mb_convert_encoding('FECHA DE LIQUIDACIÓN', 'UTF-8', 'ISO-8859-1'),0,1,'L');
 $dependencia= buscarareatrabajo($r[3]);
 $pdf->Cell(140,4,$dependencia,0,0,'L');
 $pdf->Cell(50,4,$_POST['fecha'],0,1,'L');
@@ -138,13 +138,13 @@ $pdf->SetFillColor(150,150,150);
 $pdf->Cell(190,5,'',0,0,'C',1);
 $pdf->SetTextColor(255,255,255);
 $pdf->SetY(68);
-$pdf->Cell(25,4,utf8_encode('COD. ARTICULO'),0,0,'C');
-$pdf->Cell(45,4,utf8_encode('NOMBRE ARTICULO'),0,0,'C');
-$pdf->Cell(20,4,utf8_encode('CANT. BODEGA'),0,0,'C');
-$pdf->Cell(20,4,utf8_encode('CANT. RESERVA'),0,0,'C');
-$pdf->Cell(15,4,utf8_encode('UNIDAD'),0,0,'C');
-$pdf->Cell(25,4,utf8_encode('COD. CUENTA'),0,0,'C');
-$pdf->Cell(40,4,utf8_encode('NOMBRE CUENTA'),0,0,'C');
+$pdf->Cell(25,4,mb_convert_encoding('COD. ARTICULO', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(45,4,mb_convert_encoding('NOMBRE ARTICULO', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(20,4,mb_convert_encoding('CANT. BODEGA', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(20,4,mb_convert_encoding('CANT. RESERVA', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(15,4,mb_convert_encoding('UNIDAD', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(25,4,mb_convert_encoding('COD. CUENTA', 'UTF-8', 'ISO-8859-1'),0,0,'C');
+$pdf->Cell(40,4,mb_convert_encoding('NOMBRE CUENTA', 'UTF-8', 'ISO-8859-1'),0,0,'C');
 $pdf->SetTextColor(0,0,0);
 $pdf->SetY(74);
 $cont=0;
@@ -164,7 +164,7 @@ while($cont<count($_POST['agcodi']))
 	$ra2=mysql_fetch_row($re2);
 
 	$colst01=strlen($_POST['agarti'][$cont]);
-	$colst02=strlen(utf8_decode($ra[0]));
+	$colst02=strlen(mb_convert_encoding($ra[0], 'ISO-8859-1'));
 	if($colst01>$colst02){$cantidad_lineas= $colst01;}
 	else{$cantidad_lineas= $colst02;}
 	$altaux=4;
@@ -187,7 +187,7 @@ while($cont<count($_POST['agcodi']))
 	$pdf->Cell(2,$altaux,'',0,0,'R');
 	$pdf->Cell(23,$altaux,''.$_POST['agcuen'][$cont],0,0,'C');
 	$pdf->Cell(2,$altaux,'',0,0,'R');
-	$pdf->MultiCell(39,$altaux,''.utf8_decode($ra[0]),0,'C',0,0, '', '', true, 0, false, true, $altaux, 'M');
+	$pdf->MultiCell(39,$altaux,''.mb_convert_encoding($ra[0], 'ISO-8859-1'),0,'C',0,0, '', '', true, 0, false, true, $altaux, 'M');
 	$pdf->Cell(2,$altaux,'',0,1,'R');
 	$cont=$cont +1;
 }
