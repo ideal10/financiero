@@ -6368,35 +6368,35 @@
 
                     
                     $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                    $nivel['secciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                    $nivel['secciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                    $nivel['secciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                    $nivel['secciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                    $nivel['secciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                    $nivel['secciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                    $nivel['secciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
     
                     $nivel['opciones']['data'] = $arrOpciones;
-                    $nivel['opciones']["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                    $nivel['opciones']["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                    $nivel['opciones']["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                    $nivel['opciones']["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                    $nivel['opciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                    $nivel['opciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                    $nivel['opciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                    $nivel['opciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     
                     if(!empty($arrSecciones)){
-                        $nivel["r"]=array_any_funcion($arrSecciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any_funcion($arrSecciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any_funcion($arrSecciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any_funcion($arrSecciones,fn($e) => $e['d']);
+                        $nivel["r"]=array_any($arrSecciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrSecciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrSecciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrSecciones,fn($e) => $e['d']);
                     }else{
-                        $nivel["r"]=array_any_funcion($arrOpciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any_funcion($arrOpciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any_funcion($arrOpciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any_funcion($arrOpciones,fn($e) => $e['d']);
+                        $nivel["r"]=array_any($arrOpciones,fn($e) => $e['r']);
+                        $nivel["w"]=array_any($arrOpciones,fn($e) => $e['w']);
+                        $nivel["u"]=array_any($arrOpciones,fn($e) => $e['u']);
+                        $nivel["d"]=array_any($arrOpciones,fn($e) => $e['d']);
                     }
 
                 }
                 $modulo['niveles']['data'] = $arrNiveles;
-                $modulo['niveles']["r"]=array_any_funcion($arrNiveles,fn($e) => $e['r']);
-                $modulo['niveles']["w"]=array_any_funcion($arrNiveles,fn($e) => $e['w']);
-                $modulo['niveles']["u"]=array_any_funcion($arrNiveles,fn($e) => $e['u']);
-                $modulo['niveles']["d"]=array_any_funcion($arrNiveles,fn($e) => $e['d']);
+                $modulo['niveles']["r"]=array_any($arrNiveles,fn($e) => $e['r']);
+                $modulo['niveles']["w"]=array_any($arrNiveles,fn($e) => $e['w']);
+                $modulo['niveles']["u"]=array_any($arrNiveles,fn($e) => $e['u']);
+                $modulo['niveles']["d"]=array_any($arrNiveles,fn($e) => $e['d']);
                 $modulo["r"] = $modulo['niveles']["r"];
                 $modulo["w"] = $modulo['niveles']["w"];
                 $modulo["u"] = $modulo['niveles']["u"];
@@ -6467,16 +6467,6 @@
         $cadena
         );
         return $cadena;
-    }
-
-	function array_every_funcion(array $arr, callable $callback)
-    {
-        return array_all($arr, fn($e) => $callback($e));
-    }
-
-    function array_any_funcion(array $arr, callable $callback)
-    {
-        return array_any($arr, fn($e) => $callback($e));
     }
 
 	function getTemplateLegacy(string $name,$data=""){

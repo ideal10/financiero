@@ -1890,23 +1890,6 @@
         }
         return $arrModulos;
     }
-    function array_every(array $arr, callable $callback)
-    {
-        return array_all($arr, fn($e) => $callback($e));
-    }
-
-    // PHP 8.4+ ships a native array_any() with the same result for these one-argument callbacks.
-    if (!function_exists('array_any')) {
-        function array_any(array $arr, callable $callback){
-            foreach ($arr as $e) {
-                if($callback($e)){
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
         $ruta = str_replace(".php","",$ruta);

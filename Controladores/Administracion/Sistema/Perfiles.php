@@ -189,10 +189,10 @@
             $request = $this->model->selectPermisos($intConsecutivo);
             $arrResponse = [
                 "data"=>$request,
-                "r"=>array_every($request,fn($e) => $e['r']),
-                "w"=>array_every($request,fn($e) => $e['w']),
-                "u"=>array_every($request,fn($e) => $e['u']),
-                "d"=>array_every($request,fn($e) => $e['d']),
+                "r"=>array_all($request,fn($e) => $e['r']),
+                "w"=>array_all($request,fn($e) => $e['w']),
+                "u"=>array_all($request,fn($e) => $e['u']),
+                "d"=>array_all($request,fn($e) => $e['d']),
             ];
             return $arrResponse;
         }
