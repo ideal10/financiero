@@ -57,4 +57,4 @@ echo "== PHPStan (PhpSpreadsheet calls only)"
 # the legacy pages' own errors at that level are filtered out.
 phpstan=$(vendor/bin/phpstan analyse --level 2 --no-progress --error-format=raw \
     --memory-limit=4G "${files[@]}" 2>/dev/null || true)
-grep -E 'PHPExcel|PhpOffice|Spreadsheet|Worksheet|Style\\|Cell\\' <<< "$phpstan" || echo "   none"
+grep -E '[^$a-zA-Z]PHPExcel|PhpOffice|Spreadsheet|Worksheet|Style\\|Cell\\' <<< "$phpstan" || echo "   none"
