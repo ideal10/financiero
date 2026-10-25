@@ -213,7 +213,7 @@
 
                 //Identifico la cuenta padre donde deben ir las filas que no corresponden a la fila original
                 if(!empty($newColumnas)){
-                    $cuentaPadre = array_values(array_filter($newColumnas,fn($e) => !$e['is_main']))[0]['cuenta_padre'];
+                    $cuentaPadre = array_first(array_filter($newColumnas,fn($e) => !$e['is_main']))['cuenta_padre'];
                 }else if(!empty($moverColumnas)){
                     $cuentaPadre = $moverColumnas[0]['cuenta_padre'];
                 }

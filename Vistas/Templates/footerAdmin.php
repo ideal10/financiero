@@ -13,12 +13,12 @@
         <?php } ?>
         
 		
-        <script src="<?=media()."/js/funciones_generales.js?v=".rand()?>"></script>
+        <script src="<?=media()."/js/funciones_generales.js?v=".random_int(0, mt_getrandmax())?>"></script>
 
         <?php if(count(explode("/",$data['js'])) > 0) {?>
-        <script type="module" src="<?=media()."/js/".$data['js']."?v=".rand()?>"></script>
+        <script type="module" src="<?=media()."/js/".$data['js']."?v=".random_int(0, mt_getrandmax())?>"></script>
         <?php } else{?>
-        <script type="module" src="<?=media()."/js/".$data['js']."?v=".rand()?>"></script>
+        <script type="module" src="<?=media()."/js/".$data['js']."?v=".random_int(0, mt_getrandmax())?>"></script>
         <?php }?>
         <script src="<?=media()."/plugins/multiselect-vue/vue-multiselect.umd.min.js"?>"></script>
     </footer>

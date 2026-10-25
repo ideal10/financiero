@@ -185,7 +185,7 @@ class Migrator{
         }
 
         $files = glob($this->migrationsPath . DIRECTORY_SEPARATOR . '*.php') ?: [];
-        $files = array_map('basename', $files);
+        $files = array_map(basename(...), $files);
         sort($files);
 
         return $files;

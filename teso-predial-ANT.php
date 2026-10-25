@@ -615,7 +615,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$linkbd = conectar_bd();
-					$sqlr = "insert into tesoliquidapredial ( `codigocatastral`, `fecha`, `vigencia`, tercero,`tasamora`, `descuento`, `tasapredial`, `totaliquida`, `totalpredial`, `totalbomb`, `totalmedio`, `totalinteres`, `intpredial`, `intbomb`, `intmedio`, `totaldescuentos`, concepto,`estado`) values ('$_POST[catastral]','$fechaf','" . $_SESSION['vigencia'] . "','$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'" . utf8_decode("Años Liquidados:" . $ageliqui) . "','S')";
+					$sqlr = "insert into tesoliquidapredial ( `codigocatastral`, `fecha`, `vigencia`, tercero,`tasamora`, `descuento`, `tasapredial`, `totaliquida`, `totalpredial`, `totalbomb`, `totalmedio`, `totalinteres`, `intpredial`, `intbomb`, `intmedio`, `totaldescuentos`, concepto,`estado`) values ('$_POST[catastral]','$fechaf','" . $_SESSION['vigencia'] . "','$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'" . mb_convert_encoding("Años Liquidados:" . $ageliqui, 'ISO-8859-1') . "','S')";
 
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Liquidar el Predial <img src='imagenes\alert.png'></td></tr></table>";
@@ -632,7 +632,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								}
 							}
 						}
-						echo "<table class='inicio'><tr><td class='saludo1'><center>" . utf8_decode("Años Liquidados:") . " $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";
+						echo "<table class='inicio'><tr><td class='saludo1'><center>" . mb_convert_encoding("Años Liquidados:", 'ISO-8859-1') . " $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";
 					}
 				}
 				?>

@@ -366,7 +366,7 @@ date_default_timezone_set("America/Bogota");
 									if ($_POST['oculto'] == 1) {
 										$_POST['solicita'] = $row[6];
 										$_POST['fechacdp'] = $row[3];
-										ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fechacdp'], $fecha);
+										preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fechacdp'], $fecha);
 										$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 										$_POST['fechacdp'] = $fechaf;
 										$_POST['objeto'] = $row[7];
@@ -601,7 +601,7 @@ date_default_timezone_set("America/Bogota");
 			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto'] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {
@@ -669,7 +669,7 @@ date_default_timezone_set("America/Bogota");
 			//***************PARTE PARA REVERSAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto'] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {

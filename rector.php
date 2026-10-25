@@ -6,7 +6,6 @@ use Rector\Config\RectorConfig;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php73\Rector\ConstFetch\SensitiveConstantNameRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
-use Rector\Php84\Rector\Foreach_\ForeachToArrayAnyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Tools\Rector\QuoteBareWordArrayKeyRector;
 
@@ -77,9 +76,6 @@ return RectorConfig::configure()
         // helpers; no runtime benefit, and a `return` added to one later
         // becomes a fatal TypeError.
         ReturnNeverTypeRector::class,
-        // Would rewrite the array_any() polyfill's body to call array_any(),
-        // recursing forever on PHP < 8.4 (on 8.4+ it is never declared).
-        ForeachToArrayAnyRector::class => [__DIR__.'/Librerias/core/Helpers.php'],
     ])
     ->withFileExtensions(['php', 'inc'])
     ->withPhpSets(php85: true)

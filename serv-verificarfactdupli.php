@@ -241,8 +241,8 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[1]</td>
 								<td>$row[2]</td>
 								<td>$row[3]</td>
-								<td>" . utf8_decode($row[4]) . "</td>
-								<td>" . utf8_decode($row[5]) . "</td>
+								<td>" . mb_convert_encoding($row[4], 'ISO-8859-1') . "</td>
+								<td>" . mb_convert_encoding($row[5], 'ISO-8859-1') . "</td>
 								<td style='text-align:right;'>$ " . number_format($row[6], 2, '.', ',') . "</td>
 								<td style='text-align:right;'>$ " . number_format($row[7], 2, '.', ',') . "</td>
 								<td style='text-align:right;'>$ " . number_format(($row[6] - $row[7]), 2, '.', ',') . "</td>
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					$sqlrit = "INSERT INTO servlistasubsidiost (cliente,servicio,estrato,codcatastral,nomcliente,direccion,tarifa,subsidio, valorreal,factura,vigencia,mes,liquidacion) VALUES ('$row[0]','$row[1]','$row[2]','$row[3]','" . utf8_decode($row[4]) . "','" . utf8_decode($row[5]) . "','$row[6]','$row[7]','" . ($row[6] - $row[7]) . "','$row[8]','$row[9]','$varmeses','$row[12]')";
+					$sqlrit = "INSERT INTO servlistasubsidiost (cliente,servicio,estrato,codcatastral,nomcliente,direccion,tarifa,subsidio, valorreal,factura,vigencia,mes,liquidacion) VALUES ('$row[0]','$row[1]','$row[2]','$row[3]','" . mb_convert_encoding($row[4], 'ISO-8859-1') . "','" . mb_convert_encoding($row[5], 'ISO-8859-1') . "','$row[6]','$row[7]','" . ($row[6] - $row[7]) . "','$row[8]','$row[9]','$varmeses','$row[12]')";
 					mysql_query($sqlrit, $linkbd);
 				}
 				echo "

@@ -39,7 +39,7 @@
                 ]);
     
                 $data['titulo_pagina'] = "REPORTE DE DISPONIBILIDADES";
-                $data['nombre_archivo'] ="reporte_disponibilidades_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_disponibilidades_".random_int(0, mt_getrandmax())*1000;
     
                 $data['modulo'] = "PRESUPUESTO";
                 $data['filtros'] = $filtros;

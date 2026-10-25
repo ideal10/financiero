@@ -8,7 +8,7 @@ use GuzzleHttp\Exception\ResponseException;
 
 class Client
 {
-    private GuzzleClient $http;
+    private readonly GuzzleClient $http;
 
     public function __construct(?GuzzleClient $http = null)
     {

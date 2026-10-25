@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 					//****** 	
 					$linkbd = conectar_bd();
 					$crit1 = "";
-					$crit2 = "";
+					$crit2 = [];
 					$criTercero = "";
 					if ($_POST['nombreTercero'] != "") {
 						$criTercero = "and concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$_POST[nombreTercero]%'";

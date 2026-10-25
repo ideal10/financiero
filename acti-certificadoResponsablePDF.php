@@ -45,7 +45,7 @@
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$nomResponsable = $_POST['nomResponsable'];
-		$this->multiCell(209.5,4,utf8_decode("CERTIFICADO DE ENTREGA A $nomResponsable DE INVENTARIO DE BIENES MUEBLES, ENSERES Y EQUIPO DE OFICINA, EQUIPOS DE COMUNICACIÓN Y COMPUTACIÓN DE LAS DIFERENTES OFICINAS DE LA ADMINISTRACIÓN DEL $rs."),'T','L');
+		$this->multiCell(209.5,4,mb_convert_encoding("CERTIFICADO DE ENTREGA A $nomResponsable DE INVENTARIO DE BIENES MUEBLES, ENSERES Y EQUIPO DE OFICINA, EQUIPOS DE COMUNICACIÓN Y COMPUTACIÓN DE LAS DIFERENTES OFICINAS DE LA ADMINISTRACIÓN DEL $rs.", 'ISO-8859-1'),'T','L');
 
 		$this->SetY(10);
     	$this->Cell(222.1);
@@ -151,17 +151,17 @@ for ($i=0; $i < count($_POST['placa']); $i++) {
     $pdf->Cell(2);
     $pdf->Cell(22,4,$cont,0,0,'L',1);//descrip
     $pdf->Cell(30,4,$_POST['placa'][$i],0,0,'L',1);//descrip
-	$pdf->MultiCell(70,4,utf8_decode($_POST['nombre'][$i]),0,'L',true);//descrip
+	$pdf->MultiCell(70,4,mb_convert_encoding($_POST['nombre'][$i], 'ISO-8859-1'),0,'L',true);//descrip
 	$w=$pdf->gety();
 	$pdf->SetY($v);
 	$pdf->SetX(143);
 	$pdf->Cell(24,4,$_POST['fecha'][$i],0,0,'L',1);//descrip
 	// $pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
-    $pdf->MultiCell(60,4,utf8_decode($_POST['ubicacion'][$i]),0,'L',true);
+    $pdf->MultiCell(60,4,mb_convert_encoding($_POST['ubicacion'][$i], 'ISO-8859-1'),0,'L',true);
     $w=$pdf->gety();
 	$pdf->SetY($v);
 	$pdf->SetX(225);
-    $pdf->MultiCell(42,4,utf8_decode($_POST['dependencia'][$i]),0,'L',true);
+    $pdf->MultiCell(42,4,mb_convert_encoding($_POST['dependencia'][$i], 'ISO-8859-1'),0,'L',true);
     $w=$pdf->gety();
 	$pdf->SetY($v);
 	$total=$total+$row[6];		

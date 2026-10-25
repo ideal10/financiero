@@ -14,18 +14,18 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			if($_POST['nomdep']!='')
 			{
-				if($_POST['nompro']!=''){$titulo1="Listado: ".utf8_encode($_POST['nomdep']).", Proceso: ".utf8_encode($_POST['nompro']);}
-				else {$titulo1="Listado: ".utf8_encode($_POST['nomdep']);}
+				if($_POST['nompro']!=''){$titulo1="Listado: ".mb_convert_encoding($_POST['nomdep'], 'UTF-8', 'ISO-8859-1').", Proceso: ".mb_convert_encoding($_POST['nompro'], 'UTF-8', 'ISO-8859-1');}
+				else {$titulo1="Listado: ".mb_convert_encoding($_POST['nomdep'], 'UTF-8', 'ISO-8859-1');}
 			}
 			else
 			{
-				if($_POST['nompro']!=''){$titulo1="Listado Proceso: ".utf8_encode($_POST['nompro']);}
+				if($_POST['nompro']!=''){$titulo1="Listado Proceso: ".mb_convert_encoding($_POST['nompro'], 'UTF-8', 'ISO-8859-1');}
 				else {$titulo1="Listado General";}
 			}	
-			if($_POST['nomtiporadica']!=""){$nomtipro=utf8_encode($_POST['nomtiporadica']);}
+			if($_POST['nomtiporadica']!=""){$nomtipro=mb_convert_encoding($_POST['nomtiporadica'], 'UTF-8', 'ISO-8859-1');}
 			else{$nomtipro="Todas";}
 			$cuotas="";
 			if(isset($_POST['tipo'])){
@@ -54,7 +54,7 @@
 			$this->SetFont('helvetica','I',9);
 			$this->SetY(22);
 			$this->SetX(62);
-			$this->MultiCell(107,14,"CONCEPTO: ".utf8_encode($_POST['concepto']),'T','L',false,0,'','',true,1,false,true,14,'T',false);
+			$this->MultiCell(107,14,"CONCEPTO: ".mb_convert_encoding($_POST['concepto'], 'UTF-8', 'ISO-8859-1'),'T','L',false,0,'','',true,1,false,true,14,'T',false);
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
@@ -77,10 +77,10 @@
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[3]));
-				$coemail=utf8_encode(strtoupper($row[2]));
+				$dirweb=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
 			}
 
 			$this->SetY(-16);
@@ -127,7 +127,7 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,utf8_encode($_POST['ntercero']),0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,mb_convert_encoding($_POST['ntercero'], 'UTF-8', 'ISO-8859-1'),0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');
@@ -159,7 +159,7 @@ EOD;
    	 	}
 		if ($_POST['dcoding'][$con]!='')
 	 	{
-			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".utf8_encode($_POST['dncoding'][$con]),0,0,'L',true,'',1,false,'T','C');
+			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".mb_convert_encoding($_POST['dncoding'][$con], 'UTF-8', 'ISO-8859-1'),0,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
 	 	}
 		else

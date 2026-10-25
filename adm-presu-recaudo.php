@@ -71,14 +71,14 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		$row = mysql_fetch_row($r);
 		$eec = $row[0];
 
-		echo utf8_decode("
+		echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>
                                     <td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
                                 </tr>
                                 <tr>
                                     <td colspan='6'>Egresos Encontrados: Tesoreria: $eet - Presupuesto: $eec</td>
-                                </tr>");
+                                </tr>", 'ISO-8859-1');
 
 
 		echo "<tr class='titulos ' style='text-align:center;'>

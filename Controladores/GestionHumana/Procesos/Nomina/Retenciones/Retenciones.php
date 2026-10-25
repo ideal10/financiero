@@ -226,14 +226,14 @@
             $arrData = [];
             $arrTerceros = array_unique(array_column($arrNovedades,"documento"));
             foreach ($arrTerceros as $tercero) {
-                $data = array_values(array_filter($arrNovedades,fn($e) => $e['documento'] == $tercero))[0];
+                $data = array_first(array_filter($arrNovedades,fn($e) => $e['documento'] == $tercero));
                 if(!empty($data)){
                     array_push($arrData,["documento"=>$data['documento'],"fecha_ingreso"=>$data['fecha_ingreso']]);
                 }
             }
             $arrData = $this->model->selectHistorico($strFecha,$arrData);
             foreach ($arrData as &$data) {
-                $dependiente = array_values(array_filter($arrRetenciones,fn($e) => $e['documento'] == $data['documento']))[0]['dependiente'];
+                $dependiente = array_first(array_filter($arrRetenciones,fn($e) => $e['documento'] == $data['documento']))['dependiente'];
                 $constitutivos = $data['total'];
                 $noConstitutivos = $data['valor_salud_empleado']+$data['valor_pension_empleado']+$data['valor_fondo'];
                 $deducciones = $data['valor_descuento'];

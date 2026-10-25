@@ -86,7 +86,7 @@
             "tipoGasto",
             "nombreRubro"
         ];
-        fputcsv($filePointer,$headers,$delimiter);
+        fputcsv($filePointer,$headers,$delimiter, escape: '\\');
 
         //lleno las demas filas
         $totalRows = count($request);

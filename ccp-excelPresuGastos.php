@@ -189,7 +189,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:T$i")->applyFromArray($borders);
 		}
 
-		if( substr($_POST['codigo'][$ii], 0, 8) == '2.1.2.02' && $_POST['tipo'][$ii] != "D"){
+		if( str_starts_with($_POST['codigo'][$ii], '2.1.2.02') && $_POST['tipo'][$ii] != "D"){
 			$objPHPExcel-> getActiveSheet()
 				-> getStyle ("A$i:T$i")
 				-> getFill ()

@@ -680,7 +680,7 @@
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
 							$tm = strlen($_POST['dndescuentos'][$x]);
-							if (substr($_POST['dndescuentos'][$x], 0, 1) == 'R') {
+							if (str_starts_with($_POST['dndescuentos'][$x], 'R')) {
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
 								$sqlr = "SELECT * FROM tesoretenciones_det AS det INNER JOIN tesoretenciones AS cab ON det.codigo = cab.codigo WHERE cab.codigo = '$v_descuento'"; 
 								$res2 = mysqli_query($linkbd, $sqlr);
@@ -697,7 +697,7 @@
 									$vcont = $row1['cuenta'];
 								}
 							}
-							if (substr($_POST['dndescuentos'][$x], 0, 1) == 'I') {
+							if (str_starts_with($_POST['dndescuentos'][$x], 'I')) {
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
 								$sqlr = "SELECT * FROM  tesoingresos_det WHERE codigo = '$v_descuento'";
 								$res2 = mysqli_query($linkbd, $sqlr);
@@ -706,7 +706,7 @@
 									$res3 = mysqli_query($linkbd, $sqlr);
 									while ($row3 = mysqli_fetch_row($res3)) {
 										//if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '1') {
-										if (substr($row3[4], 0, 1) == '2') {
+										if (str_starts_with($row3[4], '2')) {
 											$vpor = $row2[5];
 											$vcont = $row3[4];
 										}

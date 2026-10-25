@@ -404,8 +404,8 @@
         $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
         $arrProCreados = array_values(array_filter($request,fn($e) => $e['fuente']!=""));
         foreach ($arrProCreados as $d) {
-            $arrFuente = array_values(array_filter($arrFuentes,fn($e) => $d['fuente'] == $e['codigo']))[0];
-            $arrVigencia = array_values(array_filter($arrVigencias,fn($e) => $d['vigencia'] == $e['codigo']))[0];
+            $arrFuente = array_first(array_filter($arrFuentes,fn($e) => $d['fuente'] == $e['codigo']));
+            $arrVigencia = array_first(array_filter($arrVigencias,fn($e) => $d['vigencia'] == $e['codigo']));
             array_push($proyectosProgramaticos,[
                 $d['indicador']."-".$d['codigo']."-".$d['fuente']."-".$d['seccion']."-".$d['vigencia'],//0
                 $d['nombre_producto']."-".$d['nombre'],//1
