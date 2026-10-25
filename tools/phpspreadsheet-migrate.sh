@@ -49,9 +49,8 @@ for file in "${files[@]}"; do
     php -l "$file" > /dev/null || echo "   ^ $file"
 done
 
-echo "== Left for review by hand"
-grep -nE "\bPHPExcel|ByColumnAndRow|['\"](Excel2007|Excel5)['\"]|['\"](allborders|startcolor|endcolor)['\"]" \
-    "${files[@]}" | grep -vE -e '->set(Title|Subject|Description|Keywords|Category)\(' || echo "   none"
+echo "== Left for review by hand (code only, comments skipped)"
+php tools/rector/phpspreadsheet-leftovers.php "${files[@]}"
 
 echo "== PHPStan (PhpSpreadsheet calls only)"
 # Level 2 is the lowest that checks method calls on PhpSpreadsheet objects;
