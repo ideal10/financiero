@@ -405,7 +405,7 @@ for($v = 0; $v < $disc; $v++) {
 		$pdf->MultiCell(195,4,'',0,0,'');
 		$pdf->MultiCell(195,4,mb_convert_encoding('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.', 'ISO-8859-1'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
-		$pdf->MultiCell(195,4,mb_convert_encoding('Dada en '.$rs.' a los '.strtoupper($number_formatter->format(date('d'))).' ('.(date('d')).') días del mes de '.(strftime('%B')).' de '.strtoupper($number_formatter->format(date('Y'))).' ('.(date('Y')).').', 'ISO-8859-1'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('Dada en '.$rs.' a los '.strtoupper($number_formatter->format(date('d'))).' ('.(date('d')).') días del mes de '.(strtolower(mesletras(date('n')))).' de '.strtoupper($number_formatter->format(date('Y'))).' ('.(date('Y')).').', 'ISO-8859-1'),0,'J');
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(200,4," \n \n NOTIFIQUESE Y CUMPLASE  \n ",0,'C');	
 		$pdf->SetFont('Times','B',9);
