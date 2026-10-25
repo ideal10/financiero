@@ -530,7 +530,7 @@ date_default_timezone_set("America/Bogota");
 	function limpiarnum($numero)
 	{
 		$acum = "";
-		if (strpos($numero, "$") === false) {
+		if (!str_contains($numero, "$")) {
 			return $numero;
 		} else {
 			for ($i = 0; $i < strlen($numero); $i++) {
@@ -1233,7 +1233,7 @@ date_default_timezone_set("America/Bogota");
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Tamaño") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Tamaño", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -1460,7 +1460,7 @@ date_default_timezone_set("America/Bogota");
 				$cfinaliza = 0;
 			}
 			$linkbd = conectar_bd();
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaent'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaent'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			if (!empty($_POST['acta'])) {
 				$ruta = $_POST['rutaad'] . $_POST['acta'];

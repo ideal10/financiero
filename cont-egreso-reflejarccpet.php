@@ -427,7 +427,7 @@ date_default_timezone_set("America/Bogota");
             while ($r = mysqli_fetch_row($res)) {
                 $_POST['cuentaDebito'][] = $r[0];
                 $_POST['cuentaCredito'][] = $r[1];
-                if (substr($r[2], 0, 5) == '2.1.1') {
+                if (str_starts_with($r[2], '2.1.1')) {
                     $_POST['escogerCuenta'][] = "N";
                 } else {
                     $_POST['escogerCuenta'][] = "S";

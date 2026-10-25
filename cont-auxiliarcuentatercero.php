@@ -347,7 +347,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				$namearch = "archivos/" . $_SESSION['usuario'] . "cuentatercero$_POST[nivel].csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				$lista = ['CUENTA', 'CONCEPTO', 'TERCERO', 'CREDITO', 'SALDO INICIAL', 'DEBITOS', 'CREDITOS', 'SALDO'];
-				fputcsv($Descriptor1, $lista, ";");
+				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				if ($_POST['consolidado'] == '1') {
 					$critcons = " ";
 				} else {
@@ -420,7 +420,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 							</tr>";
 					unset($lista);
 					$lista = [$row[0], $nc, $row[1], $nt, number_format($saldant, 2, ",", ""), number_format($row[2], 2, ",", ""), number_format($row[3], 2, ",", ""), number_format($ns, 2, ",", "")];
-					fputcsv($Descriptor1, $lista, ";");
+					fputcsv($Descriptor1, $lista, ";", escape: '\\');
 					$sumad += $row[2];
 					$sumac += $row[3];
 					$saldant = $ns;

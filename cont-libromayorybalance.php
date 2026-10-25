@@ -621,7 +621,7 @@ date_default_timezone_set("America/Bogota");
 								$sql = "Select * from centrocosto where estado='S' AND  entidad='S'";
 								$query = mysqli_query($linkbd_v7, $sql);
 								while ($row = mysqli_fetch_array($query)) {
-									echo "<label for='" . $row[0] . "'><input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='tipocc'/>$row[0] - " . utf8_encode($row[1]) . " </label>";
+									echo "<label for='" . $row[0] . "'><input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='tipocc'/>$row[0] - " . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . " </label>";
 								}
 								?>
 							</div>

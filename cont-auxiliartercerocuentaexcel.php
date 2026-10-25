@@ -84,7 +84,7 @@
 	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
 	if (($gestor = fopen($namearch, "r")) !== FALSE) 
 	{
-    	while (($datos = fgetcsv($gestor, 1000, ";")) !== FALSE) 
+    	while (($datos = fgetcsv($gestor, 1000, ";", escape: '\\')) !== FALSE) 
 		{
 			if($cont!=3)
 			{

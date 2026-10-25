@@ -1,11 +1,7 @@
 <?php 
     HelperVarios::getFile("/Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasUtiles");
     class EjecucionCuentasOrdenar extends EjecucionCuentasUtiles{
-        private $tipo;
-
-        public function __construct($tipo){
-            $this->tipo = $tipo;
-
+        public function __construct(private $tipo){
             parent::__construct();
         }
 

@@ -4,7 +4,7 @@ namespace AMS;
 
 class Payroll
 {
-    private Client $client;
+    private readonly Client $client;
 
     public function __construct(?Client $client = null)
     {

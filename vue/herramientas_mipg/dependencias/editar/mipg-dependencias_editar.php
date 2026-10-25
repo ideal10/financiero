@@ -82,7 +82,7 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,fn($e) => $e['codarea'] == $this->intId))[0];
+			$data = array_first(array_filter($request,fn($e) => $e['codarea'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){

@@ -172,7 +172,7 @@ session_start();
 					$_POST['estadoc'] = $r[13];
 				}
 				$_POST['idcomp'] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['fecha'] = $fechaf;
 			}
@@ -194,7 +194,7 @@ session_start();
 				while ($r = mysql_fetch_row($res)) {
 					$_POST['fecha'] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST['fecha'] = $fechaf;
 					$_POST['rp'] = $r[4];
@@ -494,7 +494,7 @@ session_start();
 						$estado = 1;
 					}
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					if ($opcion == "1") {

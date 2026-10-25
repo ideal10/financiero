@@ -107,7 +107,7 @@
             $arrNoCorriente = [3,4,5,6,7,8,9];
             $arrNoCorriente2 = [16,17,18,27];
             $arrData = [];
-            usort($arrComp, 'strcmp');
+            usort($arrComp, strcmp(...));
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
             $totalSaldo = 0;

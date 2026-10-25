@@ -246,7 +246,7 @@ EOD;
 		if($cantidad_lineas > $ancini){
 			$coti++;
 			$cant_espacios = $cantidad_lineas/$ancini;
-			$rendondear = round($cant_espacios,0,PHP_ROUND_HALF_UP);
+			$rendondear = round($cant_espacios,0,\RoundingMode::HalfAwayFromZero);
 			$altaux = $altini*round($cant_espacios);
 		}
 		if($altaux>$altura){
