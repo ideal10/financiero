@@ -268,35 +268,35 @@ always agree on what is done.
 
 ## Module: tesoreria-modulo (Tesorería (tesoreria/ and Vistas/Tesoreria/))
 
-27 files. Review notes: none yet.
+27 files. Review notes: fully automatic.
 
-- [ ] `tesoreria/controllers/ReporteComisionExportController.php`
-- [ ] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesBancoExportController.php`
-- [ ] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesExportController.php`
-- [ ] `tesoreria/declaracion_retenciones/controllers/PagoRetencionesExportController.php`
-- [ ] `tesoreria/ingresos/controllers/GirarChequesExportController.php`
-- [ ] `tesoreria/ingresos/controllers/IngresoInternoExportController.php`
-- [ ] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
-- [ ] `tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php`
-- [ ] `tesoreria/ingresos/controllers/PagoTercerosExportController.php`
-- [ ] `tesoreria/ingresos/controllers/PagoTercerosVigantExportController.php`
-- [ ] `tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php`
-- [ ] `tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php`
-- [ ] `tesoreria/reportes/controllers/ReporteEgresoExportController.php`
-- [ ] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-banco-excel.php`
-- [ ] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-documento-excel.php`
-- [ ] `Vistas/Tesoreria/Ica/retenciones-buscar-excel.php`
-- [ ] `Vistas/Tesoreria/Ica/retenciones-plantilla.php`
-- [ ] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/informe-egresos-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/informe-ica-actividad-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/informe-pagos-rubros-banco-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/InformeRetenciones/detallado-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/InformeRetenciones/general-excel.php`
-- [ ] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
-- [ ] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
-- [ ] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
-- [ ] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php`
+- [x] `tesoreria/controllers/ReporteComisionExportController.php`
+- [x] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesBancoExportController.php`
+- [x] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesExportController.php`
+- [x] `tesoreria/declaracion_retenciones/controllers/PagoRetencionesExportController.php`
+- [x] `tesoreria/ingresos/controllers/GirarChequesExportController.php`
+- [x] `tesoreria/ingresos/controllers/IngresoInternoExportController.php`
+- [x] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
+- [x] `tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php`
+- [x] `tesoreria/ingresos/controllers/PagoTercerosExportController.php`
+- [x] `tesoreria/ingresos/controllers/PagoTercerosVigantExportController.php`
+- [x] `tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php`
+- [x] `tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php`
+- [x] `tesoreria/reportes/controllers/ReporteEgresoExportController.php`
+- [x] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-banco-excel.php`
+- [x] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-documento-excel.php`
+- [x] `Vistas/Tesoreria/Ica/retenciones-buscar-excel.php`
+- [x] `Vistas/Tesoreria/Ica/retenciones-plantilla.php`
+- [x] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`
+- [x] `Vistas/Tesoreria/Informes/informe-egresos-excel.php`
+- [x] `Vistas/Tesoreria/Informes/informe-ica-actividad-excel.php`
+- [x] `Vistas/Tesoreria/Informes/informe-pagos-rubros-banco-excel.php`
+- [x] `Vistas/Tesoreria/Informes/InformeRetenciones/detallado-excel.php`
+- [x] `Vistas/Tesoreria/Informes/InformeRetenciones/general-excel.php`
+- [x] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
+- [x] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
+- [x] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
+- [x] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php`
 
 ## Module: tesoreria-paginas (Tesorería (teso-*.php pages))
 
