@@ -4,9 +4,9 @@ FROM php:8.5-cli-alpine AS vendor
 
 WORKDIR /app
 
-RUN apk add --no-cache libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev \
+RUN apk add --no-cache libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev icu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) zip gd pdo_mysql
+    && docker-php-ext-install -j$(nproc) zip gd intl pdo_mysql
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
@@ -39,9 +39,9 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 # change between Debian releases) are hardcoded.
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates \
     && savedAptMark="$(apt-mark showmanual)" \
-    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
+    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) zip gd mysqli pdo_mysql \
+    && docker-php-ext-install -j$(nproc) zip gd intl mysqli pdo_mysql \
     && apt-mark auto '.*' > /dev/null \
     && apt-mark manual $savedAptMark > /dev/null \
     && find /usr/local/lib/php/extensions -type f -name '*.so' -exec ldd '{}' ';' \

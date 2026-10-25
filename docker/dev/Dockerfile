@@ -16,9 +16,9 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git curl unzip ca-certificates gnupg mariadb-client \
-        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
+        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) zip gd mysqli pdo_mysql \
+    && docker-php-ext-install -j$(nproc) zip gd intl mysqli pdo_mysql \
     && pecl install xdebug-3.5.3 \
     && docker-php-ext-enable xdebug \
     && rm -rf /var/lib/apt/lists/*
