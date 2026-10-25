@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Tools\Rector\PhpSpreadsheet\ColumnAndRowToCoordinateArrayRector;
 use Tools\Rector\PhpSpreadsheet\ExplicitNumericCastRector;
+use Tools\Rector\PhpSpreadsheet\ExplicitStringDataTypeRector;
 use Tools\Rector\PhpSpreadsheet\StaticCallsRector;
 use Tools\Rector\PhpSpreadsheet\StyleArrayKeysRector;
 
@@ -22,7 +23,9 @@ use Tools\Rector\PhpSpreadsheet\StyleArrayKeysRector;
 return RectorConfig::configure()
     ->withFileExtensions(['php', 'inc'])
     ->withRules([
+        // Before ExplicitStringDataTypeRector, which completes the calls it creates.
         ColumnAndRowToCoordinateArrayRector::class,
+        ExplicitStringDataTypeRector::class,
         ExplicitNumericCastRector::class,
         StaticCallsRector::class,
         StyleArrayKeysRector::class,

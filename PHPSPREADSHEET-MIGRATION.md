@@ -33,6 +33,7 @@ always agree on what is done.
 | `StaticCallsRector` | Writer/reader names `'Excel2007'` → `'Xlsx'`, `'Excel5'` → `'Xls'`, …; `PHPExcel_Cell::` column helpers → `Coordinate::`, with `stringFromColumnIndex()` shifted to 1-based. |
 | `ColumnAndRowToCoordinateArrayRector` | `setCellValueByColumnAndRow($c, $r, $v)` → `setCellValue([$c + 1, $r], $v)`, and the same for `getStyle`, `mergeCells`, `getCell`, `setCellValueExplicit`. Calls whose arguments do not map one to one are left for review. |
 | `StyleArrayKeysRector` | `allborders` → `allBorders`, border `style` → `borderStyle`, fill `type` → `fillType`, `startcolor` → `startColor`, alignment `wrap` → `wrapText`, … PhpSpreadsheet silently ignores the old keys, so without this borders and fills vanish from the exports. |
+| `ExplicitStringDataTypeRector` | `setCellValueExplicit($c, $v)` → adds `DataType::TYPE_STRING`, PHPExcel's default; PhpSpreadsheet requires the argument. |
 | `ExplicitNumericCastRector` | `setCellValueExplicit($c, $v, TYPE_NUMERIC)` → `(float) $v`. PHPExcel cast the value; PhpSpreadsheet throws on `''` or `'1.234,56'`. |
 
 ## Modules
