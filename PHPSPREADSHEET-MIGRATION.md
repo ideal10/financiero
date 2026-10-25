@@ -1,0 +1,422 @@
+# PHPExcel → PhpSpreadsheet migration checklist
+
+Tracks blocker 1 of [UPGRADE-PHP-8.5.md](UPGRADE-PHP-8.5.md): the 265 live
+files that still use PHPExcel, grouped by module. Work one module at a time
+and commit each module together with its ticked boxes, so this file and git
+always agree on what is done.
+
+## Procedure (resume from any point)
+
+1. `git status`. If a module was left half done (changed files, boxes not
+   ticked), either finish reviewing it or discard it with
+   `git checkout -- <its files>` and start it again; the run is
+   deterministic.
+2. Pick the first module below that still has unticked boxes and run
+   `tools/phpspreadsheet-migrate.sh <module>`. It runs the Rector rules in
+   `tools/rector/phpspreadsheet.php` on the module's unticked files, then
+   lints them on PHP 8.5, lists the PHPExcel leftovers, and runs PHPStan
+   (only PhpSpreadsheet-related errors are shown).
+3. Fix every reported line by hand, then read the diff: the
+   `*ByColumnAndRow` column shifts, the `require` of
+   `PHPExcel/Classes/PHPExcel.php`, and that each page still loads
+   `vendor/autoload.php` (normally through `comun.inc` or `funciones.inc`).
+   Re-run with `--check` until it reports nothing. Write anything
+   noteworthy into the module's "Review notes".
+4. `tools/phpspreadsheet-migrate.sh <module> --tick`, then commit the module:
+   `refactor(<module>): migrate the Excel exports to PhpSpreadsheet`.
+
+## What the Rector rules do
+
+| Rule | Change |
+|---|---|
+| `RenameClassRector` | `PHPExcel_*` classes → `PhpOffice\PhpSpreadsheet\*`, imported with `use`. |
+| `StaticCallsRector` | Writer/reader names `'Excel2007'` → `'Xlsx'`, `'Excel5'` → `'Xls'`, …; `PHPExcel_Cell::` column helpers → `Coordinate::`, with `stringFromColumnIndex()` shifted to 1-based. |
+| `ColumnAndRowToCoordinateArrayRector` | `setCellValueByColumnAndRow($c, $r, $v)` → `setCellValue([$c + 1, $r], $v)`, and the same for `getStyle`, `mergeCells`, `getCell`, `setCellValueExplicit`. Calls whose arguments do not map one to one are left for review. |
+| `StyleArrayKeysRector` | `allborders` → `allBorders`, border `style` → `borderStyle`, fill `type` → `fillType`, `startcolor` → `startColor`, alignment `wrap` → `wrapText`, … PhpSpreadsheet silently ignores the old keys, so without this borders and fills vanish from the exports. |
+| `ExplicitNumericCastRector` | `setCellValueExplicit($c, $v, TYPE_NUMERIC)` → `(float) $v`. PHPExcel cast the value; PhpSpreadsheet throws on `''` or `'1.234,56'`. |
+
+## Modules
+
+## Module: transporte (Transporte)
+
+5 files. Review notes: none yet.
+
+- [ ] `Controladores/TransBaseGravable.php`
+- [ ] `Controladores/TransLiquidacionTramiteExport.php`
+- [ ] `transporte/controllers/BaseCarteraController.php`
+- [ ] `transporte/controllers/BaseGravableController.php`
+- [ ] `Vistas/TransBaseGravable/trans-base-gravable-excel-plantilla.php`
+
+## Module: almacen (Almacén y activos fijos)
+
+9 files. Review notes: none yet.
+
+- [ ] `acti-depreciaractivosexcel.php`
+- [ ] `acti-excelReporteActivosFijos.php`
+- [ ] `acti-reporteactivoscsv.php`
+- [ ] `inve-buscarArticulosExcel.php`
+- [ ] `inve-disponibilidadInventarioExcel.php`
+- [ ] `inve-editagestioninventarioexcel.php`
+- [ ] `inve-excelGestionKardex.php`
+- [ ] `inve-historialInventarioExcel.php`
+- [ ] `Vistas/Almacen/Informes/SeguimientoPaa/seguimiento-paa-excel.php`
+
+## Module: gestion-humana (Gestión humana)
+
+11 files. Review notes: none yet.
+
+- [ ] `Controladores/GestionHumana/Procesos/Nomina/Descuentos/Descuentos.php`
+- [ ] `hum-buscadescuentosnomexcel.php`
+- [ ] `hum-desprendible2excel.php`
+- [ ] `hum-liquidarnominaexcel.php`
+- [ ] `hum-reporteCostosGlobalexcel.php`
+- [ ] `hum-reportegdesexcel.php`
+- [ ] `hum-reportenominaexcel2.php`
+- [ ] `Vistas/GestionHumana/Procesos/Nomina/Descuentos/descuentos-plantilla.php`
+- [ ] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/pagos-excel.php`
+- [ ] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel.php`
+- [ ] `Vistas/GestionHumana/Reportes/reporte-descuentos-globalizado-excel.php`
+
+## Module: otros (Shared helpers and small modules)
+
+8 files. Review notes: none yet.
+
+- [ ] `contra-plancompraslistaexcel.php`
+- [ ] `Librerias/core/Helpers.php`
+- [ ] `meci-listadoorganizacionalexcel.php`
+- [ ] `tercerosExcel.php`
+- [ ] `Vistas/Administracion/Reportes/auditoria-excel.php`
+- [ ] `Vistas/Informes/Tesoreria/informe-cargue-adic-excel.php`
+- [ ] `Vistas/Informes/Tesoreria/informe-cargue-contratos-excel.php`
+- [ ] `Vistas/ModuloPlantilla/modulo-plantilla-excel-buscar.php`
+
+## Module: planeacion (Planeación)
+
+23 files. Review notes: none yet.
+
+- [ ] `plan-acradicacionexcel.php`
+- [ ] `planeacion/paa/controllers/carguePaa_controller.php`
+- [ ] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php`
+- [ ] `planeacion/planDesarrollo/controllers/cargueIsgr_controller.php`
+- [ ] `planeacion/planDesarrollo/controllers/cargueProductos_controller.php`
+- [ ] `planeacion/planIndicativo/controllers/cargueIndicativo_controller.php`
+- [ ] `planeacion/planPlurianual/controllers/carguePlurianual_controller.php`
+- [ ] `plan-formatoIndicadorProductos.php`
+- [ ] `plan-formatoIndicativoCargue.php`
+- [ ] `plan-formatoIsgrCargaExcel.php`
+- [ ] `plan-formatoPaa.php`
+- [ ] `plan-formatoPlurianualCarga.php`
+- [ ] `plan-indicadorProductoExcel.php`
+- [ ] `plan-indicativoExcel.php`
+- [ ] `plan-isgrExcel.php`
+- [ ] `plan-plancomprasexcel.php`
+- [ ] `plan-plantillaIndicadoresExcel.php`
+- [ ] `plan-plurianualExcel.php`
+- [ ] `plan-pqesbuscarexcel.php`
+- [ ] `plan-solicitudCdpExcel.php`
+- [ ] `Vistas/Planeacion/Reportes/Poai/poai-excel.php`
+- [ ] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-excel.php`
+- [ ] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-fuentes-excel.php`
+
+## Module: contabilidad (Contabilidad)
+
+32 files. Review notes: none yet.
+
+- [ ] `contabilidad_vue/exogena_conceptos/carga/cont-conceptosCarga.php`
+- [ ] `contabilidad_vue/operacion_reciproca/cont-reciprocaAcumuladas.php`
+- [ ] `contabilidad_vue/operacion_reciproca/cont-reciproca.php`
+- [ ] `contabilidad_vue/procesos/controllers/ConciliacionExportController.php`
+- [ ] `contabilidad_vue/reportes/controllers/BalanceExportController.php`
+- [ ] `contabilidad_vue/reportes/controllers/EstadoFinancieroExportController.php`
+- [ ] `contabilidad_vue/reportes/controllers/EstadoResultadosExportController.php`
+- [ ] `cont-auxiliarcuentaexcel_new.php`
+- [ ] `cont-auxiliartercerocuentaexcel_new.php`
+- [ ] `cont-auxiliartercerocuentaexcel.php`
+- [ ] `cont-balanceGeneral-excel.php`
+- [ ] `cont-balancepruebanicspexcel.php`
+- [ ] `cont-comparacion-nomina_egreso_excel.php`
+- [ ] `cont-comprobantes.php`
+- [ ] `cont-conceptosExogenaCargaExcel.php`
+- [ ] `cont-conciliacionexcel.php`
+- [ ] `cont-cuentasnicspxls1.php`
+- [ ] `cont-cuentasnicspxls.php`
+- [ ] `cont-excelConciliacion.php`
+- [ ] `cont-formato-comprobante.php`
+- [ ] `cont-generarExogenaExcel.php`
+- [ ] `cont-importarchip.php`
+- [ ] `cont-reportepersonalizadosexcel.php`
+- [ ] `Controladores/Contabilidad/Procesos/Comprobante.php`
+- [ ] `cont-saldobancosexcel.php`
+- [ ] `cont-var_trimestra_excel.php`
+- [ ] `cont-var_trimestra_relativas_excel.php`
+- [ ] `excel-saldos-movimientos.php`
+- [ ] `Vistas/Contabilidad/Herramientas/EstadoComprobantes/liquidaciones-sin-recaudo-excel.php`
+- [ ] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-excel-buscar.php`
+- [ ] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-formato-crear.php`
+- [ ] `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-excel-buscar.php`
+
+## Module: servicios-publicos (Servicios públicos)
+
+41 files. Review notes: none yet.
+
+- [ ] `Controladores/ServiciosPublicos/Procesos/CargueLecturas.php`
+- [ ] `Controladores/ServiciosPublicos/Procesos/OrdenEntregaRuta.php`
+- [ ] `serv-buscarAcuerdoPagoExcel.php`
+- [ ] `serv-buscaRadicadosPqrExcel.php`
+- [ ] `serv-buscaRespuestasPqrExcel.php`
+- [ ] `serv-buscarRecaudoFacturaExcel.php`
+- [ ] `serv-excel-acuerdoPago.php`
+- [ ] `serv-excel-anticipos-doce.php`
+- [ ] `serv-excelCarteraIntereses.php`
+- [ ] `serv-excel-facturacion-cont-doce.php`
+- [ ] `serv-excelHistoricoConsumos.php`
+- [ ] `serv-excel-ingresos-doce.php`
+- [ ] `serv-excel-lecturas.php`
+- [ ] `serv-excel-recaudo.php`
+- [ ] `serv-excel_reporte_cartera.php`
+- [ ] `serv-excelReporteFacturacion.php`
+- [ ] `serv-excel-reporteIGAC-acueducto-doce.php`
+- [ ] `serv-excel-reporteIGAC-acueducto.php`
+- [ ] `serv-excel-reporteIGAC-alcantarillado.php`
+- [ ] `serv-excel-reporteIGAC-aseo.php`
+- [ ] `serv-excel-reporteRecaudoCartera.php`
+- [ ] `serv-excel-reporte-suspensiones.php`
+- [ ] `serv-informePqrExcel.php`
+- [ ] `serv-informe-recaudos-excel-doce.php`
+- [ ] `serv-informeSubsidiosExcel.php`
+- [ ] `serv-informeSubsidioUsuarioExcel.php`
+- [ ] `serv-recaudosbuscarexcel.php`
+- [ ] `serv-reporteLecturasEXCEL.php`
+- [ ] `serv-reporteLiquidacionSIGLOXXIExcel.php`
+- [ ] `serv-reporteRecaudosExcel.php`
+- [ ] `serv-reporteRecaudosPorServicioExcel.php`
+- [ ] `serv-reporteSubsidiosExcel.php`
+- [ ] `serv-verEstadoCarteraExcel.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-excel-buscar.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/CargueLecturas/cargue-lecturas-formato-crear.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/Criticas/criticas-excel-buscar.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/OrdenEntregaRuta/orden-entrega-ruta-formato.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-excel-buscar.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-excel.php`
+- [ ] `Vistas/ServiciosPublicos/Procesos/Usuarios/usuarios-excel-buscar.php`
+- [ ] `Vistas/ServiciosPublicos/Recursos/OtrosCobros/otros-cobros-excel-buscar.php`
+
+## Module: presupuesto (Presupuesto)
+
+59 files. Review notes: none yet.
+
+- [ ] `ccp-auxiliarGastosCuentaExcel.php`
+- [ ] `ccp-auxiliarIngresosCuentaExcel.php`
+- [ ] `ccp-buscacdpexcel.php`
+- [ ] `ccp-buscacdpexcelr.php`
+- [ ] `ccp-buscarContratosExcel.php`
+- [ ] `ccp-buscarpexcel.php`
+- [ ] `ccp-buscarpexcelr.php`
+- [ ] `ccp-buscarSaldosRpExcel.php`
+- [ ] `ccp-buscarSaldosRpRubroExcel.php`
+- [ ] `ccp-buscaterceros-excel.php`
+- [ ] `ccp-ejecuciongastosexcel1.php`
+- [ ] `ccp-ejecuciongastosexcel.php`
+- [ ] `ccp-ejecucioningresosexcel.php`
+- [ ] `ccp-ejecucionpresupuestal2022excel.php`
+- [ ] `ccp-ejecucionpresupuestalcuipoexcel2.php`
+- [ ] `ccp-ejecucionpresupuestalcuipoexcel3.php`
+- [ ] `ccp-ejecucionpresupuestalcuipoexcel.php`
+- [ ] `ccp-ejecucionpresupuestal-vue-excel-copy.php`
+- [ ] `ccp-ejecucionpresupuestal-vue-excel.php`
+- [ ] `ccp-excelAdicion.php`
+- [ ] `ccp-excelAuxiliarComprobante.php`
+- [ ] `ccp-excelAuxiliarGastos.php`
+- [ ] `ccp-excelAuxiliarIngresos.php`
+- [ ] `ccp-excelInformeCDP.php`
+- [ ] `ccp-excelInformeRP.php`
+- [ ] `ccp-excelPresuGastos.php`
+- [ ] `ccp-excelPresuIngresos.php`
+- [ ] `ccp-excelReduccion.php`
+- [ ] `ccp-excelrubrosseleccionados.php`
+- [ ] `ccp-excelTraslado.php`
+- [ ] `ccp-informeCapturaGastosExcel.php`
+- [ ] `ccp-reportegastosinversionsectorexcel.php`
+- [ ] `cpp-diferenciaFuentesExcel.php`
+- [ ] `cpp-informeCapturaIngresosExcel.php`
+- [ ] `presu-auxiliarregistrosexcel.php`
+- [ ] `presu-buscaterceros-excel.php`
+- [ ] `presu-importacuentas.php`
+- [ ] `presupuesto_ccpet/contrato/ccpet-reporteContratosExcel.php`
+- [ ] `presupuesto_ccpet/contrato/ccpet-reporteRegistrosExcel.php`
+- [ ] `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php`
+- [ ] `presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php`
+- [ ] `presupuesto_ccpet/registroContrato/controllers/registro_controller.php`
+- [ ] `presupuesto_ccpet/registroContrato/controllers/registro_formato_cargue_inventario.php`
+- [ ] `presupuesto_ccpet/reporte_fuentes/controllers/reporte_controller_export.php`
+- [ ] `presupuesto_ccpet/reporte_pac/reportepac_controller_export.php`
+- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoCdpExportController.php`
+- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoRpExportController.php`
+- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoSolicitudExportController.php`
+- [ ] `Vistas/Presupuesto/Herramientas/SeleccionCuentasGastos/seleccion-cuentas-gastos-excel-buscar.php`
+- [ ] `Vistas/Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar.php`
+- [ ] `Vistas/Presupuesto/Procesos/Modificaciones/modificaciones-excel.php`
+- [ ] `Vistas/Presupuesto/Reportes/Detalle/auxiliar-excel.php`
+- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-detallado.php`
+- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-general.php`
+- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-detallado.php`
+- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-general.php`
+- [ ] `Vistas/Presupuesto/Reportes/Otros/consolidado-cdp-excel.php`
+- [ ] `Vistas/Presupuesto/Reportes/Otros/consolidado-rp-excel.php`
+- [ ] `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-export-excel.php`
+
+## Module: tesoreria-modulo (Tesorería (tesoreria/ and Vistas/Tesoreria/))
+
+27 files. Review notes: none yet.
+
+- [ ] `tesoreria/controllers/ReporteComisionExportController.php`
+- [ ] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesBancoExportController.php`
+- [ ] `tesoreria/declaracion_retenciones/controllers/DeclaracionRetencionesExportController.php`
+- [ ] `tesoreria/declaracion_retenciones/controllers/PagoRetencionesExportController.php`
+- [ ] `tesoreria/ingresos/controllers/GirarChequesExportController.php`
+- [ ] `tesoreria/ingresos/controllers/IngresoInternoExportController.php`
+- [ ] `tesoreria/ingresos/controllers/LiquidacionescxpExportController.php`
+- [ ] `tesoreria/ingresos/controllers/LiquidacionIngresoExportController.php`
+- [ ] `tesoreria/ingresos/controllers/PagoTercerosExportController.php`
+- [ ] `tesoreria/ingresos/controllers/PagoTercerosVigantExportController.php`
+- [ ] `tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php`
+- [ ] `tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php`
+- [ ] `tesoreria/reportes/controllers/ReporteEgresoExportController.php`
+- [ ] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-banco-excel.php`
+- [ ] `Vistas/Tesoreria/Herramientas/declaracion-retenciones-documento-excel.php`
+- [ ] `Vistas/Tesoreria/Ica/retenciones-buscar-excel.php`
+- [ ] `Vistas/Tesoreria/Ica/retenciones-plantilla.php`
+- [ ] `Vistas/Tesoreria/Informes/informe-cargue-contratos-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/informe-egresos-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/informe-ica-actividad-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/informe-pagos-rubros-banco-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/InformeRetenciones/detallado-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/InformeRetenciones/general-excel.php`
+- [ ] `Vistas/Tesoreria/Informes/ReporteLegalizaciones/reporte-excel.php`
+- [ ] `Vistas/Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel.php`
+- [ ] `Vistas/Tesoreria/Pagos/EgresoNomina/teso-egreso-nomina-excel-buscar.php`
+- [ ] `Vistas/Tesoreria/Recaudos/liquidacion-ingresos-internos-excel.php`
+
+## Module: tesoreria-paginas (Tesorería (teso-*.php pages))
+
+50 files. Review notes: none yet.
+
+- [ ] `teso-abonosPredialExcel.php`
+- [ ] `teso-anularrecibodecajaexcel.php`
+- [ ] `teso-buscaactividadesexcel.php`
+- [ ] `teso-buscabaseindustriaexcel.php`
+- [ ] `teso-buscacuentasbancosexcel.php`
+- [ ] `teso-buscaegresoexcel.php`
+- [ ] `teso-buscagirarchequesexcel.php`
+- [ ] `teso-buscaindustriaexcel.php`
+- [ ] `teso-buscaingresosexcel.php`
+- [ ] `teso-buscanotasbancariasexcel.php`
+- [ ] `teso-buscapagoterceros-vigante-excel.php`
+- [ ] `teso-buscapredialexcel.php`
+- [ ] `teso-buscarecaudosexcel.php`
+- [ ] `teso-buscarecibocajaexcel1.php`
+- [ ] `teso-buscareportecobropredialexcel.php`
+- [ ] `teso-buscareservasexcel.php`
+- [ ] `teso-buscasinrecaudosexcel.php`
+- [ ] `teso-buscatercerosexcel.php`
+- [ ] `teso-consignacionesexcel.php`
+- [ ] `teso-egresoregistrosexcel.php`
+- [ ] `teso-exogena10012276excel.php`
+- [ ] `teso-exogena1001excel.php`
+- [ ] `teso-exogena1009excel.php`
+- [ ] `teso-exogena1476excel.php`
+- [ ] `teso-exogena1481excel.php`
+- [ ] `teso-exogena2276excel.php`
+- [ ] `teso-ingresosidentificarexcel.php`
+- [ ] `teso-ingresosinternosexcel.php`
+- [ ] `teso-IngresosOtrosTributosExcel.php`
+- [ ] `teso-ingresossinidentificarexcel.php`
+- [ ] `teso-inscripcionIndustriaExcel.php`
+- [ ] `teso-liquidapredialexcel.php`
+- [ ] `teso-liquidarrecaudotransferenciaexcel.php`
+- [ ] `teso-notasBancariasExcel.php`
+- [ ] `teso-pagonominaexcel.php`
+- [ ] `teso-recaudoterceroexcel.php`
+- [ ] `teso-recaudotransferenciaexcel.php`
+- [ ] `teso-recibodecajaexcel.php`
+- [ ] `teso-reporegresoscsv.php`
+- [ ] `teso-reportecodigoingresoxls.php`
+- [ ] `teso-reporteidentificadosexcel.php`
+- [ ] `teso-reporteingresosexcel.php`
+- [ ] `teso-reportenotasbancariasexcell.php`
+- [ ] `teso-reporteprediosexcel.php`
+- [ ] `teso-saldoscxpexcel.php`
+- [ ] `teso-saldosrpexcel.php`
+- [ ] `teso-superavitccpetexcel.php`
+- [ ] `teso-superavit-import.php`
+- [ ] `teso-superavit.php`
+- [ ] `teso-trasladosbancosexcel.php`
+
+## Not migrated: dead generation
+
+These 62 files also use PHPExcel but call `conectar_bd()` or the removed
+`mysql_*` API, so they already fail on PHP 7.4. Delete them with the rest of
+the dead pages instead of migrating them.
+
+- `ccp-adicioning-import.php`
+- `ccp-buscacdpexcelpr.php`
+- `ccp-traslados-import.php`
+- `ccp-traslados.php`
+- `conceptos-contables-import.php`
+- `cont-buscacatalogocuentasexcel.php`
+- `cont-buscatipodocexcel.php`
+- `cont-homologacioncuentascsv.php`
+- `contra-informecontratosexccel.php`
+- `gestionactivosexcel.php`
+- `hum-pagonominaexcel.php`
+- `hum-reportegeneraldescuentosexcel.php`
+- `inve-kardexcsv.php`
+- `inve-reportecodigosxls.php`
+- `inve-saldoinvexcel.php`
+- `meci-gestiondocmaestrosexcel.php`
+- `meci-listadomarcolegalexcel.php`
+- `plan-actareasxcel.php`
+- `plan-saldosexcel.php`
+- `presu-adicioning-import.php`
+- `presu-adicioning.php`
+- `presu-auxiliarcpexcel.php`
+- `presu-auxiliardisponibilidadexcel.php`
+- `presu-auxiliarregistrosexcel3.php`
+- `presu-buscacdpexcel.php`
+- `presu-buscacdpexcelpr.php`
+- `presu-buscacdpexcelr.php`
+- `presu-buscarpexcel.php`
+- `presu-buscarpexcelpr.php`
+- `presu-buscarpexcelr.php`
+- `presu-cuentas-import10.php`
+- `presu-cuentas-import.php`
+- `presu-ejecuciongastosexcel2.php`
+- `presu-importar-conceptos.php`
+- `presu-inicial-import.php`
+- `presu-listadoregistrosexcel.php`
+- `presu-presuinicial1.php`
+- `presu-presuinicial.php`
+- `presu-reportecontratosexcel.php`
+- `presu-traslados-import.php`
+- `presu-traslados.php`
+- `serv-reportegenusuariosexcel.php`
+- `teso-buscaanularchequesexcel.php`
+- `teso-buscachequerasexcel.php`
+- `teso-buscadescincentivosexcel.php`
+- `teso-buscagastosbancariosexcel.php`
+- `teso-buscaingresossfexcel.php`
+- `teso-buscapredialexcel1.php`
+- `teso-buscarecibocajaexcel.php`
+- `teso-buscareportecitacionexcel.php`
+- `teso-buscaretencionesexcel.php`
+- `teso-buscasancionesexcel.php`
+- `teso-estratificacionexcel.php`
+- `teso-exogena1001excel1.php`
+- `teso-exogena_2276excel.php`
+- `teso-liquidapredialexcel1.php`
+- `teso-listadobaseindustria.php`
+- `teso-reporegresosexcel.php`
+- `teso-reporegresosnominaexcel.php`
+- `teso-reporegresostercerosexcel.php`
+- `teso-reporotrosegresosexcel.php`
+- `teso-reportecobropredial_masivoexcel.php`
