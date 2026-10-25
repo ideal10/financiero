@@ -204,67 +204,67 @@ always agree on what is done.
 
 ## Module: presupuesto (Presupuesto)
 
-59 files. Review notes: none yet.
+59 files. Review notes: removed the `require_once` of `PHPExcel/Classes/PHPExcel.php` from the two `ccp-ejecucionpresupuestalcuipoexcel` pages. Checked that the `NamedRange` and list validation of `registro_formato_cargue_inventario.php` survive an xlsx round trip.
 
-- [ ] `ccp-auxiliarGastosCuentaExcel.php`
-- [ ] `ccp-auxiliarIngresosCuentaExcel.php`
-- [ ] `ccp-buscacdpexcel.php`
-- [ ] `ccp-buscacdpexcelr.php`
-- [ ] `ccp-buscarContratosExcel.php`
-- [ ] `ccp-buscarpexcel.php`
-- [ ] `ccp-buscarpexcelr.php`
-- [ ] `ccp-buscarSaldosRpExcel.php`
-- [ ] `ccp-buscarSaldosRpRubroExcel.php`
-- [ ] `ccp-buscaterceros-excel.php`
-- [ ] `ccp-ejecuciongastosexcel1.php`
-- [ ] `ccp-ejecuciongastosexcel.php`
-- [ ] `ccp-ejecucioningresosexcel.php`
-- [ ] `ccp-ejecucionpresupuestal2022excel.php`
-- [ ] `ccp-ejecucionpresupuestalcuipoexcel2.php`
-- [ ] `ccp-ejecucionpresupuestalcuipoexcel3.php`
-- [ ] `ccp-ejecucionpresupuestalcuipoexcel.php`
-- [ ] `ccp-ejecucionpresupuestal-vue-excel-copy.php`
-- [ ] `ccp-ejecucionpresupuestal-vue-excel.php`
-- [ ] `ccp-excelAdicion.php`
-- [ ] `ccp-excelAuxiliarComprobante.php`
-- [ ] `ccp-excelAuxiliarGastos.php`
-- [ ] `ccp-excelAuxiliarIngresos.php`
-- [ ] `ccp-excelInformeCDP.php`
-- [ ] `ccp-excelInformeRP.php`
-- [ ] `ccp-excelPresuGastos.php`
-- [ ] `ccp-excelPresuIngresos.php`
-- [ ] `ccp-excelReduccion.php`
-- [ ] `ccp-excelrubrosseleccionados.php`
-- [ ] `ccp-excelTraslado.php`
-- [ ] `ccp-informeCapturaGastosExcel.php`
-- [ ] `ccp-reportegastosinversionsectorexcel.php`
-- [ ] `cpp-diferenciaFuentesExcel.php`
-- [ ] `cpp-informeCapturaIngresosExcel.php`
-- [ ] `presu-auxiliarregistrosexcel.php`
-- [ ] `presu-buscaterceros-excel.php`
-- [ ] `presu-importacuentas.php`
-- [ ] `presupuesto_ccpet/contrato/ccpet-reporteContratosExcel.php`
-- [ ] `presupuesto_ccpet/contrato/ccpet-reporteRegistrosExcel.php`
-- [ ] `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php`
-- [ ] `presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php`
-- [ ] `presupuesto_ccpet/registroContrato/controllers/registro_controller.php`
-- [ ] `presupuesto_ccpet/registroContrato/controllers/registro_formato_cargue_inventario.php`
-- [ ] `presupuesto_ccpet/reporte_fuentes/controllers/reporte_controller_export.php`
-- [ ] `presupuesto_ccpet/reporte_pac/reportepac_controller_export.php`
-- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoCdpExportController.php`
-- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoRpExportController.php`
-- [ ] `presupuesto_ccpet/reportes/controllers/ConsolidadoSolicitudExportController.php`
-- [ ] `Vistas/Presupuesto/Herramientas/SeleccionCuentasGastos/seleccion-cuentas-gastos-excel-buscar.php`
-- [ ] `Vistas/Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar.php`
-- [ ] `Vistas/Presupuesto/Procesos/Modificaciones/modificaciones-excel.php`
-- [ ] `Vistas/Presupuesto/Reportes/Detalle/auxiliar-excel.php`
-- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-detallado.php`
-- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-general.php`
-- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-detallado.php`
-- [ ] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-general.php`
-- [ ] `Vistas/Presupuesto/Reportes/Otros/consolidado-cdp-excel.php`
-- [ ] `Vistas/Presupuesto/Reportes/Otros/consolidado-rp-excel.php`
-- [ ] `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-export-excel.php`
+- [x] `ccp-auxiliarGastosCuentaExcel.php`
+- [x] `ccp-auxiliarIngresosCuentaExcel.php`
+- [x] `ccp-buscacdpexcel.php`
+- [x] `ccp-buscacdpexcelr.php`
+- [x] `ccp-buscarContratosExcel.php`
+- [x] `ccp-buscarpexcel.php`
+- [x] `ccp-buscarpexcelr.php`
+- [x] `ccp-buscarSaldosRpExcel.php`
+- [x] `ccp-buscarSaldosRpRubroExcel.php`
+- [x] `ccp-buscaterceros-excel.php`
+- [x] `ccp-ejecuciongastosexcel1.php`
+- [x] `ccp-ejecuciongastosexcel.php`
+- [x] `ccp-ejecucioningresosexcel.php`
+- [x] `ccp-ejecucionpresupuestal2022excel.php`
+- [x] `ccp-ejecucionpresupuestalcuipoexcel2.php`
+- [x] `ccp-ejecucionpresupuestalcuipoexcel3.php`
+- [x] `ccp-ejecucionpresupuestalcuipoexcel.php`
+- [x] `ccp-ejecucionpresupuestal-vue-excel-copy.php`
+- [x] `ccp-ejecucionpresupuestal-vue-excel.php`
+- [x] `ccp-excelAdicion.php`
+- [x] `ccp-excelAuxiliarComprobante.php`
+- [x] `ccp-excelAuxiliarGastos.php`
+- [x] `ccp-excelAuxiliarIngresos.php`
+- [x] `ccp-excelInformeCDP.php`
+- [x] `ccp-excelInformeRP.php`
+- [x] `ccp-excelPresuGastos.php`
+- [x] `ccp-excelPresuIngresos.php`
+- [x] `ccp-excelReduccion.php`
+- [x] `ccp-excelrubrosseleccionados.php`
+- [x] `ccp-excelTraslado.php`
+- [x] `ccp-informeCapturaGastosExcel.php`
+- [x] `ccp-reportegastosinversionsectorexcel.php`
+- [x] `cpp-diferenciaFuentesExcel.php`
+- [x] `cpp-informeCapturaIngresosExcel.php`
+- [x] `presu-auxiliarregistrosexcel.php`
+- [x] `presu-buscaterceros-excel.php`
+- [x] `presu-importacuentas.php`
+- [x] `presupuesto_ccpet/contrato/ccpet-reporteContratosExcel.php`
+- [x] `presupuesto_ccpet/contrato/ccpet-reporteRegistrosExcel.php`
+- [x] `presupuesto_ccpet/controllers/CertificadoDisponiblePresupuestalExportController.php`
+- [x] `presupuesto_ccpet/controllers/RegistroPresupuestalExportController.php`
+- [x] `presupuesto_ccpet/registroContrato/controllers/registro_controller.php`
+- [x] `presupuesto_ccpet/registroContrato/controllers/registro_formato_cargue_inventario.php`
+- [x] `presupuesto_ccpet/reporte_fuentes/controllers/reporte_controller_export.php`
+- [x] `presupuesto_ccpet/reporte_pac/reportepac_controller_export.php`
+- [x] `presupuesto_ccpet/reportes/controllers/ConsolidadoCdpExportController.php`
+- [x] `presupuesto_ccpet/reportes/controllers/ConsolidadoRpExportController.php`
+- [x] `presupuesto_ccpet/reportes/controllers/ConsolidadoSolicitudExportController.php`
+- [x] `Vistas/Presupuesto/Herramientas/SeleccionCuentasGastos/seleccion-cuentas-gastos-excel-buscar.php`
+- [x] `Vistas/Presupuesto/Herramientas/SeleccionCuentasIngresos/seleccion-cuentas-ingresos-excel-buscar.php`
+- [x] `Vistas/Presupuesto/Procesos/Modificaciones/modificaciones-excel.php`
+- [x] `Vistas/Presupuesto/Reportes/Detalle/auxiliar-excel.php`
+- [x] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-detallado.php`
+- [x] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-gastos-ptto-excel-general.php`
+- [x] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-detallado.php`
+- [x] `Vistas/Presupuesto/Reportes/Ejecuciones/ejecucion-ingresos-ptto-excel-general.php`
+- [x] `Vistas/Presupuesto/Reportes/Otros/consolidado-cdp-excel.php`
+- [x] `Vistas/Presupuesto/Reportes/Otros/consolidado-rp-excel.php`
+- [x] `vue/presupuesto_ccp/ccp-ejecucionpresupuestal-export-excel.php`
 
 ## Module: tesoreria-modulo (Tesorería (tesoreria/ and Vistas/Tesoreria/))
 

@@ -1,10 +1,19 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7(); 
 	$linkbd -> set_charset("utf8"); 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -22,28 +31,28 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:Q2")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -111,18 +120,18 @@
 		
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $_POST['nombre'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", $_POST['adicion'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $_POST['reduccion'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", $_POST['presupuestoDefinitivo'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", $enEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['nombre'][$xx], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", (float) $valor, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", (float) $_POST['adicion'][$xx], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", (float) $_POST['reduccion'][$xx], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", (float) $_POST['presupuestoDefinitivo'][$xx], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", 0, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", (float) $recaudoPorCuenta, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", (float) $totalRecaudoCuenta, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", (float) $saldoPorRecaudar, DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", (float) $enEjecucion, DataType :: TYPE_NUMERIC);
 		if($_POST['tipo'][$xx] == 'A'){
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->getFont()->setBold(true);
 		}else{
@@ -157,23 +166,23 @@
 
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
-				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("F$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("G$i", $row_bienes[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("H$i", $arregloGastos[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("I$i", $arregloGastos[1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("J$i", $arregloGastos[2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("K$i", $arregloGastos[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("Q$i", $enEjecucion.'%', PHPExcel_Cell_DataType :: TYPE_STRING);
+				->setCellValueExplicit ("A$i", $row[1], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("E$i", '', DataType :: TYPE_STRING)
+				->setCellValueExplicit ("F$i", $row[2], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$i", $row_bienes[0], DataType :: TYPE_STRING)
+				->setCellValueExplicit ("H$i", (float) $arregloGastos[0], DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("I$i", (float) $arregloGastos[1], DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("J$i", (float) $arregloGastos[2], DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("K$i", (float) $arregloGastos[3], DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("L$i", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("M$i", 0, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("N$i", (float) $recaudoPorCuenta, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("O$i", (float) $totalRecaudoCuenta, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("P$i", (float) $saldoPorRecaudar, DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Q$i", $enEjecucion.'%', DataType :: TYPE_STRING);
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($styleArray);
 
 
@@ -339,7 +348,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="REPORTE EJECUCION INGRESOS.xls"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 
