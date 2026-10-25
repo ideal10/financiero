@@ -121,40 +121,40 @@ always agree on what is done.
 
 ## Module: contabilidad (Contabilidad)
 
-32 files. Review notes: none yet.
+32 files. Review notes: `cont-comparacion-nomina_egreso_excel.php` loaded only `PHPExcel/Classes/PHPExcel.php`; it now loads `vendor/autoload.php`. The `contabilidad_vue` report controllers relied on the two-argument `setCellValueExplicit()` (see `ExplicitStringDataTypeRector`). `cont-generarExogenaExcel.php` steps back one column through `stringFromColumnIndex()`; checked.
 
-- [ ] `contabilidad_vue/exogena_conceptos/carga/cont-conceptosCarga.php`
-- [ ] `contabilidad_vue/operacion_reciproca/cont-reciprocaAcumuladas.php`
-- [ ] `contabilidad_vue/operacion_reciproca/cont-reciproca.php`
-- [ ] `contabilidad_vue/procesos/controllers/ConciliacionExportController.php`
-- [ ] `contabilidad_vue/reportes/controllers/BalanceExportController.php`
-- [ ] `contabilidad_vue/reportes/controllers/EstadoFinancieroExportController.php`
-- [ ] `contabilidad_vue/reportes/controllers/EstadoResultadosExportController.php`
-- [ ] `cont-auxiliarcuentaexcel_new.php`
-- [ ] `cont-auxiliartercerocuentaexcel_new.php`
-- [ ] `cont-auxiliartercerocuentaexcel.php`
-- [ ] `cont-balanceGeneral-excel.php`
-- [ ] `cont-balancepruebanicspexcel.php`
-- [ ] `cont-comparacion-nomina_egreso_excel.php`
-- [ ] `cont-comprobantes.php`
-- [ ] `cont-conceptosExogenaCargaExcel.php`
-- [ ] `cont-conciliacionexcel.php`
-- [ ] `cont-cuentasnicspxls1.php`
-- [ ] `cont-cuentasnicspxls.php`
-- [ ] `cont-excelConciliacion.php`
-- [ ] `cont-formato-comprobante.php`
-- [ ] `cont-generarExogenaExcel.php`
-- [ ] `cont-importarchip.php`
-- [ ] `cont-reportepersonalizadosexcel.php`
-- [ ] `Controladores/Contabilidad/Procesos/Comprobante.php`
-- [ ] `cont-saldobancosexcel.php`
-- [ ] `cont-var_trimestra_excel.php`
-- [ ] `cont-var_trimestra_relativas_excel.php`
-- [ ] `excel-saldos-movimientos.php`
-- [ ] `Vistas/Contabilidad/Herramientas/EstadoComprobantes/liquidaciones-sin-recaudo-excel.php`
-- [ ] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-excel-buscar.php`
-- [ ] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-formato-crear.php`
-- [ ] `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-excel-buscar.php`
+- [x] `contabilidad_vue/exogena_conceptos/carga/cont-conceptosCarga.php`
+- [x] `contabilidad_vue/operacion_reciproca/cont-reciprocaAcumuladas.php`
+- [x] `contabilidad_vue/operacion_reciproca/cont-reciproca.php`
+- [x] `contabilidad_vue/procesos/controllers/ConciliacionExportController.php`
+- [x] `contabilidad_vue/reportes/controllers/BalanceExportController.php`
+- [x] `contabilidad_vue/reportes/controllers/EstadoFinancieroExportController.php`
+- [x] `contabilidad_vue/reportes/controllers/EstadoResultadosExportController.php`
+- [x] `cont-auxiliarcuentaexcel_new.php`
+- [x] `cont-auxiliartercerocuentaexcel_new.php`
+- [x] `cont-auxiliartercerocuentaexcel.php`
+- [x] `cont-balanceGeneral-excel.php`
+- [x] `cont-balancepruebanicspexcel.php`
+- [x] `cont-comparacion-nomina_egreso_excel.php`
+- [x] `cont-comprobantes.php`
+- [x] `cont-conceptosExogenaCargaExcel.php`
+- [x] `cont-conciliacionexcel.php`
+- [x] `cont-cuentasnicspxls1.php`
+- [x] `cont-cuentasnicspxls.php`
+- [x] `cont-excelConciliacion.php`
+- [x] `cont-formato-comprobante.php`
+- [x] `cont-generarExogenaExcel.php`
+- [x] `cont-importarchip.php`
+- [x] `cont-reportepersonalizadosexcel.php`
+- [x] `Controladores/Contabilidad/Procesos/Comprobante.php`
+- [x] `cont-saldobancosexcel.php`
+- [x] `cont-var_trimestra_excel.php`
+- [x] `cont-var_trimestra_relativas_excel.php`
+- [x] `excel-saldos-movimientos.php`
+- [x] `Vistas/Contabilidad/Herramientas/EstadoComprobantes/liquidaciones-sin-recaudo-excel.php`
+- [x] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-excel-buscar.php`
+- [x] `Vistas/Contabilidad/Procesos/Comprobante/comprobante-formato-crear.php`
+- [x] `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-excel-buscar.php`
 
 ## Module: servicios-publicos (Servicios públicos)
 

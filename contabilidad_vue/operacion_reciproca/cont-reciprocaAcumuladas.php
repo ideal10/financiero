@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -310,12 +317,12 @@
         $obj = new Plantilla();
         $request = $obj->getBalance($_GET['vigencia'],$_GET['periodo']);
         $arrDet = $request['data'];
-        $objPHPExcel = new PHPExcel();
+        $objPHPExcel = new Spreadsheet();
         $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
             [
                 'alignment' => [
-                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER
                 ]
             ]
         );
@@ -338,7 +345,7 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
         $objPHPExcel-> getActiveSheet ()
@@ -352,20 +359,20 @@
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A3:F3')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+        -> setFillType (Fill :: FILL_SOLID);
 
         $borders = [
             'borders' => [
-                'allborders' => [
-                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
                 'color' => ['argb' => 'FF000000'],
                 ]
             ],
@@ -380,7 +387,7 @@
         $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A3:F3")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
         $objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
@@ -398,18 +405,18 @@
         $totalData = count($arrDet);
         foreach ($arrDet as $data) {
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$row", $data['comprobante'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("C$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("D$row", $data['saldo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$row", $data['tipo'] == 0 ? $data['saldo_chip'] : 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$row", $data['tipo'] == 1 ? $data['saldo_chip'] : 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$row", $data['nombre'], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("C$row", $data['tercero'], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("D$row", (float) $data['saldo'], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$row", (float) $data['tipo'] == 0 ? $data['saldo_chip'] : 0, DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$row", (float) $data['tipo'] == 1 ? $data['saldo_chip'] : 0, DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
             if(strlen($data['comprobante'])<6){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('3399cc');
                 $objPHPExcel->getActiveSheet()->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
@@ -430,11 +437,11 @@
         $objPHPExcel->setActiveSheetIndex(0)
         ->mergeCells("A$row:B$row")
         ->setCellValue("C$row", 'TOTAL ')
-        ->setCellValueExplicit ("D$row", $request['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("D$row", (float) $request['total'], DataType :: TYPE_NUMERIC);
         $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:D$row")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('3399cc');
         $objPHPExcel->getActiveSheet()->getStyle("C$row")->getFont()->getColor()->setRGB("ffffff");
@@ -456,7 +463,7 @@
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.xlsx"');
         header('Cache-Control: max-age=0');
-        $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+        $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
         $objWriter->save('php://output');
         die();
     }
