@@ -28,6 +28,7 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(rector): add a rule that quotes…`, `fix: quote bare-word array keys…` | Blocker 2. |
 | `refactor: …`, `fix: replace removed ereg()…`, `build(rector): skip…` | Blocker 4. |
 | `refactor: drop the array_any()/array_every() fallbacks` | Calls use the PHP 8.4 built-ins `array_any()`/`array_all()`; `ForeachToArrayAnyRector` runs on every file again. |
+| `fix(planeacion): make plan-indicadores.php compile…` | The page had never compiled (`$rv[]` read at line 153); it now reads `tipo` and uses `conectar_v7()`/`mysqli_*`. |
 
 ## Blockers
 
@@ -114,9 +115,6 @@ reviewed passes, one commit each:
 Skipped permanently in `rector.php` (see the comments there):
 `SensitiveConstantNameRector`, `RemoveExtraParametersRector`,
 `ChangeSwitchToMatchRector` and `ReturnNeverTypeRector`.
-
-Pre-existing, unrelated to Rector: `plan-indicadores.php` (dead `mysql_*`
-generation) does not compile (`$rv[]` used for reading, line 153).
 
 ### 5. Loaders pointing at paths that no longer exist
 
