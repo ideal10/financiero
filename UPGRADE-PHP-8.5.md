@@ -37,6 +37,7 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(docker): install the intl extension…` | `NumberFormatter` in `Librerias/core/Helpers.php` works in both images. |
 | `chore: remove the unused teso-ams-pdf_factura_masivas.php` | Unreferenced dead page. |
 | `build(rector): add PHPExcel to PhpSpreadsheet migration rules…`, `refactor(<module>): migrate the Excel exports…` | Blocker 1: the 265 live PHPExcel files, one commit per module (see [PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md)). |
+| `chore: remove the unused javaScript/funciones.js` | Its only function, `cambiarEntradaAlmacen()`, was called only by the removed `inve-gestioninventarioentrada1.php`; dropped the `<script>` tag from the 5 pages that still loaded it. |
 
 ## Blockers
 
