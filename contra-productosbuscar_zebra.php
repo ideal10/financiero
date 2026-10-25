@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 							echo "
 	 	<tr class='$iter' >
 	 		<td>" . strtoupper($row1[0]) . "</td>
-			<td colspan=\"5\">" . utf8_decode(strtoupper($row1[1])) . "</td>
+			<td colspan=\"5\">" . mb_convert_encoding(strtoupper($row1[1]), 'ISO-8859-1') . "</td>
 		</tr>";
 							$con += 1;
 

@@ -80,7 +80,7 @@
                 continue;
             }
             
-            if(substr($row['cuenta'],0,3) != '2.3'){
+            if(!str_starts_with($row['cuenta'], '2.3')){
                 $rubro = $row['cuenta'].' - '.$row['fuente'];
                 $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
             }else{

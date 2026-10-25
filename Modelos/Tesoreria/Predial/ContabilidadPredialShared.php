@@ -132,7 +132,7 @@ function predial_asignar_cargo_administrativo(array $vigencias, float $cargo): a
  */
 function predial_codigo_ingreso(string $cedulaCatastral, bool $vigenciaActual): string
 {
-    $esRural = substr($cedulaCatastral, 0, 2) === '00';
+    $esRural = str_starts_with($cedulaCatastral, '00');
 
     return $vigenciaActual ? ($esRural ? '03' : '01') : ($esRural ? '04' : '02');
 }
@@ -241,7 +241,7 @@ function predial_asientos_de_vigencia(array $d, string $codigoIngreso, array $in
     /** Ambiental: liability accounts (class 2) settle straight against the cash account. */
     $ambiental = function (array $cuentas, string $detalle, string $detalleRec, float $valor) use ($debito, $credito, $cuentaDebito, $reconocimiento): void {
         foreach ($cuentas as $cuenta) {
-            if (substr((string) $cuenta['cuenta'], 0, 1) !== '2') {
+            if (! str_starts_with((string) $cuenta['cuenta'], '2')) {
                 $reconocimiento([$cuenta], $detalle, $detalleRec, $valor);
             } elseif ($cuenta['credito'] === 'S') {
                 $credito((string) $cuenta['cuenta'], $detalle, $valor);

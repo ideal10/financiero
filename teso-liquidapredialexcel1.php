@@ -83,7 +83,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('O')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('P')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('No liquidacion'),utf8_encode('No Recibo caja'),utf8_encode('Vigencia'),utf8_encode('Codigo catastral'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Avaluo'),utf8_encode('Tasa'),utf8_encode('Predial'),utf8_encode('Interes Predial'),utf8_encode('Bomberil'),utf8_encode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_encode('Descuentos'),utf8_encode('Total')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('No liquidacion', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('No Recibo caja', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Vigencia', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Codigo catastral', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Avaluo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tasa', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Predial', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Interes Predial', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Bomberil', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Interes Bomberil', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Medio Ambiente', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Interes M. Amb.', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Descuentos', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Total', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	preg_match( "#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_GET['fecha2'],$fecha);
@@ -97,7 +97,7 @@
 		$re = mysql_query($sq,$linkbd);
 		$row1 =mysql_fetch_array($re);
 		$tercero=buscatercero($row['tercero']);
-		$objWorksheet->fromArray([$row['idpredial'],$row1[0],$row['vigliquidada'],utf8_encode("COD:".$row['codigocatastral']),$row['tercero']." - ".$tercero,$row['fecha'],$row['avaluo'],$row['tasav'],$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig']],NULL,"A$cont");
+		$objWorksheet->fromArray([$row['idpredial'],$row1[0],$row['vigliquidada'],mb_convert_encoding("COD:".$row['codigocatastral'], 'UTF-8', 'ISO-8859-1'),$row['tercero']." - ".$tercero,$row['fecha'],$row['avaluo'],$row['tasav'],$row['predial'],$row['intpredial'],$row['bomberil'],$row['intbomb'],$row['medioambiente'],$row['intmedioambiente'],$row['descuentos'],$row['totaliquidavig']],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:P$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

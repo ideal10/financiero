@@ -137,9 +137,9 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto']) {
 				$sumad = 0;
 				$sumac = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$ti = substr($_POST['cuenta'], 0, 1);
 				echo "<table class='inicio' ><tr><td colspan='6' class='titulos'>Auxiliar por Cuenta</td></tr>";
@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<tr><td class='saludo3'><input type='hidden' name='tiporec[]' value='PRESUPUESTO INICIAL'>PRESUPUESTO INICIAL</td><td class='saludo3'><input type='hidden' name='nrec[]' value=''></td><td class='saludo3'><input type='hidden' name='fecrec[]' value=''></td><td class='saludo3'><input type='hidden' name='terrec[]' value=''></td><td class='saludo3'><input type='hidden' name='desc[]' value='PRESUPUESTO INCIAL'>PRESUPUESTO INCIAL</td><td class='saludo3'><input type='hidden' name='valrec[]' value='$rowi[1]'>" . number_format($rowi[1], 2) . "</td></tr>";
 					}
 					//***** ADICIONES **********  
-					if (substr($_POST['cuenta'], 0, 1) != 'R') {
+					if (!str_starts_with($_POST['cuenta'], 'R')) {
 						$sqlr = "Select cuenta, fecha,VALOR  from pptoadiciones where pptoadiciones.Cuenta='$_POST[cuenta]'  and pptoadiciones.vigencia='" . $vigusu . "'";
 						$resi = mysql_query($sqlr, $linkbd);
 					}

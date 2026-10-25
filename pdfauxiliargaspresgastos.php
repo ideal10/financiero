@@ -31,9 +31,9 @@ class MYPDF extends TCPDF {
 		$this->Cell(270,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'],$fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'AUXILIAR CUENTA PRESUPUESTAL DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		$this->SetY(20);
@@ -86,7 +86,7 @@ while ($con<count($_POST['tipocomp']))
     $pdf->Cell(30,4,''.$_POST['fecha1'][$con],0,0,'L',1);
     $pdf->Cell(50,4,substr(''.$_POST['tipocomp'][$con],0,50),0,0,'L',1);
 	$pdf->Cell(20,4,''.$_POST['numcomp'][$con],0,0,'L',1);
-	$pdf->Cell(110,4,''.utf8_decode(substr($_POST['detalle'][$con],0,90)),0,0,'L',1);
+	$pdf->Cell(110,4,''.mb_convert_encoding(substr($_POST['detalle'][$con],0,90), 'ISO-8859-1'),0,0,'L',1);
     $pdf->Cell(15,4,''.$_POST['tipomov'][$con],0,0,'C',1);
     $pdf->Cell(25,4,''.number_format($_POST['entrada'][$con],2,',','.'),0,0,'R',1);
     $pdf->Cell(25,4,'$'.number_format($_POST['salida'][$con],2,',','.'),0,0,'R',1);

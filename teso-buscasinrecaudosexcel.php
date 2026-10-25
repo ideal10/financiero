@@ -74,7 +74,7 @@
 		$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(15);
 		$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(11);
 	
-		$objWorksheet->fromArray([utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')],NULL,'A3');
+		$objWorksheet->fromArray([mb_convert_encoding('Codigo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Fecha', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Nombre Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Contribuyente', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 		if (count((array) $_POST['codigo'])>0) {
 			for ($i=0; $i < count((array) $_POST['codigo']); $i++) 

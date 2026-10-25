@@ -253,11 +253,11 @@ date_default_timezone_set("America/Bogota");
 				$mes2 = substr($_POST['periodo'], 3, 2);
 				$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
 				$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST['vigencias'];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 				$f1 = $fechafa2;
@@ -497,7 +497,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<tr class='$co' style='text-transform:uppercase; $estilo'  >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format(round($miles, 2, PHP_ROUND_HALF_UP), 2, ",", ".") . "</td>
+							<td $negrilla align='right'>" . number_format(round($miles, 2, \RoundingMode::HalfAwayFromZero), 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format($rowc[2], 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format($dif, 2, ",", ".") . "</td>";
 					echo "

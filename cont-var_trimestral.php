@@ -750,7 +750,7 @@ date_default_timezone_set("America/Bogota");
 
                         if($row["cuenta"] === '310902'){
                             $row["saldofinal"] = $row["saldofinal"] * -1;
-                        }else if(substr($row["cuenta"],0,1) === '2' || substr($row["cuenta"],0,1) === '3' || substr($row["cuenta"],0,1) === '4'){
+                        }else if(str_starts_with($row["cuenta"], '2') || str_starts_with($row["cuenta"], '3') || str_starts_with($row["cuenta"], '4')){
                             $row["saldofinal"] = abs($row["saldofinal"]);
                         }
 						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];

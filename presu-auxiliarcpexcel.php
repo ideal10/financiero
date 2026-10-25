@@ -75,8 +75,8 @@
     //$sqlr = "SELECT pptocdp.consvigencia, pptocdp.fecha, pptocdp.objeto, pptocdp.vigencia, pptocdp.estado, pptocdp.tipo_mov FROM pptocdp WHERE pptocdp.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocdp.fecha, pptocdp.consvigencia";
     //$resp = mysqli_query($conexion, $sqlr);
     
-    $fech1=split("/",$_POST['fecha']);
-    $fech2=split("/",$_POST['fecha2']);
+    $fech1=preg_split("#\\/#m",$_POST['fecha']);
+    $fech2=preg_split("#\\/#m",$_POST['fecha2']);
     $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
     $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
     if ($_POST['nombre']!="")

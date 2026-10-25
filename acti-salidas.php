@@ -482,7 +482,7 @@ date_default_timezone_set("America/Bogota");
 			if ($origen != "") {
 				$arr = explode('-', $origen);
 				$cod = trim($arr[1]);
-				if (substr($origen, 0, 1) == 'A') {
+				if (str_starts_with($origen, 'A')) {
 					$sqlb = "SELECT nombre FROM almdestinocompra WHERE codigo='$cod'";
 				} else {
 					$sqlb = "SELECT nombre FROM actiorigenes WHERE codigo='$cod'";
@@ -1077,7 +1077,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == '2') {
 				//rutina de guardado cabecera
 				$linkbd = conectar_bd();
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {
@@ -1232,7 +1232,7 @@ date_default_timezone_set("America/Bogota");
 			if ($origen != "") {
 				$arr = explode('-', $origen);
 				$cod = trim($arr[1]);
-				if (substr($origen, 0, 1) == 'A') {
+				if (str_starts_with($origen, 'A')) {
 					$sqlb = "SELECT nombre FROM almdestinocompra WHERE codigo='$cod'";
 				} else {
 					$sqlb = "SELECT nombre FROM actiorigenes WHERE codigo='$cod'";

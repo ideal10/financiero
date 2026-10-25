@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 									$resp2 = mysql_query($sqlr2, $link);
 									while ($row2 = mysql_fetch_row($resp2)) {
 										$_POST['dcuentas'][] = $row2[4];
-										if (substr($row2[4], 0, 1) == '1') {
+										if (str_starts_with($row2[4], '1')) {
 											$_POST['dingresos'][] = $row2[5];
 											$_POST['dgastos'][] = 0;
 											$nresul = buscacuentapres($row2[4], 1);
@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 									$resp2 = mysql_query($sqlr2, $link);;
 									while ($row2 = mysql_fetch_row($resp2)) {
 										$_POST['dcuentas'][] = $row2[4];
-										if (substr($row2[4], 0, 1) == '1') {
+										if (str_starts_with($row2[4], '1')) {
 											$_POST['dingresos'][] = $row2[5];
 											$_POST['dgastos'][] = 0;
 											$nresul = buscacuentapres($row2[4], 1);
@@ -417,7 +417,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_bd();
 		if ($_POST['acuerdo'] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			switch ($_POST['tipomov']) {
 				case 1:

@@ -692,7 +692,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos == 0) {
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 								//************CREACION DEL COMPROBANTE CONTABLE ************************6246
 								//***busca el consecutivo del comprobante contable
@@ -766,7 +766,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos == 0) {
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 								//************CREACION DEL COMPROBANTE CONTABLE ************************6246
 								//***busca el consecutivo del comprobante contable
