@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
@@ -8,7 +17,7 @@
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
 	
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -27,27 +36,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:V2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -119,36 +128,36 @@
 					{
 						$saldopresu = $rowver[5] - $rowver[6];
 						$objPHPExcel->setActiveSheetIndex(0)
-						->setCellValueExplicit ("A$i", $rowcta[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("B$i", $rowcta[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("C$i", $rowty[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("D$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("E$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("F$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("G$i","-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("H$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("I$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("J$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("K$i", "-", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("L$i", $rowver[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("M$i", $rowver[1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("N$i", $rowver[2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("O$i", $rowver[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("P$i", $rowver[4], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("Q$i", $rowver[5], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("R$i", $rowver[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("S$i", $rowver[7], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("T$i", $rowver[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("U$i", $rowver[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("V$i", $saldopresu, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+						->setCellValueExplicit ("A$i", $rowcta[0], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("B$i", $rowcta[2], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("C$i", $rowty[0], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("D$i", "-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("E$i","-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("F$i","-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("G$i","-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("H$i", "-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("I$i", "-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("J$i", "-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("K$i", "-", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("L$i", (float) $rowver[0], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("M$i", (float) $rowver[1], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("N$i", (float) $rowver[2], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("O$i", (float) $rowver[3], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("P$i", (float) $rowver[4], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("Q$i", (float) $rowver[5], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("R$i", (float) $rowver[6], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("S$i", (float) $rowver[7], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("T$i", (float) $rowver[8], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("U$i", (float) $rowver[9], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("V$i", (float) $saldopresu, DataType :: TYPE_NUMERIC);
 						$objPHPExcel->getActiveSheet()->getStyle("L$i:V$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
 						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->applyFromArray($borders);
 						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->getFont()->setBold(true);
-						$objPHPExcel->getActiveSheet()->getStyle ("A$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('B4BEC8');
+						$objPHPExcel->getActiveSheet()->getStyle ("A$i:V$i")->getFill()->setFillType(Fill :: FILL_SOLID)-> getStartColor()->setRGB ('B4BEC8');
 						if($saldopresu < 0)
 						{
-							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
-							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
 						}
 						$i++;
 					}
@@ -166,34 +175,34 @@
 					{
 						$saldopresu = $rowver[20] - $rowver[18];
 						$objPHPExcel->setActiveSheetIndex(0)
-						->setCellValueExplicit ("A$i", $rowver[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("B$i", $rowver[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("C$i", $rowver[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("D$i", $rowver[25], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("E$i","$rowver[17] ($rowver[5])", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("F$i","$rowver[16] ($rowver[7])", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("G$i","$rowver[15] ($rowver[8])", PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("H$i", $rowver[6], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("I$i", $rowver[9], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("J$i", $rowver[10], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("K$i", $rowver[11], PHPExcel_Cell_DataType :: TYPE_STRING)
-						->setCellValueExplicit ("L$i", $rowver[19], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("M$i", $rowver[21], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("N$i", $rowver[22], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("O$i", $rowver[23], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("P$i", $rowver[24], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("Q$i", $rowver[20], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("R$i", $rowver[18], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("S$i", $rowver[12], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("T$i", $rowver[13], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("U$i", $rowver[14], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("V$i", $saldopresu, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+						->setCellValueExplicit ("A$i", $rowver[1], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("B$i", $rowver[2], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("C$i", $rowver[4], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("D$i", $rowver[25], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("E$i","$rowver[17] ($rowver[5])", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("F$i","$rowver[16] ($rowver[7])", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("G$i","$rowver[15] ($rowver[8])", DataType :: TYPE_STRING)
+						->setCellValueExplicit ("H$i", $rowver[6], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("I$i", $rowver[9], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("J$i", $rowver[10], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("K$i", $rowver[11], DataType :: TYPE_STRING)
+						->setCellValueExplicit ("L$i", (float) $rowver[19], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("M$i", (float) $rowver[21], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("N$i", (float) $rowver[22], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("O$i", (float) $rowver[23], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("P$i", (float) $rowver[24], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("Q$i", (float) $rowver[20], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("R$i", (float) $rowver[18], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("S$i", (float) $rowver[12], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("T$i", (float) $rowver[13], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("U$i", (float) $rowver[14], DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("V$i", (float) $saldopresu, DataType :: TYPE_NUMERIC);
 						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->applyFromArray($borders);
 						$objPHPExcel->getActiveSheet()->getStyle("L$i:V$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
 						if($saldopresu < 0)
 						{
-							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
-							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
 						}
 						$i++;
 					}
@@ -232,7 +241,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Ejecucionpresupuestal.xlsx"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 
