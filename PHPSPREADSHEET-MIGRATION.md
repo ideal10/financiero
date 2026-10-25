@@ -63,19 +63,19 @@ always agree on what is done.
 
 ## Module: gestion-humana (Gestión humana)
 
-11 files. Review notes: none yet.
+11 files. Review notes: removed the `require_once` of `PHPExcel/Classes/PHPExcel.php` from `hum-buscadescuentosnomexcel.php` (`comun.inc` loads the autoloader).
 
-- [ ] `Controladores/GestionHumana/Procesos/Nomina/Descuentos/Descuentos.php`
-- [ ] `hum-buscadescuentosnomexcel.php`
-- [ ] `hum-desprendible2excel.php`
-- [ ] `hum-liquidarnominaexcel.php`
-- [ ] `hum-reporteCostosGlobalexcel.php`
-- [ ] `hum-reportegdesexcel.php`
-- [ ] `hum-reportenominaexcel2.php`
-- [ ] `Vistas/GestionHumana/Procesos/Nomina/Descuentos/descuentos-plantilla.php`
-- [ ] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/pagos-excel.php`
-- [ ] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel.php`
-- [ ] `Vistas/GestionHumana/Reportes/reporte-descuentos-globalizado-excel.php`
+- [x] `Controladores/GestionHumana/Procesos/Nomina/Descuentos/Descuentos.php`
+- [x] `hum-buscadescuentosnomexcel.php`
+- [x] `hum-desprendible2excel.php`
+- [x] `hum-liquidarnominaexcel.php`
+- [x] `hum-reporteCostosGlobalexcel.php`
+- [x] `hum-reportegdesexcel.php`
+- [x] `hum-reportenominaexcel2.php`
+- [x] `Vistas/GestionHumana/Procesos/Nomina/Descuentos/descuentos-plantilla.php`
+- [x] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/pagos-excel.php`
+- [x] `Vistas/GestionHumana/Procesos/Nomina/Liquidacion/planilla-excel.php`
+- [x] `Vistas/GestionHumana/Reportes/reporte-descuentos-globalizado-excel.php`
 
 ## Module: otros (Shared helpers and small modules)
 
