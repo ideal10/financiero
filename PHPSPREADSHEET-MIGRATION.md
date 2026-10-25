@@ -79,16 +79,16 @@ always agree on what is done.
 
 ## Module: otros (Shared helpers and small modules)
 
-8 files. Review notes: none yet.
+8 files. Review notes: `contra-plancompraslistaexcel.php` was already on PhpSpreadsheet but kept the PHPExcel border keys, so its borders were silently dropped; fixed. The `informe-cargue-*` leftovers are inside `/* */` comments.
 
-- [ ] `contra-plancompraslistaexcel.php`
-- [ ] `Librerias/core/Helpers.php`
-- [ ] `meci-listadoorganizacionalexcel.php`
-- [ ] `tercerosExcel.php`
-- [ ] `Vistas/Administracion/Reportes/auditoria-excel.php`
-- [ ] `Vistas/Informes/Tesoreria/informe-cargue-adic-excel.php`
-- [ ] `Vistas/Informes/Tesoreria/informe-cargue-contratos-excel.php`
-- [ ] `Vistas/ModuloPlantilla/modulo-plantilla-excel-buscar.php`
+- [x] `contra-plancompraslistaexcel.php`
+- [x] `Librerias/core/Helpers.php`
+- [x] `meci-listadoorganizacionalexcel.php`
+- [x] `tercerosExcel.php`
+- [x] `Vistas/Administracion/Reportes/auditoria-excel.php`
+- [x] `Vistas/Informes/Tesoreria/informe-cargue-adic-excel.php`
+- [x] `Vistas/Informes/Tesoreria/informe-cargue-contratos-excel.php`
+- [x] `Vistas/ModuloPlantilla/modulo-plantilla-excel-buscar.php`
 
 ## Module: planeacion (Planeación)
 
