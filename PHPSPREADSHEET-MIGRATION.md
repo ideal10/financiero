@@ -1,7 +1,7 @@
 # PHPExcel → PhpSpreadsheet migration checklist
 
 Tracks blocker 1 of [UPGRADE-PHP-8.5.md](UPGRADE-PHP-8.5.md): the 265 live
-files that still use PHPExcel, grouped by module. Work one module at a time
+files that used PHPExcel, grouped by module. **Status: all modules done.** Work one module at a time
 and commit each module together with its ticked boxes, so this file and git
 always agree on what is done.
 
