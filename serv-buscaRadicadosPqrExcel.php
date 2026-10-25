@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     require "Librerias/core/Helpers.php";
@@ -7,7 +16,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -23,27 +32,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:J2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -67,16 +76,16 @@
 	foreach ($data as $key => $d) {
         $estado = $d["estado"] == 'S' ? "Pendiente respuesta" : (($d["estado"] == 'N') ? "Anulado" : "Resuelto");
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $d["consecutivo"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("B$i", $d["fecha"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $d["documento"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $d["nombre"], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $d["tipoTramite"], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $d["grupo_causal"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $d["detalle"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $d["tiempo_respuesta"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$i", $d["fechaLimite"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $estado, PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", (float) $d["consecutivo"], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $d["fecha"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $d["documento"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $d["nombre"], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$i", $d["tipoTramite"], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $d["grupo_causal"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $d["detalle"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $d["tiempo_respuesta"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$i", $d["fechaLimite"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $estado, DataType :: TYPE_STRING);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
 
@@ -101,7 +110,7 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="reporte_radicados_pqr.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

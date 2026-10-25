@@ -1,17 +1,22 @@
 <?php 
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+
 	
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
+	$objReader = IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -42,30 +47,30 @@
 		-> setRGB ('000000');
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 		$objPHPExcel->setActiveSheetIndex(1)
-		->setCellValueExplicit ("A".$xy, "$rowt[0]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B".$xy, "$row[0]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C".$xy, mb_convert_encoding($rowt[1], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D".$xy, mb_convert_encoding($rowt[2], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E".$xy, mb_convert_encoding($rowt[3], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$xy, mb_convert_encoding($rowt[4], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G".$xy, mb_convert_encoding($rowt[5], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H".$xy, mb_convert_encoding($rowt[6], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I".$xy, "$rowf[0]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J".$xy, "$rowf[1]", PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("K".$xy, "$telefono", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, mb_convert_encoding($rowt[11], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, "$row[1]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, "", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, "1", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "$row[2]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, "$row[3]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, "$row[4]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("W".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("X".$xy, "$row[5]", PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A".$xy, "$rowt[0]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B".$xy, "$row[0]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C".$xy, mb_convert_encoding($rowt[1], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D".$xy, mb_convert_encoding($rowt[2], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E".$xy, mb_convert_encoding($rowt[3], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$xy, mb_convert_encoding($rowt[4], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G".$xy, mb_convert_encoding($rowt[5], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H".$xy, mb_convert_encoding($rowt[6], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I".$xy, "$rowf[0]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J".$xy, "$rowf[1]", DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K".$xy, "$telefono", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, mb_convert_encoding($rowt[11], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, "$row[1]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, "", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, "1", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, "$row[2]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, "0", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("R".$xy, "$row[2]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, "$row[3]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, "$row[3]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, "$row[4]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, "$row[4]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("W".$xy, "$row[5]", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("X".$xy, "$row[5]", DataType :: TYPE_STRING);
 		
 		$xy++;
 	}
@@ -77,7 +82,7 @@
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="Formato Exogena 1481.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
