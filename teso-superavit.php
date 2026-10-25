@@ -1,4 +1,7 @@
 <?php
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -350,23 +353,23 @@ date_default_timezone_set("America/Bogota");
 						echo "El archivo NO se subio correctamente ";
 					}
 				}
-				$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
+				$objPHPExcel = IOFactory::load("$archivo");
 				foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
 					$worksheetTitle     = $worksheet->getTitle();
 					$highestRow         = $worksheet->getHighestRow(); // e.g. 10
 					$highestColumn      = $worksheet->getHighestColumn(); // e.g 'F'
-					$highestColumnIndex = PHPExcel_Cell::columnIndexFromString($highestColumn);
+					$highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
 					$nrColumns = ord($highestColumn) - 64;
 					for ($row = 3; $row <= $highestRow; ++$row) {
 						echo "<tr class='$co'>";
-						$cell = $worksheet->getCellByColumnAndRow(0, $row);
+						$cell = $worksheet->getCell([1, $row]);
 						$val1 = trim($cell->getValue());
 						//$val1 = str_replace(".", "",$val1);
-						$cell = $worksheet->getCellByColumnAndRow(1, $row);
+						$cell = $worksheet->getCell([2, $row]);
 						$val2 = mb_convert_encoding($cell->getValue(), 'ISO-8859-1');
-						$cell = $worksheet->getCellByColumnAndRow(2, $row);
+						$cell = $worksheet->getCell([3, $row]);
 						$val3 = $cell->getValue();
-						$cell = $worksheet->getCellByColumnAndRow(3, $row);
+						$cell = $worksheet->getCell([4, $row]);
 						$val4 = $cell->getValue();
 						$_POST['dcuentas'][] = $val1;
 						$_POST['dncuentas'][] = $val2;

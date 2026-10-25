@@ -1,17 +1,22 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+
 	ini_set('max_execution_time', 3600);
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
+	$objReader = IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/Formato 2276.xlsx");
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -2010,52 +2015,52 @@
 		-> setRGB ('000000');
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A".$xy, mb_convert_encoding('1', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B".$xy, mb_convert_encoding($rowt[11], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C".$xy, mb_convert_encoding($rowt[12], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D".$xy, mb_convert_encoding($rowt[3], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E".$xy, mb_convert_encoding($rowt[4], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$xy, mb_convert_encoding($rowt[1], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G".$xy, mb_convert_encoding($rowt[2], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H".$xy, mb_convert_encoding($rowt[6], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I".$xy, mb_convert_encoding($rowt[14], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J".$xy, mb_convert_encoding($rowt[15], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, mb_convert_encoding(round($row[1]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M".$xy, mb_convert_encoding(round($row[2]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N".$xy, mb_convert_encoding(round($row[3]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O".$xy, mb_convert_encoding(round($row[4]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P".$xy, mb_convert_encoding(round($row[5]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q".$xy, mb_convert_encoding(round($row[6]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R".$xy, mb_convert_encoding(round($row[7]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("S".$xy, mb_convert_encoding(round($row[8]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("T".$xy, mb_convert_encoding(round($row[9]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("U".$xy, mb_convert_encoding(round($row[10]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("V".$xy, mb_convert_encoding(round($row[11]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("W".$xy, mb_convert_encoding(round($row[12]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("X".$xy, mb_convert_encoding(round($row[13]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Y".$xy, mb_convert_encoding(round($row[14]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Z".$xy, mb_convert_encoding(round($row[15]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AA".$xy, mb_convert_encoding(round($row[16]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AB".$xy, mb_convert_encoding(round($row[17]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AC".$xy, mb_convert_encoding(round($row[18]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AD".$xy, mb_convert_encoding(round($row[19]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AE".$xy, mb_convert_encoding(round($row[20]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AF".$xy, mb_convert_encoding(round($row[21]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AG".$xy, mb_convert_encoding(round($row[22]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AH".$xy, mb_convert_encoding(round($row[23]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AI".$xy, mb_convert_encoding(round($row[24]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AJ".$xy, mb_convert_encoding(round($row[25]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AK".$xy, mb_convert_encoding(round($row[26]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AL".$xy, mb_convert_encoding(round($row[27]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AM".$xy, mb_convert_encoding(round($row[28]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AN".$xy, mb_convert_encoding(round($row[29]), 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("A".$xy, mb_convert_encoding('1', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B".$xy, mb_convert_encoding($rowt[11], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C".$xy, mb_convert_encoding($rowt[12], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D".$xy, mb_convert_encoding($rowt[3], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E".$xy, mb_convert_encoding($rowt[4], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$xy, mb_convert_encoding($rowt[1], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G".$xy, mb_convert_encoding($rowt[2], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H".$xy, mb_convert_encoding($rowt[6], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I".$xy, mb_convert_encoding($rowt[14], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J".$xy, mb_convert_encoding($rowt[15], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K".$xy, "169", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, (float) mb_convert_encoding(round($row[1]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M".$xy, (float) mb_convert_encoding(round($row[2]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N".$xy, (float) mb_convert_encoding(round($row[3]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O".$xy, (float) mb_convert_encoding(round($row[4]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P".$xy, (float) mb_convert_encoding(round($row[5]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q".$xy, (float) mb_convert_encoding(round($row[6]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R".$xy, (float) mb_convert_encoding(round($row[7]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S".$xy, (float) mb_convert_encoding(round($row[8]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T".$xy, (float) mb_convert_encoding(round($row[9]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("U".$xy, (float) mb_convert_encoding(round($row[10]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V".$xy, (float) mb_convert_encoding(round($row[11]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W".$xy, (float) mb_convert_encoding(round($row[12]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X".$xy, (float) mb_convert_encoding(round($row[13]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Y".$xy, (float) mb_convert_encoding(round($row[14]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Z".$xy, (float) mb_convert_encoding(round($row[15]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AA".$xy, (float) mb_convert_encoding(round($row[16]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AB".$xy, (float) mb_convert_encoding(round($row[17]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AC".$xy, (float) mb_convert_encoding(round($row[18]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AD".$xy, (float) mb_convert_encoding(round($row[19]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AE".$xy, (float) mb_convert_encoding(round($row[20]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AF".$xy, (float) mb_convert_encoding(round($row[21]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AG".$xy, (float) mb_convert_encoding(round($row[22]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AH".$xy, (float) mb_convert_encoding(round($row[23]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AI".$xy, (float) mb_convert_encoding(round($row[24]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AJ".$xy, (float) mb_convert_encoding(round($row[25]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AK".$xy, (float) mb_convert_encoding(round($row[26]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AL".$xy, (float) mb_convert_encoding(round($row[27]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AM".$xy, (float) mb_convert_encoding(round($row[28]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AN".$xy, (float) mb_convert_encoding(round($row[29]), 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
 
-		->setCellValueExplicit ("AO".$xy, mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AP".$xy, mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AQ".$xy, mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AR".$xy, mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("AS".$xy, mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("AO".$xy, (float) mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AP".$xy, (float) mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AQ".$xy, (float) mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AR".$xy, (float) mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AS".$xy, (float) mb_convert_encoding('', 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_NUMERIC);
 		$xy++;
 	}
 
@@ -2067,7 +2072,7 @@
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="fmt2276_'.$_POST['vigencias'].'.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
