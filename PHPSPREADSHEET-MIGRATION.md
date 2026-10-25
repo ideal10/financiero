@@ -92,31 +92,31 @@ always agree on what is done.
 
 ## Module: planeacion (Planeación)
 
-23 files. Review notes: none yet.
+23 files. Review notes: the plan-indicativo exports compute columns (`$col-2`, `$col++`); checked that each shift is exactly +1.
 
-- [ ] `plan-acradicacionexcel.php`
-- [ ] `planeacion/paa/controllers/carguePaa_controller.php`
-- [ ] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php`
-- [ ] `planeacion/planDesarrollo/controllers/cargueIsgr_controller.php`
-- [ ] `planeacion/planDesarrollo/controllers/cargueProductos_controller.php`
-- [ ] `planeacion/planIndicativo/controllers/cargueIndicativo_controller.php`
-- [ ] `planeacion/planPlurianual/controllers/carguePlurianual_controller.php`
-- [ ] `plan-formatoIndicadorProductos.php`
-- [ ] `plan-formatoIndicativoCargue.php`
-- [ ] `plan-formatoIsgrCargaExcel.php`
-- [ ] `plan-formatoPaa.php`
-- [ ] `plan-formatoPlurianualCarga.php`
-- [ ] `plan-indicadorProductoExcel.php`
-- [ ] `plan-indicativoExcel.php`
-- [ ] `plan-isgrExcel.php`
-- [ ] `plan-plancomprasexcel.php`
-- [ ] `plan-plantillaIndicadoresExcel.php`
-- [ ] `plan-plurianualExcel.php`
-- [ ] `plan-pqesbuscarexcel.php`
-- [ ] `plan-solicitudCdpExcel.php`
-- [ ] `Vistas/Planeacion/Reportes/Poai/poai-excel.php`
-- [ ] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-excel.php`
-- [ ] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-fuentes-excel.php`
+- [x] `plan-acradicacionexcel.php`
+- [x] `planeacion/paa/controllers/carguePaa_controller.php`
+- [x] `planeacion/planDesarrollo/controllers/cargueIndicadores_controller.php`
+- [x] `planeacion/planDesarrollo/controllers/cargueIsgr_controller.php`
+- [x] `planeacion/planDesarrollo/controllers/cargueProductos_controller.php`
+- [x] `planeacion/planIndicativo/controllers/cargueIndicativo_controller.php`
+- [x] `planeacion/planPlurianual/controllers/carguePlurianual_controller.php`
+- [x] `plan-formatoIndicadorProductos.php`
+- [x] `plan-formatoIndicativoCargue.php`
+- [x] `plan-formatoIsgrCargaExcel.php`
+- [x] `plan-formatoPaa.php`
+- [x] `plan-formatoPlurianualCarga.php`
+- [x] `plan-indicadorProductoExcel.php`
+- [x] `plan-indicativoExcel.php`
+- [x] `plan-isgrExcel.php`
+- [x] `plan-plancomprasexcel.php`
+- [x] `plan-plantillaIndicadoresExcel.php`
+- [x] `plan-plurianualExcel.php`
+- [x] `plan-pqesbuscarexcel.php`
+- [x] `plan-solicitudCdpExcel.php`
+- [x] `Vistas/Planeacion/Reportes/Poai/poai-excel.php`
+- [x] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-excel.php`
+- [x] `Vistas/Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-fuentes-excel.php`
 
 ## Module: contabilidad (Contabilidad)
 
