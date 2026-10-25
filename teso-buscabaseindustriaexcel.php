@@ -1,4 +1,13 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -16,7 +25,7 @@
 	else{
 		$titulos = " Inscritos Industria y Comercio";
 	}
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -34,28 +43,28 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:E2")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -76,11 +85,11 @@
 		}
 		
         $objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A$i", $_POST['id'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("B$i", $_POST['cedulaNit'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C$i", $_POST['nombre'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("D$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("E$i", $_POST['estado'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("A$i", $_POST['id'][$xx], DataType :: TYPE_STRING)
+			->setCellValueExplicit ("B$i", $_POST['cedulaNit'][$xx], DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C$i", $_POST['nombre'][$xx], DataType :: TYPE_STRING)
+			->setCellValueExplicit ("D$i", $_POST['fecha'][$xx], DataType :: TYPE_STRING)
+			->setCellValueExplicit ("E$i", $_POST['estado'][$xx], DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 		$i++;
     }
@@ -96,7 +105,7 @@
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header('Content-Disposition: attachment;filename="REPORTE CONTRATOS.xlsx"');
 header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->save('php://output');
 exit;
 ?>

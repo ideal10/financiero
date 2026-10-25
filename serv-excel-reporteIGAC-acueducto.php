@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
@@ -7,7 +16,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -23,27 +32,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:AV2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -255,54 +264,54 @@
 	foreach ($reporte as $key => $report) {
 
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $report[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $report[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $report[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $report[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $report[5], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $report[6], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("G$i", $report[7], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("H$i", $report[8], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $report[9], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$i", $report[10], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("K$i", $report[11], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("L$i", $report[12], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("M$i", $report[13], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("N$i", $report[14], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("O$i", $report[15], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("P$i", $report[16], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("Q$i", $report[17], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("R$i", $report[18], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("S$i", $report[19], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("T$i", $report[20], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("U$i", $report[21], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("V$i", $report[22], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("W$i", $report[23], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("X$i", $report[24], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Y$i", $report[25], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("Z$i", $report[26], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AA$i", $report[27], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AB$i", $report[28], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AC$i", $report[29], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AD$i", $report[30], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AE$i", $report[31], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AF$i", $report[32], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AG$i", $report[33], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AH$i", $report[34], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AI$i", $report[35], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AJ$i", $report[36], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AK$i", $report[37], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AL$i", $report[38], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AM$i", $report[39], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AN$i", $report[40], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AO$i", $report[41], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AP$i", $report[42], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AQ$i", $report[43], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AR$i", $report[44], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AS$i", $report[45], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AT$i", $report[46], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("AU$i", $report[47], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("AV$i", $report[48], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $report[1], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $report[2], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $report[3], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $report[4], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$i", $report[5], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $report[6], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $report[7], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("H$i", $report[8], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("I$i", $report[9], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("J$i", $report[10], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K$i", $report[11], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$i", $report[12], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("M$i", $report[13], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("N$i", $report[14], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("O$i", $report[15], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("P$i", $report[16], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("Q$i", $report[17], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("R$i", $report[18], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("S$i", $report[19], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("T$i", $report[20], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("U$i", (float) $report[21], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("V$i", (float) $report[22], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("W$i", (float) $report[23], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("X$i", (float) $report[24], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Y$i", (float) $report[25], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("Z$i", (float) $report[26], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AA$i", (float) $report[27], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AB$i", (float) $report[28], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AC$i", (float) $report[29], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AD$i", (float) $report[30], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AE$i", (float) $report[31], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AF$i", (float) $report[32], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AG$i", $report[33], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AH$i", $report[34], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AI$i", (float) $report[35], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AJ$i", (float) $report[36], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AK$i", (float) $report[37], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AL$i", (float) $report[38], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AM$i", (float) $report[39], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AN$i", (float) $report[40], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AO$i", (float) $report[41], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AP$i", (float) $report[42], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AQ$i", (float) $report[43], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AR$i", (float) $report[44], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AS$i", $report[45], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AT$i", $report[46], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("AU$i", (float) $report[47], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("AV$i", (float) $report[48], DataType :: TYPE_NUMERIC);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:AV$i")->applyFromArray($borders);
 
@@ -362,7 +371,7 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="reporteIgacAcueducto.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

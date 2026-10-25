@@ -1,4 +1,11 @@
 <?php 
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -8,7 +15,7 @@
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
 	while($row=mysqli_fetch_row($res)){$nit=$row[0];$rs=$row[1];}
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")
 	   ->setTitle("Auxiliar Por Tercero y Cuenta")
@@ -24,7 +31,7 @@
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -38,27 +45,27 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:L3')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3:L3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -92,7 +99,7 @@
 				$objWorksheet->fromArray([$datos[0],$datos[1],$datos[2],$datos[3],$datos[4],$datos[5],$datos[6],$nc,$datos[8],$datos[9],$datos[10],$datos[11]],NULL,"A$cont");
 				$objPHPExcel->getActiveSheet()->getStyle("A$cont:L$cont")->applyFromArray($borders);
 				$objPHPExcel->getActiveSheet()->getStyle("I$cont:L$cont")->getNumberFormat()
-				->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+				->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 			}
 			$cont=$cont+1;	
        	 	
@@ -111,7 +118,7 @@
 	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 	header ('Pragma: public'); // HTTP/1.0
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

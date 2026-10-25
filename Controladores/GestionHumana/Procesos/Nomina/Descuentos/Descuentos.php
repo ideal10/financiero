@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     class Descuentos extends Controllers{
         public function __construct(){
             session_start();
@@ -228,7 +230,7 @@
             if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $arrContratos = $this->model->selectContratos();
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
                 $lastRow = $sheet->getHighestRow();

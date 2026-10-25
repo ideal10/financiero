@@ -1,10 +1,17 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 				->setCreator("SPID")
@@ -22,11 +29,11 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 	$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValue('A2', 'No RECIBO')
 				->setCellValue('B2', 'FACTURA')
@@ -47,12 +54,12 @@
 		$row2 = mysqli_fetch_row($resp2);
 		$cliente = $row2[0];
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("C".$i,$row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D".$i,$cliente, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$i,$estfac, PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[4]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[8]);
+		->setCellValueExplicit ("C".$i,$row[2], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D".$i,$cliente, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$i,$estfac, DataType :: TYPE_STRING);
+		$objPHPExcel->getActiveSheet()->setCellValue([1, $i], $row[0]);
+		$objPHPExcel->getActiveSheet()->setCellValue([2, $i], $row[4]);
+		$objPHPExcel->getActiveSheet()->setCellValue([5, $i], $row[8]);
 		$i++;
 	}
 	//----Propiedades de la hoja
@@ -67,7 +74,7 @@
 	header('Content-Type: application/vnd.ms-excel');
 	header('Content-Disposition: attachment;filename="Listado Recaudos.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

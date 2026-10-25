@@ -1,4 +1,6 @@
 <?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -140,8 +142,8 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//echo $archivo;
-					$inputFileType = PHPExcel_IOFactory::identify($archivo);
-					$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+					$inputFileType = IOFactory::identify($archivo);
+					$objReader = IOFactory::createReader($inputFileType);
 					$objPHPExcel = $objReader->load($archivo);
 					$sheet = $objPHPExcel->getSheet(0);
 					$highestRow = $sheet->getHighestRow();

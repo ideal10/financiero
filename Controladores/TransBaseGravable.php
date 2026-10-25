@@ -1,4 +1,7 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     class TransBaseGravable extends Controllers{
         public function __construct(){
             session_start();
@@ -43,13 +46,13 @@
 
                 $intVigencia = intval($_POST['vigencia']);
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
                 $lastRow = $sheet->getHighestRow();
                 $lastColumnString = $sheet->getHighestColumn();
-                $startColumnInt = PHPExcel_Cell::columnIndexFromString("I");
-                $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
+                $startColumnInt = Coordinate::columnIndexFromString("I");
+                $lastColumnInt = Coordinate::columnIndexFromString($lastColumnString);
                 $arrData = [];
                 $strTipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B4")->getValue()))));
                 $tipo = $this->model->select("SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '$strTipo'");

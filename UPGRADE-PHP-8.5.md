@@ -36,43 +36,29 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `fix: replace the deprecated strftime()…` | The live files now use `mesletras()`/`date()`, which also fixes English month names in Spanish text. |
 | `build(docker): install the intl extension…` | `NumberFormatter` in `Librerias/core/Helpers.php` works in both images. |
 | `chore: remove the unused teso-ams-pdf_factura_masivas.php` | Unreferenced dead page. |
+| `build(rector): add PHPExcel to PhpSpreadsheet migration rules…`, `refactor(<module>): migrate the Excel exports…` | Blocker 1: the 265 live PHPExcel files, one commit per module (see [PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md)). |
 
 ## Blockers
 
 These break at runtime on PHP 8.5 and must be fixed before deploying.
 
-### 1. PHPExcel → PhpSpreadsheet (265 live files)
+### 1. PHPExcel → PhpSpreadsheet: done
 
-`phpoffice/phpexcel` is no longer installed (it cannot install on PHP 8 and
-would not run there either), so every page that uses it fails with
-`Class "PHPExcel" not found`.
+`phpoffice/phpexcel` cannot install or run on PHP 8. The 265 live files that
+used it now use PhpSpreadsheet 5, migrated module by module with the local
+Rector rules in `tools/rector/PhpSpreadsheet/` (`rector/rector-phpoffice`,
+the upstream set, was abandoned in 2022 and does not run on Rector 2). The
+checklist, the rules and the per-module review notes are in
+[PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md).
 
-| | Live | Dead gen. |
-|---|---:|---:|
-| Files using `PHPExcel*` classes (6,488 references) | 265 | 62 |
-| …of which also `require` `PHPExcel/Classes/PHPExcel.php` by path | 8 | |
-| Files using `*ByColumnAndRow()` (removed in PhpSpreadsheet 2) | 46 (476 calls) | |
+Every migrated file lints on PHP 8.5, PHPStan level 2 reports no
+PhpSpreadsheet errors in them, and both Rector configs report nothing left.
+What static checks cannot see, and the smoke test should, is the exported
+workbooks themselves: column positions (PHPExcel counted from 0,
+PhpSpreadsheet from 1), borders and fills (renamed style keys), and numeric
+cells (explicitly cast to `float`, as PHPExcel did).
 
-Mapping for the common calls:
-
-| PHPExcel | PhpSpreadsheet 5 |
-|---|---|
-| `new PHPExcel()` | `new \PhpOffice\PhpSpreadsheet\Spreadsheet()` |
-| `PHPExcel_IOFactory::createWriter($x, 'Excel2007')` / `'Excel5'` | `IOFactory::createWriter($x, 'Xlsx')` / `'Xls'` |
-| `PHPExcel_Style_*`, `PHPExcel_Cell_DataType`, … | `\PhpOffice\PhpSpreadsheet\Style\*`, `Cell\DataType`, … |
-| `setCellValueByColumnAndRow($col, $row, $v)` (column 0-based) | `setCellValue([$col + 1, $row], $v)` (column 1-based) |
-| `getStyleByColumnAndRow()`, `getCellByColumnAndRow()` | `getStyle([$c, $r])`, `getCell([$c, $r])` |
-| `PHPExcel_Cell::stringFromColumnIndex($i)` (0-based) | `Coordinate::stringFromColumnIndex($i + 1)` |
-
-The 11 files already on PhpSpreadsheet/PHPWord pass PHPStan level 0 against
-PhpSpreadsheet 5 and PHPWord 1.4.
-
-There is no maintained automated migration: `rector/rector-phpoffice`
-(`PHPOfficeSetList::PHPEXCEL_TO_PHPSPREADSHEET`, commented out in
-upstream/php82's config) was abandoned in 2022 and does not support Rector 2.
-Options: port its rules into a local Rector rule set, or migrate by hand,
-module by module. Watch the 0-based → 1-based column index change; it is the
-easiest to get wrong.
+The 62 dead-generation files that also use PHPExcel were not migrated.
 
 ### 2. Bare-word array keys: done
 
@@ -123,10 +109,12 @@ Skipped permanently in `rector.php` (see the comments there):
 `SensitiveConstantNameRector`, `RemoveExtraParametersRector`,
 `ChangeSwitchToMatchRector` and `ReturnNeverTypeRector`.
 
-### 5. Loaders pointing at paths that no longer exist
+### 5. Loaders pointing at paths that no longer exist: done
 
 - `Librerias/vendor/autoload.php`: done.
-- `PHPExcel/Classes/PHPExcel.php`: the 8 files in blocker 1.
+- `PHPExcel/Classes/PHPExcel.php`: removed from the 4 live pages that still
+  required it (one loaded nothing else and now loads `vendor/autoload.php`);
+  the rest are in the dead generation.
 
 ## Already broken on PHP 7.4
 
@@ -165,8 +153,8 @@ Static tools cannot find these; they need the app exercised on PHP 8.5:
 - The deploy workflow now publishes `ghcr.io/ideal10/financiero:main`; staging
   must pull that tag instead of `feat-ams-api`.
 - financiero has no automated tests. Before deploying, smoke-test at least
-  login, one page per module, the Excel/PDF exports and the `api/*.php`
-  endpoints AMS calls.
+  login, one page per module, the Excel/PDF exports (open the generated
+  workbooks: see blocker 1) and the `api/*.php` endpoints AMS calls.
 
 ## Re-running the numbers
 

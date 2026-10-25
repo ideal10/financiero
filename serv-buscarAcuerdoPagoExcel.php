@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     require "Librerias/core/Helpers.php";
@@ -7,7 +16,7 @@
 	session_start();
 	$linkbd=conectar_v7();
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -23,27 +32,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:K2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -71,17 +80,17 @@
 		// $cuotas = $acuerdo["cuotasFacturadas"]."/".$acuerdo["numCuotas"];
 		$objPHPExcel->setActiveSheetIndex(0)
 
-		->setCellValueExplicit ("A$i", $acuerdo["codAcuerdo"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $acuerdo["fecha"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $acuerdo["codUsuario"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $acuerdo["nombre"], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("E$i", $acuerdo["numFactura"], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $acuerdo["valueFactura"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $acuerdo["valueAbono"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", $acuerdo["cuotasFacturadas"]."/".$acuerdo["numCuotas"], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$i", $acuerdo["valueCuota"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", $acuerdo["numCuotasFacturadas"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$i", $acuerdo["estado_acuerdo"], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A$i", $acuerdo["codAcuerdo"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $acuerdo["fecha"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $acuerdo["codUsuario"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $acuerdo["nombre"], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("E$i", $acuerdo["numFactura"], DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", (float) $acuerdo["valueFactura"], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", (float) $acuerdo["valueAbono"], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", $acuerdo["cuotasFacturadas"]."/".$acuerdo["numCuotas"], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$i", (float) $acuerdo["valueCuota"], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", (float) $acuerdo["numCuotasFacturadas"], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$i", $acuerdo["estado_acuerdo"], DataType :: TYPE_STRING);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:K$i")->applyFromArray($borders);
 
@@ -106,7 +115,7 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="reporteacuerdospago.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
