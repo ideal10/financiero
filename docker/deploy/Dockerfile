@@ -1,12 +1,12 @@
 # syntax=docker/dockerfile:1
 
-FROM php:7.4-cli-alpine AS vendor
+FROM php:8.5-cli-alpine AS vendor
 
 WORKDIR /app
 
-RUN apk add --no-cache libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev oniguruma-dev libxml2-dev \
+RUN apk add --no-cache libzip-dev libpng-dev freetype-dev libjpeg-turbo-dev icu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) mbstring xml zip gd pdo_mysql
+    && docker-php-ext-install -j$(nproc) zip gd intl pdo_mysql
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY composer.json composer.lock ./
@@ -24,7 +24,7 @@ RUN apk add --no-cache nodejs npm
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM php:7.4-apache
+FROM php:8.5-apache
 
 WORKDIR /var/www/html
 
@@ -33,13 +33,21 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        curl unzip ca-certificates \
-        libpng16-16 libjpeg62-turbo libfreetype6 libzip4 libonig5 libxml2 \
-        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libonig-dev libxml2-dev \
+# Build-only -dev packages are purged afterwards; the shared libraries the
+# compiled extensions link against are found with ldd and kept (the same
+# approach as the official php images), so no runtime package names (which
+# change between Debian releases) are hardcoded.
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates \
+    && savedAptMark="$(apt-mark showmanual)" \
+    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) mbstring xml xmlwriter zip gd mysqli pdo pdo_mysql \
-    && apt-get purge -y --auto-remove libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libonig-dev libxml2-dev \
+    && docker-php-ext-install -j$(nproc) zip gd intl mysqli pdo_mysql \
+    && apt-mark auto '.*' > /dev/null \
+    && apt-mark manual $savedAptMark > /dev/null \
+    && find /usr/local/lib/php/extensions -type f -name '*.so' -exec ldd '{}' ';' \
+        | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
+        | sort -u | xargs -r dpkg-query --search | cut -d: -f1 | sort -u | xargs -r apt-mark manual \
+    && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
     && rm -rf /var/lib/apt/lists/*
 
 RUN a2enmod rewrite \
