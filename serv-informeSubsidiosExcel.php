@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
@@ -16,7 +25,7 @@
         array_push($datos, $princ);
     }
 
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -29,8 +38,8 @@
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
                 'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -42,11 +51,11 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	
 	// $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 	// $objPHPExcel->setActiveSheetIndex(0)
@@ -72,15 +81,15 @@
         $objFont=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getFont();
         $objFont->setName('Courier New');
         $objFont->setBold(true);
-        $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-        $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+        $objFont->setUnderline(Font::UNDERLINE_SINGLE);
+        $objFont->getColor()->setARGB( Color::COLOR_BLACK);
         $objAlign=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getAlignment(); 
-        $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-        $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+        $objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $objAlign->setVertical(Alignment::VERTICAL_CENTER);
         $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$i")	
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('A6E5F3');
         $i++;
@@ -100,14 +109,14 @@
 
         for ($y=0; $y < $cont2; $y++) { 
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", $datos[$x][1][$y][0], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $datos[$x][1][$y][1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $datos[$x][1][$y][2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $datos[$x][1][$y][3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $datos[$x][1][$y][4], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $datos[$x][1][$y][5], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("G$i", $datos[$x][1][$y][6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("H$i", $datos[$x][1][$y][7], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", $datos[$x][1][$y][0], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $datos[$x][1][$y][1], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $datos[$x][1][$y][2], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $datos[$x][1][$y][3], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $datos[$x][1][$y][4], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $datos[$x][1][$y][5], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("G$i", (float) $datos[$x][1][$y][6], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("H$i", (float) $datos[$x][1][$y][7], DataType :: TYPE_NUMERIC);
 
             $i++;
         }
@@ -127,6 +136,6 @@
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="reporteSubsidios.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
