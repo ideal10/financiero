@@ -632,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['salbasico'] = 0;
 		}
 		if (($_POST['diasn'] != '') && ($_POST['diasn'] != 0) && ($_POST['salbasico'] != 0)) {
-			$_POST['valdias'] = round(($_POST['salbasico'] / 30) * $_POST['diasn'], 0, PHP_ROUND_HALF_DOWN);
+			$_POST['valdias'] = round(($_POST['salbasico'] / 30) * $_POST['diasn'], 0, \RoundingMode::HalfTowardsZero);
 		} else if (($_POST['variablepago'] == '01') || $_POST['variablepago'] == '04' || $_POST['variablepago'] == '05') {
 			$_POST['valdias'] = 0;
 		}

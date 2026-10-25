@@ -14,11 +14,10 @@
      * A partir de ese momento solo se identifica por la llave.
      */
     class Navegacion{
-        private $con;
         private $llavesProcesadas = [];
 
-        public function __construct($con){
-            $this->con = $con;
+        public function __construct(private $con)
+        {
         }
 
         public function update(){

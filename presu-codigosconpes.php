@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_bd();
 		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "INSERT INTO presuingresoconpes (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S')";
+			$sqlr = "INSERT INTO presuingresoconpes (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipo]' ,'S')";
 			//echo "sqlr:".$sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

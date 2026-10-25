@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
                             $aux = $iter;
                             $iter = $iter2;
                             $iter2 = $aux;
-                        } else if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00') {
+                        } else if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || !str_starts_with($_POST['cuenta'], '2.3') || $_POST['destino'] != '00') {
                             $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
                             $con2 = $con + $_POST['numpos'];
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
                         $aux = $iter;
                         $iter = $iter2;
                         $iter2 = $aux;
-                    } else if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || substr($_POST['cuenta'], 0, 3) != '2.3' || $_POST['destino'] != '00') {
+                    } else if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || !str_starts_with($_POST['cuenta'], '2.3') || $_POST['destino'] != '00') {
                         $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
                         $con2 = $con + $_POST['numpos'];

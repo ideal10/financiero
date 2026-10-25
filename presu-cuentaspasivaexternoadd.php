@@ -860,7 +860,7 @@ date_default_timezone_set("America/Bogota");
 
 	if ($_POST['oculto'] == 2) {
 		$fec = date("d/m/Y");
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec, $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fec, $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 	?>
 
@@ -909,7 +909,7 @@ date_default_timezone_set("America/Bogota");
 
 			switch ($_POST['clasificacion']) {
 				case 'funcionamiento':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,`sidefclas`, `sidefrecur`, `sideforigen`, `sidefdest`, `sideftercero`, `sidefgasto`, `sidefgastofin`, `sidefdep`, `sideffondos`, `futcodfun`, `futdependencias`, `futfuentefunc`,`codconcepago`,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion,regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . utf8_decode($_POST['descripcion']) . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]',',$_POST[futcodfun]','$_POST[futdependencia]','$_POST[futfuentefunc]','$_POST[concepago]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,`sidefclas`, `sidefrecur`, `sideforigen`, `sidefdest`, `sideftercero`, `sidefgasto`, `sidefgastofin`, `sidefdep`, `sideffondos`, `futcodfun`, `futdependencias`, `futfuentefunc`,`codconcepago`,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion,regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . mb_convert_encoding($_POST['descripcion'], 'ISO-8859-1') . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]',',$_POST[futcodfun]','$_POST[futdependencia]','$_POST[futfuentefunc]','$_POST[concepago]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 
 				case 'deuda':

@@ -810,7 +810,7 @@ date_default_timezone_set("America/Bogota");
 	</section>
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
-	<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v=<?= rand() ?>"></script>
+	<script type="module" src="presupuesto_ccpet/registroContrato/js/registro_functions.js?v=<?= random_int(0, mt_getrandmax()) ?>"></script>
 </body>
 
 </html>

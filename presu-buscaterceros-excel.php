@@ -72,7 +72,7 @@
 	
 
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Item'),utf8_encode('Razon Social'),'Primer apellido',utf8_encode('Segundo apellido'),utf8_encode('Primer nombre'),utf8_encode('Segundo nombre'),utf8_encode('Documento')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Item', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Razon Social', 'UTF-8', 'ISO-8859-1'),'Primer apellido',mb_convert_encoding('Segundo apellido', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Primer nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Segundo nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Documento', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 
 	if (count($_POST['item'])>0) {

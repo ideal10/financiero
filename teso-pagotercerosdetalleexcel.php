@@ -24,7 +24,7 @@ require('comun.inc');
                 RETENCIONES E INGRESOS PARA TERCEROS
             </td>
         </tr>";
-	if(substr($_POST['ddescuentos'][0],0,1)!='I')
+	if(!str_starts_with($_POST['ddescuentos'][0], 'I'))
 	{
 		echo "<tr>
                 <td style='color:#000000; font-weight:bold;'>NOMBRE</td>
@@ -81,7 +81,7 @@ require('comun.inc');
             $baseTotalRete = 0;
 		}
 
-		if(substr($_POST['ddescuentos'][$x],0,1)!='I')
+		if(!str_starts_with($_POST['ddescuentos'][$x], 'I'))
 		{
 			printf($ft,$_POST['mdndescuentos'][$x],$_POST['mdtercero'][$x],$_POST['mdnomtercero'][$x],$_POST['mnbancos'][$x],'No. '.$_POST['mctanbancos'][$x],$_POST['mdctas'][$x],$_POST['mddesvalores'][$x]);
 		}

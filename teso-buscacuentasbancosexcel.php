@@ -71,7 +71,7 @@
 	
 
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Nit Tercero'),utf8_encode('Razon Social'),'Cuenta',utf8_encode('Cuenta Contable'),utf8_encode('Estado'),utf8_encode('Tipo cuenta')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Nit Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Razon Social', 'UTF-8', 'ISO-8859-1'),'Cuenta',mb_convert_encoding('Cuenta Contable', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tipo cuenta', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 
 	if (count((array) $_POST['nitercero'])>0) {

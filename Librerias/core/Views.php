@@ -2,7 +2,7 @@
     class Views{
         private $viewFile;
         public function getView($controller,$view,$data="",$manual=false){
-            $controller = get_class($controller);//Obtiene la clase del controlador
+            $controller = $controller::class;//Obtiene la clase del controlador
 			if($manual){
 				$view = "Vistas/".$view.".php";
 			}else{

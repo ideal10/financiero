@@ -3685,7 +3685,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -3782,7 +3782,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -3909,7 +3909,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						if (!empty($_POST['fechat'])) {
 							$pos = strpos($_POST['fechat'], "-");
 							if ($pos === false) {
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechat'], $fecha);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechat'], $fecha);
 								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							} else {
 								$fechaf = $_POST['fechat'];
@@ -3921,7 +3921,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						if (!empty($_POST['fechatb'])) {
 							$pos = strpos($_POST['fechatb'], "-");
 							if ($pos === false) {
-								ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechatb'], $fecha1);
+								preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechatb'], $fecha1);
 								$fechaf1 = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
 							} else {
 								$fechaf1 = $_POST['fechatb'];

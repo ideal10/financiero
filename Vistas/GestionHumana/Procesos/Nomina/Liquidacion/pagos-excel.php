@@ -587,7 +587,7 @@
         for ($i=0; $i < $totalFilas ; $i++) {
 
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_values(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false))[0];
+            $arrFilaEmpleado = array_first(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")));
 
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
@@ -613,7 +613,7 @@
             for ($j=0; $j < $totalColumnas; $j++) {
 
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,fn($e) => $e['tipo_pago'] === $columna && $e['valor_neto'] != 0))[0];
+                $arrColumnaEmpleado = array_first(array_filter($data,fn($e) => $e['tipo_pago'] === $columna && $e['valor_neto'] != 0));
                 $arrColumnaValor = array_values(array_filter($data,fn($e) => $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0));
                 
                 $valorTotal = 0;
@@ -637,7 +637,7 @@
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
                 $columna = $arrColumnasNominaDesc[$j];
-                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,fn($e) => $e['tipo_retencion'] === $columna))[0];
+                $arrColumnaEmpleado = array_first(array_filter($arrDescuentos,fn($e) => $e['tipo_retencion'] === $columna));
                 $arrColumnaValor = array_values(array_filter($arrDescuentos,fn($e) => $e['tipo_retencion'] === $columna && $fila === $e['tercero']));
                 
                 //Se valida cuando hay varios valores del mismo descuento

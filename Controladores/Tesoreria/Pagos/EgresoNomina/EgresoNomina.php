@@ -238,7 +238,7 @@
                 $data['tipo_egreso'] = $intTipoEgreso;
                 $data['titulo_pagina'] = $strTitulo;
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] =$strNombreArchivo.rand()*1000;
+                $data['nombre_archivo'] =$strNombreArchivo.random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $this->model->selectDatos($intId,$intTipoEgreso);
                 $this->view->getView($this,"teso-egreso-nomina-pdf-ver",$data);
             }else{
@@ -264,7 +264,7 @@
                 }
                 $data['titulo_pagina'] = $strTitulo;
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] =$strNombreArchivo.rand()*1000;
+                $data['nombre_archivo'] =$strNombreArchivo.random_int(0, mt_getrandmax())*1000;
                 $this->view->getView($this,"teso-egreso-nomina-excel-buscar",$data);
             }else{
                 header("location: ".URL);
@@ -428,16 +428,16 @@
 
                 if($intTipoEgreso == 2){
                     $arrVariablesPara = getVariablesParafiscales();
-                    $arrPensionEmpresa = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"))[0];
-                    $arrPensionEmpleado = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleado']))[0];
-                    $arrSaludEmpresa = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']))[0];
-                    $arrSaludEmpleado = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleado']))[0];
-                    $arrCcf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']))[0];
-                    $arrArl = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']))[0];
-                    $arrIcbf = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']))[0];
-                    $arrSena = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']))[0];
-                    $arrEsap = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']))[0];
-                    $arrInst = array_values(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']))[0];
+                    $arrPensionEmpresa = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"));
+                    $arrPensionEmpleado = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleado']));
+                    $arrSaludEmpresa = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']));
+                    $arrSaludEmpleado = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleado']));
+                    $arrCcf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']));
+                    $arrArl = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']));
+                    $arrIcbf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']));
+                    $arrSena = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']));
+                    $arrEsap = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']));
+                    $arrInst = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']));
                 }
 
                 foreach ($arrTerceros as $tercero) {

@@ -167,7 +167,7 @@
 		$sqlr01="SELECT nombre FROM servbarrios WHERE id='$row[4]'";
 		$res01=mysql_query($sqlr01,$linkbd);
 		$row01 =mysql_fetch_row($res01);
-		$barrio=utf8_encode($row01[0]);
+		$barrio=mb_convert_encoding($row01[0], 'UTF-8', 'ISO-8859-1');
 		$sqlr01="SELECT tipo, descripcion FROM servestratos WHERE id='$row[5]'";
 		$res01=mysql_query($sqlr01,$linkbd);
 		$row01 =mysql_fetch_row($res01);
@@ -187,8 +187,8 @@
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A".$i, str_pad($row[0],10,"0", STR_PAD_LEFT), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D".$i,$row[3], PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[1]));
-    	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($row[2]));
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1'));
+    	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,mb_convert_encoding($row[2], 'UTF-8', 'ISO-8859-1'));
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$estrato);
     	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[6]);
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$row[7]);
