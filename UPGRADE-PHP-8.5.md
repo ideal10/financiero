@@ -33,7 +33,9 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `fix(docker): log PHP warnings in production…` | Deploy `php.ini`: `display_errors=Off`, logs `E_ALL & ~E_DEPRECATED`. |
 | `build(docker): install Node.js 24 LTS…` | Dev image off the end-of-life Node.js 20. |
 | `chore: remove the committed archivosfacsp/composer.phar` | 1.9 MB Composer binary. |
-| `fix: replace the deprecated strftime()…` | The 5 live files now use `mesletras()`/`date()`, which also fixes English month names in Spanish text. |
+| `fix: replace the deprecated strftime()…` | The live files now use `mesletras()`/`date()`, which also fixes English month names in Spanish text. |
+| `build(docker): install the intl extension…` | `NumberFormatter` in `Librerias/core/Helpers.php` works in both images. |
+| `chore: remove the unused teso-ams-pdf_factura_masivas.php` | Unreferenced dead page. |
 
 ## Blockers
 
@@ -160,9 +162,6 @@ Static tools cannot find these; they need the app exercised on PHP 8.5:
 
 ## Configuration
 
-- Neither image installs the `intl` extension, but
-  `Librerias/core/Helpers.php` and `teso-ams-pdf_factura_masivas.php` use
-  `NumberFormatter`, which fails with `Class "NumberFormatter" not found`.
 - The deploy workflow now publishes `ghcr.io/ideal10/financiero:main`; staging
   must pull that tag instead of `feat-ams-api`.
 - financiero has no automated tests. Before deploying, smoke-test at least
