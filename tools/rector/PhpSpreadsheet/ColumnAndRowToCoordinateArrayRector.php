@@ -24,7 +24,8 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
  *
  * A call is left alone, for review by hand, when its arguments do not map
  * one to one: the $returnCell/$createIfNotExists flags PhpSpreadsheet
- * dropped, or a setter relying on PHPExcel's default value/data type.
+ * dropped, or a setter relying on PHPExcel's default value. A missing data
+ * type is added by ExplicitStringDataTypeRector.
  */
 final class ColumnAndRowToCoordinateArrayRector extends AbstractRector
 {
@@ -36,7 +37,7 @@ final class ColumnAndRowToCoordinateArrayRector extends AbstractRector
      */
     private const array METHODS = [
         'setCellValueByColumnAndRow' => ['setCellValue', 2, 1, 1],
-        'setCellValueExplicitByColumnAndRow' => ['setCellValueExplicit', 2, 2, 2],
+        'setCellValueExplicitByColumnAndRow' => ['setCellValueExplicit', 2, 1, 2],
         'getCellByColumnAndRow' => ['getCell', 2, 0, 0],
         'getStyleByColumnAndRow' => ['getStyle', 4, 0, 0],
         'mergeCellsByColumnAndRow' => ['mergeCells', 4, 0, 0],
