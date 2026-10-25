@@ -38,7 +38,6 @@ return RectorConfig::configure()
         __DIR__.'/almacen',
         __DIR__.'/ams',
         __DIR__.'/api',
-        __DIR__.'/archivosfacsp',
         __DIR__.'/contabilidad_vue',
         __DIR__.'/contratacion',
         __DIR__.'/css',
