@@ -121,7 +121,7 @@ ini_set('max_execution_time', 7200);
 								$_POST['periodo'] = $row[3];
 								$_POST['cc'] = $row[6];
 								$_POST['diasperiodo'] = $row[4];
-								ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1], $fecha);
+								preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[1], $fecha);
 								$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 								$_POST['fecha'] = $fechaf;
 								$_POST['fechafi'] = $row[1];
@@ -1358,7 +1358,7 @@ ini_set('max_execution_time', 7200);
 			mysql_query($sqlr, $linkbd);
 			$sqlr = "DELETE FROM comprobante_det WHERE numerotipo='$id' AND tipo_comp='4'";
 			mysql_query($sqlr, $linkbd);
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $_POST['vigenomi']);
 			if ($_POST['causacion'] != '2') {

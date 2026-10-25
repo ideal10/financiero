@@ -119,7 +119,7 @@ if (! function_exists('ams_require_inbound_token')) {
             ?? (function_exists('getallheaders') ? (getallheaders()['Authorization'] ?? '') : '')
             ?? '';
 
-        if (strncmp($header, 'Bearer ', 7) !== 0) {
+        if (!str_starts_with($header, 'Bearer ')) {
             http_response_code(401);
             echo json_encode(['error' => 'Missing bearer token']);
             exit;

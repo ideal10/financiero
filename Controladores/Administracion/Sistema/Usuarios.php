@@ -439,10 +439,10 @@
             $arrPrueba =[false,false,false];
             $arrResponse = [
                 "data"=>$request,
-                "r"=>array_every($request,function($e){return $e['r'];}),
-                "w"=>array_every($request,function($e){return $e['w'];}),
-                "u"=>array_every($request,function($e){return $e['u'];}),
-                "d"=>array_every($request,function($e){return $e['d'];}),
+                "r"=>array_all($request,fn($e) => $e['r']),
+                "w"=>array_all($request,fn($e) => $e['w']),
+                "u"=>array_all($request,fn($e) => $e['u']),
+                "d"=>array_all($request,fn($e) => $e['d']),
             ];
             return $arrResponse;
         }

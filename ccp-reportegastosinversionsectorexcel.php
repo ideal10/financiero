@@ -87,8 +87,8 @@
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$posi", $ii, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$posi", round ($listasumcsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$posi", round ($listasumssf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("H$posi", round ($listasumcsf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$posi", round ($listasumssf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
@@ -98,8 +98,8 @@
 		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listafuente[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listarubro[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", round ($listacsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("F$i", round ($listacsf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		
 		$i++;

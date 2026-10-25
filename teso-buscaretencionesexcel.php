@@ -54,7 +54,7 @@ while ($row =mysql_fetch_row($resp)){
         $estado="INACTIVO";
     }
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[1]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[2]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($row[2], 'UTF-8', 'ISO-8859-1'));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$Tipo);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$estado);
     

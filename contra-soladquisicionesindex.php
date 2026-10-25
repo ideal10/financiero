@@ -2787,7 +2787,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -2885,7 +2885,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";

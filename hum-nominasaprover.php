@@ -460,7 +460,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				<?php
 				if ($_POST['oculto'] == 2) {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into humnomina_aprobado (id_nom,fecha,id_rp,persoaprobo,estado) values ($_POST[idliq],'$fechaf',$_POST[rp], '$_SESSION[usuario]', 'S')";
 					if (!mysql_query($sqlr, $linkbd)) {

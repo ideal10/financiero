@@ -171,12 +171,12 @@ date_default_timezone_set("America/Bogota");
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv";
 			$Descriptor1 = fopen($namearch, "w+");
 			$lista = ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'];
-			fputcsv($Descriptor1, $lista, ";");
+			fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			while ($row1 = mysqli_fetch_row($resp1)) {
 				$ntercero = buscatercero($row1[4]);
 				unset($lista);
 				$lista = [$row1[0], $row1[6], $row1[2], $row1[4], $ntercero, number_format($row1[5], 2, ",", ""), $row1[7]];
-				fputcsv($Descriptor1, $lista, ";");
+				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
 			fclose($Descriptor1);
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {

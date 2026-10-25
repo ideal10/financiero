@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 			$cargo = $row[0];
 			$dependencia = $row[1];
 			$_POST['codigo'] = selconsecutivo('almreservas', 'codigo');
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "INSERT INTO almreservas (codigo,fecha,solicitante,dependencia,cargo,estado,detalle) VALUES ('$_POST[codigo]','$fechaf', '$_SESSION[cedulausu]','$dependencia','$cargo','ENT','$_POST[detalleres]')";
 			if (!mysql_query($sqlr, $linkbd)) {

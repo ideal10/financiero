@@ -470,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "UPDATE acti_tipo_cab SET nombre='$_POST[nombre]',deprecia='$_POST[deprecia2]',anios_depreciacion='$_POST[agedep]' WHERE id='$_POST[numero]'";
 

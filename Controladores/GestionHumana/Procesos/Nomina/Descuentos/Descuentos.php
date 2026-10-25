@@ -79,7 +79,7 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['titulo_pagina'] = "PLANTILLA DESCUENTOS DE NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="plantilla_descuentos_nomina_".rand()*1000;
+                $data['nombre_archivo'] ="plantilla_descuentos_nomina_".random_int(0, mt_getrandmax())*1000;
                 $this->view->getView($this,"descuentos-plantilla",$data);
             }else{
                 header("location: ".URL);
@@ -243,7 +243,7 @@
                     $strVariableRetencion = replaceChar(strClean($sheet->getCell("E$i")->getValue()));
                     $variablePago = replaceChar(strClean($sheet->getCell("F$i")->getValue()));
                     $strDescripcion = strtoupper(replaceChar(strClean($sheet->getCell("G$i")->getValue())));
-                    if($intContrato == "" || $intValorDeuda=="" || $intCuotas=="" || $strModoPago =="" || $strVariableRetencion =="" || $variablePago == "" || $strDescripcion==""){
+                    if($intContrato == 0 || $intValorDeuda==0.0 || $intCuotas==0 || $strModoPago =="" || $strVariableRetencion =="" || $variablePago == "" || $strDescripcion==""){
                         array_push($errores,[
                             "fila"=>$i,
                             "contrato"=>$intContrato,
@@ -256,7 +256,7 @@
                     }else{
                         $arrCuotas = [];
                         $strFecha = $objFecha->format("Y-m-d");
-                        $strTercero = array_values(array_filter($arrContratos,fn($e) => $intContrato == $e['codigo']))[0]['tercero'];
+                        $strTercero = array_first(array_filter($arrContratos,fn($e) => $intContrato == $e['codigo']))['tercero'];
                         $intValorCuota = round($intValorDeuda/$intCuotas);
                         for ($j=0; $j < $intCuotas ; $j++) { 
                             $mes = clone $objFecha;

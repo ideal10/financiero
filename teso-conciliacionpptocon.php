@@ -442,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 				for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 					$tm = strlen($_POST['ddescuentos'][$x]);
 					//********** RETENCIONES *********
-					if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+					if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
 						$sqlr = "select distinct tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor), tesoegresos.banco, tesoegresos.cuentabanco from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' and tesoordenpago.vigencia='" . $_SESSION['vigencia'] . "' and tesoordenpago_retenciones.id_retencion='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden GROUP BY tesoegresos.banco, tesoegresos.cuentabanco";
 						$res = mysql_query($sqlr, $linkbd);
 						// echo "<br> - ".$sqlr;  		
@@ -470,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					// echo "<br>cccc".count($_POST[mddescuentos]);		 
 					//****** INGRESOS *******
-					if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+					if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 						$sqlr = "select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and tesorecaudos.vigencia='" . $_SESSION['vigencia'] . "' and tesorecaudos_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
 						$res = mysql_query($sqlr, $linkbd);
 						// echo "<br> - ".$sqlr;

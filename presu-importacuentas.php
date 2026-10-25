@@ -40,7 +40,7 @@ if (@$_POST['import'] == 1) {
     $cod = 1;
     for ($row = 3; $row <= $highestRow; $row++) {
         $val1 = $sheet->getCell("A" . $row)->getValue();
-        $val2 = utf8_decode($sheet->getCell("B" . $row)->getValue());
+        $val2 = mb_convert_encoding($sheet->getCell("B" . $row)->getValue(), 'ISO-8859-1');
         $val3 = $sheet->getCell("C" . $row)->getValue();
         $val4 = $sheet->getCell("D" . $row)->getValue();
         $val5 = $sheet->getCell("E" . $row)->getValue();

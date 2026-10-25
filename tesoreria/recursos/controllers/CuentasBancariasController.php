@@ -74,7 +74,7 @@
                         array_push($arrData,[
                             "tipo"=>$e['tipo'],
                             "cuenta_bancaria"=>$e['ncuentaban'],
-                            "cuenta"=>array_values(array_filter($arrCuentas,fn($f) => $f['codigo']==$e['cuenta']))[0]
+                            "cuenta"=>array_first(array_filter($arrCuentas,fn($f) => $f['codigo']==$e['cuenta']))
                         ]);
                     }
                     $arrResponse = ["status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"),"terceros"=>getTerceros(),

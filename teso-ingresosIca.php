@@ -765,11 +765,11 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['nombre'] != "") {
 			$nr = "1";
 			if ($_POST['terceros'] != '') {
-				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S','1')";
+				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipo]' ,'S','1')";
 			} elseif ($_POST['regalias'] != '') {
-				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S','R')";
+				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipo]' ,'S','R')";
 			} else {
-				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S','')";
+				$sqlr = "INSERT INTO tesoingresos_ica (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipo]' ,'S','')";
 				//echo $sqlr;
 			}
 			//echo "sqlr:".$sqlr;

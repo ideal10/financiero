@@ -1,7 +1,6 @@
 <?php
 
 
-    require_once './Librerias/vendor/autoload.php';
     require './vendor/autoload.php';
 
     use AMS\PropertyTax;

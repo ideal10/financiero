@@ -13,13 +13,13 @@
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $con->select_all($sql);
             return [
-                "salud_empresa"=>array_values(array_filter($request,fn($e) => $e['codigo']==26))[0],
-                "pension_empresa"=>array_values(array_filter($request,fn($e) => $e['codigo']==25))[0],
-                "aporte_ccf"=>array_values(array_filter($request,fn($e) => $e['codigo']==28))[0],
-                "aporte_sena"=>array_values(array_filter($request,fn($e) => $e['codigo']==31))[0],
-                "aporte_icbf"=>array_values(array_filter($request,fn($e) => $e['codigo']==30))[0],
-                "aporte_inst"=>array_values(array_filter($request,fn($e) => $e['codigo']==33))[0],
-                "aporte_esap"=>array_values(array_filter($request,fn($e) => $e['codigo']==32))[0],
+                "salud_empresa"=>array_first(array_filter($request,fn($e) => $e['codigo']==26)),
+                "pension_empresa"=>array_first(array_filter($request,fn($e) => $e['codigo']==25)),
+                "aporte_ccf"=>array_first(array_filter($request,fn($e) => $e['codigo']==28)),
+                "aporte_sena"=>array_first(array_filter($request,fn($e) => $e['codigo']==31)),
+                "aporte_icbf"=>array_first(array_filter($request,fn($e) => $e['codigo']==30)),
+                "aporte_inst"=>array_first(array_filter($request,fn($e) => $e['codigo']==33)),
+                "aporte_esap"=>array_first(array_filter($request,fn($e) => $e['codigo']==32)),
             ];
         }
 

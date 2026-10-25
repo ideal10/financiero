@@ -1192,7 +1192,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								<td><input type="number" name="id37p" id="id37p" min="0" max="100" step="any" value="<?php echo $_POST['id37p'] ?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2; ?> />%</td>
 							</tr>
 							<?php
-							$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, PHP_ROUND_HALF_UP);
+							$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, \RoundingMode::HalfAwayFromZero);
 							?>
 							<tr>
 								<td class="tamano01" style="width:50%;">.: TOTAL A PAGAR:</td>
@@ -1325,7 +1325,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										$_POST['id34'] = $_POST['saldofavor'] = $sumtotal;
 										$_POST['id33'] = $_POST['id35'] = 0;
 									}
-									$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, PHP_ROUND_HALF_UP);
+									$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, \RoundingMode::HalfAwayFromZero);
 									$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38'] + $_POST['id39'];
 									echo " 
 												<script>

@@ -148,7 +148,7 @@
                     $strDocumento = $nov['documento'];
                     $strMes = $nov['mes'];
                     
-                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,fn($e) => $e['documento'] == $strDocumento))[0]['porcentaje_fijo'];
+                    $porcentajeFijo = array_first(array_filter($arrPorcentajes,fn($e) => $e['documento'] == $strDocumento))['porcentaje_fijo'];
     
                     $dependiente = array_values(array_filter($arrRetencionesGen,fn($e) => $e['documento'] == $strDocumento));
                     $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
@@ -156,7 +156,7 @@
                     $arrVariables = [];
 
                     foreach ($arrNovDet as $det) {
-                        if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                        if(!str_contains($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") && !str_contains($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA")){
                             array_push($arrVariables,["codigo"=>$det['tipo'],"nombre"=>$det['nombre']]);
                         }
                         if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}

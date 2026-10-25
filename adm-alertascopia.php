@@ -151,7 +151,7 @@ titlepag();
 					$fechad = $_POST['fechau'][$x];
 				else
 					$fechad = $_POST['fecha'];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechad, $fechas);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $fechad, $fechas);
 				// $fechad=$fechas[3]."-".$fechas[2]."-".$fechas[1];
 				$sqlr = "insert into dominios (dominios.valor_inicial,dominios.valor_final,dominios.NOMBRE_DOMINIO) values ('$fechan','" . $_POST['id'][$x] . "','ALERTA_USUARIOS')";
 				if (!mysqli_query($linkbd, $sqlr)) {
@@ -188,7 +188,7 @@ titlepag();
 				$co2 = "saludo2";
 				while ($r = mysqli_fetch_row($resp)) {
 					$idf += 1;
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[2], $fecha);
+					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $r[2], $fecha);
 					$fechab = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$chk = "";
 					$esta = buscadominio("ALERTA_USUARIOS", $r[0]);

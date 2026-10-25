@@ -1868,7 +1868,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Tamaño") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Tamaño", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -2140,7 +2140,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -2237,7 +2237,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <tr>
                                                 <td class='titulos2'>Nombre</td>
                                                 <td class='titulos2'>Ruta</td>
-                                                <td class='titulos2'>" . utf8_decode("Descripcion") . "</td>
+                                                <td class='titulos2'>" . mb_convert_encoding("Descripcion", 'ISO-8859-1') . "</td>
                                                 <td class='titulos2'></td>
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
@@ -2347,7 +2347,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					$solicitantesave = $solicitantesave . "-" . $_POST['sdocumento'][$x];
 				}
 			}
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechat'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechat'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "UPDATE contrasoladquisiciones SET objeto='$_POST[nadquisicion]', codsolicitante='$solicitantesave',codproductos='$productosave',valortotal='$_POST[cuentagas]',activo='$cfinaliza',numproductos='$totalproductos', valunitariop='$tvaloresuni',coddestcompra='$_POST[destcompra]' WHERE codsolicitud='$_POST[codid]' ";
 			mysql_query($sqlr, $linkbd);

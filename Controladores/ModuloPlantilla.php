@@ -140,7 +140,7 @@
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "RECIBO LIQUIDACIÓN DE TRÁMITE";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
-                $data['nombre_archivo'] ="recibo_liquidacion_recaudo_".rand()*1000;
+                $data['nombre_archivo'] ="recibo_liquidacion_recaudo_".random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $this->model->selectEdit($params);
                 $this->view->getView($this,"modulo-plantilla-pdf-ver",$data);
             }else{
@@ -152,7 +152,7 @@
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "REPORTE LIQUIDACIÓN DE TRÁMITES";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
-                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $_POST['data'];
                 $this->view->getView($this,"modulo-plantilla-pdf-buscar",$data);
             }else{
@@ -164,7 +164,7 @@
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "REPORTE LIQUIDACIÓN DE TRÁMITES";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
-                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_liquidacion_tramites_".random_int(0, mt_getrandmax())*1000;
                 $data['data'] = $_POST['data'];
                 $this->view->getView($this,"modulo-plantilla-excel-buscar",$data);
             }else{
@@ -199,9 +199,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 101))[0];
+                        $arrData['recibo'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 101));
                         if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == 301))[0];
+                            $arrData['reversado'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 301));
                         }
                         $arrResponse = [
                             "status"=>true,

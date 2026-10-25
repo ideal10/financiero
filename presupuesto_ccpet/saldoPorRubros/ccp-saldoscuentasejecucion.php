@@ -44,7 +44,7 @@
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
 
-            if(substr($row['cuenta'],0,3) != '2.3'){
+            if(!str_starts_with($row['cuenta'], '2.3')){
                 $rubro = $row['cuenta'];
                 $nombreRubro = buscacuentaccpetgastos($row['cuenta'], $maxVersion);
             }else{

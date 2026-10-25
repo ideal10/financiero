@@ -69,7 +69,7 @@
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST['empleados'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", mb_convert_encoding($_POST['empleados'][$ii], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['docempleados'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("D$i", round($_POST['basico'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $_POST['dias'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

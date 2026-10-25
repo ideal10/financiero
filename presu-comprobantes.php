@@ -531,7 +531,7 @@ date_default_timezone_set("America/Bogota");
 	//	echo "oc: ".$_POST[oculto];
 	if ($_POST['oculto'] == '3') {
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		//echo "F: ".$fechaf;
 		$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
@@ -544,7 +544,7 @@ date_default_timezone_set("America/Bogota");
 			if ($rt[0] == 'N') //**** validacion tipo comprobante
 			{
 				//rutina de guardado cabecera	
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 				$sqlr = "select count(*) from pptocomprobante_cab where tipo_comp=$_POST[tipocomprobantep] and numerotipo=$_POST[ncomp]";

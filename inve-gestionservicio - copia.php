@@ -1218,7 +1218,7 @@ date_default_timezone_set("America/Bogota");
 				$cfinaliza = 0;
 			}
 			$linkbd = conectar_bd();
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			if ($_POST['estsemaforo1'] == "1") {
 				$sqlr = "insert into contraprocesos (idproceso,fecha,vigencia,objeto,modalidad,submodalidad,clasecontrato,nomproyecto,contrato,solicita,dependencia,estado,codsolicitud, activo)values('$_POST[nproceso]','$fechaf','$_POST[vigencia]','$_POST[concepto]','$_POST[modalidad]','$_POST[smodalidad]','$_POST[clasecontrato]','','','','','S','$_POST[solcompra]','$cfinaliza')";
@@ -1300,17 +1300,17 @@ date_default_timezone_set("America/Bogota");
 							$cfinalizac = 0;
 						}
 						$totalplazo = $_POST['plazoo1'] . "/" . $_POST['plazoo2'];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechareg'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechareg'], $fecha);
 						$fecharegf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechai'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechai'], $fecha);
 						$fechaif = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechat'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechat'], $fecha);
 						$fechatf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechasus'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechasus'], $fecha);
 						$fechasusf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechal'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechal'], $fecha);
 						$fechalf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechacto'], $fecha);
+						preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechacto'], $fecha);
 						$fechactof = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						if ($_POST['estsemaforo3'] == "1") {
 							$sqlr = "INSERT INTO contracontrato (id_contrato,numcontrato,vigencia,fecha_registro,rp,contratista,supervisor, valor_contrato,modalidad,submodalidad,tipo_contrato,num_pagos,objeto,realizo,reviso,firmo,regimen_contra,origenppto,fecha_suscripcion, tipo_vincu_super,plazo_ejecu,numero_unidades,anticipo,valor_anticipo,fiducia_anticipo,fecha_inicio,fecha_terminacion,publi_secop, num_acto,fecha_acto,codsolicitud,fechaliquidacion,activo) VALUES ('$_POST[nproceso]','$_POST[ncontra]','$_POST[vigcontra]', '$fecharegf','$_POST[nregpresu]','$_POST[idcontratista]','$_POST[tercero]','$_POST[valcontrao]','$_POST[modalidad]', '$_POST[smodalidad]','$_POST[clasecontrato]','$_POST[npagos]','$_POST[obcontra]','$_POST[realizado]','$_POST[revisado]', '$_POST[firmado]','$_POST[regcontra]','$_POST[origenppto]','$fechasusf','$_POST[tipvinsup]','$totalplazo','$_POST[nunidades]', '$_POST[anticipo]','$_POST[valantio]','$_POST[antificucia]','$fechaif','$fechatf','$_POST[codsecod]','$_POST[numacto]', '$fechactof','$solicompra','$fechalf','$cfinalizac')";
