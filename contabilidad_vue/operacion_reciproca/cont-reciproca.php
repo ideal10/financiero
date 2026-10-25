@@ -413,8 +413,8 @@
             ->setCellValueExplicit ("B$row", $data['nombre'], DataType :: TYPE_STRING)
             ->setCellValueExplicit ("C$row", $data['tercero'], DataType :: TYPE_STRING)
             ->setCellValueExplicit ("D$row", (float) $data['saldo'], DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$row", (float) $data['tipo'] == 0 ? $data['saldo_chip'] : 0, DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$row", (float) $data['tipo'] == 1 ? $data['saldo_chip'] : 0, DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("E$row", (float) ($data['tipo'] == 0 ? $data['saldo_chip'] : 0), DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$row", (float) ($data['tipo'] == 1 ? $data['saldo_chip'] : 0), DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
             if(strlen($data['comprobante'])<6){
                 $objPHPExcel-> getActiveSheet ()
