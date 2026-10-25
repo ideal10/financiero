@@ -25,7 +25,7 @@
 		return $codigo;
 	}
 
-	if($_SESSION['codigo_dominio']){
+	if($_SESSION['codigo_dominio'] ?? null){
 		$codigo_dominio = $_SESSION['codigo_dominio'];
 	} else {
 		$dominio_actual = $_SERVER['HTTP_HOST'];
