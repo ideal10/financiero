@@ -95,7 +95,7 @@ final class ExplicitNumericCastRector extends AbstractRector
             return null;
         }
 
-        $args[$position]->value = new Double($value, ['kind' => Double::KIND_FLOAT]);
+        $args[$position]->value = new Double(Operand::forCast($value), ['kind' => Double::KIND_FLOAT]);
 
         return $node;
     }

@@ -36,6 +36,6 @@ final class ColumnIndex
             return new Plus($zeroBased->left, new Int_($zeroBased->right->value + 1));
         }
 
-        return new Plus($zeroBased, new Int_(1));
+        return new Plus(Operand::forAddition($zeroBased), new Int_(1));
     }
 }
