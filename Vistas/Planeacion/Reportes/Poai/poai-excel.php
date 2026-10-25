@@ -1,4 +1,12 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+    use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -9,12 +17,12 @@
     $dataPoai = json_decode($data['data']['data_poai'], true);
     $arrColores = getColores();
 
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
     $objPHPExcel->getActiveSheet()->getStyle('A:X')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -57,11 +65,11 @@
         ->setCellValue('W3', 'Valor fuentes')
         ->setCellValue('X3', 'Total');
     // Forzar formato texto en la columna N (BPIN)
-    $objPHPExcel->getActiveSheet()->getStyle('N')->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_TEXT);
+    $objPHPExcel->getActiveSheet()->getStyle('N')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ($arrColores['primary']['hex']);
     $objPHPExcel-> getActiveSheet ()
@@ -83,17 +91,17 @@
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A3:X3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ($arrColores['blue_light']['hex']);
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -121,7 +129,7 @@
         ->setCellValue ("K$row", $item['indicador_producto'])
         ->setCellValue ("L$row", $item['nombre_indicador_producto'])
         ->setCellValue ("M$row", $item['unidad_medida'])
-        ->setCellValueExplicit ("N$row", $item['bpin_proyecto'], PHPExcel_Cell_DataType::TYPE_STRING)
+        ->setCellValueExplicit ("N$row", $item['bpin_proyecto'], DataType::TYPE_STRING)
         ->setCellValue ("O$row", $item['nombre_proyecto'])
         ->setCellValue ("P$row", $item['codigo_meta'])
         ->setCellValue ("Q$row", $item['nombre_meta'])
@@ -151,7 +159,7 @@
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue ("V$row", $fuentes_text)
         ->setCellValue ("W$row", $valores_text)
-        ->setCellValueExplicit ("X$row", $item['total_fuentes'], PHPExcel_Cell_DataType::TYPE_NUMERIC);
+        ->setCellValueExplicit ("X$row", (float) $item['total_fuentes'], DataType::TYPE_NUMERIC);
 
         // Activar ajuste de texto para mostrar saltos de línea en la celda
         $objPHPExcel->getActiveSheet()->getStyle("V$row")->getAlignment()->setWrapText(true);
@@ -190,6 +198,6 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strFileName.'.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
 ?>

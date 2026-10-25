@@ -1,4 +1,13 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
@@ -14,7 +23,7 @@
 	$listasumcsf=unserialize($_POST['lista_sumcsf']);
 	$listasumssf=unserialize($_POST['lista_sumssf']);
 	$linkbd=conectar_v7();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -31,27 +40,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:I2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -76,30 +85,30 @@
 		$objPHPExcel->getActiveSheet()->mergeCells("H$posi:H$fposi");
 		$objPHPExcel->getActiveSheet()->mergeCells("I$posi:I$fposi");
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("A$posi")->getAlignment();
-		$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+		$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("B$posi")->getAlignment();
-		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("H$posi")->getAlignment();
-		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("I$posi")->getAlignment();
-		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$posi", $ii, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$posi", round ($listasumcsf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$posi", round ($listasumssf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$posi", $ii, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$posi", (float) round ($listasumcsf[$ii],0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$posi", (float) round ($listasumssf[$ii],0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC);
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
 	for($ii=0;$ii<count ($listaproyecto);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listafuente[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listarubro[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", round ($listacsf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,\RoundingMode::HalfAwayFromZero), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listafuente[$ii]), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listarubro[$ii]), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", (float) round ($listacsf[$ii],0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", (float) round ($listassf[$ii],0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		
 		$i++;
@@ -123,7 +132,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Reporte Sectores.xlsx"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 

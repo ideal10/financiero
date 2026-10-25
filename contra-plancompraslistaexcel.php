@@ -67,8 +67,8 @@
         -> setRGB ('22C6CB');
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],

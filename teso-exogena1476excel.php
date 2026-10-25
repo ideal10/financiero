@@ -1,4 +1,9 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+
 
 
     require './vendor/autoload.php';
@@ -10,13 +15,13 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
+	$objReader = IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
 	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -95,28 +100,28 @@
 		-> setRGB ('000000');
 		$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A".$xy,  "1", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B".$xy, $rowt[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C".$xy, $request[$i]['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D".$xy, $rowt[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E".$xy, $rowt[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F".$xy, $rowt[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G".$xy, $rowt[4], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H".$xy, $rowt[5], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I".$xy, $request[$i]['direccion'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J".$xy, $rowf[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K".$xy, $rowf[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, $request[$i]['valor_avaluo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, round($valimp,0), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, $npm, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, $request[$i]['codigo_catastro'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, $request[$i]['matricula_inmobiliaria'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, $tipre, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, $destino, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, $request[$i]['total'], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, $porcentaje_participacion, PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("A".$xy,  "1", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B".$xy, $rowt[0], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C".$xy, $request[$i]['documento'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D".$xy, $rowt[1], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E".$xy, $rowt[2], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F".$xy, $rowt[3], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G".$xy, $rowt[4], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H".$xy, $rowt[5], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I".$xy, $request[$i]['direccion'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J".$xy, $rowf[0], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K".$xy, $rowf[1], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, $request[$i]['valor_avaluo'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, "0", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, round($valimp,0), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, $npm, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, $request[$i]['codigo_catastro'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, $request[$i]['matricula_inmobiliaria'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("R".$xy, "0", DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, $tipre, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, $destino, DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, $request[$i]['total'], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, $porcentaje_participacion, DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja
@@ -127,7 +132,7 @@
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 	header('Content-Disposition: attachment;filename="Formato Exogena 1476.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

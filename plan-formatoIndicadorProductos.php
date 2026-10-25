@@ -1,4 +1,10 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
 	header("Content-Type: text/html;charset=utf-8");
     require "comun.inc";
@@ -58,7 +64,7 @@
     $indicadoresResultado = $obj->indicadoresResultado();
     $ejesEstrategicos = $obj->ejesEstrategicos();
     $funcionarios = $obj->funcionarios();
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
 
     $objPHPExcel->createSheet(1);
     $objPHPExcel->createSheet(2);
@@ -67,8 +73,8 @@
     $objPHPExcel->getSheet(0)->getStyle('A:H')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -95,7 +101,7 @@
     $objPHPExcel->getSheet(0)
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ('C8C8C8');
     $objPHPExcel->getSheet(0)
@@ -109,20 +115,20 @@
     $objPHPExcel->getSheet(0)
     -> getStyle ('A1:H2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ('A3:H3')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel->getSheet(0)
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -139,7 +145,7 @@
     $objPHPExcel->getSheet(0)
         -> getStyle ("A3:H3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $objPHPExcel->getSheet(0)->getStyle("A3:H3")->getFont()->setBold(true);
@@ -161,8 +167,8 @@
     $objPHPExcel->getSheet(1)->getStyle('A:B')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -175,7 +181,7 @@
     $objPHPExcel->getSheet(1)
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ('C8C8C8');
     $objPHPExcel->getSheet(1)
@@ -189,20 +195,20 @@
     $objPHPExcel->getSheet(1)
     -> getStyle ('A1:A2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel->getSheet(1)
     -> getStyle ('A3:B3')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel->getSheet(1)
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -213,7 +219,7 @@
     $objPHPExcel->getSheet(1)
         -> getStyle ("A3:B3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $objPHPExcel->getSheet(1)->getStyle("A3:B3")->getFont()->setBold(true);
@@ -235,7 +241,7 @@
     $objPHPExcel-> getSheet(2)
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ('C8C8C8');
     $objPHPExcel-> getSheet(2)
@@ -249,20 +255,20 @@
     $objPHPExcel-> getSheet(2)
     -> getStyle ('A1:B2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getSheet(2)
     -> getStyle ('A3:B2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel-> getSheet(2)
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -273,7 +279,7 @@
     $objPHPExcel-> getSheet(2)
         -> getStyle ("A3:B3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $objPHPExcel->getSheet(2)->getStyle("A3:B3")->getFont()->setBold(true);
@@ -294,7 +300,7 @@
     $objPHPExcel-> getSheet(3)
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ('C8C8C8');
     $objPHPExcel-> getSheet(3)
@@ -308,20 +314,20 @@
     $objPHPExcel-> getSheet(3)
     -> getStyle ('A1:B2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getSheet(3)
     -> getStyle ('A3:B2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel-> getSheet(3)
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -332,7 +338,7 @@
     $objPHPExcel-> getSheet(3)
         -> getStyle ("A3:B3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $objPHPExcel->getSheet(3)->getStyle("A3:B3")->getFont()->setBold(true);
@@ -353,7 +359,7 @@
     $objPHPExcel-> getSheet(4)
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ('C8C8C8');
     $objPHPExcel-> getSheet(4)
@@ -367,20 +373,20 @@
     $objPHPExcel-> getSheet(4)
     -> getStyle ('A1:C2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getSheet(4)
     -> getStyle ('A3:C2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel-> getSheet(4)
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -392,7 +398,7 @@
     $objPHPExcel-> getSheet(4)
         -> getStyle ("A3:C3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
     $objPHPExcel->getSheet(4)->getStyle("A3:C3")->getFont()->setBold(true);
@@ -459,7 +465,7 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="formato_cargue_masivo_ind_producto.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
     die();
 

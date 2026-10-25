@@ -1,8 +1,17 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -19,27 +28,27 @@
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
 	$objFont->setBold(true);
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:R2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -68,24 +77,24 @@
 	for($ii=0;$ii<count ($_POST['cont']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", mb_convert_encoding($_POST['empleados'][$ii], 'UTF-8', 'ISO-8859-1'), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST['docempleados'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", round($_POST['basico'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("E$i", $_POST['dias'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("F$i", $_POST['diasn'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round($_POST['deveng'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", round($_POST['auxali'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", round($_POST['auxtrans'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", round($_POST['horas_ex'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", round($_POST['totaldev'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", round($_POST['salud'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("M$i", round($_POST['pension'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("N$i", round($_POST['fsoli'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("O$i", round($_POST['retefuen'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("P$i", round($_POST['otrasded'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("Q$i", round($_POST['totalded'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("R$i", round($_POST['netopag'][$ii]), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", mb_convert_encoding($_POST['empleados'][$ii], 'UTF-8', 'ISO-8859-1'), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", (float) $_POST['docempleados'][$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", (float) round($_POST['basico'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("E$i", (float) $_POST['dias'][$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("F$i", (float) $_POST['diasn'][$ii], DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", (float) round($_POST['deveng'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("H$i", (float) round($_POST['auxali'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", (float) round($_POST['auxtrans'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", (float) round($_POST['horas_ex'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", (float) round($_POST['totaldev'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", (float) round($_POST['salud'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", (float) round($_POST['pension'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", (float) round($_POST['fsoli'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", (float) round($_POST['retefuen'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", (float) round($_POST['otrasded'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", (float) round($_POST['totalded'][$ii]), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R$i", (float) round($_POST['netopag'][$ii]), DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		$i++;
 	}
@@ -119,7 +128,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="Reporte de Nomina.xlsx"');
 header('Cache-Control: max-age=0');
  
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 $objWriter->save('php://output');
 exit;
 

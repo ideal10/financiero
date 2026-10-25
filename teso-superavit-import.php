@@ -1,6 +1,12 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require_once __DIR__.'/vendor/autoload.php';
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -20,12 +26,12 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER); 
 
 	$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValue('A2', 'Cuenta')
@@ -46,7 +52,7 @@
 	header('Content-Disposition: attachment;filename="teso-superavit-import.xls"');
 	header('Cache-Control: max-age=0');
 
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 	$objWriter->save('php://output');
 exit;
 
