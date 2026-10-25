@@ -70,9 +70,9 @@ PhpSpreadsheet 5 and PHPWord 1.4.
 There is no maintained automated migration: `rector/rector-phpoffice`
 (`PHPOfficeSetList::PHPEXCEL_TO_PHPSPREADSHEET`, commented out in
 upstream/php82's config) was abandoned in 2022 and does not support Rector 2.
-Options: port its rules into a local Rector rule set, or migrate by hand,
-module by module. Watch the 0-based → 1-based column index change; it is the
-easiest to get wrong.
+Its job is done by the local rules in `tools/rector/PhpSpreadsheet/`, applied
+module by module; progress and the procedure are tracked in
+[PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md).
 
 ### 2. Bare-word array keys: done
 
