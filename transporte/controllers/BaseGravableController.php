@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/BaseGravableModel.php';
 
@@ -10,13 +17,13 @@
 
                 $intVigencia = intval($_POST['vigencia']);
                 $tmpfname = $_FILES['file']['tmp_name'];
-                $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                $excelReader = IOFactory::createReaderForFile($tmpfname);
                 $excelObj = $excelReader->load($tmpfname);
                 $sheet = $excelObj->getSheet(0);
                 $lastRow = $sheet->getHighestRow();
                 $lastColumnString = $sheet->getHighestColumn();
-                $startColumnInt = PHPExcel_Cell::columnIndexFromString("I");
-                $lastColumnInt = PHPExcel_Cell::columnIndexFromString($lastColumnString);
+                $startColumnInt = Coordinate::columnIndexFromString("I");
+                $lastColumnInt = Coordinate::columnIndexFromString($lastColumnString);
                 $arrData = [];
                 $strTipo = ucfirst(strtolower(replaceChar(strClean($sheet->getCell("B4")->getValue()))));
                 $tipo = $this->select("SELECT id FROM trans_caracterizacion_tipo WHERE nombre = '$strTipo'");
@@ -114,12 +121,12 @@
 
         public function getPlantilla(){
             if(!empty($_SESSION)){
-                $objPHPExcel = new PHPExcel();
+                $objPHPExcel = new Spreadsheet();
                 $objPHPExcel->getActiveSheet()->getStyle('A:AG')->applyFromArray(
                     [
                         'alignment' => [
-                            'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                            'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                            'horizontal' => Alignment::HORIZONTAL_LEFT,
+                            'vertical' => Alignment::VERTICAL_CENTER
                         ]
                     ]
                 );
@@ -134,8 +141,8 @@
 
                 $borders = [
                     'borders' => [
-                        'allborders' => [
-                            'style' => PHPExcel_Style_Border::BORDER_THIN,
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
                         'color' => ['argb' => 'FF000000'],
                         ]
                     ],
@@ -183,22 +190,22 @@
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('A1:AG1')
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('I2:AG2')
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel->setActiveSheetIndex(0)
                 -> getStyle ('A3:AG3')
                 -> getAlignment ()
-                -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A1:AG1")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('3399cc');
 
@@ -206,7 +213,7 @@
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A3:AG3")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('99ddff');
 
@@ -229,7 +236,7 @@
                 header('Content-Type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment;filename="plantilla_base_gravable.xlsx"');
                 header('Cache-Control: max-age=0');
-                $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
                 $objWriter->save('php://output');
             }
             die();

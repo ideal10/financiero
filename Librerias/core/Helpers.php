@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     define("ESTADOS", [
         "S"=>['nombre'=>"Activo","clase"=>"badge badge-success","caracter"=>"S","texto_color"=>"text-success fw-bold"],
         "P"=>['nombre'=>"Pagado","clase"=>"badge badge-primary","caracter"=>"P","texto_color"=>"text-primary fw-bold"],
@@ -1520,8 +1522,8 @@
             $base = baseDatos()['base'];
             $con = getConexion();
             $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
-            $inputFileType = PHPExcel_IOFactory::identify($archivo);
-            $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+            $inputFileType = IOFactory::identify($archivo);
+            $objReader = IOFactory::createReader($inputFileType);
             $objPHPExcel = $objReader->load($archivo);
             $sheet = $objPHPExcel->getSheet(0);
             $highestRow = $sheet->getHighestRow();

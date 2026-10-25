@@ -1,4 +1,11 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
 	header("Content-Type: text/html;charset=utf-8");
     require "comun.inc";
@@ -468,7 +475,7 @@
             $formato = $_GET['formato'];
             $fecha = $_GET['fecha'];
             $arrColumnas = array_values(array_filter($request['data'],fn($e) => $e['visible'] == 1));
-            $objPHPExcel = new PHPExcel();
+            $objPHPExcel = new Spreadsheet();
 
             $objPHPExcel->getSheet(0)->setTitle("Exogena");
             $objPHPExcel->getProperties()
@@ -485,7 +492,7 @@
             $objPHPExcel->getSheet(0)
             -> getStyle ("A1")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('C8C8C8');
             $objPHPExcel->getSheet(0)
@@ -499,16 +506,16 @@
             $objPHPExcel->getSheet(0)
             -> getStyle ('A1:A2')
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
             $objPHPExcel->getSheet(0)
             -> getStyle ("A2")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+            -> setFillType (Fill :: FILL_SOLID);
 
             $borders = [
                 'borders' => [
-                    'allborders' => [
-                        'style' => PHPExcel_Style_Border::BORDER_THIN,
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
                     'color' => ['argb' => 'FF000000'],
                     ]
                 ],
@@ -539,13 +546,13 @@
                 $colChar++;
             }
 
-            $indice = (PHPExcel_Cell::columnIndexFromString($colChar) - 1)-1;
-            $colChar = PHPExcel_Cell::stringFromColumnIndex($indice);
+            $indice = (Coordinate::columnIndexFromString($colChar) - 1)-1;
+            $colChar = Coordinate::stringFromColumnIndex($indice + 1);
 
             $objPHPExcel->getSheet(0)
                 -> getStyle ("A3:".$colChar."3")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('008080');
             $objPHPExcel->getActiveSheet()->getStyle("A3:".$colChar."3")->getFont()->getColor()->setRGB("ffffff");
@@ -554,7 +561,7 @@
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ('A3:'.$colChar."3")
             -> getAlignment ()
-            -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER]);
+            -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER]);
 
             $objPHPExcel->getSheet(0)
             ->mergeCells('A1:'.$colChar."1")
@@ -567,7 +574,7 @@
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="exogena_formato_'.$formato.'_'.$fecha.'.xlsx"');
             header('Cache-Control: max-age=0');
-            $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+            $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
             $objWriter->save('php://output');
         }else{
             echo "Error de datos";
