@@ -1,10 +1,10 @@
-<?php //V 1000 12/12/16 ?>
+<?php use PhpOffice\PhpSpreadsheet\IOFactory; use PhpOffice\PhpSpreadsheet\Spreadsheet; use PhpOffice\PhpSpreadsheet\Style\Alignment; use PhpOffice\PhpSpreadsheet\Style\Border; use PhpOffice\PhpSpreadsheet\Style\Color; use PhpOffice\PhpSpreadsheet\Style\Fill; use PhpOffice\PhpSpreadsheet\Style\Font; //V 1000 12/12/16 ?>
 <?php
 require"comun.inc";
 require"funciones.inc";
 session_start();
 
-$objPHPExcel = new PHPExcel();
+$objPHPExcel = new Spreadsheet();
 
 //----Propiedades----
 $objPHPExcel->getProperties()
@@ -25,28 +25,28 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 $objFont->setName('Courier New');
 $objFont->setSize(15);
 $objFont->setBold(true);
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:G2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 $borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -62,13 +62,13 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('G2', 'Estado');
 $i = 3;
 for ($x = 0; $x < count($_POST['vigencia']); $x++) {
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['vigenciaD'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['num'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['valor'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['solicita'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['objeto'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['fecha'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['estado'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([1, $i], $_POST['vigenciaD'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([2, $i], $_POST['num'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([3, $i], $_POST['valor'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([4, $i], $_POST['solicita'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([5, $i], $_POST['objeto'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([6, $i], $_POST['fecha'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValue([7, $i], $_POST['estado'][$x]);
 
 $objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
     $i+=1;
@@ -89,7 +89,7 @@ header('Content-Type: application/vnd.ms-excel');
 header('Content-Disposition: attachment;filename="ccp-cdpr.xls"');
 header('Cache-Control: max-age=0');
 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
 $objWriter->save('php://output');
 exit;
 

@@ -1,4 +1,6 @@
 <?php //IDEAL10 06/12/19 DD
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 
 /**
  * Vista Presupuesto para importación de cuentas
@@ -30,8 +32,8 @@ if (@$_POST['import'] == 1) {
             $subio = 1;
     }
 
-    $inputFileType = PHPExcel_IOFactory::identify(@$archivo);
-    $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+    $inputFileType = IOFactory::identify(@$archivo);
+    $objReader = IOFactory::createReader($inputFileType);
     $objPHPExcel = $objReader->load($archivo);
     $sheet = $objPHPExcel->getSheet(0);
     $highestRow = $sheet->getHighestRow();

@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     
     $strNombreArchivo = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
@@ -19,7 +26,7 @@
         $arrNeto = $arrData['detalle']['neto'];
 
         $formato = "#,##0.00";
-        $objPHPExcel = new PHPExcel();
+        $objPHPExcel = new Spreadsheet();
         $objPHPExcel->createSheet(1);
         $objPHPExcel->createSheet(2);
         $objPHPExcel->getSheet(0)->setTitle("Liquidacion");
@@ -29,8 +36,8 @@
 
             [
                 'alignment' => [
-                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                    'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                    'horizontal' => Alignment::HORIZONTAL_LEFT,
+                    'vertical' => Alignment::VERTICAL_CENTER
                     ]
                     ]
                 );
@@ -65,31 +72,31 @@
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A4")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A5")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A6")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (0)
@@ -103,20 +110,20 @@
         $objPHPExcel-> getSheet (0)
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getSheet (0)
         -> getStyle ('A4:j4')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+        -> setFillType (Fill :: FILL_SOLID);
 
         $borders = [
             'borders' => [
-                'allborders' => [
-                    'style' => PHPExcel_Style_Border::BORDER_THIN,
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
                 'color' => ['argb' => 'FF000000'],
                 ]
             ],
@@ -139,7 +146,7 @@
         $objPHPExcel-> getSheet (0)
             -> getStyle ("A7:N7")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
 
@@ -167,20 +174,20 @@
         foreach ($arrDet as $data) {
             if($data['type']=="det"){
                 $objPHPExcel->getSheet(0)
-                ->setCellValueExplicit ("A$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("B$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("C$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("D$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("E$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("F$row", $data['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("G$row", $data['valor_ibc'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("H$row", $data['valor_salud_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("I$row", $data['valor_pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("J$row", $data['valor_fondo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("K$row", $data['valor_retencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("L$row", $data['valor_descuento'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("M$row", $data['valor_total_descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("N$row", $data['valor_neto'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                ->setCellValueExplicit ("A$row", $data['nombre'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("B$row", $data['nombre_tercero'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("C$row", $data['documento'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("D$row", (float) $data['salario'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("E$row", (float) $data['dias'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("F$row", (float) $data['total'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("G$row", (float) $data['valor_ibc'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("H$row", (float) $data['valor_salud_empleado'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("I$row", (float) $data['valor_pension_empleado'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("J$row", (float) $data['valor_fondo'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("K$row", (float) $data['valor_retencion'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("L$row", (float) $data['valor_descuento'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("M$row", (float) $data['valor_total_descuentos'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("N$row", (float) $data['valor_neto'], DataType :: TYPE_NUMERIC);
 
                 $objPHPExcel->getSheet(0)->getStyle("D$row")->getNumberFormat()->setFormatCode($formato);
                 $objPHPExcel->getSheet(0)->getStyle("F$row")->getNumberFormat()->setFormatCode($formato);
@@ -196,15 +203,15 @@
                 $objPHPExcel->getSheet(0)
                 ->mergeCells("A$row:E$row")
                 ->setCellValue("A$row", "Total")
-                ->setCellValueExplicit ("F$row", $data['total']['total_valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("G$row", $data['total']['total_base_ibc'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("H$row", $data['total']['total_salud_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("I$row", $data['total']['total_pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("J$row", $data['total']['total_fondo'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("K$row", $data['total']['total_retencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("L$row", $data['total']['total_otros_desc'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("M$row", $data['total']['total_descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("N$row", $data['total']['total_neto'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                ->setCellValueExplicit ("F$row", (float) $data['total']['total_valor'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("G$row", (float) $data['total']['total_base_ibc'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("H$row", (float) $data['total']['total_salud_empleado'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("I$row", (float) $data['total']['total_pension_empleado'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("J$row", (float) $data['total']['total_fondo'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("K$row", (float) $data['total']['total_retencion'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("L$row", (float) $data['total']['total_otros_desc'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("M$row", (float) $data['total']['total_descuentos'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("N$row", (float) $data['total']['total_neto'], DataType :: TYPE_NUMERIC);
                 $objPHPExcel->getSheet(0)->getStyle("F$row")->getNumberFormat()->setFormatCode($formato);
                 $objPHPExcel->getSheet(0)->getStyle("G$row")->getNumberFormat()->setFormatCode($formato);
                 $objPHPExcel->getSheet(0)->getStyle("H$row")->getNumberFormat()->setFormatCode($formato);
@@ -218,7 +225,7 @@
                 $objPHPExcel-> getSheet (0)
                 -> getStyle ("A$row:N$row")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('99ddff');
                 $objPHPExcel->getSheet(0)->getStyle("A$row")->getFont()->setBold(true);
@@ -230,15 +237,15 @@
         $objPHPExcel->getSheet(0)
         ->mergeCells("A$row:E$row")
         ->setCellValue("A$row", "Neto")
-        ->setCellValueExplicit ("F$row", $arrNeto['neto_devengado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$row", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$row", $arrNeto['neto_salud_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("I$row", $arrNeto['neto_pension_empleado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("J$row", $arrNeto['neto_fsp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$row", $arrNeto['neto_retencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$row", $arrNeto['neto_otros_descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$row", $arrNeto['neto_total_descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$row", $arrNeto['neto_total_pagado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("F$row", (float) $arrNeto['neto_devengado'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("G$row", 0, DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$row", (float) $arrNeto['neto_salud_empleado'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$row", (float) $arrNeto['neto_pension_empleado'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("J$row", (float) $arrNeto['neto_fsp'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$row", (float) $arrNeto['neto_retencion'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("K$row", (float) $arrNeto['neto_otros_descuentos'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("M$row", (float) $arrNeto['neto_total_descuentos'], DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("N$row", (float) $arrNeto['neto_total_pagado'], DataType :: TYPE_NUMERIC);
         $objPHPExcel->getSheet(0)->getStyle("F$row")->getNumberFormat()->setFormatCode($formato);
         $objPHPExcel->getSheet(0)->getStyle("G$row")->getNumberFormat()->setFormatCode($formato);
         $objPHPExcel->getSheet(0)->getStyle("H$row")->getNumberFormat()->setFormatCode($formato);
@@ -252,7 +259,7 @@
         $objPHPExcel-> getSheet (0)
         -> getStyle ("A$row:N$row")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('99ddff');
 
@@ -282,47 +289,47 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B3')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B4')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B5')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ('B6')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_LEFT ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_LEFT ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A4")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A5")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A6")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
         $objPHPExcel-> getSheet (1)
@@ -336,11 +343,11 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ('A1:A2')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+        -> setFillType (Fill :: FILL_SOLID);
 
         $objPHPExcel->getSheet(1)
         ->setCellValue('A7', 'Documento')
@@ -408,13 +415,13 @@
         $objPHPExcel-> getSheet (1)
             -> getStyle ("A7:".$col."7")
             -> getFill ()
-            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+            -> setFillType (Fill :: FILL_SOLID)
             -> getStartColor ()
             -> setRGB ('99ddff');
         $objPHPExcel-> getSheet (1)
         -> getStyle ('A4:'.$col.'4')
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
 
 
 
@@ -444,60 +451,60 @@
         foreach ($arrDataNomina as $data) {
             $col = "G";
             $objPHPExcel->getSheet(1)
-                ->setCellValueExplicit ("A$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("B$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("C$row", $data['cargo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("D$row", $data['sector'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                ->setCellValueExplicit ("E$row", $data['salario'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-                ->setCellValueExplicit ("F$row", $data['dias'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                ->setCellValueExplicit ("A$row", $data['documento'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("B$row", $data['nombre'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("C$row", $data['cargo'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("D$row", $data['sector'], DataType :: TYPE_STRING)
+                ->setCellValueExplicit ("E$row", (float) $data['salario'], DataType :: TYPE_NUMERIC)
+                ->setCellValueExplicit ("F$row", (float) $data['dias'], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getSheet(1)->getStyle("E$row")->getNumberFormat()->setFormatCode($formato);
             foreach ($data['columnas'] as $det) {
                 $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $det['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $det['valor'], DataType :: TYPE_NUMERIC);
                 $arrColumnas = validarColumna($col,$det,$arrColumnas);
                 $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
                 $col++;
             }
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['devengado'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['devengado'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['devengado']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['salud'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['salud'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['salud']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['pension'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['pension'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['pension']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['fsp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['fsp'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['fsp']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['retencion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['retencion'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['retencion']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
 
             foreach ($data['columnas_descuentos'] as $det) {
                 $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $det['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $det['valor'], DataType :: TYPE_NUMERIC);
                 $arrColumnas = validarColumna($col,$det,$arrColumnas);
                 $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
                 $col++;
             }
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['descuentos'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['descuentos'], DataType :: TYPE_NUMERIC);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['descuentos']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
             $col++;
             $objPHPExcel->getSheet(1)
-                    ->setCellValueExplicit ($col.$row, $data['neto'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                    ->setCellValueExplicit ($col.$row, (float) $data['neto'], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getSheet(1)->getStyle("A$row:".$col.$row)->applyFromArray($borders);
             $arrColumnas = validarColumna($col,$data,$arrColumnas,$data['neto']);
             $objPHPExcel->getSheet(1)->getStyle($col.$row)->getNumberFormat()->setFormatCode($formato);
@@ -513,12 +520,12 @@
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A$row")
         -> getAlignment ()
-        -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT ,] );
+        -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_RIGHT ,] );
 
         $objPHPExcel-> getSheet (1)
         -> getStyle ("A$row")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('3399cc');
 
@@ -527,7 +534,7 @@
         $objPHPExcel->getSheet(1)->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
         foreach ($arrColumnas as $det) {
             $objPHPExcel->getSheet(1)
-            ->setCellValueExplicit ($det['columna'].$row, $det['total'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ($det['columna'].$row, (float) $det['total'], DataType :: TYPE_NUMERIC);
         }
         //dep($arrColumnas);exit;
 
@@ -536,7 +543,7 @@
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="'.$fileName.'"');
         header('Cache-Control: max-age=0');
-        $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+        $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
         $objWriter->save('php://output');
     }
     

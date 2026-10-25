@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
@@ -17,12 +24,12 @@
                     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
                     $arrDet = $arrData['data'];
 
-                    $objPHPExcel = new PHPExcel();
+                    $objPHPExcel = new Spreadsheet();
                     $objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
                         [
                             'alignment' => [
-                                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                                'vertical' => Alignment::VERTICAL_CENTER
                             ]
                         ]
                     );
@@ -53,25 +60,25 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A4")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A5")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A1")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('C8C8C8');
                     $objPHPExcel-> getActiveSheet ()
@@ -85,20 +92,20 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A4:j4')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A2")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+                    -> setFillType (Fill :: FILL_SOLID);
 
                     $borders = [
                         'borders' => [
-                            'allborders' => [
-                                'style' => PHPExcel_Style_Border::BORDER_THIN,
+                            'allBorders' => [
+                                'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => 'FF000000'],
                             ]
                         ],
@@ -114,7 +121,7 @@
                     $objPHPExcel-> getActiveSheet ()
                         -> getStyle ("A6:G6")
                         -> getFill ()
-                        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                        -> setFillType (Fill :: FILL_SOLID)
                         -> getStartColor ()
                         -> setRGB ('99ddff');
                     $objPHPExcel->getActiveSheet()->getStyle("A6:G6")->getFont()->setBold(true);
@@ -150,20 +157,20 @@
                             $objPHPExcel-> getActiveSheet ()
                             -> getStyle ("A$row:H$row")
                             -> getFill ()
-                            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                            -> setFillType (Fill :: FILL_SOLID)
                             -> getStartColor ()
                             -> setRGB ('99ddff');
                             $row++;
                         }
 
                         $objPHPExcel->setActiveSheetIndex(0)
-                        ->setCellValueExplicit ("A$row", $data['nombre'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("B$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("C$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("D$row", $data['consecutivo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("E$row", $data['documento'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("F$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-                        ->setCellValueExplicit ("G$row", $data['valor'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+                        ->setCellValueExplicit ("A$row", $data['nombre'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("B$row", $data['tercero'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("C$row", $data['nombre_tercero'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("D$row", $data['consecutivo'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("E$row", $data['documento'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("F$row", $data['concepto'], DataType :: TYPE_STRING)
+                        ->setCellValueExplicit ("G$row", (float) $data['valor'], DataType :: TYPE_NUMERIC);
                         $objPHPExcel->getActiveSheet()->getStyle("A$row:G$row")->applyFromArray($borders);
                         $row++;
                         $retencion = $data['nombre_descuentos'];
@@ -180,7 +187,7 @@
                             $objPHPExcel-> getActiveSheet ()
                             -> getStyle ("A$row:G$row")
                             -> getFill ()
-                            -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                            -> setFillType (Fill :: FILL_SOLID)
                             -> getStartColor ()
                             -> setRGB ('99ddff');
                             $row++;
@@ -194,7 +201,7 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:F$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
 
@@ -210,7 +217,7 @@
                     header('Content-Type: application/vnd.ms-excel');
                     header('Content-Disposition: attachment;filename="reporte-declaracion_retenciones.xlsx"');
                     header('Cache-Control: max-age=0');
-                    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
                     $objWriter->save('php://output');
                 }
             }

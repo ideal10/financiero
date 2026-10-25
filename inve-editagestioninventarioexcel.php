@@ -1,8 +1,17 @@
 <?php  
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+	use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
+
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -15,13 +24,13 @@
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2:J2")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	//----Cuerpo de Documento----
@@ -34,25 +43,25 @@
 	$objFont->setName('Courier New'); 
 	$objFont->setSize(15); 
 	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objFont->setUnderline(Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( Color::COLOR_BLACK);
 	$borders = [
 		'borders' => [
-        	'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+        	'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
         	]
 		],
     ];
     $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER); 
+	$objAlign->setVertical(Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(50);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(15);
-	$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+	$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('F')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('G')->setWidth(20);
@@ -75,40 +84,40 @@
 	$tot=0;
 	for($x=0;$x<count($_POST['codunsd']);$x++)
 	{
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['codunsd'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['codinard'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['nomartd'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['marcaart'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['modeloart'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['serieart'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['cantidadd'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['unidadd'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['valunit'][$x]);
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$_POST['valtotal'][$x]);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
-		$objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+		$objPHPExcel->getActiveSheet()->setCellValue([1, $i], $_POST['codunsd'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([2, $i], $_POST['codinard'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([3, $i], $_POST['nomartd'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([4, $i], $_POST['marcaart'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([5, $i], $_POST['modeloart'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([6, $i], $_POST['serieart'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([7, $i], $_POST['cantidadd'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([8, $i], $_POST['unidadd'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([9, $i], $_POST['valunit'][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValue([10, $i], $_POST['valtotal'][$x]);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->getAlignment()->applyFromArray(['vertical' => Alignment::VERTICAL_CENTER,]);
+		$objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 		$i+=1;
 		$tot=$tot+$_POST['valtotal'][$x];
 	}
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,'Total: ');
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9,$i,$tot);
-	$objPHPExcel->getActiveSheet()->getStyle("i$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+	$objPHPExcel->getActiveSheet()->setCellValue([9, $i], 'Total: ');
+	$objPHPExcel->getActiveSheet()->setCellValue([10, $i], $tot);
+	$objPHPExcel->getActiveSheet()->getStyle("i$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("i$i")
 		-> getFill ()
-		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> setFillType (Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('C8C8C8');
 	//----Propiedades de la hoja
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->getAlignment()->applyFromArray(['horizontal' => Alignment::HORIZONTAL_CENTER,]);
 	$objPHPExcel->getActiveSheet()->setTitle('Gestion de inventario');
 	$objPHPExcel->setActiveSheetIndex(0);
 	//----Guardar documento----
 	header('Content-Type: application/vnd.ms-excel');
 	header('Content-Disposition: attachment;filename="Gestion-invetario.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>
