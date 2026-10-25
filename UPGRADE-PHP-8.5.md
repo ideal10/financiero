@@ -27,6 +27,7 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `fix(comun): keep PHP 7.4 mysqli error reporting…` | `mysqli_report(MYSQLI_REPORT_OFF)` in `comun.inc` (blocker 3). |
 | `build(rector): add a rule that quotes…`, `fix: quote bare-word array keys…` | Blocker 2. |
 | `refactor: …`, `fix: replace removed ereg()…`, `build(rector): skip…` | Blocker 4. |
+| `refactor: drop the array_any()/array_every() fallbacks` | Calls use the PHP 8.4 built-ins `array_any()`/`array_all()`; `ForeachToArrayAnyRector` runs on every file again. |
 
 ## Blockers
 
@@ -112,8 +113,7 @@ reviewed passes, one commit each:
 
 Skipped permanently in `rector.php` (see the comments there):
 `SensitiveConstantNameRector`, `RemoveExtraParametersRector`,
-`ChangeSwitchToMatchRector`, `ReturnNeverTypeRector`, and
-`ForeachToArrayAnyRector` for the `array_any()` polyfill.
+`ChangeSwitchToMatchRector` and `ReturnNeverTypeRector`.
 
 Pre-existing, unrelated to Rector: `plan-indicadores.php` (dead `mysql_*`
 generation) does not compile (`$rv[]` used for reading, line 153).
