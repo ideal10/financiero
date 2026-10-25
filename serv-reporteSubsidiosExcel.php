@@ -1,10 +1,19 @@
 <?php
+	use PhpOffice\PhpSpreadsheet\Cell\DataType;
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Color;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+	use PhpOffice\PhpSpreadsheet\Style\Font;
+
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
 	session_start();
 	$linkbd=conectar_v7();
-	$objPHPExcel = new PHPExcel();
+	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -17,8 +26,8 @@
 	
 	$borders = [
 		'borders' => [
-			'allborders' => [
-				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'allBorders' => [
+				'borderStyle' => Border::BORDER_THIN,
 				'color' => ['argb' => 'FF000000'],
 			]
 		],
@@ -57,14 +66,14 @@
 
            
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", 'TOTAL', PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['totUsuarios'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['totConsumoM3'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['totConsumo'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['totCargofijo'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $_POST['totSubsidio'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("G$i", $_POST['totContribucion'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("H$i", $_POST['total'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", 'TOTAL', DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['totUsuarios'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['totConsumoM3'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['totConsumo'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['totCargofijo'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $_POST['totSubsidio'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("G$i", (float) $_POST['totContribucion'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("H$i", (float) $_POST['total'][$cont], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
             $tot = 0;
             $i++;
@@ -79,22 +88,22 @@
             $objFont->setName('Courier New');
             $objFont->setSize(15);
             $objFont->setBold(true);
-            $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-            $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+            $objFont->setUnderline(Font::UNDERLINE_SINGLE);
+            $objFont->getColor()->setARGB( Color::COLOR_BLACK);
             $objAlign=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getAlignment(); 
-            $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-            $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+            $objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $objAlign->setVertical(Alignment::VERTICAL_CENTER);
             $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$i")	
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
             $i+=1;
             $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$i:H$i")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
 
@@ -118,27 +127,27 @@
 
 
         $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", $_POST['claseDeUso'][$ij], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['usuarios'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['consumoM3'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['consumo'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['cargoFijo'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $_POST['valorSubsidio'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("G$i", $_POST['valorContribucion'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("H$i", '', PHPExcel_Cell_DataType :: TYPE_STRING);
+            ->setCellValueExplicit ("A$i", $_POST['claseDeUso'][$ij], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['usuarios'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['consumoM3'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['consumo'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['cargoFijo'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $_POST['valorSubsidio'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("G$i", (float) $_POST['valorContribucion'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("H$i", '', DataType :: TYPE_STRING);
 
         $i++;
 
         if($encontrados == $cont){
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", 'TOTAL', PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['totUsuarios'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['totConsumoM3'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['totConsumo'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['totCargofijo'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $_POST['totSubsidio'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("G$i", $_POST['totContribucion'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("H$i", $_POST['total'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", 'TOTAL', DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['totUsuarios'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['totConsumoM3'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['totConsumo'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['totCargofijo'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $_POST['totSubsidio'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("G$i", (float) $_POST['totContribucion'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("H$i", (float) $_POST['total'][$cont], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
             $tot = 0;
             $i++;
@@ -175,12 +184,12 @@
         if($tot == 1){
 
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", 'TOTAL', PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['totUsuarios1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobrada1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['totSubsidio1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['totContribucion1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", 'TOTAL', DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['totUsuarios1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['totalTarifaCobrada1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['totSubsidio1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['totContribucion1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $_POST['total1'][$cont], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($styleArray);
             $i++;
         }
@@ -193,22 +202,22 @@
             $objFont->setName('Courier New');
             $objFont->setSize(15);
             $objFont->setBold(true);
-            $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-            $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+            $objFont->setUnderline(Font::UNDERLINE_SINGLE);
+            $objFont->getColor()->setARGB( Color::COLOR_BLACK);
             $objAlign=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getAlignment(); 
-            $objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
-            $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+            $objAlign->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $objAlign->setVertical(Alignment::VERTICAL_CENTER);
             $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$i")	
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
             $i+=1;
             $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$i:F$i")
                 -> getFill ()
-                -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                -> setFillType (Fill :: FILL_SOLID)
                 -> getStartColor ()
                 -> setRGB ('A6E5F3');
 
@@ -229,23 +238,23 @@
 
 
         $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", $_POST['claseDeUso1'][$ij], PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['rowCargoFijo1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobradaD1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['subsidio1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['contribucion1'][$ij], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", '', PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", $_POST['claseDeUso1'][$ij], DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['rowCargoFijo1'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['totalTarifaCobradaD1'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['subsidio1'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['contribucion1'][$ij], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) '', DataType :: TYPE_NUMERIC);
 
         $i++;
         
         if($encontrados == $cont){
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValueExplicit ("A$i", 'TOTAL', PHPExcel_Cell_DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("B$i", $_POST['totUsuarios1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("C$i", $_POST['totalTarifaCobrada1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("D$i", $_POST['totSubsidio1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("E$i", $_POST['totContribucion1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-            ->setCellValueExplicit ("F$i", $_POST['total1'][$cont], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+            ->setCellValueExplicit ("A$i", 'TOTAL', DataType :: TYPE_STRING)
+            ->setCellValueExplicit ("B$i", (float) $_POST['totUsuarios1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("C$i", (float) $_POST['totalTarifaCobrada1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("D$i", (float) $_POST['totSubsidio1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("E$i", (float) $_POST['totContribucion1'][$cont], DataType :: TYPE_NUMERIC)
+            ->setCellValueExplicit ("F$i", (float) $_POST['total1'][$cont], DataType :: TYPE_NUMERIC);
             $objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($styleArray);
             $i++;
         }
@@ -263,7 +272,7 @@
 	header('Content-Type: application/vnd.ms-excel');
 	header('Content-Disposition: attachment;filename="Reporte Subsidios.xlsx"');
 	header('Cache-Control: max-age=0');
-	$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+	$objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

@@ -1356,7 +1356,7 @@ date_default_timezone_set("America/Bogota");
                             '$_POST[intbomb]',
                             '$_POST[intamb]',
                             '$_POST[totdesc]',
-                            '" . utf8_decode("A�os Liquidados:" . $ageliqui) . "',
+                            '" . mb_convert_encoding("A�os Liquidados:" . $ageliqui, 'ISO-8859-1') . "',
                             'S',
                             '$_POST[ord]',
                             '$_POST[tot]')";

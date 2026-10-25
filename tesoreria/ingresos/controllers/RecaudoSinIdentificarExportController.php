@@ -1,4 +1,11 @@
 <?php
+  use PhpOffice\PhpSpreadsheet\Cell\DataType;
+  use PhpOffice\PhpSpreadsheet\IOFactory;
+  use PhpOffice\PhpSpreadsheet\Spreadsheet;
+  use PhpOffice\PhpSpreadsheet\Style\Alignment;
+  use PhpOffice\PhpSpreadsheet\Style\Border;
+  use PhpOffice\PhpSpreadsheet\Style\Fill;
+
   require_once '../../../Librerias/core/Helpers.php';
   require_once '../../../Librerias/core/Mysql.php';
   require_once '../../../tcpdf/tcpdf_include.php';
@@ -92,12 +99,12 @@
 
     public function exportExcel(){
       $arrFullData = json_decode($_POST['data'],true);
-                  $objPHPExcel = new PHPExcel();
+                  $objPHPExcel = new Spreadsheet();
                   $objPHPExcel->getActiveSheet()->getStyle('A:F')->applyFromArray(
                       [
                           'alignment' => [
-                              'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                              'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                              'horizontal' => Alignment::HORIZONTAL_LEFT,
+                              'vertical' => Alignment::VERTICAL_CENTER
                           ]
                       ]
                   );
@@ -122,7 +129,7 @@
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ("A1")
           -> getFill ()
-          -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+          -> setFillType (Fill :: FILL_SOLID)
           -> getStartColor ()
           -> setRGB ('C8C8C8');
 
@@ -138,31 +145,31 @@
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ('A1:A2')
           -> getAlignment ()
-          -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+          -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ('A3:F3')
           -> getAlignment ()
-          -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+          -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ("A2")
           -> getFill ()
-          -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+          -> setFillType (Fill :: FILL_SOLID)
           -> getStartColor ()
           -> setRGB ('ffffff');
 
           $objPHPExcel-> getActiveSheet ()
           -> getStyle ("A3:F3")
           -> getFill ()
-          -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+          -> setFillType (Fill :: FILL_SOLID)
           -> getStartColor ()
           -> setRGB ('99ddff');
 
           $borders = [
               'borders' => [
-                  'allborders' => [
-                      'style' => PHPExcel_Style_Border::BORDER_THIN,
+                  'allBorders' => [
+                      'borderStyle' => Border::BORDER_THIN,
                   'color' => ['argb' => 'FF000000'],
                   ]
               ],
@@ -196,12 +203,12 @@
 
 
               $objPHPExcel->setActiveSheetIndex(0)
-              ->setCellValueExplicit ("A$row",$data['id_recaudo'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("B$row", $data['concepto'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("C$row", $data['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("D$row", $data['tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("E$row", $data['valortotal'], PHPExcel_Cell_DataType :: TYPE_STRING)
-              ->setCellValueExplicit ("F$row", $estado, PHPExcel_Cell_DataType :: TYPE_STRING);
+              ->setCellValueExplicit ("A$row",$data['id_recaudo'], DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("B$row", $data['concepto'], DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("C$row", $data['fecha'], DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("D$row", $data['tercero'], DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("E$row", $data['valortotal'], DataType :: TYPE_STRING)
+              ->setCellValueExplicit ("F$row", $estado, DataType :: TYPE_STRING);
               $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
               $row ++;
           }
@@ -223,7 +230,7 @@
           header('Content-Disposition: attachment;filename="Teso-Recaudo-Sin-Clasificar.xls"');
           header('Cache-Control: max-age=0');
           
-          $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+          $objWriter=IOFactory::createWriter($objPHPExcel,'Xls');
           $objWriter->save('php://output');
           exit;
 

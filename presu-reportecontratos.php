@@ -240,18 +240,18 @@ date_default_timezone_set("America/Bogota");
                 if ($_POST['listar'] == '2') {
                     $vigenciaRp = 0;
                     if ($_POST['fecha1'] != '') {
-                        $fech1 = split("/", $_POST['fecha1']);
+                        $fech1 = preg_split("#\\/#m", $_POST['fecha1']);
                         $f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
                         $vigenciaRp = $fech1[2];
                         if ($_POST['fecha2'] != '') {
-                            $fech2 = split("/", $_POST['fecha2']);
+                            $fech2 = preg_split("#\\/#m", $_POST['fecha2']);
                             $f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
                             $criterio = " AND fecha between '$f1' AND '$f2'";
                         } else {
                             $criterio = " AND fecha >= '$f1'";
                         }
                     } else if ($_POST['fecha2'] != '') {
-                        $fech2 = split("/", $_POST['fecha2']);
+                        $fech2 = preg_split("#\\/#m", $_POST['fecha2']);
                         $f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
                         $vigenciaRp = $fech1[2];
                         $criterio = " AND fecha <= '$f2'";

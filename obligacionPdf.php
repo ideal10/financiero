@@ -194,7 +194,7 @@
                 }
                 $long_x = 25;
                 foreach ($firmas as $firma) {
-                    if (strpos(strtolower($firma["cargo"]), 'alcalde') !== false) {
+                    if (str_contains(strtolower($firma["cargo"]), 'alcalde')) {
                         $firma_digital = $GLOBALS['firmas'];
                         $ruta = __DIR__ . $firma_digital . 'firma_alcalde.png';
                         //echo $ruta;

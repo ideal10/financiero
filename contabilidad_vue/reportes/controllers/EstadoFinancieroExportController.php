@@ -1,4 +1,11 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\Cell\DataType;
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
@@ -24,12 +31,12 @@
                     $intActivoAnterior = $arrData['activo_anterior'];
                     $arrDet = $arrData['data']['data'];
 
-                    $objPHPExcel = new PHPExcel();
+                    $objPHPExcel = new Spreadsheet();
                     $objPHPExcel->getActiveSheet()->getStyle('A:D')->applyFromArray(
                         [
                             'alignment' => [
-                                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                                'vertical' => Alignment::VERTICAL_CENTER
                             ]
                         ]
                     );
@@ -58,34 +65,34 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A1")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A4:D4")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('3399cc');
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A1:A2')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ('A4:D4')
                     -> getAlignment ()
-                    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+                    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
 
                     $borders = [
                         'borders' => [
-                            'allborders' => [
-                                'style' => PHPExcel_Style_Border::BORDER_THIN,
+                            'allBorders' => [
+                                'borderStyle' => Border::BORDER_THIN,
                             'color' => ['argb' => 'FF000000'],
                             ]
                         ],
@@ -141,53 +148,53 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:D$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
 
                     //Activos
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "1" )
-                    ->setCellValueExplicit ("B$row", "Activos" )
-                    ->setCellValueExplicit ("C$row", formatNum($arrMayoresTotales[0]['saldo_final']) )
-                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[0]['anterior'])? formatNum($arrMayoresTotales[0]['anterior']['saldo_final']) : formatNum(0));
+                    ->setCellValueExplicit ("A$row", "1", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "Activos", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum($arrMayoresTotales[0]['saldo_final']), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[0]['anterior'])? formatNum($arrMayoresTotales[0]['anterior']['saldo_final']) : formatNum(0), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
                     //Corriente
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "Corriente" )
-                    ->setCellValueExplicit ("C$row", formatNum($totalActivoCorriente) )
-                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorCorriente));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "Corriente", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum($totalActivoCorriente), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorCorriente), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
                     foreach ($arrActivosCorrientes as $data) {
                         $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
-                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                     }
                     //No Corriente
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "No corriente" )
-                    ->setCellValueExplicit ("C$row", formatNum($totalActivoNoCorriente) )
-                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorNoCorriente));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "No corriente", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum($totalActivoNoCorriente), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum($totalActivoAnteriorNoCorriente), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
 
                     foreach ($arrActivosNoCorrientes as $data) {
                         $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
-                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                     }
@@ -195,25 +202,25 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:D$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
                     //Pasivos
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "2" )
-                    ->setCellValueExplicit ("B$row", "Pasivos" )
-                    ->setCellValueExplicit ("C$row", formatNum(abs($arrMayoresTotales[1]['saldo_final'])) )
-                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[1]['anterior'])? formatNum(abs($arrMayoresTotales[0]['anterior']['saldo_final'])) : formatNum(0));
+                    ->setCellValueExplicit ("A$row", "2", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "Pasivos", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($arrMayoresTotales[1]['saldo_final'])), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", !empty($arrMayoresTotales[1]['anterior'])? formatNum(abs($arrMayoresTotales[0]['anterior']['saldo_final'])) : formatNum(0), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
 
                     //Corriente
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "Corriente" )
-                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoCorriente)) )
-                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorCorriente)));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "Corriente", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoCorriente)), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorCorriente)), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
@@ -223,19 +230,19 @@
                         $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
                         $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
                         $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual) )
-                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                     }
                     //No Corriente
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "No corriente" )
-                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoNoCorriente)) )
-                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorNoCorriente)));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "No corriente", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($totalPasivoNoCorriente)), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($totalPasivoAnteriorNoCorriente)), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
@@ -245,10 +252,10 @@
                         $intSaldoFinalAnterior = !empty($data['anterior']) ? $data['anterior']['saldo_final'] : 0;
                         $intSaldoFinalAnterior = $intSaldoFinalAnterior < 0 ? -1*$intSaldoFinalAnterior  : $intSaldoFinalAnterior;
                         $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual) )
-                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum($intSaldoFinalActual), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", formatNum($intSaldoFinalAnterior), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                     }
@@ -259,15 +266,15 @@
                                 $objPHPExcel-> getActiveSheet ()
                                     -> getStyle ("A$row:D$row")
                                     -> getFill ()
-                                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                                    -> setFillType (Fill :: FILL_SOLID)
                                     -> getStartColor ()
                                     -> setRGB ('99ddff');
                             }
                             $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum(abs($data['saldo_final'])) )
-                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum(abs($data['anterior']['saldo_final'])) : formatNum(0));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum(abs($data['saldo_final'])), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum(abs($data['anterior']['saldo_final'])) : formatNum(0), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                         }
@@ -277,10 +284,10 @@
                     $utilidadAnterior = -1*$arrData['utilidad_anterior'];
 
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "31" )
-                    ->setCellValueExplicit ("B$row", "RESULTADO DEL EJERCICIO" )
-                    ->setCellValueExplicit ("C$row", formatNum($utilidad) )
-                    ->setCellValueExplicit ("D$row", formatNum($utilidadAnterior));
+                    ->setCellValueExplicit ("A$row", "31", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "RESULTADO DEL EJERCICIO", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum($utilidad), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum($utilidadAnterior), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $row++;
 
@@ -288,14 +295,14 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:D$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "PASIVO + PATRIMONIO" )
-                    ->setCellValueExplicit ("C$row", formatNum(abs($intActivo)) )
-                    ->setCellValueExplicit ("D$row", formatNum(abs($intActivoAnterior)));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "PASIVO + PATRIMONIO", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum(abs($intActivo)), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum(abs($intActivoAnterior)), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
@@ -304,14 +311,14 @@
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:D$row")
                     -> getFill ()
-                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                    -> setFillType (Fill :: FILL_SOLID)
                     -> getStartColor ()
                     -> setRGB ('99ddff');
                     $objPHPExcel->setActiveSheetIndex(0)
-                    ->setCellValueExplicit ("A$row", "" )
-                    ->setCellValueExplicit ("B$row", "TOTAL" )
-                    ->setCellValueExplicit ("C$row", formatNum($arrData['total']) )
-                    ->setCellValueExplicit ("D$row", formatNum($arrData['total_anterior']));
+                    ->setCellValueExplicit ("A$row", "", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("B$row", "TOTAL", DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("C$row", formatNum($arrData['total']), DataType::TYPE_STRING )
+                    ->setCellValueExplicit ("D$row", formatNum($arrData['total_anterior']), DataType::TYPE_STRING);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                     $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->getFont()->setBold(true);
                     $row++;
@@ -322,15 +329,15 @@
                                 $objPHPExcel-> getActiveSheet ()
                                     -> getStyle ("A$row:D$row")
                                     -> getFill ()
-                                    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+                                    -> setFillType (Fill :: FILL_SOLID)
                                     -> getStartColor ()
                                     -> setRGB ('99ddff');
                             }
                             $objPHPExcel->setActiveSheetIndex(0)
-                            ->setCellValueExplicit ("A$row", $data['comprobante'] )
-                            ->setCellValueExplicit ("B$row", $data['nombre'] )
-                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']) )
-                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0));
+                            ->setCellValueExplicit ("A$row", $data['comprobante'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("B$row", $data['nombre'], DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("C$row", formatNum($data['saldo_final']), DataType::TYPE_STRING )
+                            ->setCellValueExplicit ("D$row", !empty($data['anterior'])? formatNum($data['anterior']['saldo_final']) : formatNum(0), DataType::TYPE_STRING);
                             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);
                             $row++;
                         }
@@ -344,7 +351,7 @@
                     header('Content-Type: application/vnd.ms-excel');
                     header('Content-Disposition: attachment;filename="'.$fileName.'.xlsx"');
                     header('Cache-Control: max-age=0');
-                    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+                    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
                     $objWriter->save('php://output');
                 }
             }

@@ -32,7 +32,7 @@
             if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['titulo_pagina'] = "REPORTE AUDITORIA";
                 $data['modulo'] = "ADMINISTRACION";
-                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_auditoria_".random_int(0, mt_getrandmax())*1000;
 
                 $this->view->getView($this,"auditoria-pdf",$data);
             }else{
@@ -45,7 +45,7 @@
             if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['titulo_pagina'] = "REPORTE AUDITORIA";
                 $data['modulo'] = "ADMINISTRACION";
-                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+                $data['nombre_archivo'] ="reporte_auditoria_".random_int(0, mt_getrandmax())*1000;
                 $this->view->getView($this,"auditoria-excel",$data);
             }else{
                 header("location: ".URL);

@@ -1,9 +1,15 @@
 <?php 
+	use PhpOffice\PhpSpreadsheet\IOFactory;
+	use PhpOffice\PhpSpreadsheet\Spreadsheet;
+	use PhpOffice\PhpSpreadsheet\Style\Alignment;
+	use PhpOffice\PhpSpreadsheet\Style\Border;
+	use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
  
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("Usuario")
 	   ->setTitle("Cuentas Bancarias")
@@ -19,7 +25,7 @@
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
@@ -33,27 +39,27 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:F3')
 		-> getAlignment ()
-		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] ); 
+		-> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] ); 
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3:F3")
         -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+        -> setFillType (Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('22C6CB');
 	$borders = [
       'borders' => [
-        'allborders' => [
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
+        'allBorders' => [
+          'borderStyle' => Border::BORDER_THIN,
           'color' => ['argb' => 'FF000000'],
         ]
       ],
@@ -71,7 +77,7 @@
 	
 
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray([utf8_encode('Nit Tercero'),utf8_encode('Razon Social'),'Cuenta',utf8_encode('Cuenta Contable'),utf8_encode('Estado'),utf8_encode('Tipo cuenta')],NULL,'A3');
+	$objWorksheet->fromArray([mb_convert_encoding('Nit Tercero', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Razon Social', 'UTF-8', 'ISO-8859-1'),'Cuenta',mb_convert_encoding('Cuenta Contable', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Tipo cuenta', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 
 	if (count((array) $_POST['nitercero'])>0) {
@@ -80,8 +86,8 @@
 			
 			$objWorksheet->fromArray([$_POST['nitercero'][$i],$_POST['rasocial'][$i],$_POST['cuenta'][$i],$_POST['cuentacont'][$i],$_POST['cuentaban'][$i],$_POST['tipocuenta'][$i]],NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);			
-			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
-			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,]);
+			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(['vertical' => Alignment::VERTICAL_JUSTIFY,]);
 		}
 
 	}
@@ -98,7 +104,7 @@
 	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
 	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
 	header ('Pragma: public'); // HTTP/1.0
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+	$objWriter = IOFactory::createWriter($objPHPExcel, 'Xlsx');
 	$objWriter->save('php://output');
 	exit;
 ?>

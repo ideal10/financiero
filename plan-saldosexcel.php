@@ -70,7 +70,7 @@ for($x=0;$x<count($_POST['cuenta']);$x++)
 	
 	if($_POST['tipo'][$x]=='Mayor'){
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($_POST['nombre'][$x], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fuente'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['saldos'][$x]);
 	
@@ -80,8 +80,8 @@ for($x=0;$x<count($_POST['cuenta']);$x++)
 	$objPHPExcel-> getActiveSheet ()-> getStyle ("A$i:L$i")-> getFont()-> setBold ( true );
 	}else{
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST['fuente'][$x]));
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,mb_convert_encoding($_POST['nombre'][$x], 'UTF-8', 'ISO-8859-1'));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,mb_convert_encoding($_POST['fuente'][$x], 'UTF-8', 'ISO-8859-1'));
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['saldos'][$x]);
 	
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);

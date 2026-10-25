@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 25, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
@@ -60,10 +60,10 @@
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=utf8_encode(strtoupper($row[0]));
+				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
-				$dirweb=utf8_encode(strtoupper($row[2]));
-				$coemail=utf8_encode(strtoupper($row[3]));
+				$dirweb=mb_convert_encoding(strtoupper($row[2]), 'UTF-8', 'ISO-8859-1');
+				$coemail=mb_convert_encoding(strtoupper($row[3]), 'UTF-8', 'ISO-8859-1');
 			}
 			$this->SetY(-15);
 			$this->SetFont('helvetica', 'I', 8);
@@ -114,9 +114,9 @@
 		$alturacl=0;
 		$primul=$comcodigo;
 		$quinto=$clasificadores;
-		$segmul=utf8_encode(strtoupper($row[5]));
-		$termul=utf8_encode(strtoupper($row2[0]));
-		$cuamul=utf8_encode(strtoupper($row3[0]));
+		$segmul=mb_convert_encoding(strtoupper($row[5]), 'UTF-8', 'ISO-8859-1');
+		$termul=mb_convert_encoding(strtoupper($row2[0]), 'UTF-8', 'ISO-8859-1');
+		$cuamul=mb_convert_encoding(strtoupper($row3[0]), 'UTF-8', 'ISO-8859-1');
 		$cantidad_lineas1= strlen($primul);
 		$cantidad_lineas2= strlen($segmul);
 		$cantidad_lineas3= strlen($termul);

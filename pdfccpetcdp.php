@@ -11,7 +11,7 @@
 			$linkbd=conectar_bd();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -183,9 +183,9 @@ EOD;
 	if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 	if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechaini'],$fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+		preg_match( "#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fechafin'],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}

@@ -1,4 +1,6 @@
 <?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 class CargueLecturas extends Controllers{
     public function __construct(){
         session_start();
@@ -137,7 +139,7 @@ class CargueLecturas extends Controllers{
     public function carguePlantilla() {
         if(!empty($_SESSION)) {
             $tmpfname = $_FILES['file']['tmp_name'];
-            $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+            $excelReader = IOFactory::createReaderForFile($tmpfname);
             $excelObj = $excelReader->load($tmpfname);
             $hojaDatos = $excelObj->getSheet(0);
             $lastRowFormatos = $hojaDatos->getHighestRow();

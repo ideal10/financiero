@@ -14,7 +14,9 @@ if (! function_exists('ams_load_env')) {
 
         $loaded = true;
 
-        \Dotenv\Dotenv::create(__DIR__ . '/..', '.env')->safeLoad();
+        // Populates $_ENV/$_SERVER (not putenv()/getenv(), which are not
+        // thread-safe); values already set there, e.g. by the web server, win.
+        \Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->safeLoad();
     }
 }
 
@@ -29,9 +31,9 @@ if (! function_exists('ams_env')) {
      */
     function ams_env(string $key): string
     {
-        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+        $value = $_ENV[$key] ?? $_SERVER[$key] ?? '';
 
-        if ($value === false || $value === '') {
+        if ($value === '') {
             throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
         }
 
@@ -117,7 +119,7 @@ if (! function_exists('ams_require_inbound_token')) {
             ?? (function_exists('getallheaders') ? (getallheaders()['Authorization'] ?? '') : '')
             ?? '';
 
-        if (strncmp($header, 'Bearer ', 7) !== 0) {
+        if (!str_starts_with($header, 'Bearer ')) {
             http_response_code(401);
             echo json_encode(['error' => 'Missing bearer token']);
             exit;

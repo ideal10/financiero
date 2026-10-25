@@ -90,7 +90,7 @@ class PDF extends FPDF
 		$this->ln(5);
 		$this->Cell(0,10,'Telefono '.$datBasicos[2],0,0,'C'); 
 		$this->ln(5);
-		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[0])),0,0,'C');
+		$this->Cell(0,10,mb_convert_encoding('Página Web: '.strtolower($datBasicos[0]), 'ISO-8859-1'),0,0,'C');
 		$this->ln(5);
 		$this->Cell(0,10,'E-mail: '.$correo[0],0,0,'C');
 		
@@ -180,22 +180,22 @@ $actual="";
 		$pdf->MultiCell(195,7,'FECHA '.date('d').' de '.(strftime('%B')).' de '.date('Y'),0,'L'); //'.$numresolucion[0].'
 		$pdf->ln(5);
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,5,utf8_decode('Que se encuentra incluido en el plan de adquisiciones de bienes, servicios y obra publica del municipio para la vigencia '.$_POST['vigencia'].' el contrato de prestacion de servicios y sus actividades, que tienen por objeto:'),0,'J');	
+		$pdf->MultiCell(195,5,mb_convert_encoding('Que se encuentra incluido en el plan de adquisiciones de bienes, servicios y obra publica del municipio para la vigencia '.$_POST['vigencia'].' el contrato de prestacion de servicios y sus actividades, que tienen por objeto:', 'ISO-8859-1'),0,'J');	
 		$pdf->ln(5);
 		$sqlr="select valortotalest, descripcion from contraplancompras where codplan=".$_POST['dpaa'][0];
 		$res=mysql_query($sqlr,$linkbd);
 		$r=mysql_fetch_row($res);
 		$pdf->SetFont('Arial','B',10);
-		$pdf->MultiCell(195,5,utf8_decode('OBJETO: '.$r[1]),0,'J');
+		$pdf->MultiCell(195,5,mb_convert_encoding('OBJETO: '.$r[1], 'ISO-8859-1'),0,'J');
 		$pdf->ln(5);
-		$pdf->MultiCell(195,5,utf8_decode('VALOR: '.strtoupper(convertir($r[0])).' PESOS M/CTE ($ '.number_format($r[0]).'.00)'),0,'J');	
+		$pdf->MultiCell(195,5,mb_convert_encoding('VALOR: '.strtoupper(convertir($r[0])).' PESOS M/CTE ($ '.number_format($r[0]).'.00)', 'ISO-8859-1'),0,'J');	
 		$pdf->ln(8);
-		$pdf->Cell(199,4,utf8_decode('FUENTE DE LOS RECURSOS'),0,1,'C');
+		$pdf->Cell(199,4,mb_convert_encoding('FUENTE DE LOS RECURSOS', 'ISO-8859-1'),0,1,'C');
 		$pdf->ln(4);
 		$pos=$pdf->GetY();
 		$pdf->SetFont('Arial','B',8);
-		$pdf->Cell(159,5,utf8_decode('FUENTE'),'BR',0,'C');
-		$pdf->Cell(40,5,utf8_decode('VALOR'),'B',1,'C');
+		$pdf->Cell(159,5,mb_convert_encoding('FUENTE', 'ISO-8859-1'),'BR',0,'C');
+		$pdf->Cell(40,5,mb_convert_encoding('VALOR', 'ISO-8859-1'),'B',1,'C');
 		
 		// 2º Tabla **************************************************************************
 		
@@ -213,17 +213,17 @@ $actual="";
 		$pdf->RoundedRect(10, $pos, 199, $posy2-$pos, 0.5, '1111', '');
 		$pdf->SetFont('Arial','',10);
 		$pdf->ln(5);
-		$pdf->MultiCell(195,5,utf8_decode('Clasificacion UNSPSC: La prestacion de servicios del objeto de contrato esta codificada en el clasificador de bienes y servicios UNSPSC, hasta el (cuarto) nivel como se indica en la tabla:'),0,'J');	
+		$pdf->MultiCell(195,5,mb_convert_encoding('Clasificacion UNSPSC: La prestacion de servicios del objeto de contrato esta codificada en el clasificador de bienes y servicios UNSPSC, hasta el (cuarto) nivel como se indica en la tabla:', 'ISO-8859-1'),0,'J');	
 		$pdf->ln(5);
 		$pox=$pdf->GetY();
 		$pdf->SetFont('Arial','B',8);
-		$pdf->Cell(50,5,utf8_decode('CLASIFICACIÓN UNSPSC'),1,0,'C');
-		$pdf->Cell(149,5,utf8_decode('DESCRIPCIÓN'),'TBR',1,'C');
+		$pdf->Cell(50,5,mb_convert_encoding('CLASIFICACIÓN UNSPSC', 'ISO-8859-1'),1,0,'C');
+		$pdf->Cell(149,5,mb_convert_encoding('DESCRIPCIÓN', 'ISO-8859-1'),'TBR',1,'C');
 		$pdf->SetFont('Arial','',8);
 		for($x=0;$x<count($_POST['dcodigos']);$x++)
  		{
-			$pdf->Cell(50,5,utf8_decode(''.$_POST['dcodigos'][$x]),'LBR',0,'C');
-			$pdf->Cell(149,5,utf8_decode(utf8_encode(''.$_POST['dnomsol'][$x])),'BR',1,'C');
+			$pdf->Cell(50,5,mb_convert_encoding(''.$_POST['dcodigos'][$x], 'ISO-8859-1'),'LBR',0,'C');
+			$pdf->Cell(149,5,mb_convert_encoding(mb_convert_encoding(''.$_POST['dnomsol'][$x], 'UTF-8', 'ISO-8859-1'), 'ISO-8859-1'),'BR',1,'C');
 			$p=$pdf->GetY();
 			if($p>=300){
 				$pdf->AddPage();
@@ -248,21 +248,21 @@ $actual="";
 		$pdf->Cell(35,5,utf8_decode('Obra'),'TRB',0,'C');
 		$pdf->Cell(18,5,'','TBR',1,'C');
 		$pdf->SetFont('Arial','B',10);
-		*/$pdf->MultiCell(199,5,utf8_decode('MODALIDAD DE SELECCION:'),'LTR','C');
+		*/$pdf->MultiCell(199,5,mb_convert_encoding('MODALIDAD DE SELECCION:', 'ISO-8859-1'),'LTR','C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(199,5,utf8_decode(''.utf8_encode($_POST['modadqui'][0])),1,'L');
+		$pdf->MultiCell(199,5,mb_convert_encoding(''.mb_convert_encoding($_POST['modadqui'][0], 'UTF-8', 'ISO-8859-1'), 'ISO-8859-1'),1,'L');
 		$pdf->SetFont('Arial','B',10);
-		$pdf->MultiCell(199,5,utf8_decode('VIGENCIAS FUTURAS'),'LR','C');
+		$pdf->MultiCell(199,5,mb_convert_encoding('VIGENCIAS FUTURAS', 'ISO-8859-1'),'LR','C');
 		$pdf->SetFont('Arial','',10);
 		$vig=$pdf->GetY();
-		$pdf->MultiCell(40,5,utf8_decode('Se requieren vigencias Futuras'),1,'L');
+		$pdf->MultiCell(40,5,mb_convert_encoding('Se requieren vigencias Futuras', 'ISO-8859-1'),1,'L');
 		$pdf->SetY($vig);
 		$pdf->SetX(50);
 		if($r[2]=='N'){
 			$pdf->Cell(18,5,'SI','TBR',0,'C');
 			$pdf->Cell(18,5,'','TBR',0,'C');
 			$pdf->Cell(40,10,'','TBR',0,'C');
-			$pdf->MultiCell(40,5,utf8_decode('Estado de Solicitud Vigencias Futuras'),1,'L');
+			$pdf->MultiCell(40,5,mb_convert_encoding('Estado de Solicitud Vigencias Futuras', 'ISO-8859-1'),1,'L');
 			$pdf->SetY($vig);
 			$pdf->SetX(166);
 			$pdf->Cell(25,5,'No Aplica',1,0,'L');
@@ -272,7 +272,7 @@ $actual="";
 			$pdf->Cell(18,5,'SI','TBR',0,'C');
 			$pdf->Cell(18,5,'X','TBR',0,'C');
 			$pdf->Cell(40,10,'','TBR',0,'C');
-			$pdf->MultiCell(40,5,utf8_decode('Estado de Solicitud Vigencias Futuras'),1,'L');
+			$pdf->MultiCell(40,5,mb_convert_encoding('Estado de Solicitud Vigencias Futuras', 'ISO-8859-1'),1,'L');
 			$pdf->SetY($vig);
 			$pdf->SetX(166);
 			$pdf->Cell(25,5,'No Aplica',1,0,'L');
@@ -296,12 +296,12 @@ $actual="";
 			$pdf->Cell(18,5,'X','BR',1,'C');
 		}
 		$pdf->SetFont('Arial','B',10);
-		$pdf->MultiCell(199,5,utf8_decode('TIEMPO ESTIMADO PARA LA EJECUCION:'),'RL','L');
+		$pdf->MultiCell(199,5,mb_convert_encoding('TIEMPO ESTIMADO PARA LA EJECUCION:', 'ISO-8859-1'),'RL','L');
 		$pdf->SetFont('Arial','',10);
 		$pdf->Cell(149,5,''.$_POST['dur'][0],'BLT',0,'C');
 		$pdf->Cell(50,5,'DIAS',1,0,'C');
 		$pdf->ln(10);
-		$pdf->MultiCell(195,4,utf8_decode('Esta constancia se hace basada en el registro del Plan Anual de Adquisiciones de la vigencia '.$_POST['vigencia'].', establecido por el responsable de la SECRETARIA DE GOBIERNO Y DESARROLLO SOCIAL, y su correspondiente plan de accion' ),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding('Esta constancia se hace basada en el registro del Plan Anual de Adquisiciones de la vigencia '.$_POST['vigencia'].', establecido por el responsable de la SECRETARIA DE GOBIERNO Y DESARROLLO SOCIAL, y su correspondiente plan de accion', 'ISO-8859-1' ),0,'J');
 		$pdf->ln(18);
 		
 	$nr=$nr+1;
@@ -334,15 +334,15 @@ for($x=0;$x<count($_POST['ppto']);$x++)
 			$pdf->Line(17,$v,107,$v);
 			$pdf->Line(112,$v,202,$v);
 			$v2=$pdf->gety();
-			$pdf->Cell(104,4,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(104,4,''.utf8_decode($_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.mb_convert_encoding($_POST['ppto'][$x], 'ISO-8859-1'),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.mb_convert_encoding($_POST['nomcargo'][$x], 'ISO-8859-1'),0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetY($v2);
-			$pdf->Cell(295,4,''.utf8_decode($_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(295,4,''.utf8_decode($_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.mb_convert_encoding($_POST['ppto'][$x+1], 'ISO-8859-1'),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.mb_convert_encoding($_POST['nomcargo'][$x+1], 'ISO-8859-1'),0,1,'C',false,0,0,false,'T','C');
 		}else{
 			$pdf->Line(50,$v,160,$v);
-			$pdf->Cell(190,4,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(190,4,''.utf8_decode($_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.mb_convert_encoding($_POST['ppto'][$x], 'ISO-8859-1'),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.mb_convert_encoding($_POST['nomcargo'][$x], 'ISO-8859-1'),0,0,'C',false,0,0,false,'T','C');
 		}
 		$v3=$pdf->gety();
 	}

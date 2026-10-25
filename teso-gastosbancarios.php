@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == '2') {
 		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "INSERT INTO tesogastosbancarios (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipog]' ,'S')";
+			$sqlr = "INSERT INTO tesogastosbancarios (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tipog]' ,'S')";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "
 						<script>

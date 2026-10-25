@@ -18,8 +18,8 @@
                 if($totalProyectos > 0){
                     for ($i=0; $i < $totalProyectos; $i++) {
                         $element = $arrProyectos[$i];
-                        $arrFuente = array_values(array_filter($arrFuentes,fn($e) => $element['fuente'] == $e['codigo']))[0];
-                        $arrVigencia = array_values(array_filter($arrVigencias,fn($e) => $element['vigencia'] == $e['codigo']))[0];
+                        $arrFuente = array_first(array_filter($arrFuentes,fn($e) => $element['fuente'] == $e['codigo']));
+                        $arrVigencia = array_first(array_filter($arrVigencias,fn($e) => $element['vigencia'] == $e['codigo']));
                         $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
                         $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
                         $arrProyectos[$i]['is_saved'] = 1;

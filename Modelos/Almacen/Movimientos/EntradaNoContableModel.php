@@ -270,7 +270,7 @@ class EntradaNoContableModel extends Mysql
         $todosArticulos = array_unique(array_merge(array_keys($cantidadesNuevas), $codigosExistentes));
 
         foreach ($todosArticulos as $cod_articulo) {
-            $estaEnItems = array_key_exists($cod_articulo, $cantidadesNuevas);
+            $estaEnItems = array_key_exists((string) $cod_articulo, $cantidadesNuevas);
             $nueva_entrada = $estaEnItems ? (float)$cantidadesNuevas[$cod_articulo] : 0.0;
             $nombreArticulo = $this->getNombreArticulo($cod_articulo);
 
@@ -375,7 +375,7 @@ class EntradaNoContableModel extends Mysql
         $codigosDet = array_unique(array_filter(array_column($row_det, 'cod_articulo')));
         $stockMap = [];
         if (!empty($codigosDet)) {
-            $inCodigos = "'" . implode("','", array_map('addslashes', $codigosDet)) . "'";
+            $inCodigos = "'" . implode("','", array_map(addslashes(...), $codigosDet)) . "'";
             $sqlStock = "SELECT 
                 det.cod_articulo,
                 IFNULL(SUM(CASE WHEN det.registro_id != $id THEN det.cantidad_entrada ELSE 0 END), 0) AS total_entrada_otros,
@@ -413,7 +413,7 @@ class EntradaNoContableModel extends Mysql
 
         $inicio = ($pagina_actual - 1) * $limite_pagina;
 
-        if ($limite_pagina != "") {
+        if ($limite_pagina != 0) {
             $limit = "LIMIT $inicio, $limite_pagina";
         }
 

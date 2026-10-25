@@ -1,4 +1,6 @@
 <?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -342,7 +344,7 @@ date_default_timezone_set("America/Bogota");
         $_POST["dcuentas"] = $_POST["dncuentas"] = $_POST["dterceros"] = $_POST["dccs"] = $_POST["ddetalles"] = $_POST["ddebitos"] = $_POST["dcreditos"] = [];
 
         $tmpfname = $_FILES['excelFile']['tmp_name'];
-        $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+        $excelReader = IOFactory::createReaderForFile($tmpfname);
         $excelObj = $excelReader->load($tmpfname);
         $hojaDatos = $excelObj->getSheet(0);
         $lastRowFormatos = $hojaDatos->getHighestRow();

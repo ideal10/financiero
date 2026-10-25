@@ -242,7 +242,7 @@ $linkbd = conectar_bd();
 			$_POST['estado'] = $r[13];
 			$_POST['estadoc'] = $r[3];
 		}
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 		switch ($_POST['tabgroup1']) {
@@ -261,7 +261,7 @@ $linkbd = conectar_bd();
 			while ($r = mysql_fetch_row($res)) {
 				$_POST['fecha'] = $r[2];
 				$_POST['idcomp'] = $r[0];
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
+				preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST['fecha'] = $fechaf;
 				$_POST['rp'] = $r[4];
@@ -593,7 +593,7 @@ $linkbd = conectar_bd();
 		</div>
 		<?php
 		if ($_POST['oculto'] == '2') {
-			$fecha = split("/", $_POST['fecha']);
+			$fecha = preg_split("#\\/#m", $_POST['fecha']);
 			$fechaf = $fecha[2] . "-" . $fecha[1] . "-" . $fecha[0];
 			//echo $fechaf;
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);

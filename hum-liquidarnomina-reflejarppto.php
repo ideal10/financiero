@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 										$_POST['periodo'] = $row[3];
 										$_POST['cc'] = $row[6];
 										$_POST['diasperiodo'] = $row[4];
-										ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1], $fecha);
+										preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $row[1], $fecha);
 										$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 										$_POST['fecha'] = $fechaf;
 										$_POST['estado'] = $row[8];
@@ -531,7 +531,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['oculto'] == 2) {
 					$linkbd = conectar_bd();
 					$id = $_POST['idliq'];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+					preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					$lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $vigusu);

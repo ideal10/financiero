@@ -1,4 +1,6 @@
 <?php
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -140,8 +142,8 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//echo $archivo;
-					$inputFileType = PHPExcel_IOFactory::identify($archivo);
-					$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+					$inputFileType = IOFactory::identify($archivo);
+					$objReader = IOFactory::createReader($inputFileType);
 					$objPHPExcel = $objReader->load($archivo);
 					$sheet = $objPHPExcel->getSheet(0);
 					$highestRow = $sheet->getHighestRow();
@@ -159,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<tr class='$co'>";
 							$val1 = $sheet->getCell("A" . $row)->getValue();
 							$val1 = str_replace(".", "", $val1);
-							$val2 = utf8_decode($sheet->getCell("B" . $row)->getValue());
+							$val2 = mb_convert_encoding($sheet->getCell("B" . $row)->getValue(), 'ISO-8859-1');
 							$val3 = $sheet->getCell("F" . $row)->getValue();
 							$val3 = str_replace(",", ".", $val3);
 							echo "
@@ -189,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 					while ($row = mysqli_fetch_array($res)) {
 						echo '<tr>
 								<td>' . $row[0] . '</td>
-								<td>' . utf8_encode($row[1]) . '</td>
+								<td>' . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . '</td>
 								<td align="right">' . number_format($row[2], 2, ',', '.') . '</td>
 							</tr>';
 					}

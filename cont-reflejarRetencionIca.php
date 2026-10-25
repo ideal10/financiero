@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 					}
 
 					$meses = explode("-", $row[3]);
-					$meses_letras = array_map('mesletras', $meses);
+					$meses_letras = array_map(mesletras(...), $meses);
 					$infomeses = implode(" - ", $meses_letras);
 					echo
 					"<tr class='$iter' $estilo' >

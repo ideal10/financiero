@@ -105,7 +105,7 @@
             foreach($arrCambios as $strClave => $strValor){
                 $isEncontrada = false;
                 foreach($arrLineas as $i => $strLinea){
-                    if(strpos($strLinea,$strClave.'=') === 0){
+                    if(str_starts_with($strLinea, $strClave.'=')){
                         $arrLineas[$i] = $strClave.'='.$strValor;
                         $isEncontrada = true;
                     }

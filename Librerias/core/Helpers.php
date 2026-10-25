@@ -1,4 +1,6 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+
     define("ESTADOS", [
         "S"=>['nombre'=>"Activo","clase"=>"badge badge-success","caracter"=>"S","texto_color"=>"text-success fw-bold"],
         "P"=>['nombre'=>"Pagado","clase"=>"badge badge-primary","caracter"=>"P","texto_color"=>"text-primary fw-bold"],
@@ -1464,7 +1466,7 @@
         $base = 0;
         $resultado = 0;
         foreach ($provisiones as $pro) {
-            $valor = array_values(array_filter($pagos,fn($e) => $e['tipo_pago'] == $pro))[0]['total'];
+            $valor = array_first(array_filter($pagos,fn($e) => $e['tipo_pago'] == $pro))['total'];
             if(in_array($pro,$arrDoceava)){
                 $valor = $valor/12;
             }
@@ -1583,8 +1585,8 @@
             $base = baseDatos()['base'];
             $con = getConexion();
             $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
-            $inputFileType = PHPExcel_IOFactory::identify($archivo);
-            $objReader = PHPExcel_IOFactory::createReader($inputFileType);
+            $inputFileType = IOFactory::identify($archivo);
+            $objReader = IOFactory::createReader($inputFileType);
             $objPHPExcel = $objReader->load($archivo);
             $sheet = $objPHPExcel->getSheet(0);
             $highestRow = $sheet->getHighestRow();
@@ -1966,27 +1968,6 @@
         }
         return $arrModulos;
     }
-    function array_every(array $arr, callable $callback){
-        foreach ($arr as $e) {
-            if(!$callback($e)){
-                return false;
-            }
-        }
-        return true;
-    }
-
-    // PHP 8.4+ ships a native array_any() with the same result for these one-argument callbacks.
-    if (!function_exists('array_any')) {
-        function array_any(array $arr, callable $callback){
-            foreach ($arr as $e) {
-                if($callback($e)){
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
         $ruta = str_replace(".php","",$ruta);

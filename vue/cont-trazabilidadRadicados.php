@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Arr;
-
     require '../comun.inc';
     require '../funciones.inc';
 

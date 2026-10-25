@@ -343,7 +343,7 @@ class LiquidacionesModel extends Mysql {
     public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){
         $condicion = "";
         $this->intConsecutivo = $intRecaudo;
-        if($this->intConsecutivo !=""){
+        if($this->intConsecutivo !=0){
             $condicion =" AND idcomp = $this->intConsecutivo";
         }
         $sql = "SELECT * FROM tesorecaudotransferencia

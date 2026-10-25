@@ -1,4 +1,10 @@
 <?php 
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Spreadsheet;
+    use PhpOffice\PhpSpreadsheet\Style\Alignment;
+    use PhpOffice\PhpSpreadsheet\Style\Border;
+    use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 
     $colores = getColores();
     $arrData = $data['data'];
@@ -10,12 +16,12 @@
     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
 
-    $objPHPExcel = new PHPExcel();
+    $objPHPExcel = new Spreadsheet();
     $objPHPExcel->getActiveSheet()->getStyle('A:C')->applyFromArray(
         [
             'alignment' => [
-                'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
-                'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
+                'horizontal' => Alignment::HORIZONTAL_LEFT,
+                'vertical' => Alignment::VERTICAL_CENTER
             ]
         ]
     );
@@ -39,7 +45,7 @@
     $objPHPExcel-> getActiveSheet ()
     -> getStyle ("A1")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+    -> setFillType (Fill :: FILL_SOLID)
     -> getStartColor ()
     -> setRGB ($colores['blue_light']['hex']);
 
@@ -55,20 +61,20 @@
     $objPHPExcel-> getActiveSheet ()
     -> getStyle ('A1:A2')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: HORIZONTAL_CENTER ,] );
     $objPHPExcel-> getActiveSheet ()
     -> getStyle ('A3:I3')
     -> getAlignment ()
-    -> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
+    -> applyFromArray ( [ 'horizontal'  =>  Alignment :: VERTICAL_JUSTIFY ,] );
     $objPHPExcel-> getActiveSheet ()
     -> getStyle ("A2")
     -> getFill ()
-    -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID);
+    -> setFillType (Fill :: FILL_SOLID);
 
     $borders = [
         'borders' => [
-            'allborders' => [
-                'style' => PHPExcel_Style_Border::BORDER_THIN,
+            'allBorders' => [
+                'borderStyle' => Border::BORDER_THIN,
             'color' => ['argb' => 'FF000000'],
             ]
         ],
@@ -85,14 +91,14 @@
     $objPHPExcel->getActiveSheet()
         ->getStyle("A3")
         ->getFill()
-        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->setFillType(Fill :: FILL_SOLID)
         ->getStartColor()
         ->setRGB($colores['blue_light']['hex']);
     
     $objPHPExcel->getActiveSheet()
     ->getStyle("A4:I4")
     ->getFill()
-    ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+    ->setFillType(Fill :: FILL_SOLID)
     ->getStartColor()
     ->setRGB($colores['blue_light']['hex']);
 
@@ -113,7 +119,7 @@
         $objPHPExcel->getActiveSheet()
         ->getStyle("A$row:I$row")
         ->getFill()
-        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->setFillType(Fill :: FILL_SOLID)
         ->getStartColor()
         ->setRGB($colores['blue_light']['hex']);
 
@@ -129,7 +135,7 @@
         $objPHPExcel->getActiveSheet()
         ->getStyle("A$row:H$row")
         ->getFill()
-        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->setFillType(Fill :: FILL_SOLID)
         ->getStartColor()
         ->setRGB($colores['blue_light']['hex']);
 
@@ -151,7 +157,7 @@
         $objPHPExcel->getActiveSheet()
         ->getStyle("A$row:I$row")
         ->getFill()
-        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->setFillType(Fill :: FILL_SOLID)
         ->getStartColor()
         ->setRGB($colores['blue_light']['hex']);
 
@@ -202,7 +208,7 @@
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strNombreArchivo.'.xlsx"');
     header('Cache-Control: max-age=0');
-    $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+    $objWriter=IOFactory::createWriter($objPHPExcel,'Xlsx');
     $objWriter->save('php://output');
     
 ?>

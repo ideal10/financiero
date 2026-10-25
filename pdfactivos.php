@@ -53,7 +53,7 @@ class PDF extends FPDF
 
 		$this->SetY(27);
 	$this->Cell(50.2);
-	$concepto = ($val==0) ? utf8_decode($_POST['nombre']) : iconv('UTF-8', 'windows-1252', $_POST['nombre']);
+	$concepto = ($val==0) ? mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') : iconv('UTF-8', 'windows-1252', $_POST['nombre']);
 	$this->multiCell(110.7,8,'ACTIVACION '.strtoupper($concepto),'T','L');
 
 		$this->SetY(27);

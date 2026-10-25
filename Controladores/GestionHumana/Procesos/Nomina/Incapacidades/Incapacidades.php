@@ -188,7 +188,7 @@
                     $arrLicencias = $this->model->selectLicencias();
                     $arrContratos = $this->model->selectContratos();
                     $arrMeses = $this->model->selectMeses();
-                    $contrato = array_values(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']))[0];
+                    $contrato = array_first(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']));
                     $contrato['salario'] = $request['salario'];
                     $request['contrato'] = $contrato;
                     $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;

@@ -156,7 +156,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
         if ($_POST['cb'] != "" && $_POST['nbanco'] != "") {
             $sqlrD = "DELETE FROM bancopredial";
             mysqli_query($linkbd, $sqlrD);
-            $sqlr = "INSERT INTO bancopredial (cuenta,nombre)VALUES ('$_POST[cb]','" . utf8_decode($_POST['nbanco']) . "')";
+            $sqlr = "INSERT INTO bancopredial (cuenta,nombre)VALUES ('$_POST[cb]','" . mb_convert_encoding($_POST['nbanco'], 'ISO-8859-1') . "')";
             if (!mysqli_query($linkbd, $sqlr)) {
                 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
                 //	 $e =mysql_error($respquery);

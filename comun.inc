@@ -1,6 +1,11 @@
 <?php
 	require_once __DIR__.'/vendor/autoload.php';
 	session_start();
+	// PHP 8.1 made mysqli throw mysqli_sql_exception by default; the legacy
+	// pages check for false instead (if (!$res), or die(...)). Restore the
+	// PHP 7.4 behavior here, once per request, so that callers can opt back
+	// into strict mode after including this file (as api/*.php do).
+	mysqli_report(MYSQLI_REPORT_OFF);
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;

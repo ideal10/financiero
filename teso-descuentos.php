@@ -286,7 +286,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_bd();
 				if ($_POST['nombre'] != "") {
 					$nr = "1";
-					$sqlr = "INSERT INTO centrocosto (id_cc,nombre,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "', '$_POST[estado]')";
+					$sqlr = "INSERT INTO centrocosto (id_cc,nombre,estado)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "', '$_POST[estado]')";
 					//echo "sqlr:".$sqlr;
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

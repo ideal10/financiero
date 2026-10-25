@@ -26,7 +26,7 @@ require"funciones.inc";
                             $cpartes=count($partes);
                             for($xx=0;$xx<=count($partes);$xx++)
                             {
-								if ( substr($partes[$xx],0,1)=="-")
+								if ( str_starts_with($partes[$xx], "-"))
 								{echo "<p style='height:5; font-weight:normal;'>".$partes[$xx]."</p>";}
 								else {echo "<p style='height:8;font-family:Verdana, Arial, Helvetica, sans-serif;font-size:12px;'>".$partes[$xx]."</p>";}
 							}

@@ -50,7 +50,7 @@
 	$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
 	$diaplazo=$row[0];
 	$observaciones=$row[1];
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
+	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'],$fecha);
 	$fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$fechapagop=$fechaimp+($diaplazo*24*60*60);
 	$nfactura=$_POST['idfactura'];

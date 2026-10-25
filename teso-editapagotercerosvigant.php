@@ -694,7 +694,7 @@ titlepag();
 
 					for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 						$tm = strlen($_POST['dndescuentos'][$x]);
-						if (substr($_POST['dndescuentos'][$x], 0, 1) == 'R') {
+						if (str_starts_with($_POST['dndescuentos'][$x], 'R')) {
 							$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "'  and tesoretenciones_det.codigo=tesoretenciones.codigo  order by tesoretenciones_det.codigo asc";
 							$res2 = mysqli_query($linkbd_v7, $sqlr);
 							//echo $sqlr;
@@ -708,7 +708,7 @@ titlepag();
 							}
 						}
 						//************
-						if (substr($_POST['dndescuentos'][$x], 0, 1) == 'I') {
+						if (str_starts_with($_POST['dndescuentos'][$x], 'I')) {
 							$sqlr = "select *from  tesoingresos_det where codigo='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' ";
 							$res2 = mysqli_query($linkbd_v7, $sqlr);
 							// echo "<br>$row[0] - ".$sqlr;
@@ -717,7 +717,7 @@ titlepag();
 								$res3 = mysqli_query($linkbd_v7, $sqlr);
 								//echo "<br>$row2[1] - ".$sqlr;
 								while ($row3 = mysqli_fetch_row($res3)) {
-									if (substr($row3[4], 0, 1) == '2') {
+									if (str_starts_with($row3[4], '2')) {
 										$vpor = $row2[5];
 										//$_POST[dtdescuentos][]='I';
 										//$_POST[dvalores][]=$row[1]*($vpor/100);

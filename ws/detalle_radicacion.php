@@ -28,8 +28,8 @@ $tabla='<table width="70%">
 		$tabla.='<tr>
 			<td class="cssdeta">'.$row[1].'</td>
 			<td class="cssdeta">'.$row[2].'</td>
-			<td class="cssdeta">'.$row[3].' - '.utf8_encode($usuasig).'</td>
-			<td class="cssdeta">'.$row[4].' - '.utf8_encode($usucon).'</td>
+			<td class="cssdeta">'.$row[3].' - '.mb_convert_encoding($usuasig, 'UTF-8', 'ISO-8859-1').'</td>
+			<td class="cssdeta">'.$row[4].' - '.mb_convert_encoding($usucon, 'UTF-8', 'ISO-8859-1').'</td>
 			<td class="cssdeta">'.$row[5].' - '.$row[0].'</td>
 		</tr>';
 	}

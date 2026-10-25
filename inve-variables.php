@@ -336,7 +336,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 		if ($_POST['oculto'] == '2') {
 			if ($_POST['nombre'] != "") {
 				$nr = "1";
-				$sqlr = "INSERT INTO invevariables (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tercero]','S')";
+				$sqlr = "INSERT INTO invevariables (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','" . mb_convert_encoding($_POST['nombre'], 'ISO-8859-1') . "','$_POST[tercero]','S')";
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: invevariables');</script>";
 				} else {
