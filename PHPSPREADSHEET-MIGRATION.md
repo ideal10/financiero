@@ -300,58 +300,58 @@ always agree on what is done.
 
 ## Module: tesoreria-paginas (Tesorería (teso-*.php pages))
 
-50 files. Review notes: none yet.
+50 files. Review notes: `teso-superavit.php` reads the uploaded sheet with `getCellByColumnAndRow(0..3)`, now `getCell([1..4])`; checked. PHPStan also reports that `$objPHPExcel` might be undefined in `teso-buscaingresosexcel.php`, which predates the migration.
 
-- [ ] `teso-abonosPredialExcel.php`
-- [ ] `teso-anularrecibodecajaexcel.php`
-- [ ] `teso-buscaactividadesexcel.php`
-- [ ] `teso-buscabaseindustriaexcel.php`
-- [ ] `teso-buscacuentasbancosexcel.php`
-- [ ] `teso-buscaegresoexcel.php`
-- [ ] `teso-buscagirarchequesexcel.php`
-- [ ] `teso-buscaindustriaexcel.php`
-- [ ] `teso-buscaingresosexcel.php`
-- [ ] `teso-buscanotasbancariasexcel.php`
-- [ ] `teso-buscapagoterceros-vigante-excel.php`
-- [ ] `teso-buscapredialexcel.php`
-- [ ] `teso-buscarecaudosexcel.php`
-- [ ] `teso-buscarecibocajaexcel1.php`
-- [ ] `teso-buscareportecobropredialexcel.php`
-- [ ] `teso-buscareservasexcel.php`
-- [ ] `teso-buscasinrecaudosexcel.php`
-- [ ] `teso-buscatercerosexcel.php`
-- [ ] `teso-consignacionesexcel.php`
-- [ ] `teso-egresoregistrosexcel.php`
-- [ ] `teso-exogena10012276excel.php`
-- [ ] `teso-exogena1001excel.php`
-- [ ] `teso-exogena1009excel.php`
-- [ ] `teso-exogena1476excel.php`
-- [ ] `teso-exogena1481excel.php`
-- [ ] `teso-exogena2276excel.php`
-- [ ] `teso-ingresosidentificarexcel.php`
-- [ ] `teso-ingresosinternosexcel.php`
-- [ ] `teso-IngresosOtrosTributosExcel.php`
-- [ ] `teso-ingresossinidentificarexcel.php`
-- [ ] `teso-inscripcionIndustriaExcel.php`
-- [ ] `teso-liquidapredialexcel.php`
-- [ ] `teso-liquidarrecaudotransferenciaexcel.php`
-- [ ] `teso-notasBancariasExcel.php`
-- [ ] `teso-pagonominaexcel.php`
-- [ ] `teso-recaudoterceroexcel.php`
-- [ ] `teso-recaudotransferenciaexcel.php`
-- [ ] `teso-recibodecajaexcel.php`
-- [ ] `teso-reporegresoscsv.php`
-- [ ] `teso-reportecodigoingresoxls.php`
-- [ ] `teso-reporteidentificadosexcel.php`
-- [ ] `teso-reporteingresosexcel.php`
-- [ ] `teso-reportenotasbancariasexcell.php`
-- [ ] `teso-reporteprediosexcel.php`
-- [ ] `teso-saldoscxpexcel.php`
-- [ ] `teso-saldosrpexcel.php`
-- [ ] `teso-superavitccpetexcel.php`
-- [ ] `teso-superavit-import.php`
-- [ ] `teso-superavit.php`
-- [ ] `teso-trasladosbancosexcel.php`
+- [x] `teso-abonosPredialExcel.php`
+- [x] `teso-anularrecibodecajaexcel.php`
+- [x] `teso-buscaactividadesexcel.php`
+- [x] `teso-buscabaseindustriaexcel.php`
+- [x] `teso-buscacuentasbancosexcel.php`
+- [x] `teso-buscaegresoexcel.php`
+- [x] `teso-buscagirarchequesexcel.php`
+- [x] `teso-buscaindustriaexcel.php`
+- [x] `teso-buscaingresosexcel.php`
+- [x] `teso-buscanotasbancariasexcel.php`
+- [x] `teso-buscapagoterceros-vigante-excel.php`
+- [x] `teso-buscapredialexcel.php`
+- [x] `teso-buscarecaudosexcel.php`
+- [x] `teso-buscarecibocajaexcel1.php`
+- [x] `teso-buscareportecobropredialexcel.php`
+- [x] `teso-buscareservasexcel.php`
+- [x] `teso-buscasinrecaudosexcel.php`
+- [x] `teso-buscatercerosexcel.php`
+- [x] `teso-consignacionesexcel.php`
+- [x] `teso-egresoregistrosexcel.php`
+- [x] `teso-exogena10012276excel.php`
+- [x] `teso-exogena1001excel.php`
+- [x] `teso-exogena1009excel.php`
+- [x] `teso-exogena1476excel.php`
+- [x] `teso-exogena1481excel.php`
+- [x] `teso-exogena2276excel.php`
+- [x] `teso-ingresosidentificarexcel.php`
+- [x] `teso-ingresosinternosexcel.php`
+- [x] `teso-IngresosOtrosTributosExcel.php`
+- [x] `teso-ingresossinidentificarexcel.php`
+- [x] `teso-inscripcionIndustriaExcel.php`
+- [x] `teso-liquidapredialexcel.php`
+- [x] `teso-liquidarrecaudotransferenciaexcel.php`
+- [x] `teso-notasBancariasExcel.php`
+- [x] `teso-pagonominaexcel.php`
+- [x] `teso-recaudoterceroexcel.php`
+- [x] `teso-recaudotransferenciaexcel.php`
+- [x] `teso-recibodecajaexcel.php`
+- [x] `teso-reporegresoscsv.php`
+- [x] `teso-reportecodigoingresoxls.php`
+- [x] `teso-reporteidentificadosexcel.php`
+- [x] `teso-reporteingresosexcel.php`
+- [x] `teso-reportenotasbancariasexcell.php`
+- [x] `teso-reporteprediosexcel.php`
+- [x] `teso-saldoscxpexcel.php`
+- [x] `teso-saldosrpexcel.php`
+- [x] `teso-superavitccpetexcel.php`
+- [x] `teso-superavit-import.php`
+- [x] `teso-superavit.php`
+- [x] `teso-trasladosbancosexcel.php`
 
 ## Not migrated: dead generation
 
