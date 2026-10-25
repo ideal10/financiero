@@ -320,7 +320,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('Times','',10);
 		$pdf->MultiCell(195,4,mb_convert_encoding("La notificación de la factura se realizará mediante inserción en la página web de la ".strtolower($rs)." ".$datBasicos[0]." y simultáneamente con la publicación en medios físicos en el registro, cartelera o hacienda - Alcaldía conforme al Art. No. 354 ley 1819 de 2016 y Art. No. 5 el Acuerdo 020 de 2017.
 		", 'ISO-8859-1'),0,'J');
-		$pdf->MultiCell(195,4,mb_convert_encoding("Lo anterior dado en ".strtolower($rs)." a los ".strtoupper(convertir(date('d')))." (".(date('d')).") días del mes de ".(strftime('%B'))." de ".strtoupper(convertir(date('Y')))." (".(date('Y')).").", 'ISO-8859-1'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding("Lo anterior dado en ".strtolower($rs)." a los ".strtoupper(convertir(date('d')))." (".(date('d')).") días del mes de ".(strtolower(mesletras(date('n'))))." de ".strtoupper(convertir(date('Y')))." (".(date('Y')).").", 'ISO-8859-1'),0,'J');
 		$pdf->SetFont('Times','B',10);
 
 		$pdf->MultiCell(200,4," \n \n NOTIFIQUESE Y CUMPLASE \n \n ",0,'C');	
