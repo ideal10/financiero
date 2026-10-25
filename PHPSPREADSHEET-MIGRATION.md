@@ -39,13 +39,13 @@ always agree on what is done.
 
 ## Module: transporte (Transporte)
 
-5 files. Review notes: none yet.
+5 files. Review notes: fully automatic; the two base-gravable importers only use `columnIndexFromString()`, which was already 1-based.
 
-- [ ] `Controladores/TransBaseGravable.php`
-- [ ] `Controladores/TransLiquidacionTramiteExport.php`
-- [ ] `transporte/controllers/BaseCarteraController.php`
-- [ ] `transporte/controllers/BaseGravableController.php`
-- [ ] `Vistas/TransBaseGravable/trans-base-gravable-excel-plantilla.php`
+- [x] `Controladores/TransBaseGravable.php`
+- [x] `Controladores/TransLiquidacionTramiteExport.php`
+- [x] `transporte/controllers/BaseCarteraController.php`
+- [x] `transporte/controllers/BaseGravableController.php`
+- [x] `Vistas/TransBaseGravable/trans-base-gravable-excel-plantilla.php`
 
 ## Module: almacen (Almacén y activos fijos)
 
