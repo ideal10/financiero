@@ -110,8 +110,8 @@ if (! function_exists('ams_require_inbound_token')) {
      */
     function ams_require_inbound_token(): void
     {
-        // financiero runs on Apache+mod_php, which does not populate
-        // $_SERVER['HTTP_AUTHORIZATION'] unless CGIPassAuth is on (see
+        // FrankenPHP (the Docker images) always sets HTTP_AUTHORIZATION;
+        // legacy Apache+mod_php servers only do with CGIPassAuth on (see
         // .htaccess) — fall back to the header sources Apache/PHP expose
         // instead in case that's ever missing or overridden.
         $header = $_SERVER['HTTP_AUTHORIZATION']
