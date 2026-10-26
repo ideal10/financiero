@@ -11,11 +11,14 @@ use RuntimeException;
 /**
  * The single source of database credentials and connections.
  *
- * Credentials come from the DB_* variables (the process environment, else
- * `.env`; see Env). When none of them is set, the legacy `zxy.inc.php` is used
- * instead: the per-domain `Librerias/core/bases/zxy<code>.inc.php` for the
- * session's `codigo_dominio` when it exists, else the root one. The legacy
- * helpers in comun.inc and Librerias/core/Helpers.php delegate here.
+ * On a web request with the tenant registry configured (CENTRAL_DB_*, see
+ * CentralDatabase), credentials come from the request host's `tenants` row
+ * (see Tenancy). Otherwise, and always on the CLI, they come from the DB_*
+ * variables (the process environment, else `.env`; see Env). When none of
+ * them is set, the legacy `zxy.inc.php` is used instead: the per-domain
+ * `Librerias/core/bases/zxy<code>.inc.php` for the session's
+ * `codigo_dominio` when it exists, else the root one. The legacy helpers in
+ * comun.inc and Librerias/core/Helpers.php delegate here.
  */
 final class Database
 {
@@ -23,11 +26,11 @@ final class Database
 
     private const array REQUIRED_ENV = ['DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'];
 
-    /** @var array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}|null */
+    /** @var array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}|null */
     private static ?array $config = null;
 
     /**
-     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}
      */
     public static function config(): array
     {
@@ -40,21 +43,36 @@ final class Database
                 }
             }
 
-            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__));
+            $tenant = CentralDatabase::isConfigured() && Request::host() !== '' ? Tenancy::current() : null;
+
+            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__), $tenant);
         }
 
         return self::$config;
     }
 
     /**
-     * Resolves the credentials from the given DB_* values, falling back to the
-     * zxy files under $rootPath when none is set.
+     * Resolves the credentials from the current tenant when given, else from
+     * the given DB_* values, falling back to the zxy files under $rootPath
+     * when none is set.
      *
      * @param  array<string, string>  $env
-     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}
+     * @param  array{base: string, host: string, port: string, user: string, password: string}|null  $tenant
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}
      */
-    public static function resolve(array $env, ?string $domainCode, string $rootPath): array
+    public static function resolve(array $env, ?string $domainCode, string $rootPath, ?array $tenant = null): array
     {
+        if ($tenant !== null) {
+            return [
+                'host' => $tenant['host'],
+                'port' => $tenant['port'] !== '' ? (int) $tenant['port'] : self::DEFAULT_PORT,
+                'database' => $tenant['base'],
+                'username' => $tenant['user'],
+                'password' => $tenant['password'],
+                'source' => 'tenant',
+            ];
+        }
+
         $missing = array_values(array_filter(self::REQUIRED_ENV, fn (string $key): bool => ($env[$key] ?? '') === ''));
 
         if ($missing === []) {

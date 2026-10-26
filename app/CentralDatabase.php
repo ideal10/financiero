@@ -15,6 +15,24 @@ class CentralDatabase
 {
     private static ?PDO $connection = null;
 
+    private const array KEYS = ['CENTRAL_DB_HOST', 'CENTRAL_DB_PORT', 'CENTRAL_DB_DATABASE', 'CENTRAL_DB_USERNAME', 'CENTRAL_DB_PASSWORD'];
+
+    /**
+     * Whether any CENTRAL_DB_* is set, i.e. the tenant registry is in use. A
+     * partial set still counts, so connect() names the missing keys instead
+     * of the app silently skipping tenancy.
+     */
+    public static function isConfigured(): bool
+    {
+        foreach (self::KEYS as $key) {
+            if (env($key) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function connection(): PDO
     {
         self::$connection ??= self::connect();

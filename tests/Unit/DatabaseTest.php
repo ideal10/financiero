@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\CentralDatabase;
 use App\Database;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,60 @@ final class DatabaseTest extends TestCase
         'DB_USERNAME' => 'app',
         'DB_PASSWORD' => 'secret',
     ];
+
+    private const array TENANT = [
+        'base' => 'san_juan_alcal',
+        'host' => 'tenant-db',
+        'port' => '3308',
+        'user' => 'tenant',
+        'password' => 'tenant_secret',
+    ];
+
+    public function test_tenant_config_wins_over_env_config(): void
+    {
+        $config = Database::resolve(self::ENV, null, self::FIXTURES.'/zxy', self::TENANT);
+
+        $this->assertSame([
+            'host' => 'tenant-db',
+            'port' => 3308,
+            'database' => 'san_juan_alcal',
+            'username' => 'tenant',
+            'password' => 'tenant_secret',
+            'source' => 'tenant',
+        ], $config);
+    }
+
+    public function test_tenant_config_defaults_an_empty_port(): void
+    {
+        $config = Database::resolve([], null, self::FIXTURES.'/missing', [...self::TENANT, 'port' => '']);
+
+        $this->assertSame(3306, $config['port']);
+        $this->assertSame('tenant', $config['source']);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_cli_ignores_the_tenant_registry(): void
+    {
+        self::putenv([...self::ENV, 'CENTRAL_DB_HOST' => 'unreachable.invalid']);
+        unset($_SERVER['HTTP_HOST']);
+
+        $this->assertSame('env', Database::config()['source']);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_central_db_is_configured_by_any_central_key(): void
+    {
+        foreach (['CENTRAL_DB_HOST', 'CENTRAL_DB_PORT', 'CENTRAL_DB_DATABASE', 'CENTRAL_DB_USERNAME', 'CENTRAL_DB_PASSWORD'] as $key) {
+            putenv($key);
+            unset($_SERVER[$key], $_ENV[$key]);
+        }
+
+        $this->assertFalse(CentralDatabase::isConfigured());
+
+        putenv('CENTRAL_DB_DATABASE=financiero');
+
+        $this->assertTrue(CentralDatabase::isConfigured());
+    }
 
     public function test_env_config_defaults_the_port(): void
     {
