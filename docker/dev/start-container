@@ -8,6 +8,7 @@ set -e
 # the image layer is finalized to avoid churn on every container start.
 if [ -n "$WWWUSER" ]; then
     usermod -u "$WWWUSER" www-data
+    chown -R www-data:www-data /data/caddy /config/caddy
 fi
 
 mkdir -p archivos barras balances files informacion logs
@@ -22,5 +23,7 @@ fi
 
 # Reuse the deploy image's entrypoint (same DB_* env var contract) so dev
 # boots the exact same way production does, instead of a second copy of
-# this logic drifting out of sync.
-exec sh /var/www/html/docker/deploy/entrypoints/app.sh
+# this logic drifting out of sync. Drop to www-data first (the deploy image
+# sets USER instead): root was only needed for the UID remap above.
+exec setpriv --reuid=www-data --regid=www-data --init-groups \
+    sh /var/www/html/docker/deploy/entrypoints/app.sh

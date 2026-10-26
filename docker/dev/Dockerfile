@@ -3,7 +3,7 @@
 # Dev image: same PHP major/extension set as docker/deploy/Dockerfile, but
 # with source bind-mounted (no COPY of app code) so composer/npm/php run
 # against live files, plus xdebug and dev tooling the deploy image skips.
-FROM php:8.5-apache
+FROM dunglas/frankenphp:1.13-php8.5-trixie
 
 ARG WWWGROUP=1000
 
@@ -15,16 +15,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git curl unzip ca-certificates gnupg mariadb-client \
-        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) zip gd intl mysqli pdo_mysql \
-    && pecl install xdebug-3.5.3 \
-    && docker-php-ext-enable xdebug \
+        git unzip gnupg mariadb-client \
     && rm -rf /var/lib/apt/lists/*
 
-RUN a2enmod rewrite \
-    && sed -i "s|AllowOverride None|AllowOverride All|" /etc/apache2/apache2.conf
+RUN install-php-extensions zip gd intl mysqli pdo_mysql xdebug-3.5.3
+
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -37,7 +33,9 @@ COPY docker/dev/php.ini /usr/local/etc/php/conf.d/99-financiero.ini
 # Match the bind-mounted host directory's group so files created by the
 # container (composer/npm output) aren't left root-owned; WWWUSER is applied
 # at container start (see start-container), once the real host UID is known.
-RUN groupmod -g ${WWWGROUP} www-data
+RUN groupmod -g ${WWWGROUP} www-data \
+    && setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && chown -R www-data:www-data /data/caddy /config/caddy
 
 COPY docker/dev/start-container /usr/local/bin/start-container
 RUN chmod +x /usr/local/bin/start-container
