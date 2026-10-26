@@ -47,7 +47,7 @@
                 $totalCdp = $inversionCdp+$funcionamientoCdp+$operacionCdp+$deudaCdp;
 
                 //RP
-                $inversionRp = $this->selectRp($intVigencia,$intMes-1,$strPago,$strGasto,);
+                $inversionRp = $this->selectRp($intVigencia,$intMes-1,$strPago,$strGasto,"inversion");
                 $funcionamientoRp = $this->selectRp($intVigencia,$intMes-1,$strPago,$strGasto,"funcionamiento");
                 $operacionRp = $this->selectRp($intVigencia,$intMes-1,$strPago,$strGasto,"operacion");
                 $deudaRp = $this->selectRp($intVigencia,$intMes-1,$strPago,$strGasto,"deuda");

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 

@@ -15,7 +15,7 @@ export default{
         },
         data:{
             type:Object,
-            default:{}
+            default:() => ({})
         },
         checked:{
             type:Boolean,
@@ -23,14 +23,12 @@ export default{
         },
     },
     methods:{
-        //Capturo la opción seleccionada y utilizo el componente injectado para utilizar
-        // su método, enviándole el index del seleccionado
+        //Capturo la opción seleccionada y utilizo el componente inyectado para utilizar
+        // su método, enviándole el objeto de datos
         checkOption:function(){
-            const key = this.multiSelect.values.length > 0 ? this.multiSelect.values[0] : Object.keys(this.data)[0];
-            const optionKey = this.multiSelect.values.length > 0 ? this.multiSelect.values[0] : Object.keys(this.multiSelect.dataFiltered[0])[0];
-            const id = this.data[key];
-            const index = this.multiSelect.dataFiltered.findIndex(e=>e[optionKey] == id);
-            this.multiSelect.checkOption(index); 
+            if (this.multiSelect) {
+                this.multiSelect.checkOption(this.data);
+            }
         }
     }
 }

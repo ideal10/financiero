@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
     <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
                             </label>
                         </td>
                         <td>
-                            <input type="text" style="width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini'] ?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                            <input type="text" style="width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini'] ?? '' ?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                         </td>
                         <td>
                             <label class="labelR">
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
                             </label>
                         </td>
                         <td>
-                            <input type="text" style="width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin'] ?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                            <input type="text" style="width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin'] ?? '' ?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
                         </td>
 
                         <td>

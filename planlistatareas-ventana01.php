@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 sesion();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>

@@ -77,7 +77,7 @@ function buscarNombreMeta($meta){
 
 }
 
-function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
+function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = '', $indicador_proucto = '', $medio_pago = ''){
 
     $linkbd = conectar_v7();
 
@@ -96,11 +96,12 @@ function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '',
         $vigencia = '2021';
     }
 
-    $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $condProd = ($productoServicio != '') ? "AND productoservicio = '$productoServicio'" : "";
+    $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' $condProd AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
     $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
-    $row_cdp = mysqli_fetch_array($res_cdp);
+    $row_cdp = $res_cdp ? mysqli_fetch_array($res_cdp) : null;
 
-    if($row_cdp[0] == NULL)
+    if(empty($row_cdp) || $row_cdp[0] == NULL)
     {
         $row_cdp[0] = 0;
     }
@@ -109,7 +110,7 @@ function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '',
 
 }
 
-function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
+function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = '', $indicador_proucto = '', $medio_pago = ''){
 
     $linkbd = conectar_v7();
 
@@ -128,11 +129,12 @@ function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', 
         $vigencia = '2021';
     }
 
-    $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $condProd = ($productoServicio != '') ? "AND productoservicio = '$productoServicio'" : "";
+    $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' $condProd AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
     $res_rp = mysqli_query($linkbd, $sqlr_rp);
-    $row_rp = mysqli_fetch_array($res_rp);
+    $row_rp = $res_rp ? mysqli_fetch_array($res_rp) : null;
     
-    if($row_rp[0] == NULL)
+    if(empty($row_rp) || $row_rp[0] == NULL)
     {
         $row_rp[0] = 0;
     }
@@ -141,7 +143,7 @@ function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', 
 
 }
 
-function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
+function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = '', $indicador_proucto = '', $medio_pago = ''){
 
     $linkbd = conectar_v7();
 
@@ -160,11 +162,12 @@ function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '',
         $vigencia = '2021';
     }
 
-    $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND vigencia='$vigencia' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $condProd = ($productoServicio != '') ? "AND productoservicio = '$productoServicio'" : "";
+    $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' $condProd AND fuente = '".$fuente."' AND vigencia='$vigencia' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
     $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
-    $row_cxp = mysqli_fetch_array($res_cxp);
+    $row_cxp = $res_cxp ? mysqli_fetch_array($res_cxp) : null;
     
-    if($row_cxp[0] == NULL)
+    if(empty($row_cxp) || $row_cxp[0] == NULL)
     {
         $row_cxp[0] = 0;
     }
@@ -173,7 +176,7 @@ function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '',
 
 }
 
-function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = null, $indicador_proucto = '', $medio_pago = null){
+function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente = '', $indicador_proucto = '', $medio_pago = ''){
 
     $linkbd = conectar_v7();
 
@@ -192,11 +195,12 @@ function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = 
         $vigencia = '2021';
     }
 
-    $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$productoServicio." AND TD.fuente = '".$fuente."' AND TD.indicador_producto = '".$indicador_proucto."' AND TD.medio_pago='".$medio_pago."'";
+    $condProd = ($productoServicio != '') ? "AND TD.productoservicio = '$productoServicio'" : "";
+    $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' $condProd AND TD.fuente = '".$fuente."' AND TD.indicador_producto = '".$indicador_proucto."' AND TD.medio_pago='".$medio_pago."'";
     $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
-    $row_egreso = mysqli_fetch_row($res_egreso);
+    $row_egreso = $res_egreso ? mysqli_fetch_row($res_egreso) : null;
     
-    if($row_egreso[0] == NULL)
+    if(empty($row_egreso) || $row_egreso[0] == NULL)
     {
         $row_egreso[0] = 0;
     }
@@ -229,12 +233,13 @@ if($action=='show'){
 if($action == 'proyectoProgramatico'){
 
     //var_dump($_POST);
-    $cont = count($_POST["proyectos"]);
+    $proyectos_post = (!empty($_POST["proyectos"]) && is_array($_POST["proyectos"])) ? $_POST["proyectos"] : [];
+    $cont = count($proyectos_post);
     
     $proyectos_det_indicador = [];
     for($i = 0; $i < $cont; $i++){
 
-        $cuentas_separadas = explode(",", $_POST["proyectos"][$i]);
+        $cuentas_separadas = explode(",", $proyectos_post[$i]);
 
         $sql = "SELECT codproyecto, id_fuente, medio_pago, rubro, subclase, subproducto, valorcsf, valorssf, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='".$cuentas_separadas[0]."'";
         $res = mysqli_query($linkbd, $sql);

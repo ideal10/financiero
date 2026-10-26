@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];

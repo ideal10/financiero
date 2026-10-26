@@ -87,23 +87,25 @@ export default{
         }
     },
     mounted(){
+        this.setDefault();
         this.validSelected();
     },
     methods:{
         //Asigna valores por defecto
         setDefault:function(){
-            if(this.options.length > 0){
+            if(this.options && this.options.length > 0){
                 const defaultKey = this.values.length > 0 ? this.values[0] : Object.keys(this.options[0])[0];
-                const selectedValues = Array.isArray(this.modelValue) ? this.modelValue : [];
+                const selectedValues = Array.isArray(this.modelValue) 
+                    ? this.modelValue.map(v => String(v)) 
+                    : (this.modelValue !== null && this.modelValue !== undefined && this.modelValue !== '' ? [String(this.modelValue)] : []);
                 this.options.forEach(e => {
-                    e.is_checked = false;
-                });
-                this.filteredOptions.forEach(e => {
-                    if(selectedValues.includes(e[defaultKey])){
-                        e.is_checked = true;
-                    }
+                    e.is_checked = selectedValues.includes(String(e[defaultKey]));
                 });
                 this.getChecked(false);
+            } else {
+                this.showData = "";
+                this.valueData = [];
+                this.validSelected();
             }
         },
         //Si no hay datos seleccionados, me muestra el valor asignado en el placeholder
@@ -114,6 +116,12 @@ export default{
         },
         //Muestra los datos seleccionados
         getChecked:function(emitEvents = true){
+            if (!this.options || this.options.length === 0) {
+                this.showData = "";
+                this.valueData = [];
+                this.validSelected();
+                return;
+            }
             const format = this.format;
             const arrValues = this.values.length > 0 ? this.values : [Object.keys(this.options[0])[0]];
             const arrShowUp = this.showup.length > 0 ? this.showup : [Object.keys(this.options[0])[0]];
@@ -145,17 +153,28 @@ export default{
             this.getChecked();
         },
         //Selecciona una opción
-        checkOption:function(index){
-            if (this.all == "true") {
-                this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
+        checkOption:function(itemOrIndex){
+            let targetItem = null;
+            if (typeof itemOrIndex === 'number') {
+                targetItem = this.filteredOptions[itemOrIndex];
+            } else if (itemOrIndex && typeof itemOrIndex === 'object') {
+                targetItem = itemOrIndex;
+            }
+            if (!targetItem) return;
+
+            const isSingle = (this.all === false || this.all === "false");
+
+            if (!isSingle) {
+                targetItem.is_checked = !targetItem.is_checked;
                 this.getChecked();
                 this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
             } else {
                 this.options.forEach(element => {
                     element.is_checked = false;
                 });
-                this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
+                targetItem.is_checked = true;
                 this.getChecked();
+                this.strSearch = "";
                 this.isShow = false;
             }
         },
@@ -175,9 +194,11 @@ export default{
         //Se observa una vez la propiedad para monitorear cualquier cambio en la misma 
         //con el propósito de asignar los valores por defecto
         modelValue:{
+            deep: true,
             handler(){ this.setDefault();}
         },
         options:{
+            deep: true,
             handler(){ this.setDefault();}
         },
     },

@@ -6,7 +6,7 @@ require 'funciones.inc';
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 9999999999);
 titlepag();

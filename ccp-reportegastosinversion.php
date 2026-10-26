@@ -3,8 +3,8 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>

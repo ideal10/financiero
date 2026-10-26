@@ -1,6 +1,8 @@
 <?php
 	require_once __DIR__.'/vendor/autoload.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
 	define('URL_LEGACY', request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
 	define("BASE_URL_LEGACY",__DIR__);
 
@@ -6422,7 +6424,10 @@
         return $_SESSION['permisos'][$permiso];
     }
 
-	function replaceCaracter(string $cadena){
+	function replaceCaracter(?string $cadena): string{
+        if ($cadena === null || $cadena === '') {
+            return '';
+        }
         //Reemplazamos la A y a
         $cadena = str_replace(
         ['Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'],

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6 
 date_default_timezone_set("America/Bogota");
 ?>

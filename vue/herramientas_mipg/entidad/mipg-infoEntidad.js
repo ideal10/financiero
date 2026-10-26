@@ -70,15 +70,21 @@ var app = new Vue({
         },
         iniTercero: async function() {
             const formData = new FormData();
-            formData.append("action","iniTerceros");
+            formData.append("action", "iniTerceros");
             this.isLoading = true;
-            const response = await fetch(infoEntidadURL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrTerceros = objData.terceros;
-            this.arrTercerosCopy = objData.terceros;
-            this.txtResultados = this.arrTerceros.length;
-            if(objData.data.tercero != null){
-                this.objTercero = objData.data.tercero;
+            try {
+                const response = await fetch(infoEntidadURL, { method: "POST", body: formData });
+                const objData = await response.json();
+                this.arrTerceros = objData.terceros || [];
+                this.arrTercerosCopy = objData.terceros || [];
+                this.txtResultados = this.arrTerceros.length;
+                if (objData && objData.data && objData.data.tercero != null) {
+                    this.objTercero = objData.data.tercero;
+                }
+            } catch (error) {
+                console.error("Error al cargar terceros:", error);
+            } finally {
+                this.isLoading = false;
             }
         },
 
@@ -149,44 +155,52 @@ var app = new Vue({
         },
         infoInicial: async function() {
             const formData = new FormData();
-            formData.append("action","infoInicial");
+            formData.append("action", "infoInicial");
             this.isLoading = true;
-            const response = await fetch(infoEntidadURL,{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrModulos = objData.modulos;
-            this.txtRazon = objData.inicial.razonsocial;
-            this.txtNit = objData.inicial.nit;
-            this.txtSigla = objData.inicial.sigla;
-            this.txtDireccion = objData.inicial.direccion;
-            this.selectDpto = objData.inicial.depto;
-            this.iniMunicipio();
-            this.selectMpio = objData.inicial.mnpio;
-            this.txtEmail = objData.inicial.email;
-            this.txtWeb = objData.inicial.web;
-            this.txtIgac = objData.inicial.igac;
-            this.txtCcgr = objData.inicial.codcontaduria;
-            this.selectOrden = objData.inicial.orden;
-            this.selectVersion = objData.inicial.version;
-            this.selectRedondeo = objData.inicial.redondeo_miles;
-            this.selectRestriccion = objData.inicial.restriccion_fechas;
-            this.selectArea = objData.inicial.area;
-            this.txtTelefono = objData.inicial.telefono;
-            this.selectLiquidacion = objData.inicial.liquidacion;
-            this.objTercero.nombre = objData.inicial.representante;
-            this.objTercero.documento = objData.inicial.cedulareplegal;
-            this.selectTEntidad = objData.inicial.tipo_entidad;
-            this.objArl.nombre = objData.inicial.arl_nombre;
-            this.objArl.documento = objData.inicial.arl_doc;
-            this.objIcbf.nombre = objData.inicial.icbf_nombre;
-            this.objIcbf.documento = objData.inicial.icbf_doc;
-            this.objSena.nombre = objData.inicial.sena_nombre;
-            this.objSena.documento = objData.inicial.sena_doc;
-            this.objInstec.nombre = objData.inicial.istec_nombre;
-            this.objInstec.documento = objData.inicial.istec_doc;
-            this.objCcf.nombre = objData.inicial.cajac_nombre;
-            this.objCcf.documento = objData.inicial.cajac_doc;
-            this.objEsap.nombre = objData.inicial.esap_nombre;
-            this.objEsap.documento = objData.inicial.esap_cod;
+            try {
+                const response = await fetch(infoEntidadURL, { method: "POST", body: formData });
+                const objData = await response.json();
+                this.arrModulos = objData.modulos || [];
+                if (objData.inicial) {
+                    this.txtRazon = objData.inicial.razonsocial || "";
+                    this.txtNit = objData.inicial.nit || "";
+                    this.txtSigla = objData.inicial.sigla || "";
+                    this.txtDireccion = objData.inicial.direccion || "";
+                    this.selectDpto = objData.inicial.depto || "0";
+                    this.iniMunicipio();
+                    this.selectMpio = objData.inicial.mnpio || "0";
+                    this.txtEmail = objData.inicial.email || "";
+                    this.txtWeb = objData.inicial.web || "";
+                    this.txtIgac = objData.inicial.igac || "";
+                    this.txtCcgr = objData.inicial.codcontaduria || "";
+                    this.selectOrden = objData.inicial.orden || "";
+                    this.selectVersion = objData.inicial.version || "";
+                    this.selectRedondeo = objData.inicial.redondeo_miles || "";
+                    this.selectRestriccion = objData.inicial.restriccion_fechas || "";
+                    this.selectArea = objData.inicial.area || "S";
+                    this.txtTelefono = objData.inicial.telefono || "";
+                    this.selectLiquidacion = objData.inicial.liquidacion || "";
+                    this.objTercero.nombre = objData.inicial.representante || "";
+                    this.objTercero.documento = objData.inicial.cedulareplegal || "";
+                    this.selectTEntidad = objData.inicial.tipo_entidad || "";
+                    this.objArl.nombre = objData.inicial.arl_nombre || "";
+                    this.objArl.documento = objData.inicial.arl_doc || "";
+                    this.objIcbf.nombre = objData.inicial.icbf_nombre || "";
+                    this.objIcbf.documento = objData.inicial.icbf_doc || "";
+                    this.objSena.nombre = objData.inicial.sena_nombre || "";
+                    this.objSena.documento = objData.inicial.sena_doc || "";
+                    this.objInstec.nombre = objData.inicial.istec_nombre || "";
+                    this.objInstec.documento = objData.inicial.istec_doc || "";
+                    this.objCcf.nombre = objData.inicial.cajac_nombre || "";
+                    this.objCcf.documento = objData.inicial.cajac_doc || "";
+                    this.objEsap.nombre = objData.inicial.esap_nombre || "";
+                    this.objEsap.documento = objData.inicial.esap_cod || "";
+                }
+            } catch (error) {
+                console.error("Error al cargar infoInicial:", error);
+            } finally {
+                this.isLoading = false;
+            }
         },
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
