@@ -19,6 +19,13 @@ services:
             DB_DATABASE: '${DB_DATABASE:-financiero}'
             DB_USERNAME: '${DB_USERNAME:-financiero}'
             DB_PASSWORD: '${DB_PASSWORD:-financiero}'
+            # Dev-only simplification: the tenant registry
+            # (App\CentralDatabase) lives in the same database.
+            CENTRAL_DB_HOST: db
+            CENTRAL_DB_PORT: '3306'
+            CENTRAL_DB_DATABASE: '${DB_DATABASE:-financiero}'
+            CENTRAL_DB_USERNAME: '${DB_USERNAME:-financiero}'
+            CENTRAL_DB_PASSWORD: '${DB_PASSWORD:-financiero}'
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         volumes:
