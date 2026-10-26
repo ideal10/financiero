@@ -4,7 +4,7 @@ require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
 session_start();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">

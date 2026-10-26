@@ -6,7 +6,7 @@
             <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @change="getTipoComprobantes()" 
                 :options="arrCategorias"  v-model="selectCategoria">
                 <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'categoria'+index" :data="data">
+                    <multiselect-option v-for="(data,index) in options"  :key="data.id || index"  :checked="data.is_checked" :tag="'categoria'+(data.id !== undefined ? data.id : index)" :data="data">
                         {{data.nombre}}
                     </multiselect-option>
                 </template>
@@ -17,7 +17,7 @@
             <multiselect tag="tipos"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getDataComprobante()" 
                 :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
                 <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipos'+index" :data="data">
+                    <multiselect-option v-for="(data,index) in options"  :key="data.codigo || index"  :checked="data.is_checked" :tag="'tipos'+(data.codigo !== undefined ? data.codigo : index)" :data="data">
                         {{data.nombre}}
                     </multiselect-option>
                 </template>

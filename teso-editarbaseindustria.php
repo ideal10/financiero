@@ -13,7 +13,7 @@ $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];
 $altura = $_GET['altura'];
 $filtro = "'" . $_GET['filtro'] . "'";
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>

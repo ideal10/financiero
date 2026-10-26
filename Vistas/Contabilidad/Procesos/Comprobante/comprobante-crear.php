@@ -5,7 +5,7 @@
             <multiselect tag="tipo"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getConsecutivo()" 
                 :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
                 <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipo'+index" :data="data">
+                    <multiselect-option v-for="(data,index) in options"  :key="data.codigo || index"  :checked="data.is_checked" :tag="'tipo'+(data.codigo !== undefined ? data.codigo : index)" :data="data">
                         {{data.nombre}}
                     </multiselect-option>
                 </template>

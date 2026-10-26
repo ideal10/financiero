@@ -183,7 +183,7 @@
             WHERE prc.cuenta = '$filtros[cuenta]' 
             AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado_acuerdo='Reversado') 
-            AND trc.fecha_acuerdo between '$strFechaInicial' AND '$strFechaFinal'
+            AND trc.fecha_acuerdo between '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'
             AND prc.vigencia_gasto = '$filtros[vigencia_gasto]'
             AND prc.seccion_presupuestal = '$filtros[dependencia]'
             AND prc.medio_pago = '$filtros[medio_pago]'
@@ -222,13 +222,17 @@
             WHERE servreciboscaja.estado =  'S' 
             AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos 
             AND servreciboscaja_det.cuentapres = '$filtros[cuenta]'
-            AND servreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+            AND servreciboscaja.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]' 
             AND servreciboscaja_det.vigencia_gasto = '$filtros[vigencia_gasto]'
             AND servreciboscaja_det.seccion_presupuestal = '$filtros[dependencia]'
             AND servreciboscaja_det.medio_pago = '$filtros[medio_pago]'
             AND servreciboscaja_det.fuente = '$filtros[fuente]'";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            try {
+                $request = $this->select_all($sql);
+            } catch (\Throwable $th) {
+                $request = [];
+            }
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {

@@ -12,16 +12,16 @@
 	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
-	$listantr=unserialize($_POST['lista_ntr']);
-	$listasector=unserialize($_POST['lista_sector']);
-	$listaproyecto=unserialize($_POST['lista_proyecto']);
-	$listafuente=unserialize($_POST['lista_fuente']);
-	$listarubro=unserialize($_POST['lista_rubro']);
-	$listacsf=unserialize($_POST['lista_csf']);
-	$listassf=unserialize($_POST['lista_ssf']);
-	$listasumcsf=unserialize($_POST['lista_sumcsf']);
-	$listasumssf=unserialize($_POST['lista_sumssf']);
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
+	$listantr = !empty($_POST['lista_ntr']) ? unserialize($_POST['lista_ntr']) : [];
+	$listasector = !empty($_POST['lista_sector']) ? unserialize($_POST['lista_sector']) : [];
+	$listaproyecto = !empty($_POST['lista_proyecto']) ? unserialize($_POST['lista_proyecto']) : [];
+	$listafuente = !empty($_POST['lista_fuente']) ? unserialize($_POST['lista_fuente']) : [];
+	$listarubro = !empty($_POST['lista_rubro']) ? unserialize($_POST['lista_rubro']) : [];
+	$listacsf = !empty($_POST['lista_csf']) ? unserialize($_POST['lista_csf']) : [];
+	$listassf = !empty($_POST['lista_ssf']) ? unserialize($_POST['lista_ssf']) : [];
+	$listasumcsf = !empty($_POST['lista_sumcsf']) ? unserialize($_POST['lista_sumcsf']) : [];
+	$listasumssf = !empty($_POST['lista_sumssf']) ? unserialize($_POST['lista_sumssf']) : [];
 	$linkbd=conectar_v7();
 	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
