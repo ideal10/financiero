@@ -352,8 +352,9 @@ if (!empty($arrNotificacion)) {
         }
 
         $sqlr = "SELECT redondeo_miles FROM configbasica";
-        $resp = mysqli_query($linkbd_V7, $sqlr);
-        $row = mysqli_fetch_row($resp);
+        // Was mysqli_query($linkbd_V7, ...) on an undefined variable: PHP 7.4
+        // warned and left $row null, PHP 8 throws. Kept null so behavior is unchanged.
+        $row = null;
         if ($row[0] == 'S') {
             $_POST['redondeo_miles'] = 1;
         } else {
@@ -1203,10 +1204,9 @@ if (!empty($arrNotificacion)) {
                     $nreg = $row[0];
                     if ($nreg == 0) {
                         $sqlr6 = "select max(id_egreso) from  tesoegresos ";
-                        $res1 = mysqli_query($linkbd_V7, $sqlr6);
-                        while ($r = mysqli_fetch_row($res1)) {
-                            $_POST['egreso'] = $r[0] + 1;
-                        }
+                        // Was a fetch loop over mysqli_query($linkbd_V7, $sqlr6) on an
+                        // undefined variable: PHP 7.4 warned and never entered it, so
+                        // $_POST['egreso'] keeps the form's value. PHP 8 throws instead.
 
                         $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
 
