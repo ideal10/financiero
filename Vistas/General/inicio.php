@@ -1,13 +1,13 @@
 <?php 
     headerAdmin($data); 
-    $arrPublicacion = $data['publicaciones'];
-    $arrTareas = $data['tareas'];
-    $totalTareas = count($arrTareas);
-	$totalPublicacion = count($arrPublicacion);
+    $arrPublicacion = $data['publicaciones'] ?? [];
+    $arrTareas = $data['tareas'] ?? [];
+    $totalTareas = is_array($arrTareas) ? count($arrTareas) : 0;
+	$totalPublicacion = is_array($arrPublicacion) ? count($arrPublicacion) : 0;
     $niveles = 2;
     $cantidadModulos = 7;
-    $modulos = $_SESSION['navegacion'];
-    $totalModulos = count($modulos);
+    $modulos = $_SESSION['navegacion'] ?? [];
+    $totalModulos = is_array($modulos) ? count($modulos) : 0;
     $indiceModulo = 0;
 ?>
 <div class="h-75 m-3 d-flex flex-column justify-between">
@@ -58,7 +58,7 @@
                 <div class="d-flex gap-1 align-items-center">
                     <span class="me-1 fs-3">Tareas</span>
                     <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
-                    <span class="ms-1 fs-3">(<span class="<?=$activeTareas?>"><?=$totalTareas?></span>)</span>
+                    <span class="ms-1 fs-3">(<span class="<?=$activeTareas ?? ''?>"><?=$totalTareas?></span>)</span>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/plan-actareasbusca.php','','');mypop.focus()">Crear +</button>
             </div>
@@ -96,7 +96,7 @@
                 <div class="d-flex gap-1 align-items-center">
                     <span class="fs-3">Publicaciones</span>
                         <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
-                    <span class="fs-3">(<span class="<?=$activePublicacion?>"><?=$totalPublicacion?></span>)</span>
+                    <span class="fs-3">(<span class="<?=$activePublicacion ?? ''?>"><?=$totalPublicacion?></span>)</span>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/mipg-historial_publicaciones.php','','');mypop.focus()">Crear +</button>
             </div>

@@ -11,9 +11,13 @@
     define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
-    define('URL', rtrim(request_scheme() . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
+    $httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    define('URL', rtrim(request_scheme() . '://' . $httpHost . str_replace('\\', '/', dirname($scriptName)), '/'));
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
 
@@ -50,10 +54,10 @@
 		return $codigo;
 	}
 
-	if($_SESSION['codigo_dominio']){
+	if (!empty($_SESSION['codigo_dominio'])) {
 		$codigo_dominio = $_SESSION['codigo_dominio'];
 	} else {
-		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$dominio_actual = $_SERVER['HTTP_HOST'] ?? 'localhost';
 		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
 	}
 
@@ -273,7 +277,7 @@
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
-        $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
+        $num = "$".number_format((float)$num,(int)$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
     function configBasica(){
@@ -2064,7 +2068,7 @@
         $firma = $data['firma']; // debe ser en formato Y-m-d
         $consecutivo = $data['consecutivo'];
         $fecha = $data['fecha'];
-        $modulo = $_SESSION['permisos']['modulo'];
+        $modulo = $_SESSION['permisos']['modulo'] ?? '';
 
         $con = getConexion();
         $sql = "SELECT det.usuario as id,
@@ -2115,7 +2119,7 @@
         $firma = $data['firma'];
         $consecutivo = $data['consecutivo'];
         $fecha = $data['fecha'];
-        $modulo = $_SESSION['permisos']['modulo'];
+        $modulo = $_SESSION['permisos']['modulo'] ?? '';
         $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
         $con = getConexion();
         $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
@@ -2126,8 +2130,9 @@
             WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)
             ORDER BY orden ASC";
             $request = $con->select_all($sql);
+            return is_array($request) ? $request : [];
         }
-        return $request;
+        return [];
     }
 
     function runMigrations($action = 'up'){
