@@ -6,7 +6,7 @@ require "funciones.inc";
 sesion();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
 	<script>
 		function verUltimaPos(idcta, filas, filtro) {
 			var scrtop = $('#divdet').scrollTop();
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php titlepag(); ?>
 	<?php
-	$scrtop = $_GET['scrtop'];
+	$scrtop = $_GET['scrtop'] ?? 0;
 	if ($scrtop == "") {
 		$scrtop = 0;
 	}
@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
 					$('#divdet').scrollTop(" . $scrtop . ")
 				}
 			</script>";
-	$gidcta = $_GET['idcta'];
+	$gidcta = $_GET['idcta'] ?? '';
 	if (isset($_GET['filtro']))
 		$_POST['nombre'] = $_GET['filtro'];
 	?>
@@ -128,14 +128,14 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-	if ($_POST['oculto'] == "") {
+	if (empty($_POST['oculto'])) {
 		$_POST['cambioestado'] = "";
 		$_POST['nocambioestado'] = "";
 		$_POST['numres'] = 10;
 		$_POST['numpos'] = 0;
 		$_POST['nummul'] = 0;
 	}
-	if ($_GET['numpag'] != "") {
+	if (!empty($_GET['numpag'])) {
 		$oculto = $_POST['oculto'];
 		if ($oculto != 2) {
 			$_POST['numres'] = $_GET['limreg'];
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['nummul'] = $_GET['numpag'] - 1;
 		}
 	} else {
-		if ($_POST['nummul'] == "") {
+		if (empty($_POST['nummul'])) {
 			$_POST['numres'] = 10;
 			$_POST['numpos'] = 0;
 			$_POST['nummul'] = 0;
@@ -156,20 +156,20 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
-		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'] ?? ''; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'] ?? ''; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'] ?? ''; ?>" />
+		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'] ?? ''; ?>" />
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado']; ?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado']; ?>">
-		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado']; ?>">
+		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'] ?? ''; ?>">
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'] ?? ''; ?>">
+		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'] ?? ''; ?>">
 		<?php
-		if ($_POST['oculto2'] == "") {
+		if (empty($_POST['oculto2'])) {
 			$_POST['oculto2'] = "0";
 		}
 		//*****************************************************************
-		if ($_POST['cambioestado'] != "") {
+		if (!empty($_POST['cambioestado'])) {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE ccpenormas SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
 				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
 		//*****************************************************************
-		if ($_POST['nocambioestado'] != "") {
+		if (!empty($_POST['nocambioestado'])) {
 			if ($_POST['nocambioestado'] == "1") {
 				$_POST['lswitch1'][$_POST['idestado']] = 1;
 			} else {
@@ -197,14 +197,15 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:4cm;'>:: N&uacute;mero o Tipo:</td>
 				<td>
-					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style='width:50%;' />
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?? ''; ?>" style='width:50%;' />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-			if ($_POST['nombre'] != "") {
+			$crit1 = "";
+			if (!empty($_POST['nombre'])) {
 				$crit1 = "WHERE concat_ws(' ', codigo,tipo) LIKE '%" . $_POST['nombre'] . "%'";
 			}
 			$sqlr = "SELECT * FROM ccpenormas $crit1";
@@ -241,32 +242,32 @@ date_default_timezone_set("America/Bogota");
 								<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'";
-			if ($_POST['renumres'] == '10') {
+			if (($_POST['renumres'] ?? '') == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 									<option value='20'";
-			if ($_POST['renumres'] == '20') {
+			if (($_POST['renumres'] ?? '') == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 									<option value='30'";
-			if ($_POST['renumres'] == '30') {
+			if (($_POST['renumres'] ?? '') == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 									<option value='50'";
-			if ($_POST['renumres'] == '50') {
+			if (($_POST['renumres'] ?? '') == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 									<option value='100'";
-			if ($_POST['renumres'] == '100') {
+			if (($_POST['renumres'] ?? '') == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
 									<option value='-1'";
-			if ($_POST['renumres'] == '-1') {
+			if (($_POST['renumres'] ?? '') == '-1') {
 				echo 'selected';
 			}
 			echo ">Todos</option>

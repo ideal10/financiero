@@ -20,10 +20,12 @@
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
                     $arrFecha = explode("-",$arrData['fecha']);
-                    $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
-                    define("FECHA",$strFecha);
-                    define("ID",$arrData['id_recaudo']);
-                    define("ESTADO",$arrData['estado']);
+                    $strFecha = (count($arrFecha) >= 3) ? ($arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0]) : date('d/m/Y');
+        
+        
+                    if (!defined("FECHA")) { define("FECHA", $strFecha); }
+                    if (!defined("ID")) { define("ID", $arrData['id_recaudo']); }
+                    if (!defined("ESTADO")) { define("ESTADO", $arrData['estado']); }
                     $arrDet = $arrData['det'];
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -194,13 +196,23 @@
         }
 
         public function exportPdfBuscar(){
-            $arrFullData =  json_decode($_POST['full_data'], true);
-            $arrFecha = explode("/",$arrFullData['fecha']);
-            $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
-            define("ID",$arrFullData['id']);
-    
-            define("FECHA",$strFecha);
-    
+            $arrFullData = json_decode($_POST['full_data'] ?? '[]', true);
+            if (!is_array($arrFullData)) {
+                $arrFullData = [];
+            }
+            $rawFecha = (is_array($arrFullData) && isset($arrFullData['fecha'])) ? $arrFullData['fecha'] : date('d/m/Y');
+            $arrFecha = explode("/", $rawFecha);
+            $strFecha = (count($arrFecha) >= 3) ? ($arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0]) : date('d/m/Y');
+            if (!defined("ID")) {
+                define("ID", (is_array($arrFullData) && isset($arrFullData['id'])) ? $arrFullData['id'] : '');
+            }
+            if (!defined("FECHA")) {
+                define("FECHA", $strFecha);
+            }
+            if (!defined("ESTADO")) {
+                define("ESTADO", (is_array($arrFullData) && isset($arrFullData['estado'])) ? $arrFullData['estado'] : '');
+            }
+
             $pdf = new MYPDFBuscar('L','mm','Letter', true, 'iso-8859-1', false);
             $pdf->SetDocInfoUnicode (true);
             $pdf->SetCreator(PDF_CREATOR);
@@ -469,7 +481,7 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(ESTADO=="R"){
+            if((defined('ESTADO') ? constant('ESTADO') : '') == "R"){
                 $img_file = "../../../assets/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
@@ -548,7 +560,7 @@
                 $this->SetFont('times','B',10);
                 $this->ln(12);
                 //**********************************************************
-                if(ESTADO=="R"){
+                if((defined('ESTADO') ? constant('ESTADO') : '') == "R"){
                     $img_file = "../../../assets/img/reversado.png";
                     $this->SetAlpha(0.35);
                     $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);

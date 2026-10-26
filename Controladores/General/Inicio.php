@@ -11,6 +11,9 @@
 
         public function inicio(){
             if(isset($_SESSION['login'])){
+                if (empty($_SESSION['navegacion'])) {
+                    getPermisos();
+                }
                 unset($_SESSION['modulo']);
                 unset($_SESSION['permisos']['modulo']);
                 $data['botones'] = [

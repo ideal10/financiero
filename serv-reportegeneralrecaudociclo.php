@@ -7,7 +7,7 @@ require "conversor.php";
 require "validaciones.inc";
 session_start();
 $linkbd = conectar_v7();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 ?>

@@ -10,7 +10,7 @@ if (empty($_SESSION)) {
 }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -28,11 +28,10 @@ date_default_timezone_set("America/Bogota");
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
-    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
-    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
+    <script src="css/calendario.js?<?php echo file_exists('css/calendario.js') ? filemtime('css/calendario.js') : ''; ?>"></script>
 </head>
 
 <body>

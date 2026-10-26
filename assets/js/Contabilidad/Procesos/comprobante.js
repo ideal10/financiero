@@ -88,7 +88,8 @@ const app = ({
             }
 
             let formData = new FormData();
-            formData.append("tipo_comprobante", this.selectTipoComprobante);
+            const tipoVal = Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante;
+            formData.append("tipo_comprobante", tipoVal);
             const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/getConsecutivo",{method:"POST",body:formData});
             const objData = await response.json();
             this.intConsecutivo = objData.consecutivo;
@@ -356,7 +357,8 @@ const app = ({
             if (result.isConfirmed) {  
                 this.isLoading = true;
                 const formData = new FormData();
-                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                const tipoVal = Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante;
+                formData.append("tipo_comprobante", tipoVal);
                 formData.append("fecha", this.txtFecha);
                 formData.append("concepto", this.txtConcepto);
                 formData.append("items", JSON.stringify(this.arrItems));
@@ -421,7 +423,8 @@ const app = ({
             this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
             this.arrItems = this.arrConsecutivos = [];
             const formData = new FormData();
-            formData.append("categoria", this.selectCategoria);
+            const catVal = Array.isArray(this.selectCategoria) ? (this.selectCategoria[0] ?? "") : this.selectCategoria;
+            formData.append("categoria", catVal);
             const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/tipoComprobantes",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrTipoComprobantes = objData.tipo_comprobantes;
@@ -440,7 +443,8 @@ const app = ({
 
             this.isLoading = true;
             const formData = new FormData();
-            formData.append("tipo_comprobante", tipoComprobante);
+            const tipoVal = Array.isArray(tipoComprobante) ? (tipoComprobante[0] ?? "") : tipoComprobante;
+            formData.append("tipo_comprobante", tipoVal);
             formData.append("consecutivo", consecutivo);
             const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/dataComprobante",{method:"POST",body:formData});
             const objData = await response.json();
@@ -507,7 +511,8 @@ const app = ({
             if (result.isConfirmed) {  
                 this.isLoading = true;
                 const formData = new FormData();
-                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                const tipoVal = Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante;
+                formData.append("tipo_comprobante", tipoVal);
                 formData.append("consecutivo", this.intConsecutivo);
                 formData.append("fecha", this.txtFecha);
                 formData.append("concepto", this.txtConcepto);
@@ -530,7 +535,8 @@ const app = ({
         
             if (result.isConfirmed) {
                 const formData = new FormData();
-                formData.append("tipo_comprobante", this.selectTipoComprobante);
+                const tipoVal = Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante;
+                formData.append("tipo_comprobante", tipoVal);
                 formData.append("consecutivo", this.intConsecutivo);
                 formData.append("fecha", this.txtFecha);
 
@@ -599,8 +605,8 @@ const app = ({
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("categoria",this.selectCategoria);
-            addField("tipo_comprobante",this.selectTipoComprobante);
+            addField("categoria", Array.isArray(this.selectCategoria) ? (this.selectCategoria[0] ?? "") : this.selectCategoria);
+            addField("tipo_comprobante", Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante);
             addField("consecutivo",this.intConsecutivo);
             addField("fecha",this.txtFecha);
             addField("concepto",this.txtConcepto);

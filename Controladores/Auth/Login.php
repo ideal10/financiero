@@ -4,7 +4,7 @@
             session_start();
 			session_regenerate_id(true);
             parent::__construct();
-            if($_SESSION['login']){
+            if(!empty($_SESSION['login'])){
 				header('Location: '.URL."/principal/inicio");
 				die();
 			}
@@ -33,13 +33,13 @@
                     $strUsuario = strClean($_POST['usuario']);
                     $strContrasena = strClean($_POST['contrasena']);
                     $request = $this->model->loginUser($strUsuario, $strContrasena);
-                    $estado = configBasica()['estado'];
-                    if($estado == "S" || $request['id'] == 1){
+                    $estado = configBasica()['estado'] ?? '';
+                    if($estado == "S" || ($request['id'] ?? null) == 1){
                         if(!empty($request)){
                             if($request['estado']){
                                 $_SESSION['id'] = $request['id'];
-                                $_SESSION['login'] = true;
                                 $this->model->sessionLogin($request['id']);
+                                $_SESSION['login'] = true;
                                 $arrResponse = ["status" => true, "msg" => 'Sesión iniciada.'];
                             }else{
                                 $arrResponse = ["status" => false, "msg" => 'El usuario no está activo.'];
