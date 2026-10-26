@@ -11,9 +11,7 @@
     define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
-    $httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-    define('URL', rtrim(request_scheme() . '://' . $httpHost . str_replace('\\', '/', dirname($scriptName)), '/'));
+    define('URL', \App\Request::baseUrl());
 
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
