@@ -20,7 +20,7 @@ if [ ! -d node_modules ]; then
     echo "start-container: node_modules/ not found — run './sail npm install' once the container is up" >&2
 fi
 
-# Reuse the deploy image's zxy.inc.php generator (same DB_* env var
-# contract) so dev boots the exact same way production does, instead of a
-# second copy of this logic drifting out of sync.
+# Reuse the deploy image's entrypoint (same DB_* env var contract) so dev
+# boots the exact same way production does, instead of a second copy of
+# this logic drifting out of sync.
 exec sh /var/www/html/docker/deploy/entrypoints/app.sh
