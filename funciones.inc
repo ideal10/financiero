@@ -6422,7 +6422,10 @@
         return $_SESSION['permisos'][$permiso];
     }
 
-	function replaceCaracter(string $cadena){
+	function replaceCaracter(?string $cadena): string{
+        if ($cadena === null || $cadena === '') {
+            return '';
+        }
         //Reemplazamos la A y a
         $cadena = str_replace(
         ['Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'],

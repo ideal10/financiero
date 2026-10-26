@@ -4,7 +4,7 @@
     require 'comun.inc';
     require 'funciones.inc';
     session_start();
-    cargarcodigopag($_GET['codpag'], $_SESSION['nivel']);
+    cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
     date_default_timezone_set('America/Bogota');
     if (!checkPermisoLegacy("r", "ccp-gestioncdp.php")) {
         header("location: index2");
