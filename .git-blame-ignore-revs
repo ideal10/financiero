@@ -1,5 +1,8 @@
 # Mechanical style-only Rector pass (array() -> [], explicit public, ...)
-256351d76fd06d8e5639dfeddce5a867d3933ee6
+e0b7f8c19344b13378f08f04a3911bd38b37dc87
 
 # fix: quote bare-word array keys for PHP 8 (QuoteBareWordArrayKeyRector)
-646baa18cc502d5c234351c357f09cae9a75fa50
+b6ce737a158d863adb25848419d0db1daa5d3bab
+
+# style(comun): format comun.inc with Pint
+801beded0aea7a10039cc98b81521dfbedd0941b
