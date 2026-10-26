@@ -4,7 +4,8 @@
         "vlucas/phpdotenv": "^5.7",
         "phpoffice/phpspreadsheet": "^5.10",
         "guzzlehttp/guzzle": "^8.3",
-        "phpoffice/phpword": "^1.4"
+        "phpoffice/phpword": "^1.4",
+        "tecnickcom/tcpdf": "^6.11"
     },
     "config": {
         "policy": {
