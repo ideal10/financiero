@@ -63,7 +63,7 @@ function conectar_v7()
     }
 }
 
-function conectar_Multi($base, $usuario)
+function conectar_Multi($base, $usuario = '')
 {
     try {
         return Database::mysqli($base ?: null, $usuario ?: null);
