@@ -11,6 +11,10 @@ if [ -n "$WWWUSER" ]; then
     chown -R www-data:www-data /data/caddy /config/caddy
 fi
 
+# www-data's home, where composer and npm keep their caches; the image leaves
+# it root-owned. Not recursive: /var/www/html is the bind-mounted repo.
+chown www-data:www-data /var/www
+
 mkdir -p archivos barras balances files informacion logs
 chown -R www-data:www-data archivos barras balances files informacion logs 2>/dev/null || true
 
