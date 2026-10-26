@@ -18,6 +18,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip gnupg mariadb-client \
     && rm -rf /var/lib/apt/lists/*
 
+# The pages call setlocale(LC_ALL, 'es_ES') with the bare name, which Debian
+# only generates as ISO-8859-1. Define it with UTF-8 (the pages' encoding)
+# instead: FrankenPHP threads share one process-wide locale, and a Latin-1
+# LC_CTYPE would reclassify UTF-8 bytes for ctype_*() and non-/u regexes in
+# concurrent requests too.
+RUN apt-get update && apt-get install -y --no-install-recommends locales \
+    && localedef -i es_ES -f UTF-8 es_ES \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN install-php-extensions zip gd intl mysqli pdo_mysql xdebug-3.5.3
 
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
