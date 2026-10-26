@@ -84,7 +84,7 @@
 		return $mysqli;
 	}
 
-	function conectar_Multi($base,$usuario){
+	function conectar_Multi($base, $usuario = ''){
 		$datin = datosiniciales();
 		if($usuario != ''){
 			$nom_user = $usuario;

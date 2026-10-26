@@ -6,7 +6,7 @@ require 'funciones.inc';
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
 	<link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<script>
 		function excell() {
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>" />
+		<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff'] ?? ''; ?>" />
 		<table class="inicio ancho">
 			<tr>
 				<td class="titulos" colspan="5">.: Sector:</td>
@@ -90,7 +90,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3cm;">Numero:</td>
-				<td style="width:20%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo @$_POST['numero']; ?>" /></td>
+				<td style="width:20%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST['numero'] ?? ''; ?>" /></td>
 				<td style="padding-bottom:0px" colspan="2"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				<td colspan="2"></td>
 			</tr>
@@ -98,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<div class="subpantalla" style="height:64.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST['numero'] != "") {
+			if (!empty($_POST['numero'])) {
 				$crit1 = "WHERE sector like '" . $_POST['numero'] . "'";
 			} else {
 				$crit1 = " ";
@@ -107,6 +107,15 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
+			$listantr = [];
+			$listasector = [];
+			$listaproyecto = [];
+			$listafuente = [];
+			$listarubro = [];
+			$listacsf = [];
+			$listassf = [];
+			$listasumcsf = [];
+			$listasumssf = [];
 			echo "
 					<table class='inicio' align='center'>
 						<tr>

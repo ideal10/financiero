@@ -6,7 +6,7 @@ require "funciones.inc";
 sesion();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 1800);
 ?>
@@ -303,7 +303,8 @@ ini_set('max_execution_time', 1800);
 
 						<?php
 						if (($_POST["valcheck1"] == '') && ($_POST["valcheck2"] == '')) {
-							$sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal T1 WHERE T1.estado = 'S' AND T1.id_unidad_ejecutora = '$_POST[unidad_ejecutora]' ORDER BY id_seccion_presupuestal ASC";
+							$ue = $_POST['unidad_ejecutora'] ?? '';
+							$sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal T1 WHERE T1.estado = 'S' AND T1.id_unidad_ejecutora = '$ue' ORDER BY id_seccion_presupuestal ASC";
 						}
 						/* elseif($_POST["valcheck1"] == 'checked')
 								{

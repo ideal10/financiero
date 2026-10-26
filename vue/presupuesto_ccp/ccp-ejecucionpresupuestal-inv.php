@@ -2,7 +2,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require 'funcionesccp.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -97,7 +97,7 @@
 
         $fuentes = [];
         $fuentesUsadas = [];
-        $vigencia = $_POST['vigencia'];
+        $vigencia = $_POST['vigencia'] ?? '';
 
         $sqlrAd = "SELECT DISTINCT fuente FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND tipo_cuenta = 'G' AND bpim != ''";
         $respAd = mysqli_query($linkbd, $sqlrAd);
@@ -130,20 +130,22 @@
     if($action == 'presupuestoInicial'){
         
         //echo $_POST['seccionPresupuestal'];
-        $seccionPresupuestal = $_POST['seccionPresupuestal'];
-        $medioDePago = $_POST['medioDePago'];
-        $vigenciaDelGasto = $_POST['vigenciaDelGasto'];
+        $seccionPresupuestal = $_POST['seccionPresupuestal'] ?? '-1';
+        $medioDePago = $_POST['medioDePago'] ?? '-1';
+        $vigenciaDelGasto = $_POST['vigenciaDelGasto'] ?? '-1';
         
-        $vigencia = $_POST['vigencia'];
-        $vigencia_ini = $_POST['vigencia_ini'];
-        $vigencia_fin = $_POST['vigencia_fin'];
+        $vigencia = $_POST['vigencia'] ?? '';
+        $vigencia_ini = $_POST['vigencia_ini'] ?? '';
+        $vigencia_fin = $_POST['vigencia_fin'] ?? '';
 
-        $fechaIni = $_POST['fechaIni'];
-        $fechaFin = $_POST['fechaFin'];
+        $fechaIni = $_POST['fechaIni'] ?? '';
+        $fechaFin = $_POST['fechaFin'] ?? '';
 
-        $tipoGasto = $_POST['tipoGasto'];
+        $tipoGasto = $_POST['tipoGasto'] ?? '';
 
+        $crit1Det = '';
         $crit1_inv = '';
+        $crit1_inv_ini = '';
         $crit1_inv_P5 = '';
         $crit1_inv_P8 = '';
         $crit1_Ad = '';
@@ -166,9 +168,12 @@
         }
 
         $crit2 = '';
+        $crit2Det = '';
         $crit2_inv = '';
+        $crit2_inv_ini = '';
         $crit2_inv_P6 = '';
         $crit2_inv_P7 = '';
+        $crit2_inv_P9 = '';
         $crit2_Ad = '';
         $crit2_Nom = '';
         $crit2_egreso_Nom = '';
@@ -189,6 +194,8 @@
 
         $crit3 = "";
         $crit3_inv = "";
+        $crit3_inv_cdp = "";
+        $crit3_inv_cdpDet = "";
         $crit3_inv_ini = "";
         $crit3_inv_P6 = "";
         $crit3_inv_P9 = "";
@@ -225,10 +232,11 @@
         $cuentasCcpetUsadasTrasladoContraCredInv = array();
 
         $x = 0;
-        $tamFuentes = count($_POST["fuentes"]);
+        $fuentes = (!empty($_POST["fuentes"]) && is_array($_POST["fuentes"])) ? array_values($_POST["fuentes"]) : [];
+        $tamFuentes = count($fuentes);
         do{
-            $critFuente = $tamFuentes>0 ? "AND fuente LIKE '%".$_POST["fuentes"][$x]."%'" : '';
-            $critFuenteInv = $tamFuentes>0 ? $_POST["fuentes"][$x] : '';
+            $critFuente = $tamFuentes>0 ? "AND fuente LIKE '%".$fuentes[$x]."%'" : '';
+            $critFuenteInv = $tamFuentes>0 ? $fuentes[$x] : '';
 
             //adicion inversion
             
@@ -298,7 +306,7 @@
                 $cdpsInv = [];
                 $totalCdpInv = 0;
 
-                $totalCdpInv = $rowCdpInv[5] - $rowCdpInvRev[0];
+                $totalCdpInv = $rowCdpInv[5] - ($rowCdpInvRev[0] ?? 0);
                 array_push($cdpsInv, $rowCdpInv[0]);
                 array_push($cdpsInv, $rowCdpInv[1]);
                 array_push($cdpsInv, $rowCdpInv[2]);
@@ -324,7 +332,7 @@
 
                 $rpsInv = [];
                 $totalRpInv = 0;
-                $totalRpInv = $rowRpInv[5] - $rowRpInvRev[0];
+                $totalRpInv = $rowRpInv[5] - ($rowRpInvRev[0] ?? 0);
 
                 array_push($rpsInv, $rowRpInv[0]);
                 array_push($rpsInv, $rowRpInv[1]);
@@ -352,7 +360,7 @@
 
                 $rpsInv = [];
                 $totalRpInv = 0;
-                $totalRpInv = $rowRpInv[5] - $rowRpInvRev[0];
+                $totalRpInv = $rowRpInv[5] - ($rowRpInvRev[0] ?? 0);
 
                 $cxpNominaNueva = [];
 

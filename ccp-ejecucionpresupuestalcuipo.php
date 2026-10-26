@@ -6,7 +6,7 @@ require "funciones.inc";
 sesion();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 1800);
 ?>
@@ -22,7 +22,7 @@ ini_set('max_execution_time', 1800);
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>'></script>
 	<script>
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
@@ -241,9 +241,14 @@ ini_set('max_execution_time', 1800);
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_POST['oculto'] == '') {
-			$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
-			$_POST['secpresupuestal'] = 0;
+		if (empty($_POST['oculto'])) {
+			$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu'] ?? '');
+			$_POST['secpresupuestal'] = '0';
+			$_POST['fechai'] = '';
+			$_POST['fechaf'] = '';
+			$_POST['valcheck1'] = '';
+			$_POST['valcheck2'] = '';
+			$_POST['oculto'] = '';
 		}
 		?>
 		<table align="center" class="inicio">
@@ -255,24 +260,24 @@ ini_set('max_execution_time', 1800);
 			</tr>
 			<tr>
 				<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
-				<td style="width:12%"><input type="text" name="fechai" value="<?php echo $_POST['fechai']; ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
+				<td style="width:12%"><input type="text" name="fechai" value="<?php echo $_POST['fechai'] ?? ''; ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
 				<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
-				<td style="width:12%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf']; ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
+				<td style="width:12%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'] ?? ''; ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
 				<td class="tamano01" style="width:2.5cm;">Secci&oacute;n Presupuestal:</td>
 				<td style="width:18%">
 					<select name="secpresupuestal" id="secpresupuestal" style="width:98%;height:30px;" onChange="document.form2.submit();">
 						<?php
-						if (($_POST["valcheck1"] == '') && ($_POST["valcheck2"] == '')) {
+						if (($_POST["valcheck1"] ?? '') == '' && ($_POST["valcheck2"] ?? '') == '') {
 							$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
-						} elseif ($_POST["valcheck1"] == 'checked') {
-							$_POST['secpresupuestal'] = 0;
+						} elseif (($_POST["valcheck1"] ?? '') == 'checked') {
+							$_POST['secpresupuestal'] = '0';
 							echo " <option value='0' SELECTED>0 - TODAS</option>";
 						} else {
 							$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
 						}
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
-							if ($row[1] == $_POST['secpresupuestal']) {
+							if ($row[1] == ($_POST['secpresupuestal'] ?? '')) {
 								echo "<option value='$row[1]' SELECTED>$row[1] -  $row[2]</option>";
 							} else {
 								echo "<option value='$row[1]'>$row[1] -  $row[2]</option>";
@@ -282,21 +287,21 @@ ini_set('max_execution_time', 1800);
 					</select>
 				</td>
 				<td style="width:8%">
-					<div class='rcheck'><input type='checkbox' id='valcheck1' name='valcheck1' value="<?php echo $_POST["valcheck1"]; ?>" onClick="cambio_check('1');" <?php echo $_POST["valcheck1"]; ?>><label for='valcheck1'>Agregado</label>
+					<div class='rcheck'><input type='checkbox' id='valcheck1' name='valcheck1' value="<?php echo $_POST["valcheck1"] ?? ''; ?>" onClick="cambio_check('1');" <?php echo $_POST["valcheck1"] ?? ''; ?>><label for='valcheck1'>Agregado</label>
 						<div>
 				</td>
 				<td style="width:8%">
-					<div class='rcheck'><input type='checkbox' id='valcheck2' name='valcheck2' value="<?php echo $_POST["valcheck2"]; ?>" onClick="cambio_check('2');" <?php echo $_POST["valcheck2"]; ?>><label for='valcheck2'>Externo</label>
+					<div class='rcheck'><input type='checkbox' id='valcheck2' name='valcheck2' value="<?php echo $_POST["valcheck2"] ?? ''; ?>" onClick="cambio_check('2');" <?php echo $_POST["valcheck2"] ?? ''; ?>><label for='valcheck2'>Externo</label>
 						<div>
 				</td>
 				<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarreporte();">Generar</em></td>
-				<input type="hidden" name="vigeactual" id="vigeactual" value="<?php echo $_POST['vigeactual']; ?>">
+				<input type="hidden" name="vigeactual" id="vigeactual" value="<?php echo $_POST['vigeactual'] ?? ''; ?>">
 				<input type="hidden" value="1" name="oculto">
 			</tr>
 		</table>
 		<?php
-		$oculto = $_POST['oculto'];
-		if ($_POST['oculto'] == '3') {
+		$oculto = $_POST['oculto'] ?? '';
+		if ($oculto == '3') {
 			$acumulado = 0;
 			unset($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $disponibilidad, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $apropiaini, $apropiadef, $adiciones, $trascredito, $trascontracredito, $tten, $tteg, $tton, $ttob, $ttrp, $ttcdp, $tvigencia);
 			$numid = $c = $idtemporal = 0;
@@ -351,8 +356,8 @@ ini_set('max_execution_time', 1800);
 			$vigusu = $fecha[3];
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-			$nombretablatemporal = $_SESSION['tablatemporal'] . "EP";
-			if ($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null) {
+			$nombretablatemporal = ($_SESSION['tablatemporal'] ?? '') . "EP";
+			if (!empty($_SESSION['tablatemporal'])) {
 				$sqlr = "DROP TABLE $nombretablatemporal";
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double, tten double, tteg double, tton double, ttob double, ttrp double, ttcdp double, tvigencia varchar(5)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
@@ -2070,7 +2075,7 @@ ini_set('max_execution_time', 1800);
 						WHERE codigocuenta LIKE '$rowcta[0]%'";
 				$resver = mysqli_query($linkbd, $sqlver);
 				$rowver = ($resver ? mysqli_fetch_row($resver) : null);
-				$saldopresu = $rowver[5] - $rowver[6];
+				$saldopresu = ($rowver[5] ?? 0) - ($rowver[6] ?? 0);
 				if ($saldopresu < 0) {
 					$colorsaldo = 'background-color: #FFAB4C;';
 				} else {
@@ -2125,8 +2130,8 @@ ini_set('max_execution_time', 1800);
 									WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 							$resver = mysqli_query($linkbd, $sqlver);
 							$rowver = ($resver ? mysqli_fetch_row($resver) : null);
-							if (($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0)) {
-								$saldopresu = $rowver[5] - $rowver[6];
+							if ($rowver && (($rowver[0] ?? 0) > 0 || ($rowver[1] ?? 0) > 0 || ($rowver[2] ?? 0) > 0 || ($rowver[3] ?? 0) > 0 || ($rowver[4] ?? 0) > 0 || ($rowver[5] ?? 0) > 0 || ($rowver[6] ?? 0) > 0 || ($rowver[7] ?? 0) > 0 || ($rowver[8] ?? 0) > 0 || ($rowver[9] ?? 0) > 0)) {
+								$saldopresu = ($rowver[5] ?? 0) - ($rowver[6] ?? 0);
 								if ($saldopresu < 0) {
 									$colorsaldo = 'background-color: #FFAB4C;';
 								} else {
@@ -2171,8 +2176,8 @@ ini_set('max_execution_time', 1800);
 							while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
-								$colorlinea = fcolorlinea(round($rowver[12], 2), round($rowver[13], 2), round($rowver[14], 2));
-								$saldopresu = $rowver[20] - $rowver[18];
+								$colorlinea = fcolorlinea(round($rowver[12] ?? 0, 2), round($rowver[13] ?? 0, 2), round($rowver[14] ?? 0, 2));
+								$saldopresu = ($rowver[20] ?? 0) - ($rowver[18] ?? 0);
 								if ($saldopresu < 0) {
 									$colorsaldo = 'background-color: #FFAB4C;';
 								} else {
