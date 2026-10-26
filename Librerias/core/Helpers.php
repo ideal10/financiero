@@ -9,10 +9,9 @@
     ]);
     define("BASE_URL",dirname(__DIR__,2));
     define("CANT_BTNS",8);
-    $protocol = (!empty($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https' : 'http';
-    define('URL', rtrim($protocol . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
-
     require_once BASE_URL."/vendor/autoload.php";
+
+    define('URL', rtrim(request_scheme() . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 
     session_start();
     require_once BASE_URL."/Librerias/core/Errores.php";
