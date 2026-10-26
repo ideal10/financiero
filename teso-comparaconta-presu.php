@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 session_start();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");

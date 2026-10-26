@@ -15,7 +15,7 @@ $linkbd_v7 = conectar_v7();
 
 // $linkbd_regalias_v7 = conectar_regalias_V7();
 
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
