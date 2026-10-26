@@ -12,7 +12,7 @@ $titulo ="IDEAL 10 SAS";
 $arrModulo = [];
 
 $idModulo = $_SESSION['permisos']['modulo'];
-$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
+$arrModulo = array_first(array_filter($_SESSION['navegacion'] ?? [],fn($e) => $e['id'] == $idModulo));
 
 if(!isset($data['titulo'])){
     $titulo.=" - ".$arrModulo['nombre'];
