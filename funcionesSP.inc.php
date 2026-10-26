@@ -895,7 +895,10 @@
         }
     }
     if (!function_exists('replaceChar')) {
-        function replaceChar(string $cadena){
+        function replaceChar(?string $cadena): string{
+            if ($cadena === null || $cadena === '') {
+                return '';
+            }
             //Reemplazamos la A y a
             $cadena = str_replace(
             ['Á', 'À', 'Â', 'Ä', 'á', 'à', 'ä', 'â', 'ª'],
