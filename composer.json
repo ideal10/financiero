@@ -30,9 +30,11 @@
     },
     "require-dev": {
         "rector/rector": "^2.7",
-        "phpunit/phpunit": "^13.4"
+        "phpunit/phpunit": "^13.4",
+        "laravel/pint": "^1.32"
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "lint": "pint"
     }
 }
