@@ -22,12 +22,15 @@ files/
 font/
 imagenes/
 informacion/
-tcpdf/
+/tcpdf/*
+!/tcpdf/tcpdf.php
+!/tcpdf/tcpdf_include.php
 php-excel-reader/
 fonts/
 jpgraph-4.3.5/
 funcionesmysql/
-tcpdf2/
+/tcpdf2/*
+!/tcpdf2/tcpdf_include.php
 zxy.inc.php
 !tests/fixtures/**/zxy.inc.php
 zzz.php
