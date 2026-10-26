@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 session_start(); //hola
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 

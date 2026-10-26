@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 session_start();
-cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header('Cache-control: private');
 date_default_timezone_set('America/Bogota');
 if (!checkPermisoLegacy("r", "serv-menuCertificados.php")) {
