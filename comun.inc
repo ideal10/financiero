@@ -32,67 +32,28 @@
 		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
 	}
 
-	if ($codigo_dominio) {
-		$basePath = __DIR__ . '/Librerias/core/bases/';
-        $fileName = 'zxy' . $codigo_dominio . '.inc.php';
-
-        if (file_exists($basePath . $fileName)) {
-			require_once $basePath . $fileName;
-		}else{
-			require 'zxy.inc.php';
-		}
-	} else {
-		require 'zxy.inc.php';
-	}
-
+	// Credentials and connections come from App\Database (DB_* in .env,
+	// falling back to zxy.inc.php); these wrappers keep the legacy API.
 	function datosiniciales(){
-		$zxy = funcion_empalme();
-		$datin[0] = base64_decode($zxy[0]);
-		$datin[1] = base64_decode($zxy[1]);
-		$datin[2] = base64_decode($zxy[2]);
-		$datin[3] = base64_decode($zxy[3]);
-		return $datin;
+		return \App\Database::legacyCredentials();
 	}
 	function sesion(){
 		session_start();
 	}
 	function conectar_v7(){
-		$datin = datosiniciales();
-		$conexion = mysqli_connect("p:localhost", $datin[2], $datin[3], $datin[0]);
-		if (!$conexion) {
-			die("no se puede conectar: " . mysqli_connect_error());
+		try {
+			return \App\Database::mysqli();
+		} catch (\RuntimeException $e) {
+			die("no se puede conectar: " . $e->getMessage());
 		}
-		@mysqli_set_charset($conexion, "utf8");
-		return $conexion;
-	}
-
-	function db_v8() {
-		$connection_params = datosiniciales();
-		$mysqli = new mysqli(
-			$connection_params[1],
-			$connection_params[2],
-			$connection_params[3],
-			$connection_params[0]
-		);
-
-		if ($mysqli->connect_error) {
-			die('Error de Conexión (' . $mysqli->connect_errno . ') '
-				. $mysqli->connect_error);
-		}
-
-		return $mysqli;
 	}
 
 	function conectar_Multi($base,$usuario){
-		$datin = datosiniciales();
-		if($usuario != ''){
-			$nom_user = $usuario;
-		}else{
-			$nom_user = $datin[2];
+		try {
+			return \App\Database::mysqli($base ?: null, $usuario ?: null);
+		} catch (\RuntimeException $e) {
+			die("no se puede conectar: " . $e->getMessage());
 		}
-		$conexion = mysqli_connect($datin[1], $nom_user, $datin[3], $base);
-		if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
-		return $conexion;
 	}
 	function desconectar_bd(){
 		//mysql_close();
