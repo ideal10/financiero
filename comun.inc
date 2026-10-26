@@ -71,6 +71,7 @@
 	}
 	function pos_en_array($objetos, $elemento){
 		$i = 0;
+		$pos = null;
 		while(($i<count($objetos))){
 			if ($objetos[$i] == $elemento){
 				$pos = $i;
@@ -92,8 +93,8 @@
 	}
 	function view($sql,$return=''){
 		$linkbd = conectar_v7();
-		$linkbd -> set_charset("utf8");
 		$query = mysqli_query($linkbd,$sql);
+		$data = [];
 		if ($return=='id'){
 			$data = mysqli_insert_id($linkbd);
 		}elseif ($return=='confirm') {
@@ -106,6 +107,7 @@
 		return $data;
 	}
 	function paginasnuevas($modulo){
+		$pagina = '';
 		switch ($modulo){
 			case "cont":
 				$pagina = "window.open('cont-principal');";
