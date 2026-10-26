@@ -7,7 +7,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 
 $maxVersion = ultimaVersionIngresosCCPET();

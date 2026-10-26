@@ -7,7 +7,7 @@ require "conversor.php";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 $linkbd_v7 = conectar_v7();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");

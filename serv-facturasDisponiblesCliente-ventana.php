@@ -4,7 +4,7 @@ require "funciones.inc";
 require "funcionesSP.inc.php";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>

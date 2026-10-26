@@ -8,7 +8,7 @@ require "validaciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $linkbd_V7 = conectar_v7();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml">

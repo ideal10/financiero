@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 $linkbd = conectar_v7();
 titlepag();
 ?>

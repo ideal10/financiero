@@ -14,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 
-/* cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+/* cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota"); */
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)

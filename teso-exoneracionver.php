@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)

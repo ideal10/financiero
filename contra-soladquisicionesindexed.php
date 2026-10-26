@@ -5,7 +5,7 @@ require "conversor.php";
 require "validaciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_V7();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 

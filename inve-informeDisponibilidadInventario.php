@@ -2,7 +2,7 @@
 require 'comun.inc';
 require 'funciones.inc';
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
-cargarcodigopag($_GET['codpag'], $_SESSION['nivel']);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header('Cache-control: private'); // Arregla IE 6
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

@@ -1,5 +1,6 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";

@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 $vigusu = vigencia_usuarios($_SESSION[cedulausu]);

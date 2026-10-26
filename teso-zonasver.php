@@ -4,7 +4,7 @@
 	require "conversor.php";
 	$linkbd = conectar_bd();
 	if (session_status() === PHP_SESSION_NONE) { session_start(); }
-	cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	?>
  <html xmlns="http://www.w3.org/1999/xhtml">
 

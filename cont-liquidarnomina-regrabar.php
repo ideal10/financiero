@@ -7,7 +7,7 @@ require "funciones_nomina.inc";
 require 'funcionesnomima.inc';
 sesion();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 7200);
 ?>
