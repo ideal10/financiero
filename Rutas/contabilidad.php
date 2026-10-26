@@ -21,6 +21,8 @@
     /* Herramientas */
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte/","Contabilidad/Herramientas/EstadoComprobantes/LiquidacionesSinRecaudo/liquidacionSinRecaudo"); 
 
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte/","Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCaja/reportePredialReciboCaja");
+
 
     /* Reflejar documentos */
     $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/buscar/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/buscar");
