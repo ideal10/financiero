@@ -1,0 +1,51 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - feature/multi-tenancy
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      # A docker tag allows [a-zA-Z0-9_.-], at most 128 chars, and cannot
+      # start with "." or "-": feature/multi-tenancy -> feature-multi-tenancy.
+      - name: Make Image Tag
+        run: |
+          IMAGE_TAG=$(tr '[:upper:]' '[:lower:]' <<< "$GITHUB_REF_NAME" | sed -E 's/[^a-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-128)
+          echo "IMAGE_TAG=$IMAGE_TAG" >> "$GITHUB_ENV"
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Image with cache
+        run: |
+          docker buildx build -t ghcr.io/ideal10/financiero:$IMAGE_TAG -f ./docker/deploy/Dockerfile \
+          --cache-from type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache \
+          --cache-to type=registry,ref=ghcr.io/ideal10/financiero:$IMAGE_TAG-buildcache,mode=max \
+          --push .
+
+      - name: Notify Deployment Webhook
+        run: |
+          curl --fail --request GET "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
