@@ -15,7 +15,8 @@
     },
     "autoload": {
         "psr-4": {
-            "AMS\\": "ams/"
+            "AMS\\": "ams/",
+            "App\\": "app/"
         },
         "files": [
             "ams/Helpers.php"
@@ -23,10 +24,15 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tools\\Rector\\": "tools/rector/"
+            "Tools\\Rector\\": "tools/rector/",
+            "Tests\\": "tests/"
         }
     },
     "require-dev": {
-        "rector/rector": "^2.7"
+        "rector/rector": "^2.7",
+        "phpunit/phpunit": "^13.4"
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }
