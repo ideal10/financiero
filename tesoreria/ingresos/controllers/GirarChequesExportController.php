@@ -294,7 +294,9 @@ require_once '../../../Librerias/core/Mysql.php';
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(ESTADO=="R"){
+            // ESTADO is never defined here: PHP 7.4 read it as the string "ESTADO"
+            // (always false), PHP 8 throws. defined() keeps it always false.
+            if(defined('ESTADO') && ESTADO=="R"){
                 $img_file = "../../../assets/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
