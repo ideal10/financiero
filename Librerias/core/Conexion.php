@@ -9,7 +9,7 @@ class Conexion{
         $strUserName = $base=="" ? $arrData['user'] : $user;
         $strHostName = $arrData['host'];
         $strPassword = $password=="" ? $arrData['password'] : $password;
-		$connectionString = "mysql:host=". $strHostName.";port=3306;dbname=". $strBase.";charset=utf8";
+		$connectionString = "mysql:host=". $strHostName.";port=". $arrData['port'].";dbname=". $strBase.";charset=utf8";
 		$options = [
 			\Pdo\Mysql::ATTR_INIT_COMMAND => "SET lc_time_names='es_CO'",
 			PDO::ATTR_PERSISTENT => false,

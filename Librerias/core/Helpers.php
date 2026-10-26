@@ -58,29 +58,20 @@
 		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
 	}
 
-	if ($codigo_dominio) {
-        $rutaZxy = __DIR__ . "/bases/zxy" . $codigo_dominio . ".inc.php";
-
-        if (file_exists($rutaZxy)) {
-            require_once $rutaZxy;
-        } else {
-            require_once __DIR__ . "/../../zxy.inc.php"; // ajusta esta ruta si zxy.inc.php no está dos niveles arriba
-        }
-    } else {
-        require_once BASE_URL."/zxy.inc.php";
-    }
-
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
     function baseDatos(){
-        $zxy = funcion_empalme();
-        $arrData['base'] = base64_decode($zxy[0]);
-        $arrData['host'] = base64_decode($zxy[1]);
-        $arrData['user'] = base64_decode($zxy[2]);
-        $arrData['password'] = base64_decode($zxy[3]);
-        return $arrData;
+        $config = \App\Database::config();
+
+        return [
+            'base' => $config['database'],
+            'host' => $config['host'],
+            'port' => $config['port'],
+            'user' => $config['username'],
+            'password' => $config['password'],
+        ];
     }
     function dep($array) {
         print "<pre>";

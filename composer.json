@@ -25,15 +25,18 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tools\\Rector\\": "tools/rector/"
+            "Tools\\Rector\\": "tools/rector/",
+            "Tests\\": "tests/"
         }
     },
     "require-dev": {
         "laravel/pint": "^1.29",
+        "phpunit/phpunit": "^13.4",
         "rector/rector": "^2.7"
     },
     "scripts": {
         "lint": "pint app api ams tests",
-        "lint:check": "pint --test app api ams tests"
+        "lint:check": "pint --test app api ams tests",
+        "test": "phpunit"
     }
 }
