@@ -115,7 +115,9 @@
 			$_SESSION['VERCARPHPINI'] = $request['valor_inicial'];
 			$_SESSION['VERCARPHPFIN'] = $request['valor_final'];
 			$sql = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
-			$request = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			// Was mysqli_query($linkbd,$sqlr) on undefined variables: PHP 7.4 warned
+			// and left this null, PHP 8 throws. Kept null so behavior is unchanged.
+			$request = null;
 			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'];
 			$_SESSION['VERCARPDFFIN'] = $request['valor_final'];
         }
