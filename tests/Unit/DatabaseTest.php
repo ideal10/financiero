@@ -129,7 +129,7 @@ final class DatabaseTest extends TestCase
     #[RunInSeparateProcess]
     public function test_legacy_credentials_append_a_non_default_port(): void
     {
-        $_ENV = [...self::ENV, 'DB_PORT' => '3307'];
+        self::putenv([...self::ENV, 'DB_PORT' => '3307']);
 
         $this->assertSame(['financiero', 'db:3307', 'app', 'secret'], Database::legacyCredentials());
     }
@@ -137,8 +137,21 @@ final class DatabaseTest extends TestCase
     #[RunInSeparateProcess]
     public function test_legacy_credentials_omit_the_default_port(): void
     {
-        $_ENV = self::ENV;
+        self::putenv([...self::ENV, 'DB_PORT' => '3306']);
 
         $this->assertSame(['financiero', 'db', 'app', 'secret'], Database::legacyCredentials());
+    }
+
+    /**
+     * Sets the process environment, which App\Env reads before `.env` (and
+     * which beats the container's own DB_* when run inside compose).
+     *
+     * @param  array<string, string>  $env
+     */
+    private static function putenv(array $env): void
+    {
+        foreach ($env as $key => $value) {
+            putenv("{$key}={$value}");
+        }
     }
 }

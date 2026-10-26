@@ -1,39 +1,22 @@
 <?php
 
-// AMS bridge settings live in their own `.env` file — loaded here rather than
-// folded into the legacy `zxy.inc.php`/`funcion_empalme()` DB-credentials
-// mechanism, which is a separate, unrelated config path.
-if (! function_exists('ams_load_env')) {
-    function ams_load_env(): void
-    {
-        static $loaded = false;
-
-        if ($loaded) {
-            return;
-        }
-
-        $loaded = true;
-
-        // Populates $_ENV/$_SERVER (not putenv()/getenv(), which are not
-        // thread-safe); values already set there, e.g. by the web server, win.
-        \Dotenv\Dotenv::createImmutable(__DIR__ . '/..')->safeLoad();
-    }
-}
-
-ams_load_env();
+// AMS bridge settings come from the process environment or `.env`, read
+// through App\Env like the DB_* ones; the legacy `zxy.inc.php`/
+// `funcion_empalme()` DB-credentials fallback doesn't apply to them.
 
 const AMS_API_PATH = '/private/api/financiero';
 
 if (! function_exists('ams_env')) {
     /**
      * Reads a required AMS bridge config value. No defaults/fallbacks: every
-     * one of these must be set explicitly in `.env` (see `.env.example`).
+     * one of these must be set explicitly in `.env` or the container
+     * environment (see `.env.example`).
      */
     function ams_env(string $key): string
     {
-        $value = $_ENV[$key] ?? $_SERVER[$key] ?? '';
+        $value = \App\Env::get($key);
 
-        if ($value === '') {
+        if ($value === null) {
             throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
         }
 
