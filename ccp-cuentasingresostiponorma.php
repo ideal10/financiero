@@ -6,7 +6,7 @@ require "funciones.inc";
 sesion();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 	<script>
 		function guardar() {
@@ -118,7 +118,7 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	$scrtop = $_POST['tscrtop'];
+	$scrtop = $_POST['tscrtop'] ?? 0;
 	if ($scrtop == "") $scrtop = 0;
 	echo "<script>
 				window.onload=function(){
@@ -161,14 +161,15 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:4cm;'>:: N&uacute;mero :</td>
 				<td>
-					<input class="input01" type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style='width:50%;' />
+					<input class="input01" type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?? ''; ?>" style='width:50%;' />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-			if ($_POST['nombre'] != "") {
+			$crit1 = "";
+			if (!empty($_POST['nombre'])) {
 				$crit1 = "WHERE concat_ws(' ', codigo,tipo) LIKE '%" . $_POST['nombre'] . "%'";
 			}
 			$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
@@ -176,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 			echo "
 					<table class='inicio'>
 						<tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr>
-						<tr><td colspan='8'>Cuentas Encontrados: " . $_POST['numtop'] . "</td></tr>
+						<tr><td colspan='8'>Cuentas Encontrados: " . ($_POST['numtop'] ?? '') . "</td></tr>
 						<tr>
 							<td class='titulos2' style='width:10%;'>CUENTA</td>
 							<td class='titulos2'>NOMBRE</td>
@@ -193,22 +194,22 @@ date_default_timezone_set("America/Bogota");
 			$contabula = 1;
 			while ($row = mysqli_fetch_row($resp)) {
 				if ($row[2] == 'C') {
-					if ($_POST['oculto'] == "") {
+					if (empty($_POST['oculto'])) {
 						$sqlcom = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$row[0]'";
 						$rescom = mysqli_query($linkbd, $sqlcom);
-						$rowcom = mysqli_fetch_row($rescom);
-						$_POST['celdasino'][$con] = $rowcom[0];
-						$_POST["tiponorma$con"] = $rowcom[1];
-						$_POST['celdascodigonorma1'][$con] = $rowcom[2];
-						$_POST["fecha"][$con] = $rowcom[3];
+						$rowcom = ($rescom ? mysqli_fetch_row($rescom) : null);
+						$_POST['celdasino'][$con] = $rowcom ? $rowcom[0] : '';
+						$_POST["tiponorma$con"] = $rowcom ? $rowcom[1] : '';
+						$_POST['celdascodigonorma1'][$con] = $rowcom ? $rowcom[2] : '';
+						$_POST["fecha"][$con] = $rowcom ? $rowcom[3] : '';
 					}
 					$varcolor1 = "style='background-color:yellow;text-align:center;'";
 					$varcolor2 = "style='background-color:yellow;'";
 					$varagregar1 = "onClick='agregasino($con)'";
-					$celdasino = "<input class='input01' type='text' name='celdasino[]' value='" . $_POST['celdasino'][$con] . "' onClick='agregasino($con)' style='text-align:center;background-color:yellow;border-style: none;' readonly/>";
-					$celdacodigo = "<input class='input01' type='text' name='celdascodigonorma1[]' value='" . $_POST['celdascodigonorma1'][$con] . "' onChange=\"cambioestado('$con')\"/>";
+					$celdasino = "<input class='input01' type='text' name='celdasino[]' value='" . ($_POST['celdasino'][$con] ?? '') . "' onClick='agregasino($con)' style='text-align:center;background-color:yellow;border-style: none;' readonly/>";
+					$celdacodigo = "<input class='input01' type='text' name='celdascodigonorma1[]' value='" . ($_POST['celdascodigonorma1'][$con] ?? '') . "' onChange=\"cambioestado('$con')\"/>";
 					$sel00 = $sel01 = $sel02 = $sel03 = $sel04 = "";
-					switch ($_POST["tiponorma$con"]) {
+					switch ($_POST["tiponorma$con"] ?? '') {
 						case "0":
 							$sel00 = "SELECTED";
 							break;
@@ -234,10 +235,10 @@ date_default_timezone_set("America/Bogota");
 									<option class='input02' value='3' $sel03>3 - ORDENANZA</option>
 									<option class='input02' value='4' $sel03>4 - RESOLUCION</option>
 								</select>";
-					$celdafecha = "<input class='input01' type='date'name='fecha[]' value='" . $_POST["fecha"][$con] . "' maxlength='10' onKeyUp=\"return tabular(event,this)\" title='DD/MM/YYYY' style='width:95%' onChange=\"cambioestado('$con')\"/>";
+					$celdafecha = "<input class='input01' type='date'name='fecha[]' value='" . ($_POST["fecha"][$con] ?? '') . "' maxlength='10' onKeyUp=\"return tabular(event,this)\" title='DD/MM/YYYY' style='width:95%' onChange=\"cambioestado('$con')\"/>";
 					echo "
 								<input type='hidden' name='cuenta[]' value='$row[0]'/>
-								<input type='hidden' name='estados[]' value='" . $_POST['estados'][$con] . "'/>";
+								<input type='hidden' name='estados[]' value='" . ($_POST['estados'][$con] ?? '') . "'/>";
 					$varnegrita = '';
 					$vartabula = "tabindex='$contabula' onKeyUp='return tabular(event,this)'";
 					$contabula++;
@@ -247,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$idcta = "'$row[0]'";
 				$numfil = "'$filas'";
-				$filtro = "'" . $_POST['nombre'] . "'";
+				$filtro = "'" . ($_POST['nombre'] ?? '') . "'";
 				echo "<tr class='$iter' $varnegrita>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>

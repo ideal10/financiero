@@ -4,7 +4,9 @@ use App\Database;
 
 require_once __DIR__.'/vendor/autoload.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // PHP 8.1 made mysqli throw mysqli_sql_exception by default; the legacy
 // pages check for false instead (if (!$res), or die(...)). Restore the
@@ -36,7 +38,7 @@ function obtenerCodigoDominio($dominio)
 if ($_SESSION['codigo_dominio'] ?? null) {
     $codigo_dominio = $_SESSION['codigo_dominio'];
 } else {
-    $dominio_actual = $_SERVER['HTTP_HOST'];
+    $dominio_actual = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $codigo_dominio = obtenerCodigoDominio($dominio_actual);
 }
 
@@ -48,7 +50,9 @@ function datosiniciales()
 }
 function sesion()
 {
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 }
 function conectar_v7()
 {
@@ -59,7 +63,7 @@ function conectar_v7()
     }
 }
 
-function conectar_Multi($base, $usuario)
+function conectar_Multi($base, $usuario = '')
 {
     try {
         return Database::mysqli($base ?: null, $usuario ?: null);

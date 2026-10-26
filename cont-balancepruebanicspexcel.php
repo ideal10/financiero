@@ -144,10 +144,10 @@ $i = 6;
 
 for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
 
-    $saldoant = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldoant'][$x])));
-    $debitos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['ddebitos'][$x])));
-    $creditos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dcreditos'][$x])));
-    $saldo = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldo'][$x])));
+    $saldoant = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldoant'][$x] ?? '0')));
+    $debitos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['ddebitos'][$x] ?? '0')));
+    $creditos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dcreditos'][$x] ?? '0')));
+    $saldo = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldo'][$x] ?? '0')));
 
     $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit("A$i", (float) $_POST['dcuentas'][$x], DataType::TYPE_NUMERIC)
