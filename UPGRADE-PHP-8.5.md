@@ -37,6 +37,7 @@ than fixed, see [Already broken on PHP 7.4](#already-broken-on-php-74)).
 | `build(docker): install the intl extension…` | `NumberFormatter` in `Librerias/core/Helpers.php` works in both images. |
 | `chore: remove the unused teso-ams-pdf_factura_masivas.php` | Unreferenced dead page. |
 | `build(rector): add PHPExcel to PhpSpreadsheet migration rules…`, `refactor(<module>): migrate the Excel exports…` | Blocker 1: the 265 live PHPExcel files, one commit per module (see [PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md)). |
+| `feat(app): add App\Database…`, `refactor(db): route the legacy connection helpers…`, `chore(docker): stop generating zxy.inc.php…` | One connection point (`app/Database.php`): `DB_*` from `.env` or the environment, else `zxy.inc.php`. `conectar_v7()` now uses the configured host instead of `p:localhost`, which needed a local MySQL socket and broke the Docker deploy. PHPUnit 13 added (`composer test`). |
 | `chore: remove the unused javaScript/funciones.js` | Its only function, `cambiarEntradaAlmacen()`, was called only by the removed `inve-gestioninventarioentrada1.php`; dropped the `<script>` tag from the 5 pages that still loaded it. |
 
 ## Blockers
@@ -86,9 +87,9 @@ that used to fail quietly becomes an uncaught exception. 18,666
 
 **Done (transition):** `comun.inc` calls `mysqli_report(MYSQLI_REPORT_OFF)`
 at include time, restoring PHP 7.4 behavior for every page that includes it
-(this also keeps the `if (!$conexion) die(...)` checks in `conectar_v7()` and
-`conectar_Multi()` working). It is deliberately not inside the connection
-helpers: the 8 `api/*.php` endpoints switch to strict mode *after* including
+(`conectar_v7()` and `conectar_Multi()` die on a failed connection in either
+mode, since `App\Database::mysqli()` throws). It is deliberately not inside the
+connection helpers: the 8 `api/*.php` endpoints switch to strict mode *after* including
 `comun.inc` and *before* calling `conectar_v7()`, and a call inside the helper
 would silently undo that. Pages that do not include `comun.inc` still get the
 strict default. Next step: opt modules into strict mode as they get proper
@@ -153,7 +154,10 @@ Static tools cannot find these; they need the app exercised on PHP 8.5:
 
 - The deploy workflow now publishes `ghcr.io/ideal10/financiero:main`; staging
   must pull that tag instead of `feat-ams-api`.
-- financiero has no automated tests. Before deploying, smoke-test at least
+- Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`
+  (all or none) in `.env` or the environment. Servers without them keep
+  using their `zxy.inc.php` files.
+- The only automated tests cover `App\Database`. Before deploying, smoke-test at least
   login, one page per module, the Excel/PDF exports (open the generated
   workbooks: see blocker 1) and the `api/*.php` endpoints AMS calls.
 
