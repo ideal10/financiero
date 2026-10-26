@@ -1,8 +1,8 @@
 <?php
 
-// AMS bridge settings come from the process environment or `.env`, read
-// through App\Env like the DB_* ones; the legacy `zxy.inc.php`/
-// `funcion_empalme()` DB-credentials fallback doesn't apply to them.
+// AMS bridge helpers, built on the general ones in app/Helpers.php. The
+// settings come from the process environment or `.env` like the DB_* ones;
+// the legacy `zxy.inc.php`/`funcion_empalme()` fallback doesn't apply.
 
 const AMS_API_PATH = '/private/api/financiero';
 
@@ -14,39 +14,24 @@ if (! function_exists('ams_env')) {
      */
     function ams_env(string $key): string
     {
-        $value = \App\Env::get($key);
-
-        if ($value === null) {
-            throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
-        }
-
-        return $value;
-    }
-}
-
-if (! function_exists('ams_current_tenant_subdomain')) {
-    /**
-     * The current tenant's subdomain label (e.g. "demo"). Derived from the
-     * incoming request's Host header — a provisional resolution mechanism
-     * until AMS/financiero have a real tenant-identification scheme.
-     */
-    function ams_current_tenant_subdomain(): string
-    {
-        return explode('.', $_SERVER['HTTP_HOST'])[0];
+        return env($key) ?? throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
     }
 }
 
 if (! function_exists('ams_tenant_host')) {
     /**
      * The tenant-qualified AMS host (e.g. "demo.localhost"), built by
-     * prefixing AMS_HOST with the current tenant's subdomain. AMS_HOST must
+     * prefixing AMS_HOST with the current tenant's subdomain, the request
+     * host's first label (current_subdomain()) — a provisional resolution
+     * mechanism until AMS/financiero have a real tenant-identification
+     * scheme. AMS_HOST must
      * resolve to the AMS app under that subdomain from wherever this code
      * runs — in dev, the `laravel.test` sail service is reachable as
      * `{tenant}.localhost` via a docker-compose network alias.
      */
     function ams_tenant_host(): string
     {
-        return ams_current_tenant_subdomain() . '.' . ams_env('AMS_HOST');
+        return current_subdomain() . '.' . ams_env('AMS_HOST');
     }
 }
 
@@ -93,22 +78,13 @@ if (! function_exists('ams_require_inbound_token')) {
      */
     function ams_require_inbound_token(): void
     {
-        // FrankenPHP (the Docker images) always sets HTTP_AUTHORIZATION;
-        // legacy Apache+mod_php servers only do with CGIPassAuth on (see
-        // .htaccess) — fall back to the header sources Apache/PHP expose
-        // instead in case that's ever missing or overridden.
-        $header = $_SERVER['HTTP_AUTHORIZATION']
-            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
-            ?? (function_exists('getallheaders') ? (getallheaders()['Authorization'] ?? '') : '')
-            ?? '';
+        $provided = bearer_token();
 
-        if (!str_starts_with($header, 'Bearer ')) {
+        if ($provided === null) {
             http_response_code(401);
             echo json_encode(['error' => 'Missing bearer token']);
             exit;
         }
-
-        $provided = substr($header, 7);
 
         try {
             $expected = ams_env('AMS_INBOUND_TOKEN');
