@@ -87,7 +87,7 @@ try {
     }
 
     $linkbd->commit();
-} catch (\RuntimeException $e) {
+} catch (\Throwable $e) {
     $linkbd->rollback();
     $linkbd->close();
     http_response_code(500);
