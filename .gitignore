@@ -29,5 +29,7 @@ jpgraph-4.3.5/
 funcionesmysql/
 tcpdf2/
 zxy.inc.php
+!tests/fixtures/**/zxy.inc.php
 zzz.php
 logs/
+.phpunit.cache/
