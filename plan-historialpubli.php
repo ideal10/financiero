@@ -91,7 +91,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
     <td colspan="3" class="tablaprin">
       <?php
       $linkbd = conectar_bd();
-      $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+      $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
       ?>
       <form name="form1" method="post" action="">
         <table class="inicio">
@@ -101,18 +101,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
           </tr>
           <tr>
             <td width="13%" class="saludo1">:&middot; Titulo Publicacion:</td>
-            <td colspan="1"><input name="numero" type="text" size="30%" value="<?php echo $_POST[numero] ?>">
+            <td colspan="1"><input name="numero" type="text" size="30%" value="<?php echo $_POST['numero'] ?>">
             </td>
             <td class="saludo1">Periodo Inicial Publicacion:</td>
             <td>
-              <input type='date' name="fecha" value="<?php echo $_POST[fecha] ?>">
+              <input type='date' name="fecha" value="<?php echo $_POST['fecha'] ?>">
             </td>
             <td class="saludo1">Periodo Final Publicacion:</td>
             <td>
-              <input type='date' name="fecha2" value="<?php echo $_POST[fecha2] ?>">
+              <input type='date' name="fecha2" value="<?php echo $_POST['fecha2'] ?>">
               <input type="button" value="Buscar" onClick="document.form1.submit()">
               <input name="oculto" type="hidden" id="oculto" value="1">
-              <input name="ocudel" type="hidden" id="ocudel" value="<?php echo $_POST[oculdel] ?>">
+              <input name="ocudel" type="hidden" id="ocudel" value="<?php echo $_POST['oculdel'] ?>">
               <input name="iddel" type="hidden" id="iddel" value="1">
             </td>
           </tr>
@@ -130,9 +130,9 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
           <?php
           $oculto = $_POST['oculto'];
           if ($oculto == "1") {
-            if ($_POST[numero] != "")
+            if ($_POST['numero'] != "")
               $cond = " and titulos like'%$_POST[numero]%'";
-            if ($_POST[fecha] != "")
+            if ($_POST['fecha'] != "")
               $cond2 = " and fecha_inicio  between '$_POST[fecha]' and '$_POST[fecha2]' ";
 
             $sqlr = "SELECT * FROM infor_interes where estado='S' " . $cond . $cond2 . " order by fecha_inicio";
@@ -154,7 +154,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
         <div id="ventanamodal">
           <a href="javascript:despliegamodal('hidden');" style="position: absolute; left: 810px; top: 8px; z-index: 100;"><img src="imagenes/exit.png" alt="cerrar" width=27 height=27>Cerrar</a>
           <form id="nuevomen" name="nuevomen" method="post">
-            <input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST[idoculto] ?>">
+            <input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST['idoculto'] ?>">
             <div id="formdesplegable">
               <script>
                 function cargarpagina() {

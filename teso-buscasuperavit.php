@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 					<input name="numero" type="text" value="">
 				</td>
 				<input name="oculto" type="hidden" value="1">
-				<input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
@@ -134,8 +134,8 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[numero] != "")
-				$crit1 = " and pptosuperavit.consvigencia  like '%" . $_POST[numero] . "%'";
+			if ($_POST['numero'] != "")
+				$crit1 = " and pptosuperavit.consvigencia  like '%" . $_POST['numero'] . "%'";
 			$sqlr = "select * from pptosuperavit where pptosuperavit.consvigencia>-1 " . $crit1 . " order by pptosuperavit.consvigencia desc";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysql_query($sqlr, $linkbd);

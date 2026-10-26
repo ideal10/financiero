@@ -125,70 +125,70 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[vigencia] = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[idcomp] = selconsecutivo('humnomina', 'id_nom');
-			$_POST[fecha] = date('d/m/Y');
-			$_POST[tabgroup1] = 1;
+		if ($_POST['oculto'] == "") {
+			$_POST['vigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
+			$_POST['fecha'] = date('d/m/Y');
+			$_POST['tabgroup1'] = 1;
 			//**** carga parametros de nomina
 			$sqlr = "SELECT * FROM humparametrosliquida";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
-			$_POST[aprueba] = $row[1];
-			$_POST[naprueba] = buscatercero($row[1]);
-			$_POST[tsueldo] = $row[2];
-			$_POST[tsubalim] = $row[8];
-			$_POST[tauxtrans] = $row[9];
-			$_POST[trecnoct] = $row[11];
-			$_POST[thorextdiu] = $row[12];
-			$_POST[thorextnoct] = $row[13];
-			$_POST[thororddom] = $row[14];
-			$_POST[thorextdiudom] = $row[15];
-			$_POST[thorextnoctdom] = $row[16];
-			$_POST[tcajacomp] = $row[17];
-			$_POST[ticbf] = $row[18];
-			$_POST[tsena] = $row[19];
-			$_POST[titi] = $row[20];
-			$_POST[tesap] = $row[21];
-			$_POST[tarp] = $row[22];
-			$_POST[tsaludemr] = $row[23];
-			$_POST[tsaludemp] = $row[24];
-			$_POST[tpensionemr] = $row[25];
-			$_POST[tpensionemp] = $row[26];
+			$_POST['aprueba'] = $row[1];
+			$_POST['naprueba'] = buscatercero($row[1]);
+			$_POST['tsueldo'] = $row[2];
+			$_POST['tsubalim'] = $row[8];
+			$_POST['tauxtrans'] = $row[9];
+			$_POST['trecnoct'] = $row[11];
+			$_POST['thorextdiu'] = $row[12];
+			$_POST['thorextnoct'] = $row[13];
+			$_POST['thororddom'] = $row[14];
+			$_POST['thorextdiudom'] = $row[15];
+			$_POST['thorextnoctdom'] = $row[16];
+			$_POST['tcajacomp'] = $row[17];
+			$_POST['ticbf'] = $row[18];
+			$_POST['tsena'] = $row[19];
+			$_POST['titi'] = $row[20];
+			$_POST['tesap'] = $row[21];
+			$_POST['tarp'] = $row[22];
+			$_POST['tsaludemr'] = $row[23];
+			$_POST['tsaludemp'] = $row[24];
+			$_POST['tpensionemr'] = $row[25];
+			$_POST['tpensionemp'] = $row[26];
 			//carga parametros admfiscales
 			$sqlr = "SELECT * FROM admfiscales WHERE vigencia='$_POST[vigencia]'";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
-			$_POST[salmin] = $row[3];
-			$_POST[transp] = $row[4];
-			$_POST[alim] = $row[5];
-			$_POST[bfsol] = $row[6];
-			$_POST[balim] = $row[7];
-			$_POST[btrans] = $row[8];
-			$_POST[icbf] = $row[10];
-			$_POST[sena] = $row[11];
-			$_POST[iti] = $row[12];
-			$_POST[cajacomp] = $row[13];
-			$_POST[esap] = $row[14];
-			$_POST[indiceinca] = $row[15];
+			$_POST['salmin'] = $row[3];
+			$_POST['transp'] = $row[4];
+			$_POST['alim'] = $row[5];
+			$_POST['bfsol'] = $row[6];
+			$_POST['balim'] = $row[7];
+			$_POST['btrans'] = $row[8];
+			$_POST['icbf'] = $row[10];
+			$_POST['sena'] = $row[11];
+			$_POST['iti'] = $row[12];
+			$_POST['cajacomp'] = $row[13];
+			$_POST['esap'] = $row[14];
+			$_POST['indiceinca'] = $row[15];
 			//carga parametros nomina redondeos
 			$sqlr = "SELECT * FROM hum_parametros_nom ";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
-			$_POST[salrioaux] = $row[0];
-			$_POST[redondeoibc] = $row[1];
-			$_POST[redonpension] = $row[2];
-			$_POST[redondeoibcarp] = $row[3];
-			$_POST[redondeoibcpara] = $row[4];
-			$_POST[tiporedondeoibc1] = $row[5];
-			$_POST[tiporedondeoibc2] = $row[6];
-			$_POST[tiporedondeoibcp1] = $row[7];
-			$_POST[tiporedondeoibcp2] = $row[8];
-			$_POST[tiporedondeoibca1] = $row[9];
-			$_POST[tiporedondeoibca2] = $row[10];
-			$_POST[tipoliquidacion] = $row[11];
-			$_POST[nivelredondeo] = $row[12];
-			$_POST[tipofondosol] = $row[13];
+			$_POST['salrioaux'] = $row[0];
+			$_POST['redondeoibc'] = $row[1];
+			$_POST['redonpension'] = $row[2];
+			$_POST['redondeoibcarp'] = $row[3];
+			$_POST['redondeoibcpara'] = $row[4];
+			$_POST['tiporedondeoibc1'] = $row[5];
+			$_POST['tiporedondeoibc2'] = $row[6];
+			$_POST['tiporedondeoibcp1'] = $row[7];
+			$_POST['tiporedondeoibcp2'] = $row[8];
+			$_POST['tiporedondeoibca1'] = $row[9];
+			$_POST['tiporedondeoibca2'] = $row[10];
+			$_POST['tipoliquidacion'] = $row[11];
+			$_POST['nivelredondeo'] = $row[12];
+			$_POST['tipofondosol'] = $row[13];
 		}
 		$pf[] = array();
 		$pfcp = array();
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 		$listatipofondopension = array();
 		$listadiasliquidados = array();
 		$listaidprenomina = array();
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -253,11 +253,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3cm;">No Liquidaci&oacute;n:</td>
-				<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp] ?>" style="width:98%" readonly /></td>
+				<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>" style="width:98%" readonly /></td>
 				<td class="saludo1" style="width:3cm;">Fecha:</td>
-				<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST[fecha] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" /></td>
+				<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" /></td>
 				<td class="saludo1" style="width:3cm;">Vigencia:</td>
-				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia] ?>" style="width:98%" readonly></td>
+				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'] ?>" style="width:98%" readonly></td>
 				<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
 				<td>
 					<select name="idpreli" id="idpreli" onChange="document.form2.submit();">
@@ -266,7 +266,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT codigo, mes, vigencia FROM  hum_prenomina WHERE estado='S'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[idpreli]) {
+							if ($row[0] == $_POST['idpreli']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - " . mesletras($row[1]) . " $row[2]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0] - " . mesletras($row[1]) . " $row[2]</option>";
@@ -278,57 +278,57 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<!-- Variables parametros de nomina -->
-		<input type="hidden" id="aprueba" name="aprueba" value="<?php echo $_POST[aprueba]; ?>" />
-		<input type="hidden" id="naprueba" name="naprueba" value="<?php echo $_POST[naprueba]; ?>" />
-		<input type="hidden" id="tsueldo" name="tsueldo" value="<?php echo $_POST[tsueldo]; ?>" />
-		<input type="hidden" id="tsubalim" name="tsubalim" value="<?php echo $_POST[tsubalim]; ?>" />
-		<input type="hidden" id="tauxtrans" name="tauxtrans" value="<?php echo $_POST[tauxtrans]; ?>" />
-		<input type="hidden" id="trecnoct" name="trecnoct" value="<?php echo $_POST[trecnoct]; ?>" />
-		<input type="hidden" id="thorextdiu" name="thorextdiu" value="<?php echo $_POST[thorextdiu]; ?>" />
-		<input type="hidden" id="thorextnoct" name="thorextnoct" value="<?php echo $_POST[thorextnoct]; ?>" />
-		<input type="hidden" id="thororddom" name="thororddom" value="<?php echo $_POST[thororddom]; ?>" />
-		<input type="hidden" id="thorextdiudom" name="thorextdiudom" value="<?php echo $_POST[thorextdiudom]; ?>" />
-		<input type="hidden" id="thorextnoctdom" name="thorextnoctdom" value="<?php echo $_POST[thorextnoctdom]; ?>" />
-		<input type="hidden" id="tcajacomp" name="tcajacomp" value="<?php echo $_POST[tcajacomp]; ?>" />
-		<input type="hidden" id="ticbf" name="ticbf" value="<?php echo $_POST[ticbf]; ?>" />
-		<input type="hidden" id="tsena" name="tsena" value="<?php echo $_POST[tsena]; ?>" />
-		<input type="hidden" id="titi" name="titi" value="<?php echo $_POST[titi]; ?>" />
-		<input type="hidden" id="tesap" name="tesap" value="<?php echo $_POST[tesap]; ?>" />
-		<input type="hidden" id="tarp" name="tarp" value="<?php echo $_POST[tarp]; ?>" />
-		<input type="hidden" id="tsaludemr" name="tsaludemr" value="<?php echo $_POST[tsaludemr]; ?>" />
-		<input type="hidden" id="tsaludemp" name="tsaludemp" value="<?php echo $_POST[tsaludemp]; ?>" />
-		<input type="hidden" id="tpensionemr" name="tpensionemr" value="<?php echo $_POST[tpensionemr]; ?>" />
-		<input type="hidden" id="tpensionemp" name="tpensionemp" value="<?php echo $_POST[tpensionemp]; ?>" />
+		<input type="hidden" id="aprueba" name="aprueba" value="<?php echo $_POST['aprueba']; ?>" />
+		<input type="hidden" id="naprueba" name="naprueba" value="<?php echo $_POST['naprueba']; ?>" />
+		<input type="hidden" id="tsueldo" name="tsueldo" value="<?php echo $_POST['tsueldo']; ?>" />
+		<input type="hidden" id="tsubalim" name="tsubalim" value="<?php echo $_POST['tsubalim']; ?>" />
+		<input type="hidden" id="tauxtrans" name="tauxtrans" value="<?php echo $_POST['tauxtrans']; ?>" />
+		<input type="hidden" id="trecnoct" name="trecnoct" value="<?php echo $_POST['trecnoct']; ?>" />
+		<input type="hidden" id="thorextdiu" name="thorextdiu" value="<?php echo $_POST['thorextdiu']; ?>" />
+		<input type="hidden" id="thorextnoct" name="thorextnoct" value="<?php echo $_POST['thorextnoct']; ?>" />
+		<input type="hidden" id="thororddom" name="thororddom" value="<?php echo $_POST['thororddom']; ?>" />
+		<input type="hidden" id="thorextdiudom" name="thorextdiudom" value="<?php echo $_POST['thorextdiudom']; ?>" />
+		<input type="hidden" id="thorextnoctdom" name="thorextnoctdom" value="<?php echo $_POST['thorextnoctdom']; ?>" />
+		<input type="hidden" id="tcajacomp" name="tcajacomp" value="<?php echo $_POST['tcajacomp']; ?>" />
+		<input type="hidden" id="ticbf" name="ticbf" value="<?php echo $_POST['ticbf']; ?>" />
+		<input type="hidden" id="tsena" name="tsena" value="<?php echo $_POST['tsena']; ?>" />
+		<input type="hidden" id="titi" name="titi" value="<?php echo $_POST['titi']; ?>" />
+		<input type="hidden" id="tesap" name="tesap" value="<?php echo $_POST['tesap']; ?>" />
+		<input type="hidden" id="tarp" name="tarp" value="<?php echo $_POST['tarp']; ?>" />
+		<input type="hidden" id="tsaludemr" name="tsaludemr" value="<?php echo $_POST['tsaludemr']; ?>" />
+		<input type="hidden" id="tsaludemp" name="tsaludemp" value="<?php echo $_POST['tsaludemp']; ?>" />
+		<input type="hidden" id="tpensionemr" name="tpensionemr" value="<?php echo $_POST['tpensionemr']; ?>" />
+		<input type="hidden" id="tpensionemp" name="tpensionemp" value="<?php echo $_POST['tpensionemp']; ?>" />
 		<!-- Variables parametros admfiscales -->
-		<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp]; ?>" />
-		<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf]; ?>" />
-		<input type="hidden" id="sena" name="sena" value="<?php echo $_POST[sena]; ?>" />
-		<input type="hidden" id="esap" name="esap" value="<?php echo $_POST[esap]; ?>" />
-		<input type="hidden" id="iti" name="iti" value="<?php echo $_POST[iti]; ?>" />
-		<input type="hidden" id="indiceinca" name="indiceinca" value="<?php echo $_POST[indiceinca]; ?>" />
-		<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST[btrans]; ?>" />
-		<input type="hidden" id="balim" name="balim" value="<?php echo $_POST[balim]; ?>" />
-		<input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST[bfsol]; ?>" />
-		<input type="hidden" id="transp" name="transp" value="<?php echo $_POST[transp]; ?>" />
-		<input type="hidden" id="alim" name="alim" value="<?php echo $_POST[alim]; ?>" />
-		<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST[salmin]; ?>" />
+		<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST['cajacomp']; ?>" />
+		<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST['icbf']; ?>" />
+		<input type="hidden" id="sena" name="sena" value="<?php echo $_POST['sena']; ?>" />
+		<input type="hidden" id="esap" name="esap" value="<?php echo $_POST['esap']; ?>" />
+		<input type="hidden" id="iti" name="iti" value="<?php echo $_POST['iti']; ?>" />
+		<input type="hidden" id="indiceinca" name="indiceinca" value="<?php echo $_POST['indiceinca']; ?>" />
+		<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST['btrans']; ?>" />
+		<input type="hidden" id="balim" name="balim" value="<?php echo $_POST['balim']; ?>" />
+		<input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST['bfsol']; ?>" />
+		<input type="hidden" id="transp" name="transp" value="<?php echo $_POST['transp']; ?>" />
+		<input type="hidden" id="alim" name="alim" value="<?php echo $_POST['alim']; ?>" />
+		<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST['salmin']; ?>" />
 		<!-- Variables parametros nomina redondeos -->
-		<input type="hidden" id="salrioaux" name="salrioaux" value="<?php echo $_POST[salrioaux]; ?>" />
-		<input type="hidden" id="redondeoibc" name="redondeoibc" value="<?php echo $_POST[redondeoibc]; ?>" />
-		<input type="hidden" id="redonpension" name="redonpension" value="<?php echo $_POST[redonpension]; ?>" />
-		<input type="hidden" id="redondeoibcarp" name="redondeoibcarp" value="<?php echo $_POST[redondeoibcarp]; ?>" />
-		<input type="hidden" id="redondeoibcpara" name="redondeoibcpara" value="<?php echo $_POST[redondeoibcpara]; ?>" />
-		<input type="hidden" id="tiporedondeoibc1" name="tiporedondeoibc1" value="<?php echo $_POST[tiporedondeoibc1]; ?>" />
-		<input type="hidden" id="tiporedondeoibc2" name="tiporedondeoibc2" value="<?php echo $_POST[tiporedondeoibc2]; ?>" />
-		<input type="hidden" id="tiporedondeoibcp1" name="tiporedondeoibcp1" value="<?php echo $_POST[tiporedondeoibcp1]; ?>" />
-		<input type="hidden" id="tiporedondeoibcp2" name="tiporedondeoibcp2" value="<?php echo $_POST[tiporedondeoibcp2]; ?>" />
-		<input type="hidden" id="tiporedondeoibca1" name="tiporedondeoibca1" value="<?php echo $_POST[tiporedondeoibca1]; ?>" />
-		<input type="hidden" id="tiporedondeoibca2" name="tiporedondeoibca2" value="<?php echo $_POST[tiporedondeoibca2]; ?>" />
-		<input type="hidden" id="tipoliquidacion" name="tipoliquidacion" value="<?php echo $_POST[tipoliquidacion]; ?>" />
-		<input type="hidden" id="nivelredondeo" name="nivelredondeo" value="<?php echo $_POST[nivelredondeo]; ?>" />
-		<input type="hidden" id="tipofondosol" name="tipofondosol" value="<?php echo $_POST[tipofondosol]; ?>" />
+		<input type="hidden" id="salrioaux" name="salrioaux" value="<?php echo $_POST['salrioaux']; ?>" />
+		<input type="hidden" id="redondeoibc" name="redondeoibc" value="<?php echo $_POST['redondeoibc']; ?>" />
+		<input type="hidden" id="redonpension" name="redonpension" value="<?php echo $_POST['redonpension']; ?>" />
+		<input type="hidden" id="redondeoibcarp" name="redondeoibcarp" value="<?php echo $_POST['redondeoibcarp']; ?>" />
+		<input type="hidden" id="redondeoibcpara" name="redondeoibcpara" value="<?php echo $_POST['redondeoibcpara']; ?>" />
+		<input type="hidden" id="tiporedondeoibc1" name="tiporedondeoibc1" value="<?php echo $_POST['tiporedondeoibc1']; ?>" />
+		<input type="hidden" id="tiporedondeoibc2" name="tiporedondeoibc2" value="<?php echo $_POST['tiporedondeoibc2']; ?>" />
+		<input type="hidden" id="tiporedondeoibcp1" name="tiporedondeoibcp1" value="<?php echo $_POST['tiporedondeoibcp1']; ?>" />
+		<input type="hidden" id="tiporedondeoibcp2" name="tiporedondeoibcp2" value="<?php echo $_POST['tiporedondeoibcp2']; ?>" />
+		<input type="hidden" id="tiporedondeoibca1" name="tiporedondeoibca1" value="<?php echo $_POST['tiporedondeoibca1']; ?>" />
+		<input type="hidden" id="tiporedondeoibca2" name="tiporedondeoibca2" value="<?php echo $_POST['tiporedondeoibca2']; ?>" />
+		<input type="hidden" id="tipoliquidacion" name="tipoliquidacion" value="<?php echo $_POST['tipoliquidacion']; ?>" />
+		<input type="hidden" id="nivelredondeo" name="nivelredondeo" value="<?php echo $_POST['nivelredondeo']; ?>" />
+		<input type="hidden" id="tipofondosol" name="tipofondosol" value="<?php echo $_POST['tipofondosol']; ?>" />
 		<?php
-		if ($_POST[idpreli] != "-1") {
+		if ($_POST['idpreli'] != "-1") {
 			$sqlr = "SELECT * FROM hum_prenomina_det WHERE codigo='$_POST[idpreli]' ORDER BY id_det";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
@@ -390,149 +390,149 @@ date_default_timezone_set("America/Bogota");
 				$saldevibcpara = ($row[6] / 30) * ($row[15] + $diasibcparainca + $diasibcparavaca);
 				$saldevibcarl = ($row[6] / 30) * ($row[15] + $diasibcarlinca + $diasibcarlvaca);
 
-				if ($row[6] <= $_POST[balim]) {
-					$auxalim = round(($_POST[alim] / 30) * $row[15], 0);
+				if ($row[6] <= $_POST['balim']) {
+					$auxalim = round(($_POST['alim'] / 30) * $row[15], 0);
 				} else {
 					$auxalim = 0;
 				}
-				if ($row[6] <= $_POST[btrans]) {
-					$auxtra = round(($_POST[transp] / 30) * $row[15], 0);
+				if ($row[6] <= $_POST['btrans']) {
+					$auxtra = round(($_POST['transp'] / 30) * $row[15], 0);
 				} else {
 					$auxtra = 0;
 				}
 				$valotrospagos = 0;
 				$totaldevengado = round($saldev + $auxalim + $auxtra + $valotrospagos, 0, PHP_ROUND_HALF_DOWN);
 				//calculos IBC salario nomina
-				if ($_POST[salrioaux] == 1) {
-					if ($_POST[tipoliquidacion] == 0) {
-						if ($_POST[nivelredondeo] == 0) {
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina = ceil(($saldevibc + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+				if ($_POST['salrioaux'] == 1) {
+					if ($_POST['tipoliquidacion'] == 0) {
+						if ($_POST['nivelredondeo'] == 0) {
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina = ceil(($saldevibc + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina = $saldevibc + $auxalim;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp = ceil(($saldevibcarl + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp = ceil(($saldevibcarl + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp = $saldevibcarl + $auxalim;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara = ceil(($saldevibcpara + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara = ceil(($saldevibcpara + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara = $saldevibcpara + $auxalim;
 							}
 						} else {
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina = round($saldevibc + $auxalim, -3);
 							} else {
 								$ibcnomina = $saldevibc + $auxalim;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp = round($saldevibcarl + $auxalim, -3);
 							} else {
 								$ibcarp = $saldevibcarl + $auxalim;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara = round($saldevibcpara + $auxalim, -3);
 							} else {
 								$ibcpara = $saldevibcpara + $auxalim;
 							}
 						}
 					} else {
-						if ($_POST[nivelredondeo] == 0) {
+						if ($_POST['nivelredondeo'] == 0) {
 							//salarios
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina1 = ceil(($saldev + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina1 = ceil(($saldev + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina1 = $saldev + $auxalim;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp1 = ceil(($saldev + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp1 = ceil(($saldev + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp1 = $saldev + $auxalim;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara1 = ceil(($saldev + $auxalim) / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara1 = ceil(($saldev + $auxalim) / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara1 = $saldev + $auxalim;
 							}
 							//vacaciones
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina2 = ceil($saldevc1 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina2 = ceil($saldevc1 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina2 = $saldevc1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp2 = ceil($saldevc2 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp2 = ceil($saldevc2 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp2 = $saldevc2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara2 = ceil($saldevc3 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara2 = ceil($saldevc3 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara2 = $saldevc3;
 							}
 							//incapacidad
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina3 = ceil($saldevb1 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina3 = ceil($saldevb1 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina3 = $saldevb1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp3 = ceil($saldevb2 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp3 = ceil($saldevb2 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp3 = $saldevb2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara3 = ceil($saldevb3 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara3 = ceil($saldevb3 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara3 = $saldevb3;
 							}
 						} else {
 							//salarios
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina1 = round($saldev + $auxalim, -3);
 							} else {
 								$ibcnomina1 = $saldev + $auxalim;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp1 = round($saldev + $auxalim, -3);
 							} else {
 								$ibcarp1 = $saldev + $auxalim;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara1 = round($saldev + $auxalim, -3);
 							} else {
 								$ibcpara1 = $saldev + $auxalim;
 							}
 							//vacaciones
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina2 = round($saldevc1, -3);
 							} else {
 								$ibcnomina2 = $saldevc1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp2 = round($saldevc2, -3);
 							} else {
 								$ibcarp2 = $saldevc2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara2 = round($saldevc3, -3);
 							} else {
 								$ibcpara2 = $saldevc3;
 							}
 							//incapacidad
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina3 = round($saldevb1, -3);
 							} else {
 								$ibcnomina3 = $saldevb1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp3 = round($saldevb2, -3);
 							} else {
 								$ibcarp3 = $saldevb2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara3 = round($saldevb3, -3);
 							} else {
 								$ibcpara3 = $saldevb3;
@@ -556,135 +556,135 @@ date_default_timezone_set("America/Bogota");
 							break;
 					}
 				} else {
-					if ($_POST[tipoliquidacion] == 0) {
-						if ($_POST[nivelredondeo] == 0) {
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina = ceil($saldevibc / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+					if ($_POST['tipoliquidacion'] == 0) {
+						if ($_POST['nivelredondeo'] == 0) {
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina = ceil($saldevibc / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina = $saldevibc;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp = ceil($saldevibcarl / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp = ceil($saldevibcarl / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp = $saldev;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara = ceil($saldevibcpara / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara = ceil($saldevibcpara / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara = $saldevibcpara;
 							}
 						} else {
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina = round($saldevibc, -3);
 							} else {
 								$ibcnomina = $saldevibc;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp = round($saldevibcarl, -3);
 							} else {
 								$ibcarp = $saldev;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara = round($saldevibcpara, -3);
 							} else {
 								$ibcpara = $saldevibcpara;
 							}
 						}
 					} else {
-						if ($_POST[nivelredondeo] == 0) {
+						if ($_POST['nivelredondeo'] == 0) {
 							//salarios
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina1 = ceil($saldev / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina1 = ceil($saldev / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina1 = $saldev;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp1 = ceil($saldev / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp1 = ceil($saldev / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp1 = $saldev;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara1 = ceil($saldev / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara1 = ceil($saldev / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara1 = $saldev;
 							}
 							//vacaciones
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina2 = ceil($saldevc1 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina2 = ceil($saldevc1 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina2 = $saldevc1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp2 = ceil($saldevc2 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp2 = ceil($saldevc2 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp2 = $saldevc2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara2 = ceil($saldevc3 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara2 = ceil($saldevc3 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara2 = $saldevc3;
 							}
 							//incapacidad
-							if ($_POST[redondeoibc] == 1) {
-								$ibcnomina3 = ceil($saldevb1 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibc'] == 1) {
+								$ibcnomina3 = ceil($saldevb1 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcnomina3 = $saldevb1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
-								$ibcarp3 = ceil($saldevb2 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcarp'] == 1) {
+								$ibcarp3 = ceil($saldevb2 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcarp3 = $saldevb2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
-								$ibcpara3 = ceil($saldevb3 / $_POST[tiporedondeoibc2]) * $_POST[tiporedondeoibc2];
+							if ($_POST['redondeoibcpara'] == 1) {
+								$ibcpara3 = ceil($saldevb3 / $_POST['tiporedondeoibc2']) * $_POST['tiporedondeoibc2'];
 							} else {
 								$ibcpara3 = $saldevb3;
 							}
 						} else {
 							//salarios
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina1 = round($saldev, -3);
 							} else {
 								$ibcnomina1 = $saldev;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp1 = round($saldev, -3);
 							} else {
 								$ibcarp1 = $saldev;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara1 = round($saldev, -3);
 							} else {
 								$ibcpara1 = $saldev;
 							}
 							//vacaciones
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina2 = round($saldevc1, -3);
 							} else {
 								$ibcnomina2 = $saldevc1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp2 = round($saldevc2, -3);
 							} else {
 								$ibcarp2 = $saldevc2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara2 = round($saldevc3, -3);
 							} else {
 								$ibcpara2 = $saldevc3;
 							}
 							//incapacidad
-							if ($_POST[redondeoibc] == 1) {
+							if ($_POST['redondeoibc'] == 1) {
 								$ibcnomina3 = round($saldevb1, -3);
 							} else {
 								$ibcnomina3 = $saldevb1;
 							}
-							if ($_POST[redondeoibcarp] == 1) {
+							if ($_POST['redondeoibcarp'] == 1) {
 								$ibcarp3 = round($saldevb2, -3);
 							} else {
 								$ibcarp3 = $saldevb2;
 							}
-							if ($_POST[redondeoibcpara] == 1) {
+							if ($_POST['redondeoibcpara'] == 1) {
 								$ibcpara3 = round($saldevb3, -3);
 							} else {
 								$ibcpara3 = $saldevb3;
@@ -697,8 +697,8 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				//**ARP
-				$porcentaje = buscaporcentajeparafiscal($_POST[tarp], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['tarp'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valdeci = (int) substr(number_format(($ibcarp * $porcentaje) / 100, 0), -2);
 					if ($valdeci > 5) {
 						$valarp = ceil(($ibcarp * $porcentaje) / 10000) * 100;
@@ -734,16 +734,16 @@ date_default_timezone_set("America/Bogota");
 					$valdeci = $valdeci1 + $valdeci2 + $valdeci3;
 					$valarp = $valarp1 + $valarp2 + $valarp3;
 				}
-				$pf[$_POST[tarp]][$row[13]] += $valarp;
+				$pf[$_POST['tarp']][$row[13]] += $valarp;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[tarp]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $valarp;
 				//**Salud
-				$porcentaje1 = buscaporcentajeparafiscal($_POST[tsaludemr], 'A');
-				$porcentaje2 = buscaporcentajeparafiscal($_POST[tsaludemp], 'D');
+				$porcentaje1 = buscaporcentajeparafiscal($_POST['tsaludemr'], 'A');
+				$porcentaje2 = buscaporcentajeparafiscal($_POST['tsaludemp'], 'D');
 				$porcentajet = $porcentaje1 + $porcentaje2;
-				if ($_POST[tipoliquidacion] == 0) {
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valsaludtotsin = ($ibcnomina * $porcentajet) / 100;
 					$valsaludtot = ceil(($ibcnomina * $porcentajet) / 10000) * 100;
 					$rsalud = round(($ibcnomina * $porcentaje2) / 100);
@@ -770,17 +770,17 @@ date_default_timezone_set("America/Bogota");
 					$rsalud = $rsalud1 + $rsalud2 + $rsalud3;
 					$rsaludemp = $rsaludemp1 + $rsaludemp2 + $rsaludemp3;
 				}
-				$pf[$_POST[tsaludemr]][$row[13]] += $rsaludemp;
+				$pf[$_POST['tsaludemr']][$row[13]] += $rsaludemp;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[tsaludemr]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $rsaludemp;
 				//**Pension
 				if ($row[11] != '') {
-					$porcentaje1 = buscaporcentajeparafiscal($_POST[tpensionemr], 'A');
-					$porcentaje2 = buscaporcentajeparafiscal($_POST[tpensionemp], 'D');
+					$porcentaje1 = buscaporcentajeparafiscal($_POST['tpensionemr'], 'A');
+					$porcentaje2 = buscaporcentajeparafiscal($_POST['tpensionemp'], 'D');
 					$porcentajet = $porcentaje1 + $porcentaje2;
-					if ($_POST[tipoliquidacion] == 0) {
+					if ($_POST['tipoliquidacion'] == 0) {
 
 
 						$valpensiontot = ceil(($ibcnomina * $porcentajet) / 10000) * 100;
@@ -810,12 +810,12 @@ date_default_timezone_set("America/Bogota");
 					$sqlrfs = "SELECT * FROM humfondosoli where estado='S' and $row[6] between (rangoinicial*$_POST[salmin]) and (rangofinal*$_POST[salmin])";
 					$respfs = mysql_query($sqlrfs, $linkbd);
 					$rowfs = mysql_fetch_row($respfs);
-					if ($_POST[tipofondosol] == 0) {
+					if ($_POST['tipofondosol'] == 0) {
 						$fondosol = round((($rowfs[3] / 2) / 100) * (round($ibcnomina, -3, PHP_ROUND_HALF_DOWN)), -2) * 2;
 					} else {
 						$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($ibcnomina, -3, PHP_ROUND_HALF_DOWN)) / 100) * 200;
 					}
-					$pf[$_POST[tpensionemr]][$row[13]] += $rpensionemp;
+					$pf[$_POST['tpensionemr']][$row[13]] += $rpensionemp;
 					if ($row[18] == 'PR') {
 						$tpf = 'privado';
 					}
@@ -830,8 +830,8 @@ date_default_timezone_set("America/Bogota");
 					$valpensiontot = $rpension = $rpensionemp = 0;
 				}
 				//**CCF
-				$porcentaje = buscaporcentajeparafiscal($_POST[tcajacomp], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['tcajacomp'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valccf = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 					if ($row[7] == "17316460"  || $row[7] == "30218905") {
 						$valccf += 100;
@@ -842,14 +842,14 @@ date_default_timezone_set("America/Bogota");
 					$valccf3 = ceil(($ibcpara3 * $porcentaje) / 10000) * 100; //incapasidad
 					$valccf = $valccf1 + $valccf2 + $valccf3; //total
 				}
-				$pf[$_POST[tcajacomp]][$row[13]] += $valccf;
+				$pf[$_POST['tcajacomp']][$row[13]] += $valccf;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[tcajacomp]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $valccf;
 				//**SENA
-				$porcentaje = buscaporcentajeparafiscal($_POST[tsena], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['tsena'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valsena = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 					if ($row[7] == "6848975" || $row[7] == "17316460") {
 						$valsena += 100;
@@ -860,14 +860,14 @@ date_default_timezone_set("America/Bogota");
 					$valsena3 = ceil(($ibcpara3 * $porcentaje) / 10000) * 100; //incapasidad
 					$valsena = $valsena1 + $valsena2 + $valsena3; //total
 				}
-				$pf[$_POST[tsena]][$row[13]] += $valsena;
+				$pf[$_POST['tsena']][$row[13]] += $valsena;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[tsena]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $valsena;
 				//**ICBF
-				$porcentaje = buscaporcentajeparafiscal($_POST[ticbf], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['ticbf'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valicbf = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 					if ($row[7] == "6848975" || $row[7] == "17316460"  || $row[7] == "30218905") {
 						$valicbf += 100;
@@ -878,14 +878,14 @@ date_default_timezone_set("America/Bogota");
 					$valicbf3 = ceil(($ibcpara3 * $porcentaje) / 10000) * 100; //incapasidad
 					$valicbf = $valicbf1 + $valicbf2 + $valicbf3; //total
 				}
-				$pf[$_POST[ticbf]][$row[13]] += $valicbf;
+				$pf[$_POST['ticbf']][$row[13]] += $valicbf;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[ticbf]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $valicbf;
 				//**INSTITUTOS TECNICOS
-				$porcentaje = buscaporcentajeparafiscal($_POST[titi], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['titi'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valinstec = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 					if ($row[7] == "6848975" || $row[7] == "17316460"  || $row[7] == "30218905") {
 						$valinstec += 100;
@@ -896,14 +896,14 @@ date_default_timezone_set("America/Bogota");
 					$valinstec3 = ceil(($ibcpara3 * $porcentaje) / 10000) * 100; //incapasidad
 					$valinstec = $valinstec1 + $valinstec2 + $valinstec3;
 				}
-				$pf[$_POST[titi]][$row[13]] += $valinstec;
+				$pf[$_POST['titi']][$row[13]] += $valinstec;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[titi]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
 				$pfcp[$rowrp[6]] += $valinstec;
 				//**ESAP
-				$porcentaje = buscaporcentajeparafiscal($_POST[tesap], 'A');
-				if ($_POST[tipoliquidacion] == 0) {
+				$porcentaje = buscaporcentajeparafiscal($_POST['tesap'], 'A');
+				if ($_POST['tipoliquidacion'] == 0) {
 					$valesap = ceil(($ibcpara * $porcentaje) / 10000) * 100;
 					if ($row[7] == "6848975" || $row[7] == "17316460") {
 						$valesap += 100;
@@ -914,7 +914,7 @@ date_default_timezone_set("America/Bogota");
 					$valesap3 = ceil(($ibcpara3 * $porcentaje) / 10000) * 100; //incapasidad
 					$valesap = $valesap1 + $valesap2 + $valesap3;
 				}
-				$pf[$_POST[tesap]][$row[13]] += $valesap;
+				$pf[$_POST['tesap']][$row[13]] += $valesap;
 				$sqlr = "select * from humparafiscales_det where codigo='$_POST[tesap]' and cc='$row[13]' and estado='S' and vigencia='$_POST[vigencia]'";
 				$resrp = mysql_query($sqlr, $linkbd);
 				$rowrp = mysql_fetch_row($resrp);
@@ -1131,16 +1131,16 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'>$" . number_format(array_sum($listainstecnicos), 0, ',', '.') . "</td>
 								<td style='text-align:right;'>$" . number_format(array_sum($listaesap), 0, ',', '.') . "</td>
 							</tr>";
-						$listatotalparafiscales[$_POST[tcajacomp]] = array_sum($listaccf);
-						$listatotalparafiscales[$_POST[ticbf]] = array_sum($listaicbf);
-						$listatotalparafiscales[$_POST[tsena]] = array_sum($listasena);
-						$listatotalparafiscales[$_POST[titi]] = array_sum($listainstecnicos);
-						$listatotalparafiscales[$_POST[tesap]] = array_sum($listaesap);
-						$listatotalparafiscales[$_POST[tarp]] = array_sum($listaarp);
-						$listatotalparafiscales[$_POST[tsaludemr]] = array_sum($listasaludempresa);
-						$listatotalparafiscales[$_POST[tsaludemp]] = array_sum($listasaludempleado);
-						$listatotalparafiscales[$_POST[tpensionemr]] = array_sum($listapensionempresa);
-						$listatotalparafiscales[$_POST[tpensionemp]] = array_sum($listapensionempleado);
+						$listatotalparafiscales[$_POST['tcajacomp']] = array_sum($listaccf);
+						$listatotalparafiscales[$_POST['ticbf']] = array_sum($listaicbf);
+						$listatotalparafiscales[$_POST['tsena']] = array_sum($listasena);
+						$listatotalparafiscales[$_POST['titi']] = array_sum($listainstecnicos);
+						$listatotalparafiscales[$_POST['tesap']] = array_sum($listaesap);
+						$listatotalparafiscales[$_POST['tarp']] = array_sum($listaarp);
+						$listatotalparafiscales[$_POST['tsaludemr']] = array_sum($listasaludempresa);
+						$listatotalparafiscales[$_POST['tsaludemp']] = array_sum($listasaludempleado);
+						$listatotalparafiscales[$_POST['tpensionemr']] = array_sum($listapensionempresa);
+						$listatotalparafiscales[$_POST['tpensionemp']] = array_sum($listapensionempleado);
 						?>
 					</table>
 				</div>
@@ -1158,7 +1158,7 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos">descripci&oacute;n</td>
 						</tr>
 						<?php
-						if ($_POST[idpreli] != "-1") {
+						if ($_POST['idpreli'] != "-1") {
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$sqlr = "select * from humparafiscales where  estado='S'";
@@ -1221,7 +1221,7 @@ date_default_timezone_set("America/Bogota");
 
 							if ($valrubros > 0) {
 								$saldo = "";
-								$vsal = generaSaldo($k, $_POST[vigencia], $_POST[vigencia]);
+								$vsal = generaSaldo($k, $_POST['vigencia'], $_POST['vigencia']);
 								if ($vsal >= $valrubros) {
 									$saldo = "OK";
 									$color = " style=' background-color :#092; color:#fff' ";
@@ -1273,7 +1273,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<?php
 
-						if ($_POST[idpreli] != "-1") {
+						if ($_POST['idpreli'] != "-1") {
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$sqlr = "SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='$_POST[idpreli]' AND diasv > 0 ORDER BY id_det";
@@ -1347,7 +1347,7 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos" style="width:5%;">Paga Parafiscales</td>
 						</tr>
 						<?php
-						if ($_POST[idpreli] != "-1") {
+						if ($_POST['idpreli'] != "-1") {
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$sqlr = "SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='$_POST[idpreli]' AND diasi > 0 ORDER BY id_det";
@@ -1411,7 +1411,7 @@ date_default_timezone_set("America/Bogota");
 							<td class="titulos">No Cuota</td>
 						</tr>
 						<?php
-						if ($_POST[idpreli] != "-1") {
+						if ($_POST['idpreli'] != "-1") {
 							$iter = "zebra1";
 							$iter2 = "zebra2";
 							$con = 1;
@@ -1444,9 +1444,9 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<input type="hidden" name="oculto" id="oculto" value="0" />
 		<?php
-		if ($_POST[oculto] == 2) {
-			$_POST[idcomp] = selconsecutivo('humnomina', 'id_nom');
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		if ($_POST['oculto'] == 2) {
+			$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlrcn = "SELECT mes,vigencia FROM hum_prenomina WHERE codigo='$_POST[idpreli]' ";
 			$respcn = mysql_query($sqlrcn, $linkbd);
@@ -1455,7 +1455,7 @@ date_default_timezone_set("America/Bogota");
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','Error, no se pudo almacenar la Nomina:');</script>";
 			} else {
-				$id = $_POST[idcomp];
+				$id = $_POST['idcomp'];
 				$idconec = selconsecutivo('hum_nom_cdp_rp', 'id');
 				$sqlrco = "insert into hum_nom_cdp_rp (id,nomina,cdp,rp,vigencia,estado) values ('$idconec','$id','0','0','$rowcn[1]', 'S')";
 				mysql_query($sqlrco, $linkbd);
@@ -1780,7 +1780,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from centrocosto where estado='S'";
 				$rescc = mysql_query($sqlr, $linkbd);
 				while ($rowcc = mysql_fetch_row($rescc)) {
-					if ($pf[$_POST[tcajacomp]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['tcajacomp']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det  inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[tcajacomp]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
@@ -1790,20 +1790,20 @@ date_default_timezone_set("America/Bogota");
 							for ($cta = 0; $cta < $tam; $cta++) {
 								$ctacont = $cuentas[$cta][0];
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
-									$debito = $pf[$_POST[tcajacomp]][$rowcc[0]];
+									$debito = $pf[$_POST['tcajacomp']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[cajacomp]','$rowcc[0]','APORTE CAJA COMPENSACION Mes " . strtoupper(strftime('%B', $lastday)) . "','','$debito','$credito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
-									$credito = $pf[$_POST[tcajacomp]][$rowcc[0]];
+									$credito = $pf[$_POST['tcajacomp']][$rowcc[0]];
 									$debito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[cajacomp]','$rowcc[0]','APORTE CAJA COMPENSACION Mes " . strtoupper(strftime('%B', $lastday)) . "','','$debito','$credito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 							}
 							//***nomina parafiscales
-							$sqlr = "insert into humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) values ($id,'$_POST[tcajacomp]',$rowh[14]," . $pf[$_POST[tcajacomp]][$rowcc[0]] . ",'$rowcc[0]','S')";
+							$sqlr = "insert into humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) values ($id,'$_POST[tcajacomp]',$rowh[14]," . $pf[$_POST['tcajacomp']][$rowcc[0]] . ",'$rowcc[0]','S')";
 							mysql_query($sqlr, $linkbd);
 						}
 					}
@@ -1815,7 +1815,7 @@ date_default_timezone_set("America/Bogota");
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$ctacont = '';
 					$ctapres = '';
-					if ($pf[$_POST[ticbf]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['ticbf']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det  inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[ticbf]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
@@ -1825,20 +1825,20 @@ date_default_timezone_set("America/Bogota");
 							for ($cta = 0; $cta < $tam; $cta++) {
 								$ctacont = $cuentas[$cta][0];
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
-									$debito = $pf[$_POST[ticbf]][$rowcc[0]];
+									$debito = $pf[$_POST['ticbf']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[icbf]','$rowcc[0]','APORTE ICBF Mes " . strtoupper(strftime('%B', $lastday)) . "','','$debito','$credito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
-									$debito = $pf[$_POST[ticbf]][$rowcc[0]];
+									$debito = $pf[$_POST['ticbf']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[icbf]','$rowcc[0]','APORTE ICBF Mes " . strtoupper(strftime('%B', $lastday)) . "','',0,'$debito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 							}
 							//***nomina parafiscales
-							$sqlr = "insert into humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) values ($id,'$_POST[ticbf]',$rowh[14]," . $pf[$_POST[ticbf]][$rowcc[0]] . ",'$rowcc[0]','S')";
+							$sqlr = "insert into humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) values ($id,'$_POST[ticbf]',$rowh[14]," . $pf[$_POST['ticbf']][$rowcc[0]] . ",'$rowcc[0]','S')";
 							mysql_query($sqlr, $linkbd);
 						}
 					}
@@ -1851,7 +1851,7 @@ date_default_timezone_set("America/Bogota");
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$ctacont = '';
 					$ctapres = '';
-					if ($pf[$_POST[tsena]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['tsena']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[tsena]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
@@ -1861,13 +1861,13 @@ date_default_timezone_set("America/Bogota");
 							for ($cta = 0; $cta < $tam; $cta++) {
 								$ctacont = $cuentas[$cta][0];
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
-									$debito = $pf[$_POST[tsena]][$rowcc[0]];
+									$debito = $pf[$_POST['tsena']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[sena]','$rowcc[0]','APORTE SENA Mes " . strtoupper(strftime('%B', $lastday)) . "','', '$debito',0,'1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
-									$debito = $pf[$_POST[tsena]][$rowcc[0]];
+									$debito = $pf[$_POST['tsena']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[sena]','$rowcc[0]', 'APORTE SENA Mes " . strtoupper(strftime('%B', $lastday)) . "','',0,'$debito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
@@ -1886,7 +1886,7 @@ date_default_timezone_set("America/Bogota");
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$ctacont = '';
 					$ctapres = '';
-					if ($pf[$_POST[titi]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['titi']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[titi]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
@@ -1896,13 +1896,13 @@ date_default_timezone_set("America/Bogota");
 							for ($cta = 0; $cta < $tam; $cta++) {
 								$ctacont = $cuentas[$cta][0];
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
-									$debito = $pf[$_POST[titi]][$rowcc[0]];
+									$debito = $pf[$_POST['titi']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[iti]','$rowcc[0]','APORTE INST TECNICOS Mes " . strtoupper(strftime('%B', $lastday)) . "','','$debito',0,'1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
-									$debito = $pf[$_POST[titi]][$rowcc[0]];
+									$debito = $pf[$_POST['titi']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[iti]','$rowcc[0]','APORTE INST TECNICOS Mes " . strtoupper(strftime('%B', $lastday)) . "','',0,'$debito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
@@ -1921,7 +1921,7 @@ date_default_timezone_set("America/Bogota");
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$ctacont = '';
 					$ctapres = '';
-					if ($pf[$_POST[tesap]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['tesap']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[tesap]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
@@ -1931,13 +1931,13 @@ date_default_timezone_set("America/Bogota");
 							for ($cta = 0; $cta < $tam; $cta++) {
 								$ctacont = $cuentas[$cta][0];
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
-									$debito = $pf[$_POST[tesap]][$rowcc[0]];
+									$debito = $pf[$_POST['tesap']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[esap]','$rowcc[0]','APORTE ESAP Mes " . strtoupper(strftime('%B', $lastday)) . "','','$debito',0,'1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
 								}
 								if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
-									$debito = $pf[$_POST[tesap]][$rowcc[0]];
+									$debito = $pf[$_POST['tesap']][$rowcc[0]];
 									$credito = 0;
 									$sqlr = "insert into humcomprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('4 $id','$ctacont','$_POST[esap]','$rowcc[0]','APORTE ESAP Mes " . strtoupper(strftime('%B', $lastday)) . "','',0,'$debito','1','$_POST[vigencia]')";
 									mysql_query($sqlr, $linkbd);
@@ -1956,14 +1956,14 @@ date_default_timezone_set("America/Bogota");
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$ctacont = '';
 					$ctapres = '';
-					if ($pf[$_POST[tarp]][$rowcc[0]] > 0) {
+					if ($pf[$_POST['tarp']][$rowcc[0]] > 0) {
 						$sqlr = "select distinct *from humparafiscales_det inner join humparafiscales on humparafiscales_det.codigo=humparafiscales.codigo where  humparafiscales_det.codigo='$_POST[tarp]' and humparafiscales_det.CC='$rowcc[0]' and humparafiscales_det.vigencia='$_POST[vigencia]'";
 						$resph = mysql_query($sqlr, $linkbd);
 						while ($rowh = mysql_fetch_row($resph)) {
 							if ($rowcc[0] == $rowh[2]) {
 								$ctacont = $rowh[3];
 								$ctapres = $rowh[6];
-								$debito = $pf[$_POST[tarp]][$rowcc[0]];
+								$debito = $pf[$_POST['tarp']][$rowcc[0]];
 								$credito = 0;
 								//***nomina parafiscales
 								$sqlr = "insert into humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) values ($id,'$_POST[tarp]',$rowh[14],$debito,'$rowcc[0]','S')";
@@ -1980,9 +1980,9 @@ date_default_timezone_set("America/Bogota");
 					$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,$k,$valrubros,'S')";
 					//mysql_query($sqlrp,$linkbd);	
 				}
-				for ($rb = 0; $rb < count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []); $rb++) {
-					$valrubros = $_POST[vrubrosp][$rb];
-					$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,'" . $_POST[rubrosp][$rb] . "',$valrubros,'S')";
+				for ($rb = 0; $rb < count(is_array($_POST['rubrosp'] ?? null) ? $_POST['rubrosp'] : []); $rb++) {
+					$valrubros = $_POST['vrubrosp'][$rb];
+					$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,'" . $_POST['rubrosp'][$rb] . "',$valrubros,'S')";
 					mysql_query($sqlrp, $linkbd);
 				}
 				echo "<script>funcionmensaje();</script>";

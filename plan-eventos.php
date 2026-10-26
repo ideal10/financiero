@@ -99,14 +99,14 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:7%">:&middot; Nombre:</td>
-				<td style="width:13%"><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo $_POST[granombre] ?>"></td>
+				<td style="width:13%"><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo $_POST['granombre'] ?>"></td>
 				<td class="saludo1" style="width:9%">:&middot; Descripci&oacute;n:</td>
-				<td><input type="text" name="gradescr" id="gradescr" style="width:70%" value="<?php echo $_POST[gradescr] ?>"></td>
+				<td><input type="text" name="gradescr" id="gradescr" style="width:70%" value="<?php echo $_POST['gradescr'] ?>"></td>
 			</tr>
 		</table>
 		<input type="hidden" id="oculto" name="oculto" value="1">
 		<?php
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$mxa = selconsecutivodomi('valor_inicial', 'TIPO_EVENTO_AG');
 			$sqlr = "INSERT INTO dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) VALUES ('$mxa',NULL,'$_POST[granombre]','TIPO_EVENTO_AG','S','$_POST[gradescr]')";
 			if (!mysql_query($sqlr, $linkbd)) {

@@ -98,7 +98,7 @@ require_once('/controllers/TesoRetencionesController.php');
             <?php
             $mensaje = '';
             //Validar si tiene permisos para modificar este documento
-            $user = @$_SESSION[cedulausu];
+            $user = @$_SESSION['cedulausu'];
             $permisoUsuario = new PermisoMovimientoControllers(@$user);
             //Funcion que consulta a la tabla de permisos con el ususario y nos trae estado "T"
             $permisoUsuario->getPermisos();
@@ -117,7 +117,7 @@ require_once('/controllers/TesoRetencionesController.php');
 
             //se instancia la clase otros egresos para generar consecutivo
             $otrosEgresos = new OtrosEgresosController();
-            @$_POST[numeroEgreso] = $otrosEgresos->numeroPago;
+            @$_POST['numeroEgreso'] = $otrosEgresos->numeroPago;
 
             //se instancia la clase que consulta el centro de costo
             $centroDeCosto = new CentroCostoController();
@@ -149,7 +149,7 @@ require_once('/controllers/TesoRetencionesController.php');
                             <?php
                             for ($x = 0; $x < count(is_array($movimientos ?? null) ? $movimientos : []); $x++) {
                                 $codigoMov = $movimientos[$x]['id'] . $movimientos[$x]['codigo'];
-                                if ($codigoMov == @$_POST[tipoMovimiento]) {
+                                if ($codigoMov == @$_POST['tipoMovimiento']) {
                                     echo "<option value='" . $codigoMov . "' SELECTED>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
                                 } else {
                                     echo "<option value='" . $codigoMov . "'>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
@@ -171,7 +171,7 @@ require_once('/controllers/TesoRetencionesController.php');
                             <label for="" class="col-form-label label1">Número Egreso:</label>
                         </div>
                         <div class="col-2 container--crear__datos">
-                            <input type="text" name="numeroEgreso" id="numeroEgreso" class="form-control input__num" aria-describedby="basic-addon1" value="<?php echo @$_POST[numeroEgreso]; ?>" readonly>
+                            <input type="text" name="numeroEgreso" id="numeroEgreso" class="form-control input__num" aria-describedby="basic-addon1" value="<?php echo @$_POST['numeroEgreso']; ?>" readonly>
                         </div>
                         <div class="col-1 subtitulos--label subtitulos--label__fecha">
                             <label for="" class="col-form-label label1">Fecha:</label>
@@ -190,8 +190,8 @@ require_once('/controllers/TesoRetencionesController.php');
                         <div class="col-2 container--crear__datos">
                             <select name="formaDePago" id="formaDePago" class="form-control" onChange="formaDePagoSelect();">
                                 <option value="-1">Seleccione...</option>
-                                <option value="1" <?php if (@$_POST[formaDePago] == '1') echo "SELECTED" ?>>Transferencia</option>
-                                <option value="2" <?php if (@$_POST[formaDePago] == '2') echo "SELECTED" ?>>Cheque</option>
+                                <option value="1" <?php if (@$_POST['formaDePago'] == '1') echo "SELECTED" ?>>Transferencia</option>
+                                <option value="2" <?php if (@$_POST['formaDePago'] == '2') echo "SELECTED" ?>>Cheque</option>
                             </select>
                         </div>
                     </div>
@@ -206,7 +206,7 @@ require_once('/controllers/TesoRetencionesController.php');
                         <div class="col-2 container--crear__datos">
                             <div class="row">
                                 <div class="col-10">
-                                    <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST[cuentaBancaria]; ?>" aria-describedby="basic-addon1">
+                                    <input type="text" class="form-control" name="cuentaBancaria" id="cuentaBancaria" value="<?php echo @$_POST['cuentaBancaria']; ?>" aria-describedby="basic-addon1">
                                 </div>
                                 <div class="col-2 container--crear__datos--a">
                                     <a onClick="despliegamodal2('visible');" tittle="Cuenta Bancaria"><img src='imagenes/find02.png' style='width:20px;' /></a>
@@ -214,12 +214,12 @@ require_once('/controllers/TesoRetencionesController.php');
                             </div>
                         </div>
                         <div class="col-4">
-                            <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST[nbanco]; ?>" readonly>
-                            <input type='hidden' name='banco' id='banco' value='<?php echo @$_POST[banco]; ?>' />
-                            <input type='hidden' id='ter' name='ter' value='<?php echo @$_POST[ter]; ?>' />
+                            <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST['nbanco']; ?>" readonly>
+                            <input type='hidden' name='banco' id='banco' value='<?php echo @$_POST['banco']; ?>' />
+                            <input type='hidden' id='ter' name='ter' value='<?php echo @$_POST['ter']; ?>' />
                         </div>
                         <div class="col-2 subtitulos--label">
-                            <label for="" class="col-form-label label1" id="formaDePagoLabel"><?php echo @$_POST[formaDePagoLabel]; ?></label>
+                            <label for="" class="col-form-label label1" id="formaDePagoLabel"><?php echo @$_POST['formaDePagoLabel']; ?></label>
                         </div>
                         <div class="col-2 container--crear__datos">
                             <input type="text" class="form-control" placeholder="0">
@@ -236,7 +236,7 @@ require_once('/controllers/TesoRetencionesController.php');
                         <div class="col-2 container--crear__datos">
                             <div class="row">
                                 <div class="col-10">
-                                    <input type="text" class="form-control" aria-describedby="basic-addon1" name="tercero" id="tercero" value="<?php echo @$_POST[tercero]; ?>">
+                                    <input type="text" class="form-control" aria-describedby="basic-addon1" name="tercero" id="tercero" value="<?php echo @$_POST['tercero']; ?>">
                                 </div>
                                 <div class="col-2 container--crear__datos--a">
                                     <a onClick="despliegamodal2('visible','3');" tittle="Tercero"><img src='imagenes/find02.png' style='width:20px;' /></a>
@@ -244,7 +244,7 @@ require_once('/controllers/TesoRetencionesController.php');
                             </div>
                         </div>
                         <div class="col-4">
-                            <input type="text" class="form-control" name="ntercero" id="ntercero" value="<?php echo @$_POST[ntercero]; ?>" readonly>
+                            <input type="text" class="form-control" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']; ?>" readonly>
                         </div>
                         <div class="col-2 subtitulos--label">
                             <label for="" class="col-form-label label1">Centro de costo:</label>
@@ -254,7 +254,7 @@ require_once('/controllers/TesoRetencionesController.php');
                                 <option value="-1">Seleccione...</option>
                                 <?php
                                 for ($xx = 0; $xx < count(is_array($centroCosto ?? null) ? $centroCosto : []); $xx++) {
-                                    if ($centroCosto[$xx]['id_cc'] == @$_POST[cc]) {
+                                    if ($centroCosto[$xx]['id_cc'] == @$_POST['cc']) {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "' SELECTED>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
                                     } else {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "'>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
@@ -291,7 +291,7 @@ require_once('/controllers/TesoRetencionesController.php');
                                 <option value="-1">Seleccione...</option>
                                 <?php
                                 for ($y = 0; $y < count(is_array($retencion ?? null) ? $retencion : []); $y++) {
-                                    if ('R-' . $retencion[$y]['codigo'] == @$_POST[RetencionIngreso]) {
+                                    if ('R-' . $retencion[$y]['codigo'] == @$_POST['RetencionIngreso']) {
                                         echo "<option value='R-" . $retencion[$y]['codigo'] . "' SELECTED>" . $retencion[$y]['codigo'] . " - " . $retencion[$y]['nombre'] . "</option>";
                                     } else {
                                         echo "<option value='R-" . $retencion[$y]['codigo'] . "'>" . $retencion[$y]['codigo'] . " - " . $retencion[$y]['nombre'] . "</option>";

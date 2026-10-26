@@ -58,30 +58,30 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" action="adm-buscaareas.php">
 		<?php
-		if ($_POST[oculto2] == "") {
-			$_POST[oculto2] = "0";
-			$_POST[cambioestado] = "";
-			$_POST[nocambioestado] = "";
+		if ($_POST['oculto2'] == "") {
+			$_POST['oculto2'] = "0";
+			$_POST['cambioestado'] = "";
+			$_POST['nocambioestado'] = "";
 		}
 		//*****************************************************************
-		if ($_POST[cambioestado] != "") {
+		if ($_POST['cambioestado'] != "") {
 			$linkbd = conectar_bd();
-			if ($_POST[cambioestado] == "1") {
-				$sqlr = "UPDATE admareas SET estado='S' WHERE id_cc='" . $_POST[idestado] . "'";
+			if ($_POST['cambioestado'] == "1") {
+				$sqlr = "UPDATE admareas SET estado='S' WHERE id_cc='" . $_POST['idestado'] . "'";
 				mysql_fetch_row(mysql_query($sqlr, $linkbd));
 			} else {
-				$sqlr = "UPDATE admareas SET estado='N' WHERE id_cc='" . $_POST[idestado] . "'";
+				$sqlr = "UPDATE admareas SET estado='N' WHERE id_cc='" . $_POST['idestado'] . "'";
 				mysql_fetch_row(mysql_query($sqlr, $linkbd));
 			}
 		}
 		//*****************************************************************
-		if ($_POST[nocambioestado] != "") {
-			if ($_POST[nocambioestado] == "1") {
-				$_POST[lswitch1][$_POST[idestado]] = 1;
+		if ($_POST['nocambioestado'] != "") {
+			if ($_POST['nocambioestado'] == "1") {
+				$_POST['lswitch1'][$_POST['idestado']] = 1;
 			} else {
-				$_POST[lswitch1][$_POST[idestado]] = 0;
+				$_POST['lswitch1'][$_POST['idestado']] = 0;
 			}
-			$_POST[nocambioestado] = "";
+			$_POST['nocambioestado'] = "";
 		}
 		?>
 		<table class="inicio" align="center">
@@ -99,21 +99,21 @@ date_default_timezone_set("America/Bogota");
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2]; ?>">
-		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado]; ?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado]; ?>">
-		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado]; ?>">
+		<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']; ?>">
+		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado']; ?>">
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado']; ?>">
+		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado']; ?>">
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[nombre] != "") {
-					$crit1 = " WHERE (nombre like '%" . $_POST[nombre] . "%') ";
+				if ($_POST['nombre'] != "") {
+					$crit1 = " WHERE (nombre like '%" . $_POST['nombre'] . "%') ";
 				}
-				if ($_POST[documento] != "") {
-					if ($_POST[nombre] != "") {
+				if ($_POST['documento'] != "") {
+					if ($_POST['nombre'] != "") {
 						$crit2 = " and id_cc like '%$_POST[documento]%' ";
 					} else {
 						$crit2 = " WHERE id_cc like '%$_POST[documento]%' ";
@@ -130,17 +130,17 @@ date_default_timezone_set("America/Bogota");
 					if ($row[2] == 'S') {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						$coloracti = "#0F0";
-						$_POST[lswitch1][$row[0]] = 0;
+						$_POST['lswitch1'][$row[0]] = 0;
 					} else {
 						$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 						$coloracti = "#C00";;
-						$_POST[lswitch1][$row[0]] = 1;
+						$_POST['lswitch1'][$row[0]] = 1;
 					}
 					echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td>$row[0]</td>
 				<td>$row[1]</td>
 				<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-				<td><input type='range' name='lswitch1[]' value='" . $_POST[lswitch1][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"" . $row[0] . "\",\"" . $_POST[lswitch1][$row[0]] . "\")' /></td>
+				<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"" . $row[0] . "\",\"" . $_POST['lswitch1'][$row[0]] . "\")' /></td>
 				<td style='text-align:center;'><a href='adm-editarareas.php?idtipocom=$row[0]'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a></td></tr>";
 					$con += 1;
 					$aux = $iter;

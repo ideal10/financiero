@@ -55,9 +55,9 @@ require "funciones.inc";
   $linkbd = conectar_bd();
   $crit1 = " ";
   $crit2 = " ";
-  if ($_POST[nombre] != "")
-    $crit1 = " and (terceros.nombre1 like '%" . $_POST[nombre] . "%' or terceros.nombre2 like '%" . $_POST[nombre] . "%' or terceros.apellido1 like '%" . $_POST[nombre] . "%' or terceros.apellido2 like '%" . $_POST[nombre] . "%' or terceros.razonsocial like '%" . $_POST[nombre] . "%') ";
-  if ($_POST[documento] != "")
+  if ($_POST['nombre'] != "")
+    $crit1 = " and (terceros.nombre1 like '%" . $_POST['nombre'] . "%' or terceros.nombre2 like '%" . $_POST['nombre'] . "%' or terceros.apellido1 like '%" . $_POST['nombre'] . "%' or terceros.apellido2 like '%" . $_POST['nombre'] . "%' or terceros.razonsocial like '%" . $_POST['nombre'] . "%') ";
+  if ($_POST['documento'] != "")
     $crit2 = " and terceros.cedulanit like '%$_POST[documento]%' ";
   //sacar el consecutivo 
   $sqlr = "select *from terceros where terceros.estado='S' " . $crit1 . $crit2 . " order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2";

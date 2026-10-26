@@ -54,7 +54,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><a href="presu-saldoscuentas.php"><img src="imagenes/add2.png" alt="Nuevo" /></a> <img src="imagenes/guardad.png" alt="Guardar" /></a> <a href="#" onClick="document.form2.submit();"> <img src="imagenes/buscad.png" alt="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> <a href="<?php echo "archivos/" . $_SESSION[usuario] . "SALDOS_RUBROS.csv"; ?>"><img src="imagenes/csv.png" alt="csv"></a> </td>
+			<td colspan="3" class="cinta"><a href="presu-saldoscuentas.php"><img src="imagenes/add2.png" alt="Nuevo" /></a> <img src="imagenes/guardad.png" alt="Guardar" /></a> <a href="#" onClick="document.form2.submit();"> <img src="imagenes/buscad.png" alt="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "SALDOS_RUBROS.csv"; ?>"><img src="imagenes/csv.png" alt="csv"></a> </td>
 		</tr>
 	</table>
 	<tr>
@@ -79,14 +79,14 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<?php
 						$oculto = $_POST['oculto'];
-						$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+						$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 						if ($oculto != "") {
 							$sqlr = "Select distinct * from pptocuentas_sectores where  (vigenciai=" . $vigusu . " or vigenciaf=" . $vigusu . ")  order by cuenta";
 							$resp = mysql_query($sqlr, $linkbd);
 							$co = 'zebra1';
 							$co2 = 'zebra2';
 							$i = 1;
-							$namearch = "archivos/" . $_SESSION[usuario] . "SALDOS_RUBROS.csv";
+							$namearch = "archivos/" . $_SESSION['usuario'] . "SALDOS_RUBROS.csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							fputs($Descriptor1, "ITEM;SECTOR;RUBRO;NOMBRE RUBRO;SALDO\r\n");
 							while ($r = mysql_fetch_row($resp)) {
@@ -107,7 +107,7 @@ date_default_timezone_set("America/Bogota");
 								$saldo = 0;
 							}
 							fclose($Descriptor1);
-							$_POST[oculto] = "";
+							$_POST['oculto'] = "";
 						}
 						?>
 					</table>

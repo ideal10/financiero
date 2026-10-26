@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
 		</script>";
     $gidcta = $_GET['idcta'];
     if (isset($_GET['filtro']))
-        $_POST[numero] = $_GET['filtro'];
+        $_POST['numero'] = $_GET['filtro'];
     ?>
 </head>
 
@@ -144,26 +144,26 @@ date_default_timezone_set("America/Bogota");
         </tr>
     </table>
     <?php
-    if ($_GET[numpag] != "") {
-        $oculto = $_POST[oculto];
+    if ($_GET['numpag'] != "") {
+        $oculto = $_POST['oculto'];
         if ($oculto != 2) {
-            $_POST[numres] = $_GET[limreg];
-            $_POST[numpos] = $_GET[limreg] * ($_GET[numpag] - 1);
-            $_POST[nummul] = $_GET[numpag] - 1;
+            $_POST['numres'] = $_GET['limreg'];
+            $_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+            $_POST['nummul'] = $_GET['numpag'] - 1;
         }
     } else {
-        if ($_POST[nummul] == "") {
-            $_POST[numres] = 10;
-            $_POST[numpos] = 0;
-            $_POST[nummul] = 0;
+        if ($_POST['nummul'] == "") {
+            $_POST['numres'] = 10;
+            $_POST['numpos'] = 0;
+            $_POST['nummul'] = 0;
         }
     }
     ?>
     <form action="" method="post" enctype="multipart/form-data" name="form2">
-        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
-        <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+        <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
         <table class="inicio" width="99%">
             <tr>
                 <td height="25" colspan="2" class="titulos">Buscar Cuentas Gastos</td>
@@ -174,51 +174,51 @@ date_default_timezone_set("America/Bogota");
             </tr>
             <tr>
                 <td width="144" class="saludo1">:&middot; Numero Cuenta:</td>
-                <td colspan="3"><input name="numero" type="text" style="width:30%" value="<?php echo $_POST[numero]; ?>">
+                <td colspan="3"><input name="numero" type="text" style="width:30%" value="<?php echo $_POST['numero']; ?>">
                     <input name="oculto" type="hidden" id="oculto" value="1">
                     <input type="submit" name="Submit" value="Buscar">
-                    <input type="hidden" name="contador" id="contador" value="<?php echo $_POST[contador]; ?>">
+                    <input type="hidden" name="contador" id="contador" value="<?php echo $_POST['contador']; ?>">
                 </td>
             </tr>
         </table>
         <div id="divdet" class="subpantallap" style="height:63.5%; width:99.6%;">
             <?php
             $oculto = $_POST['oculto'];
-            $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+            $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
             //echo $oculto;
             $link = conectar_bd();
             $cond = "";
             $cond2 = "";
-            $_POST[contador] = 0;
-            if ($_POST[numero] != "") {
-                $cond = "and (cuenta like'%" . trim($_POST[numero]) . "%' or nombre like '%" . strtoupper($_POST[numero]) . "%')";
+            $_POST['contador'] = 0;
+            if ($_POST['numero'] != "") {
+                $cond = "and (cuenta like'%" . trim($_POST['numero']) . "%' or nombre like '%" . strtoupper($_POST['numero']) . "%')";
             }
-            if ($_POST[numres] != "-1") {
+            if ($_POST['numres'] != "-1") {
                 //$cond2="LIMIT $_POST[numpos], $_POST[numres]";
             }
 
             $sqlr = "Select distinct pptocuentasentidades.*, dominios.tipo from pptocuentasentidades, dominios where dominios.descripcion_valor=pptocuentasentidades.clasificacion AND dominios.nombre_dominio='CLASIFICACION_RUBROS' AND (dominios.tipo='G') and (vigencia='" . $vigusu . "' or  vigenciaf='" . $vigusu . "') $cond";
             $resp = mysql_query($sqlr, $link);
             $numregistros = mysql_num_rows($resp);
-            $_POST[numtop] = $numregistros;
+            $_POST['numtop'] = $numregistros;
 
             echo "<script>document.getElementById('contador').value=$numregistros; </script>";
-            $_POST[contador] = $_POST[numtop];
-            $nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+            $_POST['contador'] = $_POST['numtop'];
+            $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
             $sqlr = "Select distinct pptocuentasentidades.*, dominios.tipo from pptocuentasentidades, dominios where dominios.descripcion_valor=pptocuentasentidades.clasificacion AND dominios.nombre_dominio='CLASIFICACION_RUBROS' AND (dominios.tipo='G') and (vigencia='" . $vigusu . "' or  vigenciaf='" . $vigusu . "') $cond ORDER BY cuenta ASC " . $cond2;
             $resp = mysql_query($sqlr, $linkbd);
             $co = 'saludo1a';
             $co2 = 'saludo2';
-            $numcontrol = $_POST[nummul] + 1;
-            $i = ($_POST[nummul] * $_POST[numres]) + 1;
-            if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+            $numcontrol = $_POST['nummul'] + 1;
+            $i = ($_POST['nummul'] * $_POST['numres']) + 1;
+            if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
                 $imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
             } else {
                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
             }
-            if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+            if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
                 $imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
                 $imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
             } else {
@@ -231,32 +231,32 @@ date_default_timezone_set("America/Bogota");
 						<td class="submenu" >
 							<select name="renumres" id="renumres" onChange="cambionum();" style="width:100%">
 								<option value="10"';
-            if ($_POST[renumres] == '10') {
+            if ($_POST['renumres'] == '10') {
                 echo 'selected';
             }
             echo '>10</option>
 								<option value="20"';
-            if ($_POST[renumres] == '20') {
+            if ($_POST['renumres'] == '20') {
                 echo 'selected';
             }
             echo '>20</option>
 								<option value="30"';
-            if ($_POST[renumres] == '30') {
+            if ($_POST['renumres'] == '30') {
                 echo 'selected';
             }
             echo '>30</option>
 								<option value="50"';
-            if ($_POST[renumres] == '50') {
+            if ($_POST['renumres'] == '50') {
                 echo 'selected';
             }
             echo '>50</option>
 								<option value="100"';
-            if ($_POST[renumres] == '100') {
+            if ($_POST['renumres'] == '100') {
                 echo 'selected';
             }
             echo '>100</option>
 								<option value="-1"';
-            if ($_POST[renumres] == '-1') {
+            if ($_POST['renumres'] == '-1') {
                 echo 'selected';
             }
             echo '>Todos</option>
@@ -293,20 +293,20 @@ date_default_timezone_set("America/Bogota");
                 $idcta = "'$r[0]'";
                 $tipo = "'$tipo'";
                 $numfil = "'" . $filas . "'";
-                $filtro = "'" . $_POST[numero] . "'";
-                if (empty($_POST[oculto])) {
+                $filtro = "'" . $_POST['numero'] . "'";
+                if (empty($_POST['oculto'])) {
 
                     $sq = "select cuentaexterna,unidad from pptocuentashomologacion where cuentacentral='$r[0]' ";
                     $re = mysql_query($sq, $link);
                     $ro = mysql_fetch_row($re);
                     if ($ro[0] != '') {
-                        $_POST[concecausa][$i] = $ro[0] . "-" . $ro[1];
+                        $_POST['concecausa'][$i] = $ro[0] . "-" . $ro[1];
                         $semaforo = "sema_verdeON.jpg";
                     } else {
-                        $_POST[concecausa][$i] = '';
+                        $_POST['concecausa'][$i] = '';
                     }
                 }
-                if ($_POST[oculto] == '5') {
+                if ($_POST['oculto'] == '5') {
                     $sq = "select cuentaexterna from pptocuentashomologacion where cuentacentral='$r[0]' ";
                     $re = mysql_query($sq, $link);
                     $ro = mysql_fetch_row($re);
@@ -330,7 +330,7 @@ date_default_timezone_set("America/Bogota");
                 while ($row1 = mysql_fetch_row($resp1)) {
                     $concatena = $row1[0] . "-" . $row1[3];
                     echo "<option value='$concatena' ";
-                    if ($concatena == $_POST[concecausa][$i]) {
+                    if ($concatena == $_POST['concecausa'][$i]) {
                         echo "SELECTED";
                     }
                     echo " >$row1[0] - $row1[1] ( $row1[2] )</option>";
@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
                     </td>  </tr>";
                 echo "
 						<input type='hidden' name='cuentacen[]' value='" . $r[0] . "'/>
-						<input type='hidden' name='cuentaex[]' value='" . $_POST[concecausa][$i] . "'/>";
+						<input type='hidden' name='cuentaex[]' value='" . $_POST['concecausa'][$i] . "'/>";
                 $aux = $co;
                 $co = $co2;
                 $co2 = $aux;
@@ -357,23 +357,23 @@ date_default_timezone_set("America/Bogota");
             </table>
             <?php
 
-            if ($_POST[oculto] == '2') //**********guardar la configuracion de la cuenta
+            if ($_POST['oculto'] == '2') //**********guardar la configuracion de la cuenta
             {
                 $link = conectar_bd();
                 $sql = "DELETE FROM pptocuentashomologacion";
                 mysql_query($sql, $link);
-                for ($x = 0; $x < count(is_array($_POST[concecausa] ?? null) ? $_POST[concecausa] : []); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['concecausa'] ?? null) ? $_POST['concecausa'] : []); $x++) {
 
-                    if ($_POST[concecausa][$x] != '-1') {
-                        $arreglo = explode("-", $_POST[concecausa][$x]);
-                        $sqlr = "insert into pptocuentashomologacion (cuentacentral,cuentaexterna,vigencia,unidad) values ('" . $_POST[cuentacen][$x] . "','" . $arreglo[0] . "','$vigusu','" . $arreglo[1] . "')";
+                    if ($_POST['concecausa'][$x] != '-1') {
+                        $arreglo = explode("-", $_POST['concecausa'][$x]);
+                        $sqlr = "insert into pptocuentashomologacion (cuentacentral,cuentaexterna,vigencia,unidad) values ('" . $_POST['cuentacen'][$x] . "','" . $arreglo[0] . "','$vigusu','" . $arreglo[1] . "')";
                         mysql_query($sqlr, $link);
                     }
                 }
                 $ruta = "http://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]";
                 echo "<meta http-equiv='refresh' content='2;url=$ruta'>";
                 echo "<table class='inicio'><tr><td class='saludo1'><center>Se han homologado la cuentas con exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-                $_POST[oculto] = "";
+                $_POST['oculto'] = "";
             }
 
             ?>
@@ -389,7 +389,7 @@ date_default_timezone_set("America/Bogota");
     </form>
     <script>
         jQuery(function($) {
-            var user = "<?php echo $_SESSION[cedulausu]; ?>";
+            var user = "<?php echo $_SESSION['cedulausu']; ?>";
             var bloque = '';
             $.post('peticionesjquery/seleccionavigencia.php', {
                 usuario: user
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 
             $('#cambioVigencia').change(function(event) {
                 var valor = $('#cambioVigencia').val();
-                var user = "<?php echo $_SESSION[cedulausu]; ?>";
+                var user = "<?php echo $_SESSION['cedulausu']; ?>";
                 var confirma = confirm('¿Realmente desea cambiar la vigencia?');
                 if (confirma) {
                     var anobloqueo = bloqueo.split("-");

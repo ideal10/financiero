@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$anioact = explode("/", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
-					//echo $anioact[2]." anio: ".count($_POST[anio]);
+					//echo $anioact[2]." anio: ".count_safe($_POST['anio'] ?? null);
 					for ($x = 0; $x < count(is_array($_POST['anio'] ?? null) ? $_POST['anio'] : []); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {
 							//echo "anio: ".$_POST[anio][$x]."<br>";

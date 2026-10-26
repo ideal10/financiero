@@ -153,7 +153,7 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
-//while ($con<<count($_POST[balan]))
+//while ($con<<count_safe($_POST['balan'] ?? null))
 
 $pdf->SetFillColor(245,245,245);
 

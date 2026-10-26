@@ -81,7 +81,7 @@ date_default_timezone_set("America/Bogota");
     </tr>
     <tr><?php menu_desplegable("presu"); ?></tr>
     <tr>
-      <td colspan="3" class="cinta"><a href="presu-rp.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Buscar" /></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "listadorp_det.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
+      <td colspan="3" class="cinta"><a href="presu-rp.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Buscar" /></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "listadorp_det.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a></td>
     </tr>
   </table>
 
@@ -94,11 +94,11 @@ date_default_timezone_set("America/Bogota");
       </tr>
       <tr>
         <td width="81" class="saludo1">Fecha Inicial: </td>
-        <td width="147"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+        <td width="147"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
           <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
         </td>
         <td width="141" class="saludo1">Fecha Final: </td>
-        <td width="173"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+        <td width="173"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
           <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
         </td>
       </tr>
@@ -109,9 +109,9 @@ date_default_timezone_set("America/Bogota");
 
     <div class="subpantallac5" style="height:67%; width:99.6%; overflow-x:hidden;">
       <?php
-      $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+      $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
         $crit1 = " ";
         $crit2 = " ";
@@ -120,14 +120,14 @@ date_default_timezone_set("America/Bogota");
         $crit5 = " ";
 
 
-        if ($_POST[vigencia] != "")
+        if ($_POST['vigencia'] != "")
           $crit1 = " and pptorp.vigencia ='$_POST[vigencia]' ";
-        if ($_POST[numero] != "")
+        if ($_POST['numero'] != "")
           $crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
-        if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-          preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
+        if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+          preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechaini'] ?? ''), $fecha);
           $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-          preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
+          preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechafin'] ?? ''), $fecha);
           $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
           $crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
         //echo "nr:".$nr;
         $iter = 'saludo1';
         $iter2 = 'saludo2';
-        $namearch = "archivos/" . $_SESSION[usuario] . "listadorp_det.csv";
+        $namearch = "archivos/" . $_SESSION['usuario'] . "listadorp_det.csv";
         $Descriptor1 = fopen($namearch, "w+");
         fputs($Descriptor1, "VIGENCIA;RP;CDP;OBJETO;TERCERO;RUBRO;NOMBRE RUBRO;VALOR;FECHA;CONTRATO;ESTADO\r\n");
         while ($row = mysql_fetch_row($resp)) {

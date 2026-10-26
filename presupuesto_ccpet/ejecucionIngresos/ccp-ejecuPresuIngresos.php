@@ -284,12 +284,12 @@
             $vigGasto = $_GET['vigGasto'];
         }
 
-        $tamCuentas = isset($_POST["cuentas"]) && is_array($_POST["cuentas"]) ? count($_POST["cuentas"]) : 0;
+        $tamCuentas = isset($_POST["cuentas"]) && is_array($_POST["cuentas"]) ? count_safe($_POST["cuentas"] ?? null) : 0;
 
         for($x = 0; $x < $tamCuentas; $x++){
 
             $xy = 0;
-            $tamFuentes = isset($_POST["fuentes"]) && is_array($_POST["fuentes"]) ? count($_POST["fuentes"]) : 0;
+            $tamFuentes = isset($_POST["fuentes"]) && is_array($_POST["fuentes"]) ? count_safe($_POST["fuentes"] ?? null) : 0;
             do{
 
                 if ($_POST["cuentas"][$x][2] == 'C') {

@@ -76,26 +76,26 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<?php
 	//echo  "oc".$_POST[oculto];
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[cuentamiles] = $row[0];
-			$_POST[ncuentamiles] = buscacuenta($_POST[cuentamiles]);
+			$_POST['cuentamiles'] = $row[0];
+			$_POST['ncuentamiles'] = buscacuenta($_POST['cuentamiles']);
 		}
 		//***excedente
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[cuentautilidad] = $row[0];
-			$_POST[ncuentautilidad] = buscacuenta($_POST[cuentautilidad]);
+			$_POST['cuentautilidad'] = $row[0];
+			$_POST['ncuentautilidad'] = buscacuenta($_POST['cuentautilidad']);
 		}
 		//**** deficit
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[cuentacierre] = $row[0];
-			$_POST[ncuentacierre] = buscacuenta($_POST[cuentacierre]);
+			$_POST['cuentacierre'] = $row[0];
+			$_POST['ncuentacierre'] = buscacuenta($_POST['cuentacierre']);
 		}
 	}
 	?>
@@ -108,10 +108,10 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">:: Cuenta Caja:
 				</td>
-				<td><input id="cuentamiles" name="cuentamiles" type="text" value="<?php echo $_POST[cuentamiles] ?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactac(event)" onClick="document.getElementById('cuentamiles').focus();document.getElementById('cuentamiles').select();">
+				<td><input id="cuentamiles" name="cuentamiles" type="text" value="<?php echo $_POST['cuentamiles'] ?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactac(event)" onClick="document.getElementById('cuentamiles').focus();document.getElementById('cuentamiles').select();">
 				</td>
-				<td><input type="hidden" value="" name="bcc"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?vigencia=<?php echo $_SESSION[vigencia] ?>&objeto=cuentamiles&nobjeto=ncuentamiles','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-				<td><input id="ncuentamiles" name="ncuentamiles" type="text" value="<?php echo $_POST[ncuentamiles] ?>" size="80" readonly> </td>
+				<td><input type="hidden" value="" name="bcc"><a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?vigencia=<?php echo $_SESSION['vigencia'] ?>&objeto=cuentamiles&nobjeto=ncuentamiles','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input id="ncuentamiles" name="ncuentamiles" type="text" value="<?php echo $_POST['ncuentamiles'] ?>" size="80" readonly> </td>
 			</tr>
 		</table>
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
@@ -128,17 +128,17 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</form>
 	<?php
-	if ($_POST[bcc] != '') {
-		$nresul = buscacuenta($_POST[cuentamiles]);
+	if ($_POST['bcc'] != '') {
+		$nresul = buscacuenta($_POST['cuentamiles']);
 		if ($nresul != '') {
-			$_POST[ncuentamiles] = $nresul;
+			$_POST['ncuentamiles'] = $nresul;
 	?>
 			<script>
 				document.getElementById('bcc').value = '';
 			</script>
 		<?php
 		} else {
-			$_POST[ncuentamiles] = "";
+			$_POST['ncuentamiles'] = "";
 		?>
 			<script>
 				alert("Cuenta Incorrecta");
@@ -147,17 +147,17 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		}
 	}
-	if ($_POST[bcce] != '') {
-		$nresul = buscacuenta($_POST[cuentamiles]);
+	if ($_POST['bcce'] != '') {
+		$nresul = buscacuenta($_POST['cuentamiles']);
 		if ($nresul != '') {
-			$_POST[ncuentamiles] = $nresul;
+			$_POST['ncuentamiles'] = $nresul;
 		?>
 			<script>
 				document.getElementById('bcc').value = '';
 			</script>
 		<?php
 		} else {
-			$_POST[ncuentamiles] = "";
+			$_POST['ncuentamiles'] = "";
 		?>
 			<script>
 				alert("Cuenta Incorrecta");
@@ -166,17 +166,17 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		}
 	}
-	if ($_POST[bccd] != '') {
-		$nresul = buscacuenta($_POST[cuentamiles]);
+	if ($_POST['bccd'] != '') {
+		$nresul = buscacuenta($_POST['cuentamiles']);
 		if ($nresul != '') {
-			$_POST[ncuentamiles] = $nresul;
+			$_POST['ncuentamiles'] = $nresul;
 		?>
 			<script>
 				document.getElementById('bcc').value = '';
 			</script>
 		<?php
 		} else {
-			$_POST[ncuentamiles] = "";
+			$_POST['ncuentamiles'] = "";
 		?>
 			<script>
 				alert("Cuenta Incorrecta");
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	$oculto = $_POST['oculto'];
-	if ($_POST[oculto]) {
+	if ($_POST['oculto']) {
 		?>
 		<div class="subpantallac">
 			<?php

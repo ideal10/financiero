@@ -88,30 +88,30 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('S')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Articulo'),utf8_encode('Codigo'),utf8_encode('Fecha Entrada'),utf8_encode('Documento Soporte Entrada'),utf8_encode('Movimiento'),utf8_encode('Cantidad Entrada'),'Unidad de Medida','Valor Unitario',"Costo Total",utf8_encode('Cantidad Salida'),'Unidad de Medida','Valor Unitario',"Costo Total",utf8_encode('Cantidad Saldo'),'Unidad de Medida','Valor Unitario',"Costo Total","Cantidad en Bodega","Saldo Total"),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha1'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	//**************************************************************************************************************************************
 	
 	$crit1="";
 	$crit2="";
-	$_POST[fechain]=$_GET[fecha1];
-	$_POST[fechafi]=$_GET[fecha2];
-	$_POST[narticulo]=$_GET[narticulo];
-	$_POST[articulo]=$_GET[articulo];
-	$fecha1=explode("-",date('d-m-Y',strtotime($_POST[fechain])));
-	$fecha2=explode("-",date('d-m-Y',strtotime($_POST[fechafi])));
+	$_POST['fechain']=$_GET['fecha1'];
+	$_POST['fechafi']=$_GET['fecha2'];
+	$_POST['narticulo']=$_GET['narticulo'];
+	$_POST['articulo']=$_GET['articulo'];
+	$fecha1=explode("-",date('d-m-Y',strtotime($_POST['fechain'])));
+	$fecha2=explode("-",date('d-m-Y',strtotime($_POST['fechafi'])));
 	$fecha1g=gregoriantojd($fecha1[1],$fecha1[0],$fecha1[2]);
 	$fecha2g=gregoriantojd($fecha2[1],$fecha2[0],$fecha2[2]);
-	$_POST[bodega]=$_GET[bodega];
+	$_POST['bodega']=$_GET['bodega'];
 	$cont=4;
-	if(($_POST[fechain]!="")&&($_POST[fechafi]!=""))
+	if(($_POST['fechain']!="")&&($_POST['fechafi']!=""))
 	{
-		if($_POST[narticulo]!=""){$crit1=" and CONCAT(almarticulos.grupoinven,almarticulos.codigo) = '$_POST[articulo]'";}
-		if($_POST[bodega]!="-1")
+		if($_POST['narticulo']!=""){$crit1=" and CONCAT(almarticulos.grupoinven,almarticulos.codigo) = '$_POST[articulo]'";}
+		if($_POST['bodega']!="-1")
 		{
-			if($_POST[narticulo]!=""){$crit2=" and  almginventario_det.bodega = '$_POST[bodega]' ";}
+			if($_POST['narticulo']!=""){$crit2=" and  almginventario_det.bodega = '$_POST[bodega]' ";}
 			else {$crit2="and almginventario_det.bodega = '$_POST[bodega]' ";}
 		}
 		$sqlr="SELECT almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre FROM almarticulos INNER JOIN (almginventario_det INNER JOIN almginventario ON CONCAT(almginventario_det.codigo,almginventario_det.tipomov)=CONCAT(almginventario.consec,almginventario.tipomov)) ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almginventario_det.codart where almginventario.estado='S' $crit1 $crit2 GROUP BY almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre ORDER BY grupoinven ASC, codigo ASC ";

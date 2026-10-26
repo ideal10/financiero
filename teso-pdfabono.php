@@ -143,7 +143,7 @@
 	$pdf->cell(0.1);
 	$pdf->SetFont('Helvetica','I',10);
 	$con=0;
-	//while ($con<<count($_POST[balan]))
+	//while ($con<<count_safe($_POST['balan'] ?? null))
 
 	$pdf->SetFillColor(245,245,245);
 	if(!$_POST['codcatastral'])

@@ -40,11 +40,11 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form2">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
-			$_POST[tipo] = $_GET[ti];
+		if ($_POST['oculto'] == "") {
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
+			$_POST['tipo'] = $_GET['ti'];
 		}
 		?>
 		<table class="inicio" style="width:99.4%;">
@@ -55,21 +55,21 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:3cm;'>:&middot; Numero Proceso:</td>
 				<td colspan="3">
-					<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]; ?>" style='width:50%;' />
-					<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo] ?>" />
+					<input type="search" name="numero" id="numero" value="<?php echo $_POST['numero']; ?>" style='width:50%;' />
+					<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo'] ?>" />
 
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
 			<?php
 			$crit1 = "";
-			if (!empty($_POST[numero])) {
+			if (!empty($_POST['numero'])) {
 				$crit1 = "tesoreportecitacion.codproceso LIKE '%$_POST[numero]%' ";
 			}
 
@@ -78,15 +78,15 @@ date_default_timezone_set("America/Bogota");
 
 
 
-			$numcontrol = $_POST[nummul] + 1;
-			if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+			$numcontrol = $_POST['nummul'] + 1;
+			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 			} else {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 			echo "</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

@@ -118,8 +118,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -140,19 +140,19 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</tr>
 	</table>
 	<?php
-	$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$linkbd = conectar_bd();
-	if ($_GET[is] != "") {
+	if ($_GET['is'] != "") {
 		echo "<script>document.getElementById('codrec').value=$_GET[is];</script>";
 	}
 	$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from presuingresoconpes ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 	$res = mysql_query($sqlr, $linkbd);
 	$r = mysql_fetch_row($res);
-	$_POST[minimo] = $r[0];
-	$_POST[maximo] = $r[1];
-	if ($_POST[oculto] == "") {
-		if ($_POST[codrec] != "" || $_GET[is] != "") {
-			if ($_POST[codrec] != "") {
+	$_POST['minimo'] = $r[0];
+	$_POST['maximo'] = $r[1];
+	if ($_POST['oculto'] == "") {
+		if ($_POST['codrec'] != "" || $_GET['is'] != "") {
+			if ($_POST['codrec'] != "") {
 				$sqlr = "select *from presuingresoconpes where codigo='$_POST[codrec]'";
 			} else {
 				$sqlr = "select *from presuingresoconpes where codigo ='$_GET[is]'";
@@ -162,20 +162,20 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);
-		$_POST[codigo] = $row[0];
+		$_POST['codigo'] = $row[0];
 	}
 
-	if ($_POST[oculto] != "2") {
+	if ($_POST['oculto'] != "2") {
 
 		$sqlr = "select *from presuingresoconpes where codigo='$_POST[codigo]'";
 		//echo $sqlr;
 		$cont = 0;
 		$resp = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($resp)) {
-			$_POST[codigo] = $row[0];
-			$_POST[nombre] = $row[1];
-			$_POST[tipo] = $row[2];
-			$_POST[terceros] = $row[4];
+			$_POST['codigo'] = $row[0];
+			$_POST['nombre'] = $row[1];
+			$_POST['tipo'] = $row[2];
+			$_POST['terceros'] = $row[4];
 		}
 		$sqlr = "select *from presuingresoconpes INNER JOIN presuingresoconpes_det ON presuingresoconpes.codigo=presuingresoconpes_det.codigo where   presuingresoconpes.codigo='$_POST[codigo]' and vigencia='$vigusu' ";
 		//echo $sqlr;
@@ -185,10 +185,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		 $_POST[nombre]=$row[1]; 	
  	 	 $_POST[tipo]=$row[2];
 		 $_POST[terceros]=$row[4];*/
-			$_POST[cuenta] = $row[11];
-			$_POST[ncuenta] = buscacuentapres($row[11], 1);
-			$_POST[valor] = $row[10];
-			$_POST[concecont] = $row[6];
+			$_POST['cuenta'] = $row[11];
+			$_POST['ncuenta'] = buscacuentapres($row[11], 1);
+			$_POST['valor'] = $row[10];
+			$_POST['concecont'] = $row[6];
 			$cont = $cont + 1;
 		}
 	}
@@ -206,12 +206,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<form name="form2" method="post" action="">
 		<?php //**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 1);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 1);
 			if ($nresul != '') {
-				$_POST[ncuenta] = utf8_decode($nresul);
+				$_POST['ncuenta'] = utf8_decode($nresul);
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 
@@ -225,14 +225,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td width="90" class="saludo1">Codigo: </td>
 				<td style="10%">
 					<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" style="width:40%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
+					<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" style="width:40%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
 					<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-					<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+					<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 				<td width="147" class="saludo1">Nombre Ingreso: </td>
-				<td width="644"><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)"> <input name="oculto" id="oculto" type="hidden" value="1"> </td>
+				<td width="644"><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)"> <input name="oculto" id="oculto" type="hidden" value="1"> </td>
 			</tr>
 		</table>
 		<table class="inicio">
@@ -249,24 +249,24 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[concecont]) {
+							if ($i == $_POST['concecont']) {
 								echo "SELECTED";
-								$_POST[concecontnom] = $row[0] . " - " . $row[3] . " - " . $row[1];
+								$_POST['concecontnom'] = $row[0] . " - " . $row[3] . " - " . $row[1];
 							}
 							echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
 						}
 						?>
-					</select><input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST[concecontnom] ?>"></td>
+					</select><input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom'] ?>"></td>
 			</tr>
 		</table>
 	</form>
 	<?php
 	$oculto = $_POST['oculto'];
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
-		if ($_POST[nombre] != "") {
+		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "update presuingresoconpes  set nombre='" . utf8_decode($_POST[nombre]) . "',estado='S' where codigo = '$_POST[codigo]'";
+			$sqlr = "update presuingresoconpes  set nombre='" . utf8_decode($_POST['nombre']) . "',estado='S' where codigo = '$_POST[codigo]'";
 			//echo "sqlr:".$sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -283,7 +283,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				//******
 				$sqlr = "delete from presuingresoconpes_det where codigo ='$_POST[codigo]' and vigencia='$vigusu' ";
 				mysql_query($sqlr, $linkbd);
-				$sqlr = "INSERT INTO presuingresoconpes_det (codigo,concepto,modulo,tipoconce,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','" . $_POST[concecont] . "','4', 'S',  '" . $_POST[cuenta] . "','S', '$vigusu')";
+				$sqlr = "INSERT INTO presuingresoconpes_det (codigo,concepto,modulo,tipoconce,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','" . $_POST['concecont'] . "','4', 'S',  '" . $_POST['cuenta'] . "','S', '$vigusu')";
 				//		$sqlr="update tesoingresos_det set codigo='$_POST[codigo]',concepto='$_POST[concecont]',modulo='4',tipoconce='S',porcentaje='$_POST[valor]',cuentapres='$_POST[cuenta]',estado='S' where codigo='$_POST[codigo]'";
 				// 		echo "sqlr:".$sqlr;
 				if (!mysql_query($sqlr, $linkbd)) {
@@ -310,7 +310,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</table>
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -319,7 +319,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('�Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

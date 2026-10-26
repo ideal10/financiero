@@ -69,33 +69,33 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="<?php echo paginasnuevas("presu"); ?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir" style="width:29px; height:25px;"></a>
 				<a href="descargartxt.php?id=<?php echo "informefutingresos.txt"; ?>&dire=archivos" class="mgbt"><img src="imagenes/fut.png" style="width: 25px; height:25px" title="FUT"></a>
-				<a href="<?php echo "archivos/" . $_SESSION[usuario] . "informefutingresos" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="CSV" style="width:29px; height:25px;"></a>
+				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informefutingresos" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="CSV" style="width:29px; height:25px;"></a>
 				<a onClick="location.href='presu-reportesfut.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="presu-reportesfut14.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and vigencia='$vigusu'";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[nitentidad] = $row[0];
-			$_POST[entidad] = $row[1];
-			$_POST[codent] = $row[8];
+			$_POST['nitentidad'] = $row[0];
+			$_POST['entidad'] = $row[1];
+			$_POST['codent'] = $row[8];
 		}
 		?>
 		<table align="center" class="inicio">
@@ -112,22 +112,22 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodos]) {
+							if ($row[0] == $_POST['periodos']) {
 								echo "<option value='$row[0]' SELECTED>$row[2]</option>";
-								$_POST[periodo] = $row[1];
-								$_POST[cperiodo] = $row[2];
+								$_POST['periodo'] = $row[1];
+								$_POST['cperiodo'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[2]</option>";
 							}
 						}
 						?>
 					</select>
-					<input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-					<input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+					<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+					<input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
 				</td>
 				<td class="saludo3" style="width:11%;">Codigo Entidad</td>
 				<td>
-					<input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
+					<input name="codent" type="text" value="<?php echo $_POST['codent'] ?>">
 					<input type="button" name="generar" value="Generar" onClick="document.form2.submit()">
 					<input type="hidden" value="1" name="oculto">
 				</td>
@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$iter = "zebra1";
 				$iter2 = "zebra2";
 				$sumacdp = 0;
@@ -153,15 +153,15 @@ date_default_timezone_set("America/Bogota");
 				$sumapccr = 0;
 				$sumasaldo = 0;
 				$acumula = 0;
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				echo "<table class='inicio' ><tr><td colspan='17' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 				//$nc=buscacuentap($_POST[cuenta]);
 				$linkbd = conectar_bd();
 				$cuentanp = array();
-				$namearch = "archivos/" . $_SESSION[usuario] . "informefutingresos" . $fec . ".csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "informefutingresos" . $fec . ".csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				$namearch2 = "archivos/informefutingresos.txt";
 				$Descriptor2 = fopen($namearch2, "w+");
@@ -186,14 +186,14 @@ date_default_timezone_set("America/Bogota");
 			</tr>";
 
 
-				$mes1 = substr($_POST[periodo], 1, 2);
-				$mes2 = substr($_POST[periodo], 3, 2);
-				$_POST[fecha] = '01/01/' . $vigusu;
-				$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+				$mes1 = substr($_POST['periodo'], 1, 2);
+				$mes2 = substr($_POST['periodo'], 3, 2);
+				$_POST['fecha'] = '01/01/' . $vigusu;
+				$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$linkbd = conectar_bd();
 				$sqlr1 = "select codcontaduria from configbasica";
@@ -224,10 +224,10 @@ date_default_timezone_set("America/Bogota");
 				$i = 0;
 				$fechaenv = date('d-m-Y');
 				$fechaenv = str_replace("-", "", $fechaenv);
-				fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";REPORTE_INFORMACION;$fechaenv\r\n");
+				fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";REPORTE_INFORMACION;$fechaenv\r\n");
 				fputs($Descriptor1, "S;CODIGO;INICIAL;DEFINITIVO;RECAUDO;SITUACION FONDOS; TOTAL INGRESOS;TIENE DOC;NUMERO DOC; PORC DESTINACION; PORC DESTINACION\r\n");
 
-				fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tREPORTE_INFORMACION\t$fechaenv\r\n");
+				fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tREPORTE_INFORMACION\t$fechaenv\r\n");
 
 				for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
 					$crit1 = " ";

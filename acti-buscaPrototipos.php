@@ -61,19 +61,19 @@ if (!checkPermisoLegacy("r", "acti-buscaPrototipos.php")) {
             </table>
             <div class="bg-white group-btn p-1" id="newNavStyle">
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='acti-creaPrototipo'">
-                    <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
+                    <span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
                     <svg viewBox="0 -960 960 960">
                         <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
                     </svg>
                 </button>
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
-                    <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
+                    <span><?= (!empty($data['botones']['buscar']['nombre']) ? $data['botones']['buscar']['nombre'] : "Buscar") ?></span>
                     <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960">
                         <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z" />
                     </svg>
                 </button>
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('acti-principal.php','',''); mypop.focus();">
-                    <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
+                    <span><?= (!empty($data['botones']['ventana']['nombre']) ? $data['botones']['ventana']['nombre'] : "Nueva ventana") ?></span>
                     <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960">
                         <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
                     </svg>

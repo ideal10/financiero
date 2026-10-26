@@ -122,14 +122,14 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form name="form2" method="post" action="cont-buscapagoterceros-reflejar.php">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[numres] = 10;
-			$_POST[numpos] = 0;
-			$_POST[nummul] = 0;
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['numres'] = 10;
+			$_POST['numpos'] = 0;
+			$_POST['nummul'] = 0;
 		} ?>
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<table class="inicio" align="center">
 			<tr>
 				<td class="titulos" colspan="6">:. Buscar Pago Terceros</td>
@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 				<td width="498">
 					<input name="nombre" type="text" value="" size="80">
 					<input id="oculto" name="oculto" type="hidden" value="1">
-					<input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+					<input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 				</td>
 			</tr>
 		</table>
@@ -155,31 +155,31 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[numero] != "")
-				$crit1 = " and tesopagoterceros.id_pago like '%" . $_POST[numero] . "%' ";
-			if ($_POST[nombre] != "")
-				$crit2 = " and tesopagoterceros.concepto like '%" . $_POST[nombre] . "%'  ";
+			if ($_POST['numero'] != "")
+				$crit1 = " and tesopagoterceros.id_pago like '%" . $_POST['numero'] . "%' ";
+			if ($_POST['nombre'] != "")
+				$crit2 = " and tesopagoterceros.concepto like '%" . $_POST['nombre'] . "%'  ";
 			//sacar el consecutivo 
 			$sqlr = "select *from tesopagoterceros where tesopagoterceros.id_pago>-1 " . $crit1 . $crit2 . " order by tesopagoterceros.id_pago DESC";
 			$resp = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($resp);
-			$_POST[numtop] = $ntr;
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = $ntr;
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
-			if ($_POST[numres] != "-1") {
+			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos],$_POST[numres]";
 			}
 			$sqlr = "select *from tesopagoterceros where tesopagoterceros.id_pago>-1 " . $crit1 . $crit2 . " order by tesopagoterceros.id_pago DESC " . $cond2;
 			$resp = mysql_query($sqlr, $linkbd);
-			$numcontrol = $_POST[nummul] + 1;
-			if (($nuncilumnas == $numcontrol) || ($_POST[numres] == '1')) {
+			$numcontrol = $_POST['nummul'] + 1;
+			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == '1')) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 			} else {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST[numpos] == 0) || ($_POST[numres] == '1')) {
+			if (($_POST['numpos'] == 0) || ($_POST['numres'] == '1')) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {

@@ -41,124 +41,124 @@
 			->setCellValue('K2', 'ASEO');
 	$linkbd=conectar_bd();
 	$crit1=$crit2=$crit3="";
-	$sumceldas=$_POST[cel01] + $_POST[cel02] + $_POST[cel03] + $_POST[cel04] + $_POST[cel05] + $_POST[cel06] + $_POST[cel07] + $_POST[cel08];
+	$sumceldas=$_POST['cel01'] + $_POST['cel02'] + $_POST['cel03'] + $_POST['cel04'] + $_POST['cel05'] + $_POST['cel06'] + $_POST['cel07'] + $_POST['cel08'];
 	if ($sumceldas >0){$ord00="ORDER BY";}
 	else {$ord00="";}
-	if($_POST[cel01]==0){$cl01='titulos3';$ord01="";$ico01="";}
+	if($_POST['cel01']==0){$cl01='titulos3';$ord01="";$ico01="";}
 	else 
 	{
 		$cl01='celactiva';
-		if($_POST[cel01]==1){$ord01="codigo ASC";$ico01="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+		if($_POST['cel01']==1){$ord01="codigo ASC";$ico01="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 		else {$ord01="codigo DESC"; $ico01="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 	}
-	if($_POST[cel02]==0){$cl02='titulos3';$ord02="";$ico02="";}
+	if($_POST['cel02']==0){$cl02='titulos3';$ord02="";$ico02="";}
 	else
 	{
 		$cl02='celactiva';
-		if ($_POST[cel01]>0)
+		if ($_POST['cel01']>0)
 		{
-			if($_POST[cel02]==1){$ord02=",nombretercero ASC"; $ico02="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel02']==1){$ord02=",nombretercero ASC"; $ico02="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord02=",nombretercero DESC"; $ico02="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel02]==1){$ord02="nombretercero ASC"; $ico02="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel02']==1){$ord02="nombretercero ASC"; $ico02="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord02="nombretercero DESC"; $ico02="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel03]==0){$cl03='titulos3';$ord03="";$ico03="";}
+	if($_POST['cel03']==0){$cl03='titulos3';$ord03="";$ico03="";}
 	else
 	{
 		$cl03='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0)
+		if ($_POST['cel01']>0 || $_POST['cel02']>0)
 		{
-			if($_POST[cel03]==1){$ord03=",direccion ASC"; $ico03="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel03']==1){$ord03=",direccion ASC"; $ico03="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord03=",direccion DESC"; $ico03="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel03]==1){$ord03="direccion ASC"; $ico03="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel03']==1){$ord03="direccion ASC"; $ico03="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord03="direccion DESC"; $ico03="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel04]==0){$cl04='titulos3';$ord04="";$ico04="";}
+	if($_POST['cel04']==0){$cl04='titulos3';$ord04="";$ico04="";}
 	else
 	{
 		$cl04='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0 || $_POST[cel03]>0) 
+		if ($_POST['cel01']>0 || $_POST['cel02']>0 || $_POST['cel03']>0) 
 		{
-			if($_POST[cel04]==1){$ord04=",codcatastral ASC"; $ico04="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel04']==1){$ord04=",codcatastral ASC"; $ico04="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord04=",codcatastral DESC"; $ico04="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel04]==1){$ord04="codcatastral ASC"; $ico04="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel04']==1){$ord04="codcatastral ASC"; $ico04="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord04="codcatastral DESC"; $ico04="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel05]==0){$cl05='titulos3';$ord05="";$ico05="";}
+	if($_POST['cel05']==0){$cl05='titulos3';$ord05="";$ico05="";}
 	else
 	{
 		$cl05='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0 || $_POST[cel03]>0 || $_POST[cel04]>0 ) 
+		if ($_POST['cel01']>0 || $_POST['cel02']>0 || $_POST['cel03']>0 || $_POST['cel04']>0 ) 
 		{
-			if($_POST[cel05]==1){$ord05=",estrato ASC"; $ico05="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel05']==1){$ord05=",estrato ASC"; $ico05="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord05=",estrato DESC"; $ico05="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel05]==1){$ord05="estrato ASC"; $ico05="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel05']==1){$ord05="estrato ASC"; $ico05="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord05="estrato DESC"; $ico05="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel06]==0){$cl06='titulos3';$ord06="";$ico06="";}
+	if($_POST['cel06']==0){$cl06='titulos3';$ord06="";$ico06="";}
 	else
 	{
 		$cl06='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0 || $_POST[cel03]>0 || $_POST[cel04]>0 || $_POST[cel05]>0 ) 
+		if ($_POST['cel01']>0 || $_POST['cel02']>0 || $_POST['cel03']>0 || $_POST['cel04']>0 || $_POST['cel05']>0 ) 
 		{
-			if($_POST[cel06]==1){$ord06=",zona ASC"; $ico06="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel06']==1){$ord06=",zona ASC"; $ico06="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord06=",zona DESC"; $ico06="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel07]==1){$ord06="zona ASC"; $ico06="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel07']==1){$ord06="zona ASC"; $ico06="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord06="zona DESC"; $ico06="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel07]==0){$cl07='titulos3';$ord07="";$ico07="";}
+	if($_POST['cel07']==0){$cl07='titulos3';$ord07="";$ico07="";}
 	else
 	{
 		$cl07='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0 || $_POST[cel03]>0 || $_POST[cel04]>0 || $_POST[cel05]>0 || $_POST[cel06]>0) 
+		if ($_POST['cel01']>0 || $_POST['cel02']>0 || $_POST['cel03']>0 || $_POST['cel04']>0 || $_POST['cel05']>0 || $_POST['cel06']>0) 
 		{
-			if($_POST[cel07]==1){$ord07=",lado ASC"; $ico07="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel07']==1){$ord07=",lado ASC"; $ico07="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord07=",lado DESC"; $ico07="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel07]==1){$ord07="lado ASC"; $ico07="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel07']==1){$ord07="lado ASC"; $ico07="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord07="lado DESC"; $ico07="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if($_POST[cel08]==0){$cl08='titulos3';$ord08="";$ico08="";}
+	if($_POST['cel08']==0){$cl08='titulos3';$ord08="";$ico08="";}
 	else
 	{
 		$cl08='celactiva';
-		if ($_POST[cel01]>0 || $_POST[cel02]>0 || $_POST[cel03]>0 || $_POST[cel04]>0 || $_POST[cel05]>0 || $_POST[cel06]>0 || $_POST[cel07]>0) 
+		if ($_POST['cel01']>0 || $_POST['cel02']>0 || $_POST['cel03']>0 || $_POST['cel04']>0 || $_POST['cel05']>0 || $_POST['cel06']>0 || $_POST['cel07']>0) 
 		{
-			if($_POST[cel08]==1){$ord08=",barrio ASC"; $ico08="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
+			if($_POST['cel08']==1){$ord08=",barrio ASC"; $ico08="<img src='imagenes/bullet_arrow_up.png'  style='width:24px;'/>";}
 			else {$ord08=",barrio DESC"; $ico08="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 		else 
 		{
-			if($_POST[cel08]==1){$ord08="barrio ASC"; $ico08="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
+			if($_POST['cel08']==1){$ord08="barrio ASC"; $ico08="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";}
 			else {$ord08="barrio DESC"; $ico08="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";}
 		}
 	}
-	if ($_POST[numero]!=""){$crit1=" and servclientes.codigo like '%".$_POST[numero]."%' ";}
-	if ($_POST[nombre]!=""){$crit2=" and servclientes.codcatastral like '%".$_POST[nombre]."%'  ";}
-	if ($_POST[annos]!=""){ $crit3="AND YEAR(fechacreacion) <= $_POST[annos]";}
+	if ($_POST['numero']!=""){$crit1=" and servclientes.codigo like '%".$_POST['numero']."%' ";}
+	if ($_POST['nombre']!=""){$crit2=" and servclientes.codcatastral like '%".$_POST['nombre']."%'  ";}
+	if ($_POST['annos']!=""){ $crit3="AND YEAR(fechacreacion) <= $_POST[annos]";}
 	$sqlr="SELECT codigo, nombretercero, direccion, codcatastral, barrio, estrato, zona, lado FROM servclientes WHERE servclientes.estado <> ' ' $crit1 $crit2 $crit3 $ord00 $ord01 $ord02 $ord03 $ord04 $ord05 $ord06 $ord07 $ord08 $cond2";
 	$resp = mysql_query($sqlr,$linkbd);
 	$i=3;

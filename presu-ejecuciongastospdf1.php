@@ -33,9 +33,9 @@ class MYPDF extends TCPDF {
 		$this->SetY(15);
 		$this->Cell(270,20,'PRESUPUESTO',0,0,'C'); 
 		$this->SetY(20);
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha2'] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'EJECUCION DE GASTOS DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		//encabezado ppto
@@ -91,7 +91,7 @@ $sumapred=0;
 $sumapcr=0;	
 $sumapccr=0;						
 $pdf->SetFont('dejavusans','',5);
-for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
+for($x=0;$x<count(is_array($_POST['cuenta'] ?? null) ? $_POST['cuenta'] : []);$x++)
 {		 		
 	// $sumapcr+=$_POST[pcrcuenta][$x];
 	// $sumapccr+=$_POST[pccrcuenta][$x];
@@ -105,21 +105,21 @@ for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
 	// $sumap+=$_POST[pgcuenta][$x];
 	// $sumasaldo+=$_POST[saldocuenta][$x];
 
-	$pdf->Cell(20,4,$_POST[cuenta][$x],0,0,'L');
-	$pdf->Cell(25,4,substr($_POST[nombre][$x],0,17),0,0,'L');
-	$pdf->Cell(20,4,number_format((float)($_POST[pid][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[pic][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[adc][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[red][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[cdpd][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[cdpc][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[rpd][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[rpc][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[cxpd][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[cxpc][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[egd][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format((float)($_POST[egc][$x] ?? 0),2,',','.'),0,0,'R');
-	$pdf->Cell(10,4,$_POST[psaldocuenta][$x],0,1,'C');
+	$pdf->Cell(20,4,$_POST['cuenta'][$x],0,0,'L');
+	$pdf->Cell(25,4,substr($_POST['nombre'][$x],0,17),0,0,'L');
+	$pdf->Cell(20,4,number_format((float)($_POST['pid'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['pic'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['adc'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['red'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['cdpd'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['cdpc'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['rpd'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['rpc'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['cxpd'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['cxpc'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['egd'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST['egc'][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(10,4,$_POST['psaldocuenta'][$x],0,1,'C');
 
 }
 

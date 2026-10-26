@@ -91,21 +91,21 @@ date_default_timezone_set("America/Bogota");
 	{
 	?>
 		<?php
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[valor] = 0;
+			$_POST['fecha'] = $fec;
+			$_POST['valor'] = 0;
 		}
 		?>
 		<form name="form2" method="post" action="">
 			<?php
 			//**** busca cuenta
-			if ($_POST[bc] == '2') {
-				$nresul = buscacuentapres($_POST[cuenta], 2);
+			if ($_POST['bc'] == '2') {
+				$nresul = buscacuentapres($_POST['cuenta'], 2);
 				if ($nresul != '') {
-					$_POST[ncuenta] = $nresul;
+					$_POST['ncuenta'] = $nresul;
 				} else {
-					$_POST[ncuenta] = "";
+					$_POST['ncuenta'] = "";
 				}
 			}
 			?>
@@ -116,21 +116,21 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<tr>
 					<td width="96" class="saludo1">Fecha: </td>
-					<td width="194"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+					<td width="194"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 					<td width="119" class="saludo1">Cuenta:</td>
 					<td width="197" valign="middle"><input type="text" id="cuenta" name="cuenta" size="20" onKeyPress="javascript:return solonumeros(event)"
-							onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-					<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="70" readonly></td>
+							onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+					<td colspan="2"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="70" readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Valor:</td>
 					<td><input type="text" id="valor" name="valor" size="20" onKeyPress="javascript:return solonumeros(event)"
-							onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valor] ?>" onClick="document.getElementById('valor').focus();document.getElementById('valor').select();"></td>
+							onKeyUp="return tabular(event,this)" value="<?php echo $_POST['valor'] ?>" onClick="document.getElementById('valor').focus();document.getElementById('valor').select();"></td>
 					<td><input type="button" name="guardard" id="guardard" value="   Guardar   " onClick="guardar()"><input type="hidden" value="1" name="oculto"></td>
 				</tr>
 			</table>
 			<?php
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 			?>
 				<script>
 					document.form2.fecha.focus();
@@ -140,10 +140,10 @@ date_default_timezone_set("America/Bogota");
 			?>
 			<?php
 			//**** busca cuenta
-			if ($_POST[bc] == '2') {
-				$nresul = buscacuentapres($_POST[cuenta], 2);
+			if ($_POST['bc'] == '2') {
+				$nresul = buscacuentapres($_POST['cuenta'], 2);
 				if ($nresul != '') {
-					$_POST[ncuenta] = $nresul;
+					$_POST['ncuenta'] = $nresul;
 			?>
 					<script>
 						document.getElementById('valor').focus();
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				} else {
-					$_POST[ncuenta] = "";
+					$_POST['ncuenta'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta");
@@ -164,11 +164,11 @@ date_default_timezone_set("America/Bogota");
 		</form>
 	<?php
 		$oculto = $_POST['oculto'];
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 			$linkbd = conectar_bd();
-			if ($_POST[cuenta] != "") {
+			if ($_POST['cuenta'] != "") {
 				$nr = "1";
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "INSERT INTO pptocuentaspptoinicial (cuenta,fecha,valor,estado,pptodef,saldos)VALUES ('$_POST[cuenta]','" . $fechaf . "',$_POST[valor], 'S',$_POST[valor],$_POST[valor])";
 				//echo "sqlr:".$sqlr;

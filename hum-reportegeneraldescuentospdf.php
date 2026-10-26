@@ -30,7 +30,7 @@
 			$this->Line(240, 25, 240, 41);
 			$this->SetY(27);
 			$this->SetX(242);
-			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION[cedulausu]),10,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.vigencia_usuarios($_SESSION['cedulausu']),10,0,'L');
 			$this->SetY(33);
 			$this->SetX(242);
 			$this->Cell(35,5,'FECHA: '.date("d/m/Y"),0,0,'L');

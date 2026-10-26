@@ -8,7 +8,7 @@ $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
-$_POST[oculto2] = $_GET[oculto2];
+$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -51,11 +51,11 @@ $_POST[oculto2] = $_GET[oculto2];
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
-		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>">
+		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>">
 
 
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
 		echo "<table class='inicio' align='center'>
 							<tr class='titulos' style='text-align:center;'>

@@ -92,36 +92,36 @@ ini_set('max_execution_time', 720);
                     class="mgbt"><img src="imagenes/nv.png"
                         title="Nueva Ventana"></a><a
                     href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a
-                    href="<?php echo "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv"; ?>"
+                    href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
                     target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a><a
-                    href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]] . ".txt"; ?>&dire=archivos"
+                    href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos"
                     target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a></td>
         </tr>
     </table>
     <form name="form2" method="post" action="presu-reportescgr.php">
         <?php
-        $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         $linkbd = conectar_bd();
-        if ($_POST[bc] != '') {
-            $nresul = buscacuentapres($_POST[cuenta], 2);
+        if ($_POST['bc'] != '') {
+            $nresul = buscacuentapres($_POST['cuenta'], 2);
             if ($nresul != '') {
-                $_POST[ncuenta] = $nresul;
+                $_POST['ncuenta'] = $nresul;
                 $linkbd = conectar_bd();
                 $sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
                 $res = mysql_query($sqlr, $linkbd);
                 $row = mysql_fetch_row($res);
-                $_POST[valor] = $row[5];
-                $_POST[valor2] = $row[5];
+                $_POST['valor'] = $row[5];
+                $_POST['valor2'] = $row[5];
             } else {
-                $_POST[ncuenta] = "";
+                $_POST['ncuenta'] = "";
             }
         }
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysql_query($sqlr, $linkbd);
         while ($row = mysql_fetch_row($res)) {
-            $_POST[nitentidad] = $row[0];
-            $_POST[entidad] = $row[1];
-            $_POST[codent] = $row[8];
+            $_POST['nitentidad'] = $row[0];
+            $_POST['entidad'] = $row[1];
+            $_POST['codent'] = $row[8];
         }
         ?>
         <table align="center" class="inicio">
@@ -134,22 +134,22 @@ ini_set('max_execution_time', 720);
                 <td>
                     <select name="reporte" id="reporte">
                         <option value="-1">Seleccione ....</option>
-                        <option value="1" <?php if ($_POST[reporte] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE
+                        <option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE
                             INGRESOS
                         </option>
-                        <option value="2" <?php if ($_POST[reporte] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE
+                        <option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE
                             INGRESOS
                         </option>
-                        <option value="3" <?php if ($_POST[reporte] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE
+                        <option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE
                             GASTOS - VIGENCIA ACTUAL
                         </option>
-                        <option value="4" <?php if ($_POST[reporte] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE
+                        <option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE
                             GASTOS - RESERVAS
                         </option>
-                        <option value="5" <?php if ($_POST[reporte] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE
+                        <option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE
                             GASTOS - VIGENCIA ACTUAL
                         </option>
-                        <option value="6" <?php if ($_POST[reporte] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE
+                        <option value="6" <?php if ($_POST['reporte'] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE
                             GASTOS - RESERVAS
                         </option>
                     </select>
@@ -164,20 +164,20 @@ ini_set('max_execution_time', 720);
                         $sqlr = "Select * from chip_periodos  where estado='S' order by id";
                         $resp = mysql_query($sqlr, $linkbd);
                         while ($row = mysql_fetch_row($resp)) {
-                            if ($row[0] == $_POST[periodos]) {
+                            if ($row[0] == $_POST['periodos']) {
                                 echo "<option value=$row[0] SELECTED>$row[2]</option>";
-                                $_POST[periodo] = $row[1];
-                                $_POST[cperiodo] = $row[2];
+                                $_POST['periodo'] = $row[1];
+                                $_POST['cperiodo'] = $row[2];
                             } else {
                                 echo "<option value=$row[0]>$row[2]</option>";
                             }
                         }
                         ?>
-                    </select><input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-                    <input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+                    </select><input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+                    <input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
                 </td>
                 <td class="saludo3" style="width:11%;">Codigo Entidad</td>
-                <td><input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
+                <td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>">
                     <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input
                         type="hidden" value="1" name="oculto">
                 </td>
@@ -186,16 +186,16 @@ ini_set('max_execution_time', 720);
         <?php
 
         //**** busca cuenta
-        if ($_POST[bc] != '') {
-            $nresul = buscacuentapres($_POST[cuenta], 2);
+        if ($_POST['bc'] != '') {
+            $nresul = buscacuentapres($_POST['cuenta'], 2);
             if ($nresul != '') {
-                $_POST[ncuenta] = $nresul;
+                $_POST['ncuenta'] = $nresul;
 
                 $sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu . " and vigenciaf=$vigusu";
                 $res = mysql_query($sqlr, $linkbd);
                 $row = mysql_fetch_row($res);
-                $_POST[valor] = $row[5];
-                $_POST[valor2] = $row[5];
+                $_POST['valor'] = $row[5];
+                $_POST['valor2'] = $row[5];
         ?>
                 <script>
                     document.form2.fecha.focus();
@@ -203,7 +203,7 @@ ini_set('max_execution_time', 720);
                 </script>
             <?php
             } else {
-                $_POST[ncuenta] = "";
+                $_POST['ncuenta'] = "";
             ?>
                 <script>
                     alert("Cuenta Incorrecta");
@@ -220,13 +220,13 @@ ini_set('max_execution_time', 720);
             $oculto = $_POST['oculto'];
             $iter = "zebra1";
             $iter2 = "zebra2";
-            if ($_POST[oculto]) {
+            if ($_POST['oculto']) {
                 $acumulado = 0;
-                switch ($_POST[reporte]) {
+                switch ($_POST['reporte']) {
                     case 1:
-                        $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+                        $namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
-                        $namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+                        $namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
                         $Descriptor2 = fopen($namearch2, "w+");
                         echo "<table class='inicio' align='center' '>
 			<tr>
@@ -252,14 +252,14 @@ ini_set('max_execution_time', 720);
 				<td class='titulos2'>Definitivo</td>
 			</tr>";
 
-                        $mes1 = substr($_POST[periodo], 1, 2);
-                        $mes2 = substr($_POST[periodo], 3, 2);
-                        $_POST[fecha] = '01' . '/' . $mes1 . '/' . $vigusu;
-                        $_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+                        $mes1 = substr($_POST['periodo'], 1, 2);
+                        $mes2 = substr($_POST['periodo'], 3, 2);
+                        $_POST['fecha'] = '01' . '/' . $mes1 . '/' . $vigusu;
+                        $_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
                         $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
                         $linkbd = conectar_bd();
                         $sqlr1 = "select codcontaduria from configbasica";
@@ -289,9 +289,9 @@ ini_set('max_execution_time', 720);
                         mysql_free_result($rescta);
 
                         $i = 0;
-                        fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";PROGRAMACIONDEINGRESOS\r\n");
+                        fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";PROGRAMACIONDEINGRESOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Situacion de fondos; Actos administrativos;Inicial;Adicion; Reduccion; Creditos;Contracreditos; Aplazamiento; Desplazamiento; Definitivo\r\n");
-                        fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEINGRESOS\r\n");
+                        fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tPROGRAMACIONDEINGRESOS\r\n");
                         for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
@@ -327,7 +327,7 @@ ini_set('max_execution_time', 720);
                             //*****ppto inicial ********
                             $pi = 0;
 
-                            switch ($_POST[periodos]) {
+                            switch ($_POST['periodos']) {
                                 case "1":
                                     $totaldias = cal_days_in_month(CAL_GREGORIAN, 3, date("Y"));
                                     $fechaf2 = "2019-03-$totaldias";
@@ -422,9 +422,9 @@ ini_set('max_execution_time', 720);
 
                     case 2: //	EJECUCION INGRESOS
                         $cuentanp = [];
-                        $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+                        $namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
-                        $namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+                        $namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
                         $Descriptor2 = fopen($namearch2, "w+");
                         echo "<table class='inicio' align='center' '>
 			<tr>
@@ -450,14 +450,14 @@ ini_set('max_execution_time', 720);
 			</tr>";
 
 
-                        $mes1 = substr($_POST[periodo], 1, 2);
-                        $mes2 = substr($_POST[periodo], 3, 2);
-                        $_POST[fecha] = '01/01/' . $vigusu;
-                        $_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+                        $mes1 = substr($_POST['periodo'], 1, 2);
+                        $mes2 = substr($_POST['periodo'], 3, 2);
+                        $_POST['fecha'] = '01/01/' . $vigusu;
+                        $_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
                         $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
                         $linkbd = conectar_bd();
                         $sqlr1 = "select codcontaduria from configbasica";
@@ -485,9 +485,9 @@ ini_set('max_execution_time', 720);
                         mysql_free_result($rescta);
 
                         $i = 0;
-                        fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";EJECUCIONDEINGRESOS\r\n");
+                        fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";EJECUCIONDEINGRESOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Situacion de fondos; No Reg Recaudos;Entidad Reciproca; Acto Admin; Recaudos;Devoluciones; Reversion Recaudos;Recaudos Vig Anteriores; REVERSION DE RECAUDOS DE VIGENCIAS ANT. (Dif de ingresos tributarios)\r\n");
-                        fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tEJECUCIONDEINGRESOS\r\n");
+                        fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tEJECUCIONDEINGRESOS\r\n");
                         for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
@@ -570,9 +570,9 @@ ini_set('max_execution_time', 720);
                         break;
 
                     case 3:  //PROGRAMACION DE GASTOS
-                        $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+                        $namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
-                        $namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+                        $namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
                         $Descriptor2 = fopen($namearch2, "w+");
                         echo "<table class='inicio' align='center' '>
 			<tr>
@@ -598,14 +598,14 @@ ini_set('max_execution_time', 720);
 			<td class='titulos2'>Definitivo</td>
 			<td class='titulos2'>Disponibilidades</td></tr>";
 
-                        $mes1 = substr($_POST[periodo], 1, 2);
-                        $mes2 = substr($_POST[periodo], 3, 2);
-                        $_POST[fecha] = '01/01/' . $vigusu;
-                        $_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+                        $mes1 = substr($_POST['periodo'], 1, 2);
+                        $mes2 = substr($_POST['periodo'], 3, 2);
+                        $_POST['fecha'] = '01/01/' . $vigusu;
+                        $_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
                         $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
                         $linkbd = conectar_bd();
@@ -639,11 +639,11 @@ ini_set('max_execution_time', 720);
                         mysql_free_result($rescta);
 
                         $i = 0;
-                        fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";PROGRAMACIONDEGASTOS\r\n");
+                        fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";PROGRAMACIONDEGASTOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Finalidad; Inicial;Adicion; Reduccion; Cancelaciones;Creditos; Contracreditos;Aplazamiento; Desplazamiento;Definitivo;Disponibilidades)\r\n");
                         //fputs($Descriptor1,"S;$res1; 1$mesini$mesfinal; $vigusu; PROGRAMACION DE INGRESOS; ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor1,"D; Codigo; Recurso; Origen; Destino; Situacion de Fondos; Acto Admin; Inicial; Adicion; Reduccion; Creditos; Contracredito; Aplazamientos; Desplazamientos; Definitivo\r\n");
-                        fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
+                        fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
                         for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
@@ -764,9 +764,9 @@ ini_set('max_execution_time', 720);
                         break;
 
                     case 4:  //PROGRAMACION DE GASTOS - RESERVAS
-                        $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+                        $namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
-                        $namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+                        $namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
                         $Descriptor2 = fopen($namearch2, "w+");
                         echo "<table class='inicio' align='center' '>
 			<tr>
@@ -792,14 +792,14 @@ ini_set('max_execution_time', 720);
 			<td class='titulos2'>Definitivo</td>
 			<td class='titulos2'>Disponibilidades</td></tr>";
 
-                        $mes1 = substr($_POST[periodo], 1, 2);
-                        $mes2 = substr($_POST[periodo], 3, 2);
-                        $_POST[fecha] = '01/01/' . $vigusu;
-                        $_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+                        $mes1 = substr($_POST['periodo'], 1, 2);
+                        $mes2 = substr($_POST['periodo'], 3, 2);
+                        $_POST['fecha'] = '01/01/' . $vigusu;
+                        $_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
                         $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
                         $linkbd = conectar_bd();
@@ -832,11 +832,11 @@ ini_set('max_execution_time', 720);
                         mysql_free_result($rescta);
 
                         $i = 0;
-                        fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";PROGRAMACIONDEGASTOS\r\n");
+                        fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";PROGRAMACIONDEGASTOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Finalidad; Inicial;Adicion; Reduccion; Cancelaciones;Creditos; Contracreditos;Aplazamiento; Desplazamiento;Definitivo;Disponibilidades)\r\n");
                         //fputs($Descriptor1,"S;$res1; 1$mesini$mesfinal; $vigusu; PROGRAMACION DE INGRESOS; ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor1,"D; Codigo; Recurso; Origen; Destino; Situacion de Fondos; Acto Admin; Inicial; Adicion; Reduccion; Creditos; Contracredito; Aplazamientos; Desplazamientos; Definitivo\r\n");
-                        fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
+                        fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
                         for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
@@ -938,20 +938,20 @@ ini_set('max_execution_time', 720);
 
 
                     case 5: //**EJECUCION DE GASTOS
-                        $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+                        $namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
-                        $namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+                        $namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
                         $Descriptor2 = fopen($namearch2, "w+");
                         echo "<table class='inicio' align='center' '><tr><td colspan='21' class='titulos'>.: F50.1  EJECUCION DE GASTOS:</td></tr><tr><td colspan='21'>Resultados Encontrados: $ntr</td></tr><tr><td class='titulos2' >Codigo</td><td class='titulos2' >Dependencia</td><td class='titulos2' >Recurso</td><td class='titulos2'>Origen</td><td class='titulos2' >Destino</td><td class='titulos2'>Finalidad Gasto</td><td class='titulos2'>Situacion de Fondos</td><td class='titulos2'>N Registro Compromiso</td><td class='titulos2'>N Registro Obligacion</td><td class='titulos2'>N pago</td><td class='titulos2'>Entidad Reciproca</td><td class='titulos2'>Compromiso con Anticipo Pactados</td><td class='titulos2'>Compromiso sin Anticipo Pactados</td><td class='titulos2'>Reversion Gastos Comprometidos</td><td class='titulos2'>Gastos Obligados</td><td class='titulos2'>Reversion Gastos Obligados</td><td class='titulos2'>Pagos</td><td class='titulos2'>Anulacion Pagos</td><td class='titulos2'>Reservas Presupuestales</td><td class='titulos2'>Cuentas por Pagar</td><td class='titulos2'>Obligaciones Por Ejecutar</td></tr>";
 
-                        $mes1 = substr($_POST[periodo], 1, 2);
-                        $mes2 = substr($_POST[periodo], 3, 2);
-                        $_POST[fecha] = '01/01/' . $vigusu;
-                        $_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+                        $mes1 = substr($_POST['periodo'], 1, 2);
+                        $mes2 = substr($_POST['periodo'], 3, 2);
+                        $_POST['fecha'] = '01/01/' . $vigusu;
+                        $_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
                         $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+                        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
                         $linkbd = conectar_bd();
@@ -985,11 +985,11 @@ ini_set('max_execution_time', 720);
                         mysql_free_result($rescta);
 
                         $i = 0;
-                        fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";EJECUCIONDEGASTOS\r\n");
+                        fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $vigusu . ";EJECUCIONDEGASTOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Dependencia;Recurso;Origen;Destino; Finalidad Gasto;Situacion de Fondos; N Registro Compromiso; N Registro Obligacion;N pago; Entidad Reciproca;Compromiso con Anticipo Pactados; Compromiso sin Anticipo Pactados;Reversion Gastos Comprometidos	;Gastos Obligados;Reversion Gastos Obligados;Pagos;Anulacion Pagos;Reservas Presupuestales;Cuentas por Pagar;Obligaciones Por Ejecutar \r\n");
                         //fputs($Descriptor1,"S;$res1; 1$mesini$mesfinal; $vigusu; PROGRAMACION DE INGRESOS; ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor1,"D; Codigo; Recurso; Origen; Destino; Situacion de Fondos; Acto Admin; Inicial; Adicion; Reduccion; Creditos; Contracredito; Aplazamientos; Desplazamientos; Definitivo\r\n");
-                        fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tEJECUCIONDEGASTOS\r\n");
+                        fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tEJECUCIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
                         for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {

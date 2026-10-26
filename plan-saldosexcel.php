@@ -67,24 +67,24 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
+for($x=0;$x<count(is_array($_POST['cuenta'] ?? null) ? $_POST['cuenta'] : []);$x++)
 {		 		
 	
-	if($_POST[tipo][$x]=='Mayor'){
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[cuenta][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST[nombre][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[fuente][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[saldos][$x]);
+	if($_POST['tipo'][$x]=='Mayor'){
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fuente'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['saldos'][$x]);
 	
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
 	$objPHPExcel->getActiveSheet()->getStyle("D$i:P$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 	$objPHPExcel-> getActiveSheet ()-> getStyle ("A$i:L$i")-> getFont()-> setBold ( true );
 	}else{
-		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[cuenta][$x]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST[nombre][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST[fuente][$x]));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST[saldos][$x]);
+		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['cuenta'][$x]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($_POST['nombre'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,utf8_encode($_POST['fuente'][$x]));
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$_POST['saldos'][$x]);
 	
 	//$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:D$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));

@@ -125,13 +125,13 @@ date_default_timezone_set("America/Bogota");
 						<td width="131" class="saludo1">Detalle Pago: </td>
 						<td><input name="nombre" type="text" value="" size="80"></td>
 
-						<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+						<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 					</tr>
 				</table>
 				<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 					<?php
 					$oculto = $_POST['oculto'];
-					if ($_POST[oculto] == 2) {
+					if ($_POST['oculto'] == 2) {
 						$linkbd = conectar_bd();
 						$sqlr = "select * from tesoegresos where id_egreso=$_POST[var1]";
 						$resp = mysql_query($sqlr, $linkbd);
@@ -144,9 +144,9 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='6 $row[0]'";
 						mysql_query($sqlr, $linkbd);
 						//********RETENCIONES
-						$sqlr = "delete from pptoretencionpago where idrecibo=$row[0] and vigencia='" . $_SESSION[vigencia] . "'";
+						$sqlr = "delete from pptoretencionpago where idrecibo=$row[0] and vigencia='" . $_SESSION['vigencia'] . "'";
 						mysql_query($sqlr, $linkbd);
-						$sqlr = "delete from pptorecibopagoppto where idrecibo=$row[0] and vigencia='" . $_SESSION[vigencia] . "'";
+						$sqlr = "delete from pptorecibopagoppto where idrecibo=$row[0] and vigencia='" . $_SESSION['vigencia'] . "'";
 						mysql_query($sqlr, $linkbd);
 
 						$sqlr = "update tesoordenpago  set estado='S' where id_orden=$op";
@@ -155,14 +155,14 @@ date_default_timezone_set("America/Bogota");
 						mysql_query($sqlr, $linkbd);
 					}
 
-					if ($_POST[oculto]) {
+					if ($_POST['oculto']) {
 						$linkbd = conectar_bd();
 						$crit1 = " ";
 						$crit2 = " ";
-						if ($_POST[numero] != "")
-							$crit1 = " and tesoegresos.id_egreso like '%" . $_POST[numero] . "%' ";
-						if ($_POST[nombre] != "")
-							$crit2 = " and tesoegresos.concepto like '%" . $_POST[nombre] . "%'  ";
+						if ($_POST['numero'] != "")
+							$crit1 = " and tesoegresos.id_egreso like '%" . $_POST['numero'] . "%' ";
+						if ($_POST['nombre'] != "")
+							$crit2 = " and tesoegresos.concepto like '%" . $_POST['nombre'] . "%'  ";
 
 
 						//sacar el consecutivo 

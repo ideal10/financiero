@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 			</script>";
     $gidcta = $_GET['idcta'];
     if (isset($_GET['filtro']))
-        $_POST[nombre] = $_GET['filtro'];
+        $_POST['nombre'] = $_GET['filtro'];
     ?>
 </head>
 
@@ -153,11 +153,11 @@ date_default_timezone_set("America/Bogota");
     </table>
     <form name="form2" method="post" action="ccp-buscacdp.php">
         <?php
-        if ($_POST[oculto] == "") {
-            $_POST[iddeshff] = 0;
-            $_POST[tabgroup1] = 1;
+        if ($_POST['oculto'] == "") {
+            $_POST['iddeshff'] = 0;
+            $_POST['tabgroup1'] = 1;
         }
-        switch ($_POST[tabgroup1]) {
+        switch ($_POST['tabgroup1']) {
             case 1:
                 $check1 = 'checked';
                 break;
@@ -174,24 +174,24 @@ date_default_timezone_set("America/Bogota");
                 <td class="titulos" colspan="9">:: Buscar .: Certificado Disponibilidad Presupuestal</td>
                 <td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
                 <input type="hidden" name="oculto" id="oculto" value="1">
-                <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+                <input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
             </tr>
             <tr>
                 <td class="saludo1">Vigencia:</td>
-                <td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this)" /></td>
+                <td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this)" /></td>
                 <td class="saludo1">Numero:</td>
-                <td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" onKeyUp="return tabular(event,this)" /></td>
+                <td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" onKeyUp="return tabular(event,this)" /></td>
                 <td class="saludo1">Fecha Inicial: </td>
-                <td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+                <td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                 <td class="saludo1">Fecha Final: </td>
-                <td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
+                <td><input type="search" name="fechafin" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
                 <td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
             </tr>
         </table>
-        <input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST[iddesh]; ?>" />
+        <input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh']; ?>" />
         <?php
-        $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-        if ($_POST[oculto] == '4') {
+        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+        if ($_POST['oculto'] == '4') {
             $sqlr = "SELECT * FROM ccpetcdp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
             $resp = mysql_query($sqlr, $linkbd);
             $row = mysql_fetch_row($resp); {
@@ -222,18 +222,18 @@ date_default_timezone_set("America/Bogota");
         $crit3 = " ";
         $crit4 = " ";
         $crit5 = " ";
-        if ($_POST[vigencia] != "") {
+        if ($_POST['vigencia'] != "") {
             $crit1 = " AND TB1.vigencia ='$_POST[vigencia]' ";
         } else {
             $crit1 = " AND TB1.vigencia ='$vigusu' ";
         }
-        if ($_POST[numero] != "") {
+        if ($_POST['numero'] != "") {
             $crit2 = " AND TB1.consvigencia like '%$_POST[numero]%' ";
         }
-        if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+        if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fecha);
             $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             $crit3 = " AND TB1.fecha between '$fechai' and '$fechaf'  ";
         }
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
                     $ntr = mysql_num_rows($resp);
 
                     $con = 1;
-                    if ($_POST[iddeshff] == 1) {
+                    if ($_POST['iddeshff'] == 1) {
                         $tff01 = 9;
                         $tff02 = 10;
                     } else {
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Objeto</td>
                                     <td class='titulos2' style='width:7%'>Fecha</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
                                     
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "
@@ -339,7 +339,7 @@ date_default_timezone_set("America/Bogota");
                     $resp = mysql_query($sqlr, $linkbd);
                     $ntr = mysql_num_rows($resp);
                     $con = 1;
-                    if ($_POST[iddeshff] == 1) {
+                    if ($_POST['iddeshff'] == 1) {
                         $tff01 = 10;
                         $tff02 = 11;
                     } else {
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
                     $resp = mysql_query($sqlr, $linkbd);
                     $ntr = mysql_num_rows($resp);
                     $con = 1;
-                    if ($_POST[iddeshff] == 1) {
+                    if ($_POST['iddeshff'] == 1) {
                         $tff01 = 10;
                         $tff02 = 11;
                     } else {
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -448,7 +448,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
     </form>
     <script>
         jQuery(function($) {
-            var user = "<?php echo $_SESSION[cedulausu]; ?>";
+            var user = "<?php echo $_SESSION['cedulausu']; ?>";
             var bloque = '';
             $.post('peticionesjquery/seleccionavigencia.php', {
                 usuario: user
@@ -477,7 +477,7 @@ date_default_timezone_set("America/Bogota");
 
             $('#cambioVigencia').change(function(event) {
                 var valor = $('#cambioVigencia').val();
-                var user = "<?php echo $_SESSION[cedulausu]; ?>";
+                var user = "<?php echo $_SESSION['cedulausu']; ?>";
                 var confirma = confirm('¿Realmente desea cambiar la vigencia?');
                 if (confirma) {
                     var anobloqueo = bloqueo.split("-");

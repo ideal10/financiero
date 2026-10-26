@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 			</script>";
 	$gidcta = $_GET['idcta'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -162,28 +162,28 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos" colspan="9">:: Buscar .: Consulta la parametrizacion de CGR - Ingresos</td>
 				<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
 				<input type="hidden" name="oculto" id="oculto" value="1">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Vigencia:</td>
-				<td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td class="saludo1">Cuenta:</td>
-				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>
-		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST[iddesh]; ?>" />
+		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh']; ?>" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
 		$crit1 = " ";
 		$crit2 = " ";
-		if ($_POST[vigencia] != "") {
+		if ($_POST['vigencia'] != "") {
 			$crit1 = " AND vigencia ='$_POST[vigencia]' ";
 		} else {
 			$crit1 = " AND vigencia ='$vigusu' ";
 		}
-		if ($_POST[numero] != "") {
+		if ($_POST['numero'] != "") {
 			$crit2 = " AND cuenta like '%$_POST[numero]%' ";
 		}
 
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 	</form>
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('¿Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

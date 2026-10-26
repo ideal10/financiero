@@ -28,14 +28,14 @@ date_default_timezone_set("America/Bogota");
 		function direccionaDocumento(row) {
 			var cell = row.getElementsByTagName("td")[1];
 			var id = cell.innerHTML;
-			var vigencia = "<?php echo vigencia_usuarios($_SESSION[cedulausu]); ?>";
+			var vigencia = "<?php echo vigencia_usuarios($_SESSION['cedulausu']); ?>";
 			window.open("ccp-cdpver.php?is=" + id + "&vig=" + vigencia);
 		}
 
 		function direccionaDocumentoRP(row) {
 			var cell = row.getElementsByTagName("td")[1];
 			var id = cell.innerHTML;
-			var vigencia = "<?php echo vigencia_usuarios($_SESSION[cedulausu]); ?>";
+			var vigencia = "<?php echo vigencia_usuarios($_SESSION['cedulausu']); ?>";
 			window.open("ccp-rpver.php?is=" + id + "&vig=" + vigencia);
 		}
 
@@ -155,27 +155,27 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="ccp-auxiliarcuentagastos.php">
 		<?php
 		$linkbd = conectar_bd();
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia] = $vigusu;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia'] = $vigusu;
 		if (isset($_GET['cod'])) {
 			if (!empty($_GET['cod'])) {
-				$_POST[cuenta] = $_GET['cod'];
-				$_POST[ncuenta] = buscacuentapres($_POST[cuenta], 2);
-				$_POST[fecha] = $_GET['fechai'];
-				$_POST[fecha2] = $_GET['fechaf'];
+				$_POST['cuenta'] = $_GET['cod'];
+				$_POST['ncuenta'] = buscacuentapres($_POST['cuenta'], 2);
+				$_POST['fecha'] = $_GET['fechai'];
+				$_POST['fecha2'] = $_GET['fechaf'];
 			}
 		}
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[0];
-				$_POST[valor2] = $row[1];
+				$_POST['valor'] = $row[0];
+				$_POST['valor2'] = $row[1];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -187,22 +187,22 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Cuenta: </td>
 				<td valign="middle"><input type="text" id="cuenta" name="cuenta" size="12" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="60" readonly> <input name="oculto" type="hidden" value="1"> <input name="valor" type="hidden" value="<?php echo $_POST[valor] ?>" readonly><input name="valor2" type="hidden" value="<?php echo $_POST[valor2] ?>" readonly>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="60" readonly> <input name="oculto" type="hidden" value="1"> <input name="valor" type="hidden" value="<?php echo $_POST['valor'] ?>" readonly><input name="valor2" type="hidden" value="<?php echo $_POST['valor2'] ?>" readonly>
 				</td>
 				<td class="saludo1">Fecha Inicial:</td>
-				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return 	tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return 	tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 				</td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" align="absmiddle" border="0" style="width:20px"></a> <input type="button" name="generar" value="Generar" onClick="validar()"> <input type="hidden" value="1" name="oculto" id="oculto">
+				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" align="absmiddle" border="0" style="width:20px"></a> <input type="button" name="generar" value="Generar" onClick="validar()"> <input type="hidden" value="1" name="oculto" id="oculto">
 				</td>
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+		if ($_POST['oculto'] == 2) {
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			$sql = "SELECT cuenta, regalias FROM pptocuentas WHERE cuenta='$_POST[cuenta]'";
 			$result = mysql_query($sql, $linkbd);
@@ -268,16 +268,16 @@ date_default_timezone_set("America/Bogota");
 		//fin validacion
 		//**** busca cuenta
 		//echo $_POST[bc]."aqui";
-		if ($_POST[bc] != 0 && $_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != 0 && $_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
 				//echo $sqlr;
-				$_POST[valor] = $row[0];
-				$_POST[valor2] = $row[1];
+				$_POST['valor'] = $row[0];
+				$_POST['valor2'] = $row[1];
 		?>
 				<script>
 					document.form2.fecha.focus();
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					despliegamodalm('visible', '1', 'Cuenta Incorrecta');
@@ -303,10 +303,10 @@ date_default_timezone_set("America/Bogota");
 			$numCuenta = "";
 			$vigencia = "";
 			$presuDefinitivo = 0.0;
-			if (isset($_POST[cuenta]))
-				$numCuenta = $_POST[cuenta];
-			if (isset($_POST[valor]))
-				$vigencia = $_POST[valor];
+			if (isset($_POST['cuenta']))
+				$numCuenta = $_POST['cuenta'];
+			if (isset($_POST['valor']))
+				$vigencia = $_POST['valor'];
 			$iter = 'zebra1';
 			$iter1 = 'zebra2';
 			echo "<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
@@ -1028,12 +1028,12 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<script>
 		jQuery(function($) {
-			var codigo = "<?php echo $_GET[cod]; ?>";
+			var codigo = "<?php echo $_GET['cod']; ?>";
 			if (codigo != null && codigo != '') {
 				$('input[name=generar]').click();
 			}
 
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -1042,7 +1042,7 @@ date_default_timezone_set("America/Bogota");
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('¿Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

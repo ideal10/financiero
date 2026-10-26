@@ -168,7 +168,7 @@ EOD;
 	$pdf->ln(1);
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
-	//while ($con<<count($_POST[balan]))
+	//while ($con<<count_safe($_POST['balan'] ?? null))
 	
     $pdf->Cell(156,6,'SE HACE RECAUDO ANTICIPADO POR LA SUMA DE '.$_POST['meses_abonados'].' MESES EN CARGO FIJO Y CONSUMO BASICO',0,0,'L',true,'',1,false,'T','C');
     $pdf->Cell(39,6,''.number_format((float)($_POST['valorTotal'] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');

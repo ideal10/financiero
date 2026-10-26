@@ -171,19 +171,19 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<?php
 	$vigencia = date(Y);
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
-		$_POST[fecha] = $fec;
-		$_POST[valoradicion] = 0;
-		$_POST[valorreduccion] = 0;
-		$_POST[valortraslados] = 0;
-		$_POST[valor] = 0;
+		$_POST['fecha'] = $fec;
+		$_POST['valoradicion'] = 0;
+		$_POST['valorreduccion'] = 0;
+		$_POST['valortraslados'] = 0;
+		$_POST['valor'] = 0;
 		$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM invevariables ORDER BY codigo Desc";
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);
-		$_POST[codigo] = $row[0] + 1;
-		if (strlen($_POST[codigo]) == 1) {
-			$_POST[codigo] = '0' . $_POST[codigo];
+		$_POST['codigo'] = $row[0] + 1;
+		if (strlen($_POST['codigo']) == 1) {
+			$_POST['codigo'] = '0' . $_POST['codigo'];
 		}
 	}
 	?>
@@ -196,15 +196,15 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:8%;">Codigo:</td>
-				<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%;" readonly /></td>
+				<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%;" readonly /></td>
 				<td class="saludo1" style="width:13%;">Nombre Variable:</td>
-				<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" /></td>
+				<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" /></td>
 				<td></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tercero:</td>
-				<td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" style="width:80%;" />&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-				<td colspan="2"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" style="width:100%;" readonly></td>
+				<td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:80%;" />&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td colspan="2"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" style="width:100%;" readonly></td>
 				<td></td>
 			</tr>
 		</table>
@@ -215,16 +215,16 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:8%;">Cuenta: </td>
 				<td style="width:12%;"><input type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%;" />&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a></td>
-				<td style="width:57.8%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta] ?>" style="width:100%;" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%;" />&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a></td>
+				<td style="width:57.8%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta'] ?>" style="width:100%;" readonly></td>
 				<td></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tipo:</td>
 				<td>
 					<select name="debcred" style="width:80%;">
-						<option value="1" <?php if ($_POST[debcred] == '1') echo "SELECTED"; ?>>Debito</option>
-						<option value="2" <?php if ($_POST[debcred] == '2') echo "SELECTED"; ?>>Credito</option>
+						<option value="1" <?php if ($_POST['debcred'] == '1') echo "SELECTED"; ?>>Debito</option>
+						<option value="2" <?php if ($_POST['debcred'] == '2') echo "SELECTED"; ?>>Credito</option>
 					</select>
 				</td>
 				<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"></td>
@@ -234,16 +234,16 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="bc" id="bc" value="0" />
 		<input type="hidden" name="bt" id="bt" value="0">
 		<?php
-		if ($_POST[bc] == '1') {
-			$nresul = buscacuenta($_POST[cuenta]);
+		if ($_POST['bc'] == '1') {
+			$nresul = buscacuenta($_POST['cuenta']);
 			if ($nresul != '') {
 				echo "<script>document.getElementById('ncuenta').value='$nresul';document.getElementById('debcred').focus();</script>";
 			} else {
 				echo "<script>document.getElementById('valfocus').value='2';despliegamodalm('visible','2','Cuenta Incorrecta');</script>";
 			}
 		}
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
 				echo "
 						<script>									
@@ -275,34 +275,34 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<input type='hidden' name='elimina' id='elimina'>
 				<?php
-				if ($_POST[oculto] == '6') {
-					$posi = $_POST[elimina];
-					unset($_POST[dcuentas][$posi]);
-					unset($_POST[dncuentas][$posi]);
-					unset($_POST[dccs][$posi]);
-					unset($_POST[dcreditos][$posi]);
-					unset($_POST[ddebitos][$posi]);
-					$_POST[dcuentas] = array_values($_POST[dcuentas]);
-					$_POST[dncuentas] = array_values($_POST[dncuentas]);
-					$_POST[dccs] = array_values($_POST[dccs]);
-					$_POST[dcreditos] = array_values($_POST[dcreditos]);
-					$_POST[ddebitos] = array_values($_POST[ddebitos]);
+				if ($_POST['oculto'] == '6') {
+					$posi = $_POST['elimina'];
+					unset($_POST['dcuentas'][$posi]);
+					unset($_POST['dncuentas'][$posi]);
+					unset($_POST['dccs'][$posi]);
+					unset($_POST['dcreditos'][$posi]);
+					unset($_POST['ddebitos'][$posi]);
+					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
+					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
+					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
 				}
-				if ($_POST[agregadet] == '1') {
+				if ($_POST['agregadet'] == '1') {
 					$cuentacred = 0;
 					$cuentadeb = 0;
 					$diferencia = 0;
-					$_POST[dcuentas][] = $_POST[cuenta];
-					$_POST[dncuentas][] = $_POST[ncuenta];
-					$_POST[dccs][] = $_POST[cc];
-					if ($_POST[debcred] == 1) {
-						$_POST[dcreditos][] = 'N';
-						$_POST[ddebitos][] = "S";
+					$_POST['dcuentas'][] = $_POST['cuenta'];
+					$_POST['dncuentas'][] = $_POST['ncuenta'];
+					$_POST['dccs'][] = $_POST['cc'];
+					if ($_POST['debcred'] == 1) {
+						$_POST['dcreditos'][] = 'N';
+						$_POST['ddebitos'][] = "S";
 					} else {
-						$_POST[dcreditos][] = 'S';
-						$_POST[ddebitos][] = "N";
+						$_POST['dcreditos'][] = 'S';
+						$_POST['ddebitos'][] = "N";
 					}
-					$_POST[agregadet] = 0;
+					$_POST['agregadet'] = 0;
 					echo "
 							<script>
 								document.form2.cuenta.select();
@@ -312,16 +312,16 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
-				$_POST[condeta] = $cdtll;
+				$cdtll = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
+				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
-								<td><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
-								<td><input name='ddebitos[]' value='" . $_POST[ddebitos][$x] . "' type='text' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
-								<td><input name='dcreditos[]' value='" . $_POST[dcreditos][$x] . "' type='text' onDblClick='llamarventanacred(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
+								<td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
+								<td><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
+								<td><input name='ddebitos[]' value='" . $_POST['ddebitos'][$x] . "' type='text' onDblClick='llamarventanadeb(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
+								<td><input name='dcreditos[]' value='" . $_POST['dcreditos'][$x] . "' type='text' onDblClick='llamarventanacred(this,$x)' class='inpnovisibles' style='width:100%;' readonly></td>
 								<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
 					$aux = $iter;
@@ -331,19 +331,19 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 				?>
 			</table>
 		</div>
-		<input type="hidden" name="condeta" id="condeta" value="<?php echo $_POST[condeta]; ?>" />
+		<input type="hidden" name="condeta" id="condeta" value="<?php echo $_POST['condeta']; ?>" />
 		<?php
-		if ($_POST[oculto] == '2') {
-			if ($_POST[nombre] != "") {
+		if ($_POST['oculto'] == '2') {
+			if ($_POST['nombre'] != "") {
 				$nr = "1";
-				$sqlr = "INSERT INTO invevariables (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST[nombre]) . "','$_POST[tercero]','S')";
+				$sqlr = "INSERT INTO invevariables (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tercero]','S')";
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: invevariables');</script>";
 				} else {
 
 					//****COMPUESTO	
-					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
-						$sqlr = "insert into invevariables_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','" . $_POST[dcuentas][$x] . "','" . $_POST[ddebitos][$x] . "','" . $_POST[dcreditos][$x] . "','S','2')";
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
+						$sqlr = "insert into invevariables_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','2')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: invevariables_det');</script>";
 						} else {

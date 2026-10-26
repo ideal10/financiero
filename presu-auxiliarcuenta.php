@@ -76,20 +76,20 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" action="presu-auxiliarcuenta.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia] = $vigusu;
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia'] = $vigusu;
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[0];
-				$_POST[valor2] = $row[1];
+				$_POST['valor'] = $row[0];
+				$_POST['valor2'] = $row[1];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -101,27 +101,27 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Cuenta: </td>
 				<td valign="middle"><input type="text" id="cuenta" name="cuenta" size="8" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="65" readonly> <input name="oculto" type="hidden" value="1"> <input name="valor" type="hidden" value="<?php echo $_POST[valor] ?>" readonly><input name="valor2" type="hidden" value="<?php echo $_POST[valor2] ?>" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentasppto-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="367"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="65" readonly> <input name="oculto" type="hidden" value="1"> <input name="valor" type="hidden" value="<?php echo $_POST['valor'] ?>" readonly><input name="valor2" type="hidden" value="<?php echo $_POST['valor2'] ?>" readonly></td>
 				<td class="saludo1">Fecha Inicial:</td>
-				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"> </td>
+				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"> </td>
 			</tr>
 		</table>
 		<?php
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
 				//echo $sqlr;
-				$_POST[valor] = $row[0];
-				$_POST[valor2] = $row[1];
+				$_POST['valor'] = $row[0];
+				$_POST['valor2'] = $row[1];
 
 		?>
 				<script>
@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -146,8 +146,8 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
-				$_POST[tiporec] = array();
+			if ($_POST['oculto']) {
+				$_POST['tiporec'] = array();
 				//		$_POST[valrec]=array();
 				$tots = 0;
 				$sumad = 0;
@@ -162,9 +162,9 @@ date_default_timezone_set("America/Bogota");
 				$cxp = 0;
 				$pagos = 0;
 
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$ti=substr($_POST[cuenta],0,1);
 				$ti = 1;
@@ -188,13 +188,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 1 
           AND pptocomprobante_cab.tipo_comp = 1 		  
-          AND pptocomprobante_det.cuenta = '" . $_POST[cuenta] . "' 		 
+          AND pptocomprobante_det.cuenta = '" . $_POST['cuenta'] . "' 		 
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				// echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -225,13 +225,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 2 
           AND pptocomprobante_cab.tipo_comp = 2 		  
-          AND pptocomprobante_det.cuenta = '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta = '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				// echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -262,13 +262,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 3 
           AND pptocomprobante_cab.tipo_comp = 3 		  
-          AND pptocomprobante_det.cuenta = '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta = '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				// echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -300,13 +300,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 5 
           AND pptocomprobante_cab.tipo_comp = 5 		  
-          AND pptocomprobante_det.cuenta LIKE '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta LIKE '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				//echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -338,13 +338,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		  and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 6 
           AND pptocomprobante_cab.tipo_comp = 6 		  
-          AND pptocomprobante_det.cuenta LIKE '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta LIKE '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				//echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -375,13 +375,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
           AND pptocomprobante_det.tipo_comp = 7 
           AND pptocomprobante_cab.tipo_comp = 7 		  
-          AND pptocomprobante_det.cuenta LIKE '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta LIKE '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				//echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -414,13 +414,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
 			  AND pptocomprobante_cab.tipo_comp = pptotipo_comprobante.codigo
          AND (pptotipo_comprobante.tipo = 'C')			  
-          AND pptocomprobante_det.cuenta LIKE '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta LIKE '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				//echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);
@@ -450,13 +450,13 @@ date_default_timezone_set("America/Bogota");
           AND (   pptocomprobante_det.valdebito > 0
           OR pptocomprobante_det.valcredito > 0)			   
 		   AND
-		   (pptocomprobante_cab.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_cab.VIGENCIA=" . $_POST[valor2] . ")
-		  and(pptocomprobante_det.VIGENCIA=" . $_POST[valor] . " or pptocomprobante_det.VIGENCIA=" . $_POST[valor2] . ")
+		   (pptocomprobante_cab.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_cab.VIGENCIA=" . $_POST['valor2'] . ")
+		  and(pptocomprobante_det.VIGENCIA=" . $_POST['valor'] . " or pptocomprobante_det.VIGENCIA=" . $_POST['valor2'] . ")
 		   and pptocomprobante_cab.VIGENCIA=pptocomprobante_det.VIGENCIA
 		    AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
 			  AND pptocomprobante_cab.tipo_comp = pptotipo_comprobante.codigo
          AND (pptotipo_comprobante.tipo = 'G' or pptotipo_comprobante.tipo = 'D')			  
-          AND pptocomprobante_det.cuenta LIKE '" . $_POST[cuenta] . "' 		  
+          AND pptocomprobante_det.cuenta LIKE '" . $_POST['cuenta'] . "' 		  
    ORDER BY pptocomprobante_cab.fecha,pptocomprobante_det.tipo_comp, pptocomprobante_cab.numerotipo,pptocomprobante_det.cuenta";
 				//echo "<br>".$sqlr3;
 				$res = mysql_query($sqlr3, $linkbd);

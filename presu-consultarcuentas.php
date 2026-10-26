@@ -103,13 +103,13 @@ date_default_timezone_set("America/Bogota");
     <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
       <?php
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
         $crit1 = " ";
         $crit2 = " ";
-        if ($_POST[nombre] != "")
-          $crit1 = " where pptosideforigen.nombre like '%" . $_POST[nombre] . "%' ";
-        if ($_POST[documento] != "")
+        if ($_POST['nombre'] != "")
+          $crit1 = " where pptosideforigen.nombre like '%" . $_POST['nombre'] . "%' ";
+        if ($_POST['documento'] != "")
           $crit2 = " where pptosideforigen.codigo like '%$_POST[documento]%' ";
         //sacar el consecutivo 
         //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";

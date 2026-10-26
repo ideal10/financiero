@@ -55,22 +55,22 @@ require 'funciones.inc';
         </table>
         <?php
         //inicializa entrada controller
-        $tipoMovimiento = new EntradaController(@$_POST[tipomov]);
+        $tipoMovimiento = new EntradaController(@$_POST['tipomov']);
         $tipoMovimiento->inicializar();
-        @$_POST[tipomov] = $tipoMovimiento->tipoMovimiento;
+        @$_POST['tipomov'] = $tipoMovimiento->tipoMovimiento;
 
         //SE LLAMA LA CLASE TipoMovimientoController Y SE GENERA LOS TIPOS DE ENTRADA SEGUN EL TIPO DE MOVIMIENTO
-        $tipoEntrada = new TipoMovimientoController(@$_POST[tipomov]);
+        $tipoEntrada = new TipoMovimientoController(@$_POST['tipomov']);
         $tipoEntrada->generarTiposDeEntrada();
         $tipoEntradaTabla = $tipoEntrada->tipoMov;
 
         //se instancia la clase que genera el CRUD para almginventario1
         $almginventario = new AlmginventarioController();
         //si el consecutivo y el tipo de entrada no exite, se hace el llamado al metodo generarConsecutivo
-        if (@$_POST[numero] == '' && @$_POST[tipoentra] != '') {
+        if (@$_POST['numero'] == '' && @$_POST['tipoentra'] != '') {
             //Generar consecutivo
-            $almginventario->generarConsecutivo(@$_POST[tipomov], @$_POST[tipoentra]);
-            @$_POST[numero] = $almginventario->consecutivo + 1;
+            $almginventario->generarConsecutivo(@$_POST['tipomov'], @$_POST['tipoentra']);
+            @$_POST['numero'] = $almginventario->consecutivo + 1;
         }
 
         ?>
@@ -80,12 +80,12 @@ require 'funciones.inc';
                 <td style="width:15%">
                     <select name="tipomov" id="tipomov" onChange="document.form2.submit()" style="width:100%;">
                         <option value="-1">Seleccione ....</option>
-                        <option value="1" <?php if (@$_POST[tipomov] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
-                        <option value="3" <?php if (@$_POST[tipomov] == '3') echo "SELECTED"; ?>>2 - Reversi&oacute;n de Entrada</option>
+                        <option value="1" <?php if (@$_POST['tipomov'] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
+                        <option value="3" <?php if (@$_POST['tipomov'] == '3') echo "SELECTED"; ?>>2 - Reversi&oacute;n de Entrada</option>
                     </select>
                 </td>
                 <?php
-                if (@$_POST[tipomov] == 1) {
+                if (@$_POST['tipomov'] == 1) {
                 ?>
                     <td class="saludo1" style="width:10%">Tipo Entrada:</td>
                     <td style="width:15%">
@@ -93,7 +93,7 @@ require 'funciones.inc';
                             <option value="-1">..Seleccione</option>
                             <?php
                             for ($x = 0; $x < count(is_array($tipoEntradaTabla ?? null) ? $tipoEntradaTabla : []); $x++) {
-                                if ($tipoEntradaTabla[$x]['codigo'] == @$_POST[tipoentra]) {
+                                if ($tipoEntradaTabla[$x]['codigo'] == @$_POST['tipoentra']) {
                                     echo "<option value='" . $tipoEntradaTabla[$x]['codigo'] . "' SELECTED>" . $tipoEntradaTabla[$x]['tipom'] . "" . $tipoEntradaTabla[$x]['codigo'] . " - " . $tipoEntradaTabla[$x]['nombre'] . "</option>";
                                 } else {
                                     echo "<option value='" . $tipoEntradaTabla[$x]['codigo'] . "'>" . $tipoEntradaTabla[$x]['tipom'] . "" . $tipoEntradaTabla[$x]['codigo'] . " - " . $tipoEntradaTabla[$x]['nombre'] . "</option>";
@@ -104,11 +104,11 @@ require 'funciones.inc';
                     </td>
                     <td class="saludo1" style="10%">Consecutivo:</td>
                     <td style="width:5%">
-                        <input type="text" id="numero" name="numero" style="width:60%; text-align:center" value="<?php echo @$_POST[numero] ?>" readonly>
+                        <input type="text" id="numero" name="numero" style="width:60%; text-align:center" value="<?php echo @$_POST['numero'] ?>" readonly>
                     </td>
                     <td class="saludo1" style="width:10%;">Fecha Registro:</td>
                     <td style="width:10%">
-                        <input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo @$_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 100%" />&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" />
+                        <input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo @$_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 100%" />&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" />
                     </td>
                     <td style="width:20%"></td>
                 <?php
@@ -118,7 +118,7 @@ require 'funciones.inc';
             <tr>
                 <td class="saludo1">Descripci&oacute;n:</td>
                 <td colspan="7">
-                    <textarea name="nombre" rows="2" style="width:100%;"><?php echo @$_POST[nombre] ?></textarea>
+                    <textarea name="nombre" rows="2" style="width:100%;"><?php echo @$_POST['nombre'] ?></textarea>
                 </td>
             </tr>
         </table>
@@ -127,7 +127,7 @@ require 'funciones.inc';
                 <td colspan="2" class='titulos2'>Gesti&oacute;n Inventario - Entrada</td>
             </tr>
             <?php
-            switch (@$_POST[tipoentra]) {
+            switch (@$_POST['tipoentra']) {
                 case '01':
             ?>
                     <tr>

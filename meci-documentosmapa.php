@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
         $procesos[$row[0]][3] = $row[3];
         $procesos[$row[0]][4] = $row[4];
       }
-      $_POST[codigo] = $mx + 1;
+      $_POST['codigo'] = $mx + 1;
       ?>
       <table class="inicio">
         <tr>

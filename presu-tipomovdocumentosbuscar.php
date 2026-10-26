@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
 	$gidcta = $_GET['idcta'];
 	$gidcta1 = $_GET['idcta1'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -128,30 +128,30 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<?php
-	if ($_GET[numpag] != "") {
-		$oculto = $_POST[oculto];
+	if ($_GET['numpag'] != "") {
+		$oculto = $_POST['oculto'];
 		if ($oculto != 2) {
-			$_POST[numres] = $_GET[limreg];
-			$_POST[numpos] = $_GET[limreg] * ($_GET[numpag] - 1);
-			$_POST[nummul] = $_GET[numpag] - 1;
+			$_POST['numres'] = $_GET['limreg'];
+			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+			$_POST['nummul'] = $_GET['numpag'] - 1;
 		}
 	} else {
-		if ($_POST[nummul] == "") {
-			$_POST[numres] = 10;
-			$_POST[numpos] = 0;
-			$_POST[nummul] = 0;
+		if ($_POST['nummul'] == "") {
+			$_POST['numres'] = 10;
+			$_POST['numpos'] = 0;
+			$_POST['nummul'] = 0;
 		}
 	}
 	?>
 	<form name="form2" method="post" action="presu-tipomovdocumentosbuscar.php">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[cambioestado] = "";
-			$_POST[nocambioestado] = "";
+		if ($_POST['oculto'] == "") {
+			$_POST['cambioestado'] = "";
+			$_POST['nocambioestado'] = "";
 		}
 		//*****************************************************************
-		if ($_POST[cambioestado] != "") {
-			if ($_POST[cambioestado] == "1") {
+		if ($_POST['cambioestado'] != "") {
+			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE tipo_movdocumentos SET estado='S'";
 				mysql_fetch_row(mysql_query($sqlr, $linkbd));
 			} else {
@@ -161,11 +161,11 @@ date_default_timezone_set("America/Bogota");
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
 		//*****************************************************************
-		if ($_POST[nocambioestado] != "") {
-			if ($_POST[nocambioestado] == "1") {
-				$_POST[lswitch1][$_POST[idestado]] = 1;
+		if ($_POST['nocambioestado'] != "") {
+			if ($_POST['nocambioestado'] == "1") {
+				$_POST['lswitch1'][$_POST['idestado']] = 1;
 			} else {
-				$_POST[lswitch1][$_POST[idestado]] = 0;
+				$_POST['lswitch1'][$_POST['idestado']] = 0;
 			}
 			echo "<script>document.form2.nocambioestado.value=''</script>";
 		}
@@ -178,20 +178,20 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td style="width:3.5cm" class="saludo1">:. C&oacute;digo:</td>
 				<td style="width:80%">
-					<input name="nombre" type="text" style="width:20%" value="<?php echo $_POST[nombre]; ?>">
+					<input name="nombre" type="text" style="width:20%" value="<?php echo $_POST['nombre']; ?>">
 					<input name="oculto" id="oculto" type="hidden" value="1">
 				</td>
 				<td style="width:7%"></td>
 			</tr>
 		</table>
-		<input type="hidden" name="iddel" id="iddel" value="<?php echo $_POST[iddel] ?>" />
-		<input type="hidden" name="ocudel" id="ocudel" value="<?php echo $_POST[ocudel] ?>" />
-		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado]; ?>" />
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado]; ?>" />
-		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado]; ?>" />
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="iddel" id="iddel" value="<?php echo $_POST['iddel'] ?>" />
+		<input type="hidden" name="ocudel" id="ocudel" value="<?php echo $_POST['ocudel'] ?>" />
+		<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado']; ?>" />
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado']; ?>" />
+		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado']; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantallac5" style="height:69.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
 			// if($_POST['ocudel']=="1")//Eliminar Clase Contrato
@@ -203,29 +203,29 @@ date_default_timezone_set("America/Bogota");
 			// }
 			$contad = 0;
 			$crit1 = "";
-			if ($_POST[nombre] != "")
+			if ($_POST['nombre'] != "")
 				$crit1 = "and concat_ws(' ', id, codigo) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT * FROM tipo_movdocumentos where estado='S' and modulo='3'";
 			$resp = mysql_query($sqlr, $linkbd);
-			$_POST[numtop] = mysql_num_rows($resp);
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = mysql_num_rows($resp);
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
-			if ($_POST[numres] != "-1") {
+			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 			}
 			$sqlr = "SELECT * FROM tipo_movdocumentos where estado='S' and modulo='3'" . $cond2;
 			$resp = mysql_query($sqlr, $linkbd);
 			$con = 1;
-			$numcontrol = $_POST[nummul] + 1;
-			if (($nuncilumnas == $numcontrol) || ($_POST[numres] == "-1")) {
+			$numcontrol = $_POST['nummul'] + 1;
+			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
 			} else {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST[numpos] == 0) || ($_POST[numres] == "-1")) {
+			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -239,32 +239,32 @@ date_default_timezone_set("America/Bogota");
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 										<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 										<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 										<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 										<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
 										<option value='-1'";
-			if ($_POST[renumres] == '-1') {
+			if ($_POST['renumres'] == '-1') {
 				echo 'selected';
 			}
 			echo ">Todos</option>
@@ -283,15 +283,15 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$filas = 1;
 			while ($row = mysql_fetch_row($resp)) {
-				$con2 = $con + $_POST[numpos];
+				$con2 = $con + $_POST['numpos'];
 				if ($row[3] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";
-					$_POST[lswitch1][$row[0]] = 0;
+					$_POST['lswitch1'][$row[0]] = 0;
 				} else {
 					$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 					$coloracti = "#C00";
-					$_POST[lswitch1][$row[0]] = 1;
+					$_POST['lswitch1'][$row[0]] = 1;
 				}
 				if ($gidcta != "") {
 					if ($gidcta == $row[0] && $gidcta1 == $row[1]) {
@@ -305,14 +305,14 @@ date_default_timezone_set("America/Bogota");
 				$idcta = "'" . $row[0] . "'";
 				$idcta1 = "'" . $row[1] . "'";
 				$numfil = "'" . $filas . "'";
-				$filtro = "'" . $_POST[nombre] . "'";
+				$filtro = "'" . $_POST['nombre'] . "'";
 				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $idcta1, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[0]</td>
 								<td>$row[1]</td>
 								<td>$row[2]</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								<td><input type='range' name='lswitch1[]' value='" . $_POST[lswitch1][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"" . $_POST[lswitch1][$row[0]] . "\")' /></td>";
+								<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"" . $_POST['lswitch1'][$row[0]] . "\")' /></td>";
 				echo "<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 										<img src='imagenes/lupa02.png' style='width:18px' title='Editar'>
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

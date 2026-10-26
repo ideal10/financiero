@@ -140,11 +140,11 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:10%">Fecha Inicial: </td>
 				<td style="width:15%">
-					<input name="fechaini" type="date" id="fechaini" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" style="width:70%">
+					<input name="fechaini" type="date" id="fechaini" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" style="width:70%">
 				</td>
 				<td class="saludo1" style="width:10%">Fecha Final: </td>
 				<td style="width:15%">
-					<input name="fechafin" type="date" id="fechafin" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this)" style="width:70%">
+					<input name="fechafin" type="date" id="fechafin" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this)" style="width:70%">
 				</td>
 
 				<td style="width:13%">
@@ -158,12 +158,12 @@ date_default_timezone_set("America/Bogota");
 
 		<div class="subpantallac5" style="height:67%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
-				if (($_POST[fechaini] != "") && ($_POST[fechafin] != "")) {
+			if ($_POST['oculto']) {
+				if (($_POST['fechaini'] != "") && ($_POST['fechafin'] != "")) {
 					$crit1 = "";
-					if ($_POST[estado] != "-1")
+					if ($_POST['estado'] != "-1")
 						$crit1 = " AND estado='$_POST[estado]'";
 					//$sqlr="SELECT pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, pptocomprobante_cab.vigencia, pptotipo_comprobante.nombre FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='6'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
 					$sqlr = "SELECT pptocdp.consvigencia, pptocdp.fecha, pptocdp.objeto, pptocdp.vigencia, pptocdp.estado, pptocdp.tipo_mov FROM pptocdp WHERE pptocdp.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocdp.fecha, pptocdp.consvigencia";

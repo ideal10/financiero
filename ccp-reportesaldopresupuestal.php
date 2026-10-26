@@ -122,12 +122,12 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="ccp-reportesaldopresupuestal.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				/* $linkbd=conectar_bd();
 			  $sqlr="select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=". $vigusu;
 			  $res=mysql_query($sqlr,$linkbd);
@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 			  $_POST[valor]=$row[5];		  
 			  $_POST[valor2]=$row[5];	*/
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -146,31 +146,31 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
-				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
+				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
 				<td style="width=2%" class="saludo1">Ver: </td>
 				<td style="width=15%">
 					<select name="vereg" id="vereg">
-						<option value="1" <?php if ($_POST[vereg] == '1') echo 'selected="selected"'; ?>>TODOS</option>
-						<option value="2" <?php if ($_POST[vereg] == '2') echo 'selected="selected"'; ?>>SGR</option>
+						<option value="1" <?php if ($_POST['vereg'] == '1') echo 'selected="selected"'; ?>>TODOS</option>
+						<option value="2" <?php if ($_POST['vereg'] == '2') echo 'selected="selected"'; ?>>SGR</option>
 					</select>
 				</td>
 				<td width="5%">
 					<input type="button" name="generar" value="Generar" onClick="validar()">
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 				</td>
 				<td width="33%"></td>
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+		if ($_POST['oculto'] == 2) {
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
-			if ($_POST[vereg] == '1') {
+			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 0;
 					echo "<script>despliegamodalm('visible','1','El Presupuesto General SOLO Aplica para Una Vigencia');</script>";
 				}
-			} elseif ($_POST[vereg] == '2') {
+			} elseif ($_POST['vereg'] == '2') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -226,10 +226,10 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				/*$linkbd=conectar_bd();
 				$sqlr="select *from pptocuentas where cuenta=$_POST[cuenta] and vigencia=$vigusu";
 				$res=mysql_query($sqlr,$linkbd);
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 		?>
 		<table>
 			<?php
-			if ($_POST[vereg] == '2') {
+			if ($_POST['vereg'] == '2') {
 
 				$sq = "select vigencia from pptocuentas where regalias='S'";
 				$r = mysql_query($sq, $linkbd);
@@ -267,12 +267,12 @@ date_default_timezone_set("America/Bogota");
 			?>
 		</table>
 		<?php
-		if ($_POST[oculto] == 3) {
+		if ($_POST['oculto'] == 3) {
 		?>
 			<div class="subpantallap" style="height:66.6%; width:99.6%; ">
 
 				<?php
-				$_POST[vigencia] = $_SESSION[vigencia];
+				$_POST['vigencia'] = $_SESSION['vigencia'];
 				$var1 = array();
 				$var2 = array();
 				$var3 = array();
@@ -289,26 +289,26 @@ date_default_timezone_set("America/Bogota");
 				$var14 = array();
 				$var15 = array();
 				$var16 = array();
-				$_POST[cuenta] = array();
-				$_POST[nombre] = array();
-				$_POST[pid] = array();
-				$_POST[pic] = array();
-				$_POST[adc] = array();
-				$_POST[red] = array();
-				$_POST[cred] = array();
-				$_POST[contra] = array();
-				$_POST[ppto] = array();
-				$_POST[cdpd] = array();
-				$_POST[cdpc] = array();
-				$_POST[rpd] = array();
-				$_POST[rpc] = array();
-				$_POST[cxpd] = array();
-				$_POST[cxpc] = array();
-				$_POST[cxp] = array();
-				$_POST[egd] = array();
-				$_POST[egc] = array();
-				$_POST[cee] = array();
-				$_POST[saldos] = array();
+				$_POST['cuenta'] = array();
+				$_POST['nombre'] = array();
+				$_POST['pid'] = array();
+				$_POST['pic'] = array();
+				$_POST['adc'] = array();
+				$_POST['red'] = array();
+				$_POST['cred'] = array();
+				$_POST['contra'] = array();
+				$_POST['ppto'] = array();
+				$_POST['cdpd'] = array();
+				$_POST['cdpc'] = array();
+				$_POST['rpd'] = array();
+				$_POST['rpc'] = array();
+				$_POST['cxpd'] = array();
+				$_POST['cxpc'] = array();
+				$_POST['cxp'] = array();
+				$_POST['egd'] = array();
+				$_POST['egc'] = array();
+				$_POST['cee'] = array();
+				$_POST['saldos'] = array();
 
 				$c1 = array();
 				$c2 = array();
@@ -357,12 +357,12 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			
 			";
-				$fech1 = split("/", $_POST[fecha]);
-				$fech2 = split("/", $_POST[fecha2]);
+				$fech1 = split("/", $_POST['fecha']);
+				$fech2 = split("/", $_POST['fecha2']);
 				$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 				$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 				//--CUENTAS
-				if ($_POST[vereg] == '2') {
+				if ($_POST['vereg'] == '2') {
 					$sq = "select vigencia,vigenciaf from pptocuentas where regalias='S' and (vigencia=$vigusu or vigenciaf=$vigusu)";
 					$r = mysql_query($sq, $linkbd);
 					$row = mysql_fetch_array($r);
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select cuenta,nombre,tipo, sideforigen,regalias from pptocuentas where (cuenta like '2%' or cuenta like '3%' or cuenta like '4%' or cuenta like '5%' or cuenta like 'R%') and regalias='N' $vigusu order by cuenta asc";
 				}
 				// echo $sqlr;
-				$vigusu = "and p1.vigencia=" . $_POST[vigencia] . "";
+				$vigusu = "and p1.vigencia=" . $_POST['vigencia'] . "";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
 					$var1[] = $row[0];
@@ -443,8 +443,8 @@ date_default_timezone_set("America/Bogota");
 				$s1 = $s2 = $s3 = $s4 = $s5 = $s6 = $s7 = $s8 = $s9 = $s10 = $s11 = $s12 = 0;
 				$totalsaldos = 0;
 				for ($x = 0; $x < count(is_array($var1 ?? null) ? $var1 : []); $x++) {
-					$_POST[cuenta][] = $var1[$x];
-					$_POST[nombre][] = $var2[$x];
+					$_POST['cuenta'][] = $var1[$x];
+					$_POST['nombre'][] = $var2[$x];
 					if ($tipo[$x] == 'Mayor') {
 						$s = "style='font-weight:bold; font-size:9px;'";
 					} else {
@@ -460,8 +460,8 @@ date_default_timezone_set("America/Bogota");
 						$rr = mysql_fetch_row($resr);
 						$s1 = $var3[$cont1];
 						$s2 = $var4[$cont1] - $rr[0];
-						$_POST[pid][] = $var3[$cont1];
-						$_POST[pic][] = $var4[$cont1] - $rr[0];
+						$_POST['pid'][] = $var3[$cont1];
+						$_POST['pic'][] = $var4[$cont1] - $rr[0];
 						$cont1 += 1;
 					} else {
 						$sqlrr = "select sum(valdebito) from pptocomprobante_det p1 where tipo_comp=1 and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 $vigusu";
@@ -479,12 +479,12 @@ date_default_timezone_set("America/Bogota");
 						}
 						$s1 = $row[0];
 						$s2 = $row[1] - $rr[0];
-						$_POST[pid][] = $row[0];
-						$_POST[pic][] = $row[1] - $rr[0];
+						$_POST['pid'][] = $row[0];
+						$_POST['pic'][] = $row[1] - $rr[0];
 					}
 					if ($var1[$x] == $c2[$cont2]) {
 						$s3 = $var5[$cont2];
-						$_POST[adc][] = $var5[$cont2];
+						$_POST['adc'][] = $var5[$cont2];
 						$cont2 += 1;
 					} else {
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=2 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4)";
@@ -494,10 +494,10 @@ date_default_timezone_set("America/Bogota");
 							$row[0] = 0;
 						}
 						$s3 = $row[0];
-						$_POST[adc][] = $row[0];
+						$_POST['adc'][] = $row[0];
 					}
 					if ($var1[$x] == $c3[$cont3]) {
-						$_POST[red][] = $var6[$cont3];
+						$_POST['red'][] = $var6[$cont3];
 						$s4 = $var6[$cont3];
 						$cont3 += 1;
 					} else {
@@ -507,12 +507,12 @@ date_default_timezone_set("America/Bogota");
 						if ($row[1] == 0) {
 							$row[1] = 0;
 						}
-						$_POST[red][] = $row[1];
+						$_POST['red'][] = $row[1];
 						$s4 == $row[1];
 					}
 					if ($var15[$x] == $c8[$cont8]) {
-						$_POST[cred][] = $var15[$cont8];
-						$_POST[contra][] = $var16[$cont8];
+						$_POST['cred'][] = $var15[$cont8];
+						$_POST['contra'][] = $var16[$cont8];
 						$cont8 += 1;
 					} else {
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=5 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado=1 $vigusu";
@@ -522,13 +522,13 @@ date_default_timezone_set("America/Bogota");
 						if ($row[0] == 0) {
 							$row[0] = 0;
 						}
-						$_POST[cred][] = $row[0];
-						$_POST[contra][] = $row[1];
+						$_POST['cred'][] = $row[0];
+						$_POST['contra'][] = $row[1];
 					}
-					$pptodef = $_POST[pid][$x] + $_POST[adc][$x] - $_POST[red][$x] + $_POST[cred][$x] - $_POST[contra][$x];
-					$pptocre = $_POST[pic][$x];
+					$pptodef = $_POST['pid'][$x] + $_POST['adc'][$x] - $_POST['red'][$x] + $_POST['cred'][$x] - $_POST['contra'][$x];
+					$pptocre = $_POST['pic'][$x];
 					$pptodif = $pptodef - $pptocre;
-					$_POST[ppto][] = $pptodef;
+					$_POST['ppto'][] = $pptodef;
 					echo "<td>" . number_format($pptodef, 2, ",", ".") . "</td>";
 					if ($pptodif < 0) {
 						echo "<td bgcolor='#EE5D64'>" . number_format($pptodif, 2, ",", ".") . "</td>";
@@ -552,15 +552,15 @@ date_default_timezone_set("America/Bogota");
 					if ($row[1] == 0) {
 						$row[1] = 0;
 					}
-					if (($row[0] - $rr[1]) > $_POST[ppto][$x] or ($row[0] - $rr[1]) > $_POST[pic][$x]) {
+					if (($row[0] - $rr[1]) > $_POST['ppto'][$x] or ($row[0] - $rr[1]) > $_POST['pic'][$x]) {
 						echo "<td bgcolor='#FA901F'>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					} else {
 						echo "<td>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					}
 					echo "<td>" . number_format(($row[1] - $rr[0]), 2, ",", ".") . "</td>";
-					$_POST[cdpd][] = ($row[0] - $rr[1]);
-					$_POST[cdpc][] = ($row[1] - $rr[0]);
-					$difcdp = $_POST[cdpd][$x] - $_POST[cdpc][$x];
+					$_POST['cdpd'][] = ($row[0] - $rr[1]);
+					$_POST['cdpc'][] = ($row[1] - $rr[0]);
+					$difcdp = $_POST['cdpd'][$x] - $_POST['cdpc'][$x];
 					if ($difcdp < 0) {
 						echo "<td bgcolor='#EE5D64'>" . number_format($difcdp, 2, ",", ".") . "</td>";
 					} else {
@@ -580,16 +580,16 @@ date_default_timezone_set("America/Bogota");
 					if ($row[1] == 0) {
 						$row[1] = 0;
 					}
-					if (($row[0] - $rr[1]) > $_POST[cdpd][$x] or ($row[0] - $rr[1]) > $_POST[cdpc][$x]) {
+					if (($row[0] - $rr[1]) > $_POST['cdpd'][$x] or ($row[0] - $rr[1]) > $_POST['cdpc'][$x]) {
 						echo "<td bgcolor='#FA901F'>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					} else {
 						echo "<td>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					}
 					echo "<td>" . number_format(($row[1] - $rr[0]), 2, ",", ".") . "</td>";
 
-					$_POST[rpd][] = $row[0] - $rr[1];
-					$_POST[rpc][] = $row[1] - $rr[0];
-					$difrp = $_POST[rpd][$x] - $_POST[rpc][$x];
+					$_POST['rpd'][] = $row[0] - $rr[1];
+					$_POST['rpc'][] = $row[1] - $rr[0];
+					$difrp = $_POST['rpd'][$x] - $_POST['rpc'][$x];
 					if ($difrp < 0) {
 						echo "<td bgcolor='#EE5D64'>" . number_format($difrp, 2, ",", ".") . "</td>";
 					} else {
@@ -608,15 +608,15 @@ date_default_timezone_set("America/Bogota");
 					if ($row[1] == 0) {
 						$row[1] = 0;
 					}
-					if (($row[0] - $rr[1]) > $_POST[rpd][$x] or ($row[0] - $rr[1]) > $_POST[rpc][$x]) {
+					if (($row[0] - $rr[1]) > $_POST['rpd'][$x] or ($row[0] - $rr[1]) > $_POST['rpc'][$x]) {
 						echo "<td bgcolor='#FA901F'>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					} else {
 						echo "<td>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					}
 					echo "<td>" . number_format(($row[1] - $rr[0]), 2, ",", ".") . "</td>";
-					$_POST[cxpd][] = ($row[0] - $rr[1]);
-					$_POST[cxpc][] = ($row[1] - $rr[1]);
-					$difcxp = $_POST[cxpd][$x] - $_POST[cxpc][$x];
+					$_POST['cxpd'][] = ($row[0] - $rr[1]);
+					$_POST['cxpc'][] = ($row[1] - $rr[1]);
+					$difcxp = $_POST['cxpd'][$x] - $_POST['cxpc'][$x];
 					if ($difcxp < 0) {
 						echo "<td bgcolor='#EE5D64'>" . number_format($difcxp, 2, ",", ".") . "</td>";
 					} else {
@@ -636,15 +636,15 @@ date_default_timezone_set("America/Bogota");
 					if ($row[1] == 0) {
 						$row[1] = 0;
 					}
-					if (($row[0] - $rr[1]) > $_POST[cxpd][$x] or ($row[0] - $rr[1]) > $_POST[cxpc][$x]) {
+					if (($row[0] - $rr[1]) > $_POST['cxpd'][$x] or ($row[0] - $rr[1]) > $_POST['cxpc'][$x]) {
 						echo "<td bgcolor='#FA901F'>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					} else {
 						echo "<td>" . number_format(($row[0] - $rr[1]), 2, ",", ".") . "</td>";
 					}
 					echo "<td>" . number_format(($row[1] - $rr[0]), 2, ",", ".") . "</td>";
-					$_POST[egd][] = ($row[0] - $rr[1]);
-					$_POST[egc][] = ($row[1] - $rr[0]);
-					$difeg = $_POST[egd][$x] - $_POST[egc][$x];
+					$_POST['egd'][] = ($row[0] - $rr[1]);
+					$_POST['egc'][] = ($row[1] - $rr[0]);
+					$difeg = $_POST['egd'][$x] - $_POST['egc'][$x];
 
 					if ($difeg < 0) {
 						echo "<td bgcolor='#EE5D64'>" . number_format($difeg, 2, ",", ".") . "</td>";
@@ -666,26 +666,26 @@ date_default_timezone_set("America/Bogota");
 					$iter = $iter2;
 					$iter2 = $aux;
 					echo "
-				<input type='hidden' name='cuenta[]' id='cuenta[]' value='" . $_POST[cuenta][$x] . "'>
-				<input type='hidden' name='nombre[]' id='nombre[]' value='" . $_POST[nombre][$x] . "'>
-				<input type='hidden' name='pid[]' id='pid[]' value='" . $_POST[pid][$x] . "'>
-				<input type='hidden' name='pic[]' id='pic[]' value='" . $_POST[pic][$x] . "'>
-				<input type='hidden' name='adc[]' id='adc[]' value='" . $_POST[adc][$x] . "'>
-				<input type='hidden' name='red[]' id='red[]' value='" . $_POST[red][$x] . "'>
-				<input type='hidden' name='cdpd[]' id='cdpd[]' value='" . $_POST[cdpd][$x] . "'>
-				<input type='hidden' name='cdpc[]' id='cdpc[]' value='" . $_POST[cdpc][$x] . "'>
-				<input type='hidden' name='rpd[]' id='rpd[]' value='" . $_POST[rpd][$x] . "'>
-				<input type='hidden' name='rpc[]' id='rpc[]' value='" . $_POST[rpc][$x] . "'>
-				<input type='hidden' name='cxpd[]' id='cxpd[]' value='" . $_POST[cxpd][$x] . "'>
-				<input type='hidden' name='cxpc[]' id='cxpc[]' value='" . $_POST[cxpc][$x] . "'>
-				<input type='hidden' name='egd[]' id='egd[]' value='" . $_POST[egd][$x] . "'>
-				<input type='hidden' name='egc[]' id='egc[]' value='" . $_POST[egc][$x] . "'>
-				<input type='hidden' name='saldos[]' id='saldos[]' value='" . $_POST[saldos][$x] . "'>
-				<input type='hidden' name='cred[]' id='cred[]' value='" . $_POST[cred][$x] . "'>
-				<input type='hidden' name='contra[]' id='contra[]' value='" . $_POST[contra][$x] . "'>
-				<input type='hidden' name='contra[]' id='contra[]' value='" . $_POST[ppto][$x] . "'>
-				<input type='hidden' name='cxp[]' id='cxp[]' value='" . $_POST[cxp][$x] . "'>
-				<input type='hidden' name='cee[]' id='cee[]' value='" . $_POST[cee][$x] . "'>
+				<input type='hidden' name='cuenta[]' id='cuenta[]' value='" . $_POST['cuenta'][$x] . "'>
+				<input type='hidden' name='nombre[]' id='nombre[]' value='" . $_POST['nombre'][$x] . "'>
+				<input type='hidden' name='pid[]' id='pid[]' value='" . $_POST['pid'][$x] . "'>
+				<input type='hidden' name='pic[]' id='pic[]' value='" . $_POST['pic'][$x] . "'>
+				<input type='hidden' name='adc[]' id='adc[]' value='" . $_POST['adc'][$x] . "'>
+				<input type='hidden' name='red[]' id='red[]' value='" . $_POST['red'][$x] . "'>
+				<input type='hidden' name='cdpd[]' id='cdpd[]' value='" . $_POST['cdpd'][$x] . "'>
+				<input type='hidden' name='cdpc[]' id='cdpc[]' value='" . $_POST['cdpc'][$x] . "'>
+				<input type='hidden' name='rpd[]' id='rpd[]' value='" . $_POST['rpd'][$x] . "'>
+				<input type='hidden' name='rpc[]' id='rpc[]' value='" . $_POST['rpc'][$x] . "'>
+				<input type='hidden' name='cxpd[]' id='cxpd[]' value='" . $_POST['cxpd'][$x] . "'>
+				<input type='hidden' name='cxpc[]' id='cxpc[]' value='" . $_POST['cxpc'][$x] . "'>
+				<input type='hidden' name='egd[]' id='egd[]' value='" . $_POST['egd'][$x] . "'>
+				<input type='hidden' name='egc[]' id='egc[]' value='" . $_POST['egc'][$x] . "'>
+				<input type='hidden' name='saldos[]' id='saldos[]' value='" . $_POST['saldos'][$x] . "'>
+				<input type='hidden' name='cred[]' id='cred[]' value='" . $_POST['cred'][$x] . "'>
+				<input type='hidden' name='contra[]' id='contra[]' value='" . $_POST['contra'][$x] . "'>
+				<input type='hidden' name='contra[]' id='contra[]' value='" . $_POST['ppto'][$x] . "'>
+				<input type='hidden' name='cxp[]' id='cxp[]' value='" . $_POST['cxp'][$x] . "'>
+				<input type='hidden' name='cee[]' id='cee[]' value='" . $_POST['cee'][$x] . "'>
 				";
 				}
 

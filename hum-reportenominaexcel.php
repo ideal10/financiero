@@ -27,24 +27,24 @@ require('comun.inc');
   		<td style='color:#000000; font-weight:bold;'>TOTAL RETE</td>
   		<td style='color:#000000; font-weight:bold;'>NETO PAGAR</td></tr>";  
   $ft="<tr><td >%s</td><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td><td >%s</td></tr>";
-	 for ($x=0;$x<count(is_array($_POST[cont] ?? null) ? $_POST[cont] : []);$x++) 
+	 for ($x=0;$x<count(is_array($_POST['cont'] ?? null) ? $_POST['cont'] : []);$x++) 
 	 {
-		 printf($ft,$x+1,$_POST[cont],$_POST[empleados],$_POST[dias],$_POST[basico],$_POST[auxali],$_POST[auxtrans],$_POST[horas_ex],$_POST[totaldev],$_POST[ibc],$_POST[salud],$_POST[pension],$_POST[fsoli], $_POST[retefuen], $_POST[otrasded], $_POST[totaldev], $_POST[netopag]);
+		 printf($ft,$x+1,$_POST['cont'],$_POST['empleados'],$_POST['dias'],$_POST['basico'],$_POST['auxali'],$_POST['auxtrans'],$_POST['horas_ex'],$_POST['totaldev'],$_POST['ibc'],$_POST['salud'],$_POST['pension'],$_POST['fsoli'], $_POST['retefuen'], $_POST['otrasded'], $_POST['totaldev'], $_POST['netopag']);
 	 }
-	printf($ft,'',"TOTALES",'','',$_POST[totaldevini],$_POST[totalauxalim],$_POST[totalauxtra],$_POST[totalhorex],$_POST[totaldevtot],$_POST[totalsalud],$_POST[totalpension],$_POST[totalfondosolida],0,$_POST[totalotrasreducciones],$_POST[totaldeductot],$_POST[totalnetopago]); 
+	printf($ft,'',"TOTALES",'','',$_POST['totaldevini'],$_POST['totalauxalim'],$_POST['totalauxtra'],$_POST['totalhorex'],$_POST['totaldevtot'],$_POST['totalsalud'],$_POST['totalpension'],$_POST['totalfondosolida'],0,$_POST['totalotrasreducciones'],$_POST['totaldeductot'],$_POST['totalnetopago']); 
 echo "<tr></tr>";	 
 echo "<tr><td style='color:#000000; font-weight:bold;'>Codigo</td><td style='color:#000000; font-weight:bold;'>Aportes Parafiscales</td><td style='color:#000000; font-weight:bold;'>Porcentaje</td><td style='color:#000000; font-weight:bold;'>Valor</td></tr>";
  $ft="<tr><td >%s</td><td >%s</td><td >%s</td><td >%s</td></tr>";
-for($x=0;$x<count(is_array($_POST[codpara] ?? null) ? $_POST[codpara] : []);$x++)
+for($x=0;$x<count(is_array($_POST['codpara'] ?? null) ? $_POST['codpara'] : []);$x++)
  {
-	printf($ft,$_POST[codpara][$x],$_POST[codnpara][$x],$_POST[porpara][$x],$_POST[valpara][$x]); 	 
+	printf($ft,$_POST['codpara'][$x],$_POST['codnpara'][$x],$_POST['porpara'][$x],$_POST['valpara'][$x]); 	 
  }
  //****rubro pptal
  echo "<tr></tr>";	 
 echo "<tr><td style='color:#000000; font-weight:bold;'>RUBRO</td><td style='color:#000000; font-weight:bold;'>NOMBRE RUBRO</td><td style='color:#000000; font-weight:bold;'>Valor</td></tr>";
  $ft="<tr><td >%s</td><td >%s</td><td >%s</td></tr>";
-for($x=0;$x<count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []);$x++)
+for($x=0;$x<count(is_array($_POST['rubrosp'] ?? null) ? $_POST['rubrosp'] : []);$x++)
  {
-	printf($ft,$_POST[rubrosp][$x],$_POST[nrubrosp][$x],$_POST[vrubrosp][$x]); 	 
+	printf($ft,$_POST['rubrosp'][$x],$_POST['nrubrosp'][$x],$_POST['vrubrosp'][$x]); 	 
  }
 ?>

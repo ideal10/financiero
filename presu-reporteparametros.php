@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 			</script>";
 	$gidcta = $_GET['idcta'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -157,28 +157,28 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos" colspan="9">:: Buscar .: Cuentas</td>
 				<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
 				<input type="hidden" name="oculto" id="oculto" value="1">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Vigencia:</td>
-				<td><input type="search" name="vigencia" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td class="saludo1">Cuenta:</td>
-				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero] ?>" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" onKeyUp="return tabular(event,this)" /></td>
 				<td><input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>
-		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST[iddesh]; ?>" />
+		<input type="hidden" name="iddesh" id="iddesh" value="<?php echo $_POST['iddesh']; ?>" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
 		$crit1 = " ";
 		$crit2 = " ";
-		if ($_POST[vigencia] != "") {
+		if ($_POST['vigencia'] != "") {
 			$crit1 = " AND TB1.vigencia ='$_POST[vigencia]' ";
 		} else {
 			$crit1 = " AND TB1.vigencia ='$vigusu' ";
 		}
-		if ($_POST[cuenta] != "") {
+		if ($_POST['cuenta'] != "") {
 			$crit2 = " AND TB1.cuenta like '%$_POST[cuenta]%' ";
 		}
 		?>
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysql_query($sqlr, $linkbd);
 				$ntr = mysql_num_rows($resp);
 				$con = 1;
-				if ($_POST[iddeshff] == 1) {
+				if ($_POST['iddeshff'] == 1) {
 					$tff01 = 9;
 					$tff02 = 10;
 				} else {
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Objeto</td>
                                     <td class='titulos2' style='width:7%'>Fecha</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-				if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+				if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
 					echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
 				}
 				echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
                                     
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
-					if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST[iddeshff] == 1) {
+					if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
 						echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
 					}
 					echo "
@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
 	</form>
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('¿Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

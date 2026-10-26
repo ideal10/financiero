@@ -134,28 +134,28 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[tipo01] = $_POST[tipo02] = $_POST[tipo03] = $_POST[tipo04] = $_POST[tipo05] = $_POST[tipo06] = $_POST[tipo07] = $_POST[tipo08] = $_POST[tipo09] = $_POST[tipo10] = $_POST[tipo11] = $_POST[tipo12] = $_POST[tipo13] = $_POST[tipo14] = $_POST[tipo15] = "N";
-			$_POST[funcionarios01] = "";
-			$_POST[vigencia] = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[idcomp] = selconsecutivo('hum_prenomina', 'codigo');
-			$_POST[fecha] = date('d/m/Y');
+		if ($_POST['oculto'] == "") {
+			$_POST['tipo01'] = $_POST['tipo02'] = $_POST['tipo03'] = $_POST['tipo04'] = $_POST['tipo05'] = $_POST['tipo06'] = $_POST['tipo07'] = $_POST['tipo08'] = $_POST['tipo09'] = $_POST['tipo10'] = $_POST['tipo11'] = $_POST['tipo12'] = $_POST['tipo13'] = $_POST['tipo14'] = $_POST['tipo15'] = "N";
+			$_POST['funcionarios01'] = "";
+			$_POST['vigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['idcomp'] = selconsecutivo('hum_prenomina', 'codigo');
+			$_POST['fecha'] = date('d/m/Y');
 		}
-		$vtipo['01'] = $_POST[tipo01];
-		$vtipo['02'] = $_POST[tipo02];
-		$vtipo['03'] = $_POST[tipo03];
-		$vtipo['04'] = $_POST[tipo04];
-		$vtipo['05'] = $_POST[tipo05];
-		$vtipo['06'] = $_POST[tipo06];
-		$vtipo['07'] = $_POST[tipo07];
-		$vtipo['08'] = $_POST[tipo08];
-		$vtipo['09'] = $_POST[tipo09];
-		$vtipo['10'] = $_POST[tipo10];
-		$vtipo['11'] = $_POST[tipo11];
-		$vtipo['12'] = $_POST[tipo12];
-		$vtipo['13'] = $_POST[tipo13];
-		$vtipo['14'] = $_POST[tipo14];
-		$vtipo['15'] = $_POST[tipo15];
+		$vtipo['01'] = $_POST['tipo01'];
+		$vtipo['02'] = $_POST['tipo02'];
+		$vtipo['03'] = $_POST['tipo03'];
+		$vtipo['04'] = $_POST['tipo04'];
+		$vtipo['05'] = $_POST['tipo05'];
+		$vtipo['06'] = $_POST['tipo06'];
+		$vtipo['07'] = $_POST['tipo07'];
+		$vtipo['08'] = $_POST['tipo08'];
+		$vtipo['09'] = $_POST['tipo09'];
+		$vtipo['10'] = $_POST['tipo10'];
+		$vtipo['11'] = $_POST['tipo11'];
+		$vtipo['12'] = $_POST['tipo12'];
+		$vtipo['13'] = $_POST['tipo13'];
+		$vtipo['14'] = $_POST['tipo14'];
+		$vtipo['15'] = $_POST['tipo15'];
 		?>
 		<table class="inicio">
 			<tr>
@@ -164,11 +164,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
-				<td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp] ?>" style="width:95%;" readonly></td>
+				<td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" style="width:95%;" readonly></td>
 				<td class="saludo1" style="width:2.5cm;">Fecha:</td>
-				<td style="width:15%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" /></td>
+				<td style="width:15%;"><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" /></td>
 				<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
-				<td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia] ?>" style="width:80%;" readonly></td>
+				<td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST['vigencia'] ?>" style="width:80%;" readonly></td>
 				<td class="saludo1" style="width:2.5cm;">Mes:</td>
 				<td>
 					<select name="periodo" id="periodo" onChange="validar()">
@@ -177,10 +177,10 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodo]) {
+							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-								$_POST[periodonom] = $row[1];
-								$_POST[periodonom] = $row[2];
+								$_POST['periodonom'] = $row[1];
+								$_POST['periodonom'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[1]</option>";
 							}
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT codigo,nombre FROM humvariables WHERE estado='S'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[variablepago]) {
+							if ($row[0] == $_POST['variablepago']) {
 								if ($vtipo[$row[0]] == "N") {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								}
@@ -215,26 +215,26 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="0" />
-		<input type="hidden" name="tipo01" id="tipo01" value="<?php echo $_POST[tipo01]; ?>" />
-		<input type="hidden" name="tipo02" id="tipo02" value="<?php echo $_POST[tipo02]; ?>" />
-		<input type="hidden" name="tipo03" id="tipo03" value="<?php echo $_POST[tipo03]; ?>" />
-		<input type="hidden" name="tipo04" id="tipo04" value="<?php echo $_POST[tipo04]; ?>" />
-		<input type="hidden" name="tipo05" id="tipo05" value="<?php echo $_POST[tipo05]; ?>" />
-		<input type="hidden" name="tipo06" id="tipo06" value="<?php echo $_POST[tipo06]; ?>" />
-		<input type="hidden" name="tipo07" id="tipo07" value="<?php echo $_POST[tipo07]; ?>" />
-		<input type="hidden" name="tipo08" id="tipo08" value="<?php echo $_POST[tipo08]; ?>" />
-		<input type="hidden" name="tipo09" id="tipo09" value="<?php echo $_POST[tipo09]; ?>" />
-		<input type="hidden" name="tipo10" id="tipo10" value="<?php echo $_POST[tipo10]; ?>" />
-		<input type="hidden" name="tipo11" id="tipo11" value="<?php echo $_POST[tipo11]; ?>" />
-		<input type="hidden" name="tipo12" id="tipo12" value="<?php echo $_POST[tipo12]; ?>" />
-		<input type="hidden" name="tipo13" id="tipo13" value="<?php echo $_POST[tipo13]; ?>" />
-		<input type="hidden" name="tipo14" id="tipo14" value="<?php echo $_POST[tipo14]; ?>" />
-		<input type="hidden" name="tipo15" id="tipo15" value="<?php echo $_POST[tipo15]; ?>" />
-		<input type='hidden' name='funcionarios01' id="funcionarios01" value="<?php echo $_POST[funcionarios01]; ?>" />
-		<input type='hidden' name='funcionarios02' id="funcionarios02" value="<?php echo $_POST[funcionarios02]; ?>" />
+		<input type="hidden" name="tipo01" id="tipo01" value="<?php echo $_POST['tipo01']; ?>" />
+		<input type="hidden" name="tipo02" id="tipo02" value="<?php echo $_POST['tipo02']; ?>" />
+		<input type="hidden" name="tipo03" id="tipo03" value="<?php echo $_POST['tipo03']; ?>" />
+		<input type="hidden" name="tipo04" id="tipo04" value="<?php echo $_POST['tipo04']; ?>" />
+		<input type="hidden" name="tipo05" id="tipo05" value="<?php echo $_POST['tipo05']; ?>" />
+		<input type="hidden" name="tipo06" id="tipo06" value="<?php echo $_POST['tipo06']; ?>" />
+		<input type="hidden" name="tipo07" id="tipo07" value="<?php echo $_POST['tipo07']; ?>" />
+		<input type="hidden" name="tipo08" id="tipo08" value="<?php echo $_POST['tipo08']; ?>" />
+		<input type="hidden" name="tipo09" id="tipo09" value="<?php echo $_POST['tipo09']; ?>" />
+		<input type="hidden" name="tipo10" id="tipo10" value="<?php echo $_POST['tipo10']; ?>" />
+		<input type="hidden" name="tipo11" id="tipo11" value="<?php echo $_POST['tipo11']; ?>" />
+		<input type="hidden" name="tipo12" id="tipo12" value="<?php echo $_POST['tipo12']; ?>" />
+		<input type="hidden" name="tipo13" id="tipo13" value="<?php echo $_POST['tipo13']; ?>" />
+		<input type="hidden" name="tipo14" id="tipo14" value="<?php echo $_POST['tipo14']; ?>" />
+		<input type="hidden" name="tipo15" id="tipo15" value="<?php echo $_POST['tipo15']; ?>" />
+		<input type='hidden' name='funcionarios01' id="funcionarios01" value="<?php echo $_POST['funcionarios01']; ?>" />
+		<input type='hidden' name='funcionarios02' id="funcionarios02" value="<?php echo $_POST['funcionarios02']; ?>" />
 		<div class="subpantalla" style="height:64.5%; width:99.6%;overflow-x:hidden">
 			<?php
-			if ($_POST[tipo01] == "S") {
+			if ($_POST['tipo01'] == "S") {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -257,8 +257,8 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2' style='width:5%'>DIAS VAC</td>
 									<td class='titulos2' style='width:5%;text-align:center;'>ELIMINAR</td>
 								</tr>";
-				if ($_POST[funcionarios01] != "") {
-					$codfun = explode('<->', $_POST[funcionarios01]);
+				if ($_POST['funcionarios01'] != "") {
+					$codfun = explode('<->', $_POST['funcionarios01']);
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
@@ -297,8 +297,8 @@ date_default_timezone_set("America/Bogota");
 						$resptp = mysql_query($sqlrtp, $linkbd);
 						$rowtp = mysql_fetch_row($resptp);
 						$pensionestipo = $rowtp[0];
-						if ($_POST[diast][$x] == '') {
-							$_POST[diast][$x] = $diasla;
+						if ($_POST['diast'][$x] == '') {
+							$_POST['diast'][$x] = $diasla;
 						}
 						echo "
 								<input type='hidden' name='codigofun[]' value='$row[0]'/>
@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 									<td>$datos[21] - $datos[22]</td>
 									<td>$verper</td>
 									<td style='text-align:right;'>$ " . number_format($datos[4], 0) . "&nbsp;</td>
-									<td style='text-align:right;'><input type='text' name='diast[]' value='" . $_POST[diast][$x] . "' style='text-align:right; width:100%' class='inpnovisibles' onChange=\"validadias($diasla,'" . $_POST[diast][$x] . "',$x)\";/></td>
+									<td style='text-align:right;'><input type='text' name='diast[]' value='" . $_POST['diast'][$x] . "' style='text-align:right; width:100%' class='inpnovisibles' onChange=\"validadias($diasla,'" . $_POST['diast'][$x] . "',$x)\";/></td>
 									<td style='text-align:right;'>$diasinca&nbsp;</td>
 									<td style='text-align:right;'>$diasvaca&nbsp;</td>
 								</tr>";
@@ -337,7 +337,7 @@ date_default_timezone_set("America/Bogota");
 						</div>
 						";
 			}
-			if ($_POST[tipo02] == "S") {
+			if ($_POST['tipo02'] == "S") {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -356,8 +356,8 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2' style='width:10%'>VALOR</td>
 									<td class='titulos2' style='width:5%;text-align:center;'>ELIMINAR</td>
 								</tr>";
-				if ($_POST[funcionarios02] != "") {
-					$codfun = explode('<->', $_POST[funcionarios02]);
+				if ($_POST['funcionarios02'] != "") {
+					$codfun = explode('<->', $_POST['funcionarios02']);
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
@@ -390,17 +390,17 @@ date_default_timezone_set("America/Bogota");
 						";
 			}
 			//////////////////////////////////////////////////////////////////////////////////////////////////
-			if ($_POST[oculto] == "2") {
-				if ($_POST[tipo01] == "S") {
+			if ($_POST['oculto'] == "2") {
+				if ($_POST['tipo01'] == "S") {
 					$consec = selconsecutivo('hum_prenomina', 'codigo');
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechap = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$sqlr = "INSERT INTO hum_prenomina (codigo,fecha,mes,vigencia,estado) VALUES ('$consec','$fechap','$_POST[periodo]', '$_POST[vigencia]','S')";
 
 					if (mysql_query($sqlr, $linkbd)) {
-						for ($x = 0; $x < count(is_array($_POST[codigofun] ?? null) ? $_POST[codigofun] : []); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['codigofun'] ?? null) ? $_POST['codigofun'] : []); $x++) {
 							$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
-							$sqlr = "INSERT INTO hum_prenomina_det (id_det,codigo,mes,vigencia,codigofun,cargofun,salarifun,documefun, nombrefun,doceps,docarl,docafp,docfdc,ccfun,perliq,diast,diasi,diasv,fondopensionestipo,pcesantias,estado) VALUES ('$consdet','$consec', '$_POST[periodo]','$_POST[vigencia]','" . $_POST[codigofun][$x] . "','" . $_POST[cargofun][$x] . "','" . $_POST[salarifun][$x] . "','" . $_POST[documefun][$x] . "','" . $_POST[nombrefun][$x] . "','" . $_POST[doceps][$x] . "','" . $_POST[docarl][$x] . "','" . $_POST[docafp][$x] . "','" . $_POST[docfdc][$x] . "','" . $_POST[ccfun][$x] . "','" . $_POST[perliq][$x] . "','" . $_POST[diast][$x] . "','" . $_POST[diasi][$x] . "','" . $_POST[diasv][$x] . "','" . $_POST[fondopensionestipo][$x] . "','" . $_POST[pcesantias][$x] . "','S')";
+							$sqlr = "INSERT INTO hum_prenomina_det (id_det,codigo,mes,vigencia,codigofun,cargofun,salarifun,documefun, nombrefun,doceps,docarl,docafp,docfdc,ccfun,perliq,diast,diasi,diasv,fondopensionestipo,pcesantias,estado) VALUES ('$consdet','$consec', '$_POST[periodo]','$_POST[vigencia]','" . $_POST['codigofun'][$x] . "','" . $_POST['cargofun'][$x] . "','" . $_POST['salarifun'][$x] . "','" . $_POST['documefun'][$x] . "','" . $_POST['nombrefun'][$x] . "','" . $_POST['doceps'][$x] . "','" . $_POST['docarl'][$x] . "','" . $_POST['docafp'][$x] . "','" . $_POST['docfdc'][$x] . "','" . $_POST['ccfun'][$x] . "','" . $_POST['perliq'][$x] . "','" . $_POST['diast'][$x] . "','" . $_POST['diasi'][$x] . "','" . $_POST['diasv'][$x] . "','" . $_POST['fondopensionestipo'][$x] . "','" . $_POST['pcesantias'][$x] . "','S')";
 							mysql_query($sqlr, $linkbd);
 						}
 						$sqlr = "SELECT codigo,nombre FROM humvariables WHERE estado='S'";

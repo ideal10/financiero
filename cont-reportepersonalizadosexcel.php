@@ -3,7 +3,7 @@
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
     ini_set('max_execution_time',36000);
-    $nombreTitulo = iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombreReporte]);
+    $nombreTitulo = iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombreReporte']);
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -17,7 +17,7 @@
         
     //PARTE VARIABLES PERSONALIZADAS PHP
     $abecedario=array("A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z");
-    $letra = intval($_POST[cantColum1])-1;
+    $letra = intval($_POST['cantColum1'])-1;
     // FIN VARIABLES PERSONALIZADAS
 	//----Cuerpo de Documento----
 	
@@ -80,7 +80,7 @@
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="'.$_POST[nombreReporte].'".xlsx"');
+header('Content-Disposition: attachment;filename="'.$_POST['nombreReporte'].'".xlsx"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');

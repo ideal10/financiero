@@ -858,7 +858,7 @@ if ($_POST['oculto'] == '2') {
 
 
                 $_POST['drecursos'][] = $r[8] . ' - ' . buscafuenteccpet($r[8]);
-                // echo count($_POST[drecursos]);
+                // echo count_safe($_POST['drecursos'] ?? null);
 
 
 

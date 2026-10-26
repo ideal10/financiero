@@ -103,7 +103,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
     <td colspan="3" class="tablaprin">
       <form action="teso-importapredial.php" method="post" enctype="multipart/form-data" name="form2">
         <?php
-        $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+        $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
         ?>
         <table align="center" class="inicio">
           <tr>
@@ -131,7 +131,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
         <div class="subpantalla" id="subpantallaPredial">
           <?php
-          $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+          $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
           //**** para sacar la consulta del balance se necesitan estos datos ********
           //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
           if (documentoCargado) {

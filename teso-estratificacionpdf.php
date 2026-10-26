@@ -43,7 +43,7 @@
 		}
 		function Footer()
 		{
-			$totalineas=count(is_array($_POST[codcath] ?? null) ? $_POST[codcath] : []);
+			$totalineas=count(is_array($_POST['codcath'] ?? null) ? $_POST['codcath'] : []);
 			$ntotap=ceil($totalineas / 30);
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',8);
@@ -58,7 +58,7 @@
 	$pdf->SetAutoPageBreak(true,20);
 	$interv=4.5;
 	$con=0;
-	while ($con<count(is_array($_POST[codcath] ?? null) ? $_POST[codcath] : [])) 
+	while ($con<count(is_array($_POST['codcath'] ?? null) ? $_POST['codcath'] : [])) 
 	{
 		if($interv==4.5)
 		{
@@ -102,34 +102,34 @@
 		$pdf->SetFont('Times','',8);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(0.1);
-		$pdf->cell(26,5,$_POST[codcath][$con],0,0,'L',1); 
+		$pdf->cell(26,5,$_POST['codcath'][$con],0,0,'L',1); 
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(26.1);
-		$pdf->cell(20,5,number_format((float)($_POST[avaluoh][$con] ?? 0),0,".",","),0,0,'R',1);
+		$pdf->cell(20,5,number_format((float)($_POST['avaluoh'][$con] ?? 0),0,".",","),0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(46.1);
-		$pdf->cell(20,5,$_POST[documeh][$con],0,0,'R',1);
+		$pdf->cell(20,5,$_POST['documeh'][$con],0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(66.1);
-		$pdf->cell(45,5,substr(ucwords(strtolower($_POST[propieh][$con])),0,35),0,0,'L',1);
+		$pdf->cell(45,5,substr(ucwords(strtolower($_POST['propieh'][$con])),0,35),0,0,'L',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(111.1);
-		$pdf->cell(45,5,substr(ucwords(strtolower($_POST[direcch][$con])),0,35),0,0,'L',1);
+		$pdf->cell(45,5,substr(ucwords(strtolower($_POST['direcch'][$con])),0,35),0,0,'L',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(156.1);
-		$pdf->cell(16,5,substr($_POST[hah][$con].'   ',0,12),0,0,'R',1);
+		$pdf->cell(16,5,substr($_POST['hah'][$con].'   ',0,12),0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(172.1);
-		$pdf->cell(18,5,$_POST[mt2h][$con],0,0,'C',1);
+		$pdf->cell(18,5,$_POST['mt2h'][$con],0,0,'C',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(190.1);
-		$pdf->cell(20,5,$_POST[areconh][$con].'  ',0,0,'R',1);
+		$pdf->cell(20,5,$_POST['areconh'][$con].'  ',0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(210.1);
-		$pdf->cell(18,5,$_POST[tipoh][$con],0,0,'C',1);
+		$pdf->cell(18,5,$_POST['tipoh'][$con],0,0,'C',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(228.1);
-		$pdf->cell(29,5,$_POST[estrath][$con],0,0,'C',1);
+		$pdf->cell(29,5,$_POST['estrath'][$con],0,0,'C',1);
 		$con=$con+1;
 		if ($interv < 135){$interv=$interv+4.5;}
 		else{$pdf->line(10,56.5+$interv,270,56.5+$interv);$interv=4.5;$pdf->AddPage();}

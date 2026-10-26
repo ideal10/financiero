@@ -45,11 +45,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3cm;">No Liquidaci&oacute;n:</td>
-				<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp] ?>" style="width:98%" readonly /></td>
+				<td style="width:10%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>" style="width:98%" readonly /></td>
 				<td class="saludo1" style="width:3cm;">Fecha:</td>
-				<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST[fecha] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" /></td>
+				<td style="width:15%"><input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" /></td>
 				<td class="saludo1" style="width:3cm;">Vigencia:</td>
-				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia] ?>" style="width:98%" readonly></td>
+				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'] ?>" style="width:98%" readonly></td>
 				<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
 				<td>
 					<select name="idpreli" id="idpreli" onChange="document.form2.submit();">
@@ -58,7 +58,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT T1.codigo,T1.mes,T1.vigencia FROM hum_prenomina T1,hum_prenomina_tipos T2 WHERE T1.estado='S' AND T1.num_liq=0 AND T1.codigo=T2.num_nomi AND T2.tipo_prenom='01' AND T2.estado_tipo='S'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[idpreli]) {
+							if ($row[0] == $_POST['idpreli']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - " . mesletras($row[1]) . " $row[2]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0] - " . mesletras($row[1]) . " $row[2]</option>";

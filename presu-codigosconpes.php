@@ -98,36 +98,36 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	$vigencia = date(Y);
 	$linkbd = conectar_bd();
-	$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	?>
 	<?php
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
-		$_POST[fecha] = $fec;
-		$_POST[tipo] = 'S';
-		$_POST[valoradicion] = 0;
-		$_POST[valorreduccion] = 0;
-		$_POST[valortraslados] = 0;
-		$_POST[valor] = 0;
+		$_POST['fecha'] = $fec;
+		$_POST['tipo'] = 'S';
+		$_POST['valoradicion'] = 0;
+		$_POST['valorreduccion'] = 0;
+		$_POST['valortraslados'] = 0;
+		$_POST['valor'] = 0;
 		$sqlr = "select  MAX(RIGHT(codigo,2)) from presuingresoconpes  order by codigo Desc";
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);
-		$_POST[codigo] = $row[0] + 1;
-		if (strlen($_POST[codigo]) == 1) {
-			$_POST[codigo] = '0' . $_POST[codigo];
+		$_POST['codigo'] = $row[0] + 1;
+		if (strlen($_POST['codigo']) == 1) {
+			$_POST['codigo'] = '0' . $_POST['codigo'];
 		}
 	}
 	?>
 
 	<form name="form2" method="post" action="">
 		<?php //**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 1);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 1);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 
@@ -140,9 +140,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="90" class="saludo1">Codigo: </td>
-				<td width="180"><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"> </td>
+				<td width="180"><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"> </td>
 				<td width="147" class="saludo1">Nombre Ingreso: </td>
-				<td width="644"><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)"> <input name="oculto" type="hidden" value="1"> </td>
+				<td width="644"><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)"> <input name="oculto" type="hidden" value="1"> </td>
 			</tr>
 		</table>
 		<table class="inicio">
@@ -159,24 +159,24 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[concecont]) {
+							if ($i == $_POST['concecont']) {
 								echo "SELECTED";
-								$_POST[concecontnom] = $row[0] . " - " . $row[3] . " - " . $row[1];
+								$_POST['concecontnom'] = $row[0] . " - " . $row[3] . " - " . $row[1];
 							}
 							echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
 						}
 						?>
-					</select><input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST[concecontnom] ?>"></td>
+					</select><input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom'] ?>"></td>
 			</tr>
 		</table>
 	</form>
 	<?php
 	$oculto = $_POST['oculto'];
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
-		if ($_POST[nombre] != "") {
+		if ($_POST['nombre'] != "") {
 			$nr = "1";
-			$sqlr = "INSERT INTO presuingresoconpes (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST[nombre]) . "','$_POST[tipo]' ,'S')";
+			$sqlr = "INSERT INTO presuingresoconpes (codigo,nombre,tipo,estado)VALUES ('$_POST[codigo]','" . utf8_decode($_POST['nombre']) . "','$_POST[tipo]' ,'S')";
 			//echo "sqlr:".$sqlr;
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el  Codigo Conpes con Exito <img src='imagenes/confirm.png' ></center></td></tr></table>";
 				//******
-				$_POST[valor] = 100;
+				$_POST['valor'] = 100;
 				$sqlr = "INSERT INTO presuingresoconpes_det (codigo,concepto,modulo,tipoconce,cuentapres,estado,vigencia)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[cuenta]','S',$vigusu)";
 				//echo "sqlr:".$sqlr;
 				if (!mysql_query($sqlr, $linkbd)) {
@@ -217,7 +217,7 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('�Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

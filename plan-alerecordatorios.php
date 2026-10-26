@@ -60,7 +60,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 <body>
 
-	<?php $_POST[idrecordatorios] = $_GET[contenido]; ?>
+	<?php $_POST['idrecordatorios'] = $_GET['contenido']; ?>
 	<span id="todastablas1"></span>
 	<table>
 		<tr>
@@ -78,14 +78,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			</td>
 		</tr>
 	</table>
-	<form name="form1" method="post" action="plan-alerecordatorios.php?contenido=<?php echo $_POST[idrecordatorios]; ?>">
+	<form name="form1" method="post" action="plan-alerecordatorios.php?contenido=<?php echo $_POST['idrecordatorios']; ?>">
 		<input name="oculto" type="hidden" value="1">
-		<input name="idrecordatorios" id="idrecordatorios" type="hidden" value="<?php echo $_POST[idrecordatorios] ?>">
-		<input name="iddmod" id="iddmod" type="hidden" value="<?php echo $_POST[iddmod] ?>">
-		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST[ocumod] ?>">
+		<input name="idrecordatorios" id="idrecordatorios" type="hidden" value="<?php echo $_POST['idrecordatorios'] ?>">
+		<input name="iddmod" id="iddmod" type="hidden" value="<?php echo $_POST['iddmod'] ?>">
+		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST['ocumod'] ?>">
 		<div class="subpantallac5" style="height:76%; overflow-x:hidden;">
 			<?php
-			if ($_POST[ocumod] == '1') {
+			if ($_POST['ocumod'] == '1') {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE alertasdiarias SET estado='C' WHERE codigo='$_POST[iddmod]' ";
 				mysql_query($sqlr, $linkbd);
@@ -94,7 +94,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
-						if ($_POST[ocumod] == '2') {
+						if ($_POST['ocumod'] == '2') {
 							$linkbd = conectar_bd();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
 							mysql_query($sqlr, $linkbd);
@@ -111,7 +111,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$iter2 = 'saludo2';
 							$con = 1;
 							$conid = 0;
-							$idrecordatorios = explode("-", $_POST[idrecordatorios]);
+							$idrecordatorios = explode("-", $_POST['idrecordatorios']);
 							echo '
 				<table class="inicio">        
                 	<tr>

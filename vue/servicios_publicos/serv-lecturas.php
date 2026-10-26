@@ -192,7 +192,7 @@
             $estadoAlcantarillado = 'N';
         }
 
-        for ($i=0; $i < count($_POST['lecturas']); $i++) { 
+        for ($i=0; $i < count_safe($_POST['lecturas'] ?? null); $i++) { 
             
             $sqlVal01 = "DELETE FROM srvlectura WHERE corte = '$_POST[corte]' AND id_cliente = '".$_POST["clientes"][$i]."'";
             mysqli_query($linkbd, $sqlVal01);

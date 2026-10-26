@@ -49,8 +49,8 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" id="oculto" value="1">
-		<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-		<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+		<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+		<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 		<div class="subpantalla" style="height:78.5%; width:99.3%; overflow-x:hidden;">
 			<table class="inicio">
 				<tr>
@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$crit1 = "";
 				$crit2 = "";
-				$cond = " where tabla.cuenta like'%" . $_POST[numero] . "%' or tabla.nombre like '%" . strtoupper($_POST[numero]) . "%'";
+				$cond = " where tabla.cuenta like'%" . $_POST['numero'] . "%' or tabla.nombre like '%" . strtoupper($_POST['numero']) . "%'";
 				$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $cond ORDER BY 1";
 				$resp = mysql_query($sqlr, $linkbd);
 				$ntr = mysql_num_rows($resp);

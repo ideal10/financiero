@@ -263,7 +263,7 @@ ini_set('max_execution_time', 3600);
 					</tr>";
 			$iter = 'zebra11';
 			$iter2 = 'zebra22';
-			//echo "t:".count($_POST[conexogena]);
+			//echo "t:".count_safe($_POST['conexogena'] ?? null);
 			for ($x = 0; $x < count(is_array($_POST['conexogena'] ?? null) ? $_POST['conexogena'] : []); $x++) {
 				//$ntr=buscatercero($row[11]);
 				echo "

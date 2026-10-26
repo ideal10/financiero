@@ -208,7 +208,7 @@
         if(mysqli_query($linkbd, $sqlr)){
             
             //Guarda Credito
-            for($x = 0; $x < count($_POST['detallesAgr']); $x++){
+            for($x = 0; $x < count_safe($_POST['detallesAgr'] ?? null); $x++){
 
                 $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
@@ -229,7 +229,7 @@
             }
             
             //Guarda Debito
-            for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
+            for($x = 0; $x < count_safe($_POST['detallesAgr2'] ?? null); $x++){
 
                 $conceptos_det2 = explode(",", $_POST['detallesAgr2'][$x]);
 

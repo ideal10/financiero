@@ -262,7 +262,7 @@
     
         if($_POST['valorTotal'] > 0){
 
-            for($x = 0; $x < count($_POST['cuentasSubclase']); $x++){
+            for($x = 0; $x < count_safe($_POST['cuentasSubclase'] ?? null); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclase'][$x]);
 
@@ -294,7 +294,7 @@
         if($_POST['valorTotalServicios'] > 0){
 
             //var_dump($_POST['cuentasCuin']);
-            for($x = 0; $x < count($_POST['cuentasSubclaseServicios']); $x++){
+            for($x = 0; $x < count_safe($_POST['cuentasSubclaseServicios'] ?? null); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclaseServicios'][$x]);
 

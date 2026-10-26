@@ -24,7 +24,7 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form name="form2" method="post">
 		<?php
-		$_POST[tcodigo] = $_GET[codi];
+		$_POST['tcodigo'] = $_GET['codi'];
 		$sqlr = "SELECT usuariocon,proceso,respuesta,fechares FROM planacresponsables WHERE codigo='" . $_GET['codi'] . "'";
 		$resp = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($resp);
@@ -63,14 +63,14 @@ date_default_timezone_set("America/Bogota");
 					$sqlr4 = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion='$_POST[oculid]' ORDER BY nomarchivo ASC ";
 					$res4 = mysql_query($sqlr4, $linkbd);
 					while ($row4 = mysql_fetch_row($res4)) {
-						if ("$row4[0]" == $_POST[archiad]) {
+						if ("$row4[0]" == $_POST['archiad']) {
 							echo "<option value='$row4[0]' SELECTED> - $row4[0] </option>";
 						} else {
 							echo "<option value='$row4[0]'> - $row4[0] </option>";
 						}
 					}
 					echo "</select>";
-					if ($_POST[archiad] != "") {
+					if ($_POST['archiad'] != "") {
 						echo "<a id='arcorig' href='informacion/documentosradicados/$_POST[oculrad]/$_POST[archiad]' download><img src='imagenes/descargar.png' title='Descargar Archivo' ></a>";
 					} else {
 						echo '<a id="arcorig"><img src="imagenes/descargard.png" title="Sin Archivo" ></a>';

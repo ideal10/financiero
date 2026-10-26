@@ -58,17 +58,17 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(37.8,14,'','TL',0,'L');
 	$this->SetY(27.5);
     $this->Cell(162);
-	$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+	$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 	$this->SetY(31.5);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA F.: '.$_SESSION[vigencia],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA F.: '.$_SESSION['vigencia'],0,0,'L');
 	$this->SetY(35.5);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->MultiCell(110.7,5,'PLANILLA DE NOMINA MES '.$_POST[periodo].' Vigencia '.$_SESSION[vigencia],'T','C');			
+	$this->MultiCell(110.7,5,'PLANILLA DE NOMINA MES '.$_POST['periodo'].' Vigencia '.$_SESSION['vigencia'],'T','C');			
 	$this->SetFont('Arial','B',12);
 	$this->SetY(46);
 	$this->ln(4);
@@ -132,16 +132,16 @@ $pdf->SetY(68);
 $con=0;
 
 
-while ($con<count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []))
+while ($con<count(is_array($_POST['rubrosp'] ?? null) ? $_POST['rubrosp'] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
     else
 	{$pdf->SetFillColor(255,255,255);
 	}
-	$pdf->Cell(30,4,''.$_POST[rubrosp][$con],0,0,'L',1);
-    $pdf->Cell(135,4,substr(''.$_POST[nrubrosp][$con],0,80),0,0,'L',1);
-    $pdf->Cell(34,4,''.number_format((float)($_POST[vrubrosp][$con] ?? 0),2),0,0,'R',1);
+	$pdf->Cell(30,4,''.$_POST['rubrosp'][$con],0,0,'L',1);
+    $pdf->Cell(135,4,substr(''.$_POST['nrubrosp'][$con],0,80),0,0,'L',1);
+    $pdf->Cell(34,4,''.number_format((float)($_POST['vrubrosp'][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 	$con=$con+1;
 }
@@ -152,7 +152,7 @@ while ($con<count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []))
 	$pdf->cell(110,5,'','T',0,'R');
 	$pdf->cell(54,5,'Total','T',0,'R');
 
-	$pdf->cell(35,5,'$ '.number_format(array_sum($_POST[vrubrosp]),2),'T',0,'R');
+	$pdf->cell(35,5,'$ '.number_format(array_sum($_POST['vrubrosp']),2),'T',0,'R');
 
 
 	$pdf->SetLineWidth(0.2);
@@ -162,7 +162,7 @@ while ($con<count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []))
 	$v=$pdf->gety();
 	$pdf->ln(15);
 	$pdf->cell(60);
-	$pdf->Cell(80,5,''.strtoupper($_SESSION[usuario]),'T',0,'C');
+	$pdf->Cell(80,5,''.strtoupper($_SESSION['usuario']),'T',0,'C');
 	$pdf->ln(6);
 	$pdf->cell(60);
 	$pdf->Cell(80,5,'NOMINA','',0,'C');		

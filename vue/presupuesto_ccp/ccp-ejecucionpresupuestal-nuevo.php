@@ -215,7 +215,7 @@
 
         //var_dump($_POST["basesApp"]);
 
-        for($xy = 0; $xy < count($_POST["basesApp"]); $xy++){
+        for($xy = 0; $xy < count_safe($_POST["basesApp"] ?? null); $xy++){
 
             $partConectBase = explode(",", $_POST["basesApp"][$xy][0]);
             $base = $partConectBase[0];

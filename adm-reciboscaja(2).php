@@ -8,7 +8,7 @@ $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
-$_POST[oculto2] = $_GET[oculto2];
+$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -73,11 +73,11 @@ $_POST[oculto2] = $_GET[oculto2];
 		</tr>
 	</table>
 	<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
-		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>">
+		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>">
 
 
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		// $sqlr="select count(*) from tesoegresos T, comprobante_cab C where T.id_egreso=C.numerotipo and C.tipo_comp=6 order by T.id_egreso ";
 		// $r=mysql_query($sqlr,$linkbd);
 		// $row =mysql_fetch_row($r);
@@ -196,13 +196,13 @@ $_POST[oculto2] = $_GET[oculto2];
 				<td class="titulos" colspan="9">:: Buscar .: Egresos</td>
 				<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
 				<input type="hidden" name="oculto" id="oculto" value="1">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Inicial: </td>
-				<td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
 				<td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>

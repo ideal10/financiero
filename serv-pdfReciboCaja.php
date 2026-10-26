@@ -188,7 +188,7 @@ EOD;
 	$pdf->ln(1);
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
-	//while ($con<<count($_POST[balan]))
+	//while ($con<<count_safe($_POST['balan'] ?? null))
 	while ($con<count(is_array($_POST['codigoServicio'] ?? null) ? $_POST['codigoServicio'] : []))
 	{	
 		if ($con%2==0)

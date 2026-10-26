@@ -193,45 +193,45 @@ date_default_timezone_set("America/Bogota");
 				return substr($acum, 0, $pos);
 			}
 		}
-		if ($_POST[oculto] == "") {
-			$_POST[contador] = 0;
+		if ($_POST['oculto'] == "") {
+			$_POST['contador'] = 0;
 
-			if (isset($_GET[codigo])) {
-				$_POST[ncomp] = $_GET[codigo];
+			if (isset($_GET['codigo'])) {
+				$_POST['ncomp'] = $_GET['codigo'];
 			}
 			$sql = "SELECT MAX(codigo) FROM pptoregalias_cab";  // -- OBTENER EL VALOR MAXIMO
 			$result = mysql_query($sql, $linkbd);
 			$row = mysql_fetch_row($result);
-			$_POST[maximo] = $row[0];
+			$_POST['maximo'] = $row[0];
 			$sql = "SELECT * FROM pptoregalias_cab WHERE codigo=$_POST[ncomp]";
 			$res = mysql_query($sql, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[concepto] = $row[3];
-			$_POST[fecha] = $row[1];
+			$_POST['concepto'] = $row[3];
+			$_POST['fecha'] = $row[1];
 			switch ($row[2]) {
 				case 'S':
-					$_POST[estado] = "ACTIVO";
+					$_POST['estado'] = "ACTIVO";
 					break;
 				case 'R':
-					$_POST[estado] = "REVERSADO";
+					$_POST['estado'] = "REVERSADO";
 					break;
 			}
-			$_POST[vigencia] = $row[4];
-			$_POST[fechai] = $row[8];
-			$_POST[fechaf] = $row[9];
-			$_POST[total] = $row[5];
-			unset($_POST[recibos], $_POST[conceptos], $_POST[fechas], $_POST[liquidaciones], $_POST[cuentas], $_POST[valores]);
+			$_POST['vigencia'] = $row[4];
+			$_POST['fechai'] = $row[8];
+			$_POST['fechaf'] = $row[9];
+			$_POST['total'] = $row[5];
+			unset($_POST['recibos'], $_POST['conceptos'], $_POST['fechas'], $_POST['liquidaciones'], $_POST['cuentas'], $_POST['valores']);
 			//-- Detalle
 			$sql = "SELECT * FROM pptoregalias_det WHERE codigo=$_POST[ncomp]";
 			$res = mysql_query($sql, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[recibos][] = $row[1];
-				$_POST[conceptos][] = $row[2];
-				$_POST[fechas][] = $row[7];
-				$_POST[liquidaciones][] = $row[3];
-				$_POST[cuentas][] = $row[4];
-				$_POST[valores][] = $row[5];
-				$_POST[ingresos][] = $row[8];
+				$_POST['recibos'][] = $row[1];
+				$_POST['conceptos'][] = $row[2];
+				$_POST['fechas'][] = $row[7];
+				$_POST['liquidaciones'][] = $row[3];
+				$_POST['cuentas'][] = $row[4];
+				$_POST['valores'][] = $row[5];
+				$_POST['ingresos'][] = $row[8];
 			}
 		}
 
@@ -250,26 +250,26 @@ date_default_timezone_set("America/Bogota");
 					<a href="#" onClick="atrasc()">
 						<img src="imagenes/back.png" alt="anterior" align="absmiddle">
 					</a>
-					<input type="text" name="ncomp" id="ncomp" style="width:70%;" onKeyPress="javascript:return solonumeros(event)" value="<?php echo $_POST[ncomp] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()" readonly>
+					<input type="text" name="ncomp" id="ncomp" style="width:70%;" onKeyPress="javascript:return solonumeros(event)" value="<?php echo $_POST['ncomp'] ?>" onKeyUp="return tabular(event,this) " onBlur="validar2()" readonly>
 					<a href="#" onClick="adelante()">
 						<img src="imagenes/next.png" alt="siguiente" align="absmiddle">
-						<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST[maximo]; ?>">
+						<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo']; ?>">
 					</a>
 				</td>
 				<td style="width:10%;" class="saludo1">Fecha: </td>
 				<td style="width:10%;">
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
+					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
 					<a href="#">
 						<img src="imagenes/calendario04.png" align="absmiddle" style="width:20px; cursor:pointer" border="0">
 					</a>
 				</td>
 				<td style="width:10%;" class="saludo1">Estado: </td>
 				<td style="width:10%;">
-					<input type="hidden" id="contador" name="contador" value="<?php echo $_POST[contador]; ?>">
-					<input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST[oculto]; ?>">
+					<input type="hidden" id="contador" name="contador" value="<?php echo $_POST['contador']; ?>">
+					<input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST['oculto']; ?>">
 					<?php
-					$valuees = $_POST[estado];
-					if (strcmp($_POST[estado], "REVERSADO") == 0) {
+					$valuees = $_POST['estado'];
+					if (strcmp($_POST['estado'], "REVERSADO") == 0) {
 						$stylest = "width:100%; background-color:red ;color:#fff; text-align:center;";
 					} else {
 						$stylest = "width:100%; background-color:#0CD02A ;color:#fff; text-align:center;";
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 
 				</td>
 				<td class="saludo1" style="width: 7%">Fecha inicial: </td>
-				<td style="width: 20%"><input name="fechai" type="text" id="fechai" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+				<td style="width: 20%"><input name="fechai" type="text" id="fechai" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST['fechai']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
 					<a href="#" onClick="displayCalendarFor('fechai');">
 						<img src="imagenes/calendario04.png" align="absmiddle" style="width:20px; cursor:pointer" border="0">
 					</a>
@@ -292,14 +292,14 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Concepto: </td>
 				<td colspan="3">
-					<input type="text" name="concepto" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[concepto]; ?>">
+					<input type="text" name="concepto" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['concepto']; ?>">
 				</td>
 				<td style="width:5%;" class="saludo1">Vigencia: </td>
 				<td style="width:10%;">
-					<input type="text" name="vigencia" id="vigencia" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST[vigencia]; ?>" readonly>
+					<input type="text" name="vigencia" id="vigencia" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST['vigencia']; ?>" readonly>
 				</td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input name="fechaf" type="text" id="fechaf" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
+				<td><input name="fechaf" type="text" id="fechaf" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fechaf']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
 					<a href="#">
 						<img src="imagenes/calendario04.png" align="absmiddle" style="width:20px; cursor:pointer" border="0">
 					</a>
@@ -328,20 +328,20 @@ date_default_timezone_set("America/Bogota");
 
 				$estilo = "saludo1";
 				$estilo1 = "saludo2";
-				for ($i = 0; $i < count(is_array($_POST[recibos] ?? null) ? $_POST[recibos] : []); $i++) {
+				for ($i = 0; $i < count(is_array($_POST['recibos'] ?? null) ? $_POST['recibos'] : []); $i++) {
 					echo "
 						<script>
 							jQuery(function($){ $('#valores$i').autoNumeric('init');});
 						</script>";
 
 					echo "<td><input type='checkbox' name='chkrecibo[$i]' id='chkrecibo[$i]' CHECKED/> </td>";
-					echo "<td><input type='hidden' name='recibos[]' value='" . $_POST[recibos][$i] . "' />" . $_POST[recibos][$i] . "</td>";
-					echo "<td><input type='hidden' name='conceptos[]' value='" . $_POST[conceptos][$i] . "' />" . $_POST[conceptos][$i] . "</td>";
-					echo "<td><input type='hidden' name='fechas[]' value='" . $_POST[fechas][$i] . "' />" . $_POST[fechas][$i] . "</td>";
-					echo "<td><input type='hidden' name='liquidaciones[]' value='" . $_POST[liquidaciones][$i] . "' />" . $_POST[liquidaciones][$i] . "</td>";
-					echo "<td><input type='hidden' name='ingresos[]' value='" . $_POST[ingresos][$i] . "' />" . $_POST[ingresos][$i] . "</td>";
-					echo "<td><input type='hidden' name='cuentas[]' value='" . $_POST[cuentas][$i] . "' />" . $_POST[cuentas][$i] . "</td>";
-					echo "<td> <input type='hidden' name='dvalores[]' id='dvalores$i' value='" . $_POST[dvalores][$i] . "'/> <input type='text' name='valores[]' id='valores$i' value='" . $_POST[valores][$i] . "' data-a-sign='$' data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp=\"sinpuntitos('dvalores$i','valores$i');\" readonly/></td>";
+					echo "<td><input type='hidden' name='recibos[]' value='" . $_POST['recibos'][$i] . "' />" . $_POST['recibos'][$i] . "</td>";
+					echo "<td><input type='hidden' name='conceptos[]' value='" . $_POST['conceptos'][$i] . "' />" . $_POST['conceptos'][$i] . "</td>";
+					echo "<td><input type='hidden' name='fechas[]' value='" . $_POST['fechas'][$i] . "' />" . $_POST['fechas'][$i] . "</td>";
+					echo "<td><input type='hidden' name='liquidaciones[]' value='" . $_POST['liquidaciones'][$i] . "' />" . $_POST['liquidaciones'][$i] . "</td>";
+					echo "<td><input type='hidden' name='ingresos[]' value='" . $_POST['ingresos'][$i] . "' />" . $_POST['ingresos'][$i] . "</td>";
+					echo "<td><input type='hidden' name='cuentas[]' value='" . $_POST['cuentas'][$i] . "' />" . $_POST['cuentas'][$i] . "</td>";
+					echo "<td> <input type='hidden' name='dvalores[]' id='dvalores$i' value='" . $_POST['dvalores'][$i] . "'/> <input type='text' name='valores[]' id='valores$i' value='" . $_POST['valores'][$i] . "' data-a-sign='$' data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp=\"sinpuntitos('dvalores$i','valores$i');\" readonly/></td>";
 					echo "</tr>";
 					$aux = $estilo;
 					$estilo = $estilo1;
@@ -357,29 +357,29 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallac5" style="height:5%; width:99.6%; overflow:hidden;">
 			<table class="inicio" width="99%;" height="100%">
 				<tr>
-					<td class="titulos2" style="text-align:right; padding-right: 8%; font-size: 15px">$ <?php echo number_format($_POST[total], 2, ",", "."); ?> (<?php echo convertir($_POST[total]); ?> PESOS MCTE)</td>
+					<td class="titulos2" style="text-align:right; padding-right: 8%; font-size: 15px">$ <?php echo number_format($_POST['total'], 2, ",", "."); ?> (<?php echo convertir($_POST['total']); ?> PESOS MCTE)</td>
 				</tr>
 			</table>
 		</div>
 		<?php
 		//--Guardando el comprobante
-		if ($_POST[oculto] == 2) {
+		if ($_POST['oculto'] == 2) {
 			$total = 0;
-			for ($i = 0; $i < count(is_array($_POST[valores] ?? null) ? $_POST[valores] : []); $i++) {
-				$total += limpiarnum($_POST[valores][$i]);
+			for ($i = 0; $i < count(is_array($_POST['valores'] ?? null) ? $_POST['valores'] : []); $i++) {
+				$total += limpiarnum($_POST['valores'][$i]);
 			}
 			$user = $_SESSION['nickusu'];
 			$sql = "INSERT INTO pptoregalias_cab (codigo,fecha,estado,concepto,vigencia,total,tipo_mov,usuario) VALUES ('$_POST[ncomp]','$_POST[fecha]','S','$_POST[concepto]','$_POST[vigencia]','" . $total . "','201','$user')";
 			if (mysql_query($sql, $linkbd)) {
 				echo "<script>despliegamodalm('visible','1','Se Almaceno el Comprobante');</script>";
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se Almaceno de Manera Exitosa el Comprobante <img src='imagenes/confirm.png'></center></td></tr></table>";
-				for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
-					if (!empty($_POST[chkrecibo][$i])) {
-						$saldo = $_POST[totalval][$i] - limpiarnum($_POST[valores][$i]);
-						$sql = "INSERT INTO pptoregalias_det (codigo,recibo,concepto,liquidacion,rubro,valor,saldo) VALUES ('$_POST[ncomp]','" . $_POST[recibos][$i] . "','" . $_POST[conceptos][$i] . "','" . $_POST[liquidaciones][$i] . "','" . $_POST[cuentas][$i] . "','" . limpiarnum($_POST[valores][$i]) . "','$saldo')";
+				for ($i = 0; $i < count(is_array($_POST['cuentas'] ?? null) ? $_POST['cuentas'] : []); $i++) {
+					if (!empty($_POST['chkrecibo'][$i])) {
+						$saldo = $_POST['totalval'][$i] - limpiarnum($_POST['valores'][$i]);
+						$sql = "INSERT INTO pptoregalias_det (codigo,recibo,concepto,liquidacion,rubro,valor,saldo) VALUES ('$_POST[ncomp]','" . $_POST['recibos'][$i] . "','" . $_POST['conceptos'][$i] . "','" . $_POST['liquidaciones'][$i] . "','" . $_POST['cuentas'][$i] . "','" . limpiarnum($_POST['valores'][$i]) . "','$saldo')";
 						mysql_query($sql, $linkbd);
 						if ($saldo == 0) {
-							$sql = "UPDATE pptorecibocajappto SET tipo='P' WHERE cuenta='" . $_POST[cuentas][$i] . "' AND idrecibo='" . $_POST[recibos][$i] . "' ";
+							$sql = "UPDATE pptorecibocajappto SET tipo='P' WHERE cuenta='" . $_POST['cuentas'][$i] . "' AND idrecibo='" . $_POST['recibos'][$i] . "' ";
 							mysql_query($sql, $linkbd);
 						}
 					}

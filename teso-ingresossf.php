@@ -183,23 +183,23 @@ date_default_timezone_set("America/Bogota");
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			if (!$_POST[oculto]) {
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			if (!$_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$fec = date("d/m/Y");
-				$_POST[fecha] = $fec;
-				$_POST[tipo] = 'S';
-				$_POST[valoradicion] = 0;
-				$_POST[valorreduccion] = 0;
-				$_POST[valortraslados] = 0;
-				$_POST[valor] = 0;
+				$_POST['fecha'] = $fec;
+				$_POST['tipo'] = 'S';
+				$_POST['valoradicion'] = 0;
+				$_POST['valorreduccion'] = 0;
+				$_POST['valortraslados'] = 0;
+				$_POST['valor'] = 0;
 				$sqlr = "select  MAX(RIGHT(codigo,2)) from tesoingresossf_cab  order by codigo Desc";
 				//echo $sqlr;
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[codigo] = $row[0] + 1;
-				if (strlen($_POST[codigo]) == 1) {
-					$_POST[codigo] = '0' . $_POST[codigo];
+				$_POST['codigo'] = $row[0] + 1;
+				if (strlen($_POST['codigo']) == 1) {
+					$_POST['codigo'] = '0' . $_POST['codigo'];
 				}
 			}
 			?>
@@ -211,47 +211,47 @@ date_default_timezone_set("America/Bogota");
 			</div>
 			<form name="form2" method="post" action="">
 				<?php //**** busca cuentas
-				if ($_POST[bcp] != '') {
-					$nresul = buscacuentapres($_POST[cuentap], 1);
+				if ($_POST['bcp'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap'], 1);
 					if ($nresul != '') {
-						$_POST[ncuentap] = $nresul;
+						$_POST['ncuentap'] = $nresul;
 					} else {
-						$_POST[ncuentap] = "";
+						$_POST['ncuentap'] = "";
 					}
 				}
-				if ($_POST[bcp2] != '') {
-					$nresul = buscacuentapres($_POST[cuentap2], 2);
+				if ($_POST['bcp2'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap2'], 2);
 					if ($nresul != '') {
-						$_POST[ncuentap2] = $nresul;
+						$_POST['ncuentap2'] = $nresul;
 					} else {
-						$_POST[ncuentap2] = "";
+						$_POST['ncuentap2'] = "";
 					}
 				}
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta]);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta']);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					}
 				}
-				if ($_POST[bcg] != '') {
-					$nresul = buscacuenta($_POST[cuentag]);
+				if ($_POST['bcg'] != '') {
+					$nresul = buscacuenta($_POST['cuentag']);
 					if ($nresul != '') {
-						$_POST[ncuentag] = $nresul;
+						$_POST['ncuentag'] = $nresul;
 					} else {
-						$_POST[ncuentag] = "";
+						$_POST['ncuentag'] = "";
 					}
 				}
 
-				if ($_POST[bcc] != '') {
+				if ($_POST['bcc'] != '') {
 
-					$nresul = buscacuenta($_POST[cuentac]);
+					$nresul = buscacuenta($_POST['cuentac']);
 					//echo "bbbb".$_POST[cuentac];	
 					if ($nresul != '') {
-						$_POST[ncuentac] = $nresul;
+						$_POST['ncuentac'] = $nresul;
 					} else {
-						$_POST[ncuentac] = "";
+						$_POST['ncuentac'] = "";
 					}
 				}
 				?>
@@ -264,11 +264,11 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td width="50" class="saludo1">Codigo: </td>
 						<td width="63">
-							<input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+							<input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 						</td>
 						<td width="45" class="saludo1">Nombre : </td>
 						<td width="482">
-							<input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)">
+							<input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)">
 						</td>
 					</tr>
 				</table>
@@ -287,15 +287,15 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[concecont]) {
+									if ($i == $_POST['concecont']) {
 										echo "SELECTED";
-										$_POST[concecontnom] = $row[0] . " - " . $row[3] . " - " . $row[1];
+										$_POST['concecontnom'] = $row[0] . " - " . $row[3] . " - " . $row[1];
 									}
 									echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
 								}
 								?>
 							</select>
-							<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST[concecontnom] ?>">
+							<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom'] ?>">
 						</td>
 					</tr>
 					<tr>
@@ -309,38 +309,38 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[concecontgas]) {
+									if ($i == $_POST['concecontgas']) {
 										echo "SELECTED";
-										$_POST[concecontgasnom] = $row[0] . " - " . $row[3] . " - " . $row[1];
+										$_POST['concecontgasnom'] = $row[0] . " - " . $row[3] . " - " . $row[1];
 									}
 									echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
 								}
 								?>
 							</select>
-							<input id="concecontgasnom" name="concecontgasnom" type="hidden" value="<?php echo $_POST[concecontgasnom] ?>">
+							<input id="concecontgasnom" name="concecontgasnom" type="hidden" value="<?php echo $_POST['concecontgasnom'] ?>">
 						</td>
 					</tr>
 
 					<tr>
 						<td style="width:15%;" class="saludo1">Cuenta presupuestal Ingreso: </td>
 						<td valign="middle">
-							<input type="text" id="cuentap" name="cuentap" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap] ?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();">
+							<input type="text" id="cuentap" name="cuentap" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST['cuentap'] ?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();">
 							<input type="hidden" value="" name="bcp" id="bcp">
 							<a href="#" onClick="mypop=window.open('scuentasppto-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 								<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 							</a>
-							<input style="width:40%;" name="ncuentap" type="text" value="<?php echo $_POST[ncuentap] ?>" readonly>
+							<input style="width:40%;" name="ncuentap" type="text" value="<?php echo $_POST['ncuentap'] ?>" readonly>
 						</td>
 					</tr>
 					<tr>
 						<td style="width:15%;" class="saludo1">Cuenta presupuestal Gasto: </td>
 						<td valign="middle">
-							<input type="text" id="cuenta2" name="cuenta2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap2(event)" value="<?php echo $_POST[cuenta2] ?>" onClick="document.getElementById('cuenta2').focus();document.getElementById('cuenta2').select();">
+							<input type="text" id="cuenta2" name="cuenta2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap2(event)" value="<?php echo $_POST['cuenta2'] ?>" onClick="document.getElementById('cuenta2').focus();document.getElementById('cuenta2').select();">
 							<input type="hidden" value="" name="bcp2" id="bcp2">
 							<a href="#" onClick="mypop=window.open('cuentasppto2-ventana.php?ti=2','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 								<img src="imagenes/buscarep.png" align="absmiddle" border="0">
 							</a>
-							<input style="width:40%;" name="ncuenta2" type="text" value="<?php echo $_POST[ncuenta2] ?>" readonly>
+							<input style="width:40%;" name="ncuenta2" type="text" value="<?php echo $_POST['ncuenta2'] ?>" readonly>
 							<input name="oculto" id="oculto" type="hidden" value="1">
 						</td>
 					</tr>
@@ -348,10 +348,10 @@ date_default_timezone_set("America/Bogota");
 				</table>
 				<?php
 				//**** busca cuenta
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta]);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta']);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 				?>
 						<script>
 							document.getElementById('cuentag').focus();
@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -369,10 +369,10 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					}
 				}
-				if ($_POST[bcg] != '') {
-					$nresul = buscacuenta($_POST[cuentag]);
+				if ($_POST['bcg'] != '') {
+					$nresul = buscacuenta($_POST['cuentag']);
 					if ($nresul != '') {
-						$_POST[ncuentag] = $nresul;
+						$_POST['ncuentag'] = $nresul;
 					?>
 						<script>
 							document.getElementById('cuentap').focus();
@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuentag] = "";
+						$_POST['ncuentag'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -392,10 +392,10 @@ date_default_timezone_set("America/Bogota");
 				}
 
 
-				if ($_POST[bcc] != '') {
-					$nresul = buscacuenta($_POST[cuentac]);
+				if ($_POST['bcc'] != '') {
+					$nresul = buscacuenta($_POST['cuentac']);
 					if ($nresul != '') {
-						$_POST[ncuentac] = $nresul;
+						$_POST['ncuentac'] = $nresul;
 					?>
 						<script>
 							document.getElementById('cuenta').focus();
@@ -404,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuentac] = "";
+						$_POST['ncuentac'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -417,10 +417,10 @@ date_default_timezone_set("America/Bogota");
 
 				<?php
 				//**** busca cuenta
-				if ($_POST[bcp] != '') {
-					$nresul = buscacuentapres($_POST[cuentap], 1);
+				if ($_POST['bcp'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap'], 1);
 					if ($nresul != '') {
-						$_POST[ncuentap] = $nresul;
+						$_POST['ncuentap'] = $nresul;
 				?>
 						<script>
 							document.getElementById('cuenta2').focus();
@@ -429,7 +429,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuentap] = "";
+						$_POST['ncuentap'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -440,10 +440,10 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				//**** busca cuenta
-				if ($_POST[bcp2] != '') {
-					$nresul = buscacuentapres($_POST[cuenta2], 2);
+				if ($_POST['bcp2'] != '') {
+					$nresul = buscacuentapres($_POST['cuenta2'], 2);
 					if ($nresul != '') {
-						$_POST[ncuenta2] = $nresul;
+						$_POST['ncuenta2'] = $nresul;
 					?>
 						<script>
 							document.getElementById('codigo').focus();
@@ -452,7 +452,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuenta2] = "";
+						$_POST['ncuenta2'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -466,11 +466,11 @@ date_default_timezone_set("America/Bogota");
 			</form>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == '2') {
+			if ($_POST['oculto'] == '2') {
 				$linkbd = conectar_bd();
-				if ($_POST[nombre] != "") {
+				if ($_POST['nombre'] != "") {
 					$nr = "1";
-					$sqlr = "INSERT INTO tesoingresossf_cab(codigo,nombre,estado)VALUES ('$_POST[codigo]','" . ($_POST[nombre]) . "' ,'S')";
+					$sqlr = "INSERT INTO tesoingresossf_cab(codigo,nombre,estado)VALUES ('$_POST[codigo]','" . ($_POST['nombre']) . "' ,'S')";
 					//echo "sqlr:".$sqlr;
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "

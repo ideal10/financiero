@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota"); ?>
 				<td width="131" class="saludo1">Detalle Orden: </td>
 				<td><input name="nombre" type="text" value="" size="80"></td>
 
-				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<script>
@@ -132,11 +132,11 @@ date_default_timezone_set("America/Bogota"); ?>
 		</script>
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia] = $vigusu;
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia'] = $vigusu;
 			$oculto = $_POST['oculto'];
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == 2) {
+			if ($_POST['oculto'] == 2) {
 				$linkbd = conectar_bd();
 				$sqlr = "select * from tesoordenpago where id_orden=$_POST[var1]";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -164,14 +164,14 @@ date_default_timezone_set("America/Bogota"); ?>
 				mysql_query($sqlr, $linkbd);
 			}
 			//****** 	
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[numero] != "")
-					$crit1 = " and tesoordenpago.id_orden like '%" . $_POST[numero] . "%' ";
-				if ($_POST[nombre] != "")
-					$crit2 = " and tesoordenpago.conceptorden like '%" . $_POST[nombre] . "%'  ";
+				if ($_POST['numero'] != "")
+					$crit1 = " and tesoordenpago.id_orden like '%" . $_POST['numero'] . "%' ";
+				if ($_POST['nombre'] != "")
+					$crit2 = " and tesoordenpago.conceptorden like '%" . $_POST['nombre'] . "%'  ";
 				//sacar el consecutivo 
 				//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 				$sqlr = "select *from tesoordenpago where tesoordenpago.id_orden>-1 " . $crit1 . $crit2 . " order by tesoordenpago.id_orden DESC";

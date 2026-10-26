@@ -16,12 +16,12 @@
 		->setCategory("Meci Calidad");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:E1');
-	$ncc=$_POST[listado];
+	$ncc=$_POST['listado'];
 	if($ncc==0){
 		$ncc='TODOS';
 	}else {
 		$linkbd=conectar_bd();
-		if ($_POST[tinforme]==1) {
+		if ($_POST['tinforme']==1) {
 			$sqlr="SELECT nombre FROM calprocesos where id=$ncc";
 			$res=mysql_query($sqlr,$linkbd);
 			$ncc=mysql_fetch_row($res);
@@ -64,7 +64,7 @@
 		),
 	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
-	if ($_POST[tinforme]==2) {
+	if ($_POST['tinforme']==2) {
 		$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'ITEM')
 			->setCellValue('B2', 'DOCUMENTO')
@@ -80,14 +80,14 @@
 			->setCellValue('E2', 'DOCUMENTOS');
 	}
 	$i=3;
-	if($_POST[tinforme]==2){
+	if($_POST['tinforme']==2){
 		
 		$linkbd=conectar_bd();
 		$crit1=" ";
 		$crit2=" ";
 		$namearch="informacion/temp/documentos_en_mejora.csv";
-		if ($_POST[listado]!="0"){$crit1=" AND documento='$_POST[listado]'";}
-		if ($_POST[documento]!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
+		if ($_POST['listado']!="0"){$crit1=" AND documento='$_POST[listado]'";}
+		if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
 		$sqlr="SELECT distinct documento FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY documento, id";
 		$resp = mysql_query($sqlr,$linkbd);
 		$ntr = mysql_num_rows($resp);
@@ -156,14 +156,14 @@
 			$iter=$iter2;
 			$iter2=$aux;
 		}
-	}else if($_POST[tinforme]==1) {
+	}else if($_POST['tinforme']==1) {
 	
 		$linkbd=conectar_bd();
 		$crit1=" ";
 		$crit2=" ";
 		$namearch="informacion/temp/documentos_en_mejora.csv";
-		if ($_POST[listado]!="0"){$crit1=" AND proceso='$_POST[listado]'";}
-		if ($_POST[documento]!=""){$crit2=" AND codigospid LIKE '%$_POST[documento]%' ";}
+		if ($_POST['listado']!="0"){$crit1=" AND proceso='$_POST[listado]'";}
+		if ($_POST['documento']!=""){$crit2=" AND codigospid LIKE '%$_POST[documento]%' ";}
 		$sqlr="SELECT distinct proceso FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY proceso, id";
 		$resp = mysql_query($sqlr,$linkbd);
 		$ntr = mysql_num_rows($resp);

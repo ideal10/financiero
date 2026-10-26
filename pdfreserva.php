@@ -57,10 +57,10 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(27);
 	$this->Cell(50.2); 
-	$this->multiCell(110.7,4,''.strtoupper($_POST[concepto]),'T','C');
+	$this->multiCell(110.7,4,''.strtoupper($_POST['concepto']),'T','C');
 	$this->SetFont('Arial','B',10);
 	$this->SetY(27);
-	if($_POST[destado][0]=='R')
+	if($_POST['destado'][0]=='R')
 	{
 		$this->Cell(230,15,'DOCUMENTO DE REVERSO',0,0,'C');
 	}
@@ -117,7 +117,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'VALOR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format((float)($_POST[dvalor][0] ?? 0),2),0,0,'R');
+$pdf->cell(45,8,'$'.number_format((float)($_POST['dvalor'][0] ?? 0),2),0,0,'R');
 
 $pdf->ln(15);
 
@@ -126,109 +126,109 @@ $pdf->cell(0.2);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Nombre del Activo: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST[dnombre][0])),0,100),'L',1,'L',1);
+$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['dnombre'][0])),0,100),'L',1,'L',1);
 $pdf->cell(0.2);  
 $pdf->SetFillColor(255,255,255);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Placa: ','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.$_POST[dplaca][0],'TL',0,'L',1);
+$pdf->cell(40,5,''.$_POST['dplaca'][0],'TL',0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(45,5,'Unidad de Medida:','TL',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(78.5,5,$_POST[dumed][0],'TL',1,'L',1);
+$pdf->cell(78.5,5,$_POST['dumed'][0],'TL',1,'L',1);
 $pdf->cell(0.2);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Fecha de Compra:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,$_POST[dfecom][0],'TL',0,'L',1);
+$pdf->cell(40,5,$_POST['dfecom'][0],'TL',0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(45,5,'Fecha de Activacion:','TL',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(78.5,5,$_POST[dfecact][0],'TL',1,'L',1);
+$pdf->cell(78.5,5,$_POST['dfecact'][0],'TL',1,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Referencia:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(30,5,''.$_POST[dref][0],'TL',0,'L',1);
+$pdf->cell(30,5,''.$_POST['dref'][0],'TL',0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Modelo:','TL',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(34,5,''.($_POST[dmodelo][0]),'TL',0,'L',1);
+$pdf->cell(34,5,''.($_POST['dmodelo'][0]),'TL',0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Serie:','TL',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(29.5,5,''.($_POST[dserial][0]),'TL',1,'L',1);
+$pdf->cell(29.5,5,''.($_POST['dserial'][0]),'TL',1,'L',1);
 $pdf->SetFont('Arial','B',10);
 
 $link=conectar_bd();
-$sqlr="SELECT * from acti_clase where estado='S' and id='".$_POST[dclase][0]."'";
+$sqlr="SELECT * from acti_clase where estado='S' and id='".$_POST['dclase'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Clase:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dclase][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dclase'][0].' - '.$row[1],'TL',1,'L',1);
 
-$sqlr="SELECT * from acti_grupo where estado='S' and id_clase='".$_POST[dclase][0]."' and id='".$_POST[dgrupo][0]."'";
+$sqlr="SELECT * from acti_grupo where estado='S' and id_clase='".$_POST['dclase'][0]."' and id='".$_POST['dgrupo'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Grupo:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dgrupo][0].' - '.$row[2],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dgrupo'][0].' - '.$row[2],'TL',1,'L',1);
 
-$sqlr="SELECT * from acti_tipo_cab where estado='S' and id='".$_POST[dtipo][0]."'";
+$sqlr="SELECT * from acti_tipo_cab where estado='S' and id='".$_POST['dtipo'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Tipo:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dtipo][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dtipo'][0].' - '.$row[1],'TL',1,'L',1);
 
-$sqlr="SELECT * from acti_prototipo where estado='S' and id='".$_POST[dproto][0]."'";
+$sqlr="SELECT * from acti_prototipo where estado='S' and id='".$_POST['dproto'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Prototipo:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dproto][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dproto'][0].' - '.$row[1],'TL',1,'L',1);
 
-$sqlr="Select * from planacareas where planacareas.estado='S' and codarea='".$_POST[darea][0]."'";
+$sqlr="Select * from planacareas where planacareas.estado='S' and codarea='".$_POST['darea'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Area:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[darea][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['darea'][0].' - '.$row[1],'TL',1,'L',1);
 
-$sqlr="Select * from actiubicacion where estado='S' and id_cc='".$_POST[dubi][0]."'";
+$sqlr="Select * from actiubicacion where estado='S' and id_cc='".$_POST['dubi'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Ubicacion:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dubi][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dubi'][0].' - '.$row[1],'TL',1,'L',1);
 
-$sqlr="select *from centrocosto where estado='S' and id_cc='".$_POST[dccs][0]."'";
+$sqlr="select *from centrocosto where estado='S' and id_cc='".$_POST['dccs'][0]."'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35.2,5,'Centro de Costos:','T',0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163.5,5,$_POST[dccs][0].' - '.$row[1],'TL',1,'L',1);
+$pdf->cell(163.5,5,$_POST['dccs'][0].' - '.$row[1],'TL',1,'L',1);
 
-if($_POST[danio][0]!=""){
+if($_POST['danio'][0]!=""){
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Depreciacion:','T',0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(163.5,5,$_POST[danio][0].' Años','TL',1,'L',1);
+	$pdf->cell(163.5,5,$_POST['danio'][0].' Años','TL',1,'L',1);
 }else{
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Depreciacion:','T',0,'L',1);
@@ -236,7 +236,7 @@ if($_POST[danio][0]!=""){
 	$pdf->cell(163.5,5,'N/A','TL',1,'L',1);
 }
 
-$sqlr="select estadoactivo from acticrearact_det where codigo='".$_POST[orden]."' and tipo_mov='101'";
+$sqlr="select estadoactivo from acticrearact_det where codigo='".$_POST['orden']."' and tipo_mov='101'";
 $resp = mysql_query($sqlr,$link);
 $row =mysql_fetch_row($resp);
 

@@ -77,18 +77,18 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-				<a href="<?php echo "archivos/" . $_SESSION[usuario] . "compmanuales.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
+				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "compmanuales.csv"; ?>" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
 			</td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="cont-expcompman.php">
 		<?php
-		if ($_POST[bc] == '1') {
-			$nresul = buscacuenta($_POST[cuenta]);
+		if ($_POST['bc'] == '1') {
+			$nresul = buscacuenta($_POST['cuenta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -99,9 +99,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="89" class="saludo1">Fecha Inicial:</td>
-				<td width="108"><input name="oculto" type="hidden" value="1"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="108"><input name="oculto" type="hidden" value="1"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="78" class="saludo1">Fecha Final: </td>
-				<td width="163"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> </td>
+				<td width="163"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> </td>
 			</tr>
 		</table>
 
@@ -110,21 +110,21 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$sumad = 0;
 				$sumac = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				$fechafa = $_SESSION[vigencia] . "-01-01";
+				$fechafa = $_SESSION['vigencia'] . "-01-01";
 				$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 				$inicial = 0;
 				$saldant = 0;
 				$compinicial = 0;
-				$namearch = "archivos/" . $_SESSION[usuario] . "compmanuales.csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "compmanuales.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 
 				fputs($Descriptor1, "FORMATO;ID_COMP;CUENTA;TERCERO;CC;DETALLE;CHEQUE;DEBITO;CREDITO;ESTADO;VIGENCIA\r\n");

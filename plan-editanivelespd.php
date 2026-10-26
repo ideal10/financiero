@@ -103,8 +103,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -131,16 +131,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</div>
 	<form name="form2" method="post">
 		<?php
-		if ($_GET[idnivel] != "") {
+		if ($_GET['idnivel'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idnivel];</script>";
 		}
 		$sqlr = "Select * from plannivelespd ORDER BY codigo DESC";
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[maximo] = $r[0];
-		if ($_POST[oculto] == "") {
-			if ($_POST[codrec] != "" || $_GET[idnivel] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['maximo'] = $r[0];
+		if ($_POST['oculto'] == "") {
+			if ($_POST['codrec'] != "" || $_GET['idnivel'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "Select * from plannivelespd where codigo='$_POST[codrec]'";
 				} else {
 					$sqlr = "Select * from plannivelespd where codigo ='$_GET[idnivel]'";
@@ -150,17 +150,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[codigo] = $row[0];
+			$_POST['codigo'] = $row[0];
 		}
-		if ($_POST[oculto] != "2") {
+		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select * from plannivelespd where codigo=$_POST[codigo] ";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[codigo] = $row[0];
-				$_POST[nivel] = $row[1];
-				$_POST[nombre] = $row[2];
-				$_POST[vigenciai] = $row[5];
-				$_POST[vigenciaf] = $row[6];
+				$_POST['codigo'] = $row[0];
+				$_POST['nivel'] = $row[1];
+				$_POST['nombre'] = $row[2];
+				$_POST['vigenciai'] = $row[5];
+				$_POST['vigenciaf'] = $row[6];
 			}
 		}
 		//NEXT
@@ -183,29 +183,29 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td class="saludo1" style='width:5%'>Codigo:</td>
 				<td style='width:10%'>
 					<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style='width:30%'>
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style='width:30%'>
 					<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)" style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 				<td class="saludo1" style='width:5%'>Nivel:</td>
 				<td style='width:5%'>
-					<input type="text" name="nivel" id="nivel" value="<?php echo $_POST[nivel] ?>" style='width:80%; text-align:center;' readonly="readonly">
+					<input type="text" name="nivel" id="nivel" value="<?php echo $_POST['nivel'] ?>" style='width:80%; text-align:center;' readonly="readonly">
 				</td>
 				<td class="saludo1" style='width:5%'>Nombre</td>
 				<td style='width:48%'>
-					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style='width:90%'>
+					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style='width:90%'>
 				</td>
 				<td class="saludo1" style='width:5%'>Estado</td>
 				<td style='width:10%'>
-					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai] ?>" style='width:40%' readonly> -
-					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf] ?>" style='width:40%' readonly>
+					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai'] ?>" style='width:40%' readonly> -
+					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf'] ?>" style='width:40%' readonly>
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
-		if ($_POST[oculto] == "2") //********guardar
+		if ($_POST['oculto'] == "2") //********guardar
 		{
 			$sqlr = "update plannivelespd set nombre='$_POST[nombre]',estado ='$_POST[estado]' where codigo=$_POST[codigo]  ";
 			if (!mysql_query($sqlr, $linkbd)) {

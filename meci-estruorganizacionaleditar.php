@@ -184,100 +184,100 @@ $id = $_GET['id'];
 	</div>
 	<form name="form2" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
 		//*****************************************************************
-		if ($_POST[oculto] == "") {
-			$_POST[oculid] = $_GET[id];
-			$_POST[oculcl] = $_GET[clase];
-			switch ($_POST[oculcl]) {
+		if ($_POST['oculto'] == "") {
+			$_POST['oculid'] = $_GET['id'];
+			$_POST['oculcl'] = $_GET['clase'];
+			switch ($_POST['oculcl']) {
 				case "VIS":
-					$_POST[tabgroup1] = 1;
+					$_POST['tabgroup1'] = 1;
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowv = mysql_fetch_row(mysql_query($sqlv, $linkbd));
 					$divpro = explode(".", $rowv[2]);
-					$_POST[vervia] = $divpro[0];
-					$_POST[vervib] = $divpro[1];
-					$_POST[fecvis] = date("d-m-Y", strtotime($rowv[3]));
-					$_POST[vision] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
-					$_POST[idvisi] = $_POST[oculid];
+					$_POST['vervia'] = $divpro[0];
+					$_POST['vervib'] = $divpro[1];
+					$_POST['fecvis'] = date("d-m-Y", strtotime($rowv[3]));
+					$_POST['vision'] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
+					$_POST['idvisi'] = $_POST['oculid'];
 					break;
 				case "MIS":
-					$_POST[tabgroup1] = 2;
+					$_POST['tabgroup1'] = 2;
 					$bloqueo1 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowm = mysql_fetch_row(mysql_query($sqlm, $linkbd));
 					$divpro = explode(".", $rowm[2]);
-					$_POST[vermia] = $divpro[0];
-					$_POST[vermib] = $divpro[1];
-					$_POST[fecmis] = date("d-m-Y", strtotime($rowm[3]));
-					$_POST[mision] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
-					$_POST[idmisi] = $_POST[oculid];
+					$_POST['vermia'] = $divpro[0];
+					$_POST['vermib'] = $divpro[1];
+					$_POST['fecmis'] = date("d-m-Y", strtotime($rowm[3]));
+					$_POST['mision'] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
+					$_POST['idmisi'] = $_POST['oculid'];
 					break;
 				case "PCL":
-					$_POST[tabgroup1] = 5;
+					$_POST['tabgroup1'] = 5;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
-					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowv = mysql_fetch_row(mysql_query($sqlv, $linkbd));
 					$divpro = explode(".", $rowv[2]);
-					$_POST[verpca] = $divpro[0];
-					$_POST[verpcb] = $divpro[1];
-					$_POST[fecpcl] = date("d-m-Y", strtotime($rowv[3]));
-					$_POST[policalidad] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
-					$_POST[idpcl] = $_POST[oculid];
+					$_POST['verpca'] = $divpro[0];
+					$_POST['verpcb'] = $divpro[1];
+					$_POST['fecpcl'] = date("d-m-Y", strtotime($rowv[3]));
+					$_POST['policalidad'] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
+					$_POST['idpcl'] = $_POST['oculid'];
 					break;
 				case "OBJ":
-					$_POST[tabgroup1] = 3;
+					$_POST['tabgroup1'] = 3;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlo = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlo = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowo = mysql_fetch_row(mysql_query($sqlo, $linkbd));
 					$divpro = explode(".", $rowo[2]);
-					$_POST[veroba] = $divpro[0];
-					$_POST[verobb] = $divpro[1];
-					$_POST[fecobj] = date("d-m-Y", strtotime($rowo[3]));
-					$_POST[objgen] = $rowo[4];
-					$sqloe = "SELECT * FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST[oculid] . "' ORDER BY id ASC";
+					$_POST['veroba'] = $divpro[0];
+					$_POST['verobb'] = $divpro[1];
+					$_POST['fecobj'] = date("d-m-Y", strtotime($rowo[3]));
+					$_POST['objgen'] = $rowo[4];
+					$sqloe = "SELECT * FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST['oculid'] . "' ORDER BY id ASC";
 					$resp = mysql_query($sqloe, $linkbd);
 					$ntr = mysql_num_rows($resp);
 					while ($rowoe = mysql_fetch_row($resp)) {
-						$_POST[dobjesp][] = $rowoe[2];
+						$_POST['dobjesp'][] = $rowoe[2];
 					}
-					$_POST[banobj] = $ntr;
-					$_POST[idobje] = $_POST[oculid];
+					$_POST['banobj'] = $ntr;
+					$_POST['idobje'] = $_POST['oculid'];
 					break;
 				case "MCL":
-					$_POST[tabgroup1] = 4;
+					$_POST['tabgroup1'] = 4;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo5 = "disabled";
 					$rutaad = "informacion/marco_legal/temp/";
-					$sqlml = "SELECT * FROM meciestructuraorg_marcolegal WHERE id='" . $_POST[oculid] . "'";
+					$sqlml = "SELECT * FROM meciestructuraorg_marcolegal WHERE id='" . $_POST['oculid'] . "'";
 					$rowml = mysql_fetch_row(mysql_query($sqlml, $linkbd));
-					$_POST[normativa] = $rowml[2];
-					$_POST[fecmls] = date("d-m-Y", strtotime($rowml[3]));
-					$_POST[desmar] = $rowml[4];;
-					$_POST[nomarch] = $rowml[5];
-					$_POST[idobje] = $_POST[oculid];
+					$_POST['normativa'] = $rowml[2];
+					$_POST['fecmls'] = date("d-m-Y", strtotime($rowml[3]));
+					$_POST['desmar'] = $rowml[4];;
+					$_POST['nomarch'] = $rowml[5];
+					$_POST['idobje'] = $_POST['oculid'];
 					break;
 			}
-			$_POST[oculto] = "0";
+			$_POST['oculto'] = "0";
 		}
 		//*****************************************************************
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -295,21 +295,21 @@ $id = $_GET['id'];
 				break;
 		}
 		//*****************************************************************
-		if ($_POST[elimina] != '') {
-			$posi = $_POST[elimina];
-			unset($_POST[dobjesp][$posi]);
-			$_POST[dobjesp] = array_values($_POST[dobjesp]);
+		if ($_POST['elimina'] != '') {
+			$posi = $_POST['elimina'];
+			unset($_POST['dobjesp'][$posi]);
+			$_POST['dobjesp'] = array_values($_POST['dobjesp']);
 		}
 		//*****************************************************************
-		if ($_POST[agregadet] == '1') {
-			$_POST[dobjesp][] = $_POST[objesp];
-			$_POST[objesp] = "";
-			$_POST[agregadet] = '0';
+		if ($_POST['agregadet'] == '1') {
+			$_POST['dobjesp'][] = $_POST['objesp'];
+			$_POST['objesp'] = "";
+			$_POST['agregadet'] = '0';
 		}
 		//*****************************************************************
 		?>
-		<input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST[banobj]; ?>">
-		<input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST[banmlg]; ?>">
+		<input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST['banobj']; ?>">
+		<input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST['banmlg']; ?>">
 		<div class="tabsmeci" style="height:76.5%; width:99.6%">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?> <?php echo $bloqueo1; ?>>
@@ -325,15 +325,15 @@ $id = $_GET['id'];
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[vision]; ?></textarea></td>
+							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['vision']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="vervia" id="vervia" value="<?php echo $_POST[vervia]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="vervib" id="vervib" value="<?php echo $_POST[vervib]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
+								<input type="text" name="vervia" id="vervia" value="<?php echo $_POST['vervia']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="vervib" id="vervib" value="<?php echo $_POST['vervib']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="text" name="fecvis" value="<?php echo $_POST[fecvis] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971541" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971541');" title="Calendario" class="icobut" /></td>
+							<td><input type="text" name="fecvis" value="<?php echo $_POST['fecvis'] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971541" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971541');" title="Calendario" class="icobut" /></td>
 							<td></td>
 						</tr>
 					</table>
@@ -353,15 +353,15 @@ $id = $_GET['id'];
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[mision]; ?></textarea></td>
+							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['mision']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="vermia" id="vermia" value="<?php echo $_POST[vermia]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="vermib" id="vermib" value="<?php echo $_POST[vermib]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
+								<input type="text" name="vermia" id="vermia" value="<?php echo $_POST['vermia']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="vermib" id="vermib" value="<?php echo $_POST['vermib']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="text" name="fecmis" value="<?php echo $_POST[fecmis] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971542" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971542');" title="Calendario" class="icobut" /></td>
+							<td><input type="text" name="fecmis" value="<?php echo $_POST['fecmis'] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971542" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971542');" title="Calendario" class="icobut" /></td>
 							<td></td>
 						</tr>
 					</table>
@@ -381,15 +381,15 @@ $id = $_GET['id'];
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[policalidad]; ?></textarea></td>
+							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['policalidad']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="verpca" id="verpca" value="<?php echo $_POST[verpca]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text" name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								<input type="text" name="verpca" id="verpca" value="<?php echo $_POST['verpca']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text" name="verpcb" id="verpcb" value="<?php echo $_POST['verpcb']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="text" name="fecpcl" value="<?php echo $_POST[fecpcl] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971543" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971543');" title="Calendario" class="icobut" /></td>
+							<td><input type="text" name="fecpcl" value="<?php echo $_POST['fecpcl'] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971543" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971543');" title="Calendario" class="icobut" /></td>
 							<td></td>
 						</tr>
 					</table>
@@ -406,21 +406,21 @@ $id = $_GET['id'];
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:12%;">Objetivo General:</td>
-							<td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST[objgen]; ?>" style="width:100%;"></td>
+							<td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST['objgen']; ?>" style="width:100%;"></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Versi&oacute;n:</td>
 							<td style=" width:10%;">
-								<input type="text" name="veroba" id="veroba" value="<?php echo $_POST[veroba]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="verobb" id="verobb" value="<?php echo $_POST[verobb]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
+								<input type="text" name="veroba" id="veroba" value="<?php echo $_POST['veroba']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="verobb" id="verobb" value="<?php echo $_POST['verobb']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="text" name="fecobj" value="<?php echo $_POST[fecobj] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971544" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971544');" title="Calendario" class="icobut" /></td>
+							<td><input type="text" name="fecobj" value="<?php echo $_POST['fecobj'] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971544" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971544');" title="Calendario" class="icobut" /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Objetivos Espec&iacute;ficos:</td>
 							<td colspan="3" style="width:72%">
-								<input type="text" name="objesp" id="objesp" value="<?php echo $_POST[objesp]; ?>" style="width:100%">
+								<input type="text" name="objesp" id="objesp" value="<?php echo $_POST['objesp']; ?>" style="width:100%">
 							</td>
 							<td style="width:5%">
 								<input name="agregaobj" type="button" value="  Agregar Objetivo " onClick="agregardetalle()">
@@ -437,12 +437,12 @@ $id = $_GET['id'];
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count(is_array($_POST[dobjesp] ?? null) ? $_POST[dobjesp] : []);
+							$tam = count(is_array($_POST['dobjesp'] ?? null) ? $_POST['dobjesp'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
 												<td>" . ($x + 1) . "</td>
-												<td><input class='inpnovisibles' type='text' name='dobjesp[]' value='" . $_POST[dobjesp][$x] . "' style='width:100;' readonly></td>
+												<td><input class='inpnovisibles' type='text' name='dobjesp[]' value='" . $_POST['dobjesp'][$x] . "' style='width:100;' readonly></td>
 												<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 											</tr>";
 								$aux = $iter;
@@ -464,7 +464,7 @@ $id = $_GET['id'];
 							<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
 						</tr>
 						<tr>
-							<input type="hidden" value="<?php echo $_GET[id] ?>" name="codigo" id="codigo">
+							<input type="hidden" value="<?php echo $_GET['id'] ?>" name="codigo" id="codigo">
 							<td class="saludo1" style="width:10%;">Clase Normativa:</td>
 							<td style="width:15%;">
 								<select name="normativa" id="normativa" style="width:100%;">
@@ -474,9 +474,9 @@ $id = $_GET['id'];
 									while ($row = mysql_fetch_row($res)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
-										if ($i == $_POST[normativa]) {
+										if ($i == $_POST['normativa']) {
 											echo "SELECTED";
-											$_POST[normativa] = $row[1];
+											$_POST['normativa'] = $row[1];
 										}
 										echo ">" . $row[0] . " - " . $row[1] . " </option>";
 									}
@@ -484,7 +484,7 @@ $id = $_GET['id'];
 								</select>
 							</td>
 							<td class="saludo1" style="width:12%;">Documento Adjunto:</td>
-							<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST[nomarch] ?>" readonly></td>
+							<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'] ?>" readonly></td>
 							<td>
 								<div class='upload'>
 									<input type="file" name="plantillaad" onChange="document.form2.submit();" />
@@ -495,12 +495,12 @@ $id = $_GET['id'];
 						<tr>
 							<td class="saludo1">Descripci&oacute;:</td>
 							<td colspan="3">
-								<input type="text" name="desmar" id="desmar" value="<?php echo $_POST[desmar]; ?>" style="width:100%">
+								<input type="text" name="desmar" id="desmar" value="<?php echo $_POST['desmar']; ?>" style="width:100%">
 							</td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="text" name="fecmls" value="<?php echo $_POST[fecmls] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971540" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971540');" title="Calendario" class="icobut" /></td>
+							<td><input type="text" name="fecmls" value="<?php echo $_POST['fecmls'] ?> " maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971540" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971540');" title="Calendario" class="icobut" /></td>
 							<td style="width:5%"></td>
 						</tr>
 					</table>
@@ -517,58 +517,58 @@ $id = $_GET['id'];
 						copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 					}
 					//********guardar
-					if ($_POST[oculto] == "1") {
-						switch ($_POST[tabgroup1]) {
+					if ($_POST['oculto'] == "1") {
+						switch ($_POST['tabgroup1']) {
 							case 1:
-								$numid = $_POST[idvisi];
+								$numid = $_POST['idvisi'];
 								$clase = "VIS";
-								$version = $_POST[vervia] . "." . $_POST[vervib];
-								$fecha = $_POST[fecvis];
+								$version = $_POST['vervia'] . "." . $_POST['vervib'];
+								$fecha = $_POST['fecvis'];
 								$contex = preg_replace("/\n/", "&lt;br/&gt;", $_POST["vision"]);
 								$clamensaje = "la Visi\xf3n";
 								break;
 							case 2:
-								$numid = $_POST[idmisi];
+								$numid = $_POST['idmisi'];
 								$clase = "MIS";
-								$version = $_POST[vermia] . "." . $_POST[vermib];
-								$fecha = $_POST[fecmis];
+								$version = $_POST['vermia'] . "." . $_POST['vermib'];
+								$fecha = $_POST['fecmis'];
 								$contex = preg_replace("/\n/", "&lt;br/&gt;", $_POST["mision"]);
 								$clamensaje = "la Misi\xf3n";
 								break;
 							case 3:
-								$sqldelobj = "DELETE FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST[idobje] . "'";
+								$sqldelobj = "DELETE FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST['idobje'] . "'";
 								mysql_query($sqldelobj, $linkbd);
-								$numid = $_POST[idobje];
+								$numid = $_POST['idobje'];
 								$clase = "OBJ";
-								$contex = $_POST[objgen];
-								$version = $_POST[veroba] . "." . $_POST[verobb];
-								$fecha = $_POST[fecobj];
-								for ($x = 0; $x < $_POST[banobj]; $x++) {
+								$contex = $_POST['objgen'];
+								$version = $_POST['veroba'] . "." . $_POST['verobb'];
+								$fecha = $_POST['fecobj'];
+								for ($x = 0; $x < $_POST['banobj']; $x++) {
 									$sqlidobj = "SELECT MAX(id) FROM meciestructuraorg_objespe ";
 									$rowidobj = mysql_fetch_row(mysql_query($sqlidobj, $linkbd));
 									$numidobj = $rowidobj[0] + 1;
-									$sqlinsobj = "INSERT INTO meciestructuraorg_objespe (id,idobjesp,objetivo) VALUES ('$numidobj','$numid', '" . $_POST[dobjesp][$x] . "')";
+									$sqlinsobj = "INSERT INTO meciestructuraorg_objespe (id,idobjesp,objetivo) VALUES ('$numidobj','$numid', '" . $_POST['dobjesp'][$x] . "')";
 									mysql_query($sqlinsobj, $linkbd);
 								}
 								$clamensaje = "los Objetivos";
 								break;
 							case 4:
 
-								$sqlmlg = "UPDATE meciestructuraorg_marcolegal SET idnormativa='" . $_POST[marcla][$x] . "',fechanorma='" . $_POST[marfec][$x] . "',descripcion='" . $_POST[mardes][$x] . "',adjunto='" . $_POST[maradj][$x] . "'";
+								$sqlmlg = "UPDATE meciestructuraorg_marcolegal SET idnormativa='" . $_POST['marcla'][$x] . "',fechanorma='" . $_POST['marfec'][$x] . "',descripcion='" . $_POST['mardes'][$x] . "',adjunto='" . $_POST['maradj'][$x] . "'";
 								mysql_query($sqlmlg, $linkbd);
-								copy("informacion/marco_legal/temp/" . $_POST[maradj][$x], ("informacion/marco_legal/" . $_POST[maradj][$x]));
+								copy("informacion/marco_legal/temp/" . $_POST['maradj'][$x], ("informacion/marco_legal/" . $_POST['maradj'][$x]));
 								break;
 							case 5:
 
-								$numid = $_POST[idpcl];
+								$numid = $_POST['idpcl'];
 								$clase = "PCL";
-								$version = $_POST[verpca] . "." . $_POST[verpcb];
-								$fecha = $_POST[fecpcl];
+								$version = $_POST['verpca'] . "." . $_POST['verpcb'];
+								$fecha = $_POST['fecpcl'];
 								$contex = preg_replace("/\n/", "&lt;br/&gt;", $_POST["policalidad"]);
 								$clamensaje = "la politica de calidad";
 								break;
 						}
-						if ($_POST[tabgroup1] != 4) {
+						if ($_POST['tabgroup1'] != 4) {
 							$conmensaje = "Se Modifico con exito " . $clamensaje;
 							$sqln = "UPDATE meciestructuraorg SET version='$version',fecha='$fecha',descripcion='$contex' WHERE id='$numid'";
 							mysql_query($sqln, $linkbd);
@@ -578,18 +578,18 @@ $id = $_GET['id'];
 						} else { ?><script>
 					despliegamodalm('visible', '1');
 				</script><?php }
-						$_POST[oculto] = "0";
+						$_POST['oculto'] = "0";
 					}
 							?>
-		<input type="hidden" name="oculid" id="oculid" value="<?php echo $_POST[oculid]; ?>">
-		<input type="hidden" name="oculcl" id="oculcl" value="<?php echo $_POST[oculcl]; ?>">
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>">
-		<input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST[ocumlg]; ?>">
-		<input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST[idvisi]; ?>">
-		<input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi]; ?>">
-		<input type="hidden" name="idpcl" id="idpcl" value="<?php echo $_POST[idpcl]; ?>">
-		<input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje]; ?>">
-		<input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idmale]; ?>">
+		<input type="hidden" name="oculid" id="oculid" value="<?php echo $_POST['oculid']; ?>">
+		<input type="hidden" name="oculcl" id="oculcl" value="<?php echo $_POST['oculcl']; ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
+		<input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST['ocumlg']; ?>">
+		<input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST['idvisi']; ?>">
+		<input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST['idmisi']; ?>">
+		<input type="hidden" name="idpcl" id="idpcl" value="<?php echo $_POST['idpcl']; ?>">
+		<input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST['idobje']; ?>">
+		<input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST['idmale']; ?>">
 		<input type="hidden" name="agregadet" value="0">
 		<input type="hidden" name="agregamlg" value="0">
 		<input type='hidden' name='elimina' id='elimina'>

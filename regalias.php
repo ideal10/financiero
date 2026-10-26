@@ -141,13 +141,13 @@ date_default_timezone_set("America/Bogota");
 			<td width="10%"><input name="numero" type="text" id="numero" value="" readonly></td>
 			<td width="10%" class="saludo1">Fecha Inicial:</td>
 
-			<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+			<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 			<td width="10%" class="saludo1">Fecha Final: </td>
-			<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
+			<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 			</td>
 			<td width="5%">
 				<input type="button" name="generar" value="Generar" onClick="validar()">
-				<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+				<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 			</td>
 			<td></td>
 			<td></td>
@@ -156,38 +156,38 @@ date_default_timezone_set("America/Bogota");
 	</table>
 
 	<?php
-	if ($_GET[numpag] != "") {
-		$oculto = $_POST[oculto];
+	if ($_GET['numpag'] != "") {
+		$oculto = $_POST['oculto'];
 		if ($oculto != 2) {
-			$_POST[numres] = $_GET[limreg];
-			$_POST[numpos] = $_GET[limreg] * ($_GET[numpag] - 1);
-			$_POST[nummul] = $_GET[numpag] - 1;
+			$_POST['numres'] = $_GET['limreg'];
+			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+			$_POST['nummul'] = $_GET['numpag'] - 1;
 		}
 	} else {
-		if ($_POST[nummul] == "") {
-			$_POST[numres] = 10;
-			$_POST[numpos] = 0;
-			$_POST[nummul] = 0;
+		if ($_POST['nummul'] == "") {
+			$_POST['numres'] = 10;
+			$_POST['numpos'] = 0;
+			$_POST['nummul'] = 0;
 		}
 	}
 	?>
 	<form name="form2" method="post" action="presu-desbacuerdos.php">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
-		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST[oculto] ?>">
-		<input name="var1" type="hidden" value="<?php echo $_POST[var1]; ?>"></td>
-		<input type="hidden" name="hab" id="hab" value="<?php echo $_POST[hab]; ?>">
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+		<input name="oculto" id="oculto" type="hidden" value="<?php echo $_POST['oculto'] ?>">
+		<input name="var1" type="hidden" value="<?php echo $_POST['var1']; ?>"></td>
+		<input type="hidden" name="hab" id="hab" value="<?php echo $_POST['hab']; ?>">
 		<div class="subpantalla" style="height:64.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == 2) {
+			if ($_POST['oculto'] == 2) {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE pptoacuerdos SET estado='N' WHERE id_acuerdo='$_POST[var1]'";
 				mysql_query($sqlr, $linkbd);
 			}
 
-			if ($_POST[hab] == 1) {
+			if ($_POST['hab'] == 1) {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE pptoacuerdos SET estado='S' WHERE id_acuerdo='$_POST[var1]'";
 				mysql_query($sqlr, $linkbd);
@@ -201,29 +201,29 @@ date_default_timezone_set("America/Bogota");
 			$crit5 = " ";
 
 
-			if ($_POST[vigencia] != "")
+			if ($_POST['vigencia'] != "")
 				$crit1 = " and pptoacuerdos.vigencia ='$_POST[vigencia]' ";
-			if ($_POST[numero] != "")
+			if ($_POST['numero'] != "")
 				$crit2 = " and pptoacuerdos.consecutivo like '%$_POST[numero]%' ";
-			if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
+			if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechaini'] ?? ''), $fecha);
 				$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechafin'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 				$crit3 = " and pptoacuerdos.fecha between '$fechai' and '$fechaf'  ";
 			}
-			if ($_POST[objeto] != "")
-				$crit5 = " and pptoacuerdos.numero_acuerdo like '%" . $_POST[objeto] . "%' ";
+			if ($_POST['objeto'] != "")
+				$crit5 = " and pptoacuerdos.numero_acuerdo like '%" . $_POST['objeto'] . "%' ";
 
 
 			$sqlr = "select *from pptoacuerdos where pptoacuerdos.estado!='A' " . $crit1 . $crit2 . $crit3 . $crit4 . $crit5 . " order by pptoacuerdos.fecha desc ";
 			$resp = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($resp);
-			$_POST[numtop] = $ntr;
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = $ntr;
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
-			if ($_POST[numres] != "-1") {
+			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 			}
 
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from pptoacuerdos where pptoacuerdos.estado!='A' " . $crit1 . $crit2 . $crit3 . $crit4 . $crit5 . " order by pptoacuerdos.fecha desc, pptoacuerdos.consecutivo $cond2";
 			$resp = mysql_query($sqlr, $linkbd);
 			$con = 1;
-			$numcontrol = $_POST[nummul] + 1;
+			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST[numpos] == 0) {
+			if ($_POST['numpos'] == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = $aux;
 				$filas++;
 			}
-			if ($_POST[numtop] == 0) {
+			if ($_POST['numtop'] == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -337,7 +337,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 			?></div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

@@ -136,15 +136,15 @@ date_default_timezone_set("America/Bogota");
 				<td width="498"><input name="nombre" type="text" value="" size="80"></td>
 
 
-				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia] = $vigusu;
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$_POST['vigencia'] = $vigusu;
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == 2) {
+			if ($_POST['oculto'] == 2) {
 
 				$linkbd = conectar_bd();
 				$sqlr = "select * from tesossfegreso_cab where id_orden=$_POST[var1] and vigencia=$_POST[vigencia]";
@@ -173,10 +173,10 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[numero] != "")
-				$crit1 = " and tesossfegreso_cab.id_orden  like '%" . $_POST[numero] . "%' ";
-			if ($_POST[nombre] != "")
-				$crit2 = " and tesossfegreso_cab.concepto like '%" . $_POST[nombre] . "%'  ";
+			if ($_POST['numero'] != "")
+				$crit1 = " and tesossfegreso_cab.id_orden  like '%" . $_POST['numero'] . "%' ";
+			if ($_POST['nombre'] != "")
+				$crit2 = " and tesossfegreso_cab.concepto like '%" . $_POST['nombre'] . "%'  ";
 			//sacar el consecutivo 
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 			$sqlr = "select *from tesossfegreso_cab where tesossfegreso_cab.id_orden>-1 " . $crit1 . $crit2 . " order by tesossfegreso_cab.id_orden";

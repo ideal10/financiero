@@ -144,8 +144,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -174,17 +174,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$linkbd = conectar_bd();
 			?>
 			<?php
-			if ($_GET[idr] != "") {
+			if ($_GET['idr'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 			}
 			$sqlr = "select MIN(tesochequeras.idchequera), MAX(tesochequeras.idchequera) from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' order by tesochequeras.idchequera";
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$_POST[minimo] = $r[0];
-			$_POST[maximo] = $r[1];
-			if ($_POST[oculto] == "") {
-				if ($_POST[codrec] != "" || $_GET[idr] != "") {
-					if ($_POST[codrec] != "") {
+			$_POST['minimo'] = $r[0];
+			$_POST['maximo'] = $r[1];
+			if ($_POST['oculto'] == "") {
+				if ($_POST['codrec'] != "" || $_GET['idr'] != "") {
+					if ($_POST['codrec'] != "") {
 						$sqlr = "select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera='$_POST[codrec]'";
 					} else {
 						$sqlr = "select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera ='$_GET[idr]'";
@@ -194,11 +194,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[ids] = $row[0];
-				$_POST[numero] = $row[0];
+				$_POST['ids'] = $row[0];
+				$_POST['numero'] = $row[0];
 			}
 
-			if ($_POST[oculto] != "2") {
+			if ($_POST['oculto'] != "2") {
 
 				$sqlr = "select *from tesochequeras,terceros,tesobancosctas where tesochequeras.banco=tesobancosctas.tercero and tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban = tesochequeras.cuentabancaria and tesobancosctas.estado='S' and tesochequeras.idchequera='$_POST[ids]'";
 
@@ -207,16 +207,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$p1 = substr($row[3], 0, 4);
 					$p2 = substr($row[3], 5, 2);
 					$p3 = substr($row[3], 8, 2);
-					$_POST[fecha] = $p3 . "-" . $p2 . "-" . $p1;
+					$_POST['fecha'] = $p3 . "-" . $p2 . "-" . $p1;
 
 
-					$_POST[numero] = $row[0];
-					$_POST[banco] = $row[30];
-					$_POST[valor] = $row[4];
-					$_POST[valor2] = $row[5];
-					$_POST[consecutivo] = $row[6];
-					$_POST[nbanco] = $row[13];
-					$_POST[estado] = $row[7];
+					$_POST['numero'] = $row[0];
+					$_POST['banco'] = $row[30];
+					$_POST['valor'] = $row[4];
+					$_POST['valor2'] = $row[5];
+					$_POST['consecutivo'] = $row[6];
+					$_POST['nbanco'] = $row[13];
+					$_POST['estado'] = $row[7];
 				}
 			}
 			//NEXT
@@ -239,15 +239,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					</tr>
 					<tr>
 						<td width="161" class="saludo1">Fecha: </td>
-						<td><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
+						<td><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
 						<td class="saludo1">N&deg;</td>
 						<td style="width:10%">
 							<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-							<input type="text" id="numero" name="numero" value="<?php echo $_POST[numero] ?>" style="width:15%; text-align:center;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" readonly>
+							<input type="text" id="numero" name="numero" value="<?php echo $_POST['numero'] ?>" style="width:15%; text-align:center;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" readonly>
 							<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-							<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-							<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-							<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+							<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+							<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+							<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 						</td>
 					</tr>
 					<tr>
@@ -262,11 +262,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								while ($row = mysql_fetch_row($res)) {
 									echo "<option value=$row[1] ";
 									$i = $row[1];
-									if ($i == $_POST[banco]) {
+									if ($i == $_POST['banco']) {
 										echo "SELECTED";
-										$_POST[nbanco] = $row[4];
-										$_POST[ter] = $row[5];
-										$_POST[cb] = $row[2];
+										$_POST['nbanco'] = $row[4];
+										$_POST['ter'] = $row[5];
+										$_POST['cb'] = $row[2];
 									}
 									echo ">" . $row[2] . " - Cuenta " . $row[3] . "</option>";
 								}
@@ -283,37 +283,37 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							//		  }
 							?>
 						</td>
-						<td colspan="2"> <input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco] ?>" size="60" readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb] ?>"></td>
+						<td colspan="2"> <input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST['nbanco'] ?>" size="60" readonly><input type="hidden" id="cb" name="cb" value="<?php echo $_POST['cb'] ?>"></td>
 						<td width="10" class="saludo1">Consecutivo:</td>
-						<td><input type="text" id="consecutivo" name="consecutivo" value="<?php echo $_POST[consecutivo] ?>" readonly></td>
+						<td><input type="text" id="consecutivo" name="consecutivo" value="<?php echo $_POST['consecutivo'] ?>" readonly></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Rango inicial:</td>
-						<td width="277"><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor] ?>" size="20" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)"> </td>
+						<td width="277"><input type="text" id="valor" name="valor" value="<?php echo $_POST['valor'] ?>" size="20" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)"> </td>
 						<td width="106" class="saludo1">Rango Final:</td>
-						<td width="550"><input type="text" id="valor2" style="width:25%" name="valor2" value="<?php echo $_POST[valor2] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)">
+						<td width="550"><input type="text" id="valor2" style="width:25%" name="valor2" value="<?php echo $_POST['valor2'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)">
 						<td width="10" class="saludo1">Estado:</td>
 						<td>
 							<?php
-							if ($_POST[estado] == "S") {
+							if ($_POST['estado'] == "S") {
 								echo "<input name='estado' id='estado' type='text' value='ACTIVO' size='5' style='width:30%; background-color:#0CD02A; color:white; text-align:center;' readonly >";
 							} else {
 								echo "<input name='estado' id='estado' type='text' value='ANULADO' size='5' style='width:30%; background-color:#FF0000; color:white; text-align:center;' readonly >";
 							}
 							?>
 
-							<input type='hidden' name='ids' id='ids' value="<?php echo $_POST[ids] ?>">
+							<input type='hidden' name='ids' id='ids' value="<?php echo $_POST['ids'] ?>">
 						</td>
 						<input type="hidden" value="1" name="oculto" id="oculto">
 		</td>
 	</tr>
 	</table>
 	<?php
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
-		$p1 = substr($_POST[fecha], 0, 2);
-		$p2 = substr($_POST[fecha], 3, 2);
-		$p3 = substr($_POST[fecha], 6, 4);
+		$p1 = substr($_POST['fecha'], 0, 2);
+		$p2 = substr($_POST['fecha'], 3, 2);
+		$p3 = substr($_POST['fecha'], 6, 4);
 		$fechaf = $p3 . "-" . $p2 . "-" . $p1;
 
 		$sqlr = "update tesochequeras set inicial='$_POST[valor]',final='$_POST[valor2]',estado='$_POST[estado]' where idchequera='$_POST[ids]'";

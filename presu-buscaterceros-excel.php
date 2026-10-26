@@ -77,11 +77,11 @@
 	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Razon Social'),'Primer apellido',utf8_encode('Segundo apellido'),utf8_encode('Primer nombre'),utf8_encode('Segundo nombre'),utf8_encode('Documento')),NULL,'A3');
 
 
-	if (count(is_array($_POST[item] ?? null) ? $_POST[item] : [])>0) {
-		for ($i=0; $i < count(is_array($_POST[item] ?? null) ? $_POST[item] : []); $i++) { 
+	if (count(is_array($_POST['item'] ?? null) ? $_POST['item'] : [])>0) {
+		for ($i=0; $i < count(is_array($_POST['item'] ?? null) ? $_POST['item'] : []); $i++) { 
 			$x=$i+4;
 			
-			$objWorksheet->fromArray(array($_POST[item][$i],$_POST[ra][$i],$_POST[nom][$i],$_POST[ap][$i],$_POST[nom1][$i],$_POST[ap1][$i],$_POST[doc][$i]),NULL,'A'.$x);
+			$objWorksheet->fromArray(array($_POST['item'][$i],$_POST['ra'][$i],$_POST['nom'][$i],$_POST['ap'][$i],$_POST['nom1'][$i],$_POST['ap1'][$i],$_POST['doc'][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:G$x")->applyFromArray($borders);			
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));

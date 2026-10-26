@@ -66,7 +66,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[vigencia],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['vigencia'],'0',0,'C');
 	
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -161,7 +161,7 @@ $pdf->SetFont('Arial','',8);
 			 	$pdf->SetFont('Arial','',7);
 				$con=0;
 				$anterior="";
- for($x=0;$x<count(is_array($_POST[codigos] ?? null) ? $_POST[codigos] : []);$x++)
+ for($x=0;$x<count(is_array($_POST['codigos'] ?? null) ? $_POST['codigos'] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -169,17 +169,17 @@ $pdf->SetFont('Arial','',8);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-	  if(0!=strcmp($_POST[procesos][$x],$anterior))
+	  if(0!=strcmp($_POST['procesos'][$x],$anterior))
 	  {
 	  $con+=1;
-	  $anterior=$_POST[procesos][$x];
+	  $anterior=$_POST['procesos'][$x];
 	  }
 		$pdf->Cell(10,4,''.$con,'',0,'C',1);
-		$pdf->Cell(49,4,''.$_POST[procesos][$x],'0',0,'L',1);
-		$pdf->Cell(25.4,4,''.substr($_POST[codigos][$x],0,40),'0',0,'L',1);
-		$pdf->Cell(61,4,''.substr($_POST[titulos][$x],0,60),'0',0,'L',1);
-		$pdf->Cell(10,4,''.$_POST[versiones][$x],'',0,'C',1);
-		$pdf->Cell(35,4,''.$_POST[responsables][$x],'',1,'L',1);
+		$pdf->Cell(49,4,''.$_POST['procesos'][$x],'0',0,'L',1);
+		$pdf->Cell(25.4,4,''.substr($_POST['codigos'][$x],0,40),'0',0,'L',1);
+		$pdf->Cell(61,4,''.substr($_POST['titulos'][$x],0,60),'0',0,'L',1);
+		$pdf->Cell(10,4,''.$_POST['versiones'][$x],'',0,'C',1);
+		$pdf->Cell(35,4,''.$_POST['responsables'][$x],'',1,'L',1);
 		
 		$con=$con+1;
 	}

@@ -46,11 +46,11 @@ date_default_timezone_set("America/Bogota");
       <tr>
         <td class="saludo1">.: Codigo:
         </td>
-        <td><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+        <td><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">.: Nombre Areas:
         </td>
-        <td><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)">
+        <td><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">.: Activo:
         </td>
@@ -63,10 +63,10 @@ date_default_timezone_set("America/Bogota");
   </form>
   <?php
   $oculto = $_POST['oculto'];
-  if ($_POST[oculto]) {
-    if ($_POST[nombre] != "") {
+  if ($_POST['oculto']) {
+    if ($_POST['nombre'] != "") {
       $nr = "1";
-      $sqlr = "INSERT INTO admareas (id_cc,nombre,estado)VALUES ('$_POST[codigo]','" . ($_POST[nombre]) . "', '$_POST[estado]')";
+      $sqlr = "INSERT INTO admareas (id_cc,nombre,estado)VALUES ('$_POST[codigo]','" . ($_POST['nombre']) . "', '$_POST[estado]')";
       //echo "sqlr:".$sqlr;
       if (!mysql_query($sqlr, $linkbd)) {
         echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

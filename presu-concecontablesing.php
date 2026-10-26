@@ -121,41 +121,41 @@ date_default_timezone_set("America/Bogota");
 	$linkbd = conectar_bd();
 	?>
 	<?php
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
-		$_POST[fecha] = $fec;
-		$_POST[vigencia] = $vigencia;
-		$_POST[valoradicion] = 0;
-		$_POST[valorreduccion] = 0;
-		$_POST[valortraslados] = 0;
-		$_POST[valor] = 0;
+		$_POST['fecha'] = $fec;
+		$_POST['vigencia'] = $vigencia;
+		$_POST['valoradicion'] = 0;
+		$_POST['valorreduccion'] = 0;
+		$_POST['valortraslados'] = 0;
+		$_POST['valor'] = 0;
 		$sqlr = "select MAX(codigo) from conceptoscontables where modulo=3 and tipo='I' order by codigo Desc";
 		//echo $sqlr;
 		$res = mysql_query($sqlr);
 		$row = mysql_fetch_row($res);
-		$_POST[numero] = $row[0] + 1;
-		if (strlen($_POST[numero]) == 1) {
-			$_POST[numero] = '0' . $_POST[numero];
+		$_POST['numero'] = $row[0] + 1;
+		if (strlen($_POST['numero']) == 1) {
+			$_POST['numero'] = '0' . $_POST['numero'];
 		}
 	}
 	?>
 	<form name="form2" method="post" action="">
 		<?php //**** busca cuenta
-		if ($_POST[bc] == '1') {
-			$nresul = buscacuenta($_POST[cuenta]);
+		if ($_POST['bc'] == '1') {
+			$nresul = buscacuenta($_POST['cuenta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		//**** busca centro costo
-		if ($_POST[bcc] == '1') {
-			$nresul = buscacentro($_POST[cc]);
+		if ($_POST['bcc'] == '1') {
+			$nresul = buscacentro($_POST['cc']);
 			if ($nresul != '') {
-				$_POST[ncc] = $nresul;
+				$_POST['ncc'] = $nresul;
 			} else {
-				$_POST[ncc] = "";
+				$_POST['ncc'] = "";
 			}
 		}
 		?>
@@ -167,10 +167,10 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td width="119" class="saludo1">Codigo:</td>
 				<td width="197" valign="middle"><input type="text" id="numero" name="numero" size="10" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero'] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"></td>
 				<td width="119" class="saludo1">Nombre:</td>
 				<td width="197" valign="middle"><input type="text" id="nombre" name="nombre" size="80"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre'] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
 				<td class="saludo1">Tipo:</td>
 				<td><input name="tipo" value="Ingreso" size="10" type="text"><input name="tipoc" value="I" size="10" type="hidden"></td>
 				<td colspan="3">
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
-							if ($i == $_POST[cc]) {
+							if ($i == $_POST['cc']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -206,17 +206,17 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Cuenta: </td>
 				<td valign="middle"><input type="text" id="cuenta" name="cuenta" size="8" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-				<td><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="70" readonly></td>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="70" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tipo:</td>
 				<td><select name="debcred">
-						<option value="2" <?php if ($_POST[debcred] == '2') echo "SELECTED"; ?>>Credito</option>
+						<option value="2" <?php if ($_POST['debcred'] == '2') echo "SELECTED"; ?>>Credito</option>
 					</select></td>
 				<td><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet">
 					<?php
-					if (!$_POST[oculto]) {
+					if (!$_POST['oculto']) {
 					?>
 						<script>
 							//document.form2.cc.focus();
@@ -224,17 +224,17 @@ date_default_timezone_set("America/Bogota");
 						<?php
 					}
 
-					if ($_POST[bc] == '1') {
-						$nresul = buscacuenta($_POST[cuenta]);
+					if ($_POST['bc'] == '1') {
+						$nresul = buscacuenta($_POST['cuenta']);
 						if ($nresul != '') {
-							$_POST[ncuenta] = $nresul;
+							$_POST['ncuenta'] = $nresul;
 						?>
 							<script>
 								document.getElementById('debcred').focus();
 							</script>
 						<?php
 						} else {
-							$_POST[ncuenta] = "";
+							$_POST['ncuenta'] = "";
 						?>
 							<script>
 								alert("Cuenta Incorrecta");
@@ -244,10 +244,10 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//*** centro  costo
-					if ($_POST[bcc] == '1') {
-						$nresul = buscacentro($_POST[cc]);
+					if ($_POST['bcc'] == '1') {
+						$nresul = buscacentro($_POST['cc']);
 						if ($nresul != '') {
-							$_POST[ncc] = $nresul;
+							$_POST['ncc'] = $nresul;
 						?>
 							<script>
 								document.getElementById('cuenta').focus();
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 							</script>
 						<?php
 						} else {
-							$_POST[ncc] = "";
+							$_POST['ncc'] = "";
 						?>
 							<script>
 								alert("Centro de Costos Incorrecto");
@@ -285,38 +285,38 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 
-				if ($_POST[elimina] != '') {
-					$posi = $_POST[elimina];
-					unset($_POST[tcuentas][$posi]);
-					unset($_POST[dcuentas][$posi]);
-					unset($_POST[dncuentas][$posi]);
-					unset($_POST[dccs][$posi]);
-					unset($_POST[dcreditos][$posi]);
-					unset($_POST[ddebitos][$posi]);
-					$_POST[tcuentas] = array_values($_POST[tcuentas]);
-					$_POST[dcuentas] = array_values($_POST[dcuentas]);
-					$_POST[dncuentas] = array_values($_POST[dncuentas]);
-					$_POST[dccs] = array_values($_POST[dccs]);
-					$_POST[dcreditos] = array_values($_POST[dcreditos]);
-					$_POST[ddebitos] = array_values($_POST[ddebitos]);
+				if ($_POST['elimina'] != '') {
+					$posi = $_POST['elimina'];
+					unset($_POST['tcuentas'][$posi]);
+					unset($_POST['dcuentas'][$posi]);
+					unset($_POST['dncuentas'][$posi]);
+					unset($_POST['dccs'][$posi]);
+					unset($_POST['dcreditos'][$posi]);
+					unset($_POST['ddebitos'][$posi]);
+					$_POST['tcuentas'] = array_values($_POST['tcuentas']);
+					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
+					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
+					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
 				}
 
-				if ($_POST[agregadet] == '1') {
+				if ($_POST['agregadet'] == '1') {
 					$cuentacred = 0;
 					$cuentadeb = 0;
 					$diferencia = 0;
-					$_POST[tcuentas][] = 'N';
-					$_POST[dcuentas][] = $_POST[cuenta];
-					$_POST[dncuentas][] = $_POST[ncuenta];
-					$_POST[dccs][] = $_POST[cc];
-					if ($_POST[debcred] == 1) {
-						$_POST[dcreditos][] = 'N';
-						$_POST[ddebitos][] = "S";
+					$_POST['tcuentas'][] = 'N';
+					$_POST['dcuentas'][] = $_POST['cuenta'];
+					$_POST['dncuentas'][] = $_POST['ncuenta'];
+					$_POST['dccs'][] = $_POST['cc'];
+					if ($_POST['debcred'] == 1) {
+						$_POST['dcreditos'][] = 'N';
+						$_POST['ddebitos'][] = "S";
 					} else {
-						$_POST[dcreditos][] = 'S';
-						$_POST[ddebitos][] = "N";
+						$_POST['dcreditos'][] = 'S';
+						$_POST['ddebitos'][] = "N";
 					}
-					$_POST[agregadet] = 0;
+					$_POST['agregadet'] = 0;
 				?>
 					<script>
 						//document.form2.cuenta.focus();	
@@ -327,8 +327,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='2' class='inpnovisibles' readonly></td><td><input name='tcuentas[]' value='" . $_POST[tcuentas][$x] . "' type='hidden' ><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='8' readonly class='inpnovisibles'></td><td><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='70' readonly class='inpnovisibles'></td><td><input name='ddebitos[]' value='" . $_POST[ddebitos][$x] . "' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' readonly class='inpnovisibles'></td><td><input name='dcreditos[]' value='" . $_POST[dcreditos][$x] . "' type='text' size='3' onDblClick='llamarventanacred(this,$x)' readonly class='inpnovisibles'></td><td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly></td><td><input name='tcuentas[]' value='" . $_POST['tcuentas'][$x] . "' type='hidden' ><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' readonly class='inpnovisibles'></td><td><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='70' readonly class='inpnovisibles'></td><td><input name='ddebitos[]' value='" . $_POST['ddebitos'][$x] . "' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' readonly class='inpnovisibles'></td><td><input name='dcreditos[]' value='" . $_POST['dcreditos'][$x] . "' type='text' size='3' onDblClick='llamarventanacred(this,$x)' readonly class='inpnovisibles'></td><td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
@@ -339,10 +339,10 @@ date_default_timezone_set("America/Bogota");
 
 			<?php
 			//********** GUARDAR EL COMPROBANTE ***********
-			if ($_POST[oculto] == '2') {
+			if ($_POST['oculto'] == '2') {
 				//rutina de guardado cabecera
 				$linkbd = conectar_bd();
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "insert into conceptoscontables (codigo,nombre,modulo,tipo) values ('$_POST[numero]','$_POST[nombre]',3,'$_POST[tipoc]')";
 				if (!mysql_query($sqlr, $linkbd)) {
@@ -351,10 +351,10 @@ date_default_timezone_set("America/Bogota");
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 				}
 				//**** crear el detalle del concepto
-				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
-					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo) values ('$_POST[numero]','$_POST[tipoc]','" . $_POST[tcuentas][$x] . "','" . $_POST[dcuentas][$x] . "','" . $_POST[dccs][$x] . "','" . $_POST[ddebitos][$x] . "','" . $_POST[dcreditos][$x] . "','S','3')";
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
+					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo) values ('$_POST[numero]','$_POST[tipoc]','" . $_POST['tcuentas'][$x] . "','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','3')";
 					$res = mysql_query($sqlr, $linkbd);
-					$cc = $_POST[dccs][$x];
+					$cc = $_POST['dccs'][$x];
 				}
 				$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo) values ('$_POST[numero]','$_POST[tipoc]','B','','" . $cc . "','S','N','S','3')";
 				$res = mysql_query($sqlr, $linkbd);

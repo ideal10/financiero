@@ -22,7 +22,7 @@ require"funciones.inc";
         		<tr>
                     <td class='saludo1'><p >
                         <?php 
-                            $partes = explode("--", $_GET[titulos]);
+                            $partes = explode("--", $_GET['titulos']);
                             $cpartes=count(is_array($partes ?? null) ? $partes : []);
                             for($xx=0;$xx<=count(is_array($partes ?? null) ? $partes : []);$xx++)
                             {

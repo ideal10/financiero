@@ -101,21 +101,21 @@ date_default_timezone_set("America/Bogota");
     <form name="form2" method="post" action="">
         <div class="loading" id="divcarga"><span>Cargando...</span></div>
         <?php //**** busca cuenta
-        if ($_POST[bc] == '1') {
-            $nresul = buscacuenta($_POST[cuenta]);
+        if ($_POST['bc'] == '1') {
+            $nresul = buscacuenta($_POST['cuenta']);
             if ($nresul != '') {
-                $_POST[ncuenta] = $nresul;
+                $_POST['ncuenta'] = $nresul;
             } else {
-                $_POST[ncuenta] = "";
+                $_POST['ncuenta'] = "";
             }
         }
         //**** busca centro costo
-        if ($_POST[bcc] == '1') {
-            $nresul = buscacentro($_POST[cc]);
+        if ($_POST['bcc'] == '1') {
+            $nresul = buscacentro($_POST['cc']);
             if ($nresul != '') {
-                $_POST[ncc] = $nresul;
+                $_POST['ncc'] = $nresul;
             } else {
-                $_POST[ncc] = "";
+                $_POST['ncc'] = "";
             }
         }
         ?>
@@ -127,11 +127,11 @@ date_default_timezone_set("America/Bogota");
             <tr>
                 <td class="saludo1" style="width:10%;">Fecha Inicial:</td>
                 <td style="width:10%;">
-                    <input type="text" name="fecha1" value="<?php echo $_POST[fecha1] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a>
+                    <input type="text" name="fecha1" value="<?php echo $_POST['fecha1'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a>
                 </td>
                 <td class="saludo1" style="width:10%;">Fecha Final:</td>
                 <td style="width:10%;">
-                    <input name="fecha2" type="text" value="<?php echo $_POST[fecha2] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a>
+                    <input name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a>
                 </td>
                 <td class="saludo1" style="width:6%;">.: Ubicacion:</td>
                 <td style="width:30%">
@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
                         while ($row = mysql_fetch_row($resp)) {
                             echo "<option value=$row[0] ";
                             $i = $row[0];
-                            if ($i == $_POST[ubicacion]) {
+                            if ($i == $_POST['ubicacion']) {
                                 echo "SELECTED";
                             }
                             echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
                         while ($row = mysql_fetch_row($resp)) {
                             echo "<option value=$row[0] ";
                             $i = $row[0];
-                            if ($i == $_POST[ubicacion]) {
+                            if ($i == $_POST['ubicacion']) {
                                 echo "SELECTED";
                             }
                             echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
                 </td>
                 <input name="oculto" type="hidden" value="1">
                 </td>
-                <td style=" padding-bottom: 0em"><input type="hidden" name="listar" id="listar" value="<?php echo $_POST[listar] ?>" /><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
+                <td style=" padding-bottom: 0em"><input type="hidden" name="listar" id="listar" value="<?php echo $_POST['listar'] ?>" /><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
             </tr>
             <tr>
 
@@ -194,31 +194,31 @@ date_default_timezone_set("America/Bogota");
                     <td class="titulos2">Estado</td>
                 </tr>
                 <?php
-                if ($_POST[listar] == '2') {
+                if ($_POST['listar'] == '2') {
                     $vigenciaRp = 0;
-                    if ($_POST[fecha1] != '') {
-                        $fech1 = split("/", $_POST[fecha1]);
+                    if ($_POST['fecha1'] != '') {
+                        $fech1 = split("/", $_POST['fecha1']);
                         $f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
-                        if ($_POST[fecha2] != '') {
-                            $fech2 = split("/", $_POST[fecha2]);
+                        if ($_POST['fecha2'] != '') {
+                            $fech2 = split("/", $_POST['fecha2']);
                             $f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
                             $criterio = " AND fechact between '$f1' AND '$f2'";
                         } else {
                             $criterio = " AND fechact >= '$f1'";
                         }
-                    } else if ($_POST[fecha2] != '') {
-                        $fech2 = split("/", $_POST[fecha2]);
+                    } else if ($_POST['fecha2'] != '') {
+                        $fech2 = split("/", $_POST['fecha2']);
                         $f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
                         $criterio = " AND fechact <= '$f2'";
                     } else {
                         $criterio = "";
                     }
 
-                    if ($_POST[ubicacion] != '') {
+                    if ($_POST['ubicacion'] != '') {
                         $criterio2 = " and ubicacion='$_POST[ubicacion]'";
                     }
 
-                    if ($_POST[dependencia] != '') {
+                    if ($_POST['dependencia'] != '') {
                         $criterio2 = " and area='$_POST[dependencia]'";
                     }
 

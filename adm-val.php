@@ -51,12 +51,12 @@ session_destroy();
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Proxima Activacion: </td>
-				<td><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+				<td><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 					<select name="tipop" onKeyUp="return tabular(event,this)">
 						<option value="">Tipo Activacion ...</option>
-						<option value="A" <?php if ($_POST[tipop] == 'A') echo "SELECTED" ?>>Arriendo</option>
-						<option value="P" <?php if ($_POST[tipop] == 'P') echo "SELECTED" ?>>Venta</option>
-						<option value="N" <?php if ($_POST[tipop] == 'N') echo "SELECTED" ?>>Cancelacion</option>
+						<option value="A" <?php if ($_POST['tipop'] == 'A') echo "SELECTED" ?>>Arriendo</option>
+						<option value="P" <?php if ($_POST['tipop'] == 'P') echo "SELECTED" ?>>Venta</option>
+						<option value="N" <?php if ($_POST['tipop'] == 'N') echo "SELECTED" ?>>Cancelacion</option>
 					</select>
 				</td>
 			</tr>
@@ -66,10 +66,10 @@ session_destroy();
 		</table>
 	</form>
 	<?php
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		$linkbd = conectar_bd();
-		$users = $_POST[user];
-		$pass = $_POST[pass];
+		$users = $_POST['user'];
+		$pass = $_POST['pass'];
 		$sqlr = "Select usuarios.nom_usu,roles.nom_rol, usuarios.id_rol, usuarios.id_usu, usuarios.foto_usu, usuarios.usu_usu from usuarios, roles where usuarios.usu_usu='$users' and usuarios.pass_usu='$pass' and usuarios.id_rol=roles.id_rol and usuarios.est_usu='1' and usuarios.id_rol='1'";
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
@@ -92,25 +92,25 @@ session_destroy();
 				$cadena2 = $row[3];
 				$estado = $row[4];
 			}
-			$cadena = $_POST[fecha];
+			$cadena = $_POST['fecha'];
 			$resultado = codifica($cadena, $cadena2);
 			$dec = decodifica($resultado, $cadena2);
 
 			// echo "tipo:".$_POST[tipop];
-			if ($_POST[tipop] == 'A') {
+			if ($_POST['tipop'] == 'A') {
 				$f1 = codifica($fec, $cadena2);
 				$sqlr = 'UPDATE  admcon SET estado="A", ini="' . mysql_real_escape_string($f1) . '	", fin="' . mysql_real_escape_string($resultado) . '"  where  id=1 ';
 				//echo $sqlr;
 				if (mysql_query($sqlr, $linkbd))
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha ACTIVADO el Sistema hasta:$_POST[fecha]<img src='imagenes/confirm.png' ></center></td></tr></table>";
 			}
-			if ($_POST[tipop] == 'P') {
+			if ($_POST['tipop'] == 'P') {
 				//$f1=codifica($f1,$cadena2);
 				$sqlr = 'UPDATE  admcon SET estado="P", ini="' . mysql_real_escape_string($f1) . '	", fin="' . mysql_real_escape_string($resultado) . '"  where  id=1 ';
 				if (mysql_query($sqlr, $linkbd))
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha ACTIVADO el Sistema hasta:$_POST[fecha]<img src='imagenes/confirm.png' ></center></td></tr></table>";
 			}
-			if ($_POST[tipop] == 'N') {
+			if ($_POST['tipop'] == 'N') {
 				$f1 = codifica($f1, $cadena2);
 				$sqlr = 'UPDATE  admcon SET estado="N",ini="' . mysql_real_escape_string($f1) . '	", fin="' . mysql_real_escape_string($resultado) . '"  where  id=1 ';
 				if (mysql_query($sqlr, $linkbd))

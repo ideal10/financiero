@@ -54,8 +54,8 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" id="oculto" value="1">
-		<input name="tobjeto" type="hidden" value="<?php echo $_POST[tobjeto] ?>">
-		<input name="tnobjeto" type="hidden" value="<?php echo $_POST[tnobjeto] ?>">
+		<input name="tobjeto" type="hidden" value="<?php echo $_POST['tobjeto'] ?>">
+		<input name="tnobjeto" type="hidden" value="<?php echo $_POST['tnobjeto'] ?>">
 		<div class="subpantalla" style="height:78.5%; width:99.3%; overflow-x:hidden;">
 			<table class="inicio">
 				<tr>
@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 					<td style='width:6%'>Estado</td>
 				</tr>
 				<?php
-				$placa = str_replace('.', '', $_GET[placa]);
+				$placa = str_replace('.', '', $_GET['placa']);
 				function Buscar_datos($cod)
 				{
 					global $linkbd;
@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 				$crit2 = "";
 
 
-				if ($_POST[numero] != '') {
+				if ($_POST['numero'] != '') {
 					$sqlr = "SELECT `codigo`,`nombre`,`placa`,`cc` FROM `acticrearact_det` WHERE `codigo`='$_POST[numero]'";
 				} else {
 					$sqlr = "SELECT `codigo`,`nombre`,`placa`,`cc` FROM `acticrearact_det` WHERE `placa` LIKE '$placa%'";

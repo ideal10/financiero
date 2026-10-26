@@ -77,7 +77,7 @@ while ($row =($resp ? mysqli_fetch_row($resp) : null))
     $i+=1;
 }
 
-/*for( $i=0;$i<count($_POST[iteme]);$i++){
+/*for( $i=0;$i<count_safe($_POST['iteme'] ?? null);$i++){
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i+3,$_POST[iteme][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i+3,$_POST[vigenciae][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i+3,$_POST[nrpe][$i]);

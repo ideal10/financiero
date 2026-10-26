@@ -83,12 +83,12 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
 
 
 		//*****************************************************************
-		if ($_POST[ocumlg] == "") {
+		if ($_POST['ocumlg'] == "") {
 			$rutaad = "informacion/marco_legal/temp/";
 			if (!file_exists($rutaad)) {
 				mkdir($rutaad);
@@ -96,106 +96,106 @@ date_default_timezone_set("America/Bogota");
 				eliminarDir();
 				mkdir($rutaad);
 			}
-			if ($_POST[banmlg] != "" && $_POST[banmlg] != 0) {
-				$xx = count(is_array($_POST[marcla] ?? null) ? $_POST[marcla] : []);
+			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
+				$xx = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 				for ($posi = 0; $posi < $xx; $posi++) {
-					unset($_POST[marcla][0]);
-					unset($_POST[marfec][0]);
-					unset($_POST[mardes][0]);
-					unset($_POST[maradj][0]);
-					$_POST[marcla] = array_values($_POST[marcla]);
-					$_POST[marfec] = array_values($_POST[marfec]);
-					$_POST[mardes] = array_values($_POST[mardes]);
-					$_POST[maradj] = array_values($_POST[maradj]);
+					unset($_POST['marcla'][0]);
+					unset($_POST['marfec'][0]);
+					unset($_POST['mardes'][0]);
+					unset($_POST['maradj'][0]);
+					$_POST['marcla'] = array_values($_POST['marcla']);
+					$_POST['marfec'] = array_values($_POST['marfec']);
+					$_POST['mardes'] = array_values($_POST['mardes']);
+					$_POST['maradj'] = array_values($_POST['maradj']);
 				}
 			}
-			$_POST[banmlg] = 0;
-			$_POST[ocumlg] = "1";
+			$_POST['banmlg'] = 0;
+			$_POST['ocumlg'] = "1";
 		}
 		//*****************************************************************
-		if ($_POST[oculto] == "") {
-			$_POST[oculid] = $_GET[id];
-			$_POST[oculcl] = $_GET[clase];
-			switch ($_POST[oculcl]) {
+		if ($_POST['oculto'] == "") {
+			$_POST['oculid'] = $_GET['id'];
+			$_POST['oculcl'] = $_GET['clase'];
+			switch ($_POST['oculcl']) {
 				case "VIS":
-					$_POST[tabgroup1] = 1;
+					$_POST['tabgroup1'] = 1;
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlv = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowv = mysql_fetch_row(mysql_query($sqlv, $linkbd));
 					$divpro = explode(".", $rowv[2]);
-					$_POST[vervia] = $divpro[0];
-					$_POST[vervib] = $divpro[1];
-					$_POST[fecvis] = $rowv[3];
-					$_POST[vision] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
-					$_POST[idvisi] = $_POST[oculid];
+					$_POST['vervia'] = $divpro[0];
+					$_POST['vervib'] = $divpro[1];
+					$_POST['fecvis'] = $rowv[3];
+					$_POST['vision'] = str_replace("&lt;br/&gt;", "\n", $rowv[4]);
+					$_POST['idvisi'] = $_POST['oculid'];
 					break;
 				case "MIS":
-					$_POST[tabgroup1] = 2;
+					$_POST['tabgroup1'] = 2;
 					$bloqueo1 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowm = mysql_fetch_row(mysql_query($sqlm, $linkbd));
 					$divpro = explode(".", $rowm[2]);
-					$_POST[vermia] = $divpro[0];
-					$_POST[vermib] = $divpro[1];
-					$_POST[fecmis] = $rowm[3];
-					$_POST[mision] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
-					$_POST[idmisi] = $_POST[oculid];
+					$_POST['vermia'] = $divpro[0];
+					$_POST['vermib'] = $divpro[1];
+					$_POST['fecmis'] = $rowm[3];
+					$_POST['mision'] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
+					$_POST['idmisi'] = $_POST['oculid'];
 					break;
 				case "PCL":
-					$_POST[tabgroup1] = 5;
+					$_POST['tabgroup1'] = 5;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo4 = "disabled";
-					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlm = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowm = mysql_fetch_row(mysql_query($sqlm, $linkbd));
 					$divpro = explode(".", $rowm[2]);
-					$_POST[verpca] = $divpro[0];
-					$_POST[verpcb] = $divpro[1];
-					$_POST[fecpcl] = $rowm[3];
-					$_POST[policalidad] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
-					$_POST[idpcl] = $_POST[oculid];
+					$_POST['verpca'] = $divpro[0];
+					$_POST['verpcb'] = $divpro[1];
+					$_POST['fecpcl'] = $rowm[3];
+					$_POST['policalidad'] = str_replace("&lt;br/&gt;", "\n", $rowm[4]);
+					$_POST['idpcl'] = $_POST['oculid'];
 					break;
 				case "OBJ":
-					$_POST[tabgroup1] = 3;
+					$_POST['tabgroup1'] = 3;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo4 = "disabled";
 					$bloqueo5 = "disabled";
-					$sqlo = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST[oculid] . "'";
+					$sqlo = "SELECT * FROM meciestructuraorg WHERE id='" . $_POST['oculid'] . "'";
 					$rowo = mysql_fetch_row(mysql_query($sqlo, $linkbd));
 					$divpro = explode(".", $rowo[2]);
-					$_POST[veroba] = $divpro[0];
-					$_POST[verobb] = $divpro[1];
-					$_POST[fecobj] = $rowo[3];
-					$_POST[objgen] = $rowo[4];
-					$sqloe = "SELECT * FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST[oculid] . "' ORDER BY id ASC";
+					$_POST['veroba'] = $divpro[0];
+					$_POST['verobb'] = $divpro[1];
+					$_POST['fecobj'] = $rowo[3];
+					$_POST['objgen'] = $rowo[4];
+					$sqloe = "SELECT * FROM meciestructuraorg_objespe WHERE idobjesp='" . $_POST['oculid'] . "' ORDER BY id ASC";
 					$resp = mysql_query($sqloe, $linkbd);
 					$ntr = mysql_num_rows($resp);
 					while ($rowoe = mysql_fetch_row($resp)) {
-						$_POST[dobjesp][] = $rowoe[2];
+						$_POST['dobjesp'][] = $rowoe[2];
 					}
-					$_POST[banobj] = $ntr;
-					$_POST[idobje] = $_POST[oculid];
+					$_POST['banobj'] = $ntr;
+					$_POST['idobje'] = $_POST['oculid'];
 					break;
 				case "MCL":
-					$_POST[tabgroup1] = 4;
+					$_POST['tabgroup1'] = 4;
 					$bloqueo1 = "disabled";
 					$bloqueo2 = "disabled";
 					$bloqueo3 = "disabled";
 					$bloqueo5 = "disabled";
 					break;
 			}
-			$_POST[oculto] = "0";
+			$_POST['oculto'] = "0";
 		}
 		//*****************************************************************
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -213,33 +213,33 @@ date_default_timezone_set("America/Bogota");
 				break;
 		}
 		//*****************************************************************
-		if ($_POST[eliminaml] != '') {
-			$posi = $_POST[eliminaml];
-			unset($_POST[marcla][$posi]);
-			unset($_POST[marfec][$posi]);
-			unset($_POST[mardes][$posi]);
-			unset($_POST[maradj][$posi]);
-			$_POST[marcla] = array_values($_POST[marcla]);
-			$_POST[marfec] = array_values($_POST[marfec]);
-			$_POST[mardes] = array_values($_POST[mardes]);
-			$_POST[maradj] = array_values($_POST[maradj]);
+		if ($_POST['eliminaml'] != '') {
+			$posi = $_POST['eliminaml'];
+			unset($_POST['marcla'][$posi]);
+			unset($_POST['marfec'][$posi]);
+			unset($_POST['mardes'][$posi]);
+			unset($_POST['maradj'][$posi]);
+			$_POST['marcla'] = array_values($_POST['marcla']);
+			$_POST['marfec'] = array_values($_POST['marfec']);
+			$_POST['mardes'] = array_values($_POST['mardes']);
+			$_POST['maradj'] = array_values($_POST['maradj']);
 		}
 		//*****************************************************************
-		if ($_POST[agregamlg] == '1') {
-			$_POST[marcla][] = $_POST[normativa];
-			$_POST[marfec][] = $_POST[fecmls];
-			$_POST[mardes][] = $_POST[desmar];
-			$_POST[maradj][] = $_POST[nomarch];
-			$_POST[normativa] = "";
-			$_POST[fecmls] = "";
-			$_POST[desmar] = "";
-			$_POST[nomarch] = "";
-			$_POST[agregamlg] = '0';
+		if ($_POST['agregamlg'] == '1') {
+			$_POST['marcla'][] = $_POST['normativa'];
+			$_POST['marfec'][] = $_POST['fecmls'];
+			$_POST['mardes'][] = $_POST['desmar'];
+			$_POST['maradj'][] = $_POST['nomarch'];
+			$_POST['normativa'] = "";
+			$_POST['fecmls'] = "";
+			$_POST['desmar'] = "";
+			$_POST['nomarch'] = "";
+			$_POST['agregamlg'] = '0';
 		}
 		//*****************************************************************
 		?>
-		<input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST[banobj]; ?>">
-		<input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST[banmlg]; ?>">
+		<input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST['banobj']; ?>">
+		<input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST['banmlg']; ?>">
 		<div class="tabsmeci" style="height:76.5%; width:99.6%">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?> <?php echo $bloqueo1; ?>>
@@ -255,15 +255,15 @@ date_default_timezone_set("America/Bogota");
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" readonly><?php echo $_POST[vision]; ?></textarea></td>
+							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" readonly><?php echo $_POST['vision']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="vervia" id="vervia" value="<?php echo $_POST[vervia]; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="vervib" id="vervib" value="<?php echo $_POST[vervib]; ?>" style="width:30%; text-align:right;" readonly>
+								<input type="text" name="vervia" id="vervia" value="<?php echo $_POST['vervia']; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="vervib" id="vervib" value="<?php echo $_POST['vervib']; ?>" style="width:30%; text-align:right;" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="date" name="fecvis" id="fecvis" value="<?php echo $_POST[fecvis] ?>" readonly> </td>
+							<td><input type="date" name="fecvis" id="fecvis" value="<?php echo $_POST['fecvis'] ?>" readonly> </td>
 							<td></td>
 						</tr>
 					</table>
@@ -283,15 +283,15 @@ date_default_timezone_set("America/Bogota");
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" readonly><?php echo $_POST[mision]; ?></textarea></td>
+							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" readonly><?php echo $_POST['mision']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="vermia" id="vermia" value="<?php echo $_POST[vermia]; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="vermib" id="vermib" value="<?php echo $_POST[vermib]; ?>" style="width:30%; text-align:right;" readonly>
+								<input type="text" name="vermia" id="vermia" value="<?php echo $_POST['vermia']; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="vermib" id="vermib" value="<?php echo $_POST['vermib']; ?>" style="width:30%; text-align:right;" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="date" name="fecmis" id="fecmis" value="<?php echo $_POST[fecmis] ?>" readonly></td>
+							<td><input type="date" name="fecmis" id="fecmis" value="<?php echo $_POST['fecmis'] ?>" readonly></td>
 							<td></td>
 						</tr>
 					</table>
@@ -311,15 +311,15 @@ date_default_timezone_set("America/Bogota");
 							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
 						</tr>
 						<tr>
-							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" readonly><?php echo $_POST[policalidad]; ?></textarea></td>
+							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" readonly><?php echo $_POST['policalidad']; ?></textarea></td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
 							<td style="width:10%;">
-								<input type="text" name="verpca" id="verpca" value="<?php echo $_POST[verpca]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb]; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
+								<input type="text" name="verpca" id="verpca" value="<?php echo $_POST['verpca']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text" name="verpcb" id="verpcb" value="<?php echo $_POST['verpcb']; ?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST[fecpcl] ?>" readonly></td>
+							<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST['fecpcl'] ?>" readonly></td>
 							<td></td>
 						</tr>
 					</table>
@@ -336,20 +336,20 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:12%;">Objetivo General:</td>
-							<td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST[objgen]; ?>" style="width:100%;" readonly></td>
+							<td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST['objgen']; ?>" style="width:100%;" readonly></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Versi&oacute;n:</td>
 							<td style=" width:10%;">
-								<input type="text" name="veroba" id="veroba" value="<?php echo $_POST[veroba]; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="verobb" id="verobb" value="<?php echo $_POST[verobb]; ?>" style="width:30%; text-align:right;" readonly>
+								<input type="text" name="veroba" id="veroba" value="<?php echo $_POST['veroba']; ?>" style="width:30%; text-align:right;" readonly>.<input type="text" name="verobb" id="verobb" value="<?php echo $_POST['verobb']; ?>" style="width:30%; text-align:right;" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj] ?>" readonly></td>
+							<td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST['fecobj'] ?>" readonly></td>
 						</tr>
 						<tr>
 							<td class="saludo1">Objetivos Espec&iacute;ficos:</td>
 							<td colspan="3">
-								<input type="text" name="objesp" id="objesp" value="<?php echo $_POST[objesp]; ?>" style="width:100%" readonly>
+								<input type="text" name="objesp" id="objesp" value="<?php echo $_POST['objesp']; ?>" style="width:100%" readonly>
 							</td>
 						</tr>
 					</table>
@@ -362,12 +362,12 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count(is_array($_POST[dobjesp] ?? null) ? $_POST[dobjesp] : []);
+							$tam = count(is_array($_POST['dobjesp'] ?? null) ? $_POST['dobjesp'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>
                                                 <td>" . ($x + 1) . "</td>
-                                                <td><input class='inpnovisibles' type='text' name='dobjesp[]' value='" . $_POST[dobjesp][$x] . "' style='width:100;' readonly></td>
+                                                <td><input class='inpnovisibles' type='text' name='dobjesp[]' value='" . $_POST['dobjesp'][$x] . "' style='width:100;' readonly></td>
                                               
                                             </tr>";
 								$aux = $iter;
@@ -398,9 +398,9 @@ date_default_timezone_set("America/Bogota");
 									while ($row = mysql_fetch_row($res)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
-										if ($i == $_POST[normativa]) {
+										if ($i == $_POST['normativa']) {
 											echo "SELECTED";
-											$_POST[normativa] = $row[1];
+											$_POST['normativa'] = $row[1];
 										}
 										echo ">" . $row[0] . " - " . $row[1] . " </option>";
 									}
@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 								</select>
 							</td>
 							<td class="saludo1" style="width:12%;">Documento Adjunto:</td>
-							<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST[nomarch] ?>" readonly></td>
+							<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch'] ?>" readonly></td>
 							<td>
 								<div class='upload'>
 									<input type="file" name="plantillaad" onChange="document.form2.submit();" />
@@ -419,12 +419,12 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1">Descripci&oacute;:</td>
 							<td colspan="3" style="width:72%">
-								<input type="text" name="desmar" id="desmar" value="<?php echo $_POST[desmar]; ?>" style="width:100%">
+								<input type="text" name="desmar" id="desmar" value="<?php echo $_POST['desmar']; ?>" style="width:100%">
 							</td>
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:5%;">Fecha:</td>
-							<td><input type="date" name="fecmls" id="fecmls" value="<?php echo $_POST[fecmls] ?>"></td>
+							<td><input type="date" name="fecmls" id="fecmls" value="<?php echo $_POST['fecmls'] ?>"></td>
 							<td style="width:5%">
 								<input name="agregamar" type="button" value="  Agregar Documento " onClick="agregarmarco()">
 							</td>
@@ -443,15 +443,15 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count(is_array($_POST[marcla] ?? null) ? $_POST[marcla] : []);
+							$tam = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>
                                                 <td>" . ($x + 1) . "</td>
-                                                <td><input class='inpnovisibles type='text' name='marcla[]' value='" . $_POST[marcla][$x] . "' style='width:100%;' readonly></td>
-                                                <td><input class='inpnovisibles type='text' name='mardes[]' value='" . $_POST[mardes][$x] . "' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles type='text' name='maradj[]' value='" . $_POST[maradj][$x] . "' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles type='text' name='marfec[]' value='" . $_POST[marfec][$x] . "' style='width:100%;' readonly></td>
+                                                <td><input class='inpnovisibles type='text' name='marcla[]' value='" . $_POST['marcla'][$x] . "' style='width:100%;' readonly></td>
+                                                <td><input class='inpnovisibles type='text' name='mardes[]' value='" . $_POST['mardes'][$x] . "' style='width:100%;' readonly></td>
+												<td><input class='inpnovisibles type='text' name='maradj[]' value='" . $_POST['maradj'][$x] . "' style='width:100%;' readonly></td>
+												<td><input class='inpnovisibles type='text' name='marfec[]' value='" . $_POST['marfec'][$x] . "' style='width:100%;' readonly></td>
                                                 <td><a href='#' onclick='eliminarml($x)'><img src='imagenes/del.png'></a></td>
                                             </tr>";
 								$aux = $iter;
@@ -464,14 +464,14 @@ date_default_timezone_set("America/Bogota");
 				</div>
 			</div>
 		</div>
-		<input type="hidden" name="oculid" id="oculid" value="<?php echo $_POST[oculid]; ?>">
-		<input type="hidden" name="oculcl" id="oculcl" value="<?php echo $_POST[oculcl]; ?>">
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>">
-		<input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST[ocumlg]; ?>">
-		<input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST[idvisi]; ?>">
-		<input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi]; ?>">
-		<input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje]; ?>">
-		<input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idobje]; ?>">
+		<input type="hidden" name="oculid" id="oculid" value="<?php echo $_POST['oculid']; ?>">
+		<input type="hidden" name="oculcl" id="oculcl" value="<?php echo $_POST['oculcl']; ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
+		<input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST['ocumlg']; ?>">
+		<input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST['idvisi']; ?>">
+		<input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST['idmisi']; ?>">
+		<input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST['idobje']; ?>">
+		<input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST['idobje']; ?>">
 		<input type="hidden" name="agregadet" value="0">
 		<input type="hidden" name="agregamlg" value="0">
 		<input type='hidden' name='elimina' id='elimina'>

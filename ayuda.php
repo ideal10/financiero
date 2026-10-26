@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 			?>
 		</div>
 
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 	<div id="bgventanamodal2">
 		<div id="ventanamodal2">

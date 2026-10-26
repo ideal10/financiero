@@ -134,34 +134,34 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
-				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 				</td>
 				<td width="5%" class="saludo1">Ver: </td>
 				<td width="10%">
 					<select name="vereg" id="vereg">
-						<option value="1" <?php if ($_POST[vereg] == '1') echo 'selected="selected"'; ?>>TODOS</option>
-						<option value="2" <?php if ($_POST[vereg] == '2') echo 'selected="selected"'; ?>>SGR</option>
+						<option value="1" <?php if ($_POST['vereg'] == '1') echo 'selected="selected"'; ?>>TODOS</option>
+						<option value="2" <?php if ($_POST['vereg'] == '2') echo 'selected="selected"'; ?>>SGR</option>
 					</select>
 				</td>
 				<td width="5%">
 					<input type="button" name="generar" value="Generar" onClick="validar()">
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 				</td>
 				<td width="33%"></td>
 			</tr>
 		</table>
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		$_POST[vigencia] = $vigusu;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		$_POST['vigencia'] = $vigusu;
 		//validacion ppto
-		if ($_POST[oculto] == 2) {
-			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
+		if ($_POST['oculto'] == 2) {
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha2);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
-			if ($_POST[vereg] == '1') {
+			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 0;
 					echo "<script>despliegamodalm('visible','1','El Presupuesto General SOLO Aplica para Una Vigencia');</script>";
 				}
-			} elseif ($_POST[vereg] == '2') {
+			} elseif ($_POST['vereg'] == '2') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -217,16 +217,16 @@ date_default_timezone_set("America/Bogota");
 		}
 		//fin validacion
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 1);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 1);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$linkbd = conectar_bd();
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and (vigencia=" . $vigusu . " or vigenciaf=$vigusu )";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 
 		?>
 				<script>
@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -253,9 +253,9 @@ date_default_timezone_set("America/Bogota");
 			//echo $todos;
 			if ($correcto == 1) {
 				if ($todos == 0) {
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$fechafa = ($fecha[3] - 1) . "-01-01";
 					$fechaf2a = ($fecha[3] - 1) . "-12-31";
@@ -275,7 +275,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<table class='inicio' ><tr><td colspan='17' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 					//$nc=buscacuentap($_POST[cuenta]);
 					$linkbd = conectar_bd();
-					if ($_POST[vereg] == 2)
+					if ($_POST['vereg'] == 2)
 						$cond = " AND pptocuentas.regalias='S'";
 					else
 						$cond = "";
@@ -567,13 +567,13 @@ date_default_timezone_set("America/Bogota");
 					$sumapred = 0;
 					$sumapcr = 0;
 					$sumapccr = 0;
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					$linkbd = conectar_bd();
-					if ($_POST[vereg] == 2)
+					if ($_POST['vereg'] == 2)
 						$cond = " AND pptocuentas.regalias='S'";
 					else
 						$cond = "";

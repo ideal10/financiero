@@ -447,12 +447,12 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" enctype="multipart/form-data">
-		<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST[oculgen] ?> ">
-		<input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST[banderin1]; ?>">
-		<input type="hidden" name="banderin2" id="banderin2" value="<?php echo $_POST[banderin2]; ?>">
-		<input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST[limpiar]; ?>">
-		<input type="hidden" name="clear" id="clear" value="<?php echo $_POST[clear]; ?>">
-		<input type="hidden" name="posiciones" id="posiciones" value="<?php echo $_POST[posiciones]; ?>">
+		<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST['oculgen'] ?> ">
+		<input type="hidden" name="banderin1" id="banderin1" value="<?php echo $_POST['banderin1']; ?>">
+		<input type="hidden" name="banderin2" id="banderin2" value="<?php echo $_POST['banderin2']; ?>">
+		<input type="hidden" name="limpiar" id="limpiar" value="<?php echo $_POST['limpiar']; ?>">
+		<input type="hidden" name="clear" id="clear" value="<?php echo $_POST['clear']; ?>">
+		<input type="hidden" name="posiciones" id="posiciones" value="<?php echo $_POST['posiciones']; ?>">
 		<?php
 
 		function existeProducto($codpro)
@@ -472,13 +472,13 @@ date_default_timezone_set("America/Bogota");
 			}
 			return $retorno;
 		}
-		$_POST[clear] = 0;
+		$_POST['clear'] = 0;
 		echo "<script>
 				document.form2.clear.value=0;
 					</script>";
 
-		if ($_POST[oculgen] == "") {
-			$_POST[vigenciactual] = vigencia_usuarios($_SESSION[cedulausu]);
+		if ($_POST['oculgen'] == "") {
+			$_POST['vigenciactual'] = vigencia_usuarios($_SESSION['cedulausu']);
 			echo "
 						<script>
 							document.getElementById('banderin1').value=0;
@@ -496,7 +496,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:5%">Fecha:</td>
-				<td width="10%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
+				<td width="10%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
 				<td class="saludo1" style="width:5%">Solicitud:</td>
 				<td colspan="4" width="30%">
 					<select name="solproyec" id="solproyec" onChange="cargarproyecto()" style="width: 90%">
@@ -505,9 +505,9 @@ date_default_timezone_set("America/Bogota");
 						$sql = "SELECT csp.codigo,csp.codsolicitud,csp.descripcion FROM contrasolicitudpaa AS csp,contrasoladquisiciones AS csa WHERE csp.estado='A' AND csp.codsolicitud=csa.codsolicitud";
 						$res = mysql_query($sql, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($_POST[solproyec] == $row[1]) {
+							if ($_POST['solproyec'] == $row[1]) {
 								echo "<option value='$row[1]' SELECTED>$row[1] - $row[2]</option>";
-								$_POST[codigo] = $row[0];
+								$_POST['codigo'] = $row[0];
 							} else {
 								echo "<option value='$row[1]' >$row[1] - $row[2]</option>";
 							}
@@ -521,10 +521,10 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:5%;">C&oacute;digo Plan Compras:</td>
 				<td valign="middle" width="10%">
-					<input type="hidden" name="codadqant" id="codadqant" value="<?php echo $_POST[codadqant]; ?>" />
-					<input type="text" id="codadquisicion" name="codadquisicion" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscadquisicion(event)" value="<?php echo $_POST[codadquisicion] ?>" onClick="document.getElementById('codadquisicion').focus();document.getElementById('codadquisicion').select();" style="width:80%" <?php if ($_POST[actiblo] == "readonly") {
+					<input type="hidden" name="codadqant" id="codadqant" value="<?php echo $_POST['codadqant']; ?>" />
+					<input type="text" id="codadquisicion" name="codadquisicion" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscadquisicion(event)" value="<?php echo $_POST['codadquisicion'] ?>" onClick="document.getElementById('codadquisicion').focus();document.getElementById('codadquisicion').select();" style="width:80%" <?php if ($_POST['actiblo'] == "readonly") {
 																																																																																															echo "disabled";
-																																																																																														} ?>> <?php if ($_POST[actiblo] == "readonly") {
+																																																																																														} ?>> <?php if ($_POST['actiblo'] == "readonly") {
 																																																																																																	echo "";
 																																																																																																} else {
 																																																																																																	echo "<a href=\"#\" onClick=\"despliegamodal2('visible','1');\"><img src=\"imagenes/find02.png\" style=\"width:20px;cursor:pointer;\" border=\"0\"></a>";
@@ -532,37 +532,37 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1" style="width:6%;">Objeto:</td>
 				<td colspan="5">
-					<input name="nadquisicion" type="text" value="<?php echo $_POST[nadquisicion] ?>" style="width:100%" <?php echo $_POST[actiblo]; ?>>
+					<input name="nadquisicion" type="text" value="<?php echo $_POST['nadquisicion'] ?>" style="width:100%" <?php echo $_POST['actiblo']; ?>>
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:5%">Observaciones:</td>
 				<td colspan="3">
-					<input name="observacion" type="text" id="observacion" value="<?php echo $_POST[observacion]; ?>" style="width: 100%;text-align:left;height: 60px">
+					<input name="observacion" type="text" id="observacion" value="<?php echo $_POST['observacion']; ?>" style="width: 100%;text-align:left;height: 60px">
 				</td>
 
 				<td rowspan="2" width="10%" style="border: 1px dashed gray;padding-left: 2%">
 					<div style="display:inline-block;"><label style="background-color: white !important; color:#555;font-size:10px">Aprobar certificado:</label></div>
 					<div class="c1" style="display:inline-block"><input type="checkbox" id="finaliza" name="finaliza" onChange="validafinalizar(this)" <?php if (isset($_POST['finaliza'])) {
 																																							echo "checked";
-																																						} ?> value="<?php echo $_POST[finaliza] ?>" /><label for="finaliza" id="t1"></label></div>
+																																						} ?> value="<?php echo $_POST['finaliza'] ?>" /><label for="finaliza" id="t1"></label></div>
 					<br><br>
 					<div style="display:inline-block;"><label style="background-color: white !important; color:#555;font-size:10px">Corregir solicitud: <?php echo str_repeat('&nbsp;', 2); ?></label></div>
 					<div class="c2" style="display:inline-block"><input type="checkbox" id="finaliza2" name="finaliza2" onChange="validafinalizar(this)" <?php if (isset($_POST['finaliza2'])) {
 																																								echo "checked";
-																																							} ?> value="<?php echo $_POST[finaliza2] ?>" /><label for="finaliza2" id="t2"></label></div>
+																																							} ?> value="<?php echo $_POST['finaliza2'] ?>" /><label for="finaliza2" id="t2"></label></div>
 				</td>
 
 			</tr>
 		</table>
-		<input type="hidden" name="vigenciactual" id="vigenciactual" value="<?php echo $_POST[vigenciactual]; ?>">
+		<input type="hidden" name="vigenciactual" id="vigenciactual" value="<?php echo $_POST['vigenciactual']; ?>">
 		<div class="subpantallac" style="height:29.5%; width:99.5%; overflow-x:hidden">
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="11">ADQUISICIONES</td>
 				</tr>
 				<tr>
-					<td class="titulos2" style="width:5%"><input type="checkbox" name="todos" id="todos" <?php if (isset($_POST[todos])) {
+					<td class="titulos2" style="width:5%"><input type="checkbox" name="todos" id="todos" <?php if (isset($_POST['todos'])) {
 																												echo "CHECKED";
 																											} ?> style="height:10px !important" onChange="aprobartodo(this)" /> Aprobar</td>
 					<td class="titulos2" style="width:5%">Item</td>
@@ -618,7 +618,7 @@ date_default_timezone_set("America/Bogota");
 					$r = mysql_query($sql, $linkbd);
 					$ro = mysql_fetch_row($r);
 					echo "<tr class='$co' >";
-					if (isset($_POST[acepta][$i])) {
+					if (isset($_POST['acepta'][$i])) {
 						echo "<td><input type='checkbox' name='acepta[]' CHECKED/></td>";
 					} else {
 						echo "<td><input type='checkbox' name='acepta[]' /></td>";
@@ -644,14 +644,14 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
-		if ($_POST[oculgen] == "2") {
-			$aceptar = $_POST[finaliza];
-			$rechazar = $_POST[finaliza2];
-			$solicitud = $_POST[solproyec];
+		if ($_POST['oculgen'] == "2") {
+			$aceptar = $_POST['finaliza'];
+			$rechazar = $_POST['finaliza2'];
+			$solicitud = $_POST['solproyec'];
 			$codigos = "";
-			for ($i = 0; $i < count(is_array($_POST[acepta] ?? null) ? $_POST[acepta] : []); $i++) {
-				if (isset($_POST[acepta][$i])) {
-					$codigos .= ($_POST[dcodigos][$i] . "-");
+			for ($i = 0; $i < count(is_array($_POST['acepta'] ?? null) ? $_POST['acepta'] : []); $i++) {
+				if (isset($_POST['acepta'][$i])) {
+					$codigos .= ($_POST['dcodigos'][$i] . "-");
 				}
 			}
 			$codigos = substr($codigos, 0, -1);

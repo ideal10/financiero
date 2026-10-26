@@ -103,8 +103,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -128,21 +128,21 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</div>
 	<form name="form2" method="post">
 		<?php
-		if ($_GET[idproceso] != "") {
+		if ($_GET['idproceso'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idproceso];</script>";
 		}
-		if ($_GET[codproceso] != "") {
+		if ($_GET['codproceso'] != "") {
 			echo "<script>document.getElementById('codrec1').value=$_GET[codproceso];</script>";
 		}
 		$sqlr = "SELECT MIN(id), MAX(id) FROM tipo_movdocumentos ORDER BY id";
 
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[minimo] = $r[0];
-		$_POST[maximo] = $r[1];
-		if ($_POST[oculto] == "") {
-			if ($_POST[codrec] != "" || $_GET[idproceso] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['minimo'] = $r[0];
+		$_POST['maximo'] = $r[1];
+		if ($_POST['oculto'] == "") {
+			if ($_POST['codrec'] != "" || $_GET['idproceso'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "SELECT * FROM tipo_movdocumentos where id='$_POST[codrec]' and codigo='$_GET[codproceso]' ";
 				} else {
 					$sqlr = "SELECT * FROM tipo_movdocumentos where id='$_GET[idproceso]' and codigo='$_GET[codproceso]'";
@@ -152,23 +152,23 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[codigo] = $row[1];
-			$_POST[id] = $row[0];
-			$_POST[nombre] = $row[2];
-			$_POST[estado] = $row[3];
+			$_POST['codigo'] = $row[1];
+			$_POST['id'] = $row[0];
+			$_POST['nombre'] = $row[2];
+			$_POST['estado'] = $row[3];
 		}
 
-		if ($_POST[oculto] != "2") {
-			$sqlr = "SELECT id,codigo,descripcion,estado FROM tipo_movdocumentos where id=" . $_POST[id] . "and codigo =" . $_POST[codigo];
+		if ($_POST['oculto'] != "2") {
+			$sqlr = "SELECT id,codigo,descripcion,estado FROM tipo_movdocumentos where id=" . $_POST['id'] . "and codigo =" . $_POST['codigo'];
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[id] = $row[0];
+				$_POST['id'] = $row[0];
 
-				$_POST[codigo] = $row[1];
+				$_POST['codigo'] = $row[1];
 
-				$_POST[nombre] = $row[2];
+				$_POST['nombre'] = $row[2];
 
-				$_POST[estado] = $row[3];
+				$_POST['estado'] = $row[3];
 			}
 		}
 		//NEXT
@@ -191,28 +191,28 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td class="saludo1" style="width:2cm">C&oacute;digo:</td>
 				<td style="width:10%;">
 					<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:35%;" readonly />
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:35%;" readonly />
 					<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-					<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
-					<input type="hidden" value="<?php echo $_POST[codrec1] ?>" name="codrec1" id="codrec1">
-					<input type="hidden" name="id" id="id" value="<?php echo $_POST[id] ?>" />
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+					<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['codrec1'] ?>" name="codrec1" id="codrec1">
+					<input type="hidden" name="id" id="id" value="<?php echo $_POST['id'] ?>" />
 				</td>
 				<td class="saludo1" style="width:2cm">Nombre:</td>
-				<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" onKeyUp="return tabular(event,this)" style="width:100%" /></td>
+				<td style="width:35%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" style="width:100%" /></td>
 				<td class="saludo1" style="width:2cm">Estado</td>
 				<td>
 					<select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 					</select>
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<?php
-		if ($_POST[oculto] == "2") //********guardar
+		if ($_POST['oculto'] == "2") //********guardar
 		{
 			$sqlr = "UPDATE tipo_movdocumentos SET descripcion='$_POST[nombre]',estado='$_POST[estado]' WHERE codigo=$_POST[codigo] ";
 			if (!mysql_query($sqlr, $linkbd)) {

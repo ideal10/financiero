@@ -101,11 +101,11 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" id="form2" method="post" enctype="multipart/form-data">
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<?php
-		$_POST[tabgroup1] = 2;
+		$_POST['tabgroup1'] = 2;
 		//*****************************************************************
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1a" width="10%">Consecutivo</td>
 				<td style="width:10%;">
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_GET[is] ?>" readonly>
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_GET['is'] ?>" readonly>
 				</td>
 				<td class="saludo1a" width="10%">Fecha</td>
 				<td width="15%">
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 										<td class="titulos2">Reconteo</td>
 									</tr>
 									<?php
-									if ($_GET[is] != "") {
+									if ($_GET['is'] != "") {
 										$sql = "SELECT * FROM almfisico_det WHERE revision='1' AND codigo='$_GET[is]' ORDER BY id_det";
 										$res = mysql_query($sql, $linkbd);
 										while ($row = mysql_fetch_array($res)) {
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 										<td class="titulos2">Ajuste</td>
 									</tr>
 									<?php
-									if ($_GET[is] != "") {
+									if ($_GET['is'] != "") {
 										$sql = "SELECT * FROM almfisico_det WHERE revision='2' AND codigo='$_GET[is]' ORDER BY id_det";
 										$res = mysql_query($sql, $linkbd);
 										while ($row = mysql_fetch_array($res)) {
@@ -307,22 +307,22 @@ date_default_timezone_set("America/Bogota");
 		<!-- FIN DIV DE TABS -->
 		<?php
 		//********** GUARDAR EL COMPROBANTE ***********
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 			//ACTUALIZA REVISIONES
 			//REVISION 2
-			$codinv = $_GET[is];
-			if (count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []) > 0) {
-				for ($x = 0; $x < count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []); $x++) {
-					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '2', '" . $_POST[codunsr][$x] . "','" . $_POST[codinarr][$x] . "','" . $_POST[cantidadr][$x] . "','" . $_POST[cantrec][$x] . "')";
+			$codinv = $_GET['is'];
+			if (count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []) > 0) {
+				for ($x = 0; $x < count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []); $x++) {
+					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '2', '" . $_POST['codunsr'][$x] . "','" . $_POST['codinarr'][$x] . "','" . $_POST['cantidadr'][$x] . "','" . $_POST['cantrec'][$x] . "')";
 					$res = mysql_query($sqlr, $linkbd);
 				}
 			}
 			//AJUSTE
-			if (count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []) > 0) {
-				for ($x = 0; $x < count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []); $x++) {
-					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '3', '" . $_POST[codunsa][$x] . "','" . $_POST[codinara][$x] . "','" . $_POST[cantidada][$x] . "','" . $_POST[cantaj][$x] . "')";
+			if (count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []) > 0) {
+				for ($x = 0; $x < count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []); $x++) {
+					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '3', '" . $_POST['codunsa'][$x] . "','" . $_POST['codinara'][$x] . "','" . $_POST['cantidada'][$x] . "','" . $_POST['cantaj'][$x] . "')";
 					$res = mysql_query($sqlr, $linkbd);
-					$sqla = "UPDATE almarticulos SET existencia='" . $_POST[cantidada][$x] . "' WHERE CONCAT(grupoinven, codigo)='" . $_POST[codinara][$x] . "'";
+					$sqla = "UPDATE almarticulos SET existencia='" . $_POST['cantidada'][$x] . "' WHERE CONCAT(grupoinven, codigo)='" . $_POST['codinara'][$x] . "'";
 					$res = mysql_query($sqla, $linkbd);
 				}
 			}

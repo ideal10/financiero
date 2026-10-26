@@ -112,12 +112,12 @@ date_default_timezone_set("America/Bogota");
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto] == 3) {
+			if ($_POST['oculto'] == 3) {
 				ini_set('max_execution_time', 7200);
-				$_POST[oculto] = 2;
+				$_POST['oculto'] = 2;
 				$sqlr = "SELECT id_nom,cedulanit,netopagar,devendias,estado,auxalim,auxtran,prima_navi,salud,saludemp,pension,pensionemp, fondosolid,cajacf,icbf,sena,instecnicos,esap,arp,otrasdeduc FROM humnomina_det ORDER BY id_nom ASC ";
 				$resp = mysql_query($sqlr, $linkbd);
 				$totalcli = mysql_affected_rows($linkbd);

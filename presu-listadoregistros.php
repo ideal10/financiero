@@ -73,9 +73,9 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3cm;">Fecha Inicial: </td>
-				<td style="width:15%;"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;"></a> </td>
+				<td style="width:15%;"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;"></a> </td>
 				<td class="saludo1" style="width:3cm;">Fecha Final: </td>
-				<td style="width:15%;"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;"></a></td>
+				<td style="width:15%;"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;"></a></td>
 				<td><input type="button" name="Buscar" value="   Buscar   " onClick="document.form2.submit()"> </td>
 			</tr>
 			<tr>
@@ -85,9 +85,9 @@ date_default_timezone_set("America/Bogota");
 
 		<div class="subpantallac5" style="height:67%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
@@ -96,14 +96,14 @@ date_default_timezone_set("America/Bogota");
 				$crit5 = " ";
 
 
-				if ($_POST[vigencia] != "")
+				if ($_POST['vigencia'] != "")
 					$crit1 = " and pptorp.vigencia ='$_POST[vigencia]' ";
-				if ($_POST[numero] != "")
+				if ($_POST['numero'] != "")
 					$crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
-				if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
+				if ($_POST['fechaini'] != "" and $_POST['fechafin'] != "") {
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechaini'] ?? ''), $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechafin'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					$crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";

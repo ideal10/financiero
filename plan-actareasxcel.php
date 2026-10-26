@@ -6,10 +6,10 @@
 	require"funciones.inc";
 	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
-	if($_POST[tinforme]==''){$titulo1="Listado General";}
-	elseif($_POST[tinforme]=='1'){$titulo1="Listado Tareas Internas";}
+	if($_POST['tinforme']==''){$titulo1="Listado General";}
+	elseif($_POST['tinforme']=='1'){$titulo1="Listado Tareas Internas";}
 	else{$titulo1="Listado Tareas Externas";}
-	switch($_POST[testado])
+	switch($_POST['testado'])
 	{ 
 		case '':	$titulo2="Todos Los Estados";break;
 		case 'LN':	$titulo2="Solo Lectura Sin Ver";break;
@@ -21,7 +21,7 @@
 		case 'CN':	$titulo2="Consultas Sin Contestas";break;
 		case 'CS':	$titulo2="Consultas Sin Contestas";break;
 	}
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
 	else{$titulo3="Sin Rango Definido";}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
@@ -117,15 +117,15 @@
 	$objWorksheet->fromArray(array(utf8_encode('Radicación'),"Fecha \nRadicado","Fecha \nVencimiento",'Fecha Respuesta','Asignada Por',utf8_encode('Descripción'),'Estado','','Concluida'),NULL,'A3');
 	$objWorksheet->fromArray(array("Usuario","Tarea"),NULL,'G4');
 	$cont=5;
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$crit4=" AND TB1.fechasig BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
-	switch($_POST[tinforme])
+	switch($_POST['tinforme'])
 	{
 		case "":	$crit1="";break;
 		case "1":	$crit1=" AND TB1.tipot='1'";break;
 		case "0":	$crit1=" AND TB1.tipot='0'";break;
 	}
-	switch($_POST[testado])
+	switch($_POST['testado'])
 	{
 		case "":	$crit2="";break;
 		case "LN":	$crit2=" AND TB1.estado='LN'";break;
@@ -137,7 +137,7 @@
 		case "CC":	$crit2=" AND TB1.estado='CC'";break;
 		case "AV":	$crit2=" AND (TB2.fechalimite <> '0000-00-00' AND (TB1.estado='AN' AND (TB2.fechalimite <= CURDATE())) OR ((TB1.estado='AC') AND (TB2.fechalimite <= TB1.fechares)))";
 	}
-	if($_POST[nradicacion]!=""){$crit3=" AND TB2.codigobarras LIKE '%$_POST[nradicacion]%'";}
+	if($_POST['nradicacion']!=""){$crit3=" AND TB2.codigobarras LIKE '%$_POST[nradicacion]%'";}
 	else{$crit3="";}
 	$sqlr="SELECT TB1.*,TB2.numeror,TB2.fechalimite,TB2.descripcionr,TB2.codigobarras,TB2.estado,TB2.estado2 FROM planacresponsables TB1, planacradicacion TB2 WHERE TB1.codradicacion=TB2.numeror AND TB1.usuariocon='$_SESSION[cedulausu]' $crit1 $crit2 $crit3 $crit4 ORDER BY TB1.codigo DESC";
 	$res=mysql_query($sqlr,$linkbd);

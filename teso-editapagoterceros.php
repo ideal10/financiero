@@ -595,7 +595,7 @@ date_default_timezone_set("America/Bogota");
 				//***busca el consecutivo del comprobante contable
 				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 				mysqli_query($linkbd_v7, $sqlr);
-				//echo "<br>C:".count($_POST[mddescuentos]);
+				//echo "<br>C:".count_safe($_POST['mddescuentos'] ?? null);
 				for ($x = 0; $x < count(is_array($_POST['mddescuentos'] ?? null) ? $_POST['mddescuentos'] : []); $x++) {
 					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['centroCosto'][$x] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['mddesvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
 					//echo "$sqlr <br>";

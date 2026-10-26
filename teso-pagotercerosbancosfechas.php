@@ -391,7 +391,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							if ($_POST['retencion'] == 't') {
-								//echo "DDDDD".count($_POST[retencion]);
+								//echo "DDDDD".count_safe($_POST['retencion'] ?? null);
 								for ($x = 0; $x < count(is_array($reten ?? null) ? $reten : []); $x++) {
 									// echo "f:".$k;
 									$_POST['ddescuentos'][] = $reten[$x];
@@ -796,7 +796,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
-							// echo "<br>cccc".count($_POST[mddescuentos]);
+							// echo "<br>cccc".count_safe($_POST['mddescuentos'] ?? null);
 							//****** INGRESOS *******
 							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
 								//$sqlr="select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
@@ -892,7 +892,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							//********************************
 						}
-						// echo "<br>c...".count($_POST[mddescuentos]);
+						// echo "<br>c...".count_safe($_POST['mddescuentos'] ?? null);
 						/* var_dump($_POST['mctanbancos']); */
 
 						$bancos = [];
@@ -950,9 +950,9 @@ date_default_timezone_set("America/Bogota");
 						}
 
 
-						/* for ($x=0;$x<count($_POST['mddescuentos']);$x++)
+						/* for ($x=0;$x<count_safe($_POST['mddescuentos'] ?? null);$x++)
 						{
-							// echo "<br>".count($_POST[mddescuentos]);
+							// echo "<br>".count_safe($_POST['mddescuentos'] ?? null);
 							$ncheck='check'.$x;
 							echo "<tr>
 								<td class='saludo2'>
@@ -1006,7 +1006,7 @@ date_default_timezone_set("America/Bogota");
 						//***busca el consecutivo del comprobante contable
 						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd,$sqlr);
-						//echo "<br>C:".count($_POST[mddescuentos]);
+						//echo "<br>C:".count_safe($_POST['mddescuentos'] ?? null);
 						for ($x=0;$x<count(is_array($_POST['mddescuentos'] ?? null) ? $_POST['mddescuentos'] : []);$x++)
 						{
 							$ncheck='check'.$x;

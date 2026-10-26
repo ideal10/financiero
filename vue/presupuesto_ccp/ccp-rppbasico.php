@@ -413,7 +413,7 @@
 
         if(mysqli_query($linkbd, $sqlr)){
 
-            $cantReg = count($_POST["detallesRp"]);
+            $cantReg = count_safe($_POST["detallesRp"] ?? null);
             for($x = 0; $x < $cantReg; $x++){
 
                 $vigencia = '';

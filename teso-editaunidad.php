@@ -133,8 +133,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -160,17 +160,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<?php
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 			$linkbd = conectar_bd();
-			if ($_GET[is] != "") {
+			if ($_GET['is'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[is];</script>";
 			}
 			$sqlr = "select MIN(CONVERT(vigencia, SIGNED INTEGER)), MAX(CONVERT(vigencia, SIGNED INTEGER)) from tesounidadpred ORDER BY CONVERT(vigencia, SIGNED INTEGER)";
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$_POST[minimo] = $r[0];
-			$_POST[maximo] = $r[1];
-			if ($_POST[oculto] == "") {
-				if ($_POST[codrec] != "" || $_GET[is] != "") {
-					if ($_POST[codrec] != "") {
+			$_POST['minimo'] = $r[0];
+			$_POST['maximo'] = $r[1];
+			if ($_POST['oculto'] == "") {
+				if ($_POST['codrec'] != "" || $_GET['is'] != "") {
+					if ($_POST['codrec'] != "") {
 						$sqlr = "select *from tesounidadpred where vigencia='$_POST[codrec]'";
 					} else {
 						$sqlr = "select *from tesounidadpred where vigencia='$_GET[is]'";
@@ -180,16 +180,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[vigencia] = $row[3];
+				$_POST['vigencia'] = $row[3];
 			}
 
-			if ($_POST[oculto] != "2") {
+			if ($_POST['oculto'] != "2") {
 				$sqlr = "select * from tesounidadpred where tesounidadpred.vigencia=$_POST[vigencia]";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[vigencia] = $row[3];
-					$_POST[unidad] = $row[1];
-					$_POST[valorunidad] = $row[2];
+					$_POST['vigencia'] = $row[3];
+					$_POST['unidad'] = $row[1];
+					$_POST['valorunidad'] = $row[2];
 				}
 			}
 			//NEXT
@@ -214,22 +214,22 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<td width="10%" class="saludo1">Tipo unidad: </td>
 						<td width="15%"><select name="unidad" id="unidad">
 								<option value="">Seleccione el valor..</option>
-								<option value="uvt" <?php if ($_POST[unidad] == 'uvt') {
+								<option value="uvt" <?php if ($_POST['unidad'] == 'uvt') {
 														echo "SELECTED";
 													} ?>>UVT</option>
-								<option value="smmlv" <?php if ($_POST[unidad] == 'smmlv') {
+								<option value="smmlv" <?php if ($_POST['unidad'] == 'smmlv') {
 															echo "SELECTED";
 														} ?>>SMMLV</option>
 							</select> </td>
 						<td width="10%" class="saludo1">Valor:</td>
-						<td width="15%"><input name="valorunidad" type="text" value="<?php echo $_POST[valorunidad] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align: right; "> </td>
+						<td width="15%"><input name="valorunidad" type="text" value="<?php echo $_POST['valorunidad'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align: right; "> </td>
 						<td width="10%" class="saludo1">Vigencia:</td>
-						<td width="25%"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia] ?>" maxlength="4" size="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
+						<td width="25%"><input name="vigencia" type="text" value="<?php echo $_POST['vigencia'] ?>" maxlength="4" size="4" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
 					</tr>
 				</table>
-				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 				<?php
-				if ($_POST[oculto] == '2') {
+				if ($_POST['oculto'] == '2') {
 					$linkbd = conectar_bd();
 					//************** modificacion del presupuesto **************
 					$sqlr = "update tesounidadpred set vigencia='$_POST[vigencia]',valor='$_POST[valorunidad]',tipo='$_POST[unidad]' where vigencia=$_POST[vigencia]";

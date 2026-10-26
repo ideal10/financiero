@@ -116,12 +116,12 @@ $dvaloravaluo=array();
 $numresolucion=array();
 $fecha=Array();
 $totalpagar=array();
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
-	if($_POST[numbusqueda]!=""){
+	if($_POST['numbusqueda']!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
 $sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ";
@@ -180,9 +180,9 @@ $actual="";
 		$pdf->MultiCell(195,7,'FECHA '.date('d').' de '.(strftime('%B')).' de '.date('Y'),0,'L'); //'.$numresolucion[0].'
 		$pdf->ln(5);
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,5,utf8_decode('Que se encuentra incluido en el plan de adquisiciones de bienes, servicios y obra publica del municipio para la vigencia '.$_POST[vigencia].' el contrato de prestacion de servicios y sus actividades, que tienen por objeto:'),0,'J');	
+		$pdf->MultiCell(195,5,utf8_decode('Que se encuentra incluido en el plan de adquisiciones de bienes, servicios y obra publica del municipio para la vigencia '.$_POST['vigencia'].' el contrato de prestacion de servicios y sus actividades, que tienen por objeto:'),0,'J');	
 		$pdf->ln(5);
-		$sqlr="select valortotalest, descripcion from contraplancompras where codplan=".$_POST[dpaa][0];
+		$sqlr="select valortotalest, descripcion from contraplancompras where codplan=".$_POST['dpaa'][0];
 		$res=mysql_query($sqlr,$linkbd);
 		$r=mysql_fetch_row($res);
 		$pdf->SetFont('Arial','B',10);
@@ -204,7 +204,7 @@ $actual="";
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy);
 		$sum=0;
-		$sqlr="select f.nombre, c.valortotalest, c.requierevigfut from contraplancompras c, pptofutfuentefunc f where c.fuente=f.codigo AND codplan=".$_POST[dpaa][0];
+		$sqlr="select f.nombre, c.valortotalest, c.requierevigfut from contraplancompras c, pptofutfuentefunc f where c.fuente=f.codigo AND codplan=".$_POST['dpaa'][0];
 		$res=mysql_query($sqlr,$linkbd);
 		$r=mysql_fetch_row($res);
 		$pdf->Cell(159,4,substr($r[0],0,120),'LB',0,'C'); //2
@@ -220,10 +220,10 @@ $actual="";
 		$pdf->Cell(50,5,utf8_decode('CLASIFICACIÓN UNSPSC'),1,0,'C');
 		$pdf->Cell(149,5,utf8_decode('DESCRIPCIÓN'),'TBR',1,'C');
 		$pdf->SetFont('Arial','',8);
-		for($x=0;$x<count(is_array($_POST[dcodigos] ?? null) ? $_POST[dcodigos] : []);$x++)
+		for($x=0;$x<count(is_array($_POST['dcodigos'] ?? null) ? $_POST['dcodigos'] : []);$x++)
  		{
-			$pdf->Cell(50,5,utf8_decode(''.$_POST[dcodigos][$x]),'LBR',0,'C');
-			$pdf->Cell(149,5,utf8_decode(utf8_encode(''.$_POST[dnomsol][$x])),'BR',1,'C');
+			$pdf->Cell(50,5,utf8_decode(''.$_POST['dcodigos'][$x]),'LBR',0,'C');
+			$pdf->Cell(149,5,utf8_decode(utf8_encode(''.$_POST['dnomsol'][$x])),'BR',1,'C');
 			$p=$pdf->GetY();
 			if($p>=300){
 				$pdf->AddPage();
@@ -250,7 +250,7 @@ $actual="";
 		$pdf->SetFont('Arial','B',10);
 		*/$pdf->MultiCell(199,5,utf8_decode('MODALIDAD DE SELECCION:'),'LTR','C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(199,5,utf8_decode(''.utf8_encode($_POST[modadqui][0])),1,'L');
+		$pdf->MultiCell(199,5,utf8_decode(''.utf8_encode($_POST['modadqui'][0])),1,'L');
 		$pdf->SetFont('Arial','B',10);
 		$pdf->MultiCell(199,5,utf8_decode('VIGENCIAS FUTURAS'),'LR','C');
 		$pdf->SetFont('Arial','',10);
@@ -298,28 +298,28 @@ $actual="";
 		$pdf->SetFont('Arial','B',10);
 		$pdf->MultiCell(199,5,utf8_decode('TIEMPO ESTIMADO PARA LA EJECUCION:'),'RL','L');
 		$pdf->SetFont('Arial','',10);
-		$pdf->Cell(149,5,''.$_POST[dur][0],'BLT',0,'C');
+		$pdf->Cell(149,5,''.$_POST['dur'][0],'BLT',0,'C');
 		$pdf->Cell(50,5,'DIAS',1,0,'C');
 		$pdf->ln(10);
-		$pdf->MultiCell(195,4,utf8_decode('Esta constancia se hace basada en el registro del Plan Anual de Adquisiciones de la vigencia '.$_POST[vigencia].', establecido por el responsable de la SECRETARIA DE GOBIERNO Y DESARROLLO SOCIAL, y su correspondiente plan de accion' ),0,'J');
+		$pdf->MultiCell(195,4,utf8_decode('Esta constancia se hace basada en el registro del Plan Anual de Adquisiciones de la vigencia '.$_POST['vigencia'].', establecido por el responsable de la SECRETARIA DE GOBIERNO Y DESARROLLO SOCIAL, y su correspondiente plan de accion' ),0,'J');
 		$pdf->ln(18);
 		
 	$nr=$nr+1;
 	}//fin de if
 	$linkbd=conectar_bd();
 
-$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='24' and vigencia='".$_POST[vigencia]."'";
+$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='24' and vigencia='".$_POST['vigencia']."'";
 $res=mysql_query($sqlr,$linkbd);
 while($row=mysql_fetch_assoc($res))
 {
 	$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 	$res1=mysql_query($sqlr1,$linkbd);
 	$row1=mysql_fetch_row($res1);
-	$_POST[ppto][]=buscar_empleado($row1[0]);
-	$_POST[nomcargo][]=$row1[1];
+	$_POST['ppto'][]=buscar_empleado($row1[0]);
+	$_POST['nomcargo'][]=$row1[1];
 }
 
-for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
+for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 {
 	$pdf->ln(14);
 	$v=$pdf->gety();
@@ -330,19 +330,19 @@ for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
 	}
 	$pdf->setFont('times','B',8);
 	if (($x%2)==0) {
-		if(isset($_POST[ppto][$x+1])){
+		if(isset($_POST['ppto'][$x+1])){
 			$pdf->Line(17,$v,107,$v);
 			$pdf->Line(112,$v,202,$v);
 			$v2=$pdf->gety();
-			$pdf->Cell(104,4,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(104,4,''.utf8_decode($_POST[nomcargo][$x]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.utf8_decode($_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetY($v2);
-			$pdf->Cell(295,4,''.utf8_decode($_POST[ppto][$x+1]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(295,4,''.utf8_decode($_POST[nomcargo][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.utf8_decode($_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.utf8_decode($_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
 		}else{
 			$pdf->Line(50,$v,160,$v);
-			$pdf->Cell(190,4,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(190,4,''.utf8_decode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.utf8_decode($_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.utf8_decode($_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
 		}
 		$v3=$pdf->gety();
 	}

@@ -172,10 +172,10 @@ date_default_timezone_set("America/Bogota");
 
 	<span id="todastablas2"></span>
 	<form name="formulario" method="post" enctype="multipart/form-data" action="#">
-		<input id="oculbuscar1" name="oculbuscar1" type="hidden" value="<?php echo $_POST[oculbuscar1]; ?>">
-		<input id="oculbuscar2" name="oculbuscar2" type="hidden" value="<?php echo $_POST[oculbuscar2]; ?>">
-		<input id="oculnuevo" name="oculnuevo" type="hidden" value="<?php echo $_POST[oculnuevo]; ?>">
-		<input id="oculmodificar" name="oculmodificar" type="hidden" value="<?php echo $_POST[oculmodificar]; ?>">
+		<input id="oculbuscar1" name="oculbuscar1" type="hidden" value="<?php echo $_POST['oculbuscar1']; ?>">
+		<input id="oculbuscar2" name="oculbuscar2" type="hidden" value="<?php echo $_POST['oculbuscar2']; ?>">
+		<input id="oculnuevo" name="oculnuevo" type="hidden" value="<?php echo $_POST['oculnuevo']; ?>">
+		<input id="oculmodificar" name="oculmodificar" type="hidden" value="<?php echo $_POST['oculmodificar']; ?>">
 		<table>
 			<table>
 				<tr>
@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<tr><?php menu_desplegable("plan"); ?></tr>
 				<script>
-					var pagini = '<?php echo $_GET[pagini]; ?>';
+					var pagini = '<?php echo $_GET['pagini']; ?>';
 					barra_imgbotones("informacion");
 				</script>
 			</table>
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:7%">:&middot; Titulo:</td>
-					<td colspan='3'><input name="gratitulom" type="text" id="gratitulom" style="width:100%" value="<?php echo $_POST[gratitulom]; ?>" required></td>
+					<td colspan='3'><input name="gratitulom" type="text" id="gratitulom" style="width:100%" value="<?php echo $_POST['gratitulom']; ?>" required></td>
 				<tr>
 					<td class="saludo1">:&middot; Fecha inicio</td>
 					<td><input type="date" name="fechainim"></td>
@@ -246,15 +246,15 @@ date_default_timezone_set("America/Bogota");
 					<td colspan='3'><input name="adjuntom" type="file" id="adjunto" style="width:100%" required></td>
 				</tr>
 				<td class="saludo1" style="width:9%">:&middot; Imagen:</td>
-				<td style="width:45%"><input name="graimagenm" type="file" id="graimagenm" style="width:100%" accept="image"> <input name="ocuimagen" id="ocuimagen" type="hidden" value="<?php echo $_POST[ocuimagen]; ?>"></td>
+				<td style="width:45%"><input name="graimagenm" type="file" id="graimagenm" style="width:100%" accept="image"> <input name="ocuimagen" id="ocuimagen" type="hidden" value="<?php echo $_POST['ocuimagen']; ?>"></td>
 				<td id="vista_previam" height="310px" colspan="2" rowspan="2" style="background-color:#ffffff;font-weight:normal;border:#CCCCCC 1px solid;padding-left:3px;padding-right:3px;margin-bottom:1px;margin-top:1px;-webkit-border-radius: 2px;">
-					<img id="imagencm" src="<?php echo $_POST[imagencm]; ?>" style=" width:100%; alignment-adjust:middle;">
+					<img id="imagencm" src="<?php echo $_POST['imagencm']; ?>" style=" width:100%; alignment-adjust:middle;">
 				</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:9%">:&middot; Descripci&oacute;n:</td>
 					<td id="areadetexto" colspan="1"><textarea id="gradescrm" name="gradescrm" style="width:100%; height:410px">
-<?php echo $_POST[gradescrm]; ?></textarea><input type="hidden" id="oculto2" name="oculto2" value="1"><input type="hidden" id="ocuidm" name="ocuidm"></td>
+<?php echo $_POST['gradescrm']; ?></textarea><input type="hidden" id="oculto2" name="oculto2" value="1"><input type="hidden" id="ocuidm" name="ocuidm"></td>
 				</tr>
 			</table>
 		</span>
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$oculto = $_POST['oculto'];
 					if ($oculto == "2") {
-						$cond = " (titulos like'%" . $_POST[numero] . "%')";
+						$cond = " (titulos like'%" . $_POST['numero'] . "%')";
 						$sqlr = "SELECT distinct * FROM infor_interes WHERE" . $cond . "  ORDER BY indices ASC";
 						$res = mysql_query($sqlr, $linkbd); //ASC acendente DESC desendedte
 						$iter = 'saludo1';
@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 							$contador1++;
 						}
-						$_POST[oculto] = "1";
+						$_POST['oculto'] = "1";
 					}
 					?>
 				</table>
@@ -389,16 +389,16 @@ date_default_timezone_set("America/Bogota");
 			}
 			//almacenar en el servidor archivo
 
-			$ar = fopen("informacion/archivos/" . $_POST[gratitulo] . ".txt", "a") or die("Problemas en la creacion");
+			$ar = fopen("informacion/archivos/" . $_POST['gratitulo'] . ".txt", "a") or die("Problemas en la creacion");
 			fputs($ar, $_REQUEST['gradescr']);
 			fputs($ar, "\n");
 			fclose($ar);
 
 			//comprimir archivos txt
 			$zip = new ZipArchive();
-			$filename = 'informacion/archivos/' . $_POST[gratitulo] . '.zip';
+			$filename = 'informacion/archivos/' . $_POST['gratitulo'] . '.zip';
 			if ($zip->open($filename, ZIPARCHIVE::CREATE) === true) {
-				$zip->addFile('informacion/archivos/' . $_POST[gratitulo] . '.txt');
+				$zip->addFile('informacion/archivos/' . $_POST['gratitulo'] . '.txt');
 				$zip->close();
 			} else {
 				echo 'Error creando ' . $filename;
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 
 			//comprimir archivos imagen
 			$zip = new ZipArchive();
-			$filename = 'informacion/imagenes/' . $_POST[gratitulo] . '.zip';
+			$filename = 'informacion/imagenes/' . $_POST['gratitulo'] . '.zip';
 			if ($zip->open($filename, ZIPARCHIVE::CREATE) === true) {
 				$zip->addFile('informacion/imagenes/' . $_FILES['graimagen']['name']);
 				$zip->close();
@@ -415,8 +415,8 @@ date_default_timezone_set("America/Bogota");
 			}
 			//archivar
 
-			$texnombre = $_POST[gratitulo] . '.txt';
-			$titulo = $_POST[gratitulo];
+			$texnombre = $_POST['gratitulo'] . '.txt';
+			$titulo = $_POST['gratitulo'];
 			$sqlr = "INSERT INTO infor_interes VALUES (NULL,'$_SESSION[cedulausu]','$titulo','$imgnombre','$imgtipo','$texnombre',NULL,'$_POST[fechaini]','$_POST[fechafin]','$adnombre','S')";
 			$res = mysql_query($sqlr, $linkbd);
 			$_POST['oculto1'] = "1";
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$oculto2 = $_POST['oculto2'];
 					if ($oculto2 == "2") {
-						if (($_POST[ocuidm] != "") && ($_POST[gratitulom] != "")) {
+						if (($_POST['ocuidm'] != "") && ($_POST['gratitulom'] != "")) {
 							//almacenar en el servidor la imagen
 
 							if (is_uploaded_file($_FILES['graimagenm']['tmp_name'])) {
@@ -442,13 +442,13 @@ date_default_timezone_set("America/Bogota");
 								$imgnombre = $_FILES['graimagenm']['name'];
 							} else {
 								$imgtipo = "NULL";
-								$imgnombre = $_POST[ocuimagen];
+								$imgnombre = $_POST['ocuimagen'];
 							}
-							$idinforma =	$_POST[ocuidm];
-							$texnombre = $_POST[gratitulom] . '.txt';
-							$titulo = $_POST[gratitulom];
+							$idinforma =	$_POST['ocuidm'];
+							$texnombre = $_POST['gratitulom'] . '.txt';
+							$titulo = $_POST['gratitulom'];
 							//combertir en .txt	el textarea	
-							$ar = fopen("informacion/archivos/" . $_POST[gratitulom] . ".txt", "w+") or die("Problemas en la creacion");
+							$ar = fopen("informacion/archivos/" . $_POST['gratitulom'] . ".txt", "w+") or die("Problemas en la creacion");
 							fputs($ar, $_REQUEST['gradescrm']);
 							fputs($ar, "\n");
 							fclose($ar);
@@ -461,8 +461,8 @@ date_default_timezone_set("America/Bogota");
 					}
 
 					//Eliminar
-					if ($_POST[ocudel] == "2") {
-						if (($_POST[iddel] != "") && ($_POST[iddel] != "0")) {
+					if ($_POST['ocudel'] == "2") {
+						if (($_POST['iddel'] != "") && ($_POST['iddel'] != "0")) {
 							$sqlr = "SELECT * FROM infor_interes WHERE indices='$_POST[iddel]'";
 							$res = mysql_query($sqlr, $linkbd);
 							$rowEmp = mysql_fetch_assoc($res);

@@ -1,5 +1,10 @@
 <?php
-	if (session_status() === PHP_SESSION_NONE) {
+if (!function_exists('count_safe')) {
+	function count_safe($val): int {
+		return (!empty($val) && (is_array($val) || $val instanceof Countable)) ? count($val) : 0;
+	}
+}
+if (session_status() === PHP_SESSION_NONE) {
 		if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	}
 	define('URL_LEGACY', ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
@@ -1522,6 +1527,7 @@
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	function bloqueos($usuario,$fechadoc){
+		$valor = 0;
 		$linkbd = conectar_v7();
 		$sqlr = "Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
 		$res = mysqli_query($linkbd,$sqlr);
@@ -1531,6 +1537,7 @@
 		return $valor;
 	}
 	function vigencia_usuarios($usuario){
+		$valor = '';
 		$conexion = conectar_v7();
 		$sqlr = "Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '$usuario'";
 		$res = mysqli_query($conexion,$sqlr);
@@ -2898,21 +2905,23 @@
         <div class="d-flex h-100 gap-3"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 		
         $arrModulo = [];
-        if($_SESSION['url_permisos'][$urlPermisos]){
+        if(!empty($_SESSION['url_permisos'][$urlPermisos])){
             $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
             if(!isset($arrModulo['niveles'])){
-                $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [],function($e) use($idModulo){
-                    return $e['id'] == $idModulo;
-                }))[0];
+                $idModulo = $arrModulo['modulo'] ?? null;
+                $filtered = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [],function($e) use($idModulo){
+                    return ($e['id'] ?? null) == $idModulo;
+                }));
+                $arrModulo = !empty($filtered) ? $filtered[0] : [];
             }
         }else if(isset($_SESSION['permisos'])){
-			$idModulo = $_SESSION['permisos']['modulo'];
-			$arrModulo = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [],function($e) use($idModulo){
-				return $e['id'] == $idModulo;
-			}))[0];
+			$idModulo = $_SESSION['permisos']['modulo'] ?? null;
+			$filtered = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [],function($e) use($idModulo){
+				return ($e['id'] ?? null) == $idModulo;
+			}));
+			$arrModulo = !empty($filtered) ? $filtered[0] : [];
 		}else{
-            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
+            $arrOpcionesPermisos = $_SESSION['opciones_permisos'] ?? [];
             foreach ($arrOpcionesPermisos as $permiso) {
 				$rutaCoincidencia = explode("/",$permiso['url'])[4];
 				$urlCoincidencia = explode("/",$url)[4];

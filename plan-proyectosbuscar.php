@@ -136,44 +136,44 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			</tr>
 			<tr>
 				<td style="width:6%" class="saludo1">C&oacute;digo:</td>
-				<td style="width:20%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]; ?>" style="width:98%"></td>
+				<td style="width:20%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']; ?>" style="width:98%"></td>
 				<td style="width:7%" class="saludo1">Vigencia:</td>
-				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]; ?>" style="width:95%"></td>
+				<td style="width:10%"><input type="text" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']; ?>" style="width:95%"></td>
 				<td style="width:7%" class="saludo1">Nombre:</td>
-				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style="width:100%"></td>
+				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style="width:100%"></td>
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel] ?>">
-		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel] ?>">
-		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel] ?>">
-		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel] ?>">
-		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase] ?>">
-		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan] ?>">
-		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador] ?>">
-		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado]; ?>" />
-		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado]; ?>" />
-		<input type="hidden" name="cambia" id="cambia" value="<?php echo $_POST[cambia]; ?>" />
+		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel'] ?>">
+		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel'] ?>">
+		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel'] ?>">
+		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel'] ?>">
+		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase'] ?>">
+		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan'] ?>">
+		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador'] ?>">
+		<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado']; ?>" />
+		<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado']; ?>" />
+		<input type="hidden" name="cambia" id="cambia" value="<?php echo $_POST['cambia']; ?>" />
 		<div class="subpantallac5" style="height:68%">
 			<?php
-			if ($_POST[nocambioestado] != "") {
-				if ($_POST[nocambioestado] == "1") {
-					$_POST[lswitch1][$_POST[idestado]] = 1;
+			if ($_POST['nocambioestado'] != "") {
+				if ($_POST['nocambioestado'] == "1") {
+					$_POST['lswitch1'][$_POST['idestado']] = 1;
 				} else {
-					$_POST[lswitch1][$_POST[idestado]] = 0;
+					$_POST['lswitch1'][$_POST['idestado']] = 0;
 				}
 				echo "<script>document.form2.nocambioestado.value=''</script>";
 			}
 
-			if (!empty($_POST[cambia])) {
-				if ($_POST[cambia] == "1") {
+			if (!empty($_POST['cambia'])) {
+				if ($_POST['cambia'] == "1") {
 					$linkbd = conectar_bd();
-					if ($_POST[nocambioestado] == "1") {
+					if ($_POST['nocambioestado'] == "1") {
 
-						$sqlr = "UPDATE planproyectos SET estado='S' WHERE consecutivo='" . $_POST[idestado] . "'";
+						$sqlr = "UPDATE planproyectos SET estado='S' WHERE consecutivo='" . $_POST['idestado'] . "'";
 						mysql_query($sqlr, $linkbd);
-					} else if ($_POST[nocambioestado] == "2") {
-						$sqlr = "UPDATE planproyectos SET estado='N' WHERE consecutivo='" . $_POST[idestado] . "'";
+					} else if ($_POST['nocambioestado'] == "2") {
+						$sqlr = "UPDATE planproyectos SET estado='N' WHERE consecutivo='" . $_POST['idestado'] . "'";
 						mysql_query($sqlr, $linkbd);
 					}
 				}
@@ -183,11 +183,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			//Eliminar Clase Contrato
 			if ($_POST['ocudel'] == "1") {
 				$linkbd = conectar_bd();
-				$sqlr = "UPDATE planproyectos SET estado='N' WHERE consecutivo='" . $_POST[iddel] . "' ";
+				$sqlr = "UPDATE planproyectos SET estado='N' WHERE consecutivo='" . $_POST['iddel'] . "' ";
 				mysql_query($sqlr, $linkbd);
 			?><script>
 					document.form2.ocudel.value = "2";
-					despliegamodalm('visible', 1, '<?php echo $_POST[archdel]; ?>');
+					despliegamodalm('visible', 1, '<?php echo $_POST['archdel']; ?>');
 				</script><?php
 							$_POST['ocudel'] = "2";
 						}
@@ -195,27 +195,27 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						//Eliminar Archivos
 						if ($_POST['ocudelplan'] == "1") {
 							$linkbd = conectar_bd();
-							$sqlr = "UPDATE planproyectos SET archivo='' WHERE consecutivo='" . $_POST[idclase] . "'";
+							$sqlr = "UPDATE planproyectos SET archivo='' WHERE consecutivo='" . $_POST['idclase'] . "'";
 							mysql_query($sqlr, $linkbd);
-							unlink($_POST[archdel]);
+							unlink($_POST['archdel']);
 							?><script>
 					document.form2.ocudelplan.value = "2";
-					despliegamodalm('visible', 2, '<?php echo $_POST[archdel]; ?>');
+					despliegamodalm('visible', 2, '<?php echo $_POST['archdel']; ?>');
 				</script><?php
 						}
 						//Cargar Archivo
-						if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST[contador]])) {
+						if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) {
 							$linkbd = conectar_bd();
-							$trozos = explode(".", $_FILES['upload']['name'][$_POST[contador]]);
+							$trozos = explode(".", $_FILES['upload']['name'][$_POST['contador']]);
 							$extension = end($trozos);
-							$nomar = $_FILES['upload']['name'][$_POST[contador]];
+							$nomar = $_FILES['upload']['name'][$_POST['contador']];
 							$sqlr = "SELECT * FROM planproyectos WHERE archivo='" . $nomar . "'";
 							$resp = mysql_query($sqlr, $linkbd);
 							$ntr = mysql_num_rows($resp);
 							if ($ntr == 0) {
-								copy($_FILES['upload']['tmp_name'][$_POST[contador]], "informacion/proyectos/" . $nomar);
+								copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/proyectos/" . $nomar);
 								$linkbd = conectar_bd();
-								$sqlr = "UPDATE planproyectos SET archivo='" . $nomar . "' WHERE consecutivo='" . $_POST[idclase] . "'";
+								$sqlr = "UPDATE planproyectos SET archivo='" . $nomar . "' WHERE consecutivo='" . $_POST['idclase'] . "'";
 								mysql_query($sqlr, $linkbd); { ?><script>
 							despliegamodalm('visible', 3, '<?php echo $nomar; ?>');
 						</script><?php }
@@ -230,13 +230,13 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$crit1 = " ";
 						$crit2 = " ";
 						$crit3 = " ";
-						if ($_POST[codigo] != "") {
+						if ($_POST['codigo'] != "") {
 							$crit1 = " AND codigo LIKE '%$_POST[codigo]%' ";
 						}
-						if ($_POST[nombre] != "") {
+						if ($_POST['nombre'] != "") {
 							$crit2 = " AND nombre LIKE '%$_POST[nombre]%' ";
 						}
-						if ($_POST[vigencia] != "") {
+						if ($_POST['vigencia'] != "") {
 							$crit3 = " AND vigencia LIKE '%$_POST[vigencia]%' ";
 						}
 						//sacar el consecutivo 
@@ -272,11 +272,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							if ($row[5] != 'N') {
 								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti = "#0F0";
-								$_POST[lswitch1][$row[0]] = 0;
+								$_POST['lswitch1'][$row[0]] = 0;
 							} else {
 								$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 								$coloracti = "#C00";
-								$_POST[lswitch1][$row[0]] = 1;
+								$_POST['lswitch1'][$row[0]] = 1;
 							}
 
 							if ($row[4] != "") {
@@ -296,7 +296,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								$estilo = "";
 								$url = "href='plan-proyectoseditar.php?idproceso=" . $row[0] . "'";
 								$dblclick = "onDblClick='entra($row[0])'";
-								$cambio = "onChange='cambioswitch(\"$row[0]\",\"" . $_POST[lswitch1][$row[0]] . "\")'";
+								$cambio = "onChange='cambioswitch(\"$row[0]\",\"" . $_POST['lswitch1'][$row[0]] . "\")'";
 								$anula = "onClick='eliminar_inf(\"" . $row[0] . "\",\"" . $row[3] . "\");'";
 							} else {
 								$imagen = "candado.png";
@@ -313,7 +313,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<td>" . $row[1] . "</td>
 						<td>" . $row[2] . "</td>
 						<td>" . strtoupper($row[3]) . "</td>
-						<td align=\"middle\"><input type='range' name='lswitch1[]' value='" . $_POST[lswitch1][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' $cambio /></td>
+						<td align=\"middle\"><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' $cambio /></td>
 						<td align=\"middle\"><a $url><img src='imagenes/$imagen' $estilo></a></td>
 						<td align=\"middle\"><a href='#' $anula><img src='imagenes/anular.png'></a></td>
 					</tr>";

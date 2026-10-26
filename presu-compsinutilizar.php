@@ -66,8 +66,8 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM pptotipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[3] == $_POST[tipocomprobante]) {
-								$_POST[ntipocomp] = $row[1];
+							if ($row[3] == $_POST['tipocomprobante']) {
+								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value='$row[3]'>$row[1]</option>";
@@ -81,7 +81,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<?php
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 		?>
 			<div class="subpantalla" style="height:68%; width:99.6%; overflow-x:hidden;">
 				<table class='inicio'>
@@ -94,8 +94,8 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<?php
 
-					$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-					if ($_POST[tipocomprobante] == '') {
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+					if ($_POST['tipocomprobante'] == '') {
 						$sqlr4 = "SELECT * FROM pptotipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp4 = mysql_query($sqlr4, $linkbd);
 						while ($row4 = mysql_fetch_row($resp4)) {

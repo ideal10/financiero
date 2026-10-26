@@ -92,16 +92,16 @@ date_default_timezone_set("America/Bogota");
 
 								<?php
 								$oculto = $_POST['oculto'];
-								if ($_POST[oculto]) {
+								if ($_POST['oculto']) {
 								?>
 									<div id="main">
 										<?php
 										$linkbd = conectar_bd();
 										$crit1 = " ";
 										$crit2 = " ";
-										if ($_POST[nombre] != "")
-											$crit1 = " and (caldocumentos.nombre like '%" . $_POST[nombre] . "%') ";
-										if ($_POST[documento] != "")
+										if ($_POST['nombre'] != "")
+											$crit1 = " and (caldocumentos.nombre like '%" . $_POST['nombre'] . "%') ";
+										if ($_POST['documento'] != "")
 											$crit2 = " and caldocumentos.id like '%$_POST[documento]%' ";
 										//sacar el consecutivo 
 										$crit3 = "and padre ='0'";

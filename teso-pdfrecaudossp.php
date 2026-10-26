@@ -156,7 +156,7 @@ $cant = count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []) ;
 if($cant < 10){
     $cant = 10;
 }
-//while ($con<<count($_POST[balan]))
+//while ($con<<count_safe($_POST['balan'] ?? null))
 while ($con <= $cant)
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);

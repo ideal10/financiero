@@ -2,23 +2,23 @@
 ini_set('max_execution_time',3600);
 require"comun.inc"; 
 	$cont = 0;
-	while($cont<count(is_array($_POST[dexcelc] ?? null) ? $_POST[dexcelc] : [])) 
+	while($cont<count(is_array($_POST['dexcelc'] ?? null) ? $_POST['dexcelc'] : [])) 
 	{	
-		$cuenta = substr($_POST[dexcelc][$cont],0,6);
+		$cuenta = substr($_POST['dexcelc'][$cont],0,6);
 		$dcuentas[$cuenta][0] = $cuenta;
-		$dcuentas[$cuenta][1] += $_POST[dexcel1][$cont];
-		$dcuentas[$cuenta][2] += $_POST[dexcel2][$cont];
-		$dcuentas[$cuenta][3] += $_POST[dexcel3][$cont];
-		$dcuentas[$cuenta][4] += $_POST[dexcel4][$cont];
-		$dcuentas[$cuenta][5] += $_POST[dexcel5][$cont];
-		$dcuentas[$cuenta][6] += $_POST[dexcel6][$cont];
-		$dcuentas[$cuenta][7] += $_POST[dexcel7][$cont];
-		$dcuentas[$cuenta][8] += $_POST[dexcel8][$cont];
+		$dcuentas[$cuenta][1] += $_POST['dexcel1'][$cont];
+		$dcuentas[$cuenta][2] += $_POST['dexcel2'][$cont];
+		$dcuentas[$cuenta][3] += $_POST['dexcel3'][$cont];
+		$dcuentas[$cuenta][4] += $_POST['dexcel4'][$cont];
+		$dcuentas[$cuenta][5] += $_POST['dexcel5'][$cont];
+		$dcuentas[$cuenta][6] += $_POST['dexcel6'][$cont];
+		$dcuentas[$cuenta][7] += $_POST['dexcel7'][$cont];
+		$dcuentas[$cuenta][8] += $_POST['dexcel8'][$cont];
 		$cont++;
 	}
 	asort($dcuentas);
 	$link=conectar_bd();
-	$namearch="archivos/".$_SESSION[usuario]."chip-homologacion.csv";
+	$namearch="archivos/".$_SESSION['usuario']."chip-homologacion.csv";
 	$Descriptor1 = fopen($namearch,"w+"); 
 	$sql="Select nit from configbasica where estado='S'";
 	$res=mysql_query($sql,$link);

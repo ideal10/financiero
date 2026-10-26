@@ -103,14 +103,14 @@ date_default_timezone_set("America/Bogota");
 				</div>
 			</div>
 			<?php
-			if ($_POST[oculto] == "") {
-				$_POST[cambioestado] = "";
-				$_POST[nocambioestado] = "";
+			if ($_POST['oculto'] == "") {
+				$_POST['cambioestado'] = "";
+				$_POST['nocambioestado'] = "";
 			}
-			if (($_POST[oculto] == "") || ($_POST[oculto] == "1")) {
-				$_POST[numpos] = 0;
-				$_POST[numres] = 10;
-				$_POST[nummul] = 0;
+			if (($_POST['oculto'] == "") || ($_POST['oculto'] == "1")) {
+				$_POST['numpos'] = 0;
+				$_POST['numres'] = 10;
+				$_POST['nummul'] = 0;
 			}
 			//*****************************************************************
 			?>
@@ -123,40 +123,40 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1a" style="width:10%">Codigo:</td>
 						<td style="width:10%">
-							<input name="documento" type="text" id="documento" value="<?php echo $_POST[documento]; ?>" size="2" maxlength="2">
+							<input name="documento" type="text" id="documento" value="<?php echo $_POST['documento']; ?>" size="2" maxlength="2">
 						</td>
 						<td class="saludo1a">Nombre:</td>
 						<td>
-							<input name="nombre" type="text" id="nombre" value="<?php echo $_POST[nombre]; ?>">
+							<input name="nombre" type="text" id="nombre" value="<?php echo $_POST['nombre']; ?>">
 						</td>
 					</tr>
 				</table>
 				<input name="oculto" type="hidden" value="1">
-				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
-				<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado]; ?>" />
-				<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado]; ?>" />
-				<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado]; ?>" />
+				<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+				<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+				<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+				<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado']; ?>" />
+				<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado']; ?>" />
+				<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado']; ?>" />
 				<div class="subpantalla" style="height:69.5%; width:99.6%; overflow-x:hidden;">
 					<?php
 					$linkbd = conectar_bd();
 					$crit1 = " ";
 					$crit2 = " ";
-					if ($_POST[nombre] != "")
-						$crit1 = " and almfisico.nombre like '%" . $_POST[tipomov] . "%' ";
-					if ($_POST[documento] != "")
+					if ($_POST['nombre'] != "")
+						$crit1 = " and almfisico.nombre like '%" . $_POST['tipomov'] . "%' ";
+					if ($_POST['documento'] != "")
 						$crit2 = " and almfisico.codigo like '%$_POST[documento]%' ";
 					//sacar el consecutivo 
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 					$sqlr = "select *from almfisico where estado<>''" . $crit1 . $crit2 . " order by codigo";
 					$resp = mysql_query($sqlr, $linkbd);
-					$_POST[numtop] = mysql_num_rows($resp);
-					$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+					$_POST['numtop'] = mysql_num_rows($resp);
+					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$sqlr = "select *from almfisico where almfisico.estado<>''" . $crit1 . $crit2 . " order by almfisico.codigo LIMIT $_POST[numpos],$_POST[numres]";
 					$resp = mysql_query($sqlr, $linkbd);
 					$con = 1;
-					$numcontrol = $_POST[nummul] + 1;
+					$numcontrol = $_POST['nummul'] + 1;
 					if ($nuncilumnas == $numcontrol) {
 						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if ($_POST[numpos] == 0) {
+					if ($_POST['numpos'] == 0) {
 						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 					} else {
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 			</table>";
 					?>
 				</div>
-				<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+				<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 				<br><br>
 		</td>
 	</tr>

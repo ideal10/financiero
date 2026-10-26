@@ -105,7 +105,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 <body>
 
 	<?php
-	if ($_POST[oculto] == "2") {
+	if ($_POST['oculto'] == "2") {
 
 		$sqlr = "UPDATE acti_activos_det 
  						SET fechainicial='$_POST[fecha1]',fechafinal='$_POST[fecha2]',cuenta_activo='$_POST[cuentact]',cuenta_perdida='$_POST[cuentaper]',cuenta_recuperacion='$_POST[cuentarecuperacion]',cuenta_retiro='$_POST[cuentaretiro]',disposicion_activos='$_POST[dispactivos]',centro_costos='$_POST[cc]',estado='$_POST[estadoactivo]'
@@ -130,8 +130,8 @@ $filtro = "'" . $_GET['clase'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -160,22 +160,22 @@ $filtro = "'" . $_GET['clase'] . "'";
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_GET[idtipocom] != "") {
+		if ($_GET['idtipocom'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";
 		}
 		$sqlr = "SELECT * from  acti_activos_det WHERE id_cab=$_GET[clase] ORDER BY id DESC";
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[maximo] = $r[0];
-		if (!$_POST[oculto]) {
-			if ($_POST[codrec] != "" || $_GET[idtipocom] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['maximo'] = $r[0];
+		if (!$_POST['oculto']) {
+			if ($_POST['codrec'] != "" || $_GET['idtipocom'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "SELECT * from acti_activos_det where id_cab=$_GET[clase] AND id='$_POST[codrec]'";
 				} else {
 					$sqlr = "SELECT * from acti_activos_det where id_cab=$_GET[clase] AND id ='$_GET[idtipocom]'";
 				}
 			} else {
-				if ($_GET[idproceso] == '') {
+				if ($_GET['idproceso'] == '') {
 					$sqlr = "SELECT * from  acti_activos_det where id_cab=$_GET[clase] ORDER BY id";
 				} else {
 					$sqlr = "SELECT * from  acti_activos_det where id_cab=$_GET[clase] AND  id='$_GET[idproceso]' ORDER BY id DESC";
@@ -184,55 +184,55 @@ $filtro = "'" . $_GET['clase'] . "'";
 			//echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[idcomp] = $row[0];
+			$_POST['idcomp'] = $row[0];
 		}
 
-		if ($_POST[oculto] != "2") {
+		if ($_POST['oculto'] != "2") {
 			$sqlr = "SELECT * from acti_activos_det where id_cab=$_GET[clase] AND id=$_POST[idcomp]";
 			//echo "<br>".$sqlr;
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
 
-				$_POST[idcomp] = $row[0];
-				$_POST[codigo] = $row[0];
+				$_POST['idcomp'] = $row[0];
+				$_POST['codigo'] = $row[0];
 
-				$_POST[fecha1] = $row[2];
-				$_POST[fecha2] = $row[3];
-				$_POST[cuentact] = $row[4];
-				$_POST[cuentaper] = $row[5];
-				$_POST[cuentarecuperacion] = $row[6];
-				$_POST[cuentaretiro] = $row[7];
-				$_POST[dispactivos] = $row[8];
-				$_POST[cc] = $row[9];
-				$_POST[estadoactivo] = $row[10];
+				$_POST['fecha1'] = $row[2];
+				$_POST['fecha2'] = $row[3];
+				$_POST['cuentact'] = $row[4];
+				$_POST['cuentaper'] = $row[5];
+				$_POST['cuentarecuperacion'] = $row[6];
+				$_POST['cuentaretiro'] = $row[7];
+				$_POST['dispactivos'] = $row[8];
+				$_POST['cc'] = $row[9];
+				$_POST['estadoactivo'] = $row[10];
 			}
 
 			$sqlr = "SELECT nombre,estado FROM acti_activos_cab WHERE id=$_GET[clase]";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[nombreactivo] = $row[0];
-			$_POST[estado] = $row[1];
+			$_POST['nombreactivo'] = $row[0];
+			$_POST['estado'] = $row[1];
 
 
 			$sqlr = "SELECT nombre from cuentas where cuenta='$_POST[cuentact]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[ncuentact] = $row[0];
+			$_POST['ncuentact'] = $row[0];
 
 			$sqlr = "SELECT nombre from cuentas where cuenta='$_POST[cuentaper]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[ncuentaper] = $row[0];
+			$_POST['ncuentaper'] = $row[0];
 
 			$sqlr = "SELECT nombre from cuentas where cuenta='$_POST[cuentarecuperacion]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[ncuentarecuperacion] = $row[0];
+			$_POST['ncuentarecuperacion'] = $row[0];
 
 			$sqlr = "SELECT nombre from cuentas where cuenta='$_POST[cuentaretiro]'";
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[ncuentaretiro] = $row[0];
+			$_POST['ncuentaretiro'] = $row[0];
 		}
 		//NEXT
 		$sqln = "SELECT *from acti_activos_det where id_cab=$_GET[clase] AND id > '$_POST[idcomp]' ORDER BY id ASC LIMIT 1";
@@ -259,9 +259,9 @@ $filtro = "'" . $_GET['clase'] . "'";
 						$sqlrClase = "SELECT * FROM acti_activos_cab";
 						$respClase = mysql_query($sqlrClase, $linkbd);
 						while ($rowClase = mysql_fetch_row($respClase)) {
-							if ($_GET[clase] == $rowClase[0]) {
+							if ($_GET['clase'] == $rowClase[0]) {
 								echo "<option value='$rowClase[0]' selected>:. $rowClase[1]</option>";
-								$_GET[clase] = $rowClase[0];
+								$_GET['clase'] = $rowClase[0];
 							} else {
 								echo "<option value='$rowClase[0]'>:. $rowClase[1]</option>";
 							}
@@ -278,10 +278,10 @@ $filtro = "'" . $_GET['clase'] . "'";
 				<td class="saludo1" style="width:10%;">Codigo:</td>
 				<td style="width:10%;">
 					<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)" style="cursor:pointer;"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:50%;" maxlength="2" readonly />
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:50%;" maxlength="2" readonly />
 					<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)" style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 
 			</tr>
@@ -294,15 +294,15 @@ $filtro = "'" . $_GET['clase'] . "'";
 			<tr>
 				<td class="saludo1" style="width:10%;">Nombre:</td>
 				<td class="saludo1" style="width:60%;">
-					<input type="text" id="nombreactivo" name="nombreactivo" value="<?php echo $_POST[nombreactivo] ?>" style='width:100%'>
+					<input type="text" id="nombreactivo" name="nombreactivo" value="<?php echo $_POST['nombreactivo'] ?>" style='width:100%'>
 				</td>
 
 				<td class="saludo1" style="width:5%;">Activo:</td>
 				<td style="width:5%;">
 					<select name="estado" id="estado" style="width:100%;">
 
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "selected" ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "selected" ?>>NO</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "selected" ?>>SI</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "selected" ?>>NO</option>
 					</select>
 				</td>
 			</tr>
@@ -316,52 +316,52 @@ $filtro = "'" . $_GET['clase'] . "'";
 				<td class="saludo1" style='width:10%'>Cuenta Activos:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentact" name="cuentact" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST[cuentact] ?>" onClick="document.getElementById('cuentact').focus();document.getElementById('cuentact').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST['cuentact'] ?>" onClick="document.getElementById('cuentact').focus();document.getElementById('cuentact').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bca">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentact&nobjeto=ncuentact','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td style='width:30%' colspan="4">
-					<input name="ncuentact" type="text" id="ncuentact" value="<?php echo $_POST[ncuentact] ?>" style='width:100%' readonly>
+					<input name="ncuentact" type="text" id="ncuentact" value="<?php echo $_POST['ncuentact'] ?>" style='width:100%' readonly>
 				</td>
 				<td class="saludo1" style='width:10%'>Cuenta Perdida:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentaper" name="cuentaper" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST[cuentaper] ?>" onClick="document.getElementById('cuentaper').focus();document.getElementById('cuentaper').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST['cuentaper'] ?>" onClick="document.getElementById('cuentaper').focus();document.getElementById('cuentaper').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bcp">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentaper&nobjeto=ncuentaper','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td style='width:30%' colspan="4">
-					<input id="ncuentaper" name="ncuentaper" type="text" value="<?php echo $_POST[ncuentaper] ?>" style='width:100%' readonly>
+					<input id="ncuentaper" name="ncuentaper" type="text" value="<?php echo $_POST['ncuentaper'] ?>" style='width:100%' readonly>
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1" style='width:10%'>Cuenta Recuperacion:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentarecuperacion" name="cuentarecuperacion" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST[cuentarecuperacion] ?>" onClick="document.getElementById('cuentarecuperacion').focus();document.getElementById('cuentact').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('3')" value="<?php echo $_POST['cuentarecuperacion'] ?>" onClick="document.getElementById('cuentarecuperacion').focus();document.getElementById('cuentact').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bcrecu">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentarecuperacion&nobjeto=ncuentarecuperacion','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td style='width:30%' colspan="4">
-					<input name="ncuentarecuperacion" type="text" id="ncuentarecuperacion" value="<?php echo $_POST[ncuentarecuperacion] ?>" style='width:100%' readonly>
+					<input name="ncuentarecuperacion" type="text" id="ncuentarecuperacion" value="<?php echo $_POST['ncuentarecuperacion'] ?>" style='width:100%' readonly>
 				</td>
 				<td class="saludo1" style='width:10%'>Cuenta Retiro:</td>
 				<td style='width:10%'>
 					<input type="text" id="cuentaretiro" name="cuentaretiro" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST[cuentaretiro] ?>" onClick="document.getElementById('cuentaretiro').focus();document.getElementById('cuentaretiro').select();" style='width:80%'>
+						onKeyUp="return tabular(event,this)" onBlur="buscacta('4')" value="<?php echo $_POST['cuentaretiro'] ?>" onClick="document.getElementById('cuentaretiro').focus();document.getElementById('cuentaretiro').select();" style='width:80%'>
 					<input type="hidden" value="0" name="bcret">
 					<a href="#" onClick="mypop=window.open('cuentasgral-ventana.php?objeto=cuentaretiro&nobjeto=ncuentaretiro','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();">
 						&nbsp;<img src="imagenes/buscarep.png" style='width:16px'>
 					</a>
 				</td>
 				<td colspan="4" style='width:30%'>
-					<input id="ncuentaretiro" name="ncuentaretiro" type="text" value="<?php echo $_POST[ncuentaretiro] ?>" style='width:100%' readonly>
+					<input id="ncuentaretiro" name="ncuentaretiro" type="text" value="<?php echo $_POST['ncuentaretiro'] ?>" style='width:100%' readonly>
 				</td>
 			</tr>
 			<tr>
@@ -374,7 +374,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						while ($row = mysql_fetch_row($res)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[dispactivos]) {
+							if ($i == $_POST['dispactivos']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -384,11 +384,11 @@ $filtro = "'" . $_GET['clase'] . "'";
 				</td>
 				<td class="saludo1" style="width:10%">Fehca Inicial:</td>
 				<td style="width:10%;">
-					<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST['fecha1']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 				<td class="saludo1" style="width:10%;">Fecha Final:</td>
 				<td style="width:10%;">
-					<input name="fecha2" id="fecha2" type="text" id="fecha2" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha2" id="fecha2" type="text" id="fecha2" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 			</tr>
 			<tr>
@@ -401,7 +401,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						while ($row = mysql_fetch_row($res)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[cc]) {
+							if ($i == $_POST['cc']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -413,8 +413,8 @@ $filtro = "'" . $_GET['clase'] . "'";
 				<td style="width:5%;">
 					<select name="estadoactivo" id="estadoactivo" style="width:100%;">
 
-						<option value="S" <?php if ($_POST[estadoactivo] == 'S') echo "selected" ?>>SI</option>
-						<option value="N" <?php if ($_POST[estadoactivo] == 'N') echo "selected" ?>>NO</option>
+						<option value="S" <?php if ($_POST['estadoactivo'] == 'S') echo "selected" ?>>SI</option>
+						<option value="N" <?php if ($_POST['estadoactivo'] == 'N') echo "selected" ?>>NO</option>
 					</select>
 				</td>
 
@@ -423,7 +423,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 
 
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp] ?>" />
+		<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>" />
 
 		<script type="text/javascript">
 			$('#nombre').alphanum({

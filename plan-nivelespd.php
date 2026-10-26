@@ -98,12 +98,12 @@ date_default_timezone_set("America/Bogota");
 		$sqlv = "select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
 		$resv = mysql_query($sqlv, $linkbd);
 		$wvig = mysql_fetch_array($resv);
-		$_POST[vigenciai] = $wvig[0];
-		$_POST[vigenciaf] = $wvig[1];
+		$_POST['vigenciai'] = $wvig[0];
+		$_POST['vigenciaf'] = $wvig[1];
 
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$mxa = selconsecutivo('plannivelespd', 'codigo');
-			$_POST[codigo] = $mxa;
+			$_POST['codigo'] = $mxa;
 			$sqlv = "select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
 			$resv = mysql_query($sqlv, $linkbd);
 			if (mysql_num_rows($resv) != 0) {
@@ -112,11 +112,11 @@ date_default_timezone_set("America/Bogota");
 				$resn = mysql_query($sqln, $linkbd);
 				if (mysql_num_rows($resn) != 0) {
 					$wniv = mysql_fetch_array($resn);
-					$_POST[nivel] = $wniv[0] + 1;
+					$_POST['nivel'] = $wniv[0] + 1;
 				} else
-					$_POST[nivel] = 1;
+					$_POST['nivel'] = 1;
 			} else {
-				$_POST[nivel] = 1;
+				$_POST['nivel'] = 1;
 			}
 		}
 		?>
@@ -128,26 +128,26 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:5%'>Codigo:</td>
 				<td style='width:5%'>
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style='width:80%; text-align:center;' readonly="readonly">
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style='width:80%; text-align:center;' readonly="readonly">
 				</td>
 				<td class="saludo1" style='width:5%'>Nivel:</td>
 				<td style='width:5%'>
-					<input type="text" name="nivel" id="nivel" value="<?php echo $_POST[nivel] ?>" style='width:80%; text-align:center;' readonly="readonly">
+					<input type="text" name="nivel" id="nivel" value="<?php echo $_POST['nivel'] ?>" style='width:80%; text-align:center;' readonly="readonly">
 				</td>
 				<td class="saludo1" style='width:10%'>Nombre:</td>
 				<td style='width:43%'>
-					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style='width:90%'>
+					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style='width:90%'>
 				</td>
 				<td class="saludo1" style='width:10%'>Vigencia:</td>
 				<td style='width:10%'>
-					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai] ?>" style='width:40%' readonly> -
-					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf] ?>" style='width:40%' readonly>
+					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai'] ?>" style='width:40%' readonly> -
+					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf'] ?>" style='width:40%' readonly>
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" value="1">
 		<?php
-		if ($_POST[oculto] == "2") //********guardar
+		if ($_POST['oculto'] == "2") //********guardar
 		{
 			$sqlv = "select * from dominios where nombre_dominio='VIGENCIA_PD' AND tipo='S'";
 			$resv = mysql_query($sqlv, $linkbd);

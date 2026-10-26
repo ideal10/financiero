@@ -38,14 +38,14 @@ date_default_timezone_set("America/Bogota");
     </tr>
   </table>
   <?php
-  if (!$_POST[oculto]) {
+  if (!$_POST['oculto']) {
     $sqlr = "Select *from admareas where id_cc=$_GET[idtipocom]";
     $res = mysql_query($sqlr, $linkbd);
     while ($row = mysql_fetch_row($res)) {
-      $_POST[idcomp] = $row[0];
-      $_POST[nombre] = $row[1];
-      $_POST[estado] = $row[2];
-      $_POST[codigo] = $row[0];
+      $_POST['idcomp'] = $row[0];
+      $_POST['nombre'] = $row[1];
+      $_POST['estado'] = $row[2];
+      $_POST['codigo'] = $row[0];
     }
   }
   ?>
@@ -58,28 +58,28 @@ date_default_timezone_set("America/Bogota");
       <tr>
         <td class="saludo1">Codigo:
         </td>
-        <td><input name="codigo" type="text" value="<?php echo $_POST[codigo] ?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+        <td><input name="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">Nombre:
         </td>
-        <td><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)">
+        <td><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)">
         </td>
         <td class="saludo1">Activo:
         </td>
         <td><select name="estado" id="estado">
-            <option value="S" <?php if ($_POST[estado] == 'S') echo "selected" ?>>SI</option>
-            <option value="N" <?php if ($_POST[estado] == 'N') echo "selected" ?>>NO</option>
-          </select> <input name="oculto" type="hidden" value="1"> <input name="idcomp" type="hidden" value="<?php echo $_POST[idcomp] ?>"> </td>
+            <option value="S" <?php if ($_POST['estado'] == 'S') echo "selected" ?>>SI</option>
+            <option value="N" <?php if ($_POST['estado'] == 'N') echo "selected" ?>>NO</option>
+          </select> <input name="oculto" type="hidden" value="1"> <input name="idcomp" type="hidden" value="<?php echo $_POST['idcomp'] ?>"> </td>
       </tr>
     </table>
   </form>
   <?php
   $oculto = $_POST['oculto'];
-  if ($_POST[oculto]) {
+  if ($_POST['oculto']) {
     $linkbd = conectar_bd();
-    if ($_POST[nombre] != "") {
+    if ($_POST['nombre'] != "") {
       $nr = "1";
-      $sqlr = "update admareas set nombre='" . $_POST[nombre] . "',estado='$_POST[estado]',id_cc='$_POST[codigo]' where id_cc='$_POST[idcomp]'";
+      $sqlr = "update admareas set nombre='" . $_POST['nombre'] . "',estado='$_POST[estado]',id_cc='$_POST[codigo]' where id_cc='$_POST[idcomp]'";
       //echo "sqlr:".$sqlr;
       if (!mysql_query($sqlr, $linkbd)) {
         echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

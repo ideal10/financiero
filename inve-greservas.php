@@ -172,10 +172,10 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="inve-greservas.php">
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[fecha] = date("d/m/Y");
-			$_POST[conarticulos] = 0;
-			$_POST[codigo] = selconsecutivo('almreservas', 'codigo');
+		if ($_POST['oculto'] == "") {
+			$_POST['fecha'] = date("d/m/Y");
+			$_POST['conarticulos'] = 0;
+			$_POST['codigo'] = selconsecutivo('almreservas', 'codigo');
 		}
 
 		?>
@@ -186,18 +186,18 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:3.6cm;">.: C&oacute;digo Reserva:</td>
-				<td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:100%;" readonly /></td>
+				<td style="width:9%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:100%;" readonly /></td>
 				<td class="saludo1" style="width:3.1cm;">.: Fecha Reserva:</td>
-				<td style="width:14%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /><input type="hidden" name="chacuerdo" value="1"></td>
+				<td style="width:14%;"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /><input type="hidden" name="chacuerdo" value="1"></td>
 				<td class="saludo1" style="width:4cm;">.: Articulo:</td>
-				<td style="width:10%;"><input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:78%" />&nbsp;<img class='icobut' src='imagenes/find02.png' title='Listado de Articulos' onClick="despliegamodal2('visible','1');" /></td>
-				<td><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo] ?>" style="width:90%;text-transform:uppercase" readonly />&nbsp;&nbsp;<img src="imagenes/eraser.png" class='icobut' title="Borrar Art&iacute;culo" onClick="limpiar();" /></td>
+				<td style="width:10%;"><input type="text" name="articulo" id="articulo" value="<?php echo $_POST['articulo'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:78%" />&nbsp;<img class='icobut' src='imagenes/find02.png' title='Listado de Articulos' onClick="despliegamodal2('visible','1');" /></td>
+				<td><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST['narticulo'] ?>" style="width:90%;text-transform:uppercase" readonly />&nbsp;&nbsp;<img src="imagenes/eraser.png" class='icobut' title="Borrar Art&iacute;culo" onClick="limpiar();" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Cantidad Bodega:</td>
-				<td><input type="text" name="nbodega" id="nbodega" value="<?php echo $_POST[nbodega]; ?>" style="width:100%;" readonly /></td>
-				<input type="hidden" name="npbodega" id="npbodega" value="<?php echo $_POST[npbodega]; ?>" />
-				<input type="hidden" name="usbodega" id="usbodega" value="<?php echo $_POST[usbodega]; ?>" />
+				<td><input type="text" name="nbodega" id="nbodega" value="<?php echo $_POST['nbodega']; ?>" style="width:100%;" readonly /></td>
+				<input type="hidden" name="npbodega" id="npbodega" value="<?php echo $_POST['npbodega']; ?>" />
+				<input type="hidden" name="usbodega" id="usbodega" value="<?php echo $_POST['usbodega']; ?>" />
 				<td class="saludo1">.: Unidad de Medida:</td>
 				<td>
 					<select id="umedida" name="umedida" onChange="validar()" style="width:100%">
@@ -205,8 +205,8 @@ date_default_timezone_set("America/Bogota");
 						$sqlm = "SELECT * FROM almarticulos_det WHERE articulo='$_POST[articulo]' ORDER BY principal DESC, id_det ASC";
 						$resm = mysql_query($sqlm, $linkbd);
 						while ($rowm = mysql_fetch_array($resm)) {
-							if ($rowm[2] == $_POST[umedida]) {
-								$_POST[factor] = $rowm[3];
+							if ($rowm[2] == $_POST['umedida']) {
+								$_POST['factor'] = $rowm[3];
 								echo "
 									<script>
 									document.form2.nbodega.value=(document.form2.npbodega.value - document.form2.usbodega.value) *$_POST[factor]; </script>
@@ -217,26 +217,26 @@ date_default_timezone_set("America/Bogota");
 						}
 						?>
 					</select>
-					<input type="hidden" name="factor" id="factor" value="<?php echo $_POST[factor] ?>" />
+					<input type="hidden" name="factor" id="factor" value="<?php echo $_POST['factor'] ?>" />
 				</td>
 				<td class="saludo1">.: Descripci&oacute;n:</td>
-				<td colspan="3"><input type="text" name="detalleres" id="detalleres" value="<?php echo $_POST[detalleres] ?>" style="width:100%;" /></td>
+				<td colspan="3"><input type="text" name="detalleres" id="detalleres" value="<?php echo $_POST['detalleres'] ?>" style="width:100%;" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Cantidad Reserva:</td>
 				<td>
-					<input type="hidden" name="nreserva" id="nreserva" value="<?php echo $_POST[nreserva] ?>" />
-					<input type="text" name="nreservav" id="nreservav" value="<?php echo $_POST[nreservav] ?>" style="width:100%;text-align:right;" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('nreserva','nreservav');" />
+					<input type="hidden" name="nreserva" id="nreserva" value="<?php echo $_POST['nreserva'] ?>" />
+					<input type="text" name="nreservav" id="nreservav" value="<?php echo $_POST['nreservav'] ?>" style="width:100%;text-align:right;" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('nreserva','nreservav');" />
 				</td>
 				<td class="saludo1">.: Centro de Costo:</td>
 				<td>
-					<input type="hidden" name="ccaux" id="ccaux" value="<?php echo $_POST[ccaux]; ?>" />
+					<input type="hidden" name="ccaux" id="ccaux" value="<?php echo $_POST['ccaux']; ?>" />
 					<select name="cc" id="cc" style="width:100%;text-align:right;">
 						<?php
 						$sql = "SELECT id_cc,nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
 						$result = mysql_query($sql, $linkbd);
 						while ($row = mysql_fetch_row($result)) {
-							if ($row[0] == $_POST[ccaux]) {
+							if ($row[0] == $_POST['ccaux']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
@@ -253,8 +253,8 @@ date_default_timezone_set("America/Bogota");
 						$sqlm = "SELECT * FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' ORDER BY codigo";
 						$resm = mysql_query($sqlm, $linkbd);
 						while ($rowm = mysql_fetch_array($resm)) {
-							if ("$rowm[0]" == $_POST[cuenta]) {
-								$_POST[ncuenta] = $rowm[1];
+							if ("$rowm[0]" == $_POST['cuenta']) {
+								$_POST['ncuenta'] = $rowm[1];
 								echo "<option value='$rowm[0]' style='text-transform:uppercase' SELECTED>$rowm[0] - $rowm[1]</option>";
 							} else {
 								echo "<option value='$rowm[0]' style='text-transform:uppercase'>$rowm[0] - $rowm[1]</option>";
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						?>
 					</select>
-					<input type="hidden" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta] ?>">
+					<input type="hidden" name="ncuenta" id="ncuenta" value="<?php echo $_POST['ncuenta'] ?>">
 				</td>
 			</tr>
 			<tr>
@@ -291,74 +291,74 @@ date_default_timezone_set("America/Bogota");
 					<td style="width:4%;">Eliminar</td>
 				</tr>
 				<?php
-				if ($_POST[oculto] == '3') {
-					$posi = $_POST[elimina];
-					unset($_POST[agcodi][$posi]);
-					unset($_POST[agarti][$posi]);
-					unset($_POST[agnbod][$posi]);
-					unset($_POST[agnres][$posi]);
-					unset($_POST[agcuen][$posi]);
-					unset($_POST[agncue][$posi]);
-					unset($_POST[aguni][$posi]);
-					unset($_POST[agncc][$posi]);
-					$_POST[agcodi] = array_values($_POST[agcodi]);
-					$_POST[agarti] = array_values($_POST[agarti]);
-					$_POST[agnbod] = array_values($_POST[agnbod]);
-					$_POST[agnres] = array_values($_POST[agnres]);
-					$_POST[agcuen] = array_values($_POST[agcuen]);
-					$_POST[agncue] = array_values($_POST[agncue]);
-					$_POST[aguni] = array_values($_POST[aguni]);
-					$_POST[agncc] = array_values($_POST[agncc]);
+				if ($_POST['oculto'] == '3') {
+					$posi = $_POST['elimina'];
+					unset($_POST['agcodi'][$posi]);
+					unset($_POST['agarti'][$posi]);
+					unset($_POST['agnbod'][$posi]);
+					unset($_POST['agnres'][$posi]);
+					unset($_POST['agcuen'][$posi]);
+					unset($_POST['agncue'][$posi]);
+					unset($_POST['aguni'][$posi]);
+					unset($_POST['agncc'][$posi]);
+					$_POST['agcodi'] = array_values($_POST['agcodi']);
+					$_POST['agarti'] = array_values($_POST['agarti']);
+					$_POST['agnbod'] = array_values($_POST['agnbod']);
+					$_POST['agnres'] = array_values($_POST['agnres']);
+					$_POST['agcuen'] = array_values($_POST['agcuen']);
+					$_POST['agncue'] = array_values($_POST['agncue']);
+					$_POST['aguni'] = array_values($_POST['aguni']);
+					$_POST['agncc'] = array_values($_POST['agncc']);
 				}
-				if ($_POST[agregadet] == '1') {
+				if ($_POST['agregadet'] == '1') {
 					//$cantres=$_POST[nreserva]*$_POST[factor];
-					if ($_POST[nreserva] > $_POST[nbodega]) {
+					if ($_POST['nreserva'] > $_POST['nbodega']) {
 						echo "<script>despliegamodalm('visible','2','La Reserva Supera la Cantidad de Articulos en Bodega. No obstante, se procedera con su Solicitud');</script>";
 					}
-					$_POST[agcodi][] = $_POST[articulo];
-					$_POST[agarti][] = $_POST[narticulo];
-					$_POST[agnbod][] = $_POST[nbodega];
-					$_POST[agnres][] = $_POST[nreserva];
-					$_POST[agcuen][] = $_POST[cuenta];
-					$_POST[agncue][] = $_POST[ncuenta];
-					$_POST[aguni][] = $_POST[umedida];
-					$_POST[agfact][] = $_POST[factor];
-					$_POST[agncc][] = $_POST[cc];
-					$_POST[agregadet] = 0;
+					$_POST['agcodi'][] = $_POST['articulo'];
+					$_POST['agarti'][] = $_POST['narticulo'];
+					$_POST['agnbod'][] = $_POST['nbodega'];
+					$_POST['agnres'][] = $_POST['nreserva'];
+					$_POST['agcuen'][] = $_POST['cuenta'];
+					$_POST['agncue'][] = $_POST['ncuenta'];
+					$_POST['aguni'][] = $_POST['umedida'];
+					$_POST['agfact'][] = $_POST['factor'];
+					$_POST['agncc'][] = $_POST['cc'];
+					$_POST['agregadet'] = 0;
 					echo "<script>document.form2.nbodega.value=document.form2.nbodega.value-$_POST[nreserva];</script>";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$totalbodega = 0;
-				$_POST[conarticulos] = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
-				for ($x = 0; $x < count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []); $x++) {
+				$_POST['conarticulos'] = count(is_array($_POST['agcodi'] ?? null) ? $_POST['agcodi'] : []);
+				for ($x = 0; $x < count(is_array($_POST['agcodi'] ?? null) ? $_POST['agcodi'] : []); $x++) {
 					echo "
-							<input type='hidden' name='agcodi[]' value='" . $_POST[agcodi][$x] . "'/>
-							<input type='hidden' name='agarti[]' value='" . $_POST[agarti][$x] . "'/>
-							<input type='hidden' name='agnbod[]' value='" . $_POST[agnbod][$x] . "'/>
-							<input type='hidden' name='agnres[]' value='" . $_POST[agnres][$x] . "'/>
-							<input type='hidden' name='agcuen[]' value='" . $_POST[agcuen][$x] . "'/>
-							<input type='hidden' name='agncue[]' value='" . $_POST[agncue][$x] . "'/>
-							<input type='hidden' name='aguni[]' value='" . $_POST[aguni][$x] . "'/>
-							<input type='hidden' name='agfact[]' value='" . $_POST[agfact][$x] . "'/>
-							<input type='hidden' name='agncc[]' value='" . $_POST[agncc][$x] . "'/>
+							<input type='hidden' name='agcodi[]' value='" . $_POST['agcodi'][$x] . "'/>
+							<input type='hidden' name='agarti[]' value='" . $_POST['agarti'][$x] . "'/>
+							<input type='hidden' name='agnbod[]' value='" . $_POST['agnbod'][$x] . "'/>
+							<input type='hidden' name='agnres[]' value='" . $_POST['agnres'][$x] . "'/>
+							<input type='hidden' name='agcuen[]' value='" . $_POST['agcuen'][$x] . "'/>
+							<input type='hidden' name='agncue[]' value='" . $_POST['agncue'][$x] . "'/>
+							<input type='hidden' name='aguni[]' value='" . $_POST['aguni'][$x] . "'/>
+							<input type='hidden' name='agfact[]' value='" . $_POST['agfact'][$x] . "'/>
+							<input type='hidden' name='agncc[]' value='" . $_POST['agncc'][$x] . "'/>
 							<tr class='$iter'>
-								<td>" . $_POST[agcodi][$x] . "</td>
-								<td>" . $_POST[agarti][$x] . "</td>
-								<td>" . $_POST[aguni][$x] . "</td>
-								<td style='text-align:right;'>" . $_POST[agnbod][$x] . "</td>
-								<td style='text-align:right;'>" . $_POST[agnres][$x] . "</td>
-								<td>" . $_POST[agcuen][$x] . "</td>
-								<td>" . $_POST[agncue][$x] . "</td>
-								<td style='text-align:center;'>" . $_POST[agncc][$x] . "</td>
+								<td>" . $_POST['agcodi'][$x] . "</td>
+								<td>" . $_POST['agarti'][$x] . "</td>
+								<td>" . $_POST['aguni'][$x] . "</td>
+								<td style='text-align:right;'>" . $_POST['agnbod'][$x] . "</td>
+								<td style='text-align:right;'>" . $_POST['agnres'][$x] . "</td>
+								<td>" . $_POST['agcuen'][$x] . "</td>
+								<td>" . $_POST['agncue'][$x] . "</td>
+								<td style='text-align:center;'>" . $_POST['agncc'][$x] . "</td>
 								<td class='icobut' style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)'></td>
 							</tr>";
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
 
-					if ($_POST[agcodi][$x] == $_POST[articulo]) {
-						$totalbodega = $totalbodega + ($_POST[agnres][$x] / $_POST[agfact][$x]);
+					if ($_POST['agcodi'][$x] == $_POST['articulo']) {
+						$totalbodega = $totalbodega + ($_POST['agnres'][$x] / $_POST['agfact'][$x]);
 					}
 				}
 				echo "<script>
@@ -369,16 +369,16 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<?php
 
-		if ($_POST[busqueda] != "") {
-			if ($_POST[busqueda] == "1") {
-				$nresul = buscararticulos($_POST[articulo]);
+		if ($_POST['busqueda'] != "") {
+			if ($_POST['busqueda'] == "1") {
+				$nresul = buscararticulos($_POST['articulo']);
 				if ($nresul != '') {
 					echo "<script>document.getElementById('narticulo').value='$nresul';document.getElementById('nreserva').focus(); document.getElementById('nreserva').select();</script>";
 				} else {
 					echo "<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','C�digo del Articulo Incorrecto');</script>";
 				}
 			} else {
-				$nresul = buscaconcepto2($_POST[cuenta], '3', 'C');
+				$nresul = buscaconcepto2($_POST['cuenta'], '3', 'C');
 				if ($nresul != '') {
 					echo "<script>document.getElementById('ncuenta').value='$nresul';</script>";
 				} else {
@@ -386,23 +386,23 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 		}
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "SELECT  pl.codcargo, pl.dependencia FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo and t.cedulanit='$_SESSION[cedulausu]'";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
 			$cargo = $row[0];
 			$dependencia = $row[1];
-			$_POST[codigo] = selconsecutivo('almreservas', 'codigo');
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			$_POST['codigo'] = selconsecutivo('almreservas', 'codigo');
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "INSERT INTO almreservas (codigo,fecha,solicitante,dependencia,cargo,estado,detalle) VALUES ('$_POST[codigo]','$fechaf', '$_SESSION[cedulausu]','$dependencia','$cargo','ENT','$_POST[detalleres]')";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 			} else {
 				$cont = 0;
-				$contx = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
+				$contx = count(is_array($_POST['agcodi'] ?? null) ? $_POST['agcodi'] : []);
 				for ($x = 0; $x < $contx; $x++) {
-					$sqlr = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad,estado,unidad,cc) VALUES ('$_POST[codigo]', '" . $_POST[agcodi][$x] . "','" . $_POST[agcuen][$x] . "','" . $_POST[agnbod][$x] . "','" . $_POST[agnres][$x] . "','ENT','" . $_POST[aguni][$x] . "','" . $_POST[agncc][$x] . "')";
+					$sqlr = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad,estado,unidad,cc) VALUES ('$_POST[codigo]', '" . $_POST['agcodi'][$x] . "','" . $_POST['agcuen'][$x] . "','" . $_POST['agnbod'][$x] . "','" . $_POST['agnres'][$x] . "','ENT','" . $_POST['aguni'][$x] . "','" . $_POST['agncc'][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						$cont = $cont + 1;
 					}
@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 				</IFRAME>
 			</div>
 		</div>
-		<input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST[conarticulos]; ?>">
+		<input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST['conarticulos']; ?>">
 	</form>
 </body>
 

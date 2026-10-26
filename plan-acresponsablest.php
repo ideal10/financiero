@@ -29,7 +29,7 @@
 	</head>
 	<body>
   		<form action="" method="post" enctype="multipart/form-data" name="form1">
-  			<?php if ($_POST[oculto]==""){$_POST[oculid]=$_GET[id];$_POST[oculto]="0"; $_POST[ocupro]=$_GET[pro];}?>
+  			<?php if ($_POST['oculto']==""){$_POST['oculid']=$_GET['id'];$_POST['oculto']="0"; $_POST['ocupro']=$_GET['pro'];}?>
 			<table  class="inicio" align="center" >
       			<tr>
        	 			<td class="titulos" colspan="6">:: Buscar Responsable</td>
@@ -45,8 +45,8 @@
       		<?php
 				$crit1=" ";
 				$crit2=" ";
-				if ($_POST[nombre]!=""){$crit1=" AND (t.nombre1 like '%".$_POST[nombre]."%' OR t.nombre2 like '%".$_POST[nombre]."%' OR t.apellido1 like '%".$_POST[nombre]."%' OR t.apellido2 like '%".$_POST[nombre]."%' ) ";}
-				if ($_POST[documento]!=""){$crit2=" AND t.cedulanit like '%$_POST[documento]%' ";}
+				if ($_POST['nombre']!=""){$crit1=" AND (t.nombre1 like '%".$_POST['nombre']."%' OR t.nombre2 like '%".$_POST['nombre']."%' OR t.apellido1 like '%".$_POST['nombre']."%' OR t.apellido2 like '%".$_POST['nombre']."%' ) ";}
+				if ($_POST['documento']!=""){$crit2=" AND t.cedulanit like '%$_POST[documento]%' ";}
 				$sqlr="SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo".$crit1.$crit2." order by t.apellido1, t.apellido2, t.nombre1, t.nombre2";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
@@ -75,7 +75,7 @@
  				{
    					if ($row[11]=='31'){$ntercero=$row[5];}
    					else{$ntercero=$row[3].' '.$row[4].' '.$row[1].' '.$row[2];}
-					if($_POST[ocupro]=="L")
+					if($_POST['ocupro']=="L")
 					{ 
 						$sqlid="SELECT * FROM planacresponsables WHERE codradicacion='$_POST[oculid]' AND usuariocon='$row[12]' AND estado <> 'LN' AND estado <> 'LS'";
 					}
@@ -105,9 +105,9 @@
  				}
 				echo"</table>";
 			?>
-            <input type="hidden" name="oculto" value="<?php echo $_POST[oculto];?> ">
- 			<input type="hidden" name="oculid" value="<?php echo $_POST[oculid];?> ">
-            <input type="hidden" name="ocupro" value="<?php echo $_POST[ocupro];?> ">
+            <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'];?> ">
+ 			<input type="hidden" name="oculid" value="<?php echo $_POST['oculid'];?> ">
+            <input type="hidden" name="ocupro" value="<?php echo $_POST['ocupro'];?> ">
 		</form>
 	</body>
 </html>

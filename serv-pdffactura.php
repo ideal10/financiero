@@ -42,17 +42,17 @@
 	$pdf->SetFont('helvetica', '', 11);
 	
 	// add a page
-	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", $_POST[fecha] ?? "", $fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", $_POST['fecha'] ?? "", $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	 $fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
-	 $_POST[fecha]=$fechaimp;
-	 $fechaini=mktime(0,0,0,$_POST[periodo],"01",$_POST[vigencia]);
-	 $ultdia=date("d",mktime(0,0,0,$_POST[periodo2]+1,0,$_POST[vigencia]));
-	 $fechafin=mktime(0,0,0,$_POST[periodo2],$ultdia,$_POST[vigencia]);
-	 $fechapagop=$fechaimp+($_POST[diaplazo]*24*60*60);
-	 $_POST[totalreg]=1055;
-	$tam=$_POST[factmin]+$_POST[totalreg];
-	$tmin=$_POST[factmin];
+	 $_POST['fecha']=$fechaimp;
+	 $fechaini=mktime(0,0,0,$_POST['periodo'],"01",$_POST['vigencia']);
+	 $ultdia=date("d",mktime(0,0,0,$_POST['periodo2']+1,0,$_POST['vigencia']));
+	 $fechafin=mktime(0,0,0,$_POST['periodo2'],$ultdia,$_POST['vigencia']);
+	 $fechapagop=$fechaimp+($_POST['diaplazo']*24*60*60);
+	 $_POST['totalreg']=1055;
+	$tam=$_POST['factmin']+$_POST['totalreg'];
+	$tmin=$_POST['factmin'];
 	//$tam=100;
 	//$pdf->SetY(50.5);
     //$pdf->Cell(14);
@@ -89,24 +89,24 @@
 	$sumaintereses=0;
 	$sumasubsidios=0;
 	$sumasaldoant=0;
-	$sumafactura=array_sum($_POST[dtarifas]);
-	$sumasubsidios=array_sum($_POST[dsubsidios]);
-	$sumasaldoant=array_sum($_POST[dsaldos]);	
-	$sumaintereses=array_sum($_POST[dinteres]);
+	$sumafactura=array_sum($_POST['dtarifas']);
+	$sumasubsidios=array_sum($_POST['dsubsidios']);
+	$sumasaldoant=array_sum($_POST['dsaldos']);	
+	$sumaintereses=array_sum($_POST['dinteres']);
 	$mxcor=0;//margen de correccion horizontal
 	$mycor=1.5;//margen de correccion veritcal
-	$nfactura=substr("0000000000".$_POST[idrecaudo],-10);//Ingresar Numero de Factura
- 	$ruta=$_POST[ruta]; //Ingresar Ruta
-	$cedcatastral=$_POST[codcatastral];//Ingresar Cedula catastral
-	$codsuscriptor=$_POST[concepto];//Ingresar el Codigo del Suscriptor
+	$nfactura=substr("0000000000".$_POST['idrecaudo'],-10);//Ingresar Numero de Factura
+ 	$ruta=$_POST['ruta']; //Ingresar Ruta
+	$cedcatastral=$_POST['codcatastral'];//Ingresar Cedula catastral
+	$codsuscriptor=$_POST['concepto'];//Ingresar el Codigo del Suscriptor
 	$ciclo="";//ingresar Ciclo
-	$nomsuscriptor=utf8_decode($_POST[ntercero]);//Ingresar el Nombre del Suscriptor
-	$direccion=$_POST[direccion];//ingresar Direccio
-	$barrio=$_POST[barrio];//Ingresar Barrio
-	$uso=$_POST[uso];//Ingresar Barrio
+	$nomsuscriptor=utf8_decode($_POST['ntercero']);//Ingresar el Nombre del Suscriptor
+	$direccion=$_POST['direccion'];//ingresar Direccio
+	$barrio=$_POST['barrio'];//Ingresar Barrio
+	$uso=$_POST['uso'];//Ingresar Barrio
 	//$estrato=substr($_POST[festrato][$yx],strrchr($_POST[festrato][$yx],"-"),strlen($_POST[festrato][$yx]));
-	$tes=strlen(strrchr($_POST[festrato][$yx+1],"-"));
-	$estrato=substr(strrchr($_POST[festrato][$yx+1],"-"),2,$tes);
+	$tes=strlen(strrchr($_POST['festrato'][$yx+1],"-"));
+	$estrato=substr(strrchr($_POST['festrato'][$yx+1],"-"),2,$tes);
 	//Ingresar Estrato
 	$nmedidor="";//Ingresar el Numero de Medidor
 	$feciperiodo=date("d-m-Y",$fechaini);//teIngresar Fecha Inicial Periodo Facturado
@@ -122,22 +122,22 @@
 	$u6consumo5="";//Ultimo Seis consumos, Consumo 5
 	$u6consumo6="";//Ultimo Seis consumos, Consumo 6
 	$promediocom=(($u6consumo1+$u6consumo2+$u6consumo3+$u6consumo4+$u6consumo5+$u6consumo6)/6);
-	$fecimpresion=date("d-m-Y",$_POST[fecha]);//Ingresar Fecha de Impresion
+	$fecimpresion=date("d-m-Y",$_POST['fecha']);//Ingresar Fecha de Impresion
 	$fecpagoopt=date("d-m-Y",$fechapagop);//Ingresar Fecha de Pago Oportuno
 	
 	$pagorecargo=date("d-m-Y",$fechapagop);//Ingresar Pago con Recargo
-	for($s=0;$s<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$s++)
+	for($s=0;$s<count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []);$s++)
 	{
-	switch ($_POST[dcoding][$s])
+	switch ($_POST['dcoding'][$s])
 	{
 	case '01':
-	$totalacueducto=$_POST[dtarifas][$s];
+	$totalacueducto=$_POST['dtarifas'][$s];
 	break;
 	case '02':
-	$totalalcanta=$_POST[dtarifas][$s];
+	$totalalcanta=$_POST['dtarifas'][$s];
 	break;
 	case '03':
-	$totalaseo=$_POST[dtarifas][$s];
+	$totalaseo=$_POST['dtarifas'][$s];
 	break;
 	}
 	}
@@ -148,7 +148,7 @@
 	$totalsubsidios=$sumasubsidios;//Ingresar Total Subsidios
 	$totalsobrecos="0";//Ingresar Total Sobre Costos
 	$totaldeudant=$sumasaldoant+$sumaintereses;//Ingresar Total Deuda Anterior
-	$comentarios=$_POST[obs];
+	$comentarios=$_POST['obs'];
 	$pageen="CAJA";//PAGUESE EN 
 	$cfacueducto="2000";//Ingresar Cargo Fijo Acueducto
 	$cfsubsidio="2000";//Ingresar Cargo Fijo Subsidio
@@ -157,19 +157,19 @@
 	$totalpagor=$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos;//Ingresar Total a Pagar con Recargo
 	//Ingresar Informacion Estado de Cuenta y Financiacion
 	$limecf=4;
-	$_POST[comceptoecf]=array();
-	$_POST[valorecf]=array();
+	$_POST['comceptoecf']=array();
+	$_POST['valorecf']=array();
 	for($x=0;$x<$limecf;$x++)
 	{
-		$_POST[comceptoecf][]="123456789012345678901234";
-		$_POST[valorecf][]="15000";
+		$_POST['comceptoecf'][]="123456789012345678901234";
+		$_POST['valorecf'][]="15000";
 	}
 	//Ingresar Informacion Liquidacion Servicio Acueducto
 	$limlsa=3;
-	$_POST[consumolsa]=array();
-	$_POST[acueductolsa]=array();
-	$_POST[subsidiolsa]=array();
-	$_POST[sobrecostolsa]=array();
+	$_POST['consumolsa']=array();
+	$_POST['acueductolsa']=array();
+	$_POST['subsidiolsa']=array();
+	$_POST['sobrecostolsa']=array();
 
 /*
 	for($s=0;$s<$cser;$s++)
@@ -185,24 +185,24 @@
 	}*/
 	//Ingresar Informacion de Otros Cobros
 	$limlsa=5;
-	$cser=count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);
-	$_POST[occodigo]=array();
-		$_POST[occomcepto]=array();
-		$_POST[ocvalor]=array();
-		$_POST[ocsubsidio]=array();
-		$_POST[ocsobrecosto]=array();
-		$_POST[ocvalorreal]=array();
+	$cser=count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []);
+	$_POST['occodigo']=array();
+		$_POST['occomcepto']=array();
+		$_POST['ocvalor']=array();
+		$_POST['ocsubsidio']=array();
+		$_POST['ocsobrecosto']=array();
+		$_POST['ocvalorreal']=array();
 	for($s=0;$s<$cser;$s++)
 	{
-	if($_POST[dcoding][$s]!="")
+	if($_POST['dcoding'][$s]!="")
 		{
-		$servi=$_POST[dcoding][$s];
-		$_POST[occodigo][]=$_POST[dcoding][$s];
-		$_POST[occomcepto][]=$_POST[dncoding][$s];
-		$_POST[ocvalor][]=$_POST[dtarifas][$s];
-		$_POST[ocsubsidio][]=$_POST[dsubsidios][$s];
-		$_POST[ocsobrecosto][]=0;
-		$_POST[ocvalorreal][]=$_POST[dtarifas][$s]-$_POST[dsubsidios][$s];
+		$servi=$_POST['dcoding'][$s];
+		$_POST['occodigo'][]=$_POST['dcoding'][$s];
+		$_POST['occomcepto'][]=$_POST['dncoding'][$s];
+		$_POST['ocvalor'][]=$_POST['dtarifas'][$s];
+		$_POST['ocsubsidio'][]=$_POST['dsubsidios'][$s];
+		$_POST['ocsobrecosto'][]=0;
+		$_POST['ocvalorreal'][]=$_POST['dtarifas'][$s]-$_POST['dsubsidios'][$s];
 		}
 	}
 	//***************Bloque Informacion Inicial********************
@@ -320,7 +320,7 @@
 	$subtotalsubs=0;
 	$subtotalsobr=0;
 	//***cuando es por medidor
-	/*while ($con<count($_POST[consumolsa]))
+	/*while ($con<count_safe($_POST['consumolsa'] ?? null))
 	{	
 		$pdf->SetY($y+84+$mycor+$saltoy);
 		$pdf->Cell(80+$mxcor);
@@ -367,25 +367,25 @@
 	$saltoy=0;
 	//otros cobros
 	
-	while ($con<count(is_array($_POST[occodigo] ?? null) ? $_POST[occodigo] : []))
+	while ($con<count(is_array($_POST['occodigo'] ?? null) ? $_POST['occodigo'] : []))
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);
-		$pdf->Cell(21,0,"".$_POST[occodigo][$con],0,0,'L',FALSE);
+		$pdf->Cell(21,0,"".$_POST['occodigo'][$con],0,0,'L',FALSE);
 		$pdf->Cell(0.1);
-		$pdf->Cell(37,0,$_POST[occomcepto][$con],0,0,'L',FALSE);
+		$pdf->Cell(37,0,$_POST['occomcepto'][$con],0,0,'L',FALSE);
 		$pdf->Cell(0.1);
-		$pdf->Cell(19,0,number_format((float)($_POST[ocvalor][$con] ?? 0),0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19,0,number_format((float)($_POST['ocvalor'][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(0.1);
-		$pdf->Cell(19,0,number_format((float)($_POST[ocsubsidio][$con] ?? 0),0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19,0,number_format((float)($_POST['ocsubsidio'][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(0.1);
-		$pdf->Cell(19,0,number_format((float)($_POST[ocsobrecosto][$con] ?? 0),0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19,0,number_format((float)($_POST['ocsobrecosto'][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(0.1);
-		$pdf->Cell(19,0,number_format((float)($_POST[ocvalorreal][$con] ?? 0),0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19,0,number_format((float)($_POST['ocvalorreal'][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$saltoy=$saltoy+3.5;
 		$con=$con+1;
 	}  
-	$octotal=array_sum($_POST[ocvalorreal]);
+	$octotal=array_sum($_POST['ocvalorreal']);
 	$oclugar=$pageen;
 	$pdf->SetFont('helvetica', '', 10);
 	$pdf->SetY($y+137+$mycor);

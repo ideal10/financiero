@@ -73,16 +73,16 @@
 	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')),NULL,'A3');
 
 	$x=3;
-	if (count(is_array($_POST[item] ?? null) ? $_POST[item] : [])>0) {
-		for ($i=0; $i < count(is_array($_POST[item] ?? null) ? $_POST[item] : []); $i++) { 
+	if (count(is_array($_POST['item'] ?? null) ? $_POST['item'] : [])>0) {
+		for ($i=0; $i < count(is_array($_POST['item'] ?? null) ? $_POST['item'] : []); $i++) { 
 
 			$objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A$xx", $_POST[item][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("B$xx", $_POST[cuenta][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[descripcion][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[tipo][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[estado][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("F$xx", $_POST[naturaleza][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("A$xx", $_POST['item'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("B$xx", $_POST['cuenta'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['descripcion'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['tipo'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['estado'][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("F$xx", $_POST['naturaleza'][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);
 
 		}

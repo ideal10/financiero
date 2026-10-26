@@ -63,8 +63,8 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form action="presu-dependencia.php" method="post" enctype="multipart/form-data" name="form2">
 		<?php
-		$_POST[tabgroup1] = 1;
-		switch ($_POST[tabgroup1]) {
+		$_POST['tabgroup1'] = 1;
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 						return  $launch;
 					}
 
-					if ($_POST[oculto] == 2) {
+					if ($_POST['oculto'] == 2) {
 						$subio = '';
 						if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 							$archivo = $_FILES['archivotexto']['name'];

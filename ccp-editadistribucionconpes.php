@@ -460,7 +460,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 				}
-				/*for($x=0;$x<count($_POST[dcoding]);$x++)
+				/*for($x=0;$x<count_safe($_POST['dcoding'] ?? null);$x++)
 							{	 
 							$cod=$_POST[dcoding][$x];
 							$sql="select concepto from presuingresoconpes_det where codigo='$cod' and vigencia='$vigusu' ";

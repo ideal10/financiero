@@ -59,7 +59,7 @@ while ($row =mysql_fetch_row($resp)){
                 //echo $i;
 }
             
-/*for( $i=0;$i<count($_POST[nliquidacion]);$i++){
+/*for( $i=0;$i<count_safe($_POST['nliquidacion'] ?? null);$i++){
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i+3,$_POST[nliquidacion][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i+3,$_POST[ccatastral][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i+3,$_POST[efecha][$i]);

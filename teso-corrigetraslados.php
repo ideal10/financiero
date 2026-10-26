@@ -124,11 +124,11 @@ date_default_timezone_set("America/Bogota");
         <td width="179"><input name="numero" type="text" value="" size="15">
         </td>
         <td width="131" class="saludo1">Fecha Inicial: </td>
-        <td width="131"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+        <td width="131"><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
           <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
         </td>
         <td width="147" class="saludo1">Fecha Final: </td>
-        <td width="149"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
+        <td width="149"><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">
           <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
         </td>
         <input name="oculto" type="hidden" value="1">
@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
     <div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
       <?php
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
         $crit1 = " ";
         $crit2 = " ";

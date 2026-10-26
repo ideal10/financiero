@@ -96,7 +96,7 @@ if (!isset($_SESSION["usuario"])) {
 		$linkset[$x] = "";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($roww = mysql_fetch_row($res)) {
-			$_SESSION[linkmod][$roww[1]] .= $roww[2];
+			$_SESSION['linkmod'][$roww[1]] .= $roww[2];
 		}
 	}
 }
@@ -172,23 +172,23 @@ if (!isset($_SESSION["usuario"])) {
 			<td>
 				<table>
 					<tr>
-						<td><a href="<?php echo $_SESSION[linkmod][1]; ?>" accesskey="1"><img src="imagenes/contabilidad.png" alt="contabilidad" border="0" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style=" width:100%;"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][8]; ?>"><img src="imagenes/contratacion.png" alt="contratacion" border="0" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][2]; ?>"><img src="imagenes/nomina.png" alt="nomina" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][1]; ?>" accesskey="1"><img src="imagenes/contabilidad.png" alt="contabilidad" border="0" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style=" width:100%;"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][8]; ?>"><img src="imagenes/contratacion.png" alt="contratacion" border="0" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][2]; ?>"><img src="imagenes/nomina.png" alt="nomina" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'"></a></td>
 					</tr>
 					<tr>
-						<td><a href="<?php echo $_SESSION[linkmod][9]; ?>"><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][3]; ?>"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][7]; ?>"><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][9]; ?>"><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][3]; ?>"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][7]; ?>"><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
 					</tr>
 					<tr>
-						<td><a href="<?php echo $_SESSION[linkmod][4]; ?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][0]; ?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][5]; ?>"><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][4]; ?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][0]; ?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][5]; ?>"><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
 					</tr>
 					<tr>
-						<td><a href="<?php echo $_SESSION[linkmod][6]; ?>"><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
-						<td><a href="<?php echo $_SESSION[linkmod][10]; ?>" title="Archivo"><img src="imagenes/mantenimiento.png" onMouseOut="src='imagenes/mantenimiento.png'" onMouseOver="src='imagenes/mantenimiento2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][6]; ?>"><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
+						<td><a href="<?php echo $_SESSION['linkmod'][10]; ?>" title="Archivo"><img src="imagenes/mantenimiento.png" onMouseOut="src='imagenes/mantenimiento.png'" onMouseOver="src='imagenes/mantenimiento2.png'"></a></td>
 						<td><a href="index2.php" title="salir"><img src="imagenes/salir.png" onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
 					</tr>
 				</table>
@@ -212,7 +212,7 @@ if (!isset($_SESSION["usuario"])) {
 			<td valign="top" colspan="1">
 				<div class="inicio" style=" width:98.4%;"><img src="imagenes/soluciones.png" alt="soluciones estrategicas integrales" style=" width:55%;">
 					<?php
-					echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: " . vigencia_usuarios($_SESSION[cedulausu]) . " <img src='imagenes\confirm.png'> ::::</label>";
+					echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: " . vigencia_usuarios($_SESSION['cedulausu']) . " <img src='imagenes\confirm.png'> ::::</label>";
 					?>
 					<li style="vertical-align:bottom; line-height: 25px; float:right"><a href="#">Ir a: <input id="atajos" name="atajos" type="search" size="11" placeholder="Digite atajo..." onKeyPress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 				</div>
@@ -351,7 +351,7 @@ if (!isset($_SESSION["usuario"])) {
 			<div id="ventanamodal">
 				<a href="javascript:despliegamodal('hidden');" style="position: absolute; left: 810px; top: 8px; z-index: 100;"><img src="imagenes/exit.png" alt="cerrar" width=27 height=27>Cerrar</a>
 
-				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST[idoculto] ?>">
+				<input id="idoculto" name="idoculto" type="hidden" value="<?php echo $_POST['idoculto'] ?>">
 				<div id="formdesplegable">
 					<script>
 						function cargarpagina() {
@@ -368,7 +368,7 @@ if (!isset($_SESSION["usuario"])) {
 			</div>
 		</div>
 		<?php if ($corresmensaje == "1") {
-			echo "<script>despliegamodalm('visible','La Vigencia actual es: " . vigencia_usuarios($_SESSION[cedulausu]) . "');</script>";
+			echo "<script>despliegamodalm('visible','La Vigencia actual es: " . vigencia_usuarios($_SESSION['cedulausu']) . "');</script>";
 		} ?>
 		<script>
 			document.getElementById("atajos").focus();

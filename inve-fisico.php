@@ -93,11 +93,11 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" id="form2" method="post" enctype="multipart/form-data">
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<?php
-		$_POST[tabgroup1] = 1;
+		$_POST['tabgroup1'] = 1;
 		//*****************************************************************
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -119,15 +119,15 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1a" width="10%">Consecutivo</td>
 				<td style="width:10%;">
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" readonly>
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" readonly>
 				</td>
 				<td class="saludo1a" width="10%">Fecha</td>
 				<td width="15%">
-					<input type="text" name="fecha" id="fecha" value="<?php echo $_POST[fecha] ?>" readonly />
+					<input type="text" name="fecha" id="fecha" value="<?php echo $_POST['fecha'] ?>" readonly />
 				</td>
 				<td width="10%">Nombre</td>
 				<td width="45%">
-					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style="width:100%" />
+					<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:100%" />
 				</td>
 			</tr>
 		</table>
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 										<td class="titulos2">Reconteo</td>
 									</tr>
 									<?php
-									if ($_POST[codigo] != "") {
+									if ($_POST['codigo'] != "") {
 										$sql = "SELECT * FROM almfisico_det WHERE revision='1' AND codigo='$_POST[codigo]' ORDER BY id_det";
 										$res = mysql_query($sql, $linkbd);
 										while ($row = mysql_fetch_array($res)) {
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 										<td class="titulos2">Reconteo</td>
 									</tr>
 									<?php
-									if ($_POST[codigo] != "") {
+									if ($_POST['codigo'] != "") {
 										$sql = "SELECT * FROM almfisico_det WHERE revision='2' AND codigo='$_POST[codigo]' ORDER BY id_det";
 										$res = mysql_query($sql, $linkbd);
 										while ($row = mysql_fetch_array($res)) {
@@ -285,10 +285,10 @@ date_default_timezone_set("America/Bogota");
 		<!-- FIN DIV DE TABS -->
 		<?php
 		//********** GUARDAR EL COMPROBANTE ***********
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 			echo '<script>document.form2.oculto.value=0</script>';
 			//ID tabla
-			if ($_POST[codigo] == '') {
+			if ($_POST['codigo'] == '') {
 				$sql = "select codigo, fecha from almfisico order by codigo desc";
 				$res = mysql_query($sql);
 				if (mysql_num_rows($res) != 0) {
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 					$codinv = 1;
 				}
 			} else {
-				$codinv = $_POST[codigo];
+				$codinv = $_POST['codigo'];
 			}
 			$hoy = "'" . date('d-m-Y') . "'";
 			echo "<script>
@@ -310,16 +310,16 @@ date_default_timezone_set("America/Bogota");
 			if (mysql_num_rows($resb) != 0) {
 				//ACTUALIZA REVISIONES
 				//REVISION 2
-				if (count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []) > 0) {
-					for ($x = 0; $x < count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []); $x++) {
-						$sqlr = "update almfisico_det set verificado = '" . $_POST[cantrec][$x] . "' where id_det='" . $_POST[codidr][$x] . "'";
+				if (count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []) > 0) {
+					for ($x = 0; $x < count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []); $x++) {
+						$sqlr = "update almfisico_det set verificado = '" . $_POST['cantrec'][$x] . "' where id_det='" . $_POST['codidr'][$x] . "'";
 						$res = mysql_query($sqlr, $linkbd);
 					}
 				}
 				//AJUSTE
-				if (count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []) > 0) {
-					for ($x = 0; $x < count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []); $x++) {
-						$sqlr = "update almfisico_det set verificado = '" . $_POST[cantaj][$x] . "' where id_det='" . $_POST[codida][$x] . "'";
+				if (count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []) > 0) {
+					for ($x = 0; $x < count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []); $x++) {
+						$sqlr = "update almfisico_det set verificado = '" . $_POST['cantaj'][$x] . "' where id_det='" . $_POST['codida'][$x] . "'";
 						$res = mysql_query($sqlr, $linkbd);
 					}
 				}
@@ -334,26 +334,26 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 				} else {
 					//REVISION 1
-					if (count(is_array($_POST[cantver] ?? null) ? $_POST[cantver] : []) > 0) {
-						for ($x = 0; $x < count(is_array($_POST[cantver] ?? null) ? $_POST[cantver] : []); $x++) {
+					if (count(is_array($_POST['cantver'] ?? null) ? $_POST['cantver'] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST['cantver'] ?? null) ? $_POST['cantver'] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
-							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '1', '" . $_POST[codunsv][$x] . "','" . $_POST[codinarv][$x] . "','" . $_POST[cantidadv][$x] . "','" . $_POST[cantver][$x] . "')";
+							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '1', '" . $_POST['codunsv'][$x] . "','" . $_POST['codinarv'][$x] . "','" . $_POST['cantidadv'][$x] . "','" . $_POST['cantver'][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					}
 					//REVISION 2
-					if (count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []) > 0) {
-						for ($x = 0; $x < count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []); $x++) {
+					if (count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST['cantrec'] ?? null) ? $_POST['cantrec'] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
-							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '2', '" . $_POST[codunsr][$x] . "','" . $_POST[codinarr][$x] . "','" . $_POST[cantidadr][$x] . "','" . $_POST[cantrec][$x] . "')";
+							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '2', '" . $_POST['codunsr'][$x] . "','" . $_POST['codinarr'][$x] . "','" . $_POST['cantidadr'][$x] . "','" . $_POST['cantrec'][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					}
 					//AJUSTE
-					if (count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []) > 0) {
-						for ($x = 0; $x < count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []); $x++) {
+					if (count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST['cantaj'] ?? null) ? $_POST['cantaj'] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
-							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '3', '" . $_POST[codunsa][$x] . "','" . $_POST[codinara][$x] . "','" . $_POST[cantidada][$x] . "','" . $_POST[cantaj][$x] . "')";
+							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '3', '" . $_POST['codunsa'][$x] . "','" . $_POST['codinara'][$x] . "','" . $_POST['cantidada'][$x] . "','" . $_POST['cantaj'][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					}

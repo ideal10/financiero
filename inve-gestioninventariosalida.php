@@ -1750,7 +1750,7 @@ date_default_timezone_set("America/Bogota");
 									</tr>
 									<tr>
 										<td class="saludo1" style="font-weight: bold; width: 13%">Bodega</td>
-										<td style="width:35%" colspan="3"><input type="text" name="nbodegaact" id="nbodegaact" value="<?php echo $_POST[nbodegaact]; ?>" style="width:99%" readonly></td>
+										<td style="width:35%" colspan="3"><input type="text" name="nbodegaact" id="nbodegaact" value="<?php echo $_POST['nbodegaact']; ?>" style="width:99%" readonly></td>
 										<td class="saludo1" style="font-weight: bold; width: 17%">Bodega nueva</td>
 										<td colspan="3">
 											<input type="hidden" id="nbodeganu" name="nbodeganu" value="<?php echo $_POST['nbodeganu']; ?>">
@@ -1959,7 +1959,7 @@ date_default_timezone_set("America/Bogota");
 										</td>
 									</tr>
 									<?php
-									if ($_POST[eliminacc] != '') {
+									if ($_POST['eliminacc'] != '') {
 										$posi = $_POST['eliminacc'];
 										unset($_POST['codunsd2'][$posi]);
 										unset($_POST['codinard2'][$posi]);
@@ -2420,7 +2420,7 @@ date_default_timezone_set("America/Bogota");
 											</td>
 											<td class='saludo1' width='4%' style='font-weight: bold'>.: U.M</td>
 											<td width='13%'>
-												<input type='text' name='unimed[]' value='" . $_POST[unimed][$x] . "' style='width: 43%;' readonly/>
+												<input type='text' name='unimed[]' value='" . $_POST['unimed'][$x] . "' style='width: 43%;' readonly/>
 												<input name='regajus' id='regajus' type='button' value='Agregar' style='width:40%; height:22px' onClick='agregardetajuste($x)' > 
 												<input type='hidden' name='posAjuste' id='posAjuste' value='$_POST[posAjuste]'/>
 											</td>
@@ -2940,7 +2940,7 @@ date_default_timezone_set("America/Bogota");
 						echo "
 							<td class='saludo1' width='6%' style='font-weight: bold'>Documento</td>
 							<td style='width:12%;'>
-								<input type='text' name='docum' id='docum' value='" . $_POST[docum] . "' onKeyPress=\"javascript:return solonumeros(event)\" onKeyUp=\"return tabular(event,this)\" onBlur=\"guiabuscar('4');\" style='width:80%'>&nbsp;<img class='icobut' src='imagenes/find02.png' title='Lista de Documentos' onclick=\"despliegamodal2('visible','11');resetear();\">
+								<input type='text' name='docum' id='docum' value='" . $_POST['docum'] . "' onKeyPress=\"javascript:return solonumeros(event)\" onKeyUp=\"return tabular(event,this)\" onBlur=\"guiabuscar('4');\" style='width:80%'>&nbsp;<img class='icobut' src='imagenes/find02.png' title='Lista de Documentos' onclick=\"despliegamodal2('visible','11');resetear();\">
 							</td>
 							<td width='50%'>
 								<input type='text' name='ndocum' id='ndocum' value='" . $_POST['ndocum'] . "' style='width:100%;text-transform:uppercase' readonly>
@@ -3312,7 +3312,7 @@ date_default_timezone_set("America/Bogota");
 										<input name='codcc[]' value='" . $_POST['codcc'][$x] . "' type='hidden'/>
 									</td>
 									<td style='width:17%'>
-										<input class='inpnovisibles' name='ccd2[]' value='" . $_POST[ccd2][$x] . "' type='text'  style='width:100%' readonly>
+										<input class='inpnovisibles' name='ccd2[]' value='" . $_POST['ccd2'][$x] . "' type='text'  style='width:100%' readonly>
 										<input name='codcc2[]' value='" . $_POST['codcc2'][$x] . "' type='hidden'/>
 									</td>
 									<td  style='width:10%'>
@@ -3360,7 +3360,7 @@ date_default_timezone_set("America/Bogota");
 							<td style='width:12%;'>
 								<input type='text' name='docum' id='docum' value='" . $_POST['docum'] . "' onKeyPress=\"javascript:return solonumeros(event)\" onKeyUp=\"return tabular(event,this)\" onBlur=\"guiabuscar('4');\" style='width:80%'>&nbsp;<img class='icobut' src='imagenes/find02.png' title='Lista de Documentos' onclick=\"despliegamodal2('visible','4');resetear();\">
 							</td>
-							<td width='50%'><input type='text' name='ndocum' id='ndocum' value=" . $_POST[ndocum] . " style='width:100%;text-transform:uppercase' readonly/></td>
+							<td width='50%'><input type='text' name='ndocum' id='ndocum' value=" . $_POST['ndocum'] . " style='width:100%;text-transform:uppercase' readonly/></td>
 						</tr>
 					</table>";
 					}
@@ -3498,7 +3498,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									for ($x = 0; $x < $_POST['contadcc']; $x++) {
 										//Salida de CC
-										$sqlr = "INSERT INTO almginventario_det (codigo, unspsc, codart, solicitud, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc) VALUES ('$codinv', '" . $_POST['codunsd2'][$x] . "', '" . $_POST['codinard2'][$x] . "', '" . $_POST['docum'] . "', '" . $_POST['cantidadd2'][$x] . "', '" . $_POST['valore2'][$x] . "', '" . $_POST['valortotal2'][$x] . "', '" . $_POST['unidadd2'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tipoentra'] . "', '" . $_POST['codboddcc'][$x] . "','" . $_POST['tipcredit'][$x] . "', '" . $_POST[codcc][$x] . "')";
+										$sqlr = "INSERT INTO almginventario_det (codigo, unspsc, codart, solicitud, cantidad_salida, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc) VALUES ('$codinv', '" . $_POST['codunsd2'][$x] . "', '" . $_POST['codinard2'][$x] . "', '" . $_POST['docum'] . "', '" . $_POST['cantidadd2'][$x] . "', '" . $_POST['valore2'][$x] . "', '" . $_POST['valortotal2'][$x] . "', '" . $_POST['unidadd2'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tipoentra'] . "', '" . $_POST['codboddcc'][$x] . "','" . $_POST['tipcredit'][$x] . "', '" . $_POST['codcc'][$x] . "')";
 										$res = mysqli_query($linkbd, $sqlr) or die($varinventario3 = 1);
 										//Entrada de CC
 										$sqlr = "INSERT INTO almginventario_det (codigo, unspsc, codart, solicitud, cantidad_entrada, valorunit, valortotal, unidad, tipomov, tiporeg, bodega, codcuentacre, cc) VALUES ('$codinv', '" . $_POST['codunsd2'][$x] . "', '" . $_POST['codinard2'][$x] . "', '" . $_POST['docum'] . "', '" . $_POST['cantidadd2'][$x] . "', '" . $_POST['valore2'][$x] . "', '" . $_POST['valortotal2'][$x] . "', '" . $_POST['unidadd2'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tipoentra'] . "','" . $_POST['codboddcc'][$x] . "', '" . $_POST['tipcredit'][$x] . "', '" . $_POST['codcc2'][$x] . "')";
@@ -3539,7 +3539,7 @@ date_default_timezone_set("America/Bogota");
 							case 5: {
 									$totalcab = $varcontable1 = $varcontable2 = $varcontable3 = $varinventario1 = 0;
 									for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
-										$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo = '" . $_POST['dcuentas'][$x] . "' and conceptoscontables_det.modulo = 3 and conceptoscontables_det.tipo = 'C' AND conceptoscontables_det.cuenta != '' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial = (SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST[dcc][$x] . "' AND T3.modulo = '3' AND T3.debito = 'S' AND T3.estado = 'S' AND T3.fechainicial <= '$fechaf') LIMIT 1";
+										$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo = '" . $_POST['dcuentas'][$x] . "' and conceptoscontables_det.modulo = 3 and conceptoscontables_det.tipo = 'C' AND conceptoscontables_det.cuenta != '' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial = (SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['dcc'][$x] . "' AND T3.modulo = '3' AND T3.debito = 'S' AND T3.estado = 'S' AND T3.fechainicial <= '$fechaf') LIMIT 1";
 										$res = mysqli_query($linkbd, $sql);
 										$conceptoscont = ($res ? mysqli_fetch_row($res) : null);
 										$sqlr = "INSERT INTO almginventario_det(codigo, unspsc, codart, solicitud, cantidad_salida, valorunit, valortotal, unidad, tipomov,tiporeg, bodega, codcuentacre, cc) VALUES ('$codinv', '" . $_POST['codunsd'][$x] . "', '" . $_POST['codinard'][$x] . "', '" . $_POST['docum'] . "','" . $_POST['cantidadd'][$x] . "', '" . $_POST['valore'][$x] . "', '" . $_POST['valortotal1'][$x] . "', '" . $_POST['unidadd'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tipoentra'] . "','" . $_POST['codbodd'][$x] . "', '" . $conceptoscont[0] . "', '" . $_POST['dcc'][$x] . "')";
@@ -3679,7 +3679,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					//**** crear el detalle del concepto para salida devoluciones
 					if (count(is_array($_POST['devolved'] ?? null) ? $_POST['devolved'] : []) > 0) {
-						for ($x = 0; $x < $_POST[contad]; $x++) {
+						for ($x = 0; $x < $_POST['contad']; $x++) {
 							$sqlr = "insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '" . $_POST['codunsd'][$x] . "', '" . $_POST['codinard'][$x] . "', '" . $_POST['cantidadd'][$x] . "', '" . $_POST['unidadd'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['codbodd'][$x] . "')";
 							$res = mysqli_query($linkbd, $sqlr);
 							//BUSCA PRODUCTOS POR BODEGA

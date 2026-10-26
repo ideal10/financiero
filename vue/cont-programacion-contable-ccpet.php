@@ -383,7 +383,7 @@ if($action=='guardarTotal')
     $out['insertaBien'] = [];
     $out['insertaBienDebug'] = [];
 
-    for ($i = 0; $i < count($_POST['conceptoContable']); $i++)
+    for ($i = 0; $i < count_safe($_POST['conceptoContable'] ?? null); $i++)
     {
         $conceptoContable[$i] = preg_split('/(,)/', $_POST['conceptoContable'][$i]);
     }

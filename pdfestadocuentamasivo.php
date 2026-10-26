@@ -58,7 +58,7 @@ while($row=mysql_fetch_row($res))
     $this->SetFont('Arial','B',10);	
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'"'.$lemas.'"'.$_POST[concepto],'T','C');	
+	$this->multiCell(110.7,7,'"'.$lemas.'"'.$_POST['concepto'],'T','C');	
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','L',0,'L');	
@@ -67,7 +67,7 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(38,5,'','',0,'C');	
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[idpredial],'0',0,'C');	
+	$this->Cell(38,5,''.$_POST['idpredial'],'0',0,'C');	
 	$this->SetY(27);
 	$this->Cell(50.2);
 	$this->MultiCell(105.7,4,'',0,'L');
@@ -99,21 +99,21 @@ $ddescuentos=array();
 $dtasavig=array();
 $dvaloravaluo=array();
 
-$count1=count(is_array($_POST[dcodcatas] ?? null) ? $_POST[dcodcatas] : []);
+$count1=count(is_array($_POST['dcodcatas'] ?? null) ? $_POST['dcodcatas'] : []);
 $j=0;
 for($i=0;$i<=$count1;$i++)
 {
-	$dvigencias[$j]=$_POST[dvigencias];
-	$dcodcatas[$j]=$_POST[dcodcatas];
-	$dpredial[$j]=$_POST[dpredial];
-	$dipredial[$j]=$_POST[dipredial];
-	$dimpuesto1[$j]=$_POST[dimpuesto1];
-	$dinteres1[$j]=$_POST[dinteres1];
-	$dimpuesto2[$j]=$_POST[dimpuesto2];
-	$dinteres2[$j]=$_POST[dinteres2];
-	$ddescuentos[$j]=$_POST[ddescuentos];
-	$dtasavig[$j]=$_POST[davaluos];
-	$dvaloravaluo[$j]=$_POST[dias];
+	$dvigencias[$j]=$_POST['dvigencias'];
+	$dcodcatas[$j]=$_POST['dcodcatas'];
+	$dpredial[$j]=$_POST['dpredial'];
+	$dipredial[$j]=$_POST['dipredial'];
+	$dimpuesto1[$j]=$_POST['dimpuesto1'];
+	$dinteres1[$j]=$_POST['dinteres1'];
+	$dimpuesto2[$j]=$_POST['dimpuesto2'];
+	$dinteres2[$j]=$_POST['dinteres2'];
+	$ddescuentos[$j]=$_POST['ddescuentos'];
+	$dtasavig[$j]=$_POST['davaluos'];
+	$dvaloravaluo[$j]=$_POST['dias'];
 	$j++;
 }
 //Creación del objeto de la clase heredada
@@ -135,7 +135,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(43.7);
     $pdf->Cell(33.1);
-	$pdf->Cell(67,4,''.$_POST[fechaav],'B',1,'L'); 
+	$pdf->Cell(67,4,''.$_POST['fechaav'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(43.7);
@@ -156,9 +156,9 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetY(47.7);
     $pdf->Cell(27.1);
 	$otros="";
-	if($_POST[tot]>'001')
+	if($_POST['tot']>'001')
 	$otros=" y OTROS ";
-	$pdf->Cell(73,4,''.substr(strtoupper($_POST[ntercero].$otros),0,80),'B',1,'L'); 
+	$pdf->Cell(73,4,''.substr(strtoupper($_POST['ntercero'].$otros),0,80),'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -168,7 +168,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(122.1);
-	$pdf->Cell(77,4,''.substr(strtoupper($_POST[direccion]),0,80),'B',1,'L'); 
+	$pdf->Cell(77,4,''.substr(strtoupper($_POST['direccion']),0,80),'B',1,'L'); 
 		
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -178,7 +178,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(38.1);
-	$pdf->Cell(62,4,''.$_POST[tercero],'B',1,'L'); 
+	$pdf->Cell(62,4,''.$_POST['tercero'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -188,7 +188,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(117.1);
-	$pdf->Cell(82,4,''.$_POST[vereda],'B',1,'L'); 
+	$pdf->Cell(82,4,''.$_POST['vereda'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -198,7 +198,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.$_POST[catastral],'B',1,'L'); 
+	$pdf->Cell(63,4,''.$_POST['catastral'],'B',1,'L'); 
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -208,7 +208,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(112.1);
-	$pdf->Cell(20,4,''.$_POST[ha],'B',1,'L'); 
+	$pdf->Cell(20,4,''.$_POST['ha'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -218,7 +218,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(140.1);
-	$pdf->Cell(15,4,''.$_POST[mt2],'B',1,'L'); 
+	$pdf->Cell(15,4,''.$_POST['mt2'],'B',1,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -228,7 +228,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(163.1);
-	$pdf->Cell(36,4,''.$_POST[areac],'B',1,'L'); 
+	$pdf->Cell(36,4,''.$_POST['areac'],'B',1,'L'); 
 	
 	
 	$pdf->SetFont('times','B',9);
@@ -239,25 +239,25 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.$_POST[avaluo2],'L',1,'L'); 
+	$pdf->Cell(63,4,''.$_POST['avaluo2'],'L',1,'L'); 
 	
 		$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
    	$pdf->Cell(100.1);
 	$pdf->Cell(8,4,'Tipo:','L',0,'L');
-if($_POST[tipop]=='urbano')
+if($_POST['tipop']=='urbano')
  {
-  $_POST[nestrato]=$_POST[nestrato];
+  $_POST['nestrato']=$_POST['nestrato'];
  }
-if($_POST[tipop]=='rural')
+if($_POST['tipop']=='rural')
  {
-   $_POST[nestrato]=$_POST[nrango];
+   $_POST['nestrato']=$_POST['nrango'];
  }
 
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(108.1);
-	$pdf->Cell(24,4,''.strtoupper($_POST[tipop]),'',0,'L'); 
+	$pdf->Cell(24,4,''.strtoupper($_POST['tipop']),'',0,'L'); 
 	
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
@@ -267,7 +267,7 @@ if($_POST[tipop]=='rural')
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(145.1);
-	$pdf->Cell(59,4,''.substr($_POST[nestrato],0,40),'',0,'L'); 
+	$pdf->Cell(59,4,''.substr($_POST['nestrato'],0,40),'',0,'L'); 
 	
 	
 		
@@ -288,30 +288,30 @@ if($_POST[tipop]=='rural')
 	$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
 
 	$pdf->SetY(77.7);
-	for($x=0;$x<count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []);$x++)
+	for($x=0;$x<count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []);$x++)
 	 {	
 	 	$cont=0;
-	 while($cont<count(is_array($_POST[dvigencias] ?? null) ? $_POST[dvigencias] : []))
+	 while($cont<count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : []))
 	{
-	if($_POST[dvigencias][$cont]==$_POST[dselvigencias][$x])
+	if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x])
 	 {
-		 $interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
-	$pdf->Cell(25,4,''.number_format((float)($_POST[dvaloravaluo][$cont] ?? 0),2),'BR',0,'C');
-	$pdf->Cell(10,4,''.$_POST[dvigencias][$cont],'LBR',0,'C');
-	$pdf->Cell(10,4,''.$_POST[dtasavig][$cont].' xmil','LBR',0,'C');
-	$pdf->Cell(22,4,''.number_format((float)($_POST[dpredial][$cont] ?? 0),2),'LBR',0,'R');
+		 $interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+	$pdf->Cell(25,4,''.number_format((float)($_POST['dvaloravaluo'][$cont] ?? 0),2),'BR',0,'C');
+	$pdf->Cell(10,4,''.$_POST['dvigencias'][$cont],'LBR',0,'C');
+	$pdf->Cell(10,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');
+	$pdf->Cell(22,4,''.number_format((float)($_POST['dpredial'][$cont] ?? 0),2),'LBR',0,'R');
 	$pdf->Cell(22,4,''.number_format((float)($interes ?? 0),2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format((float)($_POST[dimpuesto2][$cont] ?? 0),2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format((float)($_POST[dinteres2][$cont] ?? 0),2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format((float)($_POST[dimpuesto1][$cont] ?? 0),2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format((float)($_POST[ddescuentos][$cont] ?? 0),2),'LBR',0,'R');
-	$pdf->Cell(26,4,''.number_format((float)($_POST[dhavaluos][$x] ?? 0),2),'LB',1,'R');
+	$pdf->Cell(22,4,''.number_format((float)($_POST['dimpuesto2'][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(20,4,''.number_format((float)($_POST['dinteres2'][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(22,4,''.number_format((float)($_POST['dimpuesto1'][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(20,4,''.number_format((float)($_POST['ddescuentos'][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(26,4,''.number_format((float)($_POST['dhavaluos'][$x] ?? 0),2),'LB',1,'R');
 	 }
 	   	$cont=$cont +1;
 	 }
 	}
 	 	$cont=0;
-while($cont<(6-count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : [])))
+while($cont<(6-count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : [])))
  {
 	 $pdf->Cell(25,4,'','BR',0,'C');
 	$pdf->Cell(10,4,'','LBR',0,'C');
@@ -332,7 +332,7 @@ while($cont<(6-count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigenc
 	$pdf->Cell(20,4,'TOTAL A PAGAR',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(12);
-	$pdf->Cell(55,4,'$'.number_format((float)($_POST[totliquida] ?? 0),2),0,1,'L'); 
+	$pdf->Cell(55,4,'$'.number_format((float)($_POST['totliquida'] ?? 0),2),0,1,'L'); 
 			
 	$y=$pdf->GetY();		
 		

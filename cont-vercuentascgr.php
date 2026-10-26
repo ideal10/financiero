@@ -45,10 +45,10 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<form action="" method="post" name="form2">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		} ?>
 		<table class="inicio">
 			<tr>
@@ -61,7 +61,7 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:3cm">:&middot; Numero Cuenta:</td>
 				<td colspan="3">
-					<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]; ?>" style="width:50%;" />
+					<input type="search" name="numero" id="numero" value="<?php echo $_POST['numero']; ?>" style="width:50%;" />
 					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
@@ -69,9 +69,9 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<input type="hidden" name="ac" id="ac" value="1">
 		<input type="hidden" name="cod" id="cod" value="1">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantallap">
 			<table class="inicio">
 				<tr>
@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 					<td width="140" class="titulos2">Descripcion</td>
 				</tr>
 				<?php
-				$ca = $_POST[ac];
+				$ca = $_POST['ac'];
 				if ($ca == 2) {
 					$sqlr = "select count(*) from comprobante_det where  cuenta='$_POST[cod]'";
 					$res = mysql_query($sqlr, $link);
@@ -128,7 +128,7 @@ date_default_timezone_set("America/Bogota");
 						$co2 = $aux;
 						$i = 1 + $i;
 					}
-					$_POST[oculto] = "";
+					$_POST['oculto'] = "";
 				}
 				?>
 			</table>

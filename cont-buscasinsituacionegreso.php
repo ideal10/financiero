@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 	</script>";
 	$gidcta = $_GET['idcta'];
 	if (isset($_GET['filtro']))
-		$_POST[nombre] = $_GET['filtro'];
+		$_POST['nombre'] = $_GET['filtro'];
 	?>
 </head>
 
@@ -150,27 +150,27 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-	if ($_GET[numpag] != "") {
-		$oculto = $_POST[oculto];
+	if ($_GET['numpag'] != "") {
+		$oculto = $_POST['oculto'];
 		if ($oculto != 2) {
-			$_POST[numres] = $_GET[limreg];
-			$_POST[numpos] = $_GET[limreg] * ($_GET[numpag] - 1);
-			$_POST[nummul] = $_GET[numpag] - 1;
+			$_POST['numres'] = $_GET['limreg'];
+			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+			$_POST['nummul'] = $_GET['numpag'] - 1;
 		}
 	} else {
-		if ($_POST[nummul] == "") {
-			$_POST[numres] = 10;
-			$_POST[numpos] = 0;
-			$_POST[nummul] = 0;
+		if ($_POST['nummul'] == "") {
+			$_POST['numres'] = 10;
+			$_POST['numpos'] = 0;
+			$_POST['nummul'] = 0;
 		}
 	}
 	?>
 	<form name="form2" method="post" action="cont-buscasinsituacionegreso.php">
 		<table class="inicio" align="center">
-			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
-			<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST[oculto2]; ?>">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+			<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2']; ?>">
 			<tr>
 				<td class="titulos" colspan="6">:. Buscar Egresos Sin Situacion de Fondos - SSF</td>
 				<td width="70" class="cerrar"><a href="cont-principal.php"> Cerrar</a></td>
@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 				<td width="144" class="saludo1">Concepto: </td>
 				<td width="498"><input name="nombre" type="text" value="" size="80"></td>
 				<input name="oculto" type="hidden" value="1">
-				<input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
@@ -193,10 +193,10 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[numero] != "")
-				$crit1 = " and tesossfegreso_cab.id_orden  like '%" . $_POST[numero] . "%' ";
-			if ($_POST[nombre] != "")
-				$crit2 = " and tesossfegreso_cab.concepto like '%" . $_POST[nombre] . "%'  ";
+			if ($_POST['numero'] != "")
+				$crit1 = " and tesossfegreso_cab.id_orden  like '%" . $_POST['numero'] . "%' ";
+			if ($_POST['nombre'] != "")
+				$crit2 = " and tesossfegreso_cab.concepto like '%" . $_POST['nombre'] . "%'  ";
 			//sacar el consecutivo 
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 			$sqlr = "select *from tesossfegreso_cab where  tesossfegreso_cab.id_orden>-1 " . $crit1 . $crit2 . " order by tesossfegreso_cab.id_orden";
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$idcta = "'" . $row[0] . "'";
 				$numfil = "'" . $filas . "'";
-				$filtro = "'" . $_POST[nombre] . "'";
+				$filtro = "'" . $_POST['nombre'] . "'";
 				$nter = buscatercero($row[6]);
 				if ($row[8] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

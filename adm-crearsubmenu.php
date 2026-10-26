@@ -78,12 +78,12 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td style="width:7%" class="saludo1">Nombre Sub-Menu :</td>
 				<td style="width:10%">
-					<input name="nombremenu" type="text" id="nombremenu" style="width:100%" value="<?php echo $_POST[nombremenu] ?>">
+					<input name="nombremenu" type="text" id="nombremenu" style="width:100%" value="<?php echo $_POST['nombremenu'] ?>">
 					<input name="oculto" type="hidden" id="oculto" value="1">
 				</td>
 				<td style="width:7%" class="saludo1">Ruta :</td>
 				<td style="width:10%" colspan="3">
-					<input name="ruta" type="text" id="ruta" style="width:100%" value="<?php echo $_POST[ruta] ?>">
+					<input name="ruta" type="text" id="ruta" style="width:100%" value="<?php echo $_POST['ruta'] ?>">
 				</td>
 			</tr>
 			<tr>
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
 
-							if ($row[0] == $_POST[modulos]) {
+							if ($row[0] == $_POST['modulos']) {
 								echo "<option value=$row[0] SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[1]</option>";
@@ -114,7 +114,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select * from niveles where id_modulo='$_POST[modulos]' order by id_nivel";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[nivel]) {
+							if ($row[0] == $_POST['nivel']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[2]</option>";
@@ -126,11 +126,11 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td style="width:7%" class="saludo1">Orden:</td>
 				<td style="width:7%">
-					<input name="orden" type="text" id="orden" style="width:100%" value="<?php echo $_POST[orden] ?>">
+					<input name="orden" type="text" id="orden" style="width:100%" value="<?php echo $_POST['orden'] ?>">
 				</td>
 				<td style="width:7%" class="saludo1">Comando:</td>
 				<td style="width:7%">
-					<input name="comando" type="text" id="comando" style="width:100%" value="<?php echo $_POST[comando] ?>">
+					<input name="comando" type="text" id="comando" style="width:100%" value="<?php echo $_POST['comando'] ?>">
 				</td>
 
 			</tr>
@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
 	</form>
 	<?php
 
-	if ($_POST[oculto] == 2) {
+	if ($_POST['oculto'] == 2) {
 
 		$sqlr = "insert into opciones(nom_opcion,ruta_opcion,niv_opcion,est_opcion,orden,modulo,especial,comando) values('$_POST[nombremenu]','$_POST[ruta]','$_POST[nivel]',1,'$_POST[orden]','$_POST[modulos]','','$_POST[comando]')";
 		mysql_query($sqlr, $linkbd);

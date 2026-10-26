@@ -36,12 +36,12 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form action="" method="post" enctype="multipart/form-data" name="form2">
 		<?php
-		if ($_POST[oculto] == "") {
-			$_POST[tipo] = $_GET[ti];
-			$_POST[tipo2] = $_GET[ti2];
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		if ($_POST['oculto'] == "") {
+			$_POST['tipo'] = $_GET['ti'];
+			$_POST['tipo2'] = $_GET['ti2'];
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		}
 		?>
 		<table class="inicio" style="width:99.4%;">
@@ -52,25 +52,25 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:3cm;">:&middot; Descripci&oacute;n o Numero Cuenta:</td>
 				<td>
-					<input type="text" name="numero" id="numero" value="<?php echo $_POST[numero]; ?>" style="width:70%" />&nbsp;
+					<input type="text" name="numero" id="numero" value="<?php echo $_POST['numero']; ?>" style="width:70%" />&nbsp;
 					<input type="submit" name="Submit" value="Buscar" />
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo]; ?>">
-		<input type="hidden" name="tipo2" id="tipo2" value="<?php echo $_POST[tipo2] ?>">
+		<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo']; ?>">
+		<input type="hidden" name="tipo2" id="tipo2" value="<?php echo $_POST['tipo2'] ?>">
 		<input name="oculto" type="hidden" id="oculto" value="1">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantallac" style="height:86%; width:99.1%; overflow-x:hidden;">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			if ($_POST[numero] != "") {
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			if ($_POST['numero'] != "") {
 				$cond = " AND concat_ws(' ',cuenta ,nombre) like '%$_POST[numero]%'";
 				$cond2 = " concat_ws(' ',cuenta ,nombre) like '%$_POST[numero]%' AND";
 			}
-			switch ($_POST[tipo]) {
+			switch ($_POST['tipo']) {
 				case '':
 					$sqlr1 = "SELECT DISTINCT * FROM pptocuentas WHERE vigencia='$vigusu' OR VIGENCIAF='$vigusu'";
 					$sqlr2 = "SELECT DISTINCT * FROM pptocuentas WHERE vigencia='$vigusu' OR VIGENCIAF='$vigusu' ORDER BY cuenta LIMIT $_POST[numpos], $_POST[numres]";
@@ -87,13 +87,13 @@ date_default_timezone_set("America/Bogota");
 			//echo $sqlr2;
 
 			$resp = mysql_query($sqlr1, $linkbd);
-			$_POST[numtop] = mysql_num_rows($resp);
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = mysql_num_rows($resp);
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$resp = mysql_query($sqlr2, $linkbd);
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
-			$numcontrol = $_POST[nummul] + 1;
+			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -101,7 +101,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST[numpos] == 0) {
+			if ($_POST['numpos'] == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -115,27 +115,27 @@ date_default_timezone_set("America/Bogota");
 							<td class='submenu' style='width:2cm;'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 									<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 									<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 									<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 									<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:5%'>Estado</td>	  	  
     					</tr>";
 			while ($r = mysql_fetch_row($resp)) {
-				$con2 = $i + $_POST[numpos];
+				$con2 = $i + $_POST['numpos'];
 				if ($r[2] == 'Auxiliar') {
 					echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -204,7 +204,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

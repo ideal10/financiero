@@ -118,9 +118,9 @@ class PDF extends FPDF
 $pdf=new PDF('P','mm','Legal'); 
 
 
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
 		
@@ -131,7 +131,7 @@ $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count(is_array($_POST[codcatastral] ?? null) ? $_POST[codcatastral] : []);
+$disc=count(is_array($_POST['codcatastral'] ?? null) ? $_POST['codcatastral'] : []);
 $nuevo="";
 $actual="";
 
@@ -145,7 +145,7 @@ $actual="";
 		$tercero="";
 		$ntercero="";
 		$codigorural="";
-		$sqlr2="select *from tesoreportemandamiento where codcatastral='".$_POST[codcatastral][0]."'  group by codcatastral";
+		$sqlr2="select *from tesoreportemandamiento where codcatastral='".$_POST['codcatastral'][0]."'  group by codcatastral";
 		//echo $sqlr2;
 		$res2=mysql_query($sqlr2,$linkbd);
 		while($row2=mysql_fetch_row($res2))
@@ -154,7 +154,7 @@ $actual="";
 			
  		}
 		
-		$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcatastral][0]."' and estado='S' group by cedulacatastral";
+		$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcatastral'][0]."' and estado='S' group by cedulacatastral";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
 		{
@@ -163,7 +163,7 @@ $actual="";
 			$nomtercero=$row[6];
 			$ntercero=$row[5];
  		}
-		$sqlr1="select numresolucion,fecha,sum(valortotal) from tesocobroreporte where codcatastral='".$_POST[codcatastral][0]."' group by codcatastral";
+		$sqlr1="select numresolucion,fecha,sum(valortotal) from tesocobroreporte where codcatastral='".$_POST['codcatastral'][0]."' group by codcatastral";
 		$res1=mysql_query($sqlr1,$linkbd);
 		while($row1=mysql_fetch_row($res1))
 		{
@@ -180,7 +180,7 @@ $actual="";
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',12);
-		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n MANDAMIENTO DE PAGO No: ".$codigorural." \n \n Cubarral-Meta, ".strftime("%A, %d de %B de %Y")." \n \n \n Obra  al  Despacho para  su  cobro por   jurisdicción  coactiva  la    Resolución No: ".$actadministrativo." de  fecha ".$fecharesol.", en  la  cual  consta  una obligación clara, expresa y actualmente exigible, a favor del MUNICIPIO  DE CUBARRAL  - META y en contra del identificado con Cedula de ciudadania No. ".$ntercero."  (".$nomtercero.") , correspondiente al inmueble identificado con cédula catastral No. ".$_POST[codcatastral][0].";  tal como consta en Acto Administrativo No ".$actadministrativo." De calendado en la fecha de ".$fecactoadministrativo."  en cuantía de  $ ".number_format((float)($valoract ?? 0),2)."; correspondiente al periodo gravable 2016; documento que presta mérito  ejecutivo de  conformidad con el artículo  828  del  Estatuto Tributario y 488  del  C.P.C,   sumas que no han sido  pagadas por  el  ejecutado, por  lo  cual se hace  necesario iniciar el procedimiento   de   cobro  administrativo  coactivo  contenido  en los  artículos  823  y  siguientes  del Estatuto Tributario para obtener su  pago. \n \nEl suscrito funcionario es competente para conocer del procedimiento, con fundamento en la resolución ".$actadministrativo.", mediante la cual se dispone el otorgamiento de facultades por delegación. \n \n \n \n                                                                          RESUELVE:\n \n \n \nPRIMERO: Librar orden de pago por la vía administrativa coactiva a favor del MUNICIPIO DE CUBARRAL  - META -  a cargo del señor ".$nomtercero." con Nit. ".$ntercero.", propietario del inmueble identificado con cedula catastral No. ".$_POST[codcatastral][0].", por la suma de($ ".number_format((float)($valoract ?? 0),2).") por   los   conceptos   y periodos señalados en la parte motiva, más los intereses que se causen desde cuando se hizo exigible cada  obligación y hasta cuando se cancelen conforme lo disponen los Artículos 634,635y867-1 del Estatuto Tributario, más las costas del presente proceso. SEGUNDO:  Notificar este mandamiento de pago  personalmente  al  ejecutado,  su apoderado  o  propietario, previa citación por correo certificado dirigida    al   predio identificado con número catastral ".$_POST[codcatastral][0]." para  que  comparezca   dentro   de los diez  (10) días siguientes a la misma. De  no comparecer en  el término fijado, notificar por correo conforme lo  dispuesto el  articulo  826, concordante  con  el  Artículo  565  del  Estatuto  Tributario. TERCERO: Advertir al deudor(es) que dispone(n) de quince (15) días después de notificada esta providencia, para cancelar la(s) deuda(s) o  proponer las excepciones legales que estime(n) pertinentes, conforme al Artículo 831 del Estatuto Tributario.CUARTO: Líbrense los oficios correspondientes. "),0,'J');	
+		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n MANDAMIENTO DE PAGO No: ".$codigorural." \n \n Cubarral-Meta, ".strftime("%A, %d de %B de %Y")." \n \n \n Obra  al  Despacho para  su  cobro por   jurisdicción  coactiva  la    Resolución No: ".$actadministrativo." de  fecha ".$fecharesol.", en  la  cual  consta  una obligación clara, expresa y actualmente exigible, a favor del MUNICIPIO  DE CUBARRAL  - META y en contra del identificado con Cedula de ciudadania No. ".$ntercero."  (".$nomtercero.") , correspondiente al inmueble identificado con cédula catastral No. ".$_POST['codcatastral'][0].";  tal como consta en Acto Administrativo No ".$actadministrativo." De calendado en la fecha de ".$fecactoadministrativo."  en cuantía de  $ ".number_format((float)($valoract ?? 0),2)."; correspondiente al periodo gravable 2016; documento que presta mérito  ejecutivo de  conformidad con el artículo  828  del  Estatuto Tributario y 488  del  C.P.C,   sumas que no han sido  pagadas por  el  ejecutado, por  lo  cual se hace  necesario iniciar el procedimiento   de   cobro  administrativo  coactivo  contenido  en los  artículos  823  y  siguientes  del Estatuto Tributario para obtener su  pago. \n \nEl suscrito funcionario es competente para conocer del procedimiento, con fundamento en la resolución ".$actadministrativo.", mediante la cual se dispone el otorgamiento de facultades por delegación. \n \n \n \n                                                                          RESUELVE:\n \n \n \nPRIMERO: Librar orden de pago por la vía administrativa coactiva a favor del MUNICIPIO DE CUBARRAL  - META -  a cargo del señor ".$nomtercero." con Nit. ".$ntercero.", propietario del inmueble identificado con cedula catastral No. ".$_POST['codcatastral'][0].", por la suma de($ ".number_format((float)($valoract ?? 0),2).") por   los   conceptos   y periodos señalados en la parte motiva, más los intereses que se causen desde cuando se hizo exigible cada  obligación y hasta cuando se cancelen conforme lo disponen los Artículos 634,635y867-1 del Estatuto Tributario, más las costas del presente proceso. SEGUNDO:  Notificar este mandamiento de pago  personalmente  al  ejecutado,  su apoderado  o  propietario, previa citación por correo certificado dirigida    al   predio identificado con número catastral ".$_POST['codcatastral'][0]." para  que  comparezca   dentro   de los diez  (10) días siguientes a la misma. De  no comparecer en  el término fijado, notificar por correo conforme lo  dispuesto el  articulo  826, concordante  con  el  Artículo  565  del  Estatuto  Tributario. TERCERO: Advertir al deudor(es) que dispone(n) de quince (15) días después de notificada esta providencia, para cancelar la(s) deuda(s) o  proponer las excepciones legales que estime(n) pertinentes, conforme al Artículo 831 del Estatuto Tributario.CUARTO: Líbrense los oficios correspondientes. "),0,'J');	
 		
 		$pdf->SetFont('Times','B',10);
 		$pdf->MultiCell(200,4," \n \n \n \n NOTIFIQUESE Y CUMPLASE",0,'C');	

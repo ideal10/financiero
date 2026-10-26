@@ -223,7 +223,7 @@ while($row=mysql_fetch_assoc($res))
 
 $y=$pdf->GetY();
 $pdf->line(10.1,$y + 5,209,$y + 5);
-/* for($x=0;$x<count($_POST['ddescuentos']);$x++)
+/* for($x=0;$x<count_safe($_POST['ddescuentos'] ?? null);$x++)
 {
     if ($con%2==0){$pdf->SetFillColor(255,255,255);}
     else{$pdf->SetFillColor(245,245,245);}
@@ -247,19 +247,19 @@ $pdf->line(10.1,$y + 5,209,$y + 5);
 	{
 		if($row["id_cargo"]=='0')
 		{
-			$_POST[ppto][]=buscatercero($_POST[tercero]);
-			$_POST[nomcargo][]='BENEFICIARIO';
+			$_POST['ppto'][]=buscatercero($_POST['tercero']);
+			$_POST['nomcargo'][]='BENEFICIARIO';
 		}
 		else
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysql_query($sqlr1,$linkbd);
 			$row1=mysql_fetch_row($res1);
-			$_POST[ppto][]=buscar_empleado($row1[0]);
-			$_POST[nomcargo][]=$row1[1];
+			$_POST['ppto'][]=buscar_empleado($row1[0]);
+			$_POST['nomcargo'][]=$row1[1];
 		}
 	};
-	for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();
@@ -272,22 +272,22 @@ $pdf->line(10.1,$y + 5,209,$y + 5);
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) 
 		{
-			if(isset($_POST[ppto][$x+1]))
+			if(isset($_POST['ppto'][$x+1]))
 			{
 				$pdf->Line(17,$v,107,$v);
 				$pdf->Line(112,$v,202,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ppto][$x+1]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
 			}
 			else
 			{
 				$pdf->Line(50,$v,160,$v);
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3=$pdf->gety();
 		}

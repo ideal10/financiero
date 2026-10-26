@@ -568,14 +568,14 @@ date_default_timezone_set("America/Bogota");
 				?>
 					<td style="width:5%;" class="saludo1">Saldo:</td>
 					<td style="width:10%;">
-						<input name="valor2" type="text" value="<?php echo $_POST[valor2] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
+						<input name="valor2" type="text" value="<?php echo $_POST['valor2'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
 					</td>
 				<?php
 				}
 
 				if ($_POST['tipomov'] == 1) {
 				?>
-					<input name="valor2" type="hidden" value="<?php echo $_POST[valor2] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+					<input name="valor2" type="hidden" value="<?php echo $_POST['valor2'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
 				<?php
 				}
 				?>
@@ -945,7 +945,7 @@ date_default_timezone_set("America/Bogota");
 							$regalias = "S";
 						}
 
-						$sqlr = "INSERT INTO pptoadiciones (cuenta,fecha,vigencia,valor,estado,tipo,id_acuerdo,tipomovimiento)VALUES (TRIM(' ' FROM '" . $_POST[dcuentas][$x] . "'),'" . $fechaf . "','$_POST[vigencia]', $valores,'S','$tc',$_POST[acuerdo],'$regalias')";
+						$sqlr = "INSERT INTO pptoadiciones (cuenta,fecha,vigencia,valor,estado,tipo,id_acuerdo,tipomovimiento)VALUES (TRIM(' ' FROM '" . $_POST['dcuentas'][$x] . "'),'" . $fechaf . "','$_POST[vigencia]', $valores,'S','$tc',$_POST[acuerdo],'$regalias')";
 
 
 						if (!mysql_query($sqlr, $linkbd)) {
@@ -982,7 +982,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 
 					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
-						$sqlr = "DELETE FROM pptoreducciones WHERE cuenta='" . $_POST[dcuentas][$x] . "' AND vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
+						$sqlr = "DELETE FROM pptoreducciones WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 						mysql_query($sqlr, $linkbd);
 
 						if ($_POST['dingresos'][$x] <= 0) {
@@ -1005,10 +1005,10 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							if ($_POST['fin'] == '1') //Si esta completa y finalizado
 							{
-								$sqlr = "UPDATE pptocuentaspptoinicial SET pptodef=pptodef-$valores, SALDOS=SALDOS-$valores, SALDOSCDPRP=SALDOSCDPRP-$valores WHERE cuenta='" . $_POST[dcuentas][$x] . "' AND (pptocuentas.vigencia=" . $vigusu . " OR pptocuentas.vigenciaf=" . $vigusu . ")";
+								$sqlr = "UPDATE pptocuentaspptoinicial SET pptodef=pptodef-$valores, SALDOS=SALDOS-$valores, SALDOSCDPRP=SALDOSCDPRP-$valores WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND (pptocuentas.vigencia=" . $vigusu . " OR pptocuentas.vigenciaf=" . $vigusu . ")";
 								mysql_query($sqlr, $linkbd);
 							}
-							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Reduccion de la cuenta " . $_POST[dcuentas][$x] . " con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
+							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Reduccion de la cuenta " . $_POST['dcuentas'][$x] . " con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
 						}
 					}   //FIN DEL FOR
 					break;

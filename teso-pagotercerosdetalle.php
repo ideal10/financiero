@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							if ($_POST['retencion'] == 't') {
-								//echo "DDDDD".count($_POST[retencion]);
+								//echo "DDDDD".count_safe($_POST['retencion'] ?? null);
 								for ($x = 0; $x < count(is_array($reten ?? null) ? $reten : []); $x++) {
 									// echo "f:".$k;
 									$_POST['ddescuentos'][] = $reten[$x];
@@ -794,7 +794,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
-							// echo "<br>cccc".count($_POST[mddescuentos]);
+							// echo "<br>cccc".count_safe($_POST['mddescuentos'] ?? null);
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 							$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							//****** INGRESOS *******
@@ -917,11 +917,11 @@ date_default_timezone_set("America/Bogota");
 							}
 							//********************************
 						}
-						// echo "<br>c...".count($_POST[mddescuentos]);
+						// echo "<br>c...".count_safe($_POST['mddescuentos'] ?? null);
 						$retencion = $_POST['mdndescuentos'][0];
 						$acumulador = 0;
 						for ($x = 0; $x < count(is_array($_POST['mddescuentos'] ?? null) ? $_POST['mddescuentos'] : []); $x++) {
-							// echo "<br>".count($_POST[mddescuentos]);
+							// echo "<br>".count_safe($_POST['mddescuentos'] ?? null);
 							if ($retencion != $_POST['mdndescuentos'][$x]) {
 								$ncheck = 'check' . $x;
 								echo "<tr style = 'background-color: #03fccf; font-size: 14px; padding: 4px 6px;'>
@@ -1005,7 +1005,7 @@ date_default_timezone_set("America/Bogota");
 						//***busca el consecutivo del comprobante contable
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd, $sqlr);
-						//echo "<br>C:".count($_POST[mddescuentos]);
+						//echo "<br>C:".count_safe($_POST['mddescuentos'] ?? null);
 						for ($x = 0; $x < count(is_array($_POST['mddescuentos'] ?? null) ? $_POST['mddescuentos'] : []); $x++) {
 							$ncheck = 'check' . $x;
 							if (isset($_POST[$ncheck])) {

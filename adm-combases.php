@@ -64,10 +64,10 @@ titlepag();
     </div>
     <form name="form2" method="post" action="">
         <?php
-        if ($_POST[oculto] == "") {
-            $_POST[tabgroup1] = 1;
+        if ($_POST['oculto'] == "") {
+            $_POST['tabgroup1'] = 1;
         }
-        switch ($_POST[tabgroup1]) {
+        switch ($_POST['tabgroup1']) {
             case 1:
                 $check1 = 'checked';
                 break;
@@ -92,7 +92,7 @@ titlepag();
                                         <?php
                                         $xb1 = count(is_array($bases ?? null) ? $bases : []);
                                         for ($x = 0; $x < $xb1; $x++) {
-                                            if ($bases[$x] == $_POST[base1]) {
+                                            if ($bases[$x] == $_POST['base1']) {
                                                 echo "<option value='$bases[$x]' SELECTED>- $bases[$x]</option>";
                                             } else {
                                                 echo "<option value='$bases[$x]'>- $bases[$x]</option>";
@@ -112,7 +112,7 @@ titlepag();
                                 </tr>
                                 <?php
 
-                                if ($_POST[base1] != "") {
+                                if ($_POST['base1'] != "") {
                                     $sqlr = "SHOW TABLES FROM $_POST[base1]";
                                     $resp = mysql_query($sqlr, $linkbd);
                                     $iter = 'zebra1';
@@ -121,7 +121,7 @@ titlepag();
                                         $sqlr2 = "SHOW COLUMNS FROM $_POST[base1].$fila[0]";
                                         $resp2 = mysql_query($sqlr2, $linkbd);
                                         $numcam = mysql_num_rows($resp2);
-                                        if ($_POST[base2] != "") {
+                                        if ($_POST['base2'] != "") {
                                             $sqlr3 = "SHOW TABLES FROM $_POST[base2] LIKE '$fila[0]'";
                                             $result = mysql_query($sqlr3, $linkbd);
                                             $existe = mysql_num_rows($result);
@@ -205,7 +205,7 @@ titlepag();
                                         <?php
                                         $xb1 = count(is_array($bases ?? null) ? $bases : []);
                                         for ($x = 0; $x < $xb1; $x++) {
-                                            if ($bases[$x] == $_POST[base2]) {
+                                            if ($bases[$x] == $_POST['base2']) {
                                                 echo "<option value='$bases[$x]' SELECTED>- $bases[$x]</option>";
                                             } else {
                                                 echo "<option value='$bases[$x]'>- $bases[$x]</option>";
@@ -224,7 +224,7 @@ titlepag();
                                     <td>Estado</td>
                                 </tr>
                                 <?php
-                                if ($_POST[base2] != "") {
+                                if ($_POST['base2'] != "") {
                                     $sqlr = "SHOW TABLES FROM $_POST[base2]";
                                     $resp = mysql_query($sqlr, $linkbd);
                                     $iter = 'zebra1';
@@ -233,7 +233,7 @@ titlepag();
                                         $sqlr2 = "SHOW COLUMNS FROM $_POST[base2].$fila[0]";
                                         $resp2 = mysql_query($sqlr2, $linkbd);
                                         $numcam = mysql_num_rows($resp2);
-                                        if ($_POST[base1] != "") {
+                                        if ($_POST['base1'] != "") {
                                             $sqlr3 = "SHOW TABLES FROM $_POST[base1] LIKE '$fila[0]'";
                                             $result = mysql_query($sqlr3, $linkbd);
                                             if (mysql_num_rows($result) != 0) {
@@ -315,8 +315,8 @@ titlepag();
                     <div class="subpantallap" style="height:98%; width:99.5%; overflow-x:hidden; margin-left:3">
                         <table class="inicio">
                             <tr class="titulos">
-                                <td colspan="6" style='text-align:center;text-transform:uppercase;'>Base 1: <?php echo $_POST[base1]; ?></td>
-                                <td colspan="6" style='text-align:center;text-transform:uppercase;'>Base 2: <?php echo $_POST[base2]; ?></td>
+                                <td colspan="6" style='text-align:center;text-transform:uppercase;'>Base 1: <?php echo $_POST['base1']; ?></td>
+                                <td colspan="6" style='text-align:center;text-transform:uppercase;'>Base 2: <?php echo $_POST['base2']; ?></td>
                             </tr>
                             <tr class='titulos2' style='text-align:center;'>
                                 <td rowspan="2">Tabla</td>
@@ -337,7 +337,7 @@ titlepag();
                                 <td>Auto</td>
                             </tr>
                             <?php
-                            if ($_POST[base1] != "" && $_POST[base2] != "") {
+                            if ($_POST['base1'] != "" && $_POST['base2'] != "") {
                                 $ctad = count(is_array($camposdifb1 ?? null) ? $camposdifb1 : []);
                                 $iter = 'zebra1';
                                 $iter2 = 'zebra2';

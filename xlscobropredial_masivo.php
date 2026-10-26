@@ -15,7 +15,7 @@ require"comun.inc";
 			<td>Total Deuda</td>
 		</tr>
 	<?php
-$disc=count(is_array($_POST[dcodcatas] ?? null) ? $_POST[dcodcatas] : []);
+$disc=count(is_array($_POST['dcodcatas'] ?? null) ? $_POST['dcodcatas'] : []);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)
@@ -26,7 +26,7 @@ if($nuevo=="")
 $nuevo=1;
 }
 	
-if($_POST[dcodcatas][$v]!=$actual)
+if($_POST['dcodcatas'][$v]!=$actual)
 {
 
 $linkbd=conectar_bd();
@@ -34,7 +34,7 @@ $linkbd=conectar_bd();
 $direccion="";
 $tercero="";
 $ntercero="";
-$sqlr="select *from tesopredios where cedulacatastral='".$_POST[dcodcatas][$v]."' and estado='S'";
+$sqlr="select *from tesopredios where cedulacatastral='".$_POST['dcodcatas'][$v]."' and estado='S'";
 //echo $sqlr;
 $res=mysql_query($sqlr,$linkbd);
 while($row=mysql_fetch_row($res))
@@ -43,17 +43,17 @@ while($row=mysql_fetch_row($res))
   $tercero=$row[5];
   $ntercero=$row[6];
  }
-$actual=$_POST[dcodcatas][$v];
+$actual=$_POST['dcodcatas'][$v];
 $cont=$v;
 $igual=1;
 $totdeuda=0;
 	while($igual==1)
 	 {	
-	 if($_POST[dcodcatas][$v]==$_POST[dcodcatas][$cont])
+	 if($_POST['dcodcatas'][$v]==$_POST['dcodcatas'][$cont])
 	 {
 	 $totage=0;	 
-	$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
-	$totage=$_POST[dpredial][$cont]+$interes+$_POST[dimpuesto2][$cont]+$_POST[dinteres2][$cont]+$_POST[dimpuesto1][$cont];	
+	$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+	$totage=$_POST['dpredial'][$cont]+$interes+$_POST['dimpuesto2'][$cont]+$_POST['dinteres2'][$cont]+$_POST['dimpuesto1'][$cont];	
 	$cont+=1;
 	$totdeuda+=$totage;
 	 }
@@ -65,7 +65,7 @@ $totdeuda=0;
 	 
 if($totdeuda>=1000000){	 
 	echo'<tr>
-		<td>'.$_POST[dcodcatas][$v].'</td>
+		<td>'.$_POST['dcodcatas'][$v].'</td>
 		<td>'.$ntercero.'</td>
 		<td>'.$totdeuda.'</td>
 	</tr>';

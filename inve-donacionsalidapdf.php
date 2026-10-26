@@ -30,8 +30,8 @@
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
-			if($_POST[estadogn]=='N'){$estado="ACTO ADMINISTRATIVO ANULADO";}
-			elseif($_POST[estadogn]=='S'){$estado="ACTO ADMINISTRATIVO ASIGNADO";}
+			if($_POST['estadogn']=='N'){$estado="ACTO ADMINISTRATIVO ANULADO";}
+			elseif($_POST['estadogn']=='S'){$estado="ACTO ADMINISTRATIVO ASIGNADO";}
 			else{$estado='';}
 			$this->SetFont('helvetica','B',10);
 			$this->Cell(100,7,$estado,'T',0,'C',false,0,1); 
@@ -44,10 +44,10 @@
 			$this->Cell(37.8,30.7,'','L',0,'L');
 			$this->SetY(20);
 			$this->SetX(162.5);
-			$this->Cell(35,5," NUMERO: ".$_POST[codigo],0,0,'L');
+			$this->Cell(35,5," NUMERO: ".$_POST['codigo'],0,0,'L');
 			$this->SetY(27);
 			$this->SetX(162.5);
-			$this->Cell(35,5," FECHA: ".$_POST[fecha],0,0,'L');
+			$this->Cell(35,5," FECHA: ".$_POST['fecha'],0,0,'L');
 		}
 		public function Footer() 
 		{
@@ -105,17 +105,17 @@ EOD;
 	$pdf->SetFont('helvetica','',12);
 	$linkbd=conectar_bd();
 	$pdf->ln(5);
-	$fechaen = explode('-', $_POST[fecha]);
+	$fechaen = explode('-', $_POST['fecha']);
 	$pdf->Cell(30,4,"Señor(es):",0,1,'L',false,0,0,false,'T','C');
-	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ntercero]),0,1,'L',false,0,0,false,'T','C');
-	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[lugarfi]),0,1,'L',false,0,0,false,'T','C');
-	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ciudad]),0,1,'L',false,0,0,false,'T','C');
+	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ntercero']),0,1,'L',false,0,0,false,'T','C');
+	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['lugarfi']),0,1,'L',false,0,0,false,'T','C');
+	$pdf->Cell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ciudad']),0,1,'L',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$sqlr="SELECT representante,cedulareplegal FROM configbasica WHERE estado='S'";
 	$resp=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($resp);
 	$responsable=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[0]);
-	$infoinicio="Quién suscribe la presente, señor(a): $responsabl, Documento de Identidad Nº: $row[1] certifica que la ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ndonante])." expresa la voluntad de donar ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[motivo]).", de acuerdo al detalle siguiente:";
+	$infoinicio="Quién suscribe la presente, señor(a): $responsabl, Documento de Identidad Nº: $row[1] certifica que la ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ndonante'])." expresa la voluntad de donar ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['motivo']).", de acuerdo al detalle siguiente:";
 	$mesen=mesletras($fechaen[1]);
 	$pdf->MultiCell(190,4,$infoinicio,0,'L',false,1,'','',true,2,false,true,0,'M',false);
 	$pdf->ln(3);
@@ -127,13 +127,13 @@ EOD;
 	$pdf->Cell(30,4,"Cantidad",1,0,'C',false,0,0,false,'T','C');
 	$pdf->Cell(30,4,"Estado",1,1,'C',false,0,0,false,'T','C');
 	$con=0;
-	while ($con<count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []))
+	while ($con<count(is_array($_POST['agarticulo'] ?? null) ? $_POST['agarticulo'] : []))
 	{
 		$altura=6;
 		$altini=6;
 		$ancini=50;
 		$altaux=0;
-		$colst01=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[agnarticulo][$con]));
+		$colst01=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agnarticulo'][$con]));
 		if($colst01 > $ancini)
 		{
 			$cant_espacios = $colst01/$ancini;
@@ -144,25 +144,25 @@ EOD;
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->SetFont('times','',9);
-		if($_POST[agestado][$con]=='U'){$mdestado="Usado";}
+		if($_POST['agestado'][$con]=='U'){$mdestado="Usado";}
 		else{$mdestado="Nuevo";}
 		$pdf->Cell(8,$altura,($con+1),1,0,'L',true,0,0,false,'T','C');
-		$pdf->Cell(35,$altura,$_POST[agarticulo][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->MultiCell(52,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[agnarticulo][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(35,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[agunimedida][$con]),1,0,'L',true,0,0,false,'T','C');
-		$pdf->Cell(30,$altura,number_format((float)($_POST[agcantidad][$con] ?? 0),0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
+		$pdf->Cell(35,$altura,$_POST['agarticulo'][$con],1,0,'L',true,0,0,false,'T','C');
+		$pdf->MultiCell(52,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agnarticulo'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->Cell(35,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agunimedida'][$con]),1,0,'L',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,number_format((float)($_POST['agcantidad'][$con] ?? 0),0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(30,$altura,$mdestado,1,1,'L',true,0,0,false,'T','C');
 		$con++;
 	}
 	$pdf->ln(4);
 	$pdf->SetFont('helvetica','',12);
-	$valorletras= convertir($_POST[valort]);
+	$valorletras= convertir($_POST['valort']);
 	$infoadicional="El valor estimado total de la donación asciende a: $valorletras  PESOS M/CTE. ($_POST[valort])";
 	$pdf->MultiCell(190,4,$infoadicional,0,'L',false,1,'','',true,2,false,true,0,'M',false);
-	if($_POST[otdetalles]!="")
+	if($_POST['otdetalles']!="")
 	{
 		$pdf->ln(4);
-		$pdf->MultiCell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[otdetalles]),0,'L',false,1,'','',true,2,false,true,0,'M',false);
+		$pdf->MultiCell(190,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['otdetalles']),0,'L',false,1,'','',true,2,false,true,0,'M',false);
 		
 	}
 	$pdf->ln(7);
@@ -182,15 +182,15 @@ EOD;
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
-	while ($con<count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []))
+	while ($con<count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []))
 	{
 		$pdf->SetY($cony);
 		$pdf->SetX($conx);
 		$pdf->SetFont('helvetica','',10);
-		$pdf->Cell(88,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[agntercerop][$con]),'T',1,'C',false,0,0,false,'T','C');
+		$pdf->Cell(88,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agntercerop'][$con]),'T',1,'C',false,0,0,false,'T','C');
 		$pdf->SetX($conx);
 		$pdf->SetFont('helvetica','',9);
-		$pdf->Cell(88,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[agcargop][$con]),0,1,'C',false,0,0,false,'T','C');
+		$pdf->Cell(88,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agcargop'][$con]),0,1,'C',false,0,0,false,'T','C');
 		if($conx==10){$conx=100;}
 		else 
 		{

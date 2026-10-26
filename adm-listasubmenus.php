@@ -78,11 +78,11 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="adm-listasubmenus.php">
-		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST[var2]; ?>>
+		<input name="var2" id="var2" type="hidden" value=<?php echo $_POST['var2']; ?>>
 		<?php
 		$oculto = $_POST['oculto'];
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[oculto] == 2) {
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['oculto'] == 2) {
 			$sqlr = "delete * from opciones where id_opcion=''";
 			$resp = mysql_query($sqlr, $linkbd);
 			$cont = 0;
@@ -93,14 +93,14 @@ date_default_timezone_set("America/Bogota");
 				<td class="titulos" colspan="4">:: Lista Sub-menus Sistema SPID<input type="hidden" value="1" name="oculto2">
 				</td>
 				<td width="9%" class="cerrar"><a href="presu-principal.php">Cerrar</a></td>
-				<input name="oculto" type="hidden" value="1"><input name="var1" id="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" id="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 			<tr></tr>
 			<tr></tr>
 			<tr>
 				<td class="saludo1" style="width:5%">N&uacute;mero:</td>
 				<td>
-					<input name="numero" type="search" id="numero" value="<?php echo $_POST[numero] ?>" style='width:10%;' />
+					<input name="numero" type="search" id="numero" value="<?php echo $_POST['numero'] ?>" style='width:10%;' />
 
 				</td>
 			</tr>
@@ -108,7 +108,7 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<div class="subpantalla" style="height:66.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[numero] != "")
+			if ($_POST['numero'] != "")
 				$crit2 = " and pptocdp.consvigencia like '%$_POST[numero]%' ";
 			$linkbd = conectar_bd();
 			$sqlr = "select *from opciones order by id_opcion desc";

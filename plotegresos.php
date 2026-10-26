@@ -7,11 +7,11 @@
 	cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota"); 
-	$vig=$_GET[vig];
-	$anio=$_GET[anio];
-	$mes=$_GET[mes];
-	$mes0=$_GET[mes0];
-	$mes1=$_GET[mes1];
+	$vig=$_GET['vig'];
+	$anio=$_GET['anio'];
+	$mes=$_GET['mes'];
+	$mes0=$_GET['mes0'];
+	$mes1=$_GET['mes1'];
 	
 	
 	require_once ('jpgraph/src/jpgraph.php');

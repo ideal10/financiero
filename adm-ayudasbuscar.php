@@ -361,7 +361,7 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 			?>
 		</div>
 
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 	<div id="bgventanamodal2">
 		<div id="ventanamodal2">

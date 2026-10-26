@@ -62,11 +62,11 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="iddmod" id="iddmod" type="hidden" value="<?php echo $_POST[iddmod] ?>">
-		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST[ocumod] ?>">
+		<input name="iddmod" id="iddmod" type="hidden" value="<?php echo $_POST['iddmod'] ?>">
+		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST['ocumod'] ?>">
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
-			if ($_POST[ocumod] == '1') {
+			if ($_POST['ocumod'] == '1') {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE alertasdiarias SET estado='C' WHERE codigo='$_POST[iddmod]' ";
 				mysql_query($sqlr, $linkbd);
@@ -75,7 +75,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
-						if ($_POST[ocumod] == '2') {
+						if ($_POST['ocumod'] == '2') {
 							$linkbd = conectar_bd();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
 							mysql_query($sqlr, $linkbd);
@@ -85,14 +85,14 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				</script><?php
 						}
 						$oculto = $_POST['oculto'];
-						if ($_POST[oculto]) {
+						if ($_POST['oculto']) {
 							$linkbd = conectar_bd();
 							$crit1 = " ";
 							$hoy = date('Y-m-d');
-							if ($_POST[cdescripcio] != "") {
+							if ($_POST['cdescripcio'] != "") {
 								$crit1 = " AND descripcion LIKE '%$_POST[cdescripcio]%' ";
 							}
-							$sqlr = "SELECT * FROM alertasdiarias WHERE usuario='" . $_SESSION[cedulausu] . "' AND estado='A' AND fechaevento<'" . $hoy . "' " . $crit1 . " ORDER BY fechaevento ASC";
+							$sqlr = "SELECT * FROM alertasdiarias WHERE usuario='" . $_SESSION['cedulausu'] . "' AND estado='A' AND fechaevento<'" . $hoy . "' " . $crit1 . " ORDER BY fechaevento ASC";
 							$res = mysql_query($sqlr, $linkbd);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';

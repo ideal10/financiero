@@ -174,8 +174,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 20 * $totreg;
 	?>
 	<table>
@@ -195,7 +195,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
 				<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-				<input type="hidden" value="<?php echo $_POST[idr2] = $_GET[idr] ?>" name="idr2" id="idr2">
+				<input type="hidden" value="<?php echo $_POST['idr2'] = $_GET['idr'] ?>" name="idr2" id="idr2">
 			</td>
 		</tr>
 	</table>
@@ -203,24 +203,24 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 			$vigencia = date(Y);
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			if ($_GET[idr] != "") {
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			if ($_GET['idr'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 			}
 			$sqlr = "select MIN(CONVERT(id_trasladocab, SIGNED INTEGER)), MAX(CONVERT(id_trasladocab, SIGNED INTEGER)) from actitraslados ORDER BY id_trasladocab";
 			$res = mysql_query($sqlr, $linkbd);
 			$r = mysql_fetch_row($res);
-			$_POST[minimo] = $r[0];
-			$_POST[maximo] = $r[1];
+			$_POST['minimo'] = $r[0];
+			$_POST['maximo'] = $r[1];
 			$sqlr2 = "select id_trasladocab from actitraslados where id_traslado=$_GET[idr]";
 			$res2 = mysql_query($sqlr2, $linkbd);
 			$r2 = mysql_fetch_row($res2);
-			$_POST[idr] = $r2[0];
+			$_POST['idr'] = $r2[0];
 			$vigencia = $vigusu;
 			?>
 			<?php
 			//*********** cuenta origen va al credito y la destinnno al debito
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 				$linkbd = conectar_bd();
 			}
 			$sqlr2 = "select * from actitraslados, actitraslados_cab where actitraslados_cab.id_traslado_cab=actitraslados.id_trasladocab and actitraslados.id_traslado='$_POST[idr2]'";
@@ -262,11 +262,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)">
 								<img src="imagenes/next.png" title="siguiente" align="absmiddle">
 							</a>
-							<input name="cuentatraslado" type="hidden" size="5" value="<?php echo $_POST[cuentatraslado] ?>">
-							<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo" id="maximo">
-							<input type="hidden" value="<?php echo $_POST[minimo] ?>" name="minimo" id="minimo">
-							<input type="hidden" value="<?php echo $_POST[idr] ?>" name="idr1" id="idr1">
-							<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+							<input name="cuentatraslado" type="hidden" size="5" value="<?php echo $_POST['cuentatraslado'] ?>">
+							<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" id="maximo">
+							<input type="hidden" value="<?php echo $_POST['minimo'] ?>" name="minimo" id="minimo">
+							<input type="hidden" value="<?php echo $_POST['idr'] ?>" name="idr1" id="idr1">
+							<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 						</td>
 						<td class="saludo1">Fecha:</td>
 						<td>
@@ -280,7 +280,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						} else {
 							echo "<td ><center><input name='estado' type='text' value='REVERSADO' size='5' style='width:98%; background-color:#FF0000; color:white; text-align:center;' readonly ></center></td>";
 						}
-						$_POST[tipotras] = $row2[22];
+						$_POST['tipotras'] = $row2[22];
 						?>
 					</tr>
 					<tr>
@@ -289,17 +289,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					</tr>
 					<tr>
 						<td class="saludo1">Tipo Traslado</td>
-						<td><input type='text' name='tipotras' id='tipotras' value="<?php if ($_POST[tipotras] == '2') {
+						<td><input type='text' name='tipotras' id='tipotras' value="<?php if ($_POST['tipotras'] == '2') {
 																						echo "Externo";
 																					} else {
 																						echo "Interno";
 																					} ?>" size='30' readonly></td>
 						<?php
-						if ($_POST[tipotras] == 2) {
+						if ($_POST['tipotras'] == 2) {
 						?>
 							<td class="saludo1">Tipo Traslado</td>
 							<td>
-								<input type="text" name="tipotrasext" id="tipotrasext" value="<?php echo $_POST[tipotrasext] ?>" size="30" readonly>
+								<input type="text" name="tipotrasext" id="tipotrasext" value="<?php echo $_POST['tipotrasext'] ?>" size="30" readonly>
 							</td>
 						<?php
 						}
@@ -355,7 +355,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<td><input id="dispoactivo" name="dispoactivo" value="<?php echo $row[0] ?>" type="text" size="80" readonly></td>
 					</tr>
 					<?php
-					if ($_POST[tipotras] == 1) {
+					if ($_POST['tipotras'] == 1) {
 					?>
 						<tr>
 							<?php
@@ -372,7 +372,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							?>
 							<td class="saludo1">Dependencia Destino :</td>
 							<td><input id="area2" name="area2" value="<?php echo $row[0] ?>" type="text" size="80" readonly>
-								<input type="hidden" id="narea2" name="narea2" value="<?php echo $_POST[narea2] ?>">
+								<input type="hidden" id="narea2" name="narea2" value="<?php echo $_POST['narea2'] ?>">
 							</td>
 							<?php
 							$sql = "select nombre from actiubicacion where id_cc='$row2[11]'";
@@ -381,7 +381,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							?>
 							<td class="saludo1">Ubicacion Destino :</td>
 							<td><input id="ubicacion2" name="ubicacion2" value="<?php echo $row[0] ?>" type="text" size="30" readonly>
-								<input type="hidden" id="nubicacion2" name="nubicacion2" value="<?php echo $_POST[nubicacion2] ?>">
+								<input type="hidden" id="nubicacion2" name="nubicacion2" value="<?php echo $_POST['nubicacion2'] ?>">
 							</td>
 						</tr>
 						<tr>

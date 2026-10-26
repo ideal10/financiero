@@ -74,8 +74,8 @@
     $crit1=" ";
     $crit2=" ";
 
-    if ($_POST[normativa]!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
-    if ($_POST[catenormativa]!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
+    if ($_POST['normativa']!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
+    if ($_POST['catenormativa']!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
     $sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1.$crit2." ORDER BY id DESC";
     $resp = mysql_query($sqlr,$linkbd);
     $con=1;

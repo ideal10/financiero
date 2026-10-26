@@ -185,7 +185,7 @@ $pdf->ln(1);
 $pdf->cell(0.1);
 $pdf->SetFont('Helvetica','I',10);
 $con=0;
-//while ($con<<count($_POST[balan]))
+//while ($con<<count_safe($_POST['balan'] ?? null))
 while ($con<10){
     if ($con%2==0) {$pdf->SetFillColor(245,245,245); }
     else {$pdf->SetFillColor(255,255,255); }

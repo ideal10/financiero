@@ -112,9 +112,9 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
-	$vbusq = $_GET[vbusq];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
+	$vbusq = $_GET['vbusq'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -136,16 +136,16 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_GET[idter] != "") {
+		if ($_GET['idter'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idter];</script>";
 		}
 		$sqlr = "select * from  terceros ORDER BY id_tercero DESC";
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[maximo] = $r[0];
-		if ($_POST[oculto] == "") {
-			if ($_POST[codrec] != "" || $_GET[idter] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['maximo'] = $r[0];
+		if ($_POST['oculto'] == "") {
+			if ($_POST['codrec'] != "" || $_GET['idter'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "select *from terceros where id_tercero='$_POST[codrec]'";
 				} else {
 					$sqlr = "select *from terceros where id_tercero ='$_GET[idter]'";
@@ -155,43 +155,43 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 			}
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[idtercero] = $row[0];
+			$_POST['idtercero'] = $row[0];
 		}
 
-		if (($_POST[oculto] != "2") && ($_POST[oculto] != "7")) {
+		if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "7")) {
 			$sqlr = "select *from terceros where id_tercero=$_POST[idtercero]";
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
-				$_POST[idtercero] = $row[0];
-				$_POST[nombre1] = $row[1];
-				$_POST[nombre2] = $row[2];
-				$_POST[apellido1] = $row[3];
-				$_POST[apellido2] = $row[4];
-				$_POST[razonsocial] = $row[5];
-				$_POST[direccion] = $row[6];
-				$_POST[telefono] = $row[7];
-				$_POST[celular] = $row[8];
-				$_POST[email] = $row[9];
-				$_POST[web] = $row[10];
-				$_POST[tipodoc] = $row[11];
-				$_POST[documento] = $row[12];
-				$_POST[codver] = $row[13];
-				$_POST[dpto] = $row[14];
-				$_POST[mnpio] = $row[15];
-				$_POST[persona] = $row[16];
-				$_POST[regimen] = $row[17];
-				$_POST[contribuyente] = $row[18];
-				$_POST[proveedor] = $row[19];
-				$_POST[empleado] = $row[20];
-				$_POST[estado] = $row[21];
-				if ($_POST[proveedor] != 1 && $_POST[empleado] != 1 && $_POST[estado] != 1) {
-					$_POST[particular] = 1;
+				$_POST['idtercero'] = $row[0];
+				$_POST['nombre1'] = $row[1];
+				$_POST['nombre2'] = $row[2];
+				$_POST['apellido1'] = $row[3];
+				$_POST['apellido2'] = $row[4];
+				$_POST['razonsocial'] = $row[5];
+				$_POST['direccion'] = $row[6];
+				$_POST['telefono'] = $row[7];
+				$_POST['celular'] = $row[8];
+				$_POST['email'] = $row[9];
+				$_POST['web'] = $row[10];
+				$_POST['tipodoc'] = $row[11];
+				$_POST['documento'] = $row[12];
+				$_POST['codver'] = $row[13];
+				$_POST['dpto'] = $row[14];
+				$_POST['mnpio'] = $row[15];
+				$_POST['persona'] = $row[16];
+				$_POST['regimen'] = $row[17];
+				$_POST['contribuyente'] = $row[18];
+				$_POST['proveedor'] = $row[19];
+				$_POST['empleado'] = $row[20];
+				$_POST['estado'] = $row[21];
+				if ($_POST['proveedor'] != 1 && $_POST['empleado'] != 1 && $_POST['estado'] != 1) {
+					$_POST['particular'] = 1;
 				}
 			}
 		}
 
 		//NEXT
-		if ($_POST[apellido1] != "") {
+		if ($_POST['apellido1'] != "") {
 			$sqln = "select *from terceros where apellido1 > '$_POST[apellido1]' ORDER BY apellido1 ASC LIMIT 1";
 			$resn = mysql_query($sqln, $linkbd);
 			$row = mysql_fetch_row($resn);
@@ -203,7 +203,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 			$next = $row[0];
 		}
 		//PREV
-		if ($_POST[apellido1] != "") {
+		if ($_POST['apellido1'] != "") {
 			$sqlp = "select *from terceros where apellido1 < '$_POST[apellido1]' ORDER BY  apellido1 DESC LIMIT 1";
 			$resp = mysql_query($sqlp, $linkbd);
 			$row = mysql_fetch_row($resp);
@@ -229,7 +229,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 						$sqlr = "Select * from personas where estado='1'";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[persona]) {
+							if ($row[0] == $_POST['persona']) {
 								echo "<option value=$row[0] SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[1]</option>";
@@ -245,7 +245,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 						$sqlr = "Select * from regimen where estado='1' order by id_regimen";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[regimen]) {
+							if ($row[0] == $_POST['regimen']) {
 								echo "<option value=$row[0] SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[1]</option>";
@@ -263,7 +263,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 						$sqlr = "Select docindentidad.id_tipodocid,docindentidad.nombre from  docindentidad, documentopersona where docindentidad.estado='1' and documentopersona.persona=$_POST[persona] and documentopersona.tipodoc=docindentidad.id_tipodocid";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[tipodoc]) {
+							if ($row[0] == $_POST['tipodoc']) {
 								echo "<option value=$row[0] SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[1]</option>";
@@ -275,41 +275,41 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 				<td class="saludo1">.: Documento:</td>
 				<td>
 					<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="documento" id="documento" onBlur="codigover()" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[documento] ?>" style="width:50%" readonly />&nbsp;-&nbsp;<input type="text" name="codver" id="codver" size="1" maxlength="1" value="<?php echo $_POST[codver] ?>" readonly />
+					<input type="text" name="documento" id="documento" onBlur="codigover()" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['documento'] ?>" style="width:50%" readonly />&nbsp;-&nbsp;<input type="text" name="codver" id="codver" size="1" maxlength="1" value="<?php echo $_POST['codver'] ?>" readonly />
 					<a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Primer Apellido:</td>
-				<td><input id="apellido1" name="apellido1" type="text" value="<?php echo $_POST[apellido1] ?>" style='width:98%'></td>
+				<td><input id="apellido1" name="apellido1" type="text" value="<?php echo $_POST['apellido1'] ?>" style='width:98%'></td>
 				<td class="saludo1">.: Segundo Apellido</td>
-				<td><input id="apellido2" name="apellido2" type="text" value="<?php echo $_POST[apellido2] ?>" style='width:98%'></td>
+				<td><input id="apellido2" name="apellido2" type="text" value="<?php echo $_POST['apellido2'] ?>" style='width:98%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Primer Nombre:</td>
-				<td><input id="nombre1" name="nombre1" type="text" value="<?php echo $_POST[nombre1] ?>"></td>
+				<td><input id="nombre1" name="nombre1" type="text" value="<?php echo $_POST['nombre1'] ?>"></td>
 				<td class="saludo1">.: Segundo Nombre:</td>
-				<td><input id="nombre2" name="nombre2" type="text" value="<?php echo $_POST[nombre2] ?>"></td>
+				<td><input id="nombre2" name="nombre2" type="text" value="<?php echo $_POST['nombre2'] ?>"></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Razon Social:</td>
-				<td><input name="razonsocial" id="razonsocial" type="text" value="<?php echo $_POST[razonsocial] ?>" style='width:98%'></td>
+				<td><input name="razonsocial" id="razonsocial" type="text" value="<?php echo $_POST['razonsocial'] ?>" style='width:98%'></td>
 				<td class="saludo1">.: Direccion: </td>
-				<td><input name="direccion" id="direccion" type="text" value="<?php echo $_POST[direccion] ?>" style='width:98%'></td>
+				<td><input name="direccion" id="direccion" type="text" value="<?php echo $_POST['direccion'] ?>" style='width:98%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Telefono:</td>
-				<td><input name="telefono" id="telefono" type="text" value="<?php echo $_POST[telefono] ?>" style='width:98%'></td>
+				<td><input name="telefono" id="telefono" type="text" value="<?php echo $_POST['telefono'] ?>" style='width:98%'></td>
 				<td class="saludo1">.: Celular:</td>
-				<td><input name="celular" id="celular" type="text" value="<?php echo $_POST[celular] ?>" style='width:98%'></td>
+				<td><input name="celular" id="celular" type="text" value="<?php echo $_POST['celular'] ?>" style='width:98%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: E-mail:</td>
-				<td><input name="email" id="email" type="text" value="<?php echo $_POST[email] ?>" style='width:98%'></td>
+				<td><input name="email" id="email" type="text" value="<?php echo $_POST['email'] ?>" style='width:98%'></td>
 				<td class="saludo1">.: Pagina Web:</td>
-				<td><input name="web" id="web" type="text" value="<?php echo $_POST[web] ?>" style='width:98%'></td>
+				<td><input name="web" id="web" type="text" value="<?php echo $_POST['web'] ?>" style='width:98%'></td>
 			</tr>
 			<tr>
 				<td class="saludo1">.: Dpto:</td>
@@ -320,7 +320,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 						$sqlr = "Select * from danedpto order by nombredpto";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[1] == $_POST[dpto]) {
+							if ($row[1] == $_POST['dpto']) {
 								echo "<option value=$row[1] SELECTED>$row[2]</option>";
 							} else {
 								echo "<option value=$row[1]>$row[2]</option>";
@@ -338,7 +338,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 						$sqlr = "Select * from danemnpio where  danemnpio.danedpto='$_POST[dpto]' order by nom_mnpio";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[2] == $_POST[mnpio]) {
+							if ($row[2] == $_POST['mnpio']) {
 								echo "<option value=$row[2] SELECTED>$row[3]</option>";
 							} else {
 								echo "<option value=$row[2]>$row[3]</option>";
@@ -351,17 +351,17 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 			<tr>
 				<td class="saludo1">.: Tipo Tercero:</td>
 				<td colspan="2">
-					:: Contribuyente:<input type="checkbox" class="defaultcheckbox" name="contribuyente" id="contribuyente" value="<?php echo $_POST[contribuyente]; ?>" onClick="cambiocheckbox2('contribuyente','particular');">
-					:: Proveedor:<input type="checkbox" class="defaultcheckbox" name="proveedor" id="proveedor" value="<?php echo $_POST[proveedor]; ?>" onClick="cambiocheckbox2('proveedor','particular');">
-					:: Empleado:<input type="checkbox" class="defaultcheckbox" name="empleado" id="empleado" value="<?php echo $_POST[empleado]; ?>" onClick="cambiocheckbox2('empleado','particular');">
-					:: Particular:<input type="checkbox" class="defaultcheckbox" name="particular" id="particular" value="<?php echo $_POST[particular]; ?>" onClick="cambiocheckbox2('particular','contribuyente-proveedor-empleado');">
+					:: Contribuyente:<input type="checkbox" class="defaultcheckbox" name="contribuyente" id="contribuyente" value="<?php echo $_POST['contribuyente']; ?>" onClick="cambiocheckbox2('contribuyente','particular');">
+					:: Proveedor:<input type="checkbox" class="defaultcheckbox" name="proveedor" id="proveedor" value="<?php echo $_POST['proveedor']; ?>" onClick="cambiocheckbox2('proveedor','particular');">
+					:: Empleado:<input type="checkbox" class="defaultcheckbox" name="empleado" id="empleado" value="<?php echo $_POST['empleado']; ?>" onClick="cambiocheckbox2('empleado','particular');">
+					:: Particular:<input type="checkbox" class="defaultcheckbox" name="particular" id="particular" value="<?php echo $_POST['particular']; ?>" onClick="cambiocheckbox2('particular','contribuyente-proveedor-empleado');">
 				</td>
 				<td>:: Estado:
 					<select name="estado">
-						<option value="S" <?php if ($_POST[estado] == 'S') {
+						<option value="S" <?php if ($_POST['estado'] == 'S') {
 												echo "SELECTED";
 											} ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') {
+						<option value="N" <?php if ($_POST['estado'] == 'N') {
 												echo "SELECTED";
 											} ?>>NO</option>
 					</select>
@@ -369,21 +369,21 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 			</tr>
 		</table>
 		<input name="oculto" id="oculto" type="hidden" value="1">
-		<input name="idtercero" id="idtercero" type="hidden" value="<?php echo $_POST[idtercero]; ?>">
+		<input name="idtercero" id="idtercero" type="hidden" value="<?php echo $_POST['idtercero']; ?>">
 		<?php
-		if ($_POST[contribuyente] == "1") {
+		if ($_POST['contribuyente'] == "1") {
 			echo "<script>document.getElementById('contribuyente').checked=true;</script>";
 		}
-		if ($_POST[proveedor] == "1") {
+		if ($_POST['proveedor'] == "1") {
 			echo "<script>document.getElementById('proveedor').checked=true;</script>";
 		}
-		if ($_POST[empleado] == "1") {
+		if ($_POST['empleado'] == "1") {
 			echo "<script>document.getElementById('empleado').checked=true;</script>";
 		}
-		if ($_POST[particular] == "1") {
+		if ($_POST['particular'] == "1") {
 			echo "<script>document.getElementById('particular').checked=true;</script>";
 		}
-		$valor = $_POST[persona];
+		$valor = $_POST['persona'];
 		switch ($valor) {
 			case '1':
 				echo "
@@ -411,7 +411,7 @@ $filtro = "'" . $_GET['vbusq'] . "'";
 								</script>";
 				break;
 		}
-		if ($_POST[oculto] == '2') {
+		if ($_POST['oculto'] == '2') {
 			$nr = "1";
 			$sqlr = "update terceros set nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]',celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]',codver='$_POST[codver]',depto='$_POST[dpto]', mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]', empleado='$_POST[empleado]',estado='$_POST[estado]' where id_tercero=$_POST[idtercero]";
 			if (!mysql_query($sqlr, $linkbd)) {

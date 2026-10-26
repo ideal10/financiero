@@ -23,7 +23,7 @@ while($row=mysql_fetch_row($res))
   $nit=$row[0];
   $rs=$row[1];
  }
-  $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+  $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	  //Parte Izquierda
     $this->Image('imagenes/eng.jpg',23,10,25,25);
 	$this->SetFont('Arial','B',10);
@@ -47,13 +47,13 @@ while($row=mysql_fetch_row($res))
     $this->SetFont('Arial','B',10);
 	$this->SetY(25);
     $this->Cell(54);
-	$this->Cell(200,5,'PERIODO: '.$_POST[periodonom1].'   VIGENCIA:'.$vigusu,0,0,'C');
+	$this->Cell(200,5,'PERIODO: '.$_POST['periodonom1'].'   VIGENCIA:'.$vigusu,0,0,'C');
 	$this->SetY(31);
     $this->Cell(54);
-	$this->Cell(200,5,'ORDENADO POR: '.$_POST[orden],0,0,'C');
+	$this->Cell(200,5,'ORDENADO POR: '.$_POST['orden'],0,0,'C');
 
 //********************************************************************************************************************************
-	switch($_POST[orden])
+	switch($_POST['orden'])
 	 {
 		 case 1:
 	$this->line(10.1,42,269,42);
@@ -116,11 +116,11 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(50);   
 $con=0;
 
-switch($_POST[orden])
+switch($_POST['orden'])
  {
 	case 1:
 //while ($con<15)
-	while ($con<count(is_array($_POST[tipocomps] ?? null) ? $_POST[tipocomps] : []))
+	while ($con<count(is_array($_POST['tipocomps'] ?? null) ? $_POST['tipocomps'] : []))
 	{	
 	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
@@ -129,13 +129,13 @@ switch($_POST[orden])
 	{$pdf->SetFillColor(245,245,245);
 	}	
    // $pdf->Cell(15,4,''.$_POST[fechas][$con],0,0,'L',1);//descrip
-    $pdf->Cell(55,4,substr(''.$_POST[tipocomps][$con].'-'.$_POST[ncomps][$con],0,50),0,0,'L',1);//descrip
-	$pdf->Cell(70,4,$_POST[terceros][$con].' '.$_POST[nterceros][$con],0,0,'L',1);//descrip
-	$pdf->Cell(8,4,''.$_POST[ccs][$con],0,0,'R',1);//descrip
-    $pdf->Cell(50,4,$_POST[cuentas][$con].' '.$_POST[ncuentas][$con],0,0,'L',1);//descrip
-    $pdf->Cell(35,4,''.substr($_POST[detalles][$con],0,40),0,0,'L',1);//descrip
-    $pdf->Cell(20,4,''.number_format((float)($_POST[debitos][$con] ?? 0),2),0,0,'R',1);//descrip
-  $pdf->Cell(20,4,''.number_format((float)($_POST[creditos][$con] ?? 0),2),0,0,'R',1);
+    $pdf->Cell(55,4,substr(''.$_POST['tipocomps'][$con].'-'.$_POST['ncomps'][$con],0,50),0,0,'L',1);//descrip
+	$pdf->Cell(70,4,$_POST['terceros'][$con].' '.$_POST['nterceros'][$con],0,0,'L',1);//descrip
+	$pdf->Cell(8,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
+    $pdf->Cell(50,4,$_POST['cuentas'][$con].' '.$_POST['ncuentas'][$con],0,0,'L',1);//descrip
+    $pdf->Cell(35,4,''.substr($_POST['detalles'][$con],0,40),0,0,'L',1);//descrip
+    $pdf->Cell(20,4,''.number_format((float)($_POST['debitos'][$con] ?? 0),2),0,0,'R',1);//descrip
+  $pdf->Cell(20,4,''.number_format((float)($_POST['creditos'][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 $con=$con+1;
 	}
@@ -144,10 +144,10 @@ $con=$con+1;
 	$pdf->ln(6);	
 $pdf->SetFont('Times','B',10);
 $pdf->Cell(141,5,'Total','T',0,'R');
-$pdf->Cell(30,5,''.number_format((float)($_POST[totiniciales] ?? 0),2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format((float)($_POST[sumadebitos] ?? 0),2,".",","),'T',0,'R');
-$pdf->Cell(25,5,''.number_format((float)($_POST[sumacreditos] ?? 0),2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format((float)($_POST[totnuevosaldos] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(30,5,''.number_format((float)($_POST['totiniciales'] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST['sumadebitos'] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(25,5,''.number_format((float)($_POST['sumacreditos'] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST['totnuevosaldos'] ?? 0),2,".",","),'T',0,'R');
 
 $pdf->Output();
 ?> 

@@ -112,12 +112,12 @@ date_default_timezone_set("America/Bogota");
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>" />
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>" />
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 
-			if ($_POST[oculto] == 3) {
-				$_POST[oculto] = 2;
+			if ($_POST['oculto'] == 3) {
+				$_POST['oculto'] = 2;
 				$sqlr = "SELECT diasplazo FROM servparametros";
 				$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
 				$diaplazo = $row[0];
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 						$restr = mysql_query($sqlrtr, $linkbd);
 						$rowtr = mysql_fetch_row($restr);
 						$tasapre = $rowtr[0];
-						$predial = round($base * ($rowtr[0] / 1000) - $base * ($rowtr[0] / 1000) * ($_POST[deduccion] / 100), 2);
+						$predial = round($base * ($rowtr[0] / 1000) - $base * ($rowtr[0] / 1000) * ($_POST['deduccion'] / 100), 2);
 
 						echo "$row[0]- $row[6] - $predial</br>";
 					}

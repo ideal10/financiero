@@ -84,7 +84,7 @@
 	->setCellValue('V2', 'SALDO');
 	
 	$i=3;
-	//echo count($_POST[codigo])."holaaa";
+	//echo count_safe($_POST['codigo'] ?? null)."holaaa";
 	$crit = '';
 	$critBienesTransportables = '';
     if($_POST['unidadEjecutora'] != ''){

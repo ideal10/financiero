@@ -113,52 +113,52 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select MAX(RIGHT(codigo,2)) from srvmovimientos where tipom='$_POST[tipom]' order by codigo Desc";
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);
-		$_POST[numero] = $row[0] + 1;
-		$_POST[numrev] = $row[0] + 1;
+		$_POST['numero'] = $row[0] + 1;
+		$_POST['numrev'] = $row[0] + 1;
 
-		if (strlen($_POST[numero]) == 1) {
-			$_POST[numero] = '0' . $_POST[numero];
-			$_POST[numrev] = '0' . $_POST[numrev];
+		if (strlen($_POST['numero']) == 1) {
+			$_POST['numero'] = '0' . $_POST['numero'];
+			$_POST['numrev'] = '0' . $_POST['numrev'];
 		}
 
 		//echo "oc".$_POST[oculto];
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[vigencia] = $vigencia;
-			$_POST[valoradicion] = 0;
-			$_POST[valorreduccion] = 0;
-			$_POST[valortraslados] = 0;
-			$_POST[valor] = 0;
+			$_POST['fecha'] = $fec;
+			$_POST['vigencia'] = $vigencia;
+			$_POST['valoradicion'] = 0;
+			$_POST['valorreduccion'] = 0;
+			$_POST['valortraslados'] = 0;
+			$_POST['valor'] = 0;
 			$sqlr = "select MAX(RIGHT(codigo,2)) from srvmovimientos where tipom='1' order by codigo Desc";
 			//echo $sqlr;
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[numero] = $row[0] + 1;
-			$_POST[numrev] = $row[0] + 1;
-			if (strlen($_POST[numero]) == 1) {
-				$_POST[numero] = '0' . $_POST[numero];
-				$_POST[numrev] = '0' . $_POST[numrev];
+			$_POST['numero'] = $row[0] + 1;
+			$_POST['numrev'] = $row[0] + 1;
+			if (strlen($_POST['numero']) == 1) {
+				$_POST['numero'] = '0' . $_POST['numero'];
+				$_POST['numrev'] = '0' . $_POST['numrev'];
 			}
 		}
 		?>
 
 		<?php //**** busca cuenta
-		if ($_POST[bc] == '1') {
-			$nresul = buscacuenta($_POST[cuenta]);
+		if ($_POST['bc'] == '1') {
+			$nresul = buscacuenta($_POST['cuenta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		//**** busca centro costo
-		if ($_POST[bcc] == '1') {
-			$nresul = buscacentro($_POST[cc]);
+		if ($_POST['bcc'] == '1') {
+			$nresul = buscacentro($_POST['cc']);
 			if ($nresul != '') {
-				$_POST[ncc] = $nresul;
+				$_POST['ncc'] = $nresul;
 			} else {
-				$_POST[ncc] = "";
+				$_POST['ncc'] = "";
 			}
 		}
 		?>
@@ -170,33 +170,33 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Tipo Mov.:</td>
 				<td><select name="tipom" onChange="validar()">
-						<option value="1" <?php if ($_POST[tipom] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
-						<option value="2" <?php if ($_POST[tipom] == '2') echo "SELECTED"; ?>>2 - Salida</option>
+						<option value="1" <?php if ($_POST['tipom'] == '1') echo "SELECTED"; ?>>1 - Entrada</option>
+						<option value="2" <?php if ($_POST['tipom'] == '2') echo "SELECTED"; ?>>2 - Salida</option>
 					</select> </td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
-				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST[tipom] == "") echo 1;
-																											else echo $_POST[tipom]; ?>" readonly=readonly></td>
+				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST['tipom'] == "") echo 1;
+																											else echo $_POST['tipom']; ?>" readonly=readonly></td>
 
 				<td class="saludo1">Codigo:</td>
 				<td valign="middle"><input type="text" id="numero" name="numero" size="10" onKeyPress="javascript:return solonumeros(event)"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly=readonly></td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero'] ?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly=readonly></td>
 				<td width="119" class="saludo1">Nombre:</td>
 				<td valign="middle"><input type="text" id="nombre" name="nombre" size="80"
-						onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onkeydown="rever()" onChange="rever()"> </td>
+						onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre'] ?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onkeydown="rever()" onChange="rever()"> </td>
 			</tr>
 			<tr>
 				<td></td>
 				<td></td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
-				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST[tipom] == "") echo 3;
-																											else echo $_POST[tipom] + 2; ?>" readonly=readonly></td>
+				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST['tipom'] == "") echo 3;
+																											else echo $_POST['tipom'] + 2; ?>" readonly=readonly></td>
 
 				<td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
-				<td valign="middle"><input type="text" id="numrev" name="numrev" size="10" value="<?php echo $_POST[numrev] ?>" readonly=readonly></td>
+				<td valign="middle"><input type="text" id="numrev" name="numrev" size="10" value="<?php echo $_POST['numrev'] ?>" readonly=readonly></td>
 
 				<td width="119" class="saludo1">Nombre Reversi&oacute;n:</td>
 				<td valign="middle"><input type="text" id="nomrev" name="nomrev" size="80"
-						value="<?php echo $_POST[nomrev] ?>" readonly=readonly> </td>
+						value="<?php echo $_POST['nomrev'] ?>" readonly=readonly> </td>
 
 			</tr>
 		</table>
@@ -204,16 +204,16 @@ date_default_timezone_set("America/Bogota");
 	</form>
 	<?php
 	//********** GUARDAR EL COMPROBANTE ***********
-	if ($_POST[oculto] == '2') {
+	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_bd();
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "insert into srvmovimientos (codigo,tipom,nombre,estado) values ('$_POST[numero]','$_POST[tipom]','$_POST[nombre]','S')";
 		if (!mysql_query($sqlr, $linkbd)) {
 			echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 		} else {
-			$sqlr = "insert into srvmovimientos (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . ($_POST[tipom] + 2) . "','$_POST[nombre]','S')";
+			$sqlr = "insert into srvmovimientos (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . ($_POST['tipom'] + 2) . "','$_POST[nombre]','S')";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 			} else {

@@ -54,7 +54,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'PERIODO: '.$_POST[fechaini].' al '.$_POST[fechafin],'T','L');
+	$this->multiCell(110.7,7,'PERIODO: '.$_POST['fechaini'].' al '.$_POST['fechafin'],'T','L');
 	
 	$this->SetY(27);
     $this->Cell(161.1);
@@ -66,7 +66,7 @@ while($row=mysql_fetch_row($res))
 	
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[vigencia],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['vigencia'],'0',0,'C');
 	
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -160,7 +160,7 @@ $pdf->SetFont('Arial','',10);
 			 $pdf->ln(5); 
 			 $suming=0;
 			 	$pdf->SetFont('Arial','',8);
- for($x=0;$x<count(is_array($_POST[vigencias] ?? null) ? $_POST[vigencias] : []);$x++)
+ for($x=0;$x<count(is_array($_POST['vigencias'] ?? null) ? $_POST['vigencias'] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -168,12 +168,12 @@ $pdf->SetFont('Arial','',10);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-		$pdf->Cell(22,4,''.$_POST[vigencias][$x],'',0,'C',1);
-		$pdf->Cell(12,4,''.$_POST[cdps][$x],'',0,'C',1);
-		$pdf->Cell(90,4,''.substr($_POST[objetos][$x],0,70),'',0,'L',1);
-		$pdf->Cell(35,4,''.$_POST[valores][$x],'',0,'R',1);
-		$pdf->Cell(25,4,''.$_POST[fechas][$x],'',0,'C',1);
-		$pdf->Cell(10,4,''.$_POST[estados][$x],'',1,'C',1);		
+		$pdf->Cell(22,4,''.$_POST['vigencias'][$x],'',0,'C',1);
+		$pdf->Cell(12,4,''.$_POST['cdps'][$x],'',0,'C',1);
+		$pdf->Cell(90,4,''.substr($_POST['objetos'][$x],0,70),'',0,'L',1);
+		$pdf->Cell(35,4,''.$_POST['valores'][$x],'',0,'R',1);
+		$pdf->Cell(25,4,''.$_POST['fechas'][$x],'',0,'C',1);
+		$pdf->Cell(10,4,''.$_POST['estados'][$x],'',1,'C',1);		
 		$con=$con+1;
 	}
 	 $pdf->SetFillColor(245,245,245);

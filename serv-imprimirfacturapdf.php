@@ -50,24 +50,24 @@
 	$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
 	$diaplazo=$row[0];
 	$observaciones=$row[1];
-	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", $_POST[fecha] ?? "", $fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", $_POST['fecha'] ?? "", $fecha);
 	$fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$fechapagop=$fechaimp+($diaplazo*24*60*60);
-	$nfactura=$_POST[idfactura];
-	$totalpago=$_POST[totalrec];
-	$estadofac=$_POST[estadofac];
-	$ruta=$_POST[rutafa];
-	$cedcatastral=$_POST[codcat];
-	$codsuscriptor=$_POST[codusu];
-	$ciclo=$_POST[cortefac];
-	$nomsuscriptor=$_POST[nomusu];
-	$direccion=$_POST[direcc];
-	$barrio=$_POST[barriofa];
-	$uso=strtoupper($_POST[usofac]);
-	$estrato=$_POST[estfac];
+	$nfactura=$_POST['idfactura'];
+	$totalpago=$_POST['totalrec'];
+	$estadofac=$_POST['estadofac'];
+	$ruta=$_POST['rutafa'];
+	$cedcatastral=$_POST['codcat'];
+	$codsuscriptor=$_POST['codusu'];
+	$ciclo=$_POST['cortefac'];
+	$nomsuscriptor=$_POST['nomusu'];
+	$direccion=$_POST['direcc'];
+	$barrio=$_POST['barriofa'];
+	$uso=strtoupper($_POST['usofac']);
+	$estrato=$_POST['estfac'];
 	$nmedidor="";
-	$vmes=$_POST[mesini];
-	$vmesf=$_POST[mesfin];
+	$vmes=$_POST['mesini'];
+	$vmesf=$_POST['mesfin'];
 	$lecactual="";//Ingresar Lectura Actual
 	$lecanterior="";//Ingresar Lectura Anteriror
 	$consumo=$lecactual-$lecanterior;//Ingresar El Consumo
@@ -80,16 +80,16 @@
 	$u6consumo6="";//Ultimo Seis consumos, Consumo 6
 	$promediocom=(($u6consumo1+$u6consumo2+$u6consumo3+$u6consumo4+$u6consumo5+$u6consumo6)/6);
 	$pageen="CAJA";//PAGUESE EN 
-	$fecimpresion=date('d-m-Y',strtotime($_POST[fecha]));//Ingresar Fecha de Impresion
+	$fecimpresion=date('d-m-Y',strtotime($_POST['fecha']));//Ingresar Fecha de Impresion
 	$fecpagoopt=date("d-m-Y",$fechapagop);//Ingresar Fecha de Pago Oportuno
 	$pagorecargo=date("d-m-Y",$fechapagop);//Ingresar Pago con Recargo
-	$sumafactura=$_POST[totaltarifa];
-	$sumasubsidios=$_POST[totalsub];
-	$totaldeudant=$_POST[totalsald];
-	$totalsobrecos=$_POST[totalcontr];
+	$sumafactura=$_POST['totaltarifa'];
+	$sumasubsidios=$_POST['totalsub'];
+	$totaldeudant=$_POST['totalsald'];
+	$totalsobrecos=$_POST['totalcontr'];
 	//echo "$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos";
 	//$totalpagor=$sumafactura-$sumasubsidios+$totaldeudant+$totalsobrecos;//Ingresar Total a Pagar con Recargo
-	$totalpagor=$_POST[totalrec];
+	$totalpagor=$_POST['totalrec'];
 	$sqlr="SELECT codigo,codini,cuenta,tipocuenta,codbanco,cheques FROM codigosbarras WHERE estado='S' AND tipo='03'";
 	$res=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($res);
@@ -223,24 +223,24 @@
 	$saltoy=1;
 	//otros cobros
 	$totalsubsidios=$totalotros=0;
-	for($con=0;$con<count(is_array($_POST[varcodigos] ?? null) ? $_POST[varcodigos] : []);$con++)
+	for($con=0;$con<count(is_array($_POST['varcodigos'] ?? null) ? $_POST['varcodigos'] : []);$con++)
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);
-		$pdf->Cell(14,0,"".$_POST[varcodigos][$con],0,0,'L',false,0,0,false,'T','C');
-		$pdf->Cell(42,0,$_POST[varconceptos][$con],0,0,'L',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format((float)($_POST[vartarifas][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format((float)($_POST[varsubsidios][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format((float)($_POST[varcontribuciones][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format((float)($_POST[varvaloresreales][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$totalsubsidios+=$_POST[varsubsidios][$con];
-		$totalotros+=$_POST[varcontribuciones][$con];
+		$pdf->Cell(14,0,"".$_POST['varcodigos'][$con],0,0,'L',false,0,0,false,'T','C');
+		$pdf->Cell(42,0,$_POST['varconceptos'][$con],0,0,'L',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST['vartarifas'][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST['varsubsidios'][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST['varcontribuciones'][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST['varvaloresreales'][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$totalsubsidios+=$_POST['varsubsidios'][$con];
+		$totalotros+=$_POST['varcontribuciones'][$con];
 		$saltoy=$saltoy+3.5;
-		switch ($_POST[varcodigos][$con]) 
+		switch ($_POST['varcodigos'][$con]) 
 		{
-			case "01": $totalacueducto=$_POST[vartarifas][$con];break;
-			case "02": $totalalcanta=$_POST[vartarifas][$con];break;
-			case "03": $totalaseo=$_POST[vartarifas][$con];break;
+			case "01": $totalacueducto=$_POST['vartarifas'][$con];break;
+			case "02": $totalalcanta=$_POST['vartarifas'][$con];break;
+			case "03": $totalaseo=$_POST['vartarifas'][$con];break;
 		}
 	}  
 	//if($intereses>0){$totalotros=$intereses;}

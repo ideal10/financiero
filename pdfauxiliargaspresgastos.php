@@ -31,13 +31,13 @@ class MYPDF extends TCPDF {
 		$this->Cell(270,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha2'] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'AUXILIAR CUENTA PRESUPUESTAL DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		$this->SetY(20);
-		$this->Cell(270,20,$_POST[cuenta].' - '.trim($_POST[ncuenta]),0,0,'C'); 
+		$this->Cell(270,20,$_POST['cuenta'].' - '.trim($_POST['ncuenta']),0,0,'C'); 
 		//encabezado ppto
 		$this->SetFont('dejavusans','',6);
 		$this->RoundedRect(10, 36, 280, 8, 1.2, '1111', '');
@@ -76,23 +76,23 @@ $con=0;
 $control=52;
 $ct=2;
 $total=0;	
-while ($con<count(is_array($_POST[tipocomp] ?? null) ? $_POST[tipocomp] : []))
+while ($con<count(is_array($_POST['tipocomp'] ?? null) ? $_POST['tipocomp'] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
     else
 	{$pdf->SetFillColor(245,245,245);
 	}	
-    $pdf->Cell(30,4,''.$_POST[fecha1][$con],0,0,'L',1);
-    $pdf->Cell(50,4,substr(''.$_POST[tipocomp][$con],0,50),0,0,'L',1);
-	$pdf->Cell(20,4,''.$_POST[numcomp][$con],0,0,'L',1);
-	$pdf->Cell(110,4,''.utf8_decode(substr($_POST[detalle][$con],0,90)),0,0,'L',1);
-    $pdf->Cell(15,4,''.$_POST[tipomov][$con],0,0,'C',1);
-    $pdf->Cell(25,4,''.number_format((float)($_POST[entrada][$con] ?? 0),2,',','.'),0,0,'R',1);
-    $pdf->Cell(25,4,'$'.number_format((float)($_POST[salida][$con] ?? 0),2,',','.'),0,0,'R',1);
+    $pdf->Cell(30,4,''.$_POST['fecha1'][$con],0,0,'L',1);
+    $pdf->Cell(50,4,substr(''.$_POST['tipocomp'][$con],0,50),0,0,'L',1);
+	$pdf->Cell(20,4,''.$_POST['numcomp'][$con],0,0,'L',1);
+	$pdf->Cell(110,4,''.utf8_decode(substr($_POST['detalle'][$con],0,90)),0,0,'L',1);
+    $pdf->Cell(15,4,''.$_POST['tipomov'][$con],0,0,'C',1);
+    $pdf->Cell(25,4,''.number_format((float)($_POST['entrada'][$con] ?? 0),2,',','.'),0,0,'R',1);
+    $pdf->Cell(25,4,'$'.number_format((float)($_POST['salida'][$con] ?? 0),2,',','.'),0,0,'R',1);
 	$pdf->ln(4);	
-	if($_POST[tipocomp][$con]=="Pagos"){
-		$total+=$_POST[entrada][$con];
+	if($_POST['tipocomp'][$con]=="Pagos"){
+		$total+=$_POST['entrada'][$con];
 	}
 	$con=$con+1;
 	$ct=$ct+1;

@@ -2,6 +2,11 @@
 	ini_set('display_errors', '0');
 	ini_set('display_startup_errors', '0');
 	mysqli_report(MYSQLI_REPORT_OFF);
+	if (!function_exists('count_safe')) {
+		function count_safe($val): int {
+			return (!empty($val) && (is_array($val) || $val instanceof Countable)) ? count($val) : 0;
+		}
+	}
 	if (session_status() === PHP_SESSION_NONE) {
 		if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	}

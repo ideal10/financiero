@@ -68,12 +68,12 @@ date_default_timezone_set("America/Bogota");
       <tr>
         <td class="saludo1">Cuenta: </td>
         <td width="110" valign="middle"><input type="text" id="cuenta" name="cuenta" size="8" onKeyPress="javascript:return solonumeros(event)"
-            onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
-        <td width="486"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta] ?>" size="70" readonly> <input name="oculto" type="hidden" value="1"> </td>
+            onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta'] ?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"><input type="hidden" value="0" name="bc"><a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+        <td width="486"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>" size="70" readonly> <input name="oculto" type="hidden" value="1"> </td>
         <td width="10%" class="saludo1">Fecha Inicial:</td>
-        <td width="13%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+        <td width="13%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
         <td width="9%" class="saludo1">Fecha Final: </td>
-        <td width="13%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+        <td width="13%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
       </tr>
       <tr>
         <td class="saludo1">Cuenta Inicial: </td>
@@ -92,19 +92,19 @@ date_default_timezone_set("America/Bogota");
       //**** para sacar la consulta del balance se necesitan estos datos ********
       //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $sumad = 0;
         $sumac = 0;
-        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+        preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
         $fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
         echo "<table class='inicio' ><tr><td colspan='8' class='titulos'>Auxiliar por Cuenta</td></tr>";
-        $nc = buscacuenta($_POST[cuenta]);
+        $nc = buscacuenta($_POST['cuenta']);
         echo "<tr><td class='saludo3'>Cuenta:</td><td class='saludo3'>$_POST[cuenta]</td><td class='saludo3' colspan='4'>$nc</td></tr>";
         echo "<tr><td class='titulos2'>CUENTA</td><td class='titulos2'>PRESUPUESTO INICIAL</td><td class='titulos2'>PRESUPUESTO DEFINITIVO</td><td class='titulos2'>SALDO CDP</td><td class='titulos2'>SALDO RP</td><td class='titulos2'>CXP</td><td class='titulos2'>INGRESOS</td><td class='titulos2'>PAGOS</td></tr>";
         $linkbd = conectar_bd();
-        $sqlr = "select * from pptocuentaspptoinicial where vigencia='" . $_SESSION[vigencia] . "' and estado='S' order by CUENTA";
+        $sqlr = "select * from pptocuentaspptoinicial where vigencia='" . $_SESSION['vigencia'] . "' and estado='S' order by CUENTA";
         //echo $sqlr;
         $res = mysql_query($sqlr, $linkbd);
         while ($row = mysql_fetch_row($res)) {

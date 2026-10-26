@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 
 $linkbd=conectar_bd();
@@ -42,7 +42,7 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr ><td style='font-weight:bold;background-color:#cccccc ' colspan='5'> %s </td><td style='font-weight:bold;background-color:#cccccc '>%s</td><td style='font-weight:bold;background-color:#cccccc '>%s</td><td style='font-weight:bold;background-color:#cccccc '>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count(is_array($_POST[nrec] ?? null) ? $_POST[nrec] : []);$x++)
+for($x=0;$x<count(is_array($_POST['nrec'] ?? null) ? $_POST['nrec'] : []);$x++)
  {		 	
 	$sumapcr+=$pcr;
 	$sumapccr+=$pccr;
@@ -54,10 +54,10 @@ for($x=0;$x<count(is_array($_POST[nrec] ?? null) ? $_POST[nrec] : []);$x++)
 	$sumarp+=$row2[1];
 	$sumaop+=$row3[1];
 	$sumap+=$row4[1];
-	if($_POST[nrec][$x]=="**"){
-		printf($ftn,''.$_POST[tiporec][$x],number_format(round($_POST[entrada][$x],2),2,',','.'),number_format(round($_POST[salida][$x],2),2,',','.'),number_format(round($_POST[saldo][$x],2),2,',','.'));
+	if($_POST['nrec'][$x]=="**"){
+		printf($ftn,''.$_POST['tiporec'][$x],number_format(round($_POST['entrada'][$x],2),2,',','.'),number_format(round($_POST['salida'][$x],2),2,',','.'),number_format(round($_POST['saldo'][$x],2),2,',','.'));
 	}else{
-		printf($ft,''.$_POST[fecrec][$x],$_POST[tiporec][$x],$_POST[nrec][$x],$_POST[nliq][$x],$_POST[tliq][$x],number_format(round($_POST[entrada][$x],2),2,',','.'),number_format(round($_POST[salida][$x],2),2,',','.'),number_format(round($_POST[saldo][$x],2),2,',','.'));
+		printf($ft,''.$_POST['fecrec'][$x],$_POST['tiporec'][$x],$_POST['nrec'][$x],$_POST['nliq'][$x],$_POST['tliq'][$x],number_format(round($_POST['entrada'][$x],2),2,',','.'),number_format(round($_POST['salida'][$x],2),2,',','.'),number_format(round($_POST['saldo'][$x],2),2,',','.'));
 	}
 		
  }

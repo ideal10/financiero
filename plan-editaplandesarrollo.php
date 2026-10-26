@@ -87,8 +87,8 @@ $vigfin = $_GET['vigfin'];
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -117,31 +117,31 @@ $vigfin = $_GET['vigfin'];
 
 	<form name="form2" method="post">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$linkbd = conectar_bd();
-		$_POST[vigenciai] = $vigini;
-		$_POST[vigenciaf] = $vigfin;
+		$_POST['vigenciai'] = $vigini;
+		$_POST['vigenciaf'] = $vigfin;
 
-		if ($_POST[oculto] == "") {
-			$_POST[meta] = $_GET[idproceso];
-			$vanterior = buscavariable_pd($_POST[meta], $_POST[vigenciai], $_POST[vigenciaf]);
-			$_POST[nmeta] = $vanterior[1];
-			$_POST[anterior] = $vanterior[3];
-			$vanterior = buscavariable_pd($_POST[anterior], $_POST[vigenciai], $_POST[vigenciaf]);
-			$_POST[nombre] = $vanterior[1];
-			$_POST[tipo] = $_GET[tipo];
-			$_POST[ctipo] = tipos_pd($_POST[tipo]);
+		if ($_POST['oculto'] == "") {
+			$_POST['meta'] = $_GET['idproceso'];
+			$vanterior = buscavariable_pd($_POST['meta'], $_POST['vigenciai'], $_POST['vigenciaf']);
+			$_POST['nmeta'] = $vanterior[1];
+			$_POST['anterior'] = $vanterior[3];
+			$vanterior = buscavariable_pd($_POST['anterior'], $_POST['vigenciai'], $_POST['vigenciaf']);
+			$_POST['nombre'] = $vanterior[1];
+			$_POST['tipo'] = $_GET['tipo'];
+			$_POST['ctipo'] = tipos_pd($_POST['tipo']);
 		}
 		$medi = array();
-		if (count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []) > 0) {
-			for ($i = 0; $i < count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []); $i++) {
-				$medi[$i] = $_POST[mmetas][$i];
+		if (count(is_array($_POST['mmetas'] ?? null) ? $_POST['mmetas'] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST['mmetas'] ?? null) ? $_POST['mmetas'] : []); $i++) {
+				$medi[$i] = $_POST['mmetas'][$i];
 			}
 		}
 		$cuanti = array();
-		if (count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []) > 0) {
-			for ($i = 0; $i < count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []); $i++) {
-				$cuanti[$i] = $_POST[vmetas][$i];
+		if (count(is_array($_POST['vmetas'] ?? null) ? $_POST['vmetas'] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST['vmetas'] ?? null) ? $_POST['vmetas'] : []); $i++) {
+				$cuanti[$i] = $_POST['vmetas'][$i];
 			}
 		}
 		?>
@@ -152,34 +152,34 @@ $vigfin = $_GET['vigfin'];
 			</tr>
 			<tr>
 				<td class="saludo1">Codigo:</td>
-				<td><input type="text" name="meta" id="meta" value="<?php echo $_POST[meta] ?>" size="30" readonly></td>
+				<td><input type="text" name="meta" id="meta" value="<?php echo $_POST['meta'] ?>" size="30" readonly></td>
 				<td class="saludo1">Descripcion:</td>
-				<td><input type="text" name="nmeta" id="nmeta" value="<?php echo $_POST[nmeta] ?>" size="100"></td>
+				<td><input type="text" name="nmeta" id="nmeta" value="<?php echo $_POST['nmeta'] ?>" size="100"></td>
 			</tr>
 
 			<tr>
 				<td class="saludo1">Tipo:</td>
-				<td><input name="tipo" type="hidden" value="<?php echo $_POST[tipo] ?>"><input name="ctipo" type="text" value="<?php echo $_POST[ctipo] ?>" size="15" readonly></td>
+				<td><input name="tipo" type="hidden" value="<?php echo $_POST['tipo'] ?>"><input name="ctipo" type="text" value="<?php echo $_POST['ctipo'] ?>" size="15" readonly></td>
 				<td class="saludo1">Nivel Anterior</td>
-				<td><input name="anterior" value="<?php echo $_POST[anterior] ?>" size="20" readonly><input name="nombre" value="<?php echo $_POST[nombre] ?>" size="80" readonly><input type="hidden" name="oculto" value="1"></td>
+				<td><input name="anterior" value="<?php echo $_POST['anterior'] ?>" size="20" readonly><input name="nombre" value="<?php echo $_POST['nombre'] ?>" size="80" readonly><input type="hidden" name="oculto" value="1"></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Estado</td>
 				<td> <select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 					</select>
 				</td>
 				<td class="saludo1" style='width:10%'>Vigencia:</td>
 				<td>
-					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai] ?>" style='width:10%' readonly> -
-					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf] ?>" style='width:10%' readonly>
+					<input type="text" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai'] ?>" style='width:10%' readonly> -
+					<input type="text" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf'] ?>" style='width:10%' readonly>
 				</td>
 			</tr>
 		</table>
 		<?php
 		//********guardar
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "update presuplandesarrollo set nombre='$_POST[nmeta]' where id='$buscta'";
 			mysql_query($sqlr, $linkbd);
 			//metas

@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("cont"); ?></tr>
 		<?php
-		if ($_POST[inserte] == '1') {
+		if ($_POST['inserte'] == '1') {
 			$dire = "cont-homologacioncuentas.php";
 			$imagen = "imagenes/add.png";
 			$guardad = "imagenes/guardad.png";
@@ -212,31 +212,31 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" action="cont-homologacioncuentas.php" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[reglas] == 1) {
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['reglas'] == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
 		}
-		if (!$_POST[oculto]) {
-			$_POST[pasos] = 1;
-			$_POST[oculto] = 1;
-			$_POST[oculto1] = 1;
+		if (!$_POST['oculto']) {
+			$_POST['pasos'] = 1;
+			$_POST['oculto'] = 1;
+			$_POST['oculto1'] = 1;
 		}
 		$vact = $vigusu;
 		//*** PASO 2		  
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[nitentidad] = $row[0];
-			$_POST[entidad] = $row[1];
-			$_POST[codent] = $row[8];
+			$_POST['nitentidad'] = $row[0];
+			$_POST['entidad'] = $row[1];
+			$_POST['codent'] = $row[8];
 		}
 		?>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
-		<input type="hidden" name="oculto1" id="oculto1" value="<?php echo $_POST[oculto1] ?>">
-		<input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST[pasos] ?>">
-		<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
+		<input type="hidden" name="oculto1" id="oculto1" value="<?php echo $_POST['oculto1'] ?>">
+		<input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST['pasos'] ?>">
+		<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>">
 		<table class="inicio" align="center">
 			<tr>
 				<td class="titulos" colspan="10">Homologacion de cuentas para convergencia a NICSP</td>
@@ -246,16 +246,16 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo3">Nit:</td>
 				<td>
 					<input type="hidden" name="nivel" value="4">
-					<input type="hidden" name="genbal" value=" <?php echo $_POST[genbal] ?>">
-					<input type="text" name="nitentidad" value="<?php echo $_POST[nitentidad] ?>" style="width:98%;" readonly>
+					<input type="hidden" name="genbal" value=" <?php echo $_POST['genbal'] ?>">
+					<input type="text" name="nitentidad" value="<?php echo $_POST['nitentidad'] ?>" style="width:98%;" readonly>
 				</td>
 				<td class="saludo3">Entidad:</td>
 				<td colspan="3">
-					<input type="text" name="entidad" value="<?php echo $_POST[entidad] ?>" style="width:100%;" readonly>
+					<input type="text" name="entidad" value="<?php echo $_POST['entidad'] ?>" style="width:100%;" readonly>
 				</td>
 
 				<?php
-				if ($_POST[inserte] != '1') {
+				if ($_POST['inserte'] != '1') {
 				?>
 					<td colspan="2">
 						<input type="button" name="genera" value=" Generar " onClick="generar()">
@@ -281,15 +281,15 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallap" style="height:62.2%;width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			$_POST[vigencias] = '2017';
-			if ($_POST[oculto] == 2) {
+			$_POST['vigencias'] = '2017';
+			if ($_POST['oculto'] == 2) {
 				$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 				$rescc = mysql_query($sqlrcc, $linkbd);
 				while ($rowcc = mysql_fetch_row($rescc)) {
 					$critcons .= " and comprobante_det.centrocosto <> '" . $rowcc[0] . "' ";
 				}
-				$_POST[cuenta1] = '1';
-				$_POST[cuenta2] = '9999999999999';
+				$_POST['cuenta1'] = '1';
+				$_POST['cuenta2'] = '9999999999999';
 				$horaini = date('h:i:s');
 				$niveles = array();
 				$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
@@ -298,25 +298,25 @@ date_default_timezone_set("America/Bogota");
 					$niveles[] = $row[4] - 1;
 				}
 
-				$mes1 = substr($_POST[periodo], 1, 2);
-				$mes2 = substr($_POST[periodo], 3, 2);
-				$_POST[fecha] = '01' . '/' . '10' . '/' . $_POST[vigencias];
-				$_POST[fecha2] = intval(date("t", $mes2)) . '/' . '12' . '/' . $_POST[vigencias];
+				$mes1 = substr($_POST['periodo'], 1, 2);
+				$mes2 = substr($_POST['periodo'], 3, 2);
+				$_POST['fecha'] = '01' . '/' . '10' . '/' . $_POST['vigencias'];
+				$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . '12' . '/' . $_POST['vigencias'];
 			?>
-				<input name="fecha" type="hidden" id="fecha" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST[periodonom1] ?>">
-				<input name="fecha2" type="hidden" id="fecha2" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST[periodo2] ?>">
+				<input name="fecha" type="hidden" id="fecha" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST['periodonom1'] ?>">
+				<input name="fecha2" type="hidden" id="fecha2" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST['periodo2'] ?>">
 				<?php
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 				$f1 = $fechafa2;
 				$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
-				$fechafa = $_POST[vigencias] . "-01-01";
+				$fechafa = $_POST['vigencias'] . "-01-01";
 				$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 				//Borrar el balance de prueba anterior
 				$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
@@ -326,13 +326,13 @@ date_default_timezone_set("America/Bogota");
 				$dignivmax = $rown[1];
 				//TRIMESTRE Y VIGENCIA CHIP
 				$arrper = array('', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic');
-				if ($_POST[nperiodo] != "") {
-					if ($_POST[nperiodo] > 1) {
-						$trimchip = $_POST[nperiodo] - 1;
-						$vigchip = $_POST[vigencias];
+				if ($_POST['nperiodo'] != "") {
+					if ($_POST['nperiodo'] > 1) {
+						$trimchip = $_POST['nperiodo'] - 1;
+						$vigchip = $_POST['vigencias'];
 					} else {
 						$trimchip = 4;
-						$vigchip = $_POST[vigencias] - 1;
+						$vigchip = $_POST['vigencias'] - 1;
 					}
 				}
 				//FIN CHIP
@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 						<td class='titulos2' style='width:30%;' align='center'>Nombre Cuenta NICSP</td>
 					</tr>";
 				$linkbd = conectar_bd();
-				$tam = $niveles[$_POST[nivel]]; // largor? 6
+				$tam = $niveles[$_POST['nivel']]; // largor? 6
 				//echo $tam;
 				$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 				$sqlr2 = "select distinct cuenta,tipo,naturaleza from cuentas where estado ='S' and left(cuenta,1)<'4' and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][9] = 0;
 				}
 				mysql_free_result($rescta);
-				$tam = $niveles[$_POST[nivel]];
+				$tam = $niveles[$_POST['nivel']];
 				//$tam=$niveles[$_POST[nivel]-1];
 				//echo "tc:".count($pctas);
 				//$fechaf2='2018-01-01';
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][4] = $row[3];
 					$pctasb["$row[0]"][9] = $row[4];
 				}
-				for ($y = 0; $y < $_POST[nivel]; $y++) {
+				for ($y = 0; $y < $_POST['nivel']; $y++) {
 					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
@@ -558,10 +558,10 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "select *from usr_session order by cuenta";
 				$res = mysql_query($sqlr, $linkbd);
-				$_POST[tsaldoant] = 0;
-				$_POST[tdebito] = 0;
-				$_POST[tcredito] = 0;
-				$_POST[tsaldofinal] = 0;
+				$_POST['tsaldoant'] = 0;
+				$_POST['tdebito'] = 0;
+				$_POST['tcredito'] = 0;
+				$_POST['tsaldofinal'] = 0;
 				$cuentachipno = array();
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
@@ -587,13 +587,13 @@ date_default_timezone_set("America/Bogota");
 					}
 					$negrilla = "style='font-weight:bold'";
 					$dobleclick = "";
-					if ($niveles[$_POST[nivel]] == strlen($row[1])) {
+					if ($niveles[$_POST['nivel']] == strlen($row[1])) {
 						$negrilla = " ";
 						$dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
-						$_POST[tsaldoant] += $row[3];
-						$_POST[tdebito] += $row[4];
-						$_POST[tcredito] += $row[5];
-						$_POST[tsaldofinal] += $row[6];
+						$_POST['tsaldoant'] += $row[3];
+						$_POST['tdebito'] += $row[4];
+						$_POST['tcredito'] += $row[5];
+						$_POST['tsaldofinal'] += $row[6];
 						//$_POST[cc][$x] = $row[12];
 						$sqlc = "select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
 						$resc = mysql_query($sqlc, $linkbd);
@@ -618,10 +618,10 @@ date_default_timezone_set("America/Bogota");
 						$res4 = mysql_query($sqlr4, $linkbd);
 						$ro4 = mysql_fetch_row($res4);
 
-						if ($_POST[cuentanicsp][$x] == '' && $_POST[oculto1] == '2') {
-							$_POST[cuentanicsp][$x] = $ro4[0];
-							$_POST[nomcuentanicsp][$x] = $ro4[1];
-							$_POST[ccnicsp][$x] = $ro4[2];
+						if ($_POST['cuentanicsp'][$x] == '' && $_POST['oculto1'] == '2') {
+							$_POST['cuentanicsp'][$x] = $ro4[0];
+							$_POST['nomcuentanicsp'][$x] = $ro4[1];
+							$_POST['ccnicsp'][$x] = $ro4[2];
 						}
 
 						//$miles=abs($miles); 
@@ -643,7 +643,7 @@ date_default_timezone_set("America/Bogota");
 							$saldeb = '';
 							$salcred = '';
 							$signon = 1;
-							if ($_POST[inserte] == '1') {
+							if ($_POST['inserte'] == '1') {
 								$sald = $saldof + $saldebcien - $salcrecien + $saldebconver - $salcreconver;
 								if ($sald < 0) {
 									$signon = -1;
@@ -653,7 +653,7 @@ date_default_timezone_set("America/Bogota");
 									$salcred = $saldof + $saldebcien - $salcrecien + $saldebconver - $salcreconver;
 								}
 							}
-							$nomcuenta = buscacuenta($_POST[cuentanicsp][$x]);
+							$nomcuenta = buscacuenta($_POST['cuentanicsp'][$x]);
 							$saldofinal1 = $saldof + $saldebcien - $salcrecien + $saldeb - $salcred + $saldebconver - $salcreconver;
 							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -664,7 +664,7 @@ date_default_timezone_set("America/Bogota");
 							<td $negrilla align='right'>" . number_format($salcrecien, 2, ".", ",") . "</td>
 							<td $negrilla align='right'>" . number_format($saldebconver, 2, ".", ",") . "</td>
 							<td $negrilla align='right'>" . number_format($salcreconver, 2, ".", ",") . "</td>";
-							if ($_POST[inserte] == '1') {
+							if ($_POST['inserte'] == '1') {
 								echo "<!---datos excel --->
 								<input type='hidden' name='dexcelc[]' value= '" . $row[1] . "'>
 								<input type='hidden' name='dexcel1[]' value= '" . $saldof . "'>
@@ -674,7 +674,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dexcel8[]' value= '" . $salcreconver . "'>
 							<!---datos excel --->";
 							}
-							if ($_POST[inserte] == '1') {
+							if ($_POST['inserte'] == '1') {
 								echo "
 									<td $negrilla align='right'>" . number_format($saldeb, 2, ".", ",") . "</td>
 									<td $negrilla align='right'>" . number_format($salcred, 2, ".", ",") . "</td>
@@ -697,16 +697,16 @@ date_default_timezone_set("America/Bogota");
 									";
 							}
 							echo "
-							<td $negrilla align='center'><input type='text' name='cuentanicsp[]' id='cuentanicsp[]' value= '" . $_POST[cuentanicsp][$x] . "'> </td>
+							<td $negrilla align='center'><input type='text' name='cuentanicsp[]' id='cuentanicsp[]' value= '" . $_POST['cuentanicsp'][$x] . "'> </td>
 							<td style='width:100%'>
 								<input type='text' style='width:100%' name='nomcuentanicsp[]' class='inpnovisibles' value= '" . $nomcuenta . "'>
-								<input type='hidden' name='ccnicsp[]' value= '" . $_POST[ccnicsp][$x] . "'> 
+								<input type='hidden' name='ccnicsp[]' value= '" . $_POST['ccnicsp'][$x] . "'> 
 							</td>";
-							if ($_POST[inserte] == '1') {
+							if ($_POST['inserte'] == '1') {
 								$saldotot = ($saldeb + $salcred) * $signon;
 								echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
-								<td $negrilla>" . $_POST[cuentanicsp][$x] . "</td>
+								<td $negrilla>" . $_POST['cuentanicsp'][$x] . "</td>
 								<td $negrilla>$row[2]</td>
 								<td $negrilla align='right'></td>
 								<td $negrilla align='right'></td>
@@ -717,9 +717,9 @@ date_default_timezone_set("America/Bogota");
 								<td $negrilla align='right'>" . number_format($saldeb, 2, ".", ",") . "</td>
 								<td $negrilla align='right'>" . number_format($saldotot, 2, ".", ",") . "</td>
 								<td $negrilla align='center'><input type='text' name='cuentanicsp[]' id='cuentanicsp[]' value= ''> </td>
-								<td style='width:100%'><input type='text' style='width:100%' name='nomcuentanicsp[]' class='inpnovisibles' value= ''><input type='hidden' name='ccnicsp[]' value= '" . $_POST[ccnicsp][$x] . "'> </td>
+								<td style='width:100%'><input type='text' style='width:100%' name='nomcuentanicsp[]' class='inpnovisibles' value= ''><input type='hidden' name='ccnicsp[]' value= '" . $_POST['ccnicsp'][$x] . "'> </td>
 								<!---datos excel --->
-									<input type='hidden' name='dexcelc[]' value= '" . $_POST[cuentanicsp][$x] . "'>
+									<input type='hidden' name='dexcelc[]' value= '" . $_POST['cuentanicsp'][$x] . "'>
 									<input type='hidden' name='dexcel1[]' value= '0'>
 									<input type='hidden' name='dexcel2[]' value= '0'>
 									<input type='hidden' name='dexcel3[]' value= '0'>
@@ -778,16 +778,16 @@ date_default_timezone_set("America/Bogota");
 				$horafin = date('h:i:s');
 				echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 			}
-			if ($_POST[oculto] == '3') //**********guardar la configuracion de la cuenta
+			if ($_POST['oculto'] == '3') //**********guardar la configuracion de la cuenta
 			{
 
 				$link = conectar_bd();
 				$sql = "DELETE FROM contcuentashomologacion ";
 				mysql_query($sql, $link);
-				for ($x = 0; $x < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $x++) {
-					if ($_POST[cuentanicsp][$x] != '') {
-						$arreglo = explode("-", $_POST[concecausa][$x]);
-						$sqlr = "insert into contcuentashomologacion (cuentacentral,cuentaexterna,nombrecuenta,vigencia,saldo,cc) values ('" . $_POST[dcuentas][$x] . "','" . $_POST[cuentanicsp][$x] . "','" . $_POST[nomcuentanicsp][$x] . "','$vigusu','" . $_POST[saldfinal][$x] . "','" . $_POST[cc1][$x] . "')";
+				for ($x = 0; $x < count(is_array($_POST['cuentanicsp'] ?? null) ? $_POST['cuentanicsp'] : []); $x++) {
+					if ($_POST['cuentanicsp'][$x] != '') {
+						$arreglo = explode("-", $_POST['concecausa'][$x]);
+						$sqlr = "insert into contcuentashomologacion (cuentacentral,cuentaexterna,nombrecuenta,vigencia,saldo,cc) values ('" . $_POST['dcuentas'][$x] . "','" . $_POST['cuentanicsp'][$x] . "','" . $_POST['nomcuentanicsp'][$x] . "','$vigusu','" . $_POST['saldfinal'][$x] . "','" . $_POST['cc1'][$x] . "')";
 						mysql_query($sqlr, $link);
 					}
 				}
@@ -799,7 +799,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			}
-			if ($_POST[oculto] == '4') //**********Generar comprobante Inicial NICSP
+			if ($_POST['oculto'] == '4') //**********Generar comprobante Inicial NICSP
 			{
 				$link = conectar_bd();
 				$sql = "DELETE FROM comprobante_det where tipo_comp='102' AND numerotipo='1'";
@@ -813,11 +813,11 @@ date_default_timezone_set("America/Bogota");
 				$res = mysql_query($sql, $link);
 				$row = mysql_fetch_row($res);
 				$tercero = $row[0];
-				for ($x = 0; $x < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $x += 2) {
-					$valdebito = $_POST[dexcel5][$x];
-					$valcredito = $_POST[dexcel4][$x];
-					if ($_POST[cuentanicsp][$x] != '') {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('102 $consec','" . $_POST[cuentanicsp][$x] . "','" . $tercero . "' ,'" . $_POST[ccnicsp][$x] . "' , 'Comprobante inicial NICSP','','" . round($valdebito, 2) . "'," . round($valcredito, 2) . ",'1' ,'2018')";
+				for ($x = 0; $x < count(is_array($_POST['cuentanicsp'] ?? null) ? $_POST['cuentanicsp'] : []); $x += 2) {
+					$valdebito = $_POST['dexcel5'][$x];
+					$valcredito = $_POST['dexcel4'][$x];
+					if ($_POST['cuentanicsp'][$x] != '') {
+						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('102 $consec','" . $_POST['cuentanicsp'][$x] . "','" . $tercero . "' ,'" . $_POST['ccnicsp'][$x] . "' , 'Comprobante inicial NICSP','','" . round($valdebito, 2) . "'," . round($valcredito, 2) . ",'1' ,'2018')";
 						mysql_query($sqlr, $link);
 					}
 				}
@@ -828,11 +828,11 @@ date_default_timezone_set("America/Bogota");
 				$consec = '1';
 				$sql = "insert into comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total,total_debito,total_credito,diferencia,estado) values ('$consec','103','2018-01-01','Comprobante inicial NICSP',0,0,0,0,'1')";
 				mysql_query($sql, $link);
-				for ($x = 0; $x < count(is_array($_POST[dexcelc] ?? null) ? $_POST[dexcelc] : []); $x += 2) {
-					$valdebito = $_POST[dexcel4][$x];
-					$valcredito = $_POST[dexcel5][$x];
-					if ($_POST[dexcelc][$x] != '') {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('103 $consec','" . $_POST[dexcelc][$x] . "','" . $tercero . "' ,'01' , 'Comprobante inicial NICSP','','" . round($valdebito, 2) . "'," . round($valcredito, 2) . ",'1' ,'2018')";
+				for ($x = 0; $x < count(is_array($_POST['dexcelc'] ?? null) ? $_POST['dexcelc'] : []); $x += 2) {
+					$valdebito = $_POST['dexcel4'][$x];
+					$valcredito = $_POST['dexcel5'][$x];
+					if ($_POST['dexcelc'][$x] != '') {
+						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('103 $consec','" . $_POST['dexcelc'][$x] . "','" . $tercero . "' ,'01' , 'Comprobante inicial NICSP','','" . round($valdebito, 2) . "'," . round($valcredito, 2) . ",'1' ,'2018')";
 						mysql_query($sqlr, $link);
 					}
 				}

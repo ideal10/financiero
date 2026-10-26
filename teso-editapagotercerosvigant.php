@@ -830,7 +830,7 @@ titlepag();
 						//***busca el consecutivo del comprobante contable
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd_v7, $sqlr);
-						//echo "<br>C:".count($_POST[mddescuentos]);
+						//echo "<br>C:".count_safe($_POST['mddescuentos'] ?? null);
 						for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcontable'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
 							//	echo "$sqlr <br>";

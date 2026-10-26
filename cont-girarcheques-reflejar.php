@@ -860,7 +860,7 @@ date_default_timezone_set("America/Bogota");
 							$cc = $_POST['cc'];
 							if ($opcion == "2") {
 								if ($row2[4] > 0) {
-									//echo count($_POST[ddesvalores])."hola<br>";
+									//echo count_safe($_POST['ddesvalores'] ?? null)."hola<br>";
 									for ($x = 0; $x < count(is_array($_POST['ddesvalores'] ?? null) ? $_POST['ddesvalores'] : []); $x++) {
 										$sqlr = "select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $_POST['codigos'][$x] . "'";
 										$resdes = mysqli_query($linkbd, $sqlr);

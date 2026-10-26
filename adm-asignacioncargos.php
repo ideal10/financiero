@@ -107,14 +107,14 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("meci"); ?></tr>
 		<tr>
 			<script>
-				var pagini = '<?php echo $_GET[pagini]; ?>';
+				var pagini = '<?php echo $_GET['pagini']; ?>';
 				barra_imgbotones("inicio2");
 			</script>
 		</tr>
 	</table>
 	<form name="formulario" method="post" action="">
 		<span id="todastablas"></span>
-		<input type="hidden" name="winactiva" id="winactiva" value="<?php echo $_POST[winactiva] ?>">
+		<input type="hidden" name="winactiva" id="winactiva" value="<?php echo $_POST['winactiva'] ?>">
 		<script>
 			try {
 				var zz = document.getElementById('winactiva').value;

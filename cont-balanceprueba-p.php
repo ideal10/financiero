@@ -63,7 +63,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a>
 				<a href="cont-balancepruebaexcel.php" target="_blank" class="mgbt"><img src="imagenes/excel.png" title="excel"></a>
-				<a href="<?php echo "archivos/" . $_SESSION[usuario] . "balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
+				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
 			</td>
 		</tr>
 	</table>
@@ -86,7 +86,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$i = $row[0];
 							$niveles[] = $row[4];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[nivel]) {
+							if ($i == $_POST['nivel']) {
 								echo "SELECTED";
 							}
 							echo " >" . $row[0] . "</option>";
@@ -94,15 +94,15 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						?>
 					</select> <input name="oculto" type="hidden" value="1"> </td>
 				<td class="saludo1">Mes Inicial:</td>
-				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 				<td class="saludo1">Mes Final: </td>
-				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+				<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 			</tr>
 			<tr>
 				<td class="saludo1">Cuenta Inicial: </td>
-				<td><input name="cuenta1" type="text" id="cuenta1" size="8" value="<?php echo $_POST[cuenta1]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) "> <a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta1" type="text" id="cuenta1" size="8" value="<?php echo $_POST['cuenta1']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) "> <a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Cuenta Final: </td>
-				<td><input name="cuenta2" type="text" id="cuenta2" size="8" value="<?php echo $_POST[cuenta2]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) "> <a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta2" type="text" id="cuenta2" size="8" value="<?php echo $_POST['cuenta2']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) "> <a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 				<td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"></td>
 			</tr>
 			<tr>
@@ -117,19 +117,19 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<td>credito</td>
 				</tr>
 				<?php
-				if ($_POST[oculto] == 1) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				if ($_POST['oculto'] == 1) {
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 					$f1 = $fechafa2;
 					$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 
-					$fechafa = $_SESSION[vigencia] . "-01-01";
+					$fechafa = $_SESSION['vigencia'] . "-01-01";
 					$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 					$link = conectar_bd();
 					$sqlr = "Select *from vistaprebal where fecha between '$fechaf1' and '$fechaf2'";

@@ -41,21 +41,21 @@ date_default_timezone_set("America/Bogota");
 
 	<span id="todastablas2"></span>
 	<?php
-	if ($_POST[oculto] == "") {
-		$_POST[idoculto] = $_GET[codigo];
+	if ($_POST['oculto'] == "") {
+		$_POST['idoculto'] = $_GET['codigo'];
 		$hoy = date('Y-m-d');
-		$_POST[fechapro] = $hoy;
+		$_POST['fechapro'] = $hoy;
 		$linkbd = conectar_bd();
 		$sqlr = "SELECT nombre,adjunto,version FROM contraclasecontratos WHERE id=$_POST[idoculto]";
 		$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
-		$_POST[nomplantilla] = $row[0];
+		$_POST['nomplantilla'] = $row[0];
 		$nomarchivo = explode(".", $row[1]);
-		$_POST[nomarch] = $nomarchivo[0];
-		$_POST[exticono] = $nomarchivo[1];
+		$_POST['nomarch'] = $nomarchivo[0];
+		$_POST['exticono'] = $nomarchivo[1];
 		$versiondes = explode(".", $row[2]);
-		$_POST[versiona] = $versiondes[0];
-		$_POST[versionb] = $versiondes[1];
-		$_POST[oculto] = 0;
+		$_POST['versiona'] = $versiondes[0];
+		$_POST['versionb'] = $versiondes[1];
+		$_POST['oculto'] = 0;
 	}
 	?>
 	<table>
@@ -72,7 +72,7 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" enctype="multipart/form-data">
 		<script>
-			activapoli("<?php echo $_POST[estadopo]; ?>")
+			activapoli("<?php echo $_POST['estadopo']; ?>")
 		</script>
 		<table class="inicio">
 			<tr>
@@ -81,16 +81,16 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:12%">Fecha Aprobaci&oacute;n:</td>
-				<td style="width:10%"><input name="fechapro" type="date" style="width:95%" value="<?php echo $_POST[fechapro] ?>"></td>
+				<td style="width:10%"><input name="fechapro" type="date" style="width:95%" value="<?php echo $_POST['fechapro'] ?>"></td>
 				<td class="saludo1" style="width:12%"> Nombre Plantilla:</td>
-				<td style="width:25%" colspan="2"><input type="text" name="nomplantilla" id="nomplantilla" value="<?php echo $_POST[nomplantilla] ?>" readonly style="width:98%"></td>
+				<td style="width:25%" colspan="2"><input type="text" name="nomplantilla" id="nomplantilla" value="<?php echo $_POST['nomplantilla'] ?>" readonly style="width:98%"></td>
 				<td class="saludo1" style="width:12%">Nombre Archivo:</td>
-				<td><input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST[nomarch] ?>" readonly><?php echo traeico($_POST[exticono]) ?></td>
+				<td><input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST['nomarch'] ?>" readonly><?php echo traeico($_POST['exticono']) ?></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Versi&oacute;n:</td>
 				<td>
-					<input name="versiona" type="text" style="width:25; text-align:right;" value="<?php echo $_POST[versiona] ?>" onKeyPress="return solonumeros(event);">.<input name="versionb" type="text" style="width:25%;" value="<?php echo $_POST[versionb] ?>" onKeyPress="return solonumeros(event);">
+					<input name="versiona" type="text" style="width:25; text-align:right;" value="<?php echo $_POST['versiona'] ?>" onKeyPress="return solonumeros(event);">.<input name="versionb" type="text" style="width:25%;" value="<?php echo $_POST['versionb'] ?>" onKeyPress="return solonumeros(event);">
 				</td>
 			</tr>
 		</table>
@@ -143,24 +143,24 @@ date_default_timezone_set("America/Bogota");
 				?>
 			</table>
 		</div>
-		<input type="hidden" name="oculto" value="<?php echo $_POST[oculto] ?>">
-		<input type="hidden" name="idoculto" value="<?php echo $_POST[idoculto] ?>">
-		<input type="hidden" name="exticono" value="<?php echo $_POST[exticono] ?>">
+		<input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
+		<input type="hidden" name="idoculto" value="<?php echo $_POST['idoculto'] ?>">
+		<input type="hidden" name="exticono" value="<?php echo $_POST['exticono'] ?>">
 		<?php
 		//********guardar
-		if ($_POST[oculto] == 1) {
+		if ($_POST['oculto'] == 1) {
 			$linkbd = conectar_bd();
 			$sqlr = "SELECT MAX(codigo) FROM calplantillascontratacion";
 			$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
 			$codigo = $row[0];
 			$codigo++;
-			$versiont = $_POST[versiona] . "." . $_POST[versionb];
-			$nomar = $_POST[nomarch] . $_POST[versiona] . $_POST[versionb] . "." . $_POST[exticono];
+			$versiont = $_POST['versiona'] . "." . $_POST['versionb'];
+			$nomar = $_POST['nomarch'] . $_POST['versiona'] . $_POST['versionb'] . "." . $_POST['exticono'];
 			$sqlr = "INSERT INTO calplantillascontratacion (codigo,fechaversion,nombreplantilla,nombrearchivo,version,estado) VALUES ('$codigo', '$_POST[fechapro]','$_POST[nomplantilla]','$nomar','$versiont','S') ";
 			mysql_query($sqlr, $linkbd);
 			$sqlr = "UPDATE contraclasecontratos SET version='$versiont' WHERE id='$_POST[idoculto]'";
 			mysql_query($sqlr, $linkbd);
-			$archivoo = "informacion/plantillas_contratacion/" . $_POST[nomarch] . "." . $_POST[exticono];
+			$archivoo = "informacion/plantillas_contratacion/" . $_POST['nomarch'] . "." . $_POST['exticono'];
 			echo $archivoo;
 			$archivod = "informacion/calidad_documental/calidaplantillascontra/" . $nomar;
 			echo $archivod;

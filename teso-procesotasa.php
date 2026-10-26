@@ -126,29 +126,29 @@ date_default_timezone_set("America/Bogota");
 		<?php
 
 		$vigencia = date(Y);
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[valoradicion] = 0;
-			$_POST[valorreduccion] = 0;
-			$_POST[valortraslados] = 0;
-			$_POST[valor] = 0;
+			$_POST['fecha'] = $fec;
+			$_POST['valoradicion'] = 0;
+			$_POST['valorreduccion'] = 0;
+			$_POST['valortraslados'] = 0;
+			$_POST['valor'] = 0;
 		}
-		if ($_POST[chacuerdo] == '2') {
-			$_POST[dcuentas] = array();
-			$_POST[dncuetas] = array();
-			$_POST[dingresos] = array();
-			$_POST[dgastos] = array();
-			$_POST[diferencia] = 0;
-			$_POST[cuentagas] = 0;
-			$_POST[cuentaing] = 0;
+		if ($_POST['chacuerdo'] == '2') {
+			$_POST['dcuentas'] = array();
+			$_POST['dncuetas'] = array();
+			$_POST['dingresos'] = array();
+			$_POST['dgastos'] = array();
+			$_POST['diferencia'] = 0;
+			$_POST['cuentagas'] = 0;
+			$_POST['cuentaing'] = 0;
 		}
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 
@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="8%" class="saludo1">C&oacute;digo Catastral:</td>
-				<td width="20%"><input id="codcat" type="text" name="codcat" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST[codcat] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"> <input type="hidden" value="<?php echo $_POST[buscav] ?>" name="buscav">&nbsp;<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;" /></a>&nbsp;<input type="button" name="buscarb" id="buscarb" value="   Correr Proceso   " onClick="buscar()"></td>
+				<td width="20%"><input id="codcat" type="text" name="codcat" onKeyUp="return tabular(event,this)" onBlur="buscar(event)" value="<?php echo $_POST['codcat'] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto"> <input type="hidden" value="<?php echo $_POST['buscav'] ?>" name="buscav">&nbsp;<a title="Listado de Predios" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;" /></a>&nbsp;<input type="button" name="buscarb" id="buscarb" value="   Correr Proceso   " onClick="buscar()"></td>
 				<td width="15%">
 					<div id="progress" style="width:400px;border:1px solid #ccc;height: 22px;display: inline-block"></div>
 					<div id="information" style="display: inline-block; margin-left: 10px;"></div>
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 
 			</tr>
 		</table>
-		<input type="hidden" name="ord" value="<?php echo $_POST[ord] ?>"><input type="hidden" name="tot" value="<?php echo $_POST[tot] ?>">
+		<input type="hidden" name="ord" value="<?php echo $_POST['ord'] ?>"><input type="hidden" name="tot" value="<?php echo $_POST['tot'] ?>">
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			function calcularTarifa($avaluo, $clasifica, $estratos, $vigencia)
@@ -242,10 +242,10 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2'>Tarifa</td>
 						</tr>";
 
-			if ($_POST[buscav] == '1' && $_POST[oculto]) {
+			if ($_POST['buscav'] == '1' && $_POST['oculto']) {
 
 
-				if (!empty($_POST[codcat])) {
+				if (!empty($_POST['codcat'])) {
 					$sqlr = "select tpa.vigencia,tpa.codigocatastral,tpa.avaluo,campo1,campo2,tpa.ha,tpa.met2,tpa.areacon,campo3,campo4 from (SELECT nombrepropietario AS campo1,direccion AS campo2,clasifica AS campo3,estratos AS campo4,cedulacatastral AS campo5 FROM tesopredios WHERE cedulacatastral='$_POST[codcat]' AND clasifica<>''  LIMIT 0,1) AS tp,tesoprediosavaluos as tpa where  campo5=tpa.codigocatastral";
 				} else {
 					$sqlr = "SELECT tpa.vigencia,tpa.codigocatastral,tpa.avaluo,s.nombrepropietario,s.direccion,tpa.ha,tpa.met2,tpa.areacon,s.clasifica,s.estratos FROM tesoprediosavaluos tpa INNER JOIN (SELECT nombrepropietario,direccion,clasifica,cedulacatastral,estratos FROM tesopredios GROUP BY cedulacatastral) s ON s.cedulacatastral=tpa.codigocatastral WHERE tpa.tasa='-1'";

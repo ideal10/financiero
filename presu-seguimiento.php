@@ -54,7 +54,7 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:2cm;">N° del Comprobante:</td>
 				<td style="width:15%;">
-					<input name="comprobante" type="text" id="comprobante" style="width:50%;" value="<?php echo $_POST[comprobante]; ?>" />
+					<input name="comprobante" type="text" id="comprobante" style="width:50%;" value="<?php echo $_POST['comprobante']; ?>" />
 				</td>
 				<td class="saludo1" style="width:3cm;">Tipo Comprobante:</td>
 				<td style="width:25%;">
@@ -64,8 +64,8 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM pptotipo_comprobante WHERE estado='S' AND codigo>'5' ORDER BY codigo";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[3] == $_POST[tipocomprobante]) {
-								$_POST[ntipocomp] = $row[1];
+							if ($row[3] == $_POST['tipocomprobante']) {
+								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value='$row[3]'>$row[1]</option>";
@@ -96,13 +96,13 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$script1 = "AND tipo_comp>'5' ";
-				if ($_POST[tipocomprobante] != '') {
+				if ($_POST['tipocomprobante'] != '') {
 					$script1 += "AND tipo_comp='$_POST[tipocomprobante]'";
 				}
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$anio1 = $fecha[3];
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$anio2 = $fecha[3];
 				$sqlr = "SELECT * FROM pptocomprobante_cab

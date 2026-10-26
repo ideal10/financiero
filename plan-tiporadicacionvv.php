@@ -171,7 +171,7 @@ function modificar_acentosjs($cadena)
 			$sqlr = "SELECT max(valor_inicial) FROM dominios WHERE nombre_dominio='TIPO_RADICACION_AC'";
 			$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
 			$mx = $row[0];
-			$_POST[graid] = $mx + 1;
+			$_POST['graid'] = $mx + 1;
 			?>
 			<table class="inicio">
 				<tr>
@@ -180,7 +180,7 @@ function modificar_acentosjs($cadena)
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:3%">:&middot; Id:</td>
-					<td style="width:2%"><input type="text" name="graid" id="graid" style="width:100%" value="<?php echo $_POST[graid]; ?>" readonly></td>
+					<td style="width:2%"><input type="text" name="graid" id="graid" style="width:100%" value="<?php echo $_POST['graid']; ?>" readonly></td>
 					<td class="saludo1" style="width:6%">:&middot; Nombre:</td>
 					<td style="width:20%"><input name="granombre" type="text" id="granombre" style="width:100%" required="required"></td>
 					<td class="saludo1" style="width:12%">:&middot; Tiempo de Respuesta:</td>
@@ -188,10 +188,10 @@ function modificar_acentosjs($cadena)
 					<td class="saludo1" style="width:12%">:&middot; Requiere Adjunto:</td>
 					<td style="width:7%">
 						<select name="readjunto1" id="readjunto1">
-							<option value="S" <?php if ($_POST[readjunto1] == "S") {
+							<option value="S" <?php if ($_POST['readjunto1'] == "S") {
 													echo "SELECTED ";
 												} ?>>SI</option>
-							<option value="N" <?php if ($_POST[readjunto1] == "N") {
+							<option value="N" <?php if ($_POST['readjunto1'] == "N") {
 													echo "SELECTED ";
 												} ?>>NO</option>
 						</select>
@@ -221,10 +221,10 @@ function modificar_acentosjs($cadena)
 					<td class="saludo1" style="width:12%">:&middot; Requiere Adjunto:</td>
 					<td style="width:7%">
 						<select name="readjunto2" id="readjunto2">
-							<option value="S" <?php if ($_POST[readjunto2] == "S") {
+							<option value="S" <?php if ($_POST['readjunto2'] == "S") {
 													echo "SELECTED ";
 												} ?>>SI</option>
-							<option value="N" <?php if ($_POST[readjunto2] == "N") {
+							<option value="N" <?php if ($_POST['readjunto2'] == "N") {
 													echo "SELECTED ";
 												} ?>>NO</option>
 						</select>
@@ -250,7 +250,7 @@ function modificar_acentosjs($cadena)
 				<tr>
 					<td width="13%" class="saludo1">:&middot; Tipo Radicaci&oacute;n:</td>
 					<td colspan="3"><input name="numero" type="text" size="30">
-						<input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST[oculto]; ?>">
+						<input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST['oculto']; ?>">
 						<input name="ac" type="hidden" id="ac" value="1">
 						<input name="cod" type="hidden" id="cod" value="1">
 					</td>
@@ -274,7 +274,7 @@ function modificar_acentosjs($cadena)
 				</tr>
 				<?php
 				if ($_POST['oculto'] == "") {
-					$cond = " (valor_inicial like'%" . $_POST[numero] . "%' or descripcion_valor like '%" . strtoupper($_POST[numero]) . "%') AND nombre_dominio='TIPO_RADICACION_AC'";
+					$cond = " (valor_inicial like'%" . $_POST['numero'] . "%' or descripcion_valor like '%" . strtoupper($_POST['numero']) . "%') AND nombre_dominio='TIPO_RADICACION_AC'";
 					$sqlr = "SELECT distinct * FROM dominios WHERE" . $cond . "  ORDER BY valor_inicial ASC";
 					$res = mysql_query($sqlr, $linkbd); //ASC acendente DESC desendedte
 					$iter = 'saludo1';
@@ -311,7 +311,7 @@ function modificar_acentosjs($cadena)
 				<?php
 						$contador1++;
 					}
-					$_POST[oculto] = "1";
+					$_POST['oculto'] = "1";
 				}
 				?>
 
@@ -324,14 +324,14 @@ function modificar_acentosjs($cadena)
 
 	<?php
 	//guardar
-	if ($_POST[oculto1] == 2) {
+	if ($_POST['oculto1'] == 2) {
 		$sqlr = "INSERT INTO dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) VALUES ('$_POST[graid]','$_POST[gratiempo]','$_POST[granombre]','TIPO_RADICACION_AC','$_POST[readjunto1]','$_POST[gradescr]')";
 		if (mysql_query($sqlr, $linkbd)) {
 			echo "<script>despliegamodalm('visible','1','Se Guardo con Exito El Tipo de Radicaci\xf3n');</script>";
 		}
 	}
 	//Modificar
-	if ($_POST[oculto2] == 2) {
+	if ($_POST['oculto2'] == 2) {
 		$sqlr = "UPDATE dominios SET  valor_final='$_POST[gratiempom]',descripcion_valor= '$_POST[granombrem]',tipo='$_POST[readjunto2]',descripcion_dominio='$_POST[gradescrm]' WHERE valor_inicial='$_POST[graidm]' AND  nombre_dominio='TIPO_RADICACION_AC'";
 		if (mysql_query($sqlr, $linkbd)) {
 			echo "<script>despliegamodalm('visible','1','Se Modifico con Exito El Tipo de Radicaci\xf3n');</script>";

@@ -108,13 +108,13 @@ date_default_timezone_set("America/Bogota");
     <div class="subpantallac5">
       <?php
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
         $crit1 = " ";
         $crit2 = " ";
-        if ($_POST[nombre] != "")
-          $crit1 = " and (contraanexos.nombre like '%" . $_POST[nombre] . "%') ";
-        if ($_POST[documento] != "")
+        if ($_POST['nombre'] != "")
+          $crit1 = " and (contraanexos.nombre like '%" . $_POST['nombre'] . "%') ";
+        if ($_POST['documento'] != "")
           $crit2 = " and contraanexos.id like '%$_POST[documento]%' ";
         //sacar el consecutivo 
         $sqlr = "select *from contraanexos where contraanexos.estado<>'' " . $crit1 . $crit2 . " order by contraanexos.id";

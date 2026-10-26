@@ -5,7 +5,7 @@ require"funciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
 //----Propiedades----
 $objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -64,17 +64,17 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('I2', 'Estado');
 
 $i=3;
-for($j=0;$j<count(is_array($_POST[acuerdop] ?? null) ? $_POST[acuerdop] : []);$j++)
+for($j=0;$j<count(is_array($_POST['acuerdop'] ?? null) ? $_POST['acuerdop'] : []);$j++)
 {
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[acuerdop][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[fechap][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST[fechap1][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,"cod: ".$_POST[codcatastral][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[propietariop][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST[cuotaspagas][$j]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST[cuotas][$j]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST[valorp][$j]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST[estadop][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['acuerdop'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['fechap'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['fechap1'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,"cod: ".$_POST['codcatastral'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST['propietariop'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$_POST['cuotaspagas'][$j]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$_POST['cuotas'][$j]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7,$i,$_POST['valorp'][$j]);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8,$i,$_POST['estadop'][$j]);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
     $i=$i+1;
 }

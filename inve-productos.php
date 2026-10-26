@@ -88,7 +88,7 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[grupo]) {
+									if ($i == $_POST['grupo']) {
 										echo "SELECTED";
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 80) . "</option>";
@@ -110,7 +110,7 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[segmento]) {
+									if ($i == $_POST['segmento']) {
 										echo "SELECTED";
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 80) . "</option>";
@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[familia]) {
+									if ($i == $_POST['familia']) {
 										echo "SELECTED";
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 80) . "</option>";
@@ -156,9 +156,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[clases]) {
+									if ($i == $_POST['clases']) {
 										echo "SELECTED";
-										$_POST[precodigo] = substr($_POST[clases], 0, (strlen($_POST[clases]) - 2));
+										$_POST['precodigo'] = substr($_POST['clases'], 0, (strlen($_POST['clases']) - 2));
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 80) . "</option>";
 								}
@@ -169,13 +169,13 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1">Pre-Codigo:</td>
 						<td>
-							<input type="text" size='6' name="precodigo" value="<?php echo $_POST[precodigo] ?>" readonly> <input type="text" size='2' name="codigo" value="<?php echo $_POST[codigo] ?>" onBlur="documen.form1.submit()" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" maxlength="2">
+							<input type="text" size='6' name="precodigo" value="<?php echo $_POST['precodigo'] ?>" readonly> <input type="text" size='2' name="codigo" value="<?php echo $_POST['codigo'] ?>" onBlur="documen.form1.submit()" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" maxlength="2">
 						</td>
 						<td class="saludo1">Nombre Producto</td>
-						<td><input type="text" size='70' name="ncodigo" value="<?php echo $_POST[ncodigo] ?>"><input name="oculto" type="hidden" value="1">
+						<td><input type="text" size='70' name="ncodigo" value="<?php echo $_POST['ncodigo'] ?>"><input name="oculto" type="hidden" value="1">
 							<?php
 							$linkbd = conectar_bd();
-							$prec = $_POST[precodigo] . '' . $_POST[codigo];
+							$prec = $_POST['precodigo'] . '' . $_POST['codigo'];
 							$sqlr = "Select count(*) from productospaa  where tipo='5' and codigo='$prec' and estado='S' ";
 							//echo $sqlr;
 							$resp = mysql_query($sqlr, $linkbd);
@@ -196,8 +196,8 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 				</table>
 				<?php
-				if ($_POST[oculto] == '2') {
-					$prec = $_POST[precodigo] . '' . $_POST[codigo];
+				if ($_POST['oculto'] == '2') {
+					$prec = $_POST['precodigo'] . '' . $_POST['codigo'];
 					$linkbd = conectar_bd();
 					$sqlr = "insert into productospaa  (codigo,nombre,tipo,padre,estado,sistema) values('$prec','$_POST[ncodigo]','5','$_POST[precodigo]','S','N')";
 					if (!mysql_query($sqlr, $linkbd)) {

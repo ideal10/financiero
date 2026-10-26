@@ -106,12 +106,12 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post">
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S' order by VALOR_INICIAL";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[vigenciai] = $row[0];
-			$_POST[vigenciaf] = $row[1];
+			$_POST['vigenciai'] = $row[0];
+			$_POST['vigenciaf'] = $row[1];
 		}
 		$tiponom = array();
 		?>
@@ -128,18 +128,18 @@ date_default_timezone_set("America/Bogota");
 						$sqlv = "select *from dominios where nombre_dominio='VIGENCIA_PD' order by tipo desc, valor_inicial";
 						$resv = mysql_query($sqlv, $linkbd);
 						while ($wv = mysql_fetch_row($resv)) {
-							if ($_POST[vigplan] == $wv[0] . ' - ' . $wv[1]) {
+							if ($_POST['vigplan'] == $wv[0] . ' - ' . $wv[1]) {
 								$selected = 'selected="selected"';
-								$_POST[vigenciai] = $wv[0];
-								$_POST[vigenciaf] = $wv[1];
+								$_POST['vigenciai'] = $wv[0];
+								$_POST['vigenciaf'] = $wv[1];
 							} else
 								$selected = '';
 							echo '<option value="' . $wv[0] . ' - ' . $wv[1] . '" ' . $selected . '>' . $wv[0] . ' - ' . $wv[1] . '</option>';
 						}
 						?>
 					</select>
-					<input type="hidden" name="vigenciai" id="vigenciai" value="<?php echo $_POST[vigenciai]; ?>">
-					<input type="hidden" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST[vigenciaf]; ?>">
+					<input type="hidden" name="vigenciai" id="vigenciai" value="<?php echo $_POST['vigenciai']; ?>">
+					<input type="hidden" name="vigenciaf" id="vigenciaf" value="<?php echo $_POST['vigenciaf']; ?>">
 				</td>
 				<td style='width:60%'></td>
 			</tr>
@@ -150,26 +150,26 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM plannivelespd WHERE inicial='$_POST[vigenciai]' AND final='$_POST[vigenciaf]' AND nombre='INDICADORES' ORDER BY orden";
 					$res = mysql_query($sqlr, $linkbd);
 					$row = mysql_fetch_row($res);
-					$_POST[orden] = $row[1];
-					$_POST[tipo] = $row[2];
-					$_POST[nomtipo] = $row[2];
+					$_POST['orden'] = $row[1];
+					$_POST['tipo'] = $row[2];
+					$_POST['nomtipo'] = $row[2];
 					?>
-					<input type="text" id="tipo" name="tipo" value="<?php echo $_POST[tipo] ?>" readonly>
-					<input type="hidden" id="orden" name="orden" value="<?php echo $_POST[orden] ?>">
-					<input type="hidden" id="nomtipo" name="nomtipo" value="<?php echo $_POST[nomtipo] ?>">
+					<input type="text" id="tipo" name="tipo" value="<?php echo $_POST['tipo'] ?>" readonly>
+					<input type="hidden" id="orden" name="orden" value="<?php echo $_POST['orden'] ?>">
+					<input type="hidden" id="nomtipo" name="nomtipo" value="<?php echo $_POST['nomtipo'] ?>">
 				</td>
 				<td></td>
 			</tr>
 			<?php
 			//$padre=array();
-			if ($_POST[orden] > 1) {
-				for ($i = 1; $i < $_POST[orden]; $i++) {
+			if ($_POST['orden'] > 1) {
+				for ($i = 1; $i < $_POST['orden']; $i++) {
 					$sqln = "SELECT nombre FROM plannivelespd WHERE orden='$i' AND inicial='$_POST[vigenciai]' AND final='$_POST[vigenciaf]'";
 					$resn = mysql_query($sqln, $linkbd);
 					$wres = mysql_fetch_array($resn);
 					if ($i == 1) $buspad = '';
-					elseif ($_POST[arrpad][($i - 1)] != "")
-						$buspad = $_POST[arrpad][($i - 1)];
+					elseif ($_POST['arrpad'][($i - 1)] != "")
+						$buspad = $_POST['arrpad'][($i - 1)];
 					else
 						$buspad = '0';
 
@@ -182,30 +182,30 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM presuplandesarrollo WHERE padre='$buspad' AND vigencia='$_POST[vigenciai]' AND vigenciaf='$_POST[vigenciaf]' ORDER BY codigo";
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
-						if ($row[0] == $_POST[niveles][$i]) {
-							$_POST[arrpad][$i] = $row[0];
-							$_POST[arrnpad][$i] = $row[1];
+						if ($row[0] == $_POST['niveles'][$i]) {
+							$_POST['arrpad'][$i] = $row[0];
+							$_POST['arrnpad'][$i] = $row[1];
 							echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 						} else {
 							echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 						}
 					}
 					echo "</select>
-								<input type='hidden' name='arrpad[$i]' value='" . $_POST[arrpad][$i] . "' >
-								<input type='hidden' name='arrnpad[$i]' value='" . $_POST[arrnpad][$i] . "' >";
+								<input type='hidden' name='arrpad[$i]' value='" . $_POST['arrpad'][$i] . "' >
+								<input type='hidden' name='arrnpad[$i]' value='" . $_POST['arrnpad'][$i] . "' >";
 
 					echo "</td>
 						</tr>";
 				}
-				$_POST[padre] = $_POST[arrpad][($i - 1)];
+				$_POST['padre'] = $_POST['arrpad'][($i - 1)];
 			}
 			?>
 		</table>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<input type="hidden" name="valcod" id="valcod" value="0" />
 		<?php
-		if (strcmp($_POST[nomtipo], 'INDICADORES') == 0) {
-			$elemento = $_POST[padre];
+		if (strcmp($_POST['nomtipo'], 'INDICADORES') == 0) {
+			$elemento = $_POST['padre'];
 			$sqle = "select * from presuplandesarrollo where codigo='$elemento' AND vigencia='$_POST[vigenciai]' AND vigenciaf='$_POST[vigenciaf]'";
 			$rese = mysql_query($sqle, $linkbd);
 			if (mysql_num_rows($rese) != 0) {
@@ -214,19 +214,19 @@ date_default_timezone_set("America/Bogota");
 			} else
 				$temp = 0;
 
-			$numvig = ($_POST[vigenciaf] - $_POST[vigenciai]) + 1;
+			$numvig = ($_POST['vigenciaf'] - $_POST['vigenciai']) + 1;
 			$w = 100 / $numvig;
 			$hw = (100 / $numvig) / 2;
 			echo "
     			<table class='inicio'>
     				<tr>
 						<td class='titulos' rowspan='2'>Tipo</td>";
-			for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+			for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 				echo "<td class='titulos' colspan='2' style='width:$w%;'>$x<input type='hidden' name='vigenciasm[]' value='$x'></td>";
 			}
 			echo "</tr>
 					<tr>";
-			for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+			for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 				echo "<td class='titulos' style='width:$hw%;'>Programado</td>
 						<td class='titulos' style='width:$hw%;'>Ejecutado</td>";
 			}
@@ -234,19 +234,19 @@ date_default_timezone_set("America/Bogota");
 					<tr class='saludo1'>
 						<td>Medibles</td>";
 			$c = 0;
-			for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+			for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 				$sqld = "select * from planmetasindicadores where codigo='$temp' AND vigencia=$x AND tipo='M'";
 				$resd = mysql_query($sqld, $linkbd);
 				if (mysql_num_rows($resd) != 0) {
 					$rwd = mysql_fetch_array($resd);
-					$_POST[mmetas][$c] = $rwd[3];
-					$_POST[imetas][$c] = $rwd[4];
+					$_POST['mmetas'][$c] = $rwd[3];
+					$_POST['imetas'][$c] = $rwd[4];
 				}
 				echo "<td>
-								<input type='text' name='mmetas[]' value='" . $_POST[mmetas][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
+								<input type='text' name='mmetas[]' value='" . $_POST['mmetas'][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
 							</td>
 							<td>
-								<input type='text' name='imetas[]' value='" . $_POST[imetas][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
+								<input type='text' name='imetas[]' value='" . $_POST['imetas'][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
 							</td>";
 				$c += 1;
 			}
@@ -254,19 +254,19 @@ date_default_timezone_set("America/Bogota");
 					<tr class='saludo1'>
 						<td>Cuantificables</td>";
 			$c = 0;
-			for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+			for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 				$sqld = "select * from planmetasindicadores where codigo='$temp' AND vigencia=$x AND tipo='C'";
 				$resd = mysql_query($sqld, $linkbd);
 				if (mysql_num_rows($resd) != 0) {
 					$rwd = mysql_fetch_array($resd);
-					$_POST[vmetas][$c] = $rwd[3];
-					$_POST[ivetas][$c] = $rwd[3];
+					$_POST['vmetas'][$c] = $rwd[3];
+					$_POST['ivetas'][$c] = $rwd[3];
 				}
 				echo "<td>
-								<input type='text' name='vmetas[]' value='" . $_POST[vmetas][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
+								<input type='text' name='vmetas[]' value='" . $_POST['vmetas'][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
 							</td>
 							<td>
-								<input type='text' name='ivetas[]' value='" . $_POST[ivetas][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
+								<input type='text' name='ivetas[]' value='" . $_POST['ivetas'][$c] . "' placeholder='0' style='text-align:center; width:90%;' readonly>
 							</td>";
 				$c += 1;
 			}

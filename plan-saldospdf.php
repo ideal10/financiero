@@ -34,9 +34,9 @@ class MYPDF extends TCPDF {
 		$this->SetY(15);
 		$this->Cell(200,20,'PRESUPUESTO',0,0,'C'); 
 		$this->SetY(20);
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha2'] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(200,20,'SALDOS PRESUPUESTALES DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		//encabezado ppto
@@ -71,14 +71,14 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 
 $pdf->AddPage();						
 $pdf->SetFont('dejavusans','',8);
-for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
+for($x=0;$x<count(is_array($_POST['cuenta'] ?? null) ? $_POST['cuenta'] : []);$x++)
 {		 		
-	$sumasaldo+=$_POST[saldos][$x];
+	$sumasaldo+=$_POST['saldos'][$x];
 
-	$pdf->Cell(37,4,utf8_decode($_POST[cuenta][$x]),0,0,'L');
-	$pdf->Cell(35,4,utf8_decode(substr($_POST[nombre][$x],0,20)),0,0,'L');
-	$pdf->Cell(65,4,substr($_POST[fuente][$x],0,20),0,0,'C');
-	$pdf->Cell(40,4,'$ '.number_format((float)($_POST[saldos][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(37,4,utf8_decode($_POST['cuenta'][$x]),0,0,'L');
+	$pdf->Cell(35,4,utf8_decode(substr($_POST['nombre'][$x],0,20)),0,0,'L');
+	$pdf->Cell(65,4,substr($_POST['fuente'][$x],0,20),0,0,'C');
+	$pdf->Cell(40,4,'$ '.number_format((float)($_POST['saldos'][$x] ?? 0),2,',','.'),0,0,'R');
 	$pdf->Ln();
 }
 

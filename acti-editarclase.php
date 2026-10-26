@@ -102,8 +102,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
 	<table>
@@ -132,16 +132,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if ($_GET[idtipocom] != "") {
+		if ($_GET['idtipocom'] != "") {
 			echo "<script>document.getElementById('codrec').value=$_GET[idtipocom];</script>";
 		}
 		$sqlr = "select * from  acti_clase ORDER BY id DESC";
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$_POST[maximo] = $r[0];
-		if (!$_POST[oculto]) {
-			if ($_POST[codrec] != "" || $_GET[idtipocom] != "") {
-				if ($_POST[codrec] != "") {
+		$_POST['maximo'] = $r[0];
+		if (!$_POST['oculto']) {
+			if ($_POST['codrec'] != "" || $_GET['idtipocom'] != "") {
+				if ($_POST['codrec'] != "") {
 					$sqlr = "select * from acti_clase where id='$_POST[codrec]'";
 				} else {
 					$sqlr = "select * from acti_clase where id ='$_GET[idtipocom]'";
@@ -151,18 +151,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$res = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($res);
-			$_POST[idcomp] = $row[0];
+			$_POST['idcomp'] = $row[0];
 		}
 
-		if ($_POST[oculto] != "2") {
+		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select * from acti_clase where id=$_POST[idcomp]";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($res)) {
-				$_POST[idcomp] = $row[0];
-				$_POST[nombre] = $row[1];
-				$_POST[estado] = $row[2];
-				$_POST[tipo] = $row[3];
-				$_POST[codigo] = $row[0];
+				$_POST['idcomp'] = $row[0];
+				$_POST['nombre'] = $row[1];
+				$_POST['estado'] = $row[2];
+				$_POST['tipo'] = $row[3];
+				$_POST['codigo'] = $row[0];
 			}
 		}
 		//NEXT
@@ -185,35 +185,35 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td class="saludo1" style="width:8%;">Codigo:</td>
 				<td style="width:13%;">
 					<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)" style="cursor:pointer;"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:50%;" maxlength="2" readonly />
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:50%;" maxlength="2" readonly />
 					<a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)" style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
-					<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+					<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
+					<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 				</td>
 				<td class="saludo1" style="width:8%;">Nombre:</td>
-				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre] ?>" style="width:80%;" onKeyUp="return tabular(event,this)" /></td>
+				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:80%;" onKeyUp="return tabular(event,this)" /></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Tipo:</td>
 				<td>
 					<select name="tipo" id="tipo" style="width:98%;">
-						<option value="S" <?php if ($_POST[tipo] == 'S') echo "selected" ?>>Entidad</option>
-						<option value="N" <?php if ($_POST[tipo] == 'N') echo "selected" ?>>Externo</option>
+						<option value="S" <?php if ($_POST['tipo'] == 'S') echo "selected" ?>>Entidad</option>
+						<option value="N" <?php if ($_POST['tipo'] == 'N') echo "selected" ?>>Externo</option>
 					</select>
 				</td>
 				<td class="saludo1">Activo:</td>
 				<td>
 					<select name="estado" id="estado" style="width:8%;">
-						<option value="S" <?php if ($_POST[estado] == 'S') echo "selected" ?>>SI</option>
-						<option value="N" <?php if ($_POST[estado] == 'N') echo "selected" ?>>NO</option>
+						<option value="S" <?php if ($_POST['estado'] == 'S') echo "selected" ?>>SI</option>
+						<option value="N" <?php if ($_POST['estado'] == 'N') echo "selected" ?>>NO</option>
 					</select>
 				</td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp] ?>" />
+		<input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>" />
 		<?php
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "UPDATE acti_clase SET nombre='$_POST[nombre]',estado='$_POST[estado]',entidad='$_POST[tipo]' WHERE id='$_POST[idcomp]'";
 			if (!mysql_query($sqlr, $linkbd)) {
 				echo "<script>despliegamodalm('visible','3','No se pudo ejecutar la petición');</script>";

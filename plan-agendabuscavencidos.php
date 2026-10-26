@@ -64,12 +64,12 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="fechaid" id="fechaid" type="hidden" value="<?php echo $_POST[fechaid] ?>">
-		<input name="horaid" id="horaid" type="hidden" value="<?php echo $_POST[horaid] ?>">
-		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST[ocumod] ?>">
+		<input name="fechaid" id="fechaid" type="hidden" value="<?php echo $_POST['fechaid'] ?>">
+		<input name="horaid" id="horaid" type="hidden" value="<?php echo $_POST['horaid'] ?>">
+		<input name="ocumod" id="ocumod" type="hidden" value="<?php echo $_POST['ocumod'] ?>">
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
-			if ($_POST[ocumod] == '1') {
+			if ($_POST['ocumod'] == '1') {
 				$linkbd = conectar_bd();
 				$sqlr = "UPDATE agenda SET estado='C' WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
 				mysql_query($sqlr, $linkbd);
@@ -78,7 +78,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
-						if ($_POST[ocumod] == '2') {
+						if ($_POST['ocumod'] == '2') {
 							$linkbd = conectar_bd();
 							$sqlr = "DELETE FROM agenda WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
 							mysql_query($sqlr, $linkbd);
@@ -88,22 +88,22 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				</script><?php
 						}
 						$oculto = $_POST['oculto'];
-						if ($_POST[oculto]) {
+						if ($_POST['oculto']) {
 							$linkbd = conectar_bd();
 							$crit1 = " ";
 							$crit2 = " ";
 							$crit3 = " ";
 							$hoy = date('Y-m-d');
-							if ($_POST[cevento] != "") {
-								$crit1 = "AND evento= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND descripcion_valor LIKE '%" . $_POST[cevento] . "%')";
+							if ($_POST['cevento'] != "") {
+								$crit1 = "AND evento= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND descripcion_valor LIKE '%" . $_POST['cevento'] . "%')";
 							}
-							if ($_POST[cdescripcio] != "") {
+							if ($_POST['cdescripcio'] != "") {
 								$crit2 = " AND descripcion LIKE '%$_POST[cdescripcio]%' ";
 							}
-							if ($_POST[cprioridad] != "") {
-								$crit3 = "AND prioridad= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND descripcion_valor LIKE '%" . $_POST[cprioridad] . "%')";
+							if ($_POST['cprioridad'] != "") {
+								$crit3 = "AND prioridad= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND descripcion_valor LIKE '%" . $_POST['cprioridad'] . "%')";
 							}
-							$sqlr = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='" . $_SESSION[cedulausu] . "' AND estado='A' AND fechaevento<'" . $hoy . "' " . $crit1 . $crit2 . $crit3 . " ORDER BY fechaevento ASC";
+							$sqlr = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='" . $_SESSION['cedulausu'] . "' AND estado='A' AND fechaevento<'" . $hoy . "' " . $crit1 . $crit2 . $crit3 . " ORDER BY fechaevento ASC";
 							$res = mysql_query($sqlr, $linkbd);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';

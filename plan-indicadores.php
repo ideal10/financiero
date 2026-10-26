@@ -87,23 +87,23 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<td colspan="3">
 			<form name="form2" method="post">
 				<?php
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$linkbd = conectar_bd();
 				$sqlr = "select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S' order by VALOR_INICIAL";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[vigenciai] = $row[0];
-					$_POST[vigenciaf] = $row[1];
+					$_POST['vigenciai'] = $row[0];
+					$_POST['vigenciaf'] = $row[1];
 				}
-				if ($_POST[oculto] == "") {
-					$_POST[meta] = $_GET[idproceso];
-					$vanterior = buscavariable_pd($_POST[meta], $_POST[vigenciai], $_POST[vigenciaf]);
-					$_POST[nmeta] = $vanterior[1];
-					$_POST[anterior] = $vanterior[3];
-					$vanterior = buscavariable_pd($_POST[anterior], $_POST[vigenciai], $_POST[vigenciaf]);
-					$_POST[nombre] = $vanterior[1];
-					$_POST[ctipo] = $_GET[tipo];
-					$_POST[tipo] = tipos_pd($_POST[ctipo]);
+				if ($_POST['oculto'] == "") {
+					$_POST['meta'] = $_GET['idproceso'];
+					$vanterior = buscavariable_pd($_POST['meta'], $_POST['vigenciai'], $_POST['vigenciaf']);
+					$_POST['nmeta'] = $vanterior[1];
+					$_POST['anterior'] = $vanterior[3];
+					$vanterior = buscavariable_pd($_POST['anterior'], $_POST['vigenciai'], $_POST['vigenciaf']);
+					$_POST['nombre'] = $vanterior[1];
+					$_POST['ctipo'] = $_GET['tipo'];
+					$_POST['tipo'] = tipos_pd($_POST['ctipo']);
 				}
 				?>
 				<table class="inicio">
@@ -113,31 +113,31 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					</tr>
 					<tr>
 						<td class="saludo1">Codigo:</td>
-						<td><input type="text" name="meta" value="<?php echo $_POST[meta] ?>" size="30" readonly></td>
+						<td><input type="text" name="meta" value="<?php echo $_POST['meta'] ?>" size="30" readonly></td>
 						<td class="saludo1">Descripcion:</td>
-						<td><input type="text" name="nmeta" value="<?php echo $_POST[nmeta] ?>" size="100" readonly></td>
+						<td><input type="text" name="nmeta" value="<?php echo $_POST['nmeta'] ?>" size="100" readonly></td>
 					</tr>
 
 					<tr>
 						<td class="saludo1">Tipo:</td>
-						<td><input name="ctipo" type="hidden" value="<?php echo $_POST[ctipo] ?>"><input name="tipo" type="text" value="<?php echo $_POST[tipo] ?>" size="15" readonly></td>
+						<td><input name="ctipo" type="hidden" value="<?php echo $_POST['ctipo'] ?>"><input name="tipo" type="text" value="<?php echo $_POST['tipo'] ?>" size="15" readonly></td>
 						<td class="saludo1">Nivel Anterior</td>
-						<td><input name="anterior" value="<?php echo $_POST[anterior] ?>" size="20" readonly><input name="nombre" value="<?php echo $_POST[nombre] ?>" size="80" readonly><input type="hidden" name="oculto" value="1"><input type="hidden" name="vigenciai" value="<?php echo $_POST[vigenciai] ?>"><input type="hidden" name="vigenciaf" value="<?php echo $_POST[vigenciaf] ?>"></td>
+						<td><input name="anterior" value="<?php echo $_POST['anterior'] ?>" size="20" readonly><input name="nombre" value="<?php echo $_POST['nombre'] ?>" size="80" readonly><input type="hidden" name="oculto" value="1"><input type="hidden" name="vigenciai" value="<?php echo $_POST['vigenciai'] ?>"><input type="hidden" name="vigenciaf" value="<?php echo $_POST['vigenciaf'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Estado</td>
 						<td> <select name="estado" id="estado" onKeyUp="return tabular(event,this)">
-								<option value="S" <?php if ($_POST[estado] == 'S') echo "SELECTED"; ?>>Activo</option>
-								<option value="N" <?php if ($_POST[estado] == 'N') echo "SELECTED"; ?>>Inactivo</option>
+								<option value="S" <?php if ($_POST['estado'] == 'S') echo "SELECTED"; ?>>Activo</option>
+								<option value="N" <?php if ($_POST['estado'] == 'N') echo "SELECTED"; ?>>Inactivo</option>
 							</select></td>
 					</tr>
 				</table>
 				<table class="inicio">
 
 					<?php
-					if ($_POST[tipo] == 6) {
+					if ($_POST['tipo'] == 6) {
 						echo "<tr >";
-						for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+						for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 							//****cargar indicadores o metas
 							echo "<td class='titulos'>Tipo</td><td class='titulos' colspan=2>Valor Programado $x<input type='hidden' name='vigenciasm[]' value='$x'></td>";
 						}
@@ -146,11 +146,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<tr class="saludo1">
 							<?php
 							$c = 0;
-							for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($rv = mysql_fetch_row($res)) {
-									echo "<td><input type='hidden' name='tipoind[]' value='" . ($rv[2] ?? '') . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST[vmetaseje][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
+									echo "<td><input type='hidden' name='tipoind[]' value='" . ($rv[2] ?? '') . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
 									$c += 1;
 								}
 							}
@@ -159,9 +159,9 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<?php
 					}
 
-					if ($_POST[tipo] == 5) {
+					if ($_POST['tipo'] == 5) {
 						echo "<tr>";
-						for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+						for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 							//****cargar indicadores o metas
 							echo "<td class='titulos' colspan=2>Valor Programado $x<input type='hidden' name='vigenciasm[]' value='$x'></td>";
 						}
@@ -170,13 +170,13 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<tr class="saludo1">
 							<?php
 							$c = 0;
-							for ($x = $_POST[vigenciai]; $x <= $_POST[vigenciaf]; $x++) {
+							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($rv = mysql_fetch_row($res)) {
 									$sqlr = "select distinct * from  pptocdp,pptocdp_detalle,presucdpplandesarrollo where presucdpplandesarrollo.codigo_meta='$_POST[meta]' and presucdpplandesarrollo.id_cdp =pptocdp_detalle.consvigencia and presucdpplandesarrollo.vigencia=$x and pptocdp_detalle.vigencia=$x and pptocdp_detalle.consvigencia=pptocdp.consvigencia and pptocdp.vigencia=$x";
 									echo "<br>" . $sqlr;
-									echo "<td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST[vmetaseje][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
+									echo "<td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
 									$c += 1;
 								}
 							}
@@ -190,7 +190,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 				<?php
 				//********guardar
-				if ($_POST[oculto] == "2") {
+				if ($_POST['oculto'] == "2") {
 					$sqlr = "insert into calvaraccion (nombre,estado) values ('$_POST[nombre]','$_POST[estado]') ";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<script>alert('ERROR EN LA CREACION DEL INDICADOR');document.form2.nombre.focus();</script>";
@@ -198,8 +198,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					} else {
 						$nid = mysql_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) {
-							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST[dnvars][$x] . "','" . $_POST[dids][$x] . "','" . $_POST[dadjs][$x] . "','S') ";
+						for ($x = 0; $x < count(is_array($_POST['dnvars'] ?? null) ? $_POST['dnvars'] : []); $x++) {
+							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 							mysql_query($sqlr, $linkbd);
 						}
 					}

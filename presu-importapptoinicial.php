@@ -77,7 +77,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 
 				<td width="100" class="saludo1">Vigencia:</td>
-				<td width="453"><input name="vigencia" type="text" size="4" maxlength="4" value="<?php echo $_POST[vigencia] ?>" onKeyUp="return tabular(event,this) " onKeyPress="javascript:return solonumeros(event)"> <input type="button" name="generar" value="Cargar" onClick="document.form2.submit()">
+				<td width="453"><input name="vigencia" type="text" size="4" maxlength="4" value="<?php echo $_POST['vigencia'] ?>" onKeyUp="return tabular(event,this) " onKeyPress="javascript:return solonumeros(event)"> <input type="button" name="generar" value="Cargar" onClick="document.form2.submit()">
 					<input name="oculto" type="hidden" value="1">
 				</td>
 			</tr>
@@ -91,7 +91,7 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 					$archivo = $_FILES['archivotexto']['name'];
 					$archivoF = "./archivos/$archivo";

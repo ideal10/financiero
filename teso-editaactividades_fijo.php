@@ -51,8 +51,8 @@ $altura = $_GET['altura'];
 
   <span id="todastablas2"></span>
   <?php
-  $numpag = $_GET[numpag];
-  $limreg = $_GET[limreg];
+  $numpag = $_GET['numpag'];
+  $limreg = $_GET['limreg'];
   $scrtop = 26 * $totreg;
   ?>
   <table>
@@ -69,15 +69,15 @@ $altura = $_GET['altura'];
   <tr>
     <td colspan="3" class="tablaprin">
       <?php
-      if (!$_POST[oculto]) {
+      if (!$_POST['oculto']) {
         $linkbd = conectar_bd();
         $sqlr = "Select *from codigosciiu_fijos where codigo='$_GET[idtipocom]'";
         $res = mysql_query($sqlr, $linkbd);
         //echo $sqlr;
         while ($row = mysql_fetch_row($res)) {
-          $_POST[codigo] = $row[0];
-          $_POST[nombre] = $row[1];
-          $_POST[porcentaje] = $row[2];
+          $_POST['codigo'] = $row[0];
+          $_POST['nombre'] = $row[1];
+          $_POST['porcentaje'] = $row[2];
         }
       }
       ?>
@@ -90,15 +90,15 @@ $altura = $_GET['altura'];
           <tr>
             <td>Codigo:
             </td>
-            <td><input name="codigo" id="codigo" type="text" value="<?php echo $_POST[codigo] ?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+            <td><input name="codigo" id="codigo" type="text" value="<?php echo $_POST['codigo'] ?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
             </td>
             <td>Nombre:
             </td>
-            <td><input name="nombre" type="text" value="<?php echo $_POST[nombre] ?>" size="80" onKeyUp="return tabular(event,this)">
+            <td><input name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" onKeyUp="return tabular(event,this)">
             </td>
             <td>Activo:
             </td>
-            <td><input name="porcentaje" id="porcentaje" type="text" value="<?php echo $_POST[porcentaje] ?>"> <input name="oculto" type="hidden" value="1"> <input name="idcomp" type="hidden" value="<?php echo $_POST[idcomp] ?>"> </td>
+            <td><input name="porcentaje" id="porcentaje" type="text" value="<?php echo $_POST['porcentaje'] ?>"> <input name="oculto" type="hidden" value="1"> <input name="idcomp" type="hidden" value="<?php echo $_POST['idcomp'] ?>"> </td>
           </tr>
           <tr>
             <td></td>
@@ -107,11 +107,11 @@ $altura = $_GET['altura'];
       </form>
       <?php
       $oculto = $_POST['oculto'];
-      if ($_POST[oculto]) {
+      if ($_POST['oculto']) {
         $linkbd = conectar_bd();
-        if ($_POST[nombre] != "") {
+        if ($_POST['nombre'] != "") {
           $nr = "1";
-          $sqlr = "update codigosciiu_fijos set nombre='" . $_POST[nombre] . "',porcentaje=$_POST[porcentaje],codigo='$_POST[codigo]' where codigo='$_POST[codigo]'";
+          $sqlr = "update codigosciiu_fijos set nombre='" . $_POST['nombre'] . "',porcentaje=$_POST[porcentaje],codigo='$_POST[codigo]' where codigo='$_POST[codigo]'";
           //echo "sqlr:".$sqlr;
           if (!mysql_query($sqlr, $linkbd)) {
             echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

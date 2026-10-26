@@ -71,9 +71,9 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 					</tr>
 					<tr>
 						<td class="saludo1">Mes Inicial:</td>
-						<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
+						<td><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> </td>
 						<td class="saludo1">Mes Final: </td>
-						<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input name="oculto" type="hidden" value="1"> </td>
+						<td><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> <input name="oculto" type="hidden" value="1"> </td>
 						<td class="saludo1">Tipo Comprobante: </td>
 						<td><select name="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()">
 								<option value="">Seleccion Tipo Comprobante</option>
@@ -85,8 +85,8 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[3];
 									echo "<option value=$row[3] ";
-									if ($i == $_POST[tipocomprobante]) {
-										$_POST[ntipocomp] = $row[1];
+									if ($i == $_POST['tipocomprobante']) {
+										$_POST['ntipocomp'] = $row[1];
 										echo "SELECTED";
 									}
 									echo " >" . $row[1] . "</option>";
@@ -98,15 +98,15 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				</table>
 				<div class="subpantalla" style="height:68%; width:99.6%; overflow-x:hidden;">
 					<?php
-					$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 					if ($_POST['oculto']) {
 						$crit1 = "";
-						if ($_POST[tipocomprobante] != "") {
+						if ($_POST['tipocomprobante'] != "") {
 							$crit1 = " and pptocomprobante_cab.tipo_comp like '$_POST[tipocomprobante]'";
 						}
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 						$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//**** para sacar la consulta del balance se necesitan estos datos ********
 						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
@@ -116,12 +116,12 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						$co = "zebra1";
 						$co2 = "zebra2";
 						$sqlr = "select distinct pptocomprobante_det.id_det,pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, sum(pptocomprobante_det.valdebito), sum(pptocomprobante_det.valcredito) from pptocomprobante_cab,pptocomprobante_det where pptocomprobante_cab.fecha between '$fechaf1' and '$fechaf2' and pptocomprobante_det.tipo_comp=pptocomprobante_cab.tipo_comp AND pptocomprobante_det.numerotipo=pptocomprobante_cab.numerotipo  and pptocomprobante_cab.estado='1' " . $crit1 . " group by pptocomprobante_det.id_det,pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo order by pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo";
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>COMPROBANTES Vacios</td></tr>";
-						$nc = buscacuenta($_POST[cuenta]);
+						$nc = buscacuenta($_POST['cuenta']);
 						echo "<tr><td class='titulos2'>TIPO COMPROBANTE</td><td class='titulos2' >COMPROBANTE</td><td class='titulos2'>FECHA</td><td class='titulos2'>CONCEPTO</td><td class='titulos2'>DEBITO</td><td class='titulos2'>CREDITO</td></tr>";
 						$linkbd = conectar_bd();
 						//echo $sqlr;

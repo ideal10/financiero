@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
  // echo "<table class='inicio' ><tr><td colspan='12' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 	 //$nc=buscacuentap($_POST[cuenta]);
@@ -44,7 +44,7 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []);$x++)
+for($x=0;$x<count(is_array($_POST['dpcuentas'] ?? null) ? $_POST['dpcuentas'] : []);$x++)
  {		 	
 	$sumapcr+=$pcr;
 	$sumapccr+=$pccr;
@@ -56,7 +56,7 @@ for($x=0;$x<count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []);
 	$sumarp+=$row2[1];
 	$sumaop+=$row3[1];
 	$sumap+=$row4[1];	
-	printf($ft,''.$_POST[fecha],$_POST[ntipocomp],$_POST[ncomp],$_POST[dpccs][$x],$_POST[dpcuentas][$x],$_POST[dpncuentas][$x],$_POST[dpterceros][$x],$_POST[dpnterceros][$x],$_POST[dpdetalles][$x],$_POST[ddebitos][$x],$_POST[dcreditos][$x]);	
+	printf($ft,''.$_POST['fecha'],$_POST['ntipocomp'],$_POST['ncomp'],$_POST['dpccs'][$x],$_POST['dpcuentas'][$x],$_POST['dpncuentas'][$x],$_POST['dpterceros'][$x],$_POST['dpnterceros'][$x],$_POST['dpdetalles'][$x],$_POST['ddebitos'][$x],$_POST['dcreditos'][$x]);	
  }
 //printf($ft,'','TOTALES',$sumapi,$sumapad,$sumapred,$sumapcr,$sumapccr,$sumai,$sumacdp,$sumarp,$sumaop,$sumap); 
 // echo "<tr><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>$".number_format($sumapi,2)."</td><td class='saludo3' align='right'>$".number_format($sumapad,2)."</td><td class='saludo3' align='right'>$".number_format($sumared,2)."</td><td class='saludo3' align='right'>$".number_format($sumapcr,2)."</td><td class='saludo3' align='right'>$".number_format($sumapccr,2)."</td><td class='saludo3' align='right'>$".number_format($sumai,2)."</td><td class='saludo3' align='right'>$".number_format($sumacdp,2)."</td><td class='saludo3' align='right'>$".number_format($sumarp,2)."</td><td class='saludo3' align='right'>$".number_format($sumaop,2)."</td><td class='saludo3'  align='right'>$".number_format($sumap,2)."</td></tr>";

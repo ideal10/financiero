@@ -30,13 +30,13 @@ class MYPDF extends TCPDF {
 		$this->Cell(270,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha2'] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'AUXILIAR CUENTA PRESUPUESTAL DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		$this->SetY(20);
-		$this->Cell(270,20,$_POST[cuenta].' - '.trim($_POST[ncuenta]),0,0,'C'); 
+		$this->Cell(270,20,$_POST['cuenta'].' - '.trim($_POST['ncuenta']),0,0,'C'); 
 		//encabezado ppto
 		$this->SetFont('dejavusans','',6);
 		$this->RoundedRect(10, 36, 280, 8, 1.2, '1111', '');
@@ -72,19 +72,19 @@ $pdf->SetY(50);
 $con=0;
 $control=52;
 $ct=2;	
-while ($con<count(is_array($_POST[nrec] ?? null) ? $_POST[nrec] : []))
+while ($con<count(is_array($_POST['nrec'] ?? null) ? $_POST['nrec'] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
     else
 	{$pdf->SetFillColor(245,245,245);
 	}	
-    $pdf->Cell(30,4,''.$_POST[fecrec][$con],0,0,'L',1);//descrip
-    $pdf->Cell(50,4,substr(''.$_POST[tiporec][$con],0,50),0,0,'L',1);//descrip
-	$pdf->Cell(20,4,''.$_POST[nrec][$con],0,0,'L',1);//descrip
+    $pdf->Cell(30,4,''.$_POST['fecrec'][$con],0,0,'L',1);//descrip
+    $pdf->Cell(50,4,substr(''.$_POST['tiporec'][$con],0,50),0,0,'L',1);//descrip
+	$pdf->Cell(20,4,''.$_POST['nrec'][$con],0,0,'L',1);//descrip
 //	$pdf->Cell(90,4,''.buscatercero($_POST[terrec][$con]),0,0,'L',1);//descrip
-	$pdf->Cell(140,4,''.substr($_POST[terrec][$con],0,90),0,0,'L',1);//descrip
-    $pdf->Cell(40,4,''.number_format((float)($_POST[valrec][$con] ?? 0),2,',','.'),0,0,'R',1);//descrip
+	$pdf->Cell(140,4,''.substr($_POST['terrec'][$con],0,90),0,0,'L',1);//descrip
+    $pdf->Cell(40,4,''.number_format((float)($_POST['valrec'][$con] ?? 0),2,',','.'),0,0,'R',1);//descrip
 	$pdf->ln(4);	
 	$con=$con+1;
 	$ct=$ct+1;

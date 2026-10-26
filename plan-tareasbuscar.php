@@ -48,27 +48,27 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				<td style="width:9%" class="saludo1">Clase Proceso:</td>
 				<td style="width:11%">
 					<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:95%;" onChange="document.form2.submit();">
-						<option value="" <?php if ($_POST[proceso] == '') {
+						<option value="" <?php if ($_POST['proceso'] == '') {
 												echo "SELECTED";
-												$_POST[ocublo] = "visibility:hidden;";
+												$_POST['ocublo'] = "visibility:hidden;";
 											} ?>>....</option>
-						<option value="A" <?php if ($_POST[proceso] == 'A') {
+						<option value="A" <?php if ($_POST['proceso'] == 'A') {
 												echo "SELECTED";
 											} ?>>Pendientes</option>
-						<option value="C" <?php if ($_POST[proceso] == 'C') {
+						<option value="C" <?php if ($_POST['proceso'] == 'C') {
 												echo "SELECTED";
 											} ?>>Contestados</option>
-						<option value="V" <?php if ($_POST[proceso] == 'V') {
+						<option value="V" <?php if ($_POST['proceso'] == 'V') {
 												echo "SELECTED";
 											} ?>>Vencidos</option>
-						<option value="L" <?php if ($_POST[proceso] == 'L') {
+						<option value="L" <?php if ($_POST['proceso'] == 'L') {
 												echo "SELECTED";
 											} ?>>Solo Lectura</option>
 					</select>
 				</td>
 				<td width="13%" class="saludo1">:&middot; evento:</td>
-				<td colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST[numero] ?>"></td>
-				<input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST[oculto] ?>">
+				<td colspan="3"><input name="numero" type="text" size="30%" value="<?php echo $_POST['numero'] ?>"></td>
+				<input name="oculto" type="hidden" id="oculto" value="<?php echo $_POST['oculto'] ?>">
 			</tr>
 		</table>
 		<div class="subpantallac5" style="height:65%; width:99.5%; overflow-x:hidden">
@@ -90,11 +90,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				<?php
 				$cond1 = "";
 				$cond2 = "";
-				if ($_POST[proceso] != "") {
-					$cond1 = " AND estado='" . $_POST[proceso] . "' ";
+				if ($_POST['proceso'] != "") {
+					$cond1 = " AND estado='" . $_POST['proceso'] . "' ";
 				}
-				if ($_POST[numero] != "") {
-					$cond2 = "AND (codigobarras like'%" . $_POST[numero] . "%' OR idtercero like '%" . strtoupper($_POST[numero]) . "%') ";
+				if ($_POST['numero'] != "") {
+					$cond2 = "AND (codigobarras like'%" . $_POST['numero'] . "%' OR idtercero like '%" . strtoupper($_POST['numero']) . "%') ";
 				}
 				$sqlr = "SELECT * FROM planacradicacion WHERE usuarior='$_SESSION[cedulausu]' AND numeror LIKE '%I%' " . $cond1 . $cond2 . " ORDER BY numeror ASC";
 				$res = mysql_query($sqlr, $linkbd);

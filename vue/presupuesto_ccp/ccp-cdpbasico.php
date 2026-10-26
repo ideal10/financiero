@@ -530,9 +530,9 @@
             mysqli_query($linkbd, $sqlr);
         }
 
-        if(count($_POST["detallesCdp"]) > 0){
+        if(count_safe($_POST["detallesCdp"] ?? null) > 0){
 
-            for($x = 0; $x < count($_POST["detallesCdp"]); $x++){
+            for($x = 0; $x < count_safe($_POST["detallesCdp"] ?? null); $x++){
 
                 $vigencia = '';
                 $consecutivo = '';

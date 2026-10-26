@@ -138,14 +138,14 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$link = conectar_bd();
 		$vigencia = date(Y);
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		//**** busca cuenta
-		if ($_POST[bc] == '1') {
-			$nresul = buscacuenta($_POST[cuenta]);
+		if ($_POST['bc'] == '1') {
+			$nresul = buscacuenta($_POST['cuenta']);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -157,25 +157,25 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Cuenta:</td>
 				<td>
-					<input name="cuentap" type="text" value="<?php echo $_POST[cuentap] ?>" size="25" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)">
+					<input name="cuentap" type="text" value="<?php echo $_POST['cuentap'] ?>" size="25" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)">
 					<input type="hidden" value="0" name="bcp">
 				</td>
 				<td class="saludo1">Descripción:</td>
 				<td>
-					<input name="descripcion" type="text" value="<?php echo $_POST[descripcion] ?>" size="70" onKeyUp="return tabular(event,this)">
+					<input name="descripcion" type="text" value="<?php echo $_POST['descripcion'] ?>" size="70" onKeyUp="return tabular(event,this)">
 				</td>
 				<td class="saludo1">Nomina:</td>
 				<td>
 					<select name="nomina" id="nomina">
-						<option value="S" <?php if ($_POST[nomina] == 'S') echo "SELECTED" ?>>S</option>
-						<option value="N" <?php if ($_POST[nomina] == 'N') echo "SELECTED" ?>>N</option>
+						<option value="S" <?php if ($_POST['nomina'] == 'S') echo "SELECTED" ?>>S</option>
+						<option value="N" <?php if ($_POST['nomina'] == 'N') echo "SELECTED" ?>>N</option>
 					</select>
 				</td>
 				<td class="saludo1">Tipo:</td>
 				<td>
 					<select name="tipo" id="tipo" onChange="document.form2.submit()">
-						<option value="Mayor" <?php if ($_POST[tipo] == 'Mayor') echo "SELECTED" ?>>Mayor</option>
-						<option value="Auxiliar" <?php if ($_POST[tipo] == 'Auxiliar') echo "SELECTED" ?>>Auxiliar</option>
+						<option value="Mayor" <?php if ($_POST['tipo'] == 'Mayor') echo "SELECTED" ?>>Mayor</option>
+						<option value="Auxiliar" <?php if ($_POST['tipo'] == 'Auxiliar') echo "SELECTED" ?>>Auxiliar</option>
 					</select>
 					<input name="oculto" id="oculto" type="hidden" value="1">
 				</td>
@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[2];
 							echo "<option value='$row[2]' ";
-							if (0 == strcmp($i, $_POST[clasificacion])) {
+							if (0 == strcmp($i, $_POST['clasificacion'])) {
 								echo "SELECTED";
 							}
 							echo " >" . strtoupper($row[2]) . "</option>";
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[sectores]) {
+							if ($i == $_POST['sectores']) {
 								echo "SELECTED";
 							}
 							echo " >" . $row[0] . "</option>";
@@ -220,12 +220,12 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">Regal&iacute;as:</td>
 				<td>
 					<select name="regalias" id="regalias" onChange="document.form2.submit()">
-						<option value="N" <?php if ($_POST[regalias] == 'N') echo "SELECTED" ?>>N</option>
-						<option value="S" <?php if ($_POST[regalias] == 'S') echo "SELECTED" ?>>S</option>
+						<option value="N" <?php if ($_POST['regalias'] == 'N') echo "SELECTED" ?>>N</option>
+						<option value="S" <?php if ($_POST['regalias'] == 'S') echo "SELECTED" ?>>S</option>
 					</select>
 				</td>
 				<?php
-				if ($_POST[regalias] == 'S') {
+				if ($_POST['regalias'] == 'S') {
 					echo '<td class="saludo1">Vigencia:</td>
 						<td>
 							<select name="vigenciarg" id="vigenciarg">';
@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<?php
-		if ($_POST[tipo] == 'Auxiliar') {
+		if ($_POST['tipo'] == 'Auxiliar') {
 			$link = conectar_bd();
 		?>
 			<table class="inicio" width="99%">
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 							while ($row = mysql_fetch_row($resp)) {
 								$i = $row[0];
 								echo "<option value=$row[0] ";
-								if ($i == $_POST[concepago]) {
+								if ($i == $_POST['concepago']) {
 									echo "SELECTED";
 								}
 								echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 							while ($row = mysql_fetch_row($resp)) {
 								$i = $row[0];
 								echo "<option value=$row[0] ";
-								if ($i == $_POST[concecausa]) {
+								if ($i == $_POST['concecausa']) {
 									echo "SELECTED";
 								}
 								echo " >" . $row[0] . " - " . $row[3] . " - " . $row[1] . "</option>";
@@ -288,10 +288,10 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 			</table>
 			<?php
-			if ($_POST[bc] == '1') {
-				$nresul = buscacuenta($_POST[cuenta]);
+			if ($_POST['bc'] == '1') {
+				$nresul = buscacuenta($_POST['cuenta']);
 				if ($nresul != '') {
-					$_POST[ncuenta] = $nresul;
+					$_POST['ncuenta'] = $nresul;
 			?>
 					<script>
 						document.getElementById('cgrclas').focus();
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				} else {
-					$_POST[ncuenta] = "";
+					$_POST['ncuenta'] = "";
 				?>
 					<script>
 						alert("Cuenta Incorrecta");
@@ -326,9 +326,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrclas]) {
+									if ($i == $_POST['cgrclas']) {
 										echo "SELECTED";
-										$_POST[cgrclasnom] = $row[1];
+										$_POST['cgrclasnom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Codigo nombre:</td>
-						<td><input name="cgrclasnom" type="text" size="80" value="<?php echo $_POST[cgrclasnom] ?>"></td>
+						<td><input name="cgrclasnom" type="text" size="80" value="<?php echo $_POST['cgrclasnom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Recurso :</td>
@@ -349,9 +349,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrrecu]) {
+									if ($i == $_POST['cgrrecu']) {
 										echo "SELECTED";
-										$_POST[cgrrecunom] = $row[1];
+										$_POST['cgrrecunom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Recurso nombre:</td>
-						<td><input name="cgrrecunom" type="text" size="80" value="<?php echo $_POST[cgrrecunom] ?>"></td>
+						<td><input name="cgrrecunom" type="text" size="80" value="<?php echo $_POST['cgrrecunom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Origen:</td>
@@ -372,9 +372,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrorigen]) {
+									if ($i == $_POST['cgrorigen']) {
 										echo "SELECTED";
-										$_POST[cgrorigennom] = $row[1];
+										$_POST['cgrorigennom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Origen nombre:</td>
-						<td><input name="cgrorigennom" type="text" size="80" value="<?php echo $_POST[cgrorigennom] ?>"></td>
+						<td><input name="cgrorigennom" type="text" size="80" value="<?php echo $_POST['cgrorigennom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Destinacion:</td>
@@ -395,9 +395,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrdest]) {
+									if ($i == $_POST['cgrdest']) {
 										echo "SELECTED";
-										$_POST[cgrdestnom] = $row[1];
+										$_POST['cgrdestnom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -405,7 +405,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Destinacion nombre:</td>
-						<td><input name="cgrdestnom" type="text" size="80" value="<?php echo $_POST[cgrdestnom] ?>"></td>
+						<td><input name="cgrdestnom" type="text" size="80" value="<?php echo $_POST['cgrdestnom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Tercero:</td>
@@ -418,9 +418,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrtercero]) {
+									if ($i == $_POST['cgrtercero']) {
 										echo "SELECTED";
-										$_POST[cgrterceronom] = $row[1];
+										$_POST['cgrterceronom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Tercero nombre:</td>
-						<td><input name="cgrterceronom" type="text" size="80" value="<?php echo $_POST[cgrterceronom] ?>"></td>
+						<td><input name="cgrterceronom" type="text" size="80" value="<?php echo $_POST['cgrterceronom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Vigencia:</td>
@@ -441,9 +441,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrvigencia]) {
+									if ($i == $_POST['cgrvigencia']) {
 										echo "SELECTED";
-										$_POST[cgrvigencianom] = $row[1];
+										$_POST['cgrvigencianom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -451,7 +451,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Vigencia nombre:</td>
-						<td><input name="cgrvigencianom" type="text" size="80" value="<?php echo $_POST[cgrvigencianom] ?>"></td>
+						<td><input name="cgrvigencianom" type="text" size="80" value="<?php echo $_POST['cgrvigencianom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Finalidad:</td>
@@ -464,9 +464,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrfinalidad]) {
+									if ($i == $_POST['cgrfinalidad']) {
 										echo "SELECTED";
-										$_POST[cgrfinalidadnom] = $row[1];
+										$_POST['cgrfinalidadnom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -474,7 +474,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Finalidad nombre:</td>
-						<td><input name="cgrfinalidadnom" type="text" size="80" value="<?php echo $_POST[cgrfinalidadnom] ?>"></td>
+						<td><input name="cgrfinalidadnom" type="text" size="80" value="<?php echo $_POST['cgrfinalidadnom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Dependencia:</td>
@@ -487,9 +487,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrdependencia]) {
+									if ($i == $_POST['cgrdependencia']) {
 										echo "SELECTED";
-										$_POST[cgrdependencianom] = $row[1];
+										$_POST['cgrdependencianom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -497,7 +497,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Dependencia nombre:</td>
-						<td><input name="cgrdependencianom" type="text" size="80" value="<?php echo $_POST[cgrdependencianom] ?>"></td>
+						<td><input name="cgrdependencianom" type="text" size="80" value="<?php echo $_POST['cgrdependencianom'] ?>"></td>
 					</tr>
 					<tr>
 						<td class="saludo1">Situacion Fondos:</td>
@@ -510,9 +510,9 @@ date_default_timezone_set("America/Bogota");
 								while ($row = mysql_fetch_row($resp)) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
-									if ($i == $_POST[cgrsituacion]) {
+									if ($i == $_POST['cgrsituacion']) {
 										echo "SELECTED";
-										$_POST[cgrsituacionnom] = $row[1];
+										$_POST['cgrsituacionnom'] = $row[1];
 									}
 									echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 								}
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 							</select>
 						</td>
 						<td class="saludo1">Situacion Fondos nombre:</td>
-						<td><input name="cgrsituacionnom" type="text" size="80" value="<?php echo $_POST[cgrsituacionnom] ?>"></td>
+						<td><input name="cgrsituacionnom" type="text" size="80" value="<?php echo $_POST['cgrsituacionnom'] ?>"></td>
 					</tr>
 				</table>
 				<?php
@@ -528,13 +528,13 @@ date_default_timezone_set("America/Bogota");
 				// $codpas=substr($_POST[cuenta],0,1);
 
 				// echo "cod:$codpas";
-				$codpas = substr($_POST[cuentap], 0, 1);
+				$codpas = substr($_POST['cuentap'], 0, 1);
 				if ($codpas == 'R' || $codpas == 'r') {
-					$codpas = substr($_POST[cuentap], 1, 1);
+					$codpas = substr($_POST['cuentap'], 1, 1);
 				}
 
 
-				switch (strtolower($_POST[clasificacion])) {
+				switch (strtolower($_POST['clasificacion'])) {
 					case "funcionamiento":  //*****funcionamiento
 				?>
 						<table class="inicio" width="99%">
@@ -552,9 +552,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futcodfun]) {
+											if ($i == $_POST['futcodfun']) {
 												echo "SELECTED";
-												$_POST[futcodfunnom] = $row[1];
+												$_POST['futcodfunnom'] = $row[1];
 											}
 											echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 										}
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Cod nombre:</td>
-								<td><input name="futcodfunnom" type="text" size="80" value="<?php echo $_POST[futcodfunnom] ?>"></td>
+								<td><input name="futcodfunnom" type="text" size="80" value="<?php echo $_POST['futcodfunnom'] ?>"></td>
 							</tr>
 							<tr>
 								<td class="saludo1">Unidad:</td>
@@ -575,9 +575,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futdependencia]) {
+											if ($i == $_POST['futdependencia']) {
 												echo "SELECTED";
-												$_POST[futdependencianom] = $row[1];
+												$_POST['futdependencianom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -585,7 +585,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Unidad nombre:</td>
-								<td><input name="futdependencianom" type="text" size="80" value="<?php echo $_POST[futdependencianom] ?>"></td>
+								<td><input name="futdependencianom" type="text" size="80" value="<?php echo $_POST['futdependencianom'] ?>"></td>
 							</tr>
 							<tr>
 								<td class="saludo1">Fuente Funcionamiento:</td>
@@ -598,9 +598,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futfuentefunc]) {
+											if ($i == $_POST['futfuentefunc']) {
 												echo "SELECTED";
-												$_POST[futfuentefuncnom] = $row[1];
+												$_POST['futfuentefuncnom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -608,7 +608,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Fuente func nombre:</td>
-								<td><input name="futfuentefuncnom" type="text" size="80" value="<?php echo $_POST[futfuentefuncnom] ?>"></td>
+								<td><input name="futfuentefuncnom" type="text" size="80" value="<?php echo $_POST['futfuentefuncnom'] ?>"></td>
 							</tr>
 						</table>
 					<?php
@@ -630,9 +630,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futcoddeuda]) {
+											if ($i == $_POST['futcoddeuda']) {
 												echo "SELECTED";
-												$_POST[futcoddeudanom] = $row[1];
+												$_POST['futcoddeudanom'] = $row[1];
 											}
 											echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 										}
@@ -640,15 +640,15 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Cod nombre:</td>
-								<td><input name="futcoddeudanom" type="text" size="80" value="<?php echo $_POST[futcoddeudanom] ?>"></td>
+								<td><input name="futcoddeudanom" type="text" size="80" value="<?php echo $_POST['futcoddeudanom'] ?>"></td>
 							</tr>
 							<tr>
 								<td class="saludo1">Tipo Deuda:</td>
 								<td><select name="futtipodeuda" id="futtipodeuda" onChange="document.form2.submit();">
 										<option value="-1">Seleccione ....</option>
-										<option value="1" <?php if ($_POST[futtipodeuda] == '1') echo "SELECTED" ?>>Interna</option>
-										<option value="2" <?php if ($_POST[futtipodeuda] == '2') echo "SELECTED" ?>>Externa</option>
-										<option value="5" <?php if ($_POST[futtipodeuda] == '5') echo "SELECTED" ?>>No Aplica</option>
+										<option value="1" <?php if ($_POST['futtipodeuda'] == '1') echo "SELECTED" ?>>Interna</option>
+										<option value="2" <?php if ($_POST['futtipodeuda'] == '2') echo "SELECTED" ?>>Externa</option>
+										<option value="5" <?php if ($_POST['futtipodeuda'] == '5') echo "SELECTED" ?>>No Aplica</option>
 									</select>
 								</td>
 							</tr>
@@ -663,9 +663,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futtipooper]) {
+											if ($i == $_POST['futtipooper']) {
 												echo "SELECTED";
-												$_POST[futtipoopernom] = $row[1];
+												$_POST['futtipoopernom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -673,7 +673,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Tipo operacion nombre:</td>
-								<td><input name="futtipoopernom" type="text" size="80" value="<?php echo $_POST[futtipoopernom] ?>"></td>
+								<td><input name="futtipoopernom" type="text" size="80" value="<?php echo $_POST['futtipoopernom'] ?>"></td>
 							</tr>
 							<tr>
 								<td class="saludo1">Fuente Inversion:</td>
@@ -686,9 +686,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futfuenteinv]) {
+											if ($i == $_POST['futfuenteinv']) {
 												echo "SELECTED";
-												$_POST[futfuenteinvnom] = $row[1];
+												$_POST['futfuenteinvnom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -696,7 +696,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Fuente Inversion nombre:</td>
-								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST[futfuenteinvnom] ?>"></td>
+								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST['futfuenteinvnom'] ?>"></td>
 							</tr>
 
 						</table>
@@ -719,9 +719,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futinversion]) {
+											if ($i == $_POST['futinversion']) {
 												echo "SELECTED";
-												$_POST[futinversionnom] = $row[1];
+												$_POST['futinversionnom'] = $row[1];
 											}
 											echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 										}
@@ -729,7 +729,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Cod Inversion nombre:</td>
-								<td><input name="futinversionnom" type="text" size="80" value="<?php echo $_POST[futinversionnom] ?>"></td>
+								<td><input name="futinversionnom" type="text" size="80" value="<?php echo $_POST['futinversionnom'] ?>"></td>
 							</tr>
 							<tr>
 								<td class="saludo1">Fuente Inversion:</td>
@@ -742,9 +742,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futfuenteinv]) {
+											if ($i == $_POST['futfuenteinv']) {
 												echo "SELECTED";
-												$_POST[futfuenteinvnom] = $row[1];
+												$_POST['futfuenteinvnom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -752,7 +752,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Fuente Inversion nombre:</td>
-								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST[futfuenteinvnom] ?>"></td>
+								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST['futfuenteinvnom'] ?>"></td>
 							</tr>
 						</table>
 					<?php
@@ -774,9 +774,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futregalias]) {
+											if ($i == $_POST['futregalias']) {
 												echo "SELECTED";
-												$_POST[futregaliasnom] = $row[1];
+												$_POST['futregaliasnom'] = $row[1];
 											}
 											echo " >" . $row[0] . " - " . substr($row[1], 0, 50) . "</option>";
 										}
@@ -784,7 +784,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Cod Inversion nombre:</td>
-								<td><input name="futregaliasnom" type="text" size="80" value="<?php echo $_POST[futregalaisnom] ?>"></td>
+								<td><input name="futregaliasnom" type="text" size="80" value="<?php echo $_POST['futregalaisnom'] ?>"></td>
 							</tr>
 
 						</table>
@@ -807,9 +807,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futreservas]) {
+											if ($i == $_POST['futreservas']) {
 												echo "SELECTED";
-												$_POST[futreservasnom] = $row[1];
+												$_POST['futreservasnom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Codigo Reservas nombre:</td>
-								<td><input name="futreservasnom" type="text" size="80" value="<?php echo $_POST[futreservasnom] ?>"></td>
+								<td><input name="futreservasnom" type="text" size="80" value="<?php echo $_POST['futreservasnom'] ?>"></td>
 							</tr>
 
 							<tr>
@@ -831,9 +831,9 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysql_fetch_row($resp)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
-											if ($i == $_POST[futfuenteinv]) {
+											if ($i == $_POST['futfuenteinv']) {
 												echo "SELECTED";
-												$_POST[futfuenteinvnom] = $row[1];
+												$_POST['futfuenteinvnom'] = $row[1];
 											}
 											echo " >" . $row[0] . "-" . substr($row[1], 0, 50) . "</option>";
 										}
@@ -841,7 +841,7 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</td>
 								<td class="saludo1">Fuente Inversion nombre:</td>
-								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST[futfuenteinvnom] ?>"></td>
+								<td><input name="futfuenteinvnom" type="text" size="80" value="<?php echo $_POST['futfuenteinvnom'] ?>"></td>
 							</tr>
 
 						</table>
@@ -858,7 +858,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	$oculto = $_POST['oculto'];
 
-	if ($_POST[oculto] == 2) {
+	if ($_POST['oculto'] == 2) {
 		$fec = date("d/m/Y");
 		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($fec ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -872,23 +872,23 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		//***************************guardar
 		$linkbd = conectar_bd();
-		if ($_POST[cuentap] != "" and $_POST[descripcion] != "") {
+		if ($_POST['cuentap'] != "" and $_POST['descripcion'] != "") {
 
-			$codpas = substr($_POST[cuentap], 0, 1);
+			$codpas = substr($_POST['cuentap'], 0, 1);
 			if ($codpas == 'R' || $codpas == 'r') {
-				$codpas = substr($_POST[cuentap], 1, 1);
+				$codpas = substr($_POST['cuentap'], 1, 1);
 			}
-			if ($_POST[regalias] == 'S') {
-				$arrvig = explode('-', $_POST[vigenciarg]);
+			if ($_POST['regalias'] == 'S') {
+				$arrvig = explode('-', $_POST['vigenciarg']);
 				$vigi = trim($arrvig[0]);
 				$vigf = trim($arrvig[1]);
 			} else {
 				$vigi = $vigusu;
 				$vigf = $vigusu;
 			}
-			if (strlen($_POST[cuentap]) > 1) {
-				for ($i = 0; $i < strlen($_POST[cuentap]); $i++) {
-					$nuevacuenta = substr($_POST[cuentap], 0, strlen($_POST[cuentap]) - $i);
+			if (strlen($_POST['cuentap']) > 1) {
+				for ($i = 0; $i < strlen($_POST['cuentap']); $i++) {
+					$nuevacuenta = substr($_POST['cuentap'], 0, strlen($_POST['cuentap']) - $i);
 					$sql = "SELECT posicion  FROM  pptocuentas_pos  WHERE cuentapos LIKE  '" . $nuevacuenta . "%' AND vigencia=$vigusu AND entidad='interna' ORDER BY cuentapos DESC  LIMIT 0 , 1";
 					$result = mysql_query($sql, $linkbd);
 					$filas = mysql_num_rows($result);
@@ -900,31 +900,31 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 			} else {
-				$sql = "SELECT posicion  FROM  pptocuentas_pos  WHERE cuentapos LIKE  '" . $_POST[cuentap] . "%' AND vigencia=$vigusu AND entidad='interna' ORDER BY cuentapos DESC  LIMIT 0 , 1";
+				$sql = "SELECT posicion  FROM  pptocuentas_pos  WHERE cuentapos LIKE  '" . $_POST['cuentap'] . "%' AND vigencia=$vigusu AND entidad='interna' ORDER BY cuentapos DESC  LIMIT 0 , 1";
 				$result = mysql_query($sql, $linkbd);
 				$row = mysql_fetch_row($result);
 				$inserta = "INSERT INTO pptocuentas_pos(posicion,cuentapos,tipo,vigencia,entidad) VALUES ($row[0],'$_POST[cuentap]','gastos',$vigusu,'externa')";
 				mysql_query($inserta, $linkbd);
 			}
 
-			switch ($_POST[clasificacion]) {
+			switch ($_POST['clasificacion']) {
 				case 'funcionamiento':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,`sidefclas`, `sidefrecur`, `sideforigen`, `sidefdest`, `sideftercero`, `sidefgasto`, `sidefgastofin`, `sidefdep`, `sideffondos`, `futcodfun`, `futdependencias`, `futfuentefunc`,`codconcepago`,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion,regalias, vigenciarg) VALUES ('" . strtoupper($_POST[cuentap]) . "','" . utf8_decode($_POST[descripcion]) . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]',',$_POST[futcodfun]','$_POST[futdependencia]','$_POST[futfuentefunc]','$_POST[concepago]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,`sidefclas`, `sidefrecur`, `sideforigen`, `sidefdest`, `sideftercero`, `sidefgasto`, `sidefgastofin`, `sidefdep`, `sideffondos`, `futcodfun`, `futdependencias`, `futfuentefunc`,`codconcepago`,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion,regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . utf8_decode($_POST['descripcion']) . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]',',$_POST[futcodfun]','$_POST[futdependencia]','$_POST[futfuentefunc]','$_POST[concepago]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 
 				case 'deuda':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,codconcepago, futcodfun, futtipodeuda,futtipooper,futfuenteinv,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST[cuentap]) . "','" . $_POST[descripcion] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[concepago]','$_POST[futcoddeuda]','$_POST[futtipodeuda]','$_POST[futtipooper]','$_POST[futfuenteinv]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,codconcepago, futcodfun, futtipodeuda,futtipooper,futfuenteinv,codconcecausa ,nomina,vigencia,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . $_POST['descripcion'] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[concepago]','$_POST[futcoddeuda]','$_POST[futtipodeuda]','$_POST[futtipooper]','$_POST[futfuenteinv]','$_POST[concecausa]','$_POST[nomina]','" . $vigi . "','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 
 				case 'inversion':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST[cuentap]) . "','" . $_POST[descripcion] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . $_POST['descripcion'] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 
 				case 'sgr-gastos':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST[cuentap]) . "','" . $_POST[descripcion] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . $_POST['descripcion'] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 				case 'reservas-gastos':
-					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST[cuentap]) . "','" . $_POST[descripcion] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
+					$sqlr = "INSERT INTO pptocuentasentidades(cuenta,nombre,tipo,estado,sidefclas,sidefrecur,sideftercero,sideforigen,sidefgasto,sidefgastofin,sidefdep,sideffondos, sidefdest,futinversion,futfuenteinv,codconcepago,codconcecausa,vigencia,nomina,vigenciaf,pptoinicial,clasificacion, regalias, vigenciarg) VALUES ('" . strtoupper($_POST['cuentap']) . "','" . $_POST['descripcion'] . "','$_POST[tipo]','S','$_POST[cgrclas]','$_POST[cgrrecu]','$_POST[cgrtercero]','$_POST[cgrorigen]','$_POST[cgrvigencia]','$_POST[cgrfinalidad]','$_POST[cgrdependencia]','$_POST[cgrsituacion]','$_POST[cgrdest]','$_POST[futinversion]','$_POST[futfuenteinv]','$_POST[concepago]','$_POST[concecausa]','" . $vigi . "','$_POST[nomina]','" . $vigf . "',0,'$_POST[clasificacion]','$_POST[regalias]','$_POST[vigenciarg]')";
 					break;
 			}
 
@@ -935,11 +935,11 @@ date_default_timezone_set("America/Bogota");
 				echo "</pre></center></td></tr></table>";
 			} else {
 				echo "<script>despliegamodalm('visible','1','Se ha Almacenado la Cuenta con Exito');</script>";
-				if ($_POST[tipo] == 'Auxiliar') {
+				if ($_POST['tipo'] == 'Auxiliar') {
 					//$sqlr="INSERT INTO pptocuentasentidadespptoinicial (cuenta,fecha,vigencia,valor,estado, pptodef, saldos, saldoscdprp, id_acuerdo, cxp, ingresos,pagos,vigenciaf) values ('".strtoupper($_POST[cuentap])."','$fechaf','$vigusu',0,'S',0,0,0,0,0,0,0,$vigusu)";
 					//mysql_query($sqlr,$linkbd);
 
-					$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST[cuentap] . "','','PPTO INICIAL(CUENTA CREADA MANUALMENTE)',0,0,1,'$vigusu',1,'$vigusu')";
+					$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST['cuentap'] . "','','PPTO INICIAL(CUENTA CREADA MANUALMENTE)',0,0,1,'$vigusu',1,'$vigusu')";
 					mysql_query($sqlr, $linkbd);
 					// echo $sqlr;
 				}
@@ -949,16 +949,16 @@ date_default_timezone_set("America/Bogota");
 	}
 	//********* validacion ***********			
 	//echo "".$_POST[bcp];	
-	if ($_POST[bcp] == '1') {
+	if ($_POST['bcp'] == '1') {
 		$r1 = '';
-		$dig = substr($_POST[cuentap], 0, 1);
-		$cant = strlen($_POST[cuentap]);
+		$dig = substr($_POST['cuentap'], 0, 1);
+		$cant = strlen($_POST['cuentap']);
 		if ($dig == 'R' || $dig == 'r') {
-			$cant = strlen($_POST[cuentap]) - 1;
-			$r1 = substr($_POST[cuentap], 1, 1);
+			$cant = strlen($_POST['cuentap']) - 1;
+			$r1 = substr($_POST['cuentap'], 1, 1);
 			$ini = 1;
 		} else {
-			$cant = strlen($_POST[cuentap]);
+			$cant = strlen($_POST['cuentap']);
 			$r1 = 2;
 			$ini = 0;
 		}
@@ -969,7 +969,7 @@ date_default_timezone_set("America/Bogota");
 				document.form2.cuenta.focus();
 			</script><?php
 					} else {
-						$nresul = existecuentain($_POST[cuentap]);
+						$nresul = existecuentain($_POST['cuentap']);
 						if ($nresul != '') {
 						?>
 				<script>

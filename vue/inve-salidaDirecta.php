@@ -421,7 +421,7 @@
             $sqlCabeceraContabilidad = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $totalSalida, $totalSalida, $totalSalida, 0, '1')";
             mysqli_query($linkbd, $sqlCabeceraContabilidad);
             
-            for($x = 0; $x < count($_POST["detalles"]); $x++) {
+            for($x = 0; $x < count_safe($_POST["detalles"] ?? null); $x++) {
                 
                 //Inicializa variables
                 $codigoArticulo = '';

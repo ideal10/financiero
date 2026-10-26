@@ -169,7 +169,7 @@
 	$pdf->cell(0.1);
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
-	//while ($con<<count($_POST[balan]))
+	//while ($con<<count_safe($_POST['balan'] ?? null))
 	while ($con<10)
 	{	
 		if ($con%2==0)

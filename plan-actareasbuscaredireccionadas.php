@@ -38,30 +38,30 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel] ?>">
-		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel] ?>">
-		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel] ?>">
-		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel] ?>">
-		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase] ?>">
-		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan] ?>">
-		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador] ?>">
+		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel'] ?>">
+		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel'] ?>">
+		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel'] ?>">
+		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel'] ?>">
+		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase'] ?>">
+		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan'] ?>">
+		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador'] ?>">
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[nombre] != "") {
-					$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST[nombre] . "%'";
+				if ($_POST['nombre'] != "") {
+					$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%'";
 					$res2 = mysql_query($sqlr2, $linkbd);
 					$row2 = mysql_fetch_row($res2);
 					$proceso = $row2[0];
 					$crit1 = " AND (cgd.proceso='" . $proceso . "') ";
 				}
-				if ($_POST[documento] != "")
+				if ($_POST['documento'] != "")
 					$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
-				$sqlr = "SELECT res.*,rad.numeror,rad.fechalimite,rad.descripcionr FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=codigobarras AND res.estado='R' AND res.usuariocon='" . $_SESSION[cedulausu] . "'" . $crit1 . $crit2 . "  ORDER BY codigo ASC";
+				$sqlr = "SELECT res.*,rad.numeror,rad.fechalimite,rad.descripcionr FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=codigobarras AND res.estado='R' AND res.usuariocon='" . $_SESSION['cedulausu'] . "'" . $crit1 . $crit2 . "  ORDER BY codigo ASC";
 				$res = mysql_query($sqlr, $linkbd);
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';

@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 		}
 		$listanomina = array();
 		$listames = array();
@@ -159,10 +159,10 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style='width:7%'> N&deg; N&oacute;mina:</td>
 				<td width="7%">
-					<input type="text" id="nnomina" name="nnomina" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[nnomina] ?>" style='width:60%' />&nbsp;<img src="imagenes/find02.png" class="icobut" onClick="despliegamodal2('visible','1');" title="Listado de Nominas" />
+					<input type="text" id="nnomina" name="nnomina" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['nnomina'] ?>" style='width:60%' />&nbsp;<img src="imagenes/find02.png" class="icobut" onClick="despliegamodal2('visible','1');" title="Listado de Nominas" />
 				</td>
 				<td class="saludo1" style='width:5%'>Vigencia:</td>
-				<td style='width:5%'><input type="text" name="vigencias" id="vigencias" style="width:80%" value="<?php echo $_POST[vigencias] ?>"></td>
+				<td style='width:5%'><input type="text" name="vigencias" id="vigencias" style="width:80%" value="<?php echo $_POST['vigencias'] ?>"></td>
 				<td class="saludo1" style='width:3%'>Mes:</td>
 				<td style='width:8%'>
 					<select name="periodo" id="periodo" onChange="validar()" style="width:100%">
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodo]) {
+							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[1]</option>";
@@ -198,17 +198,17 @@ date_default_timezone_set("America/Bogota");
                             <td class='titulos2'>Nombre Descuento</td>	
                             <td class='titulos2' style='width:10%;'>Valor Descuentos</td>
                         </tr>";
-			if ($_POST[nnomina] != "") {
+			if ($_POST['nnomina'] != "") {
 				$rest1 = "AND id_nom='$_POST[nnomina]' ";
 			} else {
 				$rest1 = "";
 			}
-			if ($_POST[vigencias] != "") {
+			if ($_POST['vigencias'] != "") {
 				$rest2 = "AND YEAR(fecha)='$_POST[vigencias]' ";
 			} else {
 				$rest2 = "";
 			}
-			if ($_POST[periodo] != "-1" && $_POST[periodo] != "") {
+			if ($_POST['periodo'] != "-1" && $_POST['periodo'] != "") {
 				$rest3 = "AND MONTH(fecha)='$_POST[periodo]' ";
 			} else {
 				$rest3 = "";

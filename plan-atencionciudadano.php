@@ -68,7 +68,7 @@ $permitidas= array ("\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\
 					<table class="inicio">
            				 <tr>
                          	<td  class="saludo1" >Usuario: </td>
-                            <td><?php echo $_SESSION[usuario]?></td>
+                            <td><?php echo $_SESSION['usuario']?></td>
             				<td class="saludo1">Perfil: </td><td><?php echo $_SESSION["perfil"];?></td>
                        	</tr>
              			<tr>
@@ -85,12 +85,12 @@ $permitidas= array ("\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\
             	<!-- Navigation -->  
             		<ul class="mi-menu">  
             		<li><a href="principal.php">Inicio</a></li>  
-            		<li><a href="#">Archivos Maestros</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION[linksetpl][1]);?>')</script></ul></li>
-            		<li><a href="#">Procesos</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION[linksetpl][2]);?>')</script></ul></li>		
-           			<li><a href="#" >Herramientas</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION[linksetpl][3]);?>')</script></ul></li>
-           			<li><a href="#" >Informes</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION[linksetpl][4]);?>')</script></ul></li>         
+            		<li><a href="#">Archivos Maestros</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION['linksetpl'][1]);?>')</script></ul></li>
+            		<li><a href="#">Procesos</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION['linksetpl'][2]);?>')</script></ul></li>		
+           			<li><a href="#" >Herramientas</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION['linksetpl'][3]);?>')</script></ul></li>
+           			<li><a href="#" >Informes</a><ul><script>document.write('<?php echo modificar_acentos($_SESSION['linksetpl'][4]);?>')</script></ul></li>         
             		<li><a href="ayuda.html" target="_blank">Ayuda</a></li>   
-           			<li style="text-align:right; float:right"><a href="#"><?php  $vigusu=vigencia_usuarios($_SESSION[cedulausu]); echo " ".$vigusu ?></a></li>        
+           			<li style="text-align:right; float:right"><a href="#"><?php  $vigusu=vigencia_usuarios($_SESSION['cedulausu']); echo " ".$vigusu ?></a></li>        
                 	</ul>  
             	</td>
 			</tr>
@@ -118,10 +118,10 @@ $permitidas= array ("\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\
 				    			{
 									echo "<option value= ".$rowEmp['valor_inicial'];
 									$i=$rowEmp['valor_inicial'];
-					 				if($i==$_POST[evento])
+					 				if($i==$_POST['evento'])
 			 						{
 						 				echo "  SELECTED";
-						 				$_POST[nombreevento]=$rowEmp['descripcion_valor'];
+						 				$_POST['nombreevento']=$rowEmp['descripcion_valor'];
 						 			}
 					  				echo ">".$rowEmp['valor_inicial']." - ".modificar_acentos($rowEmp['descripcion_valor'])."</option>"; 	 
 								}		
@@ -188,10 +188,10 @@ $permitidas= array ("\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\
 				    			{
 									echo "<option value= ".$rowEmp['valor_final'];
 									$i=$rowEmp['valor_inicial'];
-					 				if($i==$_POST[evento])
+					 				if($i==$_POST['evento'])
 			 						{
 						 				echo "  SELECTED";
-						 				$_POST[nombreevento]=$rowEmp['descripcion_valor'];
+						 				$_POST['nombreevento']=$rowEmp['descripcion_valor'];
 						 			}
 					  				echo ">".$rowEmp['valor_inicial']." - ".modificar_acentos($rowEmp['descripcion_valor'])."</option>"; 	 
 								}		

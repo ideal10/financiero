@@ -117,27 +117,27 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
 			<?php
 			//*********** cuenta origen va al credito y la destino al debito
-			if ($_GET[idr] != "") {
+			if ($_GET['idr'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 			}
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 				$sqlr = "select *from cuentapagar where estado='S' ";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($row = mysql_fetch_row($res)) {
-					$_POST[cuentapagar] = $row[1];
+					$_POST['cuentapagar'] = $row[1];
 				}
 				$sqlr = "select * from tesoordenpago ORDER BY id_orden DESC";
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$_POST[maximo] = $r[0];
+				$_POST['maximo'] = $r[0];
 
-				if ($_POST[codrec] != "" || $_GET[idr] != "") {
-					if ($_POST[codrec] != "") {
+				if ($_POST['codrec'] != "" || $_GET['idr'] != "") {
+					if ($_POST['codrec'] != "") {
 						$sqlr = "select * from tesoordenpago WHERE id_orden='$_POST[codrec]'";
 					} else {
 						$sqlr = "select * from tesoordenpago WHERE id_orden='$_GET[idr]'";
@@ -147,11 +147,11 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				}
 				$res = mysql_query($sqlr, $linkbd);
 				$r = mysql_fetch_row($res);
-				$_POST[ncomp] = $r[0];
+				$_POST['ncomp'] = $r[0];
 				$check1 = "checked";
 				$fec = date("d/m/Y");
-				if ($_GET[idop] != "") {
-					$_POST[ncomp] = $_GET[idop];
+				if ($_GET['idop'] != "") {
+					$_POST['ncomp'] = $_GET['idop'];
 				}
 				//		 $_POST[fecha]=$fec; 		 		  			 
 				//$_POST[valor]=0;
@@ -160,23 +160,23 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				//$_POST[valoregreso]=0;
 				//$_POST[totaldes]=0;
 				$vigusu = $vigusu;
-				$sqlr = "select * from tesoordenpago where id_orden=" . $_POST[ncomp];
+				$sqlr = "select * from tesoordenpago where id_orden=" . $_POST['ncomp'];
 				$res = mysql_query($sqlr, $linkbd);
 				$consec = 0;
 				while ($r = mysql_fetch_row($res)) {
-					$_POST[fecha] = $r[2];
-					$_POST[compcont] = $r[1];
+					$_POST['fecha'] = $r[2];
+					$_POST['compcont'] = $r[1];
 					$consec = $r[0];
-					$_POST[rp] = $r[4];
-					$_POST[estado] = $r[13];
-					$_POST[estadoc] = $r[13];
+					$_POST['rp'] = $r[4];
+					$_POST['estado'] = $r[13];
+					$_POST['estadoc'] = $r[13];
 				}
-				$_POST[idcomp] = $consec;
-				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
+				$_POST['idcomp'] = $consec;
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST['fecha'] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-				$_POST[fecha] = $fechaf;
+				$_POST['fecha'] = $fechaf;
 			}
-			switch ($_POST[tabgroup1]) {
+			switch ($_POST['tabgroup1']) {
 				case 1:
 					$check1 = 'checked';
 					break;
@@ -192,40 +192,40 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				$sqlr = "select * from tesoordenpago where id_orden=$_POST[idcomp] ";
 				$res = mysql_query($sqlr, $linkbd);
 				while ($r = mysql_fetch_row($res)) {
-					$_POST[fecha] = $r[2];
+					$_POST['fecha'] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST['fecha'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
-					$_POST[fecha] = $fechaf;
-					$_POST[rp] = $r[4];
-					$_POST[estado] = $r[13];
-					$_POST[estadoc] = $r[13];
+					$_POST['fecha'] = $fechaf;
+					$_POST['rp'] = $r[4];
+					$_POST['estado'] = $r[13];
+					$_POST['estadoc'] = $r[13];
 				}
-				$nresul = buscaregistro($_POST[rp], $vigusu);
-				$_POST[cdp] = $nresul;
+				$nresul = buscaregistro($_POST['rp'], $vigusu);
+				$_POST['cdp'] = $nresul;
 				//*** busca detalle cdp
 				$linkbd = conectar_bd();
-				$sqlr = "select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptorp.estado='S' and pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=" . $_POST[rp] . " and pptorp.vigencia=$vigusu and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$vigusu order by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
+				$sqlr = "select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptorp.estado='S' and pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=" . $_POST['rp'] . " and pptorp.vigencia=$vigusu and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$vigusu order by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
 				//echo $sqlr;
 				$resp = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($resp);
-				$_POST[detallecdp] = $row[2];
-				$sqlr = "Select *from tesoordenpago where id_orden=" . $_POST[idcomp];
+				$_POST['detallecdp'] = $row[2];
+				$sqlr = "Select *from tesoordenpago where id_orden=" . $_POST['idcomp'];
 				$resp = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($resp);
-				$_POST[tercero] = $row[6];
-				$_POST[ntercero] = buscatercero($_POST[tercero]);
-				$_POST[valorrp] = $row[8];
-				$_POST[saldorp] = $row[9];
-				$_POST[cdp] = $row[4];
-				$_POST[valor] = $row[10];
-				$_POST[cc] = $row[5];
-				$_POST[detallegreso] = $row[7];
-				$_POST[valoregreso] = $_POST[valor];
-				$_POST[valorretencion] = $row[12];
-				$_POST[base] = $row[14];
-				$_POST[iva] = $row[15];
-				$_POST[valorcheque] = $_POST[valoregreso] - $_POST[valorretencion];
+				$_POST['tercero'] = $row[6];
+				$_POST['ntercero'] = buscatercero($_POST['tercero']);
+				$_POST['valorrp'] = $row[8];
+				$_POST['saldorp'] = $row[9];
+				$_POST['cdp'] = $row[4];
+				$_POST['valor'] = $row[10];
+				$_POST['cc'] = $row[5];
+				$_POST['detallegreso'] = $row[7];
+				$_POST['valoregreso'] = $_POST['valor'];
+				$_POST['valorretencion'] = $row[12];
+				$_POST['base'] = $row[14];
+				$_POST['iva'] = $row[15];
+				$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
 				//$_POST[valorcheque]=number_format($_POST[valorcheque],2);								
 				?>
 				<div class="tabsic">
@@ -242,39 +242,39 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									<td style="width:4.5cm" class="saludo1">Numero CxP:</td>
 									<td style="width:10%">
 										<a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
-										<input name="idcomp" type="text" style="width:50%" value="<?php echo $_POST[idcomp] ?>" onBlur="validar2()" onKeyUp="return tabular(event,this)">
-										<input name="ncomp" type="hidden" value="<?php echo $_POST[ncomp] ?>">
-										<input name="compcont" type="hidden" value="<?php echo $_POST[compcont] ?>">
+										<input name="idcomp" type="text" style="width:50%" value="<?php echo $_POST['idcomp'] ?>" onBlur="validar2()" onKeyUp="return tabular(event,this)">
+										<input name="ncomp" type="hidden" value="<?php echo $_POST['ncomp'] ?>">
+										<input name="compcont" type="hidden" value="<?php echo $_POST['compcont'] ?>">
 										<a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
 										<input type="hidden" value="a" name="atras">
 										<input type="hidden" value="s" name="siguiente">
-										<input type="hidden" value="<?php echo $_POST[maximo] ?>" name="maximo">
-										<input type="hidden" value="<?php echo $_POST[codrec] ?>" name="codrec" id="codrec">
+										<input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
+										<input type="hidden" value="<?php echo $_POST['codrec'] ?>" name="codrec" id="codrec">
 									</td>
 									<td style="width:2.5cm" class="saludo1">Fecha: </td>
 									<td style="width:8%">
-										<input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly>
+										<input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 									<td style="width:2.5cm" class="saludo1">Vigencia: </td>
 									<td style="width:20%">
 										<input name="vigencia" type="text" value="<?php echo $vigusu ?>" style="width:40%" onKeyUp="return tabular(event,this)" readonly>
-										<input name="estadoc" type="text" value="<?php echo $_POST[estadoc] ?>" style="width:40%" readonly>
-										<input name="estado" type="hidden" value="<?php echo $_POST[estado] ?>">
+										<input name="estadoc" type="text" value="<?php echo $_POST['estadoc'] ?>" style="width:40%" readonly>
+										<input name="estado" type="hidden" value="<?php echo $_POST['estado'] ?>">
 									</td>
 									<td colspan="4" style="width:20%"></td>
 								<tr>
 									<td class="saludo1">Registro:</td>
 									<td>
-										<input name="rp" type="text" value="<?php echo $_POST[rp] ?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly>
+										<input name="rp" type="text" value="<?php echo $_POST['rp'] ?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly>
 										<input type="hidden" value="0" name="brp">
 									</td>
 									<td class="saludo1">CDP:</td>
 									<td>
-										<input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp] ?>" style="width:100%" readonly>
+										<input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp'] ?>" style="width:100%" readonly>
 									</td>
 									<td class="saludo1">Detalle RP:</td>
 									<td colspan="5">
-										<input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST[detallecdp] ?>" style="width:100%" readonly>
+										<input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST['detallecdp'] ?>" style="width:100%" readonly>
 									</td>
 								</tr>
 								<tr>
@@ -285,7 +285,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 											$sqlr = "select *from centrocosto where estado='S'";
 											$res = mysql_query($sqlr, $linkbd);
 											while ($row = mysql_fetch_row($res)) {
-												if ($row[0] == $_POST[cc]) {
+												if ($row[0] == $_POST['cc']) {
 													echo "<option value=$row[0] SELECTED>" . $row[0] . " - " . $row[1] . "</option>";
 												}
 											}
@@ -294,39 +294,39 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									</td>
 									<td class="saludo1">Tercero:</td>
 									<td>
-										<input id="tercero" type="text" name="tercero" style="width:100%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[tercero] ?>" readonly>
+										<input id="tercero" type="text" name="tercero" style="width:100%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero'] ?>" readonly>
 									</td>
 									<td colspan="6">
-										<input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" style="width:100%" readonly>
+										<input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" style="width:100%" readonly>
 									</td>
 								</tr>
 								<tr>
 									<td class="saludo1">Detalle Orden de Pago:</td>
 									<td colspan="9">
-										<input type="text" id="detallegreso" name="detallegreso" value="<?php echo $_POST[detallegreso] ?>" style="width:100%" readonly>
+										<input type="text" id="detallegreso" name="detallegreso" value="<?php echo $_POST['detallegreso'] ?>" style="width:100%" readonly>
 									</td>
 								</tr>
 								<tr>
 									<td class="saludo1">Valor RP:</td>
 									<td>
-										<input type="text" id="valorrp" name="valorrp" value="<?php echo number_format($_POST[valorrp], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="valorrp" name="valorrp" value="<?php echo number_format($_POST['valorrp'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 									<td class="saludo1">Saldo RP:</td>
 									<td>
-										<input type="text" id="saldorp" name="saldorp" value="<?php echo number_format($_POST[saldorp], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="saldorp" name="saldorp" value="<?php echo number_format($_POST['saldorp'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 									<td class="saludo1">Valor a Pagar:</td>
 									<td>
-										<input type="text" id="valor" name="valor" value="<?php echo number_format($_POST[valor], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="valor" name="valor" value="<?php echo number_format($_POST['valor'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 										<input type="hidden" value="1" name="oculto">
 									</td>
 									<td class="saludo1">Base:</td>
 									<td>
-										<input type="text" id="base" name="base" value="<?php echo number_format($_POST[base], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="base" name="base" value="<?php echo number_format($_POST['base'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 									<td class="saludo1">Iva:</td>
 									<td>
-										<input type="text" id="iva" name="iva" value="<?php echo number_format($_POST[iva], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="iva" name="iva" value="<?php echo number_format($_POST['iva'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 								</tr>
 							</table>
@@ -344,7 +344,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 								</tr>
 								<?php
 								$totaldes = 0;
-								$sqlr = "select *from tesoordenpago_retenciones where id_orden=" . $_POST[idcomp];
+								$sqlr = "select *from tesoordenpago_retenciones where id_orden=" . $_POST['idcomp'];
 
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res)) {
@@ -385,24 +385,24 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 								<tr>
 									<td style="width:2.5cm" class="saludo1">Cuenta Contable:</td>
 									<td style="width:20%">
-										<input name="cuentapagar" type="text" value="<?php echo $_POST[cuentapagar] ?>" style="width:100%; text-align:center" readonly>
-										<input name="cb" type="hidden" value="<?php echo $_POST[cb] ?>">
-										<input type="hidden" id="ter" name="ter" value="<?php echo $_POST[ter] ?>">
+										<input name="cuentapagar" type="text" value="<?php echo $_POST['cuentapagar'] ?>" style="width:100%; text-align:center" readonly>
+										<input name="cb" type="hidden" value="<?php echo $_POST['cb'] ?>">
+										<input type="hidden" id="ter" name="ter" value="<?php echo $_POST['ter'] ?>">
 									</td>
 									<td style="width:50%" colspan="4"></td>
 								</tr>
 								<tr>
 									<td class="saludo1">Valor Orden de Pago:</td>
 									<td>
-										<input type="text" id="valoregreso" name="valoregreso" value="<?php echo number_format($_POST[valoregreso], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
+										<input type="text" id="valoregreso" name="valoregreso" value="<?php echo number_format($_POST['valoregreso'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
 									</td>
 									<td class="saludo1">Valor Retenciones:</td>
 									<td align="right">
-										<input type="text" id="valorretencion" name="valorretencion" value="<?php echo number_format($_POST[valorretencion], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
+										<input type="text" id="valorretencion" name="valorretencion" value="<?php echo number_format($_POST['valorretencion'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
 									</td>
 									<td class="saludo1">Valor Cta Pagar:</td>
 									<td align="right">
-										<input type="text" id="valorcheque" name="valorcheque" value="<?php echo number_format($_POST[valorcheque], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
+										<input type="text" id="valorcheque" name="valorcheque" value="<?php echo number_format($_POST['valorcheque'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly>
 									</td>
 								</tr>
 							</table>
@@ -412,17 +412,17 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				<div class="subpantallac4">
 					<?php
 					//*** busca contenido del rp
-					$_POST[dcuentas] = array();
-					$_POST[dncuentas] = array();
-					$_POST[dvalores] = array();
+					$_POST['dcuentas'] = array();
+					$_POST['dncuentas'] = array();
+					$_POST['dvalores'] = array();
 					$sqlr = "select *from tesoordenpago_det where id_orden=$_POST[idcomp]";
 					//echo $sqlr;
 					$res = mysql_query($sqlr, $linkbd);
 					while ($r = mysql_fetch_row($res)) {
 						$consec = $r[0];
-						$_POST[dcuentas][] = $r[2];
-						$_POST[dvalores][] = $r[4];
-						$_POST[dncuentas][] = buscacuentapres($r[2], 2);
+						$_POST['dcuentas'][] = $r[2];
+						$_POST['dvalores'][] = $r[4];
+						$_POST['dncuentas'][] = buscacuentapres($r[2], 2);
 					}
 					?>
 					<table class="inicio">
@@ -436,76 +436,76 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							<td class="titulos2">Valor</td>
 						</tr>
 						<?php
-						$_POST[totalc] = 0;
+						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:20%'>
-					<input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='hidden'>" . $_POST[dcuentas][$x] . "
+					<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='hidden'>" . $_POST['dcuentas'][$x] . "
 				</td>
 				<td style='width:60%'>
-					<input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='hidden'>" . $_POST[dncuentas][$x] . "
+					<input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='hidden'>" . $_POST['dncuentas'][$x] . "
 				</td>
 				<td style='width:10%'>
-					<input name='drecursos[]' value='" . $_POST[drecursos][$x] . "' type='hidden'>" . $_POST[drecursos][$x] . "
+					<input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='hidden'>" . $_POST['drecursos'][$x] . "
 				</td>
 				<td align='right'>
-					<input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='hidden'>" . number_format($_POST[dvalores][$x], 2, ',', '.') . "
+					<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
 				</td>
 			</tr>";
-							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
-							$_POST[totalcf] = number_format($_POST[totalc], 2, ".", ",");
+							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
 						}
-						$resultado = convertir($_POST[totalc]);
-						$_POST[letras] = $resultado . " PESOS M/CTE";
+						$resultado = convertir($_POST['totalc']);
+						$_POST['letras'] = $resultado . " PESOS M/CTE";
 						echo "<tr class='titulos2'>
 			<td colspan='2'></td>
 			<td>Total</td>
 			<td align='right'>
 				<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
-				<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format($_POST[totalc], 2, ',', '.') . "
+				<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format($_POST['totalc'], 2, ',', '.') . "
 			</td>
 		</tr>
 		<tr class='titulos2'>
 			<td>Son:</td> 
 			<td colspan='5'>
-				<input name='letras' type='hidden' value='$_POST[letras]'>" . $_POST[letras] . "
+				<input name='letras' type='hidden' value='$_POST[letras]'>" . $_POST['letras'] . "
 			</td>
 		</tr>";
 						?>
 					</table>
 				</div>
 				<?php
-				if ($_POST[oculto] == '2') {
+				if ($_POST['oculto'] == '2') {
 
-					$consec = $_POST[idcomp];
+					$consec = $_POST['idcomp'];
 					$linkbd = conectar_bd();
 					$query = "SELECT conta_pago FROM tesoparametros";
 					$resultado = mysql_query($query, $linkbd);
 					$arreglo = mysql_fetch_row($resultado);
 					$opcion = $arreglo[0];
-					if ($_POST[estado] == 'N') {
+					if ($_POST['estado'] == 'N') {
 						$estado = 0;
 					} else {
 						$estado = 1;
 					}
 
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					if ($opcion == "1") {
 						$sqlr = "delete from pptoretencionpago  where idrecibo=$_POST[idcomp]";
 						mysql_query($sqlr, $linkbd);
 
-						for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 
-							$valorp = $valorp - round($_POST[valor] * $_POST[dporcentajes][$x] / 1000, 2);
+							$valorp = $valorp - round($_POST['valor'] * $_POST['dporcentajes'][$x] / 1000, 2);
 
-							$sqlr = "select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='" . $_POST[ddescuentos][$x] . "'";
+							$sqlr = "select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='" . $_POST['ddescuentos'][$x] . "'";
 							$resdes = mysql_query($sqlr);
 							//echo $sqlr."<br>";
 							$valordes = 0;
@@ -514,9 +514,9 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 
 								if ($rowdes['tercero'] == 1) {
-									$valordes = round(($_POST[ddesvalores][$x]) * ($rowdes['porcentaje'] / 100), 0);
+									$valordes = round(($_POST['ddesvalores'][$x]) * ($rowdes['porcentaje'] / 100), 0);
 								} else {
-									$valordes = round(($_POST[ddesvalores][$x]) * ($rowdes['porcentaje'] / 100), 0);
+									$valordes = round(($_POST['ddesvalores'][$x]) * ($rowdes['porcentaje'] / 100), 0);
 								}
 
 								if ($rowdes['cuentapres'] != "") {

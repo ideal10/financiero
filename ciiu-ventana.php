@@ -60,9 +60,9 @@ date_default_timezone_set("America/Bogota");
   $linkbd = conectar_bd();
   $crit1 = " ";
   $crit2 = " ";
-  if ($_POST[nombre] != "")
-    $crit1 = " and (codigosciiu.nombre like '%" . $_POST[nombre] . "%') ";
-  if ($_POST[documento] != "")
+  if ($_POST['nombre'] != "")
+    $crit1 = " and (codigosciiu.nombre like '%" . $_POST['nombre'] . "%') ";
+  if ($_POST['documento'] != "")
     $crit2 = " and codigosciiu.codigo like '%$_POST[documento]%' ";
   //sacar el consecutivo 
   $sqlr = "select *from codigosciiu where codigosciiu.porcentaje<>''" . $crit1 . $crit2 . " order by codigosciiu.codigo";

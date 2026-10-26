@@ -67,35 +67,35 @@
 	->setCellValue('O2', 'CLASIFICACION');
 	
 	$i=3;
-    for($xx=0; $xx<count(is_array($_POST[contrato] ?? null) ? $_POST[contrato] : []); $xx++)
+    for($xx=0; $xx<count(is_array($_POST['contrato'] ?? null) ? $_POST['contrato'] : []); $xx++)
     {
 		$estadoContrato='';
 		$terceroB = '';
 		$rubro = '';
 		$fuenteRp ='';
 		$clasificacion = '';
-        if($_POST[estado][$xx]=='N' || $_POST[estado][$xx]=='R' || $_POST[estado][$xx]=='')
+        if($_POST['estado'][$xx]=='N' || $_POST['estado'][$xx]=='R' || $_POST['estado'][$xx]=='')
             $estadoContrato = 'REVERSADO';
         else
             $estadoContrato = 'ACTIVO';
-		$fuenteRp = buscafuenteppto($_POST[cuenta][$xx],$_POST[vigencia][$xx]);
-		$terceroB = buscatercero($_POST[terceroT][$xx]);
-		$rubro = buscacuentapres($_POST[cuenta][$xx]);
-		$clasificacion = buscaClasificacion($_POST[cuenta][$xx],$_POST[vigencia][$xx]);
+		$fuenteRp = buscafuenteppto($_POST['cuenta'][$xx],$_POST['vigencia'][$xx]);
+		$terceroB = buscatercero($_POST['terceroT'][$xx]);
+		$rubro = buscacuentapres($_POST['cuenta'][$xx]);
+		$clasificacion = buscaClasificacion($_POST['cuenta'][$xx],$_POST['vigencia'][$xx]);
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$i", $_POST[contrato][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", $_POST[consvigencia][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST[idcdp][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detalle][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("A$i", $_POST['contrato'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['consvigencia'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['idcdp'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['detalle'][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$fuenteRp), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST[terceroT][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['terceroT'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("G$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$terceroB), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $_POST[cuenta][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $_POST['cuenta'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$rubro), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", $_POST[fecha_cdp][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M$i", $_POST[valor_cdp][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", $_POST['fecha'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K$i", $_POST['valor'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", $_POST['fecha_cdp'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M$i", $_POST['valor_cdp'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("N$i", $estadoContrato, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("O$i", $clasificacion, PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:O$i")->applyFromArray($borders);

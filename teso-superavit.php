@@ -506,7 +506,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado el Superavit con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					}
-					//echo count($_POST[dcuentas]);
+					//echo count_safe($_POST['dcuentas'] ?? null);
 					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST['dcuentas'][$x] . "','','Superavit','" . $_POST['dgastos'][$x] . "',0,'1','$_POST[vigencia]',24,$_POST[numero],1,'','','$fechaf')";
 						mysqli_query($linkbd, $sqlr);

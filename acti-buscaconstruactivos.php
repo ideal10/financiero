@@ -98,13 +98,13 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<div class="subpantallac5">
 		<?php
 		$oculto = $_POST['oculto'];
-		if ($_POST[oculto]) {
+		if ($_POST['oculto']) {
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[nombre] != "")
-				$crit1 = " and acticlasificacion.nombre like '%" . $_POST[nombre] . "%' ";
-			if ($_POST[documento] != "")
+			if ($_POST['nombre'] != "")
+				$crit1 = " and acticlasificacion.nombre like '%" . $_POST['nombre'] . "%' ";
+			if ($_POST['documento'] != "")
 				$crit2 = " and acticlasificacion.codigo like '%$_POST[documento]%' ";
 			$sqlr = "select *from acticlasificacion  where acticlasificacion.estado<>'' " . $crit1 . $crit2 . " order by acticlasificacion.codigo";
 			//echo $sqlr;

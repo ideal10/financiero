@@ -6,7 +6,7 @@ require"validaciones.inc";
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
 //----Propiedades----
 $objPHPExcel->getProperties()
         ->setCreator("SPID")
@@ -65,15 +65,15 @@ $objPHPExcel->setActiveSheetIndex(0)
 $crit1=" ";
 $crit2=" ";
 $crit3=" ";
-$vig=vigencia_usuarios($_SESSION[cedulausu]);
-if ($_POST[vigencia]!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
+$vig=vigencia_usuarios($_SESSION['cedulausu']);
+if ($_POST['vigencia']!=""){$crit1=" AND TB1.vigencia ='$_POST[vigencia]' ";}
 else {$crit1=" AND TB1.vigencia ='$vig' ";}
-if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+if ($_POST['numero']!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
+if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
-	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechaini'] ?? ''), $fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fechafin'] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }

@@ -6,7 +6,7 @@ $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE  6
 date_default_timezone_set("America/Bogota");
-$_POST[oculto2] = $_GET[oculto2];
+$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -61,14 +61,14 @@ $_POST[oculto2] = $_GET[oculto2];
 		</tr>
 	</table>
 	<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">
-		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>">
+		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>">
 
 
 		<?php
 		$iter = 'zebra1';
 		$iter2 = 'zebra2';
 		$filas = 1;
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
 		?>
@@ -77,20 +77,20 @@ $_POST[oculto2] = $_GET[oculto2];
 				<td class="titulos" colspan="9">:: Buscar .: Recibos de Caja </td>
 				<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
 				<input type="hidden" name="oculto" id="oculto" value="1">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Inicial: </td>
-				<td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');" class="icobut" title="Calendario"></td>
 				<td class="saludo1" style="width:2.5cm;">Tipo Recaudo:</td>
 				<td>
 					<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:95%;height:30px;">
 						<option value=""> Seleccione ...</option>
-						<option value="1" <?php if ($_POST[tiporec] == '1') echo "SELECTED"; ?>>Predial</option>
-						<option value="2" <?php if ($_POST[tiporec] == '2') echo "SELECTED"; ?>>Industria y Comercio</option>
-						<option value="3" <?php if ($_POST[tiporec] == '3') echo "SELECTED"; ?>>Otros Recaudos</option>
+						<option value="1" <?php if ($_POST['tiporec'] == '1') echo "SELECTED"; ?>>Predial</option>
+						<option value="2" <?php if ($_POST['tiporec'] == '2') echo "SELECTED"; ?>>Industria y Comercio</option>
+						<option value="3" <?php if ($_POST['tiporec'] == '3') echo "SELECTED"; ?>>Otros Recaudos</option>
 					</select>
 				</td>
 				<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
@@ -136,7 +136,7 @@ $_POST[oculto2] = $_GET[oculto2];
 					$queryDate = "AND T.fecha>='" . $fechaInicial . "' and T.fecha<='" . $fechaFinal . "'";
 				}
 			}
-			if ($_POST[tiporec] != "") {
+			if ($_POST['tiporec'] != "") {
 				$crit2 = " AND T.tipo='$_POST[tiporec]' ";
 			}
 			$sqlr = "select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion,T.tipo from tesoreciboscaja T where T.estado!='N' $queryDate $crit2 group by T.id_recibos";

@@ -1041,7 +1041,7 @@
                 }break;
             case 'guardar':
             {
-                for($x = 0; $x < count($_POST['gastos']); $x++){
+                for($x = 0; $x < count_safe($_POST['gastos'] ?? null); $x++){
         
                     $gastos = explode(",", $_POST['gastos'][$x]);
         
@@ -1052,7 +1052,7 @@
                 }
                 
                 //Guarda Debito
-                for($x = 0; $x < count($_POST['ingresos']); $x++){
+                for($x = 0; $x < count_safe($_POST['ingresos'] ?? null); $x++){
         
                     $ingresos = explode(",", $_POST['ingresos'][$x]);
         

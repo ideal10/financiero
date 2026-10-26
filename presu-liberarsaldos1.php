@@ -142,52 +142,52 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><a onClick="location.href='presu-liberarsaldos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a onClick="location.href='presu-buscarp.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a <?php if ($_POST[oculto] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a></td>
+			<td colspan="3" class="cinta"><a onClick="location.href='presu-liberarsaldos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a onClick="location.href='presu-buscarp.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a></td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
-		if (!$_POST[oculto]) {
-			$_POST[vigencia] = $vigencia;
+		if (!$_POST['oculto']) {
+			$_POST['vigencia'] = $vigencia;
 			$fec = date("d/m/Y");
-			$_POST[fecha] = $fec;
-			$_POST[valor] = 0;
-			$_POST[valorrp] = 0;
-			$_POST[cuentaing] = 0;
-			$_POST[cuentagas] = 0;
-			$_POST[cuentaing2] = 0;
-			$_POST[cuentagas2] = 0;
+			$_POST['fecha'] = $fec;
+			$_POST['valor'] = 0;
+			$_POST['valorrp'] = 0;
+			$_POST['cuentaing'] = 0;
+			$_POST['cuentagas'] = 0;
+			$_POST['cuentaing2'] = 0;
+			$_POST['cuentagas2'] = 0;
 			$sqlr = "select max(id_lib) from pptoliberarsaldos_cab  ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {
 				$maximo = $r[0];
 			}
 			if (!$maximo) {
-				$_POST[idcomp] = 1;
+				$_POST['idcomp'] = 1;
 			} else {
-				$_POST[idcomp] = $maximo + 1;
+				$_POST['idcomp'] = $maximo + 1;
 			}
 		}
 		//***** busca tercero
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				//$ind=substr($_POST[cuenta],0,1);
-				$ind = substr($_POST[cuenta], 0, 1);
+				$ind = substr($_POST['cuenta'], 0, 1);
 				if ($ind == 'R' || $ind == 'r') {
-					$ind = substr($_POST[cuenta], 1, 1);
+					$ind = substr($_POST['cuenta'], 1, 1);
 				}
 				if ($ind == '2')
 					$sqlr = "select pptocuentas.futfuentefunc,pptocuentaspptoinicial.saldoscdprp,pptofutfuentefunc.nombre from pptocuentas,pptocuentaspptoinicial,pptofutfuentefunc where pptocuentas.cuenta='$_POST[cuenta]' and pptocuentas.cuenta=pptocuentaspptoinicial.cuenta and pptocuentas.futfuentefunc=pptofutfuentefunc.codigo";
@@ -196,78 +196,78 @@ date_default_timezone_set("America/Bogota");
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
 				if ($row[1] != '' || $row[1] != 0) {
-					$_POST[cfuente] = $row[0];
-					$_POST[fuente] = $row[2];
-					$_POST[valor] = $row[1];
-					$_POST[saldo] = $row[1];
+					$_POST['cfuente'] = $row[0];
+					$_POST['fuente'] = $row[2];
+					$_POST['valor'] = $row[1];
+					$_POST['saldo'] = $row[1];
 				} else {
-					$_POST[cfuente] = "";
-					$_POST[fuente] = "";
-					$_POST[valor] = "";
-					$_POST[saldo] = "";
-					$_POST[cuenta] = "";
-					$_POST[ncuenta] = "";
+					$_POST['cfuente'] = "";
+					$_POST['fuente'] = "";
+					$_POST['valor'] = "";
+					$_POST['saldo'] = "";
+					$_POST['cuenta'] = "";
+					$_POST['ncuenta'] = "";
 				}
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
-		if ($_POST[chacuerdo] == '2') {
-			$_POST[dcuentas] = array();
-			$_POST[dncuetas] = array();
-			$_POST[dingresos] = array();
-			$_POST[dgastos] = array();
-			$_POST[diferencia] = 0;
-			$_POST[cuentagas] = 0;
-			$_POST[cuentaing] = 0;
+		if ($_POST['chacuerdo'] == '2') {
+			$_POST['dcuentas'] = array();
+			$_POST['dncuetas'] = array();
+			$_POST['dingresos'] = array();
+			$_POST['dgastos'] = array();
+			$_POST['diferencia'] = 0;
+			$_POST['cuentagas'] = 0;
+			$_POST['cuentaing'] = 0;
 		}
-		if ($_POST[brp] == '1') {
-			$nresul = buscaregistro($_POST[rp], $_POST[vigencia]);
+		if ($_POST['brp'] == '1') {
+			$nresul = buscaregistro($_POST['rp'], $_POST['vigencia']);
 			if ($nresul != '') {
-				$_POST[cdp] = $nresul;
+				$_POST['cdp'] = $nresul;
 				//*** busca detalle cdp
-				$sqlr = "select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor, pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptorp.estado='S' and pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=" . $_POST[rp] . " and pptorp.vigencia=$_POST[vigencia] order by pptorp.vigencia, pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
+				$sqlr = "select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor, pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptorp.estado='S' and pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=" . $_POST['rp'] . " and pptorp.vigencia=$_POST[vigencia] order by pptorp.vigencia, pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
 				$resp = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($resp);
-				$_POST[detallecdp] = $row[2];
-				$_POST[tercero] = $row[7];
-				$_POST[ntercero] = buscatercero($_POST[tercero]);
-				$_POST[regimen] = buscaregimen($_POST[tercero]);
-				$_POST[valorrp] = $row[5];
-				$_POST[saldorp] = $row[6];
-				$_POST[valor] = $row[6];
-				if ($_POST[regimen] == 1) {
-					$_POST[iva] = round($_POST[valor] - $_POST[valor] / (1.16), 1);
+				$_POST['detallecdp'] = $row[2];
+				$_POST['tercero'] = $row[7];
+				$_POST['ntercero'] = buscatercero($_POST['tercero']);
+				$_POST['regimen'] = buscaregimen($_POST['tercero']);
+				$_POST['valorrp'] = $row[5];
+				$_POST['saldorp'] = $row[6];
+				$_POST['valor'] = $row[6];
+				if ($_POST['regimen'] == 1) {
+					$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.16), 1);
 				} else {
-					$_POST[iva] = 0;
+					$_POST['iva'] = 0;
 				}
-				$_POST[base] = $_POST[valor] - $_POST[iva];
-				$_POST[detallegreso] = $row[8];
-				$_POST[valoregreso] = $_POST[valor];
-				$_POST[valorretencion] = $_POST[totaldes];
-				$_POST[valorcheque] = $_POST[valoregreso] - $_POST[valorretencion];
-				$_POST[valorcheque] = number_format($_POST[valorcheque], 2);
+				$_POST['base'] = $_POST['valor'] - $_POST['iva'];
+				$_POST['detallegreso'] = $row[8];
+				$_POST['valoregreso'] = $_POST['valor'];
+				$_POST['valorretencion'] = $_POST['totaldes'];
+				$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+				$_POST['valorcheque'] = number_format($_POST['valorcheque'], 2);
 			} else {
-				$_POST[cdp] = "";
-				$_POST[detallecdp] = "";
-				$_POST[tercero] = "";
-				$_POST[ntercero] = "";
+				$_POST['cdp'] = "";
+				$_POST['detallecdp'] = "";
+				$_POST['tercero'] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 		//***** busca tercero
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
-			$_POST[regimen] = buscaregimen($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
+			$_POST['regimen'] = buscaregimen($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
-				if ($_POST[regimen] == 1) {
-					$_POST[iva] = round($_POST[valor] - $_POST[valor] / (1.16), 1);
+				$_POST['ntercero'] = $nresul;
+				if ($_POST['regimen'] == 1) {
+					$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.16), 1);
 				} else {
-					$_POST[iva] = 0;
+					$_POST['iva'] = 0;
 				}
-				$_POST[base] = $_POST[valor] - $_POST[iva];
+				$_POST['base'] = $_POST['valor'] - $_POST['iva'];
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
 		?>
@@ -278,17 +278,17 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Numero Liberacion Saldo:</td>
-				<td><input name="idcomp" type="text" size="5" value="<?php echo $_POST[idcomp] ?>" readonly></td>
+				<td><input name="idcomp" type="text" size="5" value="<?php echo $_POST['idcomp'] ?>" readonly></td>
 				<td class="saludo1">Fecha: </td>
-				<td><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Vigencia: </td>
-				<td><input name="vigencia" type="text" value="<?php echo $_POST[vigencia] ?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
+				<td><input name="vigencia" type="text" value="<?php echo $_POST['vigencia'] ?>" maxlength="2" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
 				<td class="saludo1">Tipo Liberacion:</td>
 				<td>
 					<select name="tipolib" id="tipolib" onKeyUp="return tabular(event,this)">
-						<option value="" <?php if ($_POST[tipolib] == '') echo "SELECTED"; ?>>Seleccione tipo liberacion</option>
-						<option value="cdp" <?php if ($_POST[tipolib] == 'cdp') echo "SELECTED"; ?>>Liberar Saldo solo CDP</option>
-						<option value="rp" <?php if ($_POST[tipolib] == 'rp') echo "SELECTED"; ?>>Liberar Saldo RP y CDP</option>
+						<option value="" <?php if ($_POST['tipolib'] == '') echo "SELECTED"; ?>>Seleccione tipo liberacion</option>
+						<option value="cdp" <?php if ($_POST['tipolib'] == 'cdp') echo "SELECTED"; ?>>Liberar Saldo solo CDP</option>
+						<option value="rp" <?php if ($_POST['tipolib'] == 'rp') echo "SELECTED"; ?>>Liberar Saldo RP y CDP</option>
 					</select>
 				</td>
 			</tr>
@@ -296,30 +296,30 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="brp" id="brp" value="0">
 				<input type="hidden" name="oculto" id="oculto" value="1">
 				<td class="saludo1">Registro:</td>
-				<td><input type="text" name="rp" value="<?php echo $_POST[rp] ?>" size="10" onKeyUp="return tabular(event,this)" onBlur="buscarp(event)">&nbsp;<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST[vigencia] ?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td><input type="text" name="rp" value="<?php echo $_POST['rp'] ?>" size="10" onKeyUp="return tabular(event,this)" onBlur="buscarp(event)">&nbsp;<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST['vigencia'] ?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">CDP:</td>
-				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp] ?>" size="10" readonly></td>
+				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp'] ?>" size="10" readonly></td>
 				<td class="saludo1">Detalle RP:</td>
-				<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST[detallecdp] ?>" size="80" readonly></td>
+				<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST['detallecdp'] ?>" size="80" readonly></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Concepto Liberacion</td>
-				<td colspan="7"><input type="text" id="detalle" name="detalle" value="<?php echo $_POST[detalle] ?>" size="155"></td>
+				<td colspan="7"><input type="text" id="detalle" name="detalle" value="<?php echo $_POST['detalle'] ?>" size="155"></td>
 			</tr>
 		</table>
 		<?php
 		//***** busca tercero
-		if ($_POST[bt] == '1') {
-			$nresul = buscatercero($_POST[tercero]);
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 				echo "
                         <script>
                             document.getElementById('solicita').focus();
                             document.getElementById('solicita').select();
                         </script>";
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 				echo "
                         <script>
                             alert('Cuenta Incorrecta');
@@ -343,14 +343,14 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2">Saldo Liberar</td>
 				</tr>
 				<?php
-				if ($_POST[oculto] == 1) {
-					$_POST[dcuentas] = array();
-					$_POST[dncuentas] = array();
-					$_POST[dgastos] = array();
-					$_POST[dsgastos] = array();
-					$_POST[dfuentes] = array();
-					$_POST[dcdpvalor] = array();
-					$_POST[dcdpsaldo] = array();
+				if ($_POST['oculto'] == 1) {
+					$_POST['dcuentas'] = array();
+					$_POST['dncuentas'] = array();
+					$_POST['dgastos'] = array();
+					$_POST['dsgastos'] = array();
+					$_POST['dfuentes'] = array();
+					$_POST['dcdpvalor'] = array();
+					$_POST['dcdpsaldo'] = array();
 					$sqlr = "Select * from pptorp_detalle  where estado='S' and vigencia=$vigusu and consvigencia=$_POST[rp]  order by consvigencia";
 					$resp = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($resp)) {
@@ -360,23 +360,23 @@ date_default_timezone_set("America/Bogota");
 						$cdpvalor = $row2[5];
 						$cdpvalor = 0;
 						while ($row2 = mysql_fetch_row($resp2)) {
-							$_POST[dcdpvalor][] = $row2[5];
+							$_POST['dcdpvalor'][] = $row2[5];
 							$cdpvalor = $row2[5];
 							//$_POST[dcdpsaldo][]=$row2[7];					
 						}
 						//*** CXP 
 						//***********cuentas x pagar resta a saldo rp
-						$_POST[dcdpsaldo][] = $cdpvalor - $row[5];
-						$_POST[dcuentas][] = $row[3];
+						$_POST['dcdpsaldo'][] = $cdpvalor - $row[5];
+						$_POST['dcuentas'][] = $row[3];
 						$nresul = buscacuentapres($row[3], 2);
-						$_POST[dncuentas][] = $nresul;
-						$_POST[dgastos][] = $row[5];
+						$_POST['dncuentas'][] = $nresul;
+						$_POST['dgastos'][] = $row[5];
 						//$_POST[dsgastos][]=$row[5]-($valorcxp+$valornom);
-						$_POST[dsgastos][] = $row[7];
+						$_POST['dsgastos'][] = $row[7];
 						//$ind=substr($row[3],0,1);
-						$ind = substr($_POST[cuenta], 0, 1);
+						$ind = substr($_POST['cuenta'], 0, 1);
 						if ($ind == 'R' || $ind == 'r') {
-							$ind = substr($_POST[cuenta], 1, 1);
+							$ind = substr($_POST['cuenta'], 1, 1);
 						}
 						if ($ind == '2')
 							$sqlr = "select pptocuentas.futfuentefunc,pptocuentaspptoinicial.saldoscdprp,pptofutfuentefunc.nombre from pptocuentas,pptocuentaspptoinicial,pptofutfuentefunc where pptocuentas.cuenta='$row[3]' and pptocuentas.cuenta=pptocuentaspptoinicial.cuenta and pptocuentas.futfuentefunc=pptofutfuentefunc.codigo";
@@ -385,8 +385,8 @@ date_default_timezone_set("America/Bogota");
 						$res2 = mysql_query($sqlr, $linkbd);
 						$row2 = mysql_fetch_row($res2);
 						if ($row2[1] != '' || $row2[1] != 0) {
-							$_POST[dcfuentes][] = $row2[0];
-							$_POST[dfuentes][] = $row2[2];
+							$_POST['dcfuentes'][] = $row2[0];
+							$_POST['dfuentes'][] = $row2[2];
 						}
 					}
 				}
@@ -394,40 +394,40 @@ date_default_timezone_set("America/Bogota");
 				$scdp = 0;
 				$co = "zebra1";
 				$co2 = "zebra2";
-				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "
-								<input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
-								<input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/>
-								<input type='hidden' name='dcdpvalor[]' value='" . $_POST[dcdpvalor][$x] . "'/>
-								<input type='hidden' name='dgastos[]' value='" . $_POST[dgastos][$x] . "'/>
+								<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
+								<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
+								<input type='hidden' name='dcdpvalor[]' value='" . $_POST['dcdpvalor'][$x] . "'/>
+								<input type='hidden' name='dgastos[]' value='" . $_POST['dgastos'][$x] . "'/>
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\">
-									<td>" . $_POST[dcuentas][$x] . "</td>
-									<td>" . $_POST[dncuentas][$x] . "</td>
-									<td>" . $_POST[dcdpvalor][$x] . "</td>
-									<td><input name='dcdpsaldo[]' value='" . $_POST[dcdpsaldo][$x] . "' type='text' style='width:100%;' ></td>
-									<td>" . $_POST[dgastos][$x] . "</td>
-									<td ><input name='dsgastos[]' value='" . $_POST[dsgastos][$x] . "' type='text' style='width:100%;' ></td>
+									<td>" . $_POST['dcuentas'][$x] . "</td>
+									<td>" . $_POST['dncuentas'][$x] . "</td>
+									<td>" . $_POST['dcdpvalor'][$x] . "</td>
+									<td><input name='dcdpsaldo[]' value='" . $_POST['dcdpsaldo'][$x] . "' type='text' style='width:100%;' ></td>
+									<td>" . $_POST['dgastos'][$x] . "</td>
+									<td ><input name='dsgastos[]' value='" . $_POST['dsgastos'][$x] . "' type='text' style='width:100%;' ></td>
 								</tr>";
 					//$cred= $vc[$x]*1;
-					$gas = $_POST[dgastos][$x];
-					$sgas = $_POST[dsgastos][$x];
-					$cdp += $_POST[dcdpvalor][$x];
-					$scdp += $_POST[dcdpsaldo][$x];
+					$gas = $_POST['dgastos'][$x];
+					$sgas = $_POST['dsgastos'][$x];
+					$cdp += $_POST['dcdpvalor'][$x];
+					$scdp += $_POST['dcdpsaldo'][$x];
 					//$cred=number_format($cred,2,".","");
 					//$deb=number_format($deb,2,".","");
 					$gas = $gas;
 					$cuentagas = $cuentagas + $gas;
 					$cuentasgas = $cuentasgas + $sgas;
-					$_POST[cuentacdp] = number_format($cdp, 2, ".", ",");
-					$_POST[cuentascdp] = number_format($scdp, 2, ".", ",");
-					$_POST[cuentagas2] = $cuentagas;
-					$_POST[cuentasgas2] = $cuentasgas;
+					$_POST['cuentacdp'] = number_format($cdp, 2, ".", ",");
+					$_POST['cuentascdp'] = number_format($scdp, 2, ".", ",");
+					$_POST['cuentagas2'] = $cuentagas;
+					$_POST['cuentasgas2'] = $cuentasgas;
 					$total = number_format($total, 2, ",", "");
-					$_POST[cuentagas] = number_format($cuentagas, 2, ".", ",");
-					$_POST[cuentasgas] = number_format($cuentasgas, 2, ".", ",");
-					$resultado = convertir($_POST[cuentagas2]);
-					$_POST[letras] = $resultado . " PESOS";
+					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+					$_POST['cuentasgas'] = number_format($cuentasgas, 2, ".", ",");
+					$resultado = convertir($_POST['cuentagas2']);
+					$_POST['letras'] = $resultado . " PESOS";
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -449,8 +449,8 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 	$oculto = $_POST['oculto'];
-	if ($_POST[oculto] == '2') {
-		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+	if ($_POST['oculto'] == '2') {
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$linkbd = conectar_bd();
 		$sqlr = "insert into pptoliberarsaldos_cab  (id_rp, id_cdp, vigencia, fecha, detallelib, estado) values($_POST[rp],$_POST[cdp],'$vigusu','$fechaf','$_POST[detalle]','S' )";
@@ -460,36 +460,36 @@ date_default_timezone_set("America/Bogota");
 		} else {
 			$idlib = mysql_insert_id();
 
-			if ($_POST[tipolib] == 'rp') {
-				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
-					$sqlr = "insert into pptoliberarsaldos_det  (id_lib, cuenta, vigencia, valcdp, saldocdp, valrp, saldorp) values($idlib,'" . $_POST[dcuentas][$x] . "','$vigusu'," . $_POST[dcdpvalor][$x] . ", " . $_POST[dcdpsaldo][$x] . ", " . $_POST[dgastos][$x] . ", " . $_POST[dsgastos][$x] . " )";
+			if ($_POST['tipolib'] == 'rp') {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
+					$sqlr = "insert into pptoliberarsaldos_det  (id_lib, cuenta, vigencia, valcdp, saldocdp, valrp, saldorp) values($idlib,'" . $_POST['dcuentas'][$x] . "','$vigusu'," . $_POST['dcdpvalor'][$x] . ", " . $_POST['dcdpsaldo'][$x] . ", " . $_POST['dgastos'][$x] . ", " . $_POST['dsgastos'][$x] . " )";
 					mysql_query($sqlr, $linkbd);
-					$sqlr = "update pptorp_detalle set saldo=saldo-" . $_POST[dsgastos][$x] . ", saldo_liberado+=" . $_POST[dsgastos][$x] . " where consvigencia=$_POST[rp] and vigencia=$vigusu  and cuenta='" . $_POST[dcuentas][$x] . "'";
+					$sqlr = "update pptorp_detalle set saldo=saldo-" . $_POST['dsgastos'][$x] . ", saldo_liberado+=" . $_POST['dsgastos'][$x] . " where consvigencia=$_POST[rp] and vigencia=$vigusu  and cuenta='" . $_POST['dcuentas'][$x] . "'";
 					mysql_query($sqlr, $linkbd);
 					//echo "<br>".$sqlr;
-					$sqlr = "update pptocdp_detalle set saldo=0, saldo_liberado+=" . ($_POST[dsgastos][$x] + $_POST[dcdpsaldo][$x]) . " where consvigencia=$_POST[cdp] and vigencia=$vigusu and cuenta='" . $_POST[dcuentas][$x] . "'";
+					$sqlr = "update pptocdp_detalle set saldo=0, saldo_liberado+=" . ($_POST['dsgastos'][$x] + $_POST['dcdpsaldo'][$x]) . " where consvigencia=$_POST[cdp] and vigencia=$vigusu and cuenta='" . $_POST['dcuentas'][$x] . "'";
 					mysql_query($sqlr, $linkbd);
 					//echo "<br>".$sqlr;
 
-					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST[dsgastos][$x] + $_POST[dcdpsaldo][$x]) . " where tipo_comp=6 and numerotipo=$_POST[cdp] and cuenta='" . $_POST[dcuentas][$x] . "' and vigencia='$vigusu'";
+					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST['dsgastos'][$x] + $_POST['dcdpsaldo'][$x]) . " where tipo_comp=6 and numerotipo=$_POST[cdp] and cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$vigusu'";
 					mysql_query($sqlr, $linkbd);
 
-					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST[dsgastos][$x]) . " where tipo_comp=7 and numerotipo=$_POST[rp] and cuenta='" . $_POST[dcuentas][$x] . "' and vigencia='$vigusu'";
+					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST['dsgastos'][$x]) . " where tipo_comp=7 and numerotipo=$_POST[rp] and cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$vigusu'";
 					mysql_query($sqlr, $linkbd);
 					//echo "<br>".$sqlr;				
 				}
 				echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha Liberado el Saldo del RP $_POST[rp] , CDP $_POST[cdp], Vigencia $vigusu con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 			}
-			if ($_POST[tipolib] == 'cdp') {
+			if ($_POST['tipolib'] == 'cdp') {
 				//	echo "LIBERACION CDPS <BR>";
-				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
-					$sqlr = "update pptocdp_detalle set saldo=0, saldo_liberado=" . ($_POST[dcdpsaldo][$x]) . " where consvigencia=$_POST[cdp] and vigencia=$vigusu and cuenta='" . $_POST[dcuentas][$x] . "'";
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
+					$sqlr = "update pptocdp_detalle set saldo=0, saldo_liberado=" . ($_POST['dcdpsaldo'][$x]) . " where consvigencia=$_POST[cdp] and vigencia=$vigusu and cuenta='" . $_POST['dcuentas'][$x] . "'";
 					mysql_query($sqlr, $linkbd);
 					// echo "$sqlr<br>";
-					$sqlr = "insert into pptoliberarsaldos_det  (id_lib, cuenta, vigencia, valcdp, saldocdp, valrp, saldorp) values($idlib,'" . $_POST[dcuentas][$x] . "','$vigusu'," . $_POST[dcdpvalor][$x] . ", " . $_POST[dcdpsaldo][$x] . ", " . $_POST[dgastos][$x] . ", 0 )";
+					$sqlr = "insert into pptoliberarsaldos_det  (id_lib, cuenta, vigencia, valcdp, saldocdp, valrp, saldorp) values($idlib,'" . $_POST['dcuentas'][$x] . "','$vigusu'," . $_POST['dcdpvalor'][$x] . ", " . $_POST['dcdpsaldo'][$x] . ", " . $_POST['dgastos'][$x] . ", 0 )";
 					mysql_query($sqlr, $linkbd);
 					// echo "$sqlr<br>";	
-					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST[dcdpsaldo][$x]) . " where tipo_comp=6 and numerotipo=$_POST[cdp] and cuenta='" . $_POST[dcuentas][$x] . "' and vigencia='$vigusu'";
+					$sqlr = "update pptocomprobante_det set valcredito=" . ($_POST['dcdpsaldo'][$x]) . " where tipo_comp=6 and numerotipo=$_POST[cdp] and cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$vigusu'";
 					mysql_query($sqlr, $linkbd);
 					//echo "$sqlr<br>";
 				}

@@ -106,10 +106,10 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" action="presu-agregapresupuesto.php" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if (!$_POST[oculto]) {
-			$_POST[pasos] = 3;
-			$_POST[oculto] = 1;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if (!$_POST['oculto']) {
+			$_POST['pasos'] = 3;
+			$_POST['oculto'] = 1;
 		}
 		$vact = $vigusu;
 		?>
@@ -120,8 +120,8 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:6%;">Nit:</td>
-				<td style="width:13%;"><input id="tercero" type="text" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();">&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-				<td style="width:25%;" colspan="2"><input name="ntercero" type="text" value="<?php echo $_POST[ntercero] ?>" style="width:98%;" readonly></td>
+				<td style="width:13%;"><input id="tercero" type="text" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();">&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td style="width:25%;" colspan="2"><input name="ntercero" type="text" value="<?php echo $_POST['ntercero'] ?>" style="width:98%;" readonly></td>
 				<td class="saludo1" style="width:10%;">Centro Costo:</td>
 				<td>
 					<select name="cc" onKeyUp="return tabular(event,this)">
@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM pptouniejecu WHERE estado='S' AND entidad='N'";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[cc]) {
+							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[0] - $row[1]</option>";
@@ -143,13 +143,13 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Fecha: </td>
 				<td>
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:50%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 				<td class="saludo1" style="width:10%;">Archivo (.CSV): </td>
 				<td colspan="2">
-					<input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST[nomarch] ?>" readonly>
+					<input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST['nomarch'] ?>" readonly>
 					<div class='upload' style="float:right;">
-						<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST[archivotexto] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
+						<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST['archivotexto'] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
 					</div>
 				</td>
 				<td>
@@ -159,13 +159,13 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input type="hidden" name="bt" id="bt" value="0" />
-		<input type="hidden" name="gbalance" value="<?php echo $_POST[gbalance] ?>" readonly>
-		<input type="hidden" name="cargabal" value="<?php echo $_POST[cargabal] ?>">
-		<input type="hidden" name="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="gbalance" value="<?php echo $_POST['gbalance'] ?>" readonly>
+		<input type="hidden" name="cargabal" value="<?php echo $_POST['cargabal'] ?>">
+		<input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<div class="subpantalla" style="height:62.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			//archivos
-			if ($_POST[cargabal] == 1) {
+			if ($_POST['cargabal'] == 1) {
 				$nivel = 5;
 				$digitos = digitosnivelesctas($nivel);
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
@@ -173,10 +173,10 @@ date_default_timezone_set("America/Bogota");
 					$archivoF = "./archivos/$archivo";
 					if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
 						//echo "El archivo se subio correctamente";
-						$mes1 = substr($_POST[periodo], 1, 2);
-						$mes2 = substr($_POST[periodo], 3, 2);
-						$_POST[fecha] = '01' . '/' . $mes1 . '/' . $_POST[vigencias];
-						$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST[vigencias];
+						$mes1 = substr($_POST['periodo'], 1, 2);
+						$mes2 = substr($_POST['periodo'], 3, 2);
+						$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
+						$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST['vigencias'];
 						$fechab = date('Y-m-d');
 						//Borrar el balance de prueba anterior
 						$cerror = 0;
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 										$aux = $co;
 										$co = $co2;
 										$co2 = $aux;
-										$sqlr = "insert into precarga (cuenta,tercero,cc,detalle,debito,credito) values('" . $datos[0] . "','" . $_POST[tercero] . "','" . $_POST[cc] . "','Consolidacion'," . $deb . "," . $cred . ")";
+										$sqlr = "insert into precarga (cuenta,tercero,cc,detalle,debito,credito) values('" . $datos[0] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Consolidacion'," . $deb . "," . $cred . ")";
 										mysql_query($sqlr, $linkbd);
 										echo "
 												<input type='hidden' name='cuentas[]' value='" . $datos[0] . "'>
@@ -294,9 +294,9 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			//echo "fin:".$_POST[finalizar]." oc:".$_POST[oculto]; 
-			if ($_POST[oculto] == '2') {
-				if ($_POST[finalizar] == 'S' && $_POST[oculto] == '2') {
-					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+			if ($_POST['oculto'] == '2') {
+				if ($_POST['finalizar'] == 'S' && $_POST['oculto'] == '2') {
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "SELECT MAX(numerotipo) FROM comprobante_cab WHERE tipo_comp=19 ";
 					$res = mysql_query($sqlr, $linkbd);
@@ -326,21 +326,21 @@ date_default_timezone_set("America/Bogota");
 						//echo "<br>".$sqlr;
 						$containse = 0;
 						$contanoinse = 0;
-						for ($x = 0; $x < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['cuentas'] ?? null) ? $_POST['cuentas'] : []); $x++) {
 							//echo "<tr class='$co'><td> $row[0]</td><td>$row[1]</td><td style=''>$row[4]</td><td>$row[5]</td></tr>";  
 							echo "
 								<tr class='$co'>
-									<td>" . $_POST[cuentas][$x] . "</td>
-									<td>" . existecuenta($_POST[cuentas][$x]) . "</td>
+									<td>" . $_POST['cuentas'][$x] . "</td>
+									<td>" . existecuenta($_POST['cuentas'][$x]) . "</td>
 									<td>$_POST[tercero]</td>
 									<td>$_POST[cc]</td>
-									<td style=''>" . $_POST[debitos][$x] . "</td>
-									<td>" . $_POST[creditos][$x] . "</td>
+									<td style=''>" . $_POST['debitos'][$x] . "</td>
+									<td>" . $_POST['creditos'][$x] . "</td>
 								</tr>";
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('19 $maximo','" . $_POST[cuentas][$x] . "','$_POST[tercero]','$_POST[cc]','CONSOLIDADO ',''," . $_POST[debitos][$x] . "," . $_POST[creditos][$x] . ",'1','$vigusu')";
+							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('19 $maximo','" . $_POST['cuentas'][$x] . "','$_POST[tercero]','$_POST[cc]','CONSOLIDADO ',''," . $_POST['debitos'][$x] . "," . $_POST['creditos'][$x] . ",'1','$vigusu')";
 							if (!mysql_query($sqlr, $linkbd)) {
 								echo "<br>" . mysql_error($linkbd);
 								$contanoinse += 1;

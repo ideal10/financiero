@@ -123,7 +123,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir"></a>
-				<a href="teso-reporegresosnominaexcel.php?tercero=<?php echo $_POST[tercero] ?>&fecha1=<?php echo $_POST[fecha] ?>&fecha2=<?php echo $_POST[fecha2] ?>&retencion=<?php echo $_POST[chkret] ?>" target="_blank"><img src="imagenes/excel.png" class="mgbt" alt="csv"></a>
+				<a href="teso-reporegresosnominaexcel.php?tercero=<?php echo $_POST['tercero'] ?>&fecha1=<?php echo $_POST['fecha'] ?>&fecha2=<?php echo $_POST['fecha2'] ?>&retencion=<?php echo $_POST['chkret'] ?>" target="_blank"><img src="imagenes/excel.png" class="mgbt" alt="csv"></a>
 				<a href="presu-librosppto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
 		</tr>
@@ -132,12 +132,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<td colspan="3" class="tablaprin">
 			<form name="form2" method="post" action="presu-rptegresosnomina.php">
 				<?php
-				if ($_POST[bc] == '1') {
-					$nresul = buscatercero($_POST[tercero]);
+				if ($_POST['bc'] == '1') {
+					$nresul = buscatercero($_POST['tercero']);
 					if ($nresul != '') {
-						$_POST[ntercero] = $nresul;
+						$_POST['ntercero'] = $nresul;
 					} else {
-						$_POST[ntercero] = "";
+						$_POST['ntercero'] = "";
 					}
 				}
 				?>
@@ -150,19 +150,19 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<tr>
 
 						<td class="saludo1" style="width:3.1cm;">Fecha Inicial:</td>
-						<td style="width:12%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
+						<td style="width:12%;"><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
 						<td class="saludo1" style="width:3.1cm;">Fecha Final:</td>
-						<td style="width:12%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
+						<td style="width:12%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
 						<td>
 							<input type="button" name="bboton" onClick="document.form2.submit()" value="&nbsp;&nbsp;Generar&nbsp;&nbsp;" />
 							<input type="hidden" value="1" name="oculto">
 						</td>
 					</tr>
 					<?php
-					if ($_POST[bc] == '1') {
-						$nresul = buscatercero($_POST[tercero]);
+					if ($_POST['bc'] == '1') {
+						$nresul = buscatercero($_POST['tercero']);
 						if ($nresul != '') {
-							$_POST[ntercero] = $nresul;
+							$_POST['ntercero'] = $nresul;
 					?>
 							<script>
 								document.form2.fecha.focus();
@@ -170,7 +170,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							</script>
 						<?php
 						} else {
-							$_POST[ntercero] = "";
+							$_POST['ntercero'] = "";
 						?>
 							<script>
 								alert("Tercero Incorrecta");
@@ -184,11 +184,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				<div class="subpantallap">
 					<?php
 					$oculto = $_POST['oculto'];
-					if ($_POST[oculto]) {
+					if ($_POST['oculto']) {
 						$linkbd = conectar_bd();
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha2'] ?? ''), $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$crit1 = " ";
 						$crit2 = " ";

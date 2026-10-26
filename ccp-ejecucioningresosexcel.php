@@ -78,7 +78,7 @@
 	->setCellValue('Q2', 'EN EJECUCION');
 	
 	$i=3;
-	//echo count($_POST[vigencia])."holaaa";
+	//echo count_safe($_POST['vigencia'] ?? null)."holaaa";
 	$crit = '';
     if($_POST['unidadEjecutora'] != ''){
         $crit = "AND unidad = '$_POST[unidadEjecutora]'";

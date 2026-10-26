@@ -128,7 +128,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 			$sqlrin = "select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and vigencia='$_POST[ages]' ORDER BY  tesoingresos_det.cuentapres";
 			//   echo $sqlrin;
 			$cont = 0;
-			//echo "v:".count($_POST[dcuentas]);
+			//echo "v:".count_safe($_POST['dcuentas'] ?? null);
 			$resp = mysqli_query($linkbd, $sqlrin);
 			if (mysqli_affected_rows($linkbd) <= 0) {
 				$sqlri = "insert into tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  select distinct codigo,concepto,modulo,tipoconce,porcentaje,estado,'$_POST[ages]' from tesoingresos_det where   vigencia='$_POST[vigenciaact]' order by vigencia desc ";

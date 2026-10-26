@@ -328,7 +328,7 @@
 
                 array_push($out['codigo'], $_POST['detalleEliminar']);
 
-                for($x = 0; $x < count($_POST['detalleEliminar']); $x++){
+                for($x = 0; $x < count_safe($_POST['detalleEliminar'] ?? null); $x++){
 
                     $detalleEliminar = explode(",", $_POST['detalleEliminar'][$x]);
 
@@ -355,7 +355,7 @@
 
                 array_push($out['codigo'], $_POST['detalleEliminar2']);
 
-                for($x = 0; $x < count($_POST['detalleEliminar2']); $x++){
+                for($x = 0; $x < count_safe($_POST['detalleEliminar2'] ?? null); $x++){
 
                     $detalleEliminar2 = explode(",", $_POST['detalleEliminar2'][$x]);
 
@@ -385,7 +385,7 @@
 
                 array_push($out['codigo'], $_POST['detallesAgr']);
 
-                for($x = 0; $x < count($_POST['detallesAgr']); $x++){
+                for($x = 0; $x < count_safe($_POST['detallesAgr'] ?? null); $x++){
 
                     $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
@@ -411,7 +411,7 @@
 
                 array_push($out['codigo2'], $_POST['detallesAgr2']);
 
-                for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
+                for($x = 0; $x < count_safe($_POST['detallesAgr2'] ?? null); $x++){
 
                     $conceptos_det = explode(",", $_POST['detallesAgr2'][$x]);
 

@@ -187,7 +187,7 @@ EOD;
 	$pdf->ln(1);
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
-	//while ($con<<count($_POST[balan]))
+	//while ($con<<count_safe($_POST['balan'] ?? null))
 	
     
         $pdf->Cell(156,6,$_POST['descripcion'],0,0,'L',true,'',1,false,'T','C');

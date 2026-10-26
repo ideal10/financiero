@@ -59,7 +59,7 @@ date_default_timezone_set("America/Bogota");
       <td><img src="imagenes/logoconta.png">
         <table class="inicio">
           <tr>
-            <td width="219">Usuario: <?php echo $_SESSION[usuario] ?></td>
+            <td width="219">Usuario: <?php echo $_SESSION['usuario'] ?></td>
           </tr>
           <tr>
             <td>Perfil: <?php echo $_SESSION["perfil"]; ?></td>
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
             <ul>
               <li>Administracion >> </li>
               <script>
-                document.write('<?php echo $_SESSION[linksetco][0]; ?>')
+                document.write('<?php echo $_SESSION['linksetco'][0]; ?>')
               </script>
             </ul>
           </div>
@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
             <ul>
               <li>Archivos Maestros >> </li>
               <script>
-                document.write('<?php echo $_SESSION[linksetco][1]; ?>')
+                document.write('<?php echo $_SESSION['linksetco'][1]; ?>')
               </script>
             </ul>
           </div>
@@ -102,7 +102,7 @@ date_default_timezone_set("America/Bogota");
             <ul>
               <li>Procesos >> </li>
               <script>
-                document.write('<?php echo $_SESSION[linksetco][2]; ?>')
+                document.write('<?php echo $_SESSION['linksetco'][2]; ?>')
               </script>
             </ul>
           </div>
@@ -112,7 +112,7 @@ date_default_timezone_set("America/Bogota");
             <ul>
               <li>Herramientas >> </li>
               <script>
-                document.write('<?php echo $_SESSION[linksetco][3]; ?>')
+                document.write('<?php echo $_SESSION['linksetco'][3]; ?>')
               </script>
             </ul>
           </div>
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
             <ul>
               <li>Informes >> </li>
               <script>
-                document.write('<?php echo $_SESSION[linksetco][4]; ?>')
+                document.write('<?php echo $_SESSION['linksetco'][4]; ?>')
               </script>
             </ul>
           </div>
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
   <tr>
     <td colspan="2" class="tablaprin"> <br />
       <?php
-      if ($_POST[oculto] == "") {
+      if ($_POST['oculto'] == "") {
         $linkbd = conectar_bd();
         $sqlr = "select *from roles where id_rol=$_GET[idrol]";
         $resp = mysql_query($sqlr, $linkbd);
@@ -147,11 +147,11 @@ date_default_timezone_set("America/Bogota");
         $des = $fila[3];
         desconectar_bd();
       } else {
-        $cr = $_POST[codigo];
-        $nombre = $_POST[nombre];
-        $des = $_POST[valor];
+        $cr = $_POST['codigo'];
+        $nombre = $_POST['nombre'];
+        $des = $_POST['valor'];
       }
-      if ($_POST[oculto] == "") {
+      if ($_POST['oculto'] == "") {
       ?>
         <form name="form2" method="post" action="">
           <table width="60%" class="inicio" align="center">
@@ -179,8 +179,8 @@ date_default_timezone_set("America/Bogota");
           echo "<td class='titulos2' width='50' height='25'><center> Sel </center></td></tr>";
           $linkbd = conectar_bd();
           //********Sacar los privilegios****
-          $_SESSION[idexacli] = array();
-          $_SESSION[valexacli] = array();
+          $_SESSION['idexacli'] = array();
+          $_SESSION['valexacli'] = array();
           $sqlr = "Select *from opciones order by nom_opcion";
           $sqlr2 = "select ROL_PRIV.ID_opcion, opciones.NOM_opcion,ROL_PRIV.ID_opcion,ROLES.ID_ROL, ROL_PRIV.ID_ROL from	ROLES,ROL_PRIV,opciones where ROL_PRIV.ID_opcion=opciones.id_opcion ";
           $sqlr2 = $sqlr2 . "and	 ROLES.ID_ROL=rol_priv.id_rol and ROL_PRIV.ID_ROL=$cr";
@@ -192,8 +192,8 @@ date_default_timezone_set("America/Bogota");
           //oci_execute ($resp);
           $i = 0;
           while ($row = mysql_fetch_row($resp)) {
-            $_SESSION[idexacli][$i] = $row[0];
-            $_SESSION[valexacli][$i] = $row[1];
+            $_SESSION['idexacli'][$i] = $row[0];
+            $_SESSION['valexacli'][$i] = $row[1];
             $i += 1;
           }
           //oci_free_statement($resp);
@@ -205,12 +205,12 @@ date_default_timezone_set("America/Bogota");
             echo "<tr ><td id='$iter'><center>$i</center></td>";
             $i += 1;
             echo "<td id='$iter'>$row[1]</td>";
-            if (!esta_en_array($_SESSION[idexacli], $row[0])) {
+            if (!esta_en_array($_SESSION['idexacli'], $row[0])) {
               echo "<td id='$iter'><center><input type='checkbox' name=tabla[] value='$row[0]' ";
               echo "></td></tr>";
             } else {
-              $pos = pos_en_array($_SESSION[idexacli], $row[0]);
-              $valor = $_SESSION[idexacli][$pos];
+              $pos = pos_en_array($_SESSION['idexacli'], $row[0]);
+              $valor = $_SESSION['idexacli'][$pos];
               echo "<td id='$iter'><center><input type='checkbox' name=tabla[] value='$row[0]'";
               echo " checked ></td></tr>"; //***** para cuando se registre las sesiones y las variables de sesion
               echo "</td></tr>";
@@ -245,7 +245,7 @@ $i+=1;
         //echo "$sqlr<br>";
         $resp = mysql_query($sqlr, $linkbd);
         $i = 1;
-        foreach ($_POST[tabla] as $id) //For ($i=1;$i<=count(is_array($v ?? null) ? $v : []);$i++)
+        foreach ($_POST['tabla'] as $id) //For ($i=1;$i<=count(is_array($v ?? null) ? $v : []);$i++)
         {
           $sqlr = "Select MAX(id_rolpri) from rol_priv ";
           //$statement = oci_parse ($linkbd, $sqlr);

@@ -638,7 +638,7 @@ date_default_timezone_set("America/Bogota");
 				?>
 				<input type='hidden' name='elimina' id='elimina'>
 				<?php
-				// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
+				// echo "<TR><TD>t :".count_safe($_POST['dcuentas'] ?? null)."</TD></TR>";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$_POST['cuentagas'] = 0;

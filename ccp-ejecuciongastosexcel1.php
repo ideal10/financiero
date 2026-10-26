@@ -77,7 +77,7 @@
 	->setCellValue('O2', 'SALDO');
 	
 	$i=3;
-	//echo count($_POST[codigo])."holaaa";
+	//echo count_safe($_POST['codigo'] ?? null)."holaaa";
 	$crit = '';
 	
     for($xx=0; $xx<count(is_array($_POST['codigo'] ?? null) ? $_POST['codigo'] : []); $xx++)

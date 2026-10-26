@@ -135,26 +135,26 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			?>
 			<?php
-			if (!$_POST[oculto]) {
+			if (!$_POST['oculto']) {
 			}
 			?>
 
 			<form name="form2" method="post" action="">
 				<?php //**** busca cuentas
-				if ($_POST[bcp] != '') {
-					$nresul = buscacuentapres($_POST[cuentap], 2);
+				if ($_POST['bcp'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap'], 2);
 					if ($nresul != '') {
-						$_POST[ncuentap] = $nresul;
+						$_POST['ncuentap'] = $nresul;
 					} else {
-						$_POST[ncuentap] = "";
+						$_POST['ncuentap'] = "";
 					}
 				}
-				if ($_POST[bc] != '') {
-					$nresul = buscacuenta($_POST[cuenta], 1);
+				if ($_POST['bc'] != '') {
+					$nresul = buscacuenta($_POST['cuenta'], 1);
 					if ($nresul != '') {
-						$_POST[ncuenta] = $nresul;
+						$_POST['ncuenta'] = $nresul;
 					} else {
-						$_POST[ncuenta] = "";
+						$_POST['ncuenta'] = "";
 					}
 				}
 
@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 									echo "<option value=$row[0] ";
 									$i = $row[0];
 
-									if ($i == $_POST[codprovision]) {
+									if ($i == $_POST['codprovision']) {
 										echo "SELECTED";
 									}
 									echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 									echo "<option value=$row[0] ";
 									$i = $row[0];
 
-									if ($i == $_POST[variablespago]) {
+									if ($i == $_POST['variablespago']) {
 										echo "SELECTED";
 									}
 									echo ">" . $row[0] . " - " . $row[1] . "</option>";
@@ -211,13 +211,13 @@ date_default_timezone_set("America/Bogota");
 							</select>
 							<?php
 							//**** busca cuenta
-							if ($_POST[agregadet] == '1') {
-								$_POST[formula] = $_POST[formula] . "C" . $_POST[variablespago];
-								$_POST[ultimoadd] = "C" . $_POST[variablespago];
+							if ($_POST['agregadet'] == '1') {
+								$_POST['formula'] = $_POST['formula'] . "C" . $_POST['variablespago'];
+								$_POST['ultimoadd'] = "C" . $_POST['variablespago'];
 							}
-							if ($_POST[agregavar] == '1') {
-								$_POST[formula] = $_POST[formula] . "" . $_POST[variables];
-								$_POST[ultimoadd] = "V" . $_POST[variables];
+							if ($_POST['agregavar'] == '1') {
+								$_POST['formula'] = $_POST['formula'] . "" . $_POST['variables'];
+								$_POST['ultimoadd'] = "V" . $_POST['variables'];
 							}
 							?>
 							<input type="button" name="agregar" id="agregar" value=" Agregar " onClick="agregardetalle()">
@@ -229,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 							<input type="button" name="suma" id="suma" value=" + " onClick="agregardatos('+')">
 							<input name="constante" type="text" id="constante" size="10" maxlength="10" onKeyPress="javascript:return solonumeros(event)" value="0">
 							<input type="button" name="bconsta" id="bconsta" value="Cte" onClick="agregarcte()">
-							<input type="text" name="ultimoadd" id="ultimoadd" value="<?php echo $_POST[ultimoadd] ?>" size="8" readonly>
+							<input type="text" name="ultimoadd" id="ultimoadd" value="<?php echo $_POST['ultimoadd'] ?>" size="8" readonly>
 							<input type="button" name="borrar" id="borrar" value="Limpiar" onClick="borrarf()">
 						</td>
 						<td><input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="agregavar"></td>
@@ -237,17 +237,17 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<tr>
 						<td class="saludo1">Formula:</td>
-						<td colspan="2"><textarea id="formula" name="formula" cols="100" rows="5" readonly><?php echo $_POST[formula] ?></textarea></td>
+						<td colspan="2"><textarea id="formula" name="formula" cols="100" rows="5" readonly><?php echo $_POST['formula'] ?></textarea></td>
 					</tr>
 				</table>
 
 
 				<?php
 				//**** busca cuenta
-				if ($_POST[bcp] != '') {
-					$nresul = buscacuentapres($_POST[cuentap], 2);
+				if ($_POST['bcp'] != '') {
+					$nresul = buscacuentapres($_POST['cuentap'], 2);
 					if ($nresul != '') {
-						$_POST[ncuentap] = $nresul;
+						$_POST['ncuentap'] = $nresul;
 				?>
 						<script>
 							document.getElementById('codigo').focus();
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 						</script>
 					<?php
 					} else {
-						$_POST[ncuentap] = "";
+						$_POST['ncuentap'] = "";
 					?>
 						<script>
 							alert("Cuenta Incorrecta");
@@ -271,11 +271,11 @@ date_default_timezone_set("America/Bogota");
 			</form>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto] == '2') {
+			if ($_POST['oculto'] == '2') {
 				$linkbd = conectar_bd();
-				if ($_POST[nombre] != "") {
+				if ($_POST['nombre'] != "") {
 					$nr = "1";
-					$sqlr = "INSERT INTO humbasesprovisiones (codigo,descripcion,formula,estado)VALUES ('$_POST[codprovision]','" . ($_POST[nombre]) . "','$_POST[formula]','S')";
+					$sqlr = "INSERT INTO humbasesprovisiones (codigo,descripcion,formula,estado)VALUES ('$_POST[codprovision]','" . ($_POST['nombre']) . "','$_POST[formula]','S')";
 					//echo "sqlr:".$sqlr;
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

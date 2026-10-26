@@ -139,10 +139,10 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" action="presu-cargaentidades.php" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if (!$_POST[oculto]) {
-			$_POST[pasos] = 3;
-			$_POST[oculto] = 1;
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if (!$_POST['oculto']) {
+			$_POST['pasos'] = 3;
+			$_POST['oculto'] = 1;
 		}
 		$vact = $vigusu;
 		?>
@@ -156,16 +156,16 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<select name="trimestre" id="trimestre">
 						<option value="">...</option>
-						<option value="1" <?php if ($_POST[trimestre] == "1") {
+						<option value="1" <?php if ($_POST['trimestre'] == "1") {
 												echo "SELECTED";
 											} ?>>Enero-Marzo</option>
-						<option value="2" <?php if ($_POST[trimestre] == "2") {
+						<option value="2" <?php if ($_POST['trimestre'] == "2") {
 												echo "SELECTED";
 											} ?>>Abril-Junio</option>
-						<option value="3" <?php if ($_POST[trimestre] == "3") {
+						<option value="3" <?php if ($_POST['trimestre'] == "3") {
 												echo "SELECTED";
 											} ?>>Julio-Septiembre</option>
-						<option value="4" <?php if ($_POST[trimestre] == "4") {
+						<option value="4" <?php if ($_POST['trimestre'] == "4") {
 												echo "SELECTED";
 											} ?>>Octubre-Diciembre</option>
 					</select>
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM pptouniejecu WHERE estado='S' AND entidad='N'";
 						$res = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($res)) {
-							if ($row[0] == $_POST[cc]) {
+							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
 								echo "<option value=$row[0]>$row[0] - $row[1]</option>";
@@ -191,13 +191,13 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">Fecha: </td>
 				<td>
-					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:30%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:30%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" tabindex="2" />&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
 				<td class="saludo1" style="width:10%;">Archivo (.CSV): </td>
 				<td colspan="2">
-					<input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST[nomarch] ?>" readonly>
+					<input type="text" name="nomarch" id="nomarch" style="width:90%" value="<?php echo $_POST['nomarch'] ?>" readonly>
 					<div class='upload' style="float:right;">
-						<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST[archivotexto] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
+						<a href="#" title="Cargar Documento"><input type="file" name="archivotexto" id="archivotexto" value="<?php echo $_POST['archivotexto'] ?>" onChange="carnomarchivo();"><img src='imagenes/upload01.png' style="width:18px" title='Cargar Documento' /></a>
 					</div>
 				</td>
 				<td>
@@ -207,14 +207,14 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input type="hidden" name="bt" id="bt" value="0" />
-		<input type="hidden" name="gbalance" value="<?php echo $_POST[gbalance] ?>" readonly>
-		<input type="hidden" name="cargabal" value="<?php echo $_POST[cargabal] ?>">
-		<input type="hidden" name="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="gbalance" value="<?php echo $_POST['gbalance'] ?>" readonly>
+		<input type="hidden" name="cargabal" value="<?php echo $_POST['cargabal'] ?>">
+		<input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<div class="subpantalla" style="height:62.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			//archivos
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-			if ($_POST[cargabal] == 1) {
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			if ($_POST['cargabal'] == 1) {
 				$nivel = 5;
 				$digitos = digitosnivelesctas($nivel);
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
@@ -222,10 +222,10 @@ date_default_timezone_set("America/Bogota");
 					$archivoF = "./archivos/$archivo";
 					if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
 						//echo "El archivo se subio correctamente";
-						$mes1 = substr($_POST[periodo], 1, 2);
-						$mes2 = substr($_POST[periodo], 3, 2);
+						$mes1 = substr($_POST['periodo'], 1, 2);
+						$mes2 = substr($_POST['periodo'], 3, 2);
 						//$_POST[fecha]='01'.'/'.$mes1.'/'.$_POST[vigencias];	
-						$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST[vigencias];
+						$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST['vigencias'];
 						$fechab = date('Y-m-d');
 						//Borrar el balance de prueba anterior
 						$cerror = 0;
@@ -334,14 +334,14 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 			}
-			if ($_POST[oculto] == '2') {
-				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
+			if ($_POST['oculto'] == '2') {
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha1);
 				$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-				for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
+				for ($i = 0; $i < count(is_array($_POST['cuentas'] ?? null) ? $_POST['cuentas'] : []); $i++) {
 
-					$sqlrdel = "DELETE FROM entidadesgastos WHERE cuenta='" . $_POST[cuentas][$i] . "' AND vigencia='$vigusu' AND trimestre='$_POST[trimestre]' AND unidad='$_POST[cc]' ";
+					$sqlrdel = "DELETE FROM entidadesgastos WHERE cuenta='" . $_POST['cuentas'][$i] . "' AND vigencia='$vigusu' AND trimestre='$_POST[trimestre]' AND unidad='$_POST[cc]' ";
 					mysql_query($sqlrdel, $linkbd);
-					$sqlr = "INSERT INTO entidadesgastos(cuenta,nombre,inicial,adicion,reduccion,creditos,contracreditos,definitivo,disponibilidad,compromiso,obligacion,compromisoejecu,pago,cxp,saldo,unidad,vigencia,trimestre,fecha,estado) VALUES('" . $_POST[cuentas][$i] . "','" . $_POST[nombres][$i] . "','" . str_replace(".", "", $_POST[inicial][$i]) . "','" . str_replace(".", "", $_POST[adicion][$i]) . "','" . str_replace(".", "", $_POST[reduccion][$i]) . "','" . str_replace(".", "", $_POST[creditos][$i]) . "','" . str_replace(".", "", $_POST[contracredito][$i]) . "','" . str_replace(".", "", $_POST[definitivo][$i]) . "','" . str_replace(".", "", $_POST[disponibilidad][$i]) . "','" . str_replace(".", "", $_POST[compromiso][$i]) . "','" . str_replace(".", "", $_POST[obligacion][$i]) . "','" . str_replace(".", "", $_POST[pago][$i]) . "','" . str_replace(".", "", $_POST[compromisoejecu][$i]) . "','" . str_replace(".", "", $_POST[cxp][$i]) . "','" . str_replace(".", "", $_POST[saldo][$i]) . "','$_POST[cc]','$vigusu','$_POST[trimestre]','$fechaf','S')";
+					$sqlr = "INSERT INTO entidadesgastos(cuenta,nombre,inicial,adicion,reduccion,creditos,contracreditos,definitivo,disponibilidad,compromiso,obligacion,compromisoejecu,pago,cxp,saldo,unidad,vigencia,trimestre,fecha,estado) VALUES('" . $_POST['cuentas'][$i] . "','" . $_POST['nombres'][$i] . "','" . str_replace(".", "", $_POST['inicial'][$i]) . "','" . str_replace(".", "", $_POST['adicion'][$i]) . "','" . str_replace(".", "", $_POST['reduccion'][$i]) . "','" . str_replace(".", "", $_POST['creditos'][$i]) . "','" . str_replace(".", "", $_POST['contracredito'][$i]) . "','" . str_replace(".", "", $_POST['definitivo'][$i]) . "','" . str_replace(".", "", $_POST['disponibilidad'][$i]) . "','" . str_replace(".", "", $_POST['compromiso'][$i]) . "','" . str_replace(".", "", $_POST['obligacion'][$i]) . "','" . str_replace(".", "", $_POST['pago'][$i]) . "','" . str_replace(".", "", $_POST['compromisoejecu'][$i]) . "','" . str_replace(".", "", $_POST['cxp'][$i]) . "','" . str_replace(".", "", $_POST['saldo'][$i]) . "','$_POST[cc]','$vigusu','$_POST[trimestre]','$fechaf','S')";
 					mysql_query($sqlr, $linkbd);
 				}
 			}

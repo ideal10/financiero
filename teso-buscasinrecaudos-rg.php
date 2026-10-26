@@ -123,12 +123,12 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td width="144" class="saludo1">Concepto Liquidacion: </td>
 				<td width="498"><input name="nombre" type="text" value="" size="80"></td>
-				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST[var1]; ?>>
+				<input name="oculto" type="hidden" value="1"><input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 			</tr>
 		</table>
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto] == 2) {
+			if ($_POST['oculto'] == 2) {
 				$linkbd = conectar_bd();
 				$sqlr = "select * from tesosinrecaudos where id_recaudo=$_POST[var1]";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -144,14 +144,14 @@ date_default_timezone_set("America/Bogota");
 			?>
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[numero] != "")
-					$crit1 = " and tesosinrecaudos.id_recaudo like '%" . $_POST[numero] . "%' ";
-				if ($_POST[nombre] != "")
-					$crit2 = " and tesosinrecaudos.concepto like '%" . $_POST[nombre] . "%'  ";
+				if ($_POST['numero'] != "")
+					$crit1 = " and tesosinrecaudos.id_recaudo like '%" . $_POST['numero'] . "%' ";
+				if ($_POST['nombre'] != "")
+					$crit2 = " and tesosinrecaudos.concepto like '%" . $_POST['nombre'] . "%'  ";
 				//sacar el consecutivo 
 				//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 				$sqlr = "select *from tesosinrecaudos where tesosinrecaudos.id_recaudo>-1 " . $crit1 . $crit2 . " order by tesosinrecaudos.id_recaudo DESC";
