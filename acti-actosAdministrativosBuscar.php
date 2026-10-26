@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_v7();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private");
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
