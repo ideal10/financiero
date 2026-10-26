@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Database;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+
+/**
+ * The zxy cases run in separate processes: each fixture defines the global
+ * funcion_empalme(), which cannot be redeclared within one process.
+ */
+final class DatabaseTest extends TestCase
+{
+    private const string FIXTURES = __DIR__.'/../fixtures';
+
+    private const array ENV = [
+        'DB_HOST' => 'db',
+        'DB_DATABASE' => 'financiero',
+        'DB_USERNAME' => 'app',
+        'DB_PASSWORD' => 'secret',
+    ];
+
+    public function test_env_config_defaults_the_port(): void
+    {
+        $config = Database::resolve(self::ENV, null, self::FIXTURES.'/zxy');
+
+        $this->assertSame([
+            'host' => 'db',
+            'port' => 3306,
+            'database' => 'financiero',
+            'username' => 'app',
+            'password' => 'secret',
+            'source' => 'env',
+        ], $config);
+    }
+
+    public function test_env_config_reads_an_explicit_port(): void
+    {
+        $config = Database::resolve([...self::ENV, 'DB_PORT' => '3307'], null, self::FIXTURES.'/zxy');
+
+        $this->assertSame(3307, $config['port']);
+    }
+
+    public function test_env_config_wins_over_a_domain_zxy_file(): void
+    {
+        $config = Database::resolve(self::ENV, 'acme', self::FIXTURES.'/zxy');
+
+        $this->assertSame('env', $config['source']);
+        $this->assertSame('financiero', $config['database']);
+    }
+
+    public function test_partial_env_config_names_the_missing_keys(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('missing: DB_USERNAME, DB_PASSWORD');
+
+        Database::resolve(['DB_HOST' => 'db', 'DB_DATABASE' => 'financiero'], null, self::FIXTURES.'/zxy');
+    }
+
+    public function test_a_port_alone_is_not_a_partial_env_config(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('No DB config');
+
+        Database::resolve(['DB_PORT' => '3306'], null, self::FIXTURES.'/missing');
+    }
+
+    #[RunInSeparateProcess]
+    public function test_falls_back_to_the_root_zxy_file(): void
+    {
+        $config = Database::resolve([], null, self::FIXTURES.'/zxy');
+
+        $this->assertSame([
+            'host' => 'localhost',
+            'port' => 3306,
+            'database' => 'root_db',
+            'username' => 'root_user',
+            'password' => 'root_secret',
+            'source' => 'zxy',
+        ], $config);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_falls_back_to_the_domain_zxy_file(): void
+    {
+        $config = Database::resolve([], 'acme', self::FIXTURES.'/zxy');
+
+        $this->assertSame('acme_db', $config['database']);
+        $this->assertSame('acme.internal', $config['host']);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_unknown_domain_falls_back_to_the_root_zxy_file(): void
+    {
+        $config = Database::resolve([], 'other', self::FIXTURES.'/zxy');
+
+        $this->assertSame('root_db', $config['database']);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_domain_code_cannot_escape_the_bases_directory(): void
+    {
+        $config = Database::resolve([], '../../../zxy', self::FIXTURES.'/zxy');
+
+        $this->assertSame('root_db', $config['database']);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_splits_a_port_out_of_the_zxy_host(): void
+    {
+        $config = Database::resolve([], null, self::FIXTURES.'/zxy-port');
+
+        $this->assertSame('db', $config['host']);
+        $this->assertSame(3307, $config['port']);
+    }
+
+    public function test_fails_without_env_config_or_zxy_file(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('No DB config');
+
+        Database::resolve([], null, self::FIXTURES.'/missing');
+    }
+
+    #[RunInSeparateProcess]
+    public function test_legacy_credentials_append_a_non_default_port(): void
+    {
+        $_ENV = [...self::ENV, 'DB_PORT' => '3307'];
+
+        $this->assertSame(['financiero', 'db:3307', 'app', 'secret'], Database::legacyCredentials());
+    }
+
+    #[RunInSeparateProcess]
+    public function test_legacy_credentials_omit_the_default_port(): void
+    {
+        $_ENV = self::ENV;
+
+        $this->assertSame(['financiero', 'db', 'app', 'secret'], Database::legacyCredentials());
+    }
+}
