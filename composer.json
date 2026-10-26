@@ -19,6 +19,7 @@
             "App\\": "app/"
         },
         "files": [
+            "app/Helpers.php",
             "ams/Helpers.php"
         ]
     },
