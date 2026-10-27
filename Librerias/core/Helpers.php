@@ -727,7 +727,7 @@
     function getCuentasGastosCcpet(){
         $version = getVersionGastosCcpet();
         $con = getConexion();
-        $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasccpet WHERE version = $version";
+        $sql = "SELECT codigo,nombre,padre,nivel,tipo FROM cuentasccpet WHERE version = $version";
         $request = $con->select_all($sql);
         return $request;
     }

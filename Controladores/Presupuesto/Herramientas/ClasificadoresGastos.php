@@ -11,10 +11,10 @@
         }
 
         public function crear(){
-            if(true){
+            if(checkPermiso("w","ccp-visualizarclasificadorpresupuestal")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar" => true, "funcion" => "guardar()"],
-                    //"buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/buscar"],
+                    "guardar" => ["mostrar" => checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "funcion" => "guardar()"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/crear"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Gastos";
@@ -29,89 +29,233 @@
             }
         }
 
-        /* public function ver($params){
-            if(true){
+        public function ver($params){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $arrParams = explode(",",$params);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
-                    "guardar" => ["mostrar" => $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/ver/$id/"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/crear"],
+                    "guardar" => ["mostrar" =>checkPermiso("w","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/ver/$id/"],
                 ];
-                $data['titulo_pagina'] = "Clasificadores de Ingresos";
+                $data['titulo_pagina'] = "Clasificadores de Gastos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['consecutivo'] = $id;
                 $data['vue'] = true;
-                $data['js'] = "Presupuesto/Herramientas/clasificadores_ingresos.js";
-                $this->view->getView($this, "Presupuesto/Herramientas/ClasificadoresIngresos/clasificadores-ingresos-ver", $data, true);
+                $data['js'] = "Presupuesto/Herramientas/clasificadores_gastos.js";
+                $this->view->getView($this, "Presupuesto/Herramientas/ClasificadoresGastos/clasificadores-gastos-ver", $data, true);
             } else {
                 header("location: " . URL);
                 die();
             }
-        }*/
+        }
 
-        /*public function buscar(){
-            if(true){
+        public function buscar(){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/clasificadores-ingresos/buscar"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/crear"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/clasificadores-gastos/buscar"],
                 ];
-                $data['titulo_pagina'] = "Clasificadores de Ingresos";
+                $data['titulo_pagina'] = "Clasificadores de Gastos";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = true;
-                $data['js'] = "Presupuesto/Herramientas/clasificadores_ingresos.js";
-                $this->view->getView($this, "Presupuesto/Herramientas/ClasificadoresIngresos/clasificadores-ingresos-buscar", $data, true);
+                $data['js'] = "Presupuesto/Herramientas/clasificadores_gastos.js";
+                $this->view->getView($this, "Presupuesto/Herramientas/ClasificadoresGastos/clasificadores-gastos-buscar", $data, true);
             } else {
                 header("location: " . URL);
                 die();
             }
-        }*/
+        }
 
 
-        /*public function getCuentasIngresos(){
-            if(true){
-                $request = getPttoCuentasIngresos();
+        public function getCuentasGastos(){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
+                $request = $this->model->selectCuentasGastos();
 
                 echo json_encode($request, JSON_UNESCAPED_UNICODE);
             }
             die();
 
-        }*/
+        }
 
       
-
-        /*public function getBuscar(){
-            if(true){
+        public function getBuscar(){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = strClean($_POST['buscar']);
+                $strTipoCuenta = strClean($_POST['tipo_cuenta']);
                 $strTipo = strClean($_POST['tipo']);
                 $strFechaInicial = $_POST['fecha_inicial'] ;
                 $strFechaFinal = $_POST['fecha_final'];
                 $filtroNombre = strClean($_POST['nombre']);
                 $strEstado = $_POST['estado'];
 
+                if($strTipo == "rubro_gasto"){
+                     if($strTipoCuenta == 'funcionamiento'){
+                        $request = $this->model->selectRubrosFuncionamiento($intPaginas,$intPaginaNow,$strBuscar);
+                        $parametrosRubro = getPttoParametroRubro('funcionamiento');
+                        foreach ($request['data'] as &$rubro) {
+                            $rubro['tipo_clasificador'] = 'funcionamiento';
+                            
+                            if (empty($parametrosRubro['cuenta'])) {
+                                $rubro['codigo'] = '';
+                            }
 
-                if($strTipo == "rubro_ingreso"){
-                    $strRubro = strClean($_POST['rubro']);
+                            if (empty($parametrosRubro['fuente'])) {
+                                $rubro['fuente'] = '';
+                                $rubro['nombre_fuente'] = '';
+                            }
 
-                    $arrBases = getBases();
-                    $strSeccion = "01";
+                            if (empty($parametrosRubro['dependencia'])) {
+                                $rubro['dependencia'] = '';
+                                $rubro['nombre_dependencia'] = '';
+                            }
 
-                    $base = array_values(array_filter($arrBases, function ($e) use ($strSeccion) {
-                        return $e['codigo'] == $strSeccion;
-                    }))[0];
+                            if (empty($parametrosRubro['vigencia'])) {
+                                $rubro['vigencia'] = '';
+                                $rubro['nombre_vigencia'] = '';
+                            }
+
+                            if (empty($parametrosRubro['medio_pago'])) {
+                                $rubro['medio_pago'] = '';
+                            }
+                        }
+                        unset($rubro);
+                    } else if($strTipoCuenta == 'inversion'){
+                        $request = $this->model->selectRubrosInversion($intPaginas,  $intPaginaNow, '', '', '', $strBuscar);
+                        $parametrosRubro = getPttoParametroRubro('inversion');
+                        foreach ($request['data'] as &$rubro) {
+                            $rubro['tipo_clasificador'] = 'inversion';
+                            $rubro['tipo'] = 'A';
+                            
+                            if (empty($parametrosRubro['subprograma'])) {
+                                $rubro['subprograma'] = '';
+                            }
+                            if (empty($parametrosRubro['indicador'])) {
+                                $rubro['codigo'] = '';
+                            }
+                            if (empty($parametrosRubro['bpin'])) {
+                                $rubro['bpin'] = '';
+                            }
+                            if (empty($parametrosRubro['meta'])) {
+                                $rubro['meta'] = '';
+                            }
+                            if (empty($parametrosRubro['fuente'])) {
+                                $rubro['fuente'] = '';
+                                $rubro['nombre_fuente'] = '';
+                            }
+                            if (empty($parametrosRubro['dependencia'])) {
+                                $rubro['dependencia'] = '';
+                                $rubro['nombre_seccion'] = '';
+                            }
+                            if (empty($parametrosRubro['vigencia'])) {
+                                $rubro['vigencia'] = '';
+                                $rubro['nombre_vigencia'] = '';
+                            }
+
+                            if (empty($parametrosRubro['medio_pago'])) {
+                                $rubro['pago'] = '';
+                            }
+                        }
+                        unset($rubro);
+                    } else {
+                        $funcionamiento = $this->model->selectRubrosFuncionamiento(0,1,$strBuscar);
+                        $inversion = $this->model->selectRubrosInversion(0,  1, '', '', '', $strBuscar);
+
+                        $parametrosFuncionamiento = getPttoParametroRubro('funcionamiento');
+                        foreach ($funcionamiento['data'] as &$rubro) {
+                            $rubro['tipo_clasificador'] = 'funcionamiento';
+
+                            if (empty($parametrosFuncionamiento['cuenta'])) {
+                                $rubro['codigo'] = '';
+                            }
+
+                            if (empty($parametrosFuncionamiento['fuente'])) {
+                                $rubro['fuente'] = '';
+                                $rubro['nombre_fuente'] = '';
+                            }
+
+                            if (empty($parametrosFuncionamiento['dependencia'])) {
+                                $rubro['dependencia'] = '';
+                                $rubro['nombre_dependencia'] = '';
+                            }
+
+                            if (empty($parametrosFuncionamiento['vigencia'])) {
+                                $rubro['vigencia'] = '';
+                                $rubro['nombre_vigencia'] = '';
+                            }
+
+                            if (empty($parametrosFuncionamiento['medio_pago'])) {
+                                $rubro['medio_pago'] = '';
+                            }
+                        }
+                        unset($rubro);
+
+                        
+                       $parametrosInversion = getPttoParametroRubro('inversion');
+                            foreach ($inversion['data'] as &$rubro) {
+                            $rubro['tipo_clasificador'] = 'inversion';
+                            $rubro['tipo'] = 'A';
+
+                            if (empty($parametrosInversion['subprograma'])) {
+                                $rubro['subprograma'] = '';
+                            }
+
+                            if (empty($parametrosInversion['indicador'])) {
+                                $rubro['codigo'] = '';
+                            }
+
+                            if (empty($parametrosInversion['bpin'])) {
+                                $rubro['bpin'] = '';
+                            }
+
+                            if (empty($parametrosInversion['meta'])) {
+                                $rubro['meta'] = '';
+                            }
+
+                            if (empty($parametrosInversion['fuente'])) {
+                                $rubro['fuente'] = '';
+                                $rubro['nombre_fuente'] = '';
+                            }
+
+                            if (empty($parametrosInversion['dependencia'])) {
+                                $rubro['dependencia'] = '';
+                                $rubro['nombre_seccion'] = '';
+                            }
+
+                            if (empty($parametrosInversion['vigencia'])) {
+                                $rubro['vigencia'] = '';
+                                $rubro['nombre_vigencia'] = '';
+                            }
+
+                            if (empty($parametrosInversion['medio_pago'])) {
+                                $rubro['pago'] = '';
+                            }
+                        }
+                        unset($rubro);
 
 
-                    $con = connectBase($base['base'], $base['usuario']);
-                    $filtros = ["con" => $con ];
+                        $datos = array_merge( $funcionamiento['data'], $inversion['data']);
 
-                    $request = HelperPaginacion::rubrosIngresos($intPaginas, $intPaginaNow, $strBuscar, $filtros );
+                        $totalRegistros = count($datos);
+                        $totalPaginas = ceil($totalRegistros / $intPaginas);
+                        $inicio = ($intPaginaNow - 1) * $intPaginas;
 
+                        $request = [
+                            "data" => array_slice($datos, $inicio, $intPaginas),
+                            "start_page" => max(1, $intPaginaNow - floor(CANT_BTNS / 2)),
+                            "limit_page" => min(max(1, $intPaginaNow - floor(CANT_BTNS / 2)) + CANT_BTNS, $totalPaginas + 1),
+                            "total_pages" => $totalPaginas,
+                            "total_records" => $totalRegistros
+                        ];
+                        
+                    }
+                    
                 }else{ 
                     $Filtros = [
                         "fecha_inicial" => $strFechaInicial,
@@ -128,13 +272,11 @@
             }
 
             die();
-        }*/
-
-
+        }
 
         
-        /*public function guardar(){
-            if(true){
+        public function guardar(){
+            if(checkPermiso("w","ccp-visualizarclasificadorpresupuestal")){
                 $fecha = $_POST['fecha'];
                 $nombre = strClean($_POST['nombre']);
                 $detalles = json_decode($_POST['detalles'], true);
@@ -198,6 +340,7 @@
                                 "contenido" => $infoDetalle
                             ]
                         ];
+                        error_log("AUDITORIA: crear- ID: " . $id_clasificador);
 
                         HelperVarios::auditoria($id_clasificador,'crear',"",$info );
 
@@ -217,10 +360,10 @@
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 die();
             }
-        }*/
+        }
 
-        /*public function getDatos(){
-            if(true){
+        public function getDatos(){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 
 
@@ -242,10 +385,10 @@
             }
             die();
 
-        }*/
+        }
 
-        /*public function anular(){
-            if(true){
+        public function anular(){
+            if(checkPermiso("d","ccp-visualizarclasificadorpresupuestal")){
                 $id=$_POST['id_clasificador'];
 
                 $request = $this->model->selectDato($id);  
@@ -283,12 +426,12 @@
                                     "contenido" => $infoDetalle
                                 ]
                             ];
-
+    
                             HelperVarios::auditoria($id, 'anular', "", $info);
 
                             $arrResponse = [
                                 "status" => true,
-                                "msg" => "El clasificador de ingresos se anuló correctamente."
+                                "msg" => "El clasificador de gastos se anuló correctamente."
                             ];
 
                             $this->model->commit();
@@ -308,10 +451,10 @@
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
             die();
-        }*/
+        }
 
-        /*public function updateCabecera(){
-            if(true){
+        public function updateCabecera(){
+            if(checkPermiso("u","ccp-visualizarclasificadorpresupuestal")){
                 $id =$_POST['id_clasificador'];
                 $nombre =$_POST['nombre'];
                 $detalles = json_decode($_POST['detalles'], true);
@@ -404,7 +547,7 @@
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
             die();
-        }*/
+        }
 
     }
 ?>

@@ -15,16 +15,11 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="text" placeholder="Buscar rubro" v-model="strBuscar"  @keyup="getSearch()"  >
+                        <input type="text" placeholder="Buscar rubro" v-model="strBuscar" @input="onSearchRubro"  >
                     </div>
-                    <!--<div>
-                        <select class="form-control">
-                            <option>2026</option>
-                        </select>
-                    </div>-->
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
-                        <select v-model="selectPorPagina"  @change ="getSearch(1)">
+                        <select v-model="selectPorPagina"  @change ="getSearch(1, 'rubro_gasto')">
                             <option value="25">25</option>
                             <option value="50">50</option>
                             <option value="100">100</option>
@@ -32,6 +27,14 @@
                             <option value="500">500</option>
                             <option value="1000">1000</option>
                             <option value="">Todo</option>
+                        </select>
+                    </div>
+                     <div class="form-control w-25">
+                        <label class="form-label">Tipo:</label>
+                        <select v-model="selectTipoCuenta" @change="getSearch(1,'rubro_gasto')">
+                            <option value="">Todo</option>
+                            <option value="funcionamiento">Funcionamiento</option>
+                            <option value="inversion">Inversión</option>
                         </select>
                     </div>
                 </div>
@@ -44,8 +47,8 @@
                     </thead>
                     <tbody v-if="arrData.length > 0">
                         <tr v-for="(rubro, index) in arrData" :key="index" @click= "seleccionarRubro(rubro)" :class="{ 'table-primary': rubroSeleccionado(rubro) }" style="cursor: pointer;">
-                            <td>{{ rubro.codigo }}</td>
-                            <td>{{ rubro.nombre }}</td>
+                             <td>{{ [rubro.subprograma,rubro.codigo, rubro.bpin, rubro.meta, rubro.fuente, rubro.dependencia, rubro.vigencia, rubro.medio_pago].filter(Boolean).join(' - ') }}</td>
+                            <td>{{ [rubro.nombre, rubro.nombre_meta,rubro.nombre_fuente, rubro.nombre_dependencia, rubro.nombre_vigencia].filter(Boolean).join(' - ') }} </td>
                         </tr>
                     </tbody>
                     <tbody v-else>
@@ -56,7 +59,7 @@
                         </tr>
                     </tbody>
                 </table>
-                <?php getComponent("paginacion",'buscar');?>
+                <?php getComponent("paginacion",'rubro_gasto');?>
             </div>
         </div>
 

@@ -275,10 +275,7 @@ const app = ({
             formData.append("id", id);
 
             this.isLoading = true;
-            const response = await fetch(
-                base_url + "/Presupuesto/Herramientas/ClasificadoresIngresos/getDatos",
-                {method: "POST", body: formData}
-            );
+            const response = await fetch( base_url + "/Presupuesto/Herramientas/ClasificadoresIngresos/getDatos",{method: "POST", body: formData});
             const objData = await response.json();
             this.isLoading = false;
 
