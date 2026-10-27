@@ -11,6 +11,12 @@ namespace AMS;
 class MenuModule
 {
     /**
+     * Module codes the pages pass that differ from the prefix of the module's
+     * landing page (Presupuesto CCPET lands on ccp-principal).
+     */
+    private const CODE_ALIASES = ['ccpet' => 'ccp', 'ccplet' => 'ccp'];
+
+    /**
      * @param  array<int, array<string, mixed>>  $navigation  $_SESSION['navegacion']
      * @param  array<string, array<string, mixed>>  $optionPermissions  $_SESSION['opciones_permisos'], keyed by route without ".php"
      * @param  array<string, array<string, mixed>>  $urlPermissions  $_SESSION['url_permisos'], keyed by absolute URL
@@ -80,6 +86,7 @@ class MenuModule
     private static function byCode(array $navigation, string $moduleCode): ?array
     {
         $moduleCode = strtolower(trim($moduleCode));
+        $moduleCode = self::CODE_ALIASES[$moduleCode] ?? $moduleCode;
         if ($moduleCode === '') {
             return null;
         }
