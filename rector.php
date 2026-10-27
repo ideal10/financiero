@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\StaticCall\RemoveParentCallWithoutParentRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php73\Rector\ConstFetch\SensitiveConstantNameRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
@@ -78,6 +79,10 @@ return RectorConfig::configure()
         // helpers; no runtime benefit, and a `return` added to one later
         // becomes a fatal TypeError.
         ReturnNeverTypeRector::class,
+        // The MVC base classes (Controllers, Mysql) are require'd at runtime,
+        // not autoloaded, so Rector sees `extends Controllers` as unresolvable
+        // and deletes the parent::__construct() call (see ecee1bbee).
+        RemoveParentCallWithoutParentRector::class,
     ])
     ->withFileExtensions(['php', 'inc'])
     ->withPhpSets(php85: true)
