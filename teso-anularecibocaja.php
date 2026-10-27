@@ -13,7 +13,7 @@ if (!checkPermisoLegacy("r", "teso-anularecibocaja.php")) {
 	die();
 }
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -303,7 +303,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 				//********Comprobante contable en 000000000000
 
@@ -323,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 						$val = 0;
 						$compro = 0;
 
-						while ($fila = mysqli_fetch_row($result)) {
+						while ($fila = ($result ? mysqli_fetch_row($result) : null)) {
 							if ($fila[0] != 0) {
 								$val = $fila[0];
 								$compro = $fila[1];
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 							//**** AVALUOS ****
 							$sqlr = "select * from tesoliquidapredial  where idpredial=$row[4]";
 							$res = mysqli_query($linkbd, $sqlr);
-							$rf = mysqli_fetch_row($res);
+							$rf = ($res ? mysqli_fetch_row($res) : null);
 							$codcat = $rf[1];
 							$sqlr = "select * from tesoliquidapredial_det  where idpredial=$row[4]";
 							$res = mysqli_query($linkbd, $sqlr);
@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							if (!$reversalFailed) {
-								while ($rf = mysqli_fetch_row($res)) {
+								while ($rf = ($res ? mysqli_fetch_row($res) : null)) {
 									$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
 									mysqli_query($linkbd, $sqlr);
 								}
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$_POST['numtop'] = $ntr;
 
@@ -505,7 +505,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -513,7 +513,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos de caja encontrados: $ntr2'</script>";
@@ -528,7 +528,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";
 					}
 					$rest = mysqli_query($linkbd, $sqlrt);
-					$rowt = mysqli_fetch_row($rest);
+					$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 					$ntercero = buscatercero($rowt[0]);
 					if ($row[9] == "S") {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

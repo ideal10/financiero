@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesosinrecaudossp where id_recaudo=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				//********Comprobante contable en 000000000000
 				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp=36 and numerotipo=$row[0]";
 				mysqli_query($linkbd, $sqlr);
@@ -166,13 +166,13 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesosinrecaudossp where tesosinrecaudossp.id_recaudo>-1 " . $crit1 . $crit2 . " order by tesosinrecaudossp.id_recaudo DESC";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			echo "<table class='inicio' align='center' ><tr><td colspan='7' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='2'>Recaudos Encontrados: $ntr</td></tr><tr><td width='150' class='titulos2'>Codigo</td><td class='titulos2'>Nombre</td><td class='titulos2'>Fecha</td><td class='titulos2'>Contribuyente</td><td class='titulos2'>Estado</td><td class='titulos2' width='5%'><center>Anular</td><td class='titulos2' width='5%'><center>Editar</td></tr>";
 			//echo "nr:".$nr;
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "<tr class='$iter'><td>$row[0]</td><td>$row[6]</td><td>$row[2]</td><td>$row[4]</td><td>$row[7]</td>";
 				if ($row[7] == 'S')
 					echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";

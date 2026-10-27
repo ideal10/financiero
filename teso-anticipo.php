@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 		<?php
-		//echo count($_POST[dcuentas]);
+		//echo count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 		if ($_POST['oculto'] == '2') {
 		} //************ FIN DE IF OCULTO************
 		?>

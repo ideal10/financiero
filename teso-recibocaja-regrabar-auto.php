@@ -3,7 +3,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -1718,7 +1718,7 @@ if($_POST['oculto']=='2')
 					$cajas="";
 					$cbancos=$_POST['banco'];
 			    }
-//			echo "c:".count($_POST[dcoding]);
+//			echo "c:".count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);
 
 		 //******parte para el recaudo del cobro por recibo de caja
 
