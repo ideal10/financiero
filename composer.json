@@ -1,7 +1,7 @@
 {
     "require": {
         "php": "^8.5",
-        "vlucas/phpdotenv": "^5.7",
+        "vlucas/phpdotenv": "^5.8",
         "phpoffice/phpspreadsheet": "^5.10",
         "guzzlehttp/guzzle": "^8.3",
         "phpoffice/phpword": "^1.4",
@@ -31,7 +31,7 @@
         }
     },
     "require-dev": {
-        "rector/rector": "^2.7",
+        "rector/rector": "^2.8",
         "phpunit/phpunit": "^13.4",
         "laravel/pint": "^1.32"
     },
