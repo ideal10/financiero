@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -117,7 +117,7 @@ date_default_timezone_set("America/Bogota");
 	{
 		$vecotorCcInsert = explode('@@@', $_POST['vecotorCcInsert']);
 		$existe = false;
-		for ($i = 0; $i < count($vecotorCcInsert); $i++) {
+		for ($i = 0; $i < count(is_array($vecotorCcInsert ?? null) ? $vecotorCcInsert : []); $i++) {
 			if ($vecotorCcInsert[$i] == $cc) {
 				$existe = true;
 			}
@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == '2') {
 			$sqlr = "select *from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' order by ord";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['doc'][] = $row[4];
 				$_POST['ords'][] = $row[1];
 				$_POST['ntercero'][] = $row[6];
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dtasa'] = [];
 			$sqlr = "select *from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' order by ord";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 				$_POST['doc'][] = $row[4];
 				$_POST['ords'][] = $row[1];
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "select * from tesoprediosavaluos where codigocatastral='" . $_POST['codcat'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dvigencias'][] = $row[0];
 				$_POST['davaluos'][] = $row[2];
 				$_POST['dtodos'][] = $row[3];
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sql = "SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$vigusu' GROUP BY codigo,nombre";
 						$result = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_array($result)) {
+						while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 							if ($row[0] == $_POST['tipop']) {
 								echo "<option value='$row[0]' SELECTED >$row[1]</option>";
 							} else {

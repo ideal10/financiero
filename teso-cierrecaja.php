@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
@@ -222,14 +222,14 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 			$_POST['vigencia'] = $vigencia;
 			$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $_SESSION["vigencia"];
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[1];
 			}
 			$sqlr = "select count(fechacierre) from tesocierrecaja";
 
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$consec = $r[0];
 			}
 			$consec += 1;
@@ -377,9 +377,9 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						$sqlr = "SELECT tesosinreciboscaja.id_recibos, tesosinreciboscaja.fecha, tesosinreciboscaja.id_recaudo,tesosinreciboscaja_det.ingreso,tesosinreciboscaja_det.valor, tesosinreciboscaja.id_recaudo, tesosinrecaudos.concepto FROM tesosinreciboscaja, tesosinreciboscaja_det, tesosinrecaudos WHERE tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo AND  tesosinreciboscaja.id_recibos=tesosinreciboscaja_det.id_recibos AND tesosinreciboscaja.estado='S' AND tesosinreciboscaja.fecha = '" . $fechab . "' ORDER BY tesosinreciboscaja.id_recibos";
 						//echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$ti = "INGRESOS PROPIOS";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[6]</td><td class='$iter'>" . number_format($row[4], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 							$detalles[$cd][0] = strtoupper($row[3]);
 							$detalles[$cd][2] = $row[4];
@@ -403,9 +403,9 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						//echo $totalr;
 						$sqlr = "select tesoabono.id_abono, tesoabono.fecha, tesoabono.idacuerdo,tesoabono.valortotal,tesoabono.valortotal, tesoabono.concepto from tesoabono where tesoabono.fecha = '" . $fechab . "' order by tesoabono.id_abono";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$ti = "ABONOS";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$caja = "caja";
 							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[5]</td><td class='$iter'>" . number_format($row[4], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>Banco</td></tr>";
 							$detalles[$cd][0] = strtoupper($row[3]);
@@ -431,13 +431,13 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						$sqlr = "select MAX(id_recibos), MIN(id_recibos)from tesoreciboscaja where tesoreciboscaja.estado<>'' " . $crit1 . $crit2 . " order by tesoreciboscaja.id_recibos";
 						//echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp);
+						$row2 = ($resp ? mysqli_fetch_row($resp) : null);
 						$_POST['inicial'] = $row2[0];
 						$_POST['inicial2'] = $row2[1];
 						$sqlr = "select *from tesoreciboscaja where tesoreciboscaja.estado='S' " . $crit1 . $crit2 . " order by tesoreciboscaja.id_recibos";
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 
@@ -445,7 +445,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 
 						//echo "<br>".$sqlr;
 						//$cd=0;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ti = "";
 							//**********discriminando los recibos
 							if ('3' == $row[10]) {
@@ -454,7 +454,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 								// echo "<br>".$sqlr2;
 								//echo "   ".$row[0];
 								$res = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res)) {
+								while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($row2[2]) . "</td><td class='$iter'>" . number_format($row2[3], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									$detalles[$cd][0] = strtoupper($row2[2]);
 									$detalles[$cd][2] = $row2[3];
@@ -474,7 +474,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 								}
 								$sqlr2 = "Select *from tesoingresos_det,tesoindustria_det  where '02'=tesoingresos_det.codigo and tesoindustria_det.id_industria=$row[4] and tesoingresos_det.vigencia=$vigusu";
 								$res = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res)) {
+								while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 									if ($row2[2] == '04') {
 										$nvdesc = $row2[10] - $row2[13] + $row2[14] + $row2[15];
 										$detalles[$cd][0] = '02-04';
@@ -516,10 +516,10 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 								$sqlr2 = "Select *from tesoingresos_det,tesoliquidapredial_det  where 'P01'=tesoingresos_det.concepto and tesoliquidapredial_det.idpredial=$row[4] and tesoingresos_det.vigencia=$vigusu";
 								// echo "<br>".$sqlr2;
 								$res = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res)) {
+								while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 									$sq = "SELECT *FROM tesoabono WHERE cierre='$row[4]'";
 									$rst = mysqli_query($linkbd, $sq);
-									$num = mysqli_num_rows($rst);
+									$num = ($rst ? mysqli_num_rows($rst) : 0);
 									if ($num == '0') {
 										$vdesc = $row2[19];
 										$pdesc = $vdesc / ($row2[13] + $row2[15]);
@@ -638,7 +638,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 
 			echo "</table>";
 
-			$cv = count($detalles);
+			$cv = count(is_array($detalles ?? null) ? $detalles : []);
 			$acumula = [];
 			$nombresi = [];
 			$calculando = [];
@@ -663,7 +663,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 					<td class="titulos">valor</td>
 				</tr>
 				<?php
-				$cv = count($acumula);
+				$cv = count(is_array($acumula ?? null) ? $acumula : []);
 				$suming = 0;
 				for ($y = 0; $y < $cv; $y++) {
 					echo "<tr><td class='saludo1'><input name='codigos[]' type='hidden' value='$acumula[$y]'>$acumula[$y]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$nombresi[$y]'>$nombresi[$y]</td><td class='saludo1' align='right' ><input type='hidden' name='valoresi[]' value='" . round($calculando[$y], 2) . "'>" . number_format($calculando[$y], 2, ",", ".") . "</td></tr>";

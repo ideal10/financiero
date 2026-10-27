@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == 2) {
 			$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = {$_POST['var1']}";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			//********Comprobante contable en 000000000000
 			$sqlr = "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = '3' AND numerotipo = {$_POST['var1']}";
 			mysqli_query($linkbd, $sqlr);
@@ -229,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		$resp = mysqli_query($linkbd, $sqlr);
-		$ntr = mysqli_num_rows($resp);
+		$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 		$con = 1;
 		echo "
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 		$iter2 = 'saludo2';
 		$filas = 1;
 
-		while ($row = mysqli_fetch_array($resp)) {
+		while ($row = ($resp ? mysqli_fetch_array($resp) : null)) {
 
 			$ntr2 = $ntr;
 
@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
 						$varestado ='PAGO';
 						$sqlvl = "SELECT GROUP_CONCAT(id_recibos SEPARATOR ' - ') as ids_recibos FROM tesoreciboscaja WHERE id_recaudo = '{$row['id_cab']}' AND tipo = '2' AND estado = 'S'";
 						$resvl = mysqli_query($linkbd, $sqlvl);
-						$rowvl = mysqli_fetch_row($resvl);
+						$rowvl = ($resvl ? mysqli_fetch_row($resvl) : null);
 						$ids_concatenados = $rowvl[0];
 						echo "
 							<input type='hidden' name='estadoE[]' value='PAGO'>

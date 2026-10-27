@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 0);
 ?>
@@ -142,7 +142,7 @@ ini_set('max_execution_time', 0);
 			}
 			$sqlrFec = "SELECT fecha FROM tesocarterapredial LIMIT 1";
 			$respFec = mysqli_query($linkbd, $sqlrFec);
-			$rowFec = mysqli_fetch_row($respFec);
+			$rowFec = ($respFec ? mysqli_fetch_row($respFec) : null);
 			$fechaCartera = $rowFec[0];
 
 			?>
@@ -191,7 +191,7 @@ ini_set('max_execution_time', 0);
 					//sacar el consecutivo 
 					$sqlr = "select *from tesocarterapredial where tesocarterapredial.idtesoreporte>-1 $crit1";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -249,11 +249,11 @@ ini_set('max_execution_time', 0);
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "VIGENCIA;CODIGO CATASTRAL;DOCUMENTO;NOMBRE PROPIETARIO;DIRECCION;PREDIAL;INTERESES PREDIAL;BOMBERIL;INTERESES BOMBERIL;AMBIENTAL;INTERESES AMBIENTAL;DESCUENTOS;TOTAL;FECHA DEUDA;ESTADO\r\n");
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 						$sql1 = "SELECT pago FROM tesoprediosavaluos WHERE codigocatastral='$row[3]' and vigencia='$row[2]'";
 						$r1 = mysqli_query($linkbd, $sql1);
-						$row3 = mysqli_fetch_row($r1);
+						$row3 = ($r1 ? mysqli_fetch_row($r1) : null);
 						$titleFlag = '';
 						if ($row3[0] != "N") {
 							$p2luzcem1 = $cmverde;
@@ -268,7 +268,7 @@ ini_set('max_execution_time', 0);
 
 						$sqlrDoc = "SELECT documento, nombrepropietario, direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
 						$respDoc = mysqli_query($linkbd, $sqlrDoc);
-						$rowDoc = mysqli_fetch_row($respDoc);
+						$rowDoc = ($respDoc ? mysqli_fetch_row($respDoc) : null);
 
 						$numfil = "'" . $filas . "'";
 						$filtro = "'" . $_POST['nombre'] . "'";

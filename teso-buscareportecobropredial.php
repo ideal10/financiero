@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						$sqlr = "update tesocobroreporte set estado='N' where idtesoreporte=$_POST[var1]";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 					}
 					$cmoff = 'imagenes/sema_rojoOFF.jpg';
 					$cmrojo = 'imagenes/sema_rojoON.jpg';
@@ -246,7 +246,7 @@ date_default_timezone_set("America/Bogota");
 					//sacar el consecutivo 
 					$sqlr = "select *from tesocobroreporte where tesocobroreporte.idtesoreporte>-1 $crit1 $crit2 $crit3";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -290,7 +290,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2';
 					$filas = 1;
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($gidcta != "") {
 							if ($gidcta == $row[0]) {
 								$estilo = 'background-color:#FF9';
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sql1 = "SELECT pago FROM tesoprediosavaluos WHERE codigocatastral='$row[3]' and vigencia='$row[2]'";
 						$r1 = mysqli_query($linkbd, $sql1);
-						$row3 = mysqli_fetch_row($r1);
+						$row3 = ($r1 ? mysqli_fetch_row($r1) : null);
 						if ($row3[0] == "S") {
 							$p2luzcem1 = $cmverde;
 							$p2luzcem2 = $cmverde;
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT proceso FROM tesocobroreporte_adj WHERE numresolucion='$row[16]'";
 							$r = mysqli_query($linkbd, $sql);
-							$row2 = mysqli_fetch_row($r);
+							$row2 = ($r ? mysqli_fetch_row($r) : null);
 							if ($row2[0] == "resolucion") {
 								$p2luzcem1 = $cmverde;
 								$p2luzcem2 = $cmamarillo;
@@ -335,11 +335,11 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlrDoc = "SELECT documento, nombrepropietario, direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
 						$respDoc = mysqli_query($linkbd, $sqlrDoc);
-						$rowDoc = mysqli_fetch_row($respDoc);
+						$rowDoc = ($respDoc ? mysqli_fetch_row($respDoc) : null);
 
 						$sqlr1 = "select sum(valortotal), MIN(vigencia), MAX(vigencia) from tesocobroreporte where numresolucion='$row[16]'";
 						$resp1 = mysqli_query($linkbd, $sqlr1);
-						$row1 = mysqli_fetch_row($resp1);
+						$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 						$numfil = "'" . $filas . "'";
 						$filtro = "'" . $_POST['nombre'] . "'";
 						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

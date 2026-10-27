@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 							//sacar el consecutivo 
 							$sqlr = "select * from tesoexoneracion";
 							$resp = mysqli_query($linkbd, $sqlr);
-							$ntr = mysqli_num_rows($resp);
+							$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 							$_POST['numtop'] = $ntr;
 							$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 							$cond2 = "";
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$filas = 1;
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 								if ($row[13] == 'S') {
 									$imgsem = "src='imagenes/sema_verdeON.jpg' title='Exonerado'";
@@ -338,7 +338,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['oculto'] == 2) {
 								$sqlr = "select * from tesoexoneracion where id=$_POST[var1]";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 								//********Comprobante contable en 000000000000
 								$sqlr = "update comprobante_cab set estado='0' where tipo_comp='32' and numerotipo=$row[0]";
 								mysqli_query($linkbd, $sqlr);
@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
 							$oculto = $_POST['oculto'];
 							$sqlr = "select * from tesopredios tp, tesoexentos te where te.cedulacatastral=tp.cedulacatastral and tp.estado='S' order by id desc";
 							$resp = mysqli_query($linkbd, $sqlr);
-							$ntr = mysqli_num_rows($resp);
+							$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 							$con = 1;
 							if ($_POST['iddeshff'] == 1) {
 								$tff01 = 10;
@@ -424,7 +424,7 @@ date_default_timezone_set("America/Bogota");
 							// echo"<td class='titulos2' style='width:4%'>Ver</td></tr>";	
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($row[13] == 'S') {
 									$imgsem = "src='imagenes/sema_verdeON.jpg' title='Exonerado'";
 									$coloracti = "#0F0";
@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$sqlr1 = "SELECT sum(saldo) from pptocdp_det_r where consvigencia=$row[2] and vigencia=$row[1]";
 								$resp1 = mysqli_query($linkbd, $sqlr1);
-								$row1 = mysqli_fetch_row($resp1);
+								$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 								$idcta = "'$row[0]'";
 								$idpres = "'$row[17]'";
 								$numfil = "'$filas'";
@@ -476,7 +476,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlr = "select * from tesoexentos where id=$_POST[var1]";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 								//********Comprobante contable en 000000000000
 								$sqlr = "update comprobante_cab set estado='0' where tipo_comp='33' and numerotipo=$row[0]";
 								mysqli_query($linkbd, $sqlr);

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -250,7 +250,7 @@ titlepag();
                 $sqlr = "SELECT * FROM tesotasainteres WHERE vigencia=" . $vigusu;
                 //echo $sqlr;
                 $res = mysqli_query($linkbd, $sqlr);
-                $r = mysqli_fetch_row($res);
+                $r = ($res ? mysqli_fetch_row($res) : null);
                 $tasam = [];
                 $tasam[0] = $r[6];
                 $tasam[1] = $r[7];
@@ -284,7 +284,7 @@ titlepag();
                 $sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
                 $res = mysqli_query($linkbd, $sqlr);
                 //echo $sqlr;
-                while ($r = mysqli_fetch_row($res)) {
+                while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                     if ($r[7] <= $fechaactual && $fechaactual <= $r[8]) {
                         $fdescuento = $r[2];
                         $_POST['descuento'] = $r[2];
@@ -301,13 +301,13 @@ titlepag();
                 //*************cuenta caja
                 $sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($row = mysqli_fetch_row($res)) {
+                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                     $_POST['cuentacaja'] = $row[1];
                 }
                 $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='8' and EXTRACT(YEAR FROM fecha)=" . $vigusu;
                 $res = mysqli_query($linkbd, $sqlr);
                 $consec = 0;
-                while ($r = mysqli_fetch_row($res)) {
+                while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                     $consec = $r[0];
                 }
                 $consec += 1;
@@ -323,7 +323,7 @@ titlepag();
 
                 $sqlr = "SELECT MAX(id) from tesopazysalvo";
                 $res = mysqli_query($linkbd, $sqlr);
-                $row = mysqli_fetch_row($res);
+                $row = ($res ? mysqli_fetch_row($res) : null);
                 $_POST['numpredial'] = $row[0] + 1;
 
                 if ($_POST['buscav'] == '1') {
@@ -335,7 +335,7 @@ titlepag();
                     $sqlr = "select * from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' ";
                     //echo "s:$sqlr";
                     $res = mysqli_query($linkbd, $sqlr);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         //$_POST[vigencia]=$row[0];
                         $_POST['catastral'] = $row[0];
                         $_POST['ntercero'] = $row[6];
@@ -362,7 +362,7 @@ titlepag();
                         $sqlr2 = "select *from tesotarifaspredial where vigencia='" . $vigusu . "' and tipo='$_POST[tipop]' and estratos=$tipopp";
                         //echo $sqlr2;
                         $res2 = mysqli_query($linkbd, $sqlr2);
-                        while ($row2 = mysqli_fetch_row($res2)) {
+                        while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
                             $_POST['tasa'] = $row2[5];
                             $_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
                             $_POST['predial'] = number_format($_POST['predial'], 2);
@@ -379,7 +379,7 @@ titlepag();
                     $_POST['detallerc'] = '';
                     $_POST['recibo'] = '';
                     $res = mysqli_query($linkbd, $sqlr);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         $_POST['recibo'] = $row[0];
                         $_POST['detallerc'] = $row[1];
                     }
@@ -533,7 +533,7 @@ titlepag();
                                     $linkbd = conectar_v7();
                                     $sqlr = "select *from estratos where estado='S'";
                                     $res = mysqli_query($linkbd, $sqlr);
-                                    while ($row = mysqli_fetch_row($res)) {
+                                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                         echo "<option value=$row[0] ";
                                         $i = $row[0];
 
@@ -557,7 +557,7 @@ titlepag();
                                     $linkbd = conectar_v7();
                                     $sqlr = "select *from rangoavaluos where estado='S'";
                                     $res = mysqli_query($linkbd, $sqlr);
-                                    while ($row = mysqli_fetch_row($res)) {
+                                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                         echo "<option value=$row[0] ";
                                         $i = $row[0];
 
@@ -606,13 +606,13 @@ titlepag();
                         $tdescuentos = 0;
                         $sqlr = "Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral='" . $_POST['catastral'] . "' and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral order by tesoprediosavaluos.vigencia ASC";
                         $res = mysqli_query($linkbd, $sqlr);
-                        $cuentavigencias = mysqli_num_rows($res);
+                        $cuentavigencias = ($res ? mysqli_num_rows($res) : 0);
 
-                        while ($r = mysqli_fetch_row($res)) {
+                        while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                             $sqlr2 = "select *from tesotarifaspredial where vigencia='" . $vigusu . "' and tipo='$r[19]' and estratos=$r[20]";
                             //echo $sqlr2;
                             $res2 = mysqli_query($linkbd, $sqlr2);
-                            $row2 = mysqli_fetch_row($res2);
+                            $row2 = ($res2 ? mysqli_fetch_row($res2) : null);
                             $base = $r[2];
                             $valorperiodo = $base * ($row2[5] / 1000);
                             $tasav = $row2[5];
@@ -651,7 +651,7 @@ titlepag();
                             $sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' order by concepto";
                             //echo $sqlr2;
                             $res3 = mysqli_query($linkbd, $sqlr2);
-                            while ($r3 = mysqli_fetch_row($res3)) {
+                            while ($r3 = ($res3 ? mysqli_fetch_row($res3) : null)) {
                                 if ($r3[5] > 0 && $r3[5] < 100) {
                                     //	 echo $valoringresos."-";
                                     if ($r3[2] == '03') {
