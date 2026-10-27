@@ -4,7 +4,7 @@
     error_reporting(E_ALL); */
 
     date_default_timezone_set("America/Bogota");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     require '../../../Librerias/vendor/autoload.php';
     require '../../../comun.inc';
     require '../../../funciones.inc';
@@ -60,11 +60,20 @@
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
                             $strEstado = "S";
-                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                            $strMensajeError = null;
+                            try {
+                                $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                            } catch (\AMS\ApiException $e) {
+                                $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
+                            } catch (\Exception $e) {
+                                $request = false;
+                                $strMensajeError = $e->getMessage();
+                            }
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else if($strMovimiento == "401"){
@@ -74,11 +83,20 @@
                             $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
-                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                            $strMensajeError = null;
+                            try {
+                                $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                            } catch (\AMS\ApiException $e) {
+                                $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
+                            } catch (\Exception $e) {
+                                $request = false;
+                                $strMensajeError = $e->getMessage();
+                            }
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else{
@@ -191,7 +209,7 @@
             $strCuenta = $strRecaudado == "banco" ? $arrCuenta['cuenta'] : $arrCuentasPuente['cuentacaja'];
             $strCuentaPuente = $arrCuentasPuente['cuentapuente'];
             $intConsecutivo = $this->selectConsecutivo()+1;
-            $arrAcuerdoDetalle = array_values(array_filter($arrAcuerdo['detalle'],function($e){return $e['estado'] == "P" && $e['is_pago'] !=1;}));
+            $arrAcuerdoDetalle = array_values(array_filter(is_array($arrAcuerdo['detalle'] ?? null) ? $arrAcuerdo['detalle'] : [],function($e){return $e['estado'] == "P" && $e['is_pago'] !=1;}));
             $arrAcuerdo['detalle'] = $arrAcuerdoDetalle;
             //GUARDA EN ABONO
             $sql = "INSERT INTO tesoabono(id_abono,idacuerdo,fecha,tercero,valortotal,concepto,estado,tipomovimiento,recaudado,cuentabanco,usuario)
@@ -225,7 +243,7 @@
                     "centro_costo"=>$this->chrCentroCosto,
                     "cuenta_puente"=>$strCuentaPuente
                 );
-                if(count($arrAcuerdoDetalle)>0){
+                if(count(is_array($arrAcuerdoDetalle ?? null) ? $arrAcuerdoDetalle : [])>0){
                     $totalValorCaja = 0;
                     foreach ($arrAcuerdoDetalle as $k) {
                         $totalValorCaja+=$k['total_liquidacion'];
@@ -275,12 +293,12 @@
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(id_abono ) as id FROM tesoabono";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
             return $request;
         }
         public function selectConsecutivoAbonoAcuerdo($id){
             $sql = "SELECT COUNT(idacuerdo) as total FROM tesoabono WHERE idacuerdo=$id AND estado='S' AND tipomovimiento='201'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total']+1;
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null)+1;
             return $request;
         }
         public function selectCuentas(){
@@ -291,7 +309,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectAcuerdos(){
@@ -305,8 +323,8 @@
             valor_pago
             FROM tesoacuerdopredial
             WHERE estado = 'S' ORDER BY idacuerdo DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $abono = $this->selectTotalAbonos($request[$i]['id']);
                 $arrCuotas = $this->selectCuotas($request[$i]['id'],$abono);
@@ -342,8 +360,8 @@
             DATE_FORMAT(fecha_pago,'%d/%m/%Y') as fecha,
             estado
             FROM tesoacuerdopredial_pagos WHERE idacuerdo = $id AND estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($request ?? null) ? $request : []);
             $totalValorCuotas = 0;
             $flag = false;
             for ($i=0; $i < $total ; $i++) {
@@ -374,20 +392,20 @@
             FROM tesoabono a
             INNER JOIN tesoacuerdopredial ac ON a.idacuerdo = ac.idacuerdo
             WHERE a.tipomovimiento = '201' AND a.estado = 'S' AND a.id_abono = $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             $sql_det = "SELECT * FROM tesoabono_det WHERE tipomovimiento = '201' AND estado = 'S' AND id_abono = $id";
-            $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
+            $request['detalle'] = (($__q = mysqli_query($this->linkbd, $sql_det)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectAbonos(){
             $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total
             FROM tesoabono WHERE tipomovimiento = '201' AND estado = 'S' ORDER BY id_abono DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectTotalAbonos($id){
             $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201' AND estado = 'S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             return $request;
         }
         public function selectDetalleAcuerdo($id){
@@ -408,8 +426,8 @@
                 alumbrado
                 FROM tesoacuerdopredial_det
                 WHERE idacuerdo = $id ORDER BY vigencia ASC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $request[$i]['predial'] = intval($request[$i]['predial']);
                 $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
@@ -426,7 +444,7 @@
         }
         public function selectCuentaPuente(){
             $sql = "SELECT cuentapuente,cuentacaja,cobro_ambiental FROM tesoparametros";
-            $request =mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request =(($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
     }

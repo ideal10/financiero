@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -37,8 +37,8 @@
             INNER JOIN tesoacuerdopredial ta ON tb.idacuerdo = ta.idacuerdo
             WHERE tb.estado = 'S'
             ORDER BY tb.id_abono DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {
                     $documento = strClean($arrData[$i]['documento']);
@@ -49,7 +49,7 @@
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
                     WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
-                    $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                    $arrData[$i]['nombre'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
                 }
@@ -59,14 +59,14 @@
         }
         public function fixRecibos(){
             $sql = "SELECT * FROM tesoabono WHERE cierre > 0 AND recibo = 0";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($request ?? null) ? $request : []);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $idLiquidacion = $request[$i]['cierre'];
                     $idAbono = $request[$i]['id_abono'];
                     $sql_recibo = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo=$idLiquidacion";
-                    $idRecibo = mysqli_query($this->linkbd,$sql_recibo)->fetch_assoc()['id_recibos'];
+                    $idRecibo = ((($__q = mysqli_query($this->linkbd, $sql_recibo)) && ($__r = $__q->fetch_assoc())) ? ($__r['id_recibos'] ?? null) : null);
                     $sql_update = "UPDATE tesoabono SET recibo = $idRecibo WHERE id_abono = $idAbono";
                     mysqli_query($this->linkbd,$sql_update);
                 }

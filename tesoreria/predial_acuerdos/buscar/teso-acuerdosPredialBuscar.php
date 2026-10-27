@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -50,15 +50,15 @@
         }
         public function selectData(){
             $sql = "SELECT *,DATE_FORMAT(fecha_acuerdo,'%d/%m/%Y') as fecha FROM tesoacuerdopredial ORDER BY idacuerdo DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $cont = 0;
                     $totalCuota = 0;
                     $abono = $this->selectTotalAbonos($arrData[$i]['idacuerdo']);
                     $arrCuotas = $this->selectCuotas($arrData[$i]['idacuerdo']);
-                    $cuotas = count($arrCuotas);
+                    $cuotas = count(is_array($arrCuotas ?? null) ? $arrCuotas : []);
                     foreach ($arrCuotas as $cuota) {
                         $totalCuota+=$cuota['valor_pago'];
                         if($abono >=$totalCuota){
@@ -75,12 +75,12 @@
         }
         public function selectCuotas($id){
             $sql = "SELECT cuota,valor_pago FROM tesoacuerdopredial_pagos WHERE idacuerdo = $id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectTotalAbonos($id){
             $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201' AND estado = 'S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             return $request;
         }
     }
