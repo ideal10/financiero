@@ -367,7 +367,11 @@
 				$pdf->SetTextColor(0,0,0);
 				$pdf->SetFillColor(255,255,255);
 				$pdf->cell(85,15,'','LRTB',0,'L',1);
-				$pdf->ln();
+				if($bloque['nombre'] == 'BRAYHANN CAMILO VELASQUEZ SUAREZ'){
+					$pdf->Image($firma_digital."firma_alcalde.png", 125, 245, 50, 12, 'PNG');
+				}
+				
+				$pdf->ln();	
 				
 				// Nombre
 				$pdf->setX($bloque['x']);
