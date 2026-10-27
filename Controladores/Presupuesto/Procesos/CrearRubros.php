@@ -76,9 +76,10 @@
                     $this->model->insertDatos($data);
                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
                     $this->model->commit();
-                } catch (Exception $e) {
+                } catch (Exception $th) {
                     $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.","error"=>$e->getTrace());
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                    error_log("Error creación de rubros: " . $th->getMessage() . " en " . $th->getFile() . ":" . $th->getLine());
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

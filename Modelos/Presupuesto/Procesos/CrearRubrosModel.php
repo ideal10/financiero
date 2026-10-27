@@ -90,13 +90,12 @@
                     $producto = substr($indicador,0,7);
 
                     $sql = "SELECT 
-                        subprograma 
-                    FROM ccpproyectospresupuesto_productos
+                        codigo_subprograma as subprograma 
+                    FROM ccpetprogramas
                     WHERE 
-                        sector = ? AND 
-                        programa = ?";
+                        codigo = ?";
 
-                    $subprograma = $this->select($sql,[$sector,$programa])["subprograma"];
+                    $subprograma = $this->select($sql,[$programa])["subprograma"];
 
                     $sql = "INSERT INTO ccpproyectospresupuesto_productos (
                         codproyecto,
