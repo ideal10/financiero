@@ -221,7 +221,7 @@
 
             try {
                 $request = $this->select_all($sql);
-            } catch (\Throwable $th) {
+            } catch (\Throwable) {
                 $request = [];
             }
             $total = 0;
