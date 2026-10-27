@@ -100,9 +100,8 @@
 				} else if($_POST['ncuenta'] == '1'){
 					$resp = mysqli_query($linkbd,$sqlr);
 				} else {
-					$sqlcx = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE codigo = '".$_POST['conex']."' ";
-					$rescx = mysqli_query($linkbd, $sqlcx);
-					$rowcx = mysqli_fetch_row($rescx);
+					$redcx = \App\TenantNetwork::members(['code' => (string) $_POST['conex']])[0] ?? null;
+					$rowcx = $redcx === null ? null : [$redcx['codigo'], $redcx['base'], $redcx['nombre'], $redcx['usuario']];
 					$linkmulti = conectar_Multi($rowcx[1], $rowcx[3]);
 					$linkmulti->set_charset("utf8");
 					$resp = mysqli_query($linkmulti, $sqlr);

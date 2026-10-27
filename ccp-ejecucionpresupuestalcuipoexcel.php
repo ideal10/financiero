@@ -88,11 +88,11 @@
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
 	
-	if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
-	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
-	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-	while ($rowredglobal = mysqli_fetch_row($resredglobal))
+	if($_POST['secpresupuestal']=='0'){$redglobalFilters = [];}
+	else {$redglobalFilters = ['code' => (string) $_POST['secpresupuestal']];}
+	foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember)
 	{
+		$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
