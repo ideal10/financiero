@@ -1159,7 +1159,7 @@
     }
     function firmasPdf($intTipo,$strFecha){
 		$con = getConexion();
-		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento, titulo
         FROM firmaspdf_det
         WHERE idfirmas = '$intTipo' AND estado = 'S' ORDER BY orden";
 		$request = $con->select_all($sql);
