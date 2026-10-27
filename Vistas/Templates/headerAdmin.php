@@ -11,8 +11,15 @@ $isMenu = true;
 $titulo = "IDEAL 10 SAS";
 $arrModulo = [];
 
-$idModulo = $_SESSION['permisos']['modulo'] ?? null;
-$arrModulo = array_first(array_filter($_SESSION['navegacion'] ?? [],fn($e) => ($e['id'] ?? null) == $idModulo)) ?? [];
+require_once dirname(__DIR__, 2).'/ams/MenuModule.php';
+$arrModulo = \AMS\MenuModule::resolve(
+    $_SESSION['navegacion'] ?? [],
+    $_SESSION['opciones_permisos'] ?? [],
+    $_SESSION['url_permisos'] ?? [],
+    $_SESSION['permisos'] ?? null,
+    $_SERVER['SCRIPT_NAME'],
+    request_scheme() . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']
+)['module'] ?? [];
 
 if (!isset($data['titulo'])) {
     if (!empty($arrModulo['nombre'])) {
