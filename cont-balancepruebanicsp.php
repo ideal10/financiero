@@ -1426,9 +1426,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         if (isset($pctasb[$k][0]) && strlen($pctasb[$k][0]) >= $niveles[$val]) {
                             $ncuenta = substr($pctasb[$k][0], 0, $niveles[$val]);
                             if ($ncuenta != '' && $niveles[$val] != '') {
-                                if (!isset($pctasb["$ncuenta"])) {
-                                    $pctasb["$ncuenta"] = [$ncuenta, 0, 0, 0];
-                                }
+                                $pctasb["$ncuenta"] ??= [$ncuenta, 0, 0, 0];
                                 $pctasb["$ncuenta"][0] = $ncuenta;
                                 $pctasb["$ncuenta"][1] += $pctasb[$k][1] ?? 0;
                                 $pctasb["$ncuenta"][2] += $pctasb[$k][2] ?? 0;
