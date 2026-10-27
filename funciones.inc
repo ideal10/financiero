@@ -2893,36 +2893,27 @@
 	// INICIO CARGA MENU DESPLEGABLE
 	function menu_desplegable($modulo){
 
-		$url = request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		$url = rtrim(request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']), '/');
 		$urlPermisos =  request_scheme() . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex h-100 gap-3"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-		
-        $arrModulo = [];
-        if($_SESSION['url_permisos'][$urlPermisos]){
-            $arrModulo = $_SESSION['url_permisos'][$urlPermisos];
-            if(!isset($arrModulo['niveles'])){
-                $idModulo = $arrModulo['modulo'];
-                $arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
-            }
-        }else if(isset($_SESSION['permisos'])){
-			$idModulo = $_SESSION['permisos']['modulo'];
-			$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
-		}else{
-            $arrOpcionesPermisos = $_SESSION['opciones_permisos'];
-            foreach ($arrOpcionesPermisos as $permiso) {
-				$rutaCoincidencia = explode("/",$permiso['url'])[4];
-				$urlCoincidencia = explode("/",$url)[4];
 
-				if($rutaCoincidencia == $urlCoincidencia){
-					$idModulo = $permiso['modulo'];
-					$arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $e['id'] == $idModulo));
-					break;
-				}
-			}
+        require_once __DIR__.'/ams/MenuModule.php';
+        $resolved = \AMS\MenuModule::resolve(
+            $_SESSION['navegacion'] ?? [],
+            $_SESSION['opciones_permisos'] ?? [],
+            $_SESSION['url_permisos'] ?? [],
+            $_SESSION['permisos'] ?? null,
+            $_SERVER['SCRIPT_NAME'],
+            $urlPermisos,
+            (string) $modulo
+        );
+        $arrModulo = $resolved['module'] ?? [];
+        if ($resolved['module'] === null) {
+            error_log("menu_desplegable: no module for {$_SERVER['SCRIPT_NAME']} (uri {$_SERVER['REQUEST_URI']}, code {$modulo})");
         }
 
-        foreach ($arrModulo['niveles']['data'] as $nivel) {
+        foreach ($arrModulo['niveles']['data'] ?? [] as $nivel) {
             $htmlOpciones ="";
             if($nivel['r']){
                 foreach ($nivel['opciones']['data'] as $opcion) {

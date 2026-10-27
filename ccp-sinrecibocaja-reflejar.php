@@ -89,17 +89,45 @@ date_default_timezone_set("America/Bogota");
             </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>
-        <tr>
-            <td colspan="3" class="cinta">
-                <a class="mgbt" href="#"><img src="imagenes/add2.png" alt="Nuevo" border="0" /></a>
-                <a class="mgbt" href="#"><img src="imagenes/guardad.png" alt="Guardar" /></a>
-                <a class="mgbt" href="ccp-buscasinrecibocaja-reflejar.php"> <img src="imagenes/busca.png" alt="Buscar" /></a>
-                <a class="mgbt" href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a>
-                <a class="mgbt" href="#" onClick="guardar()"><img src="imagenes/reflejar1.png" alt="Reflejar" style="width:24px;" /></a>
-                <a class="mgbt" href="ccp-reflejar.php"><img src="imagenes/iratras.png" alt="nueva ventana"></a>
-            </td>
-        </tr>
     </table>
+        <div class="bg-white group-btn p-1">
+            <button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Nuevo</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
+                </svg>
+            </button>
+            <button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Guardar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
+                </svg>
+            </button>
+            <button type="button" onclick="location.href='ccp-buscasinrecibocaja-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Buscar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
+                </svg>
+            </button>
+            <button type="button" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Nueva ventana</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
+                </svg>
+            </button>
+            <button type="button" onClick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                <span>Reflejar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M400-280h160v-80H400v80Zm0-160h280v-80H400v80ZM280-600h400v-80H280v80Zm200 120ZM265-80q-79 0-134.5-55.5T75-270q0-57 29.5-102t77.5-68H80v-80h240v240h-80v-97q-37 8-61 38t-24 69q0 46 32.5 78t77.5 32v80Zm135-40v-80h360v-560H200v160h-80v-160q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H400Z"></path>
+                </svg>
+            </button>
+            <button type="button" onclick="location.href='ccp-reflejar.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                <span>Atrás</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                    <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
+                </svg>
+            </button>
+        </div>
     <tr>
         <td colspan="3" class="tablaprin" align="center">
             <form name="form2" method="post" action="">
