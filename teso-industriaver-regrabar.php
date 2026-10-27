@@ -5,7 +5,7 @@ header('Content-Type: text/html; charset=UTF-8');
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -379,7 +379,7 @@ session_start();
 								$sqlr = "Select *from tesoindustria_ciiu where id_industria=$_GET[idrecibo]";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($res))
-								//		for ($x=0;$x<count($_POST[dciiu]);$x++)
+								//		for ($x=0;$x<count(is_array($_POST[dciiu] ?? null) ? $_POST[dciiu] : []);$x++)
 								{
 									echo "<tr><td class='saludo2'><input name='dciiu[]' value='" . $_POST['dciiu'][$x] . "' type='text' size='6' readonly></td>";
 									echo "<td class='saludo2'><input name='dnciiu[]' value='" . $_POST['dnciiu'][$x] . "' type='text' size='100' readonly></td>";

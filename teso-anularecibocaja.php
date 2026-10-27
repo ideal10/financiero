@@ -11,7 +11,7 @@ if (!checkPermisoLegacy("r", "teso-anularecibocaja.php")) {
 	die();
 }
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 				//********Comprobante contable en 000000000000
 
@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$_POST['numtop'] = $ntr;
 
@@ -465,7 +465,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos de caja encontrados: $ntr2'</script>";
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";
 					}
 					$rest = mysqli_query($linkbd, $sqlrt);
-					$rowt = mysqli_fetch_row($rest);
+					$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 					$ntercero = buscatercero($rowt[0]);
 					if ($row[9] == "S") {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

@@ -8,7 +8,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select max(consvigencia) from pptosuperavit where vigencia=$_POST[vigencia] ";
 			$res = mysqli_query($linkbd, $sqlr);
 			//echo $sqlr;
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$maximo = $r[0];
 			if (!$maximo) {
 				$_POST['numero'] = 1;
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select *from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or   vigenciaf=$vigusu)";
 				// echo $sqlr;
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				//$_POST[saldo]=$row[6];	
 				$vigenciai = $row[25];
 				$clasifica = $row[29];
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				// echo $sqlr." ".$clasifica;
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				if ($row[1] != '' || $row[1] != 0) {
 					// $_POST[cfuente]=$row[0];
 					// $_POST[fuente]=buscafuenteppto($_POST[cuenta],$vigusu);;
@@ -486,7 +486,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select count(*) from pptosuperavit where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero]";
 				$res = mysqli_query($linkbd, $sqlr);
 				//echo $sqlr;
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$numerorecaudos = $r[0];
 				}
 				if ($numerorecaudos == 0) {
@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado el Superavit con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					}
-					//echo count($_POST[dcuentas]);
+					//echo count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST['dcuentas'][$x] . "','','Superavit','" . $_POST['dgastos'][$x] . "',0,'1','$_POST[vigencia]',24,$_POST[numero],1,'','','$fechaf')";
 						mysqli_query($linkbd, $sqlr);

@@ -9,7 +9,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 								$check = "SELECTED";
 							}
 						}
-						while ($row = mysqli_fetch_array($result)) {
+						while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 							if (!empty($check)) {
 								if ($row[0] == $_POST['tipop']) {
 									echo "<option value='$row[0]' $check >$row[1]</option>";
@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from estratos where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['estrato']) {
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 							if (!empty($_POST['tipop'])) {
 								$sql = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop]";
 								$result = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_array($result)) {
+								while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 									echo "<option value='$row[0]'>$row[1]</option>";
 								}
 							}
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['agregadet'] == '1') {
 					$sqlr = "select nombre,nom_rango from teso_clasificapredios where codigo='" . $_POST['tipop'] . "' AND id_rango='" . $_POST['rangos'] . "' ";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_array($res);
+					$row = ($res ? mysqli_fetch_array($res) : null);
 					$_POST['dcuentas'][] = $_POST['rangos'];
 					$_POST['dtcuentascod'][] = $_POST['tipop'];
 					$_POST['dncuentas'][] = $row[1];

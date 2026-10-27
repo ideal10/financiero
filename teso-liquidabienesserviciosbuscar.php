@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesobienesservicios WHERE $critm ORDER BY id_recaudo DESC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				}
 				echo "
 							<tr><th class='titulos' style='text-align:left;'>.: Resultados Busqueda: $ntr</th></tr>
@@ -190,11 +190,11 @@ date_default_timezone_set("America/Bogota");
 								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
 							</tr>";
 				} else {
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$nombreTercero = buscatercero($row[4]);
 						$sqlrt = "SELECT id_recibos, estado FROM teso_ingreso_bienes_servicios WHERE id_recaudo = '$row[0]'";
 						$resrt = mysqli_query($linkbd, $sqlrt);
-						$rowrt = mysqli_fetch_row($resrt);
+						$rowrt = ($resrt ? mysqli_fetch_row($resrt) : null);
 						if ($row[7] == 'S') {
 							$estclass = 'luz_verde';
 							$estdescr = 'Activa';

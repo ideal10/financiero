@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -345,8 +345,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST['agregadetdes'] == '1') {
 					if ($_POST['retencion'] == 't') {
-						//echo "DDDDD".count($_POST[retencion]);
-						for ($x = 0; $x < count($reten); $x++) {
+						//echo "DDDDD".count(is_array($_POST[retencion] ?? null) ? $_POST[retencion] : []);
+						for ($x = 0; $x < count(is_array($reten ?? null) ? $reten : []); $x++) {
 							// echo "f:".$k;
 							$_POST['ddescuentos'][] = $reten[$x];
 							$_POST['dndescuentos'][] = $nreten[$x];
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 					}
-					// echo "<br>cccc".count($_POST[mddescuentos]);		 
+					// echo "<br>cccc".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);		 
 					//****** INGRESOS *******
 					if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 						$sqlr = "select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and tesorecaudos.vigencia='" . $_SESSION['vigencia'] . "' and tesorecaudos_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
@@ -508,10 +508,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					//********************************
 				}
-				// echo "<br>c...".count($_POST[mddescuentos]);		 
+				// echo "<br>c...".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);		 
 				for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 					$valorp = pptovalor($_POST['mdctasp'][$x], $_POST['mes'], $_SESSION['vigencia']);
-					// echo "<br>".count($_POST[mddescuentos]);		 
+					// echo "<br>".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);		 
 					echo "<tr class='saludo2'><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mnbancos[]' value='" . $_POST['mnbancos'][$x] . "' type='text' size='50' readonly></td><td><input name='mctanbancos[]' value='" . $_POST['mctanbancos'][$x] . "' type='text' size='15' readonly></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td><td><input name='mdctasp[]' value='" . $_POST['mdctasp'][$x] . "' type='text' size='15' readonly>$valorp</td>";
 					echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly></td></tr>";
 				}
@@ -547,7 +547,7 @@ date_default_timezone_set("America/Bogota");
 				//***busca el consecutivo del comprobante contable
 				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 				mysql_query($sqlr, $linkbd);
-				//echo "<br>C:".count($_POST[mddescuentos]);
+				//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
 				for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['mddesvalores'][$x] . ",0,'1','" . $_SESSION['vigencia'] . "')";
 					//	echo "$sqlr <br>";

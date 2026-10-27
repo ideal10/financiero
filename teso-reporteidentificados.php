@@ -2,7 +2,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -192,7 +192,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT * FROM tesosinidentificar WHERE tipo_mov='201' $criterio $criterio2 ORDER BY id_recaudo DESC";
                     //echo $sqlr."<br>";
                     $row = view($sqlr);
-                    $tama = count($row);
+                    $tama = count(is_array($row ?? null) ? $row : []);
                     $con = 0;
                     $co = "zebra1";
                     $co2 = 'zebra2';
@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
                         } else {
                             $sqlrIdentificado = "SELECT id FROM tesoidentificar WHERE idcomp = '" . $row[$con]['id_recaudo'] . "'";
                             $respIdentificado = mysqli_query($linkbd, $sqlrIdentificado);
-                            $rowIdentificado = mysqli_fetch_row($respIdentificado);
+                            $rowIdentificado = ($respIdentificado ? mysqli_fetch_row($respIdentificado) : null);
 
                             $estadoComp = "IDENTIFICADO: " . $rowIdentificado[0];
                             $estiloC = "background-color: #45F93D;";
