@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			@$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 								</tr>
 							</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 							<table class='inicio'>
 								<tr>
@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
 								</tr>
 							</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Acuerdos encontrados: $ntr2'</script>";

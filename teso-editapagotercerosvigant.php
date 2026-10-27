@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
@@ -242,7 +242,7 @@ titlepag();
 				<?php
 				$sqlr = "SELECT version FROM configbasica";
 				$resr = mysqli_query($linkbd, $sqlr);
-				$rowr = mysqli_fetch_array($resr);
+				$rowr = ($resr ? mysqli_fetch_array($resr) : null);
 				$orden = $rowr['version'];
 				if ($orden == 2) {
 				?>
@@ -268,7 +268,7 @@ titlepag();
 				if ($_POST['oculto'] == "") {
 					$sqlr = "select max(id_pago) from tesopagotercerosvigant";
 					$resp = mysqli_query($linkbd_v7, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$_POST['maximo'] = $row[0];
 						$_POST['idcomp'] = $_POST['maximo'];
 						if ($_GET['idr'] != "") {
@@ -281,12 +281,12 @@ titlepag();
 				if (!$_POST['oculto']) {
 					$sqlr = "select *from cuentapagar where estado='S' ";
 					$res = mysqli_query($linkbd_v7, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['cuentapagar'] = $row[1];
 					}
 					$sqlr = "select *from cuentamiles where estado='S' ";
 					$res = mysqli_query($linkbd_v7, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['cuentamiles'] = $row[1];
 					}
 					$check1 = "checked";
@@ -301,7 +301,7 @@ titlepag();
 					$sqlr = "select * from tesopagotercerosvigant where id_pago=$_GET[idpago]";
 					$res = mysqli_query($linkbd_v7, $sqlr);
 					$consec = 0;
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$consec = $r[0];
 						$_POST['fecha'] = date('d-m-Y', strtotime($r[10]));
 						if ($r[3] != '') {
@@ -341,7 +341,7 @@ titlepag();
 					$_POST['mdndescuentos'] = [];
 					$_POST['ddescuentos'] = [];
 					$_POST['mdctas'] = [];
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						//echo $r[1]."-".$r[2]."-".$r[3]."-".$r[4]."<br>";
 						$_POST['dtdescuentos'][] = $r[2];
 						// $_POST[dndescuentos][]=$r[2].'-'.$r[1];
@@ -445,7 +445,7 @@ titlepag();
 									<?php
 									$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[1] ";
 										$i = $row[1];
 										if ($i == $_POST['banco']) {
@@ -462,7 +462,7 @@ titlepag();
 
 								$sqlr = "select count(*) from tesochequeras where banco='$_POST[ter]' and cuentabancaria='$_POST[cb]' and estado='S' ";
 								$res2 = mysqli_query($linkbd_v7, $sqlr);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								if ($row2[0] <= 0 && $_POST['oculto'] != '') {
 									echo "<script>alert('No existe una chequera activa para esta Cuenta');document.form2.banco.value=''; document.form2.banco.focus();</script>";
 									$_POST['nbanco'] = "";
@@ -470,7 +470,7 @@ titlepag();
 								} else {
 									$sqlr = "select * from tesochequeras where banco='$_POST[ter]' and cuentabancaria='$_POST[cb]' and estado='S' ";
 									$res2 = mysqli_query($linkbd_v7, $sqlr);
-									$row2 = mysqli_fetch_row($res2);
+									$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 									//$_POST[ncheque]=$row2[6];
 
 								}
@@ -500,7 +500,7 @@ titlepag();
 									<?php
 									$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[1] ";
 										$i = $row[1];
 										if ($i == $_POST['banco']) {
@@ -541,7 +541,7 @@ titlepag();
 
 						$sqlr = "SELECT cuentacaja FROM tesoparametros";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$_POST['banco'] = $row[0];
 							$_POST['nbanco'] = buscacuenta($row[0]);
 						}
@@ -576,7 +576,7 @@ titlepag();
 
 								$sqlr = "select *from centrocosto where estado='S'";
 								$res = mysqli_query($linkbd_v7, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									echo "<option value=$row[0] ";
 									$i = $row[0];
 
@@ -611,7 +611,7 @@ titlepag();
 
 								$sqlr = "select *from tesoretenciones where estado='S' and terceros='1'";
 								$res = mysqli_query($linkbd_v7, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									echo "<option value='R-$row[0]' ";
 									$i = $row[0];
 
@@ -623,7 +623,7 @@ titlepag();
 								}
 								$sqlr = "select *from tesoingresos where estado='S' and terceros!=''";
 								$res = mysqli_query($linkbd_v7, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									echo "<option value='I-$row[0]' ";
 									$i = $row[0];
 
@@ -699,7 +699,7 @@ titlepag();
 							$res2 = mysqli_query($linkbd_v7, $sqlr);
 							//echo $sqlr;
 							//$row2 =mysql_fetch_row($res2);
-							while ($row2 = mysqli_fetch_row($res2)) {
+							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								//if(substr($row2[2],0,1)=='2')
 								// {
 								//$vpor=$row2[4];
@@ -712,11 +712,11 @@ titlepag();
 							$sqlr = "select *from  tesoingresos_det where codigo='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' ";
 							$res2 = mysqli_query($linkbd_v7, $sqlr);
 							// echo "<br>$row[0] - ".$sqlr;
-							while ($row2 = mysqli_fetch_row($res2)) {
+							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								$sqlr = "select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
 								$res3 = mysqli_query($linkbd_v7, $sqlr);
 								//echo "<br>$row2[1] - ".$sqlr;
-								while ($row3 = mysqli_fetch_row($res3)) {
+								while ($row3 = ($res3 ? mysqli_fetch_row($res3) : null)) {
 									if (str_starts_with($row3[4], '2')) {
 										$vpor = $row2[5];
 										//$_POST[dtdescuentos][]='I';
@@ -830,7 +830,7 @@ titlepag();
 						//***busca el consecutivo del comprobante contable
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
 						mysqli_query($linkbd_v7, $sqlr);
-						//echo "<br>C:".count($_POST[mddescuentos]);
+						//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
 						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcontable'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
 							//	echo "$sqlr <br>";

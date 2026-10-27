@@ -10,7 +10,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						//********Comprobante contable en 000000000000
 						$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
 						mysqli_query($linkbd, $sqlr);
@@ -180,10 +180,10 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 							$sqlr = "select *from tesoliquidapredial where id_predial=$row[4] ";
 							$respr = mysqli_query($linkbd, $sqlr);
-							$rowr = mysqli_fetch_row($respr);
+							$rowr = ($respr ? mysqli_fetch_row($respr) : null);
 							$sqlr = "select *from tesoliquidapredial_det where id_predial=$row[4] ";
 							$resprd = mysqli_query($linkbd, $sqlr);
-							while ($rowrd = mysqli_fetch_row($resprd)) {
+							while ($rowrd = ($resprd ? mysqli_fetch_row($resprd) : null)) {
 								$sqlr = "update tesoprediosavaluos set estado='S' where codigocatastral='$rowr[1]' and ord='$rowr[19]' and tot='$rowr[20]' and vigencia=$rowrd[1] ";
 								mysqli_query($linkbd, $sqlr);
 							}
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
 							mysqli_query($linkbd, $sqlr);
 						}
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "select * from tesoreciboscaja TB1 where TB1.estado<>'' $crit1 order by TB1.id_recibos DESC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[10] == 1) {
 							$sqlrt = "select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";
 						}
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";
 						}
 						$rest = mysqli_query($linkbd, $sqlrt);
-						$rowt = mysqli_fetch_row($rest);
+						$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 						$ntercero = buscatercero($rowt[0]);
 						fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 						if ($gidcta != "") {
@@ -398,13 +398,13 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						$sqlr = "select * from tesoreciboscaja,tesoreciboscaja_banco where tesoreciboscaja.id_recibos=$_POST[var1] AND tesoreciboscaja.id_recibos=tesoreciboscaja_banco.id_recibos";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						//********Comprobante contable en 000000000000
 						if ($row[10] == '1') {
 
 							$sqlr = "select *from tesoliquidapredial where id_predial=$row[4] ";
 							$respr = mysqli_query($linkbd, $sqlr);
-							$rowr = mysqli_fetch_row($respr);
+							$rowr = ($respr ? mysqli_fetch_row($respr) : null);
 						}
 						if ($row[10] == '2') {
 							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
@@ -419,7 +419,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
 							mysqli_query($linkbd, $sqlr);
 						}
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "select * from tesoreciboscaja TB1,tesoreciboscaja_banco TB2 where TB1.estado<>'' AND TB1.id_recibos=TB2.id_recibos $crit1 order by TB1.id_recibos DESC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[10] == 1) {
 							$sqlrt = "select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";
 						}
@@ -531,7 +531,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";
 						}
 						$rest = mysqli_query($linkbd, $sqlrt);
-						$rowt = mysqli_fetch_row($rest);
+						$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 						$ntercero = buscatercero($rowt[0]);
 						fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 						if ($gidcta != "") {
