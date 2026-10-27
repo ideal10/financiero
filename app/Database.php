@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App;
 
-use Dotenv\Dotenv;
 use mysqli;
 use mysqli_sql_exception;
 use RuntimeException;
@@ -12,8 +11,8 @@ use RuntimeException;
 /**
  * The single source of database credentials and connections.
  *
- * Credentials come from the DB_* variables (the process environment or
- * `.env`). When none of them is set, the legacy `zxy.inc.php` is used
+ * Credentials come from the DB_* variables (the process environment, else
+ * `.env`; see Env). When none of them is set, the legacy `zxy.inc.php` is used
  * instead: the per-domain `Librerias/core/bases/zxy<code>.inc.php` for the
  * session's `codigo_dominio` when it exists, else the root one. The legacy
  * helpers in comun.inc and Librerias/core/Helpers.php delegate here.
@@ -33,18 +32,15 @@ final class Database
     public static function config(): array
     {
         if (self::$config === null) {
-            $rootPath = dirname(__DIR__);
-            Dotenv::createImmutable($rootPath)->safeLoad();
-
             $env = [];
             foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
-                $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
-                if (is_string($value) && $value !== '') {
+                $value = Env::get($key);
+                if ($value !== null) {
                     $env[$key] = $value;
                 }
             }
 
-            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, $rootPath);
+            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__));
         }
 
         return self::$config;

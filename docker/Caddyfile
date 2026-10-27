@@ -1,0 +1,52 @@
+# FrankenPHP (Caddy + PHP) config shared by the dev and deploy images.
+# The routing mirrors the root .htaccess, which stays for the legacy Apache
+# servers: keep the two in sync.
+#
+# https://frankenphp.dev/docs/config
+# https://caddyserver.com/docs/caddyfile
+{
+	skip_install_trust
+	# TLS ends at the proxy in front of the container, as it did with Apache.
+	auto_https off
+
+	frankenphp {
+		# Classic (non-worker) mode: every request boots the legacy pages from
+		# scratch, as mod_php did. Apache's prefork allowed 150 concurrent
+		# requests; FrankenPHP starts 2x CPU threads and grows up to this cap
+		# (long report exports hold a thread for their whole run).
+		max_threads {$FRANKENPHP_MAX_THREADS:64}
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+:80 {
+	root /var/www/html
+	encode zstd br gzip
+	log
+
+	# Not part of the site: dotfiles (.env, .git), the .inc includes (Apache
+	# served them as plain-text source) and logs/, which Apache hid with the
+	# .htaccess index.php writes there (Caddy ignores .htaccess files).
+	@private path /.* */.* *.inc /logs/*
+	error @private 404
+
+	# Extensionless URLs: /foo -> /foo.php, and AMS's /api/foo -> /api/foo.php.
+	@extensionless {
+		path_regexp ^/(api/)?[^/]+$
+		not file
+		file {path}.php
+	}
+	rewrite @extensionless {path}.php
+
+	# Everything else that isn't a file or directory goes to the front
+	# controller as ?url=<path without the leading slash> (Apache's QSA).
+	@front {
+		not file {
+			try_files {path} {path}/
+		}
+		path_regexp front ^/(.*)$
+	}
+	rewrite @front /index.php?url={re.front.1}&{query}
+
+	php_server
+}
