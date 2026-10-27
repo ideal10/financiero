@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -588,7 +588,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 											$concepto2 = $row[1];
 											//CONCEPTO DE CAUSACION******
 											$cuentas = concepto_cuentas($concepto, 'P', 3, $_POST['cc']);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacon = $cuentas[$cta][0];
 												//echo "<br>ctaG:".$ctacon;
@@ -612,7 +612,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 											//CONCEPTO DE PAGO******
 											$cuentas = [];
 											$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc']);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacon = $cuentas[$cta][0];
 												//echo "<br>ctaP:".$ctacon;

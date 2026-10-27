@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['autorizacion'] != "") {
 				$sqlr = "select *from tesoautorizapredial where estado='S' and id_auto='" . $_POST['autorizacion'] . "'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['fechaav'] = $r[3];
 					$_POST['codcat'] = $r[1];
 					$_POST['ord'] = $r[11];
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrPredio = "SELECT * FROM tesopredios WHERE cedulacatastral = '$_POST[codcat]'";
 				$resPredio = mysqli_query($linkbd, $sqlrPredio);
-				$rowPredio = mysqli_fetch_assoc($resPredio);
+				$rowPredio = ($resPredio ? mysqli_fetch_assoc($resPredio) : null);
 
 				$_POST['catastral'] = $_POST['codcat'];
 				$_POST['avaluo'] = $rowPredio['avaluo'];
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 														<?php
 														$sqlr = "select * from tesoautorizapredial where estado='S' and liquidacion=0";
 														$res = mysqli_query($linkbd, $sqlr);
-														while ($row = mysqli_fetch_row($res)) {
+														while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 															echo "<option value=$row[0] ";
 															$i = $row[0];
 															if ($i == $_POST['autorizacion']) {
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 
 												$sql = "SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$_POST[vigencia]' GROUP BY codigo,nombre";
 												$result = mysqli_query($linkbd, $sql);
-												while ($row = mysqli_fetch_array($result)) {
+												while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 													if ($row[0] == $_POST['tipop']) {
 														echo "<option value='$row[0]' SELECTED >$row[1]</option>";
 													} else {
@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 												if (!empty($_POST['tipop']) && !empty($_POST['rangos'])) {
 													$sql = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND id_rango=$_POST[rangos] AND vigencia='$_POST[vigencia]'";
 													$result = mysqli_query($linkbd, $sql);
-													while ($row = mysqli_fetch_array($result)) {
+													while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 														if ($row[0] == $_POST['rangos']) {
 															echo "<option value='$row[0]' SELECTED >$row[1]</option>";
 														} else {
@@ -486,7 +486,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select * from  tesoautorizapredial_det where idpredial='$_POST[autorizacion]'";
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_assoc($res)) {
+						while ($r = ($res ? mysqli_fetch_assoc($res) : null)) {
 							echo "<tr class='$co'>
 
 										<input name='dvigencias[]' value='" . $r['vigliquidada'] . "' type='hidden' class='inpnovisibles' readonly>

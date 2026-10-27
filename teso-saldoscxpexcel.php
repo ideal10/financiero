@@ -10,7 +10,7 @@
 	require "comun.inc";
 	require "validaciones.inc";
 	require "funciones.inc"; //guardar
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -94,7 +94,7 @@
     $sqlr = "SELECT * FROM tesoordenpago WHERE estado='S' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row = mysqli_fetch_row($resp))
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null))
 	{
         $nomter=buscatercero($row[6]);
 

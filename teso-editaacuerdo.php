@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -150,7 +150,7 @@ $altura = $_GET['altura'];
 		}
 		$sqlr = "Select * from tesoacuerdo ORDER BY tesoacuerdo.vigencia DESC, tesoacuerdo.consecutivo";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		if ($_POST['oculto'] == "") {
 			if ($_POST['codrec'] != "" || $_GET['idacuerdo'] != "") {
@@ -163,7 +163,7 @@ $altura = $_GET['altura'];
 				$sqlr = "Select * from tesoacuerdo ORDER BY tesoacuerdo.vigencia DESC, tesoacuerdo.consecutivo";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 			$_POST['numero'] = $row[1];
 			$_POST['acuerdo'] = $row[2];
@@ -175,7 +175,7 @@ $altura = $_GET['altura'];
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select * from tesoacuerdo where id_acuerdo=$_POST[codigo] ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['numero'] = $row[1];
 				$_POST['acuerdo'] = $row[2];
@@ -187,12 +187,12 @@ $altura = $_GET['altura'];
 		//NEXT
 		$sqln = "Select * from tesoacuerdo where id_acuerdo > '$_POST[codigo]' ORDER BY vigencia DESC, consecutivo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = $row[0];
 		//PREV
 		$sqlp = "Select * from tesoacuerdo where id_acuerdo < '$_POST[codigo]' ORDER BY vigencia DESC, consecutivo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = $row[0];
 		?>
 		<table class="inicio" align="center" width="80%">
