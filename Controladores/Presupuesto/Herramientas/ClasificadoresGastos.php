@@ -340,7 +340,7 @@
                                 "contenido" => $infoDetalle
                             ]
                         ];
-                        error_log("AUDITORIA: crear- ID: " . $id_clasificador);
+}
 
                         HelperVarios::auditoria($id_clasificador,'crear',"",$info );
 
