@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -119,7 +119,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $_SESSION["vigencia"];
 			//	echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[1];
 			}
 			?>
@@ -129,7 +129,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "select max(id_recibos) from  tesosinreciboscajasp ORDER BY id_recibos DESC";
 				$res = mysqli_query($linkbd, $sqlr);
 				//echo $sqlr;
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $r[0];
 				$_POST['ncomp'] = $_GET['idrecibo'];
 				$_POST['idcomp'] = $_GET['idrecibo'];
@@ -138,7 +138,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['tabgroup1'] = 1;
 				$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cobrorecibo'] = $row[0];
 					$_POST['vcobrorecibo'] = $row[1];
 					$_POST['tcobrorecibo'] = $row[2];
@@ -146,7 +146,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlr = "select * from tesosinreciboscajasp where id_recibos=$_POST[idcomp]";
 			$res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['tiporec'] = $r[10];
 			}
 
@@ -156,7 +156,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$sqlr = "select *from tesosinreciboscajasp,tesosinrecaudossp where tesosinrecaudossp.id_recaudo=tesosinreciboscajasp.id_recaudo and tesosinreciboscajasp.id_recibos=" . $_POST['idcomp'];
 					//echo $sqlr;
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						//$_POST[idcomp]=$row[0];	
 						$_POST['idrecaudo'] = $row[11];
 						$_POST['fecha'] = $row[2];
@@ -276,7 +276,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												<?php
 												$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 												$res = mysqli_query($linkbd, $sqlr);
-												while ($row = mysqli_fetch_row($res)) {
+												while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 													echo "<option value=$row[1] ";
 													$i = $row[1];
 													if ($i == $_POST['banco']) {
@@ -352,7 +352,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
 								$cr = 0;
-								while ($rowd = mysqli_fetch_row($resd)) {
+								while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 									$nresult = buscacuentapres($rowd[1], $rowd[4]);
 									echo "<tr class=$iter>
 												<td >
@@ -397,11 +397,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$_POST['dvalores'] = [];
 							$sqlr = "select *from tesosinreciboscajasp_det where tesosinreciboscajasp_det.id_recibos=$_POST[idcomp] and estado ='S'  and 3=$_POST[tiporec]";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$_POST['dcoding'][] = $row[2];
 								$sqlr2 = "select nombre from tesoingresos where codigo='" . $row[2] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dncoding'][] = $row2[0];
 								$_POST['dvalores'][] = $row[3];
 							}
