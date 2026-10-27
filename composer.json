@@ -5,7 +5,8 @@
         "phpoffice/phpspreadsheet": "^5.10",
         "guzzlehttp/guzzle": "^8.3",
         "php-ai/php-ml": "0.9.0",
-        "phpoffice/phpword": "^1.4"
+        "phpoffice/phpword": "^1.4",
+        "tecnickcom/tcpdf": "^6.11"
     },
     "config": {
         "policy": {
@@ -20,6 +21,7 @@
             "App\\": "app/"
         },
         "files": [
+            "app/Helpers.php",
             "ams/Helpers.php"
         ]
     },
