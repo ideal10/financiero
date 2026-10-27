@@ -10,7 +10,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -648,7 +648,7 @@ session_start();
 					$vecotorNombre = explode('@@@', $_POST['vecotorNombre']);
 					$vectorTipoDoc = explode('@@@', $_POST['vectorTipoDoc']);
 
-					//echo count($vecotorCc);
+					//echo count(is_array($vecotorCc ?? null) ? $vecotorCc : []);
 
 
 					$linkbd = conectar_bd();
@@ -668,7 +668,7 @@ session_start();
 					$num = mysql_num_rows(mysql_query($sqlr, $linkbd));
 					if ($num == 0) {
 						$hoy = date("Y-m-d");
-						for ($i = 0; $i < count($vecotorCc); $i++) {
+						for ($i = 0; $i < count(is_array($vecotorCc ?? null) ? $vecotorCc : []); $i++) {
 							$ords = '';
 							if ($i < 9) {
 								$ords = '00' . ($i + 1);

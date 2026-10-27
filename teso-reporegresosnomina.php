@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 " . $crit1 . $crit2 . $crit3 . " AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresosnomina.id_egreso DESC";
 						//echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 						$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv";
 						$Descriptor1 = fopen($namearch, "w+");
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 						//echo "nr:".$nr;
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ntr = buscatercero($row[11]);
 							echo "<tr class='$iter'><td ><input type='hidden' name='egresos[]' value='$row[0]'>$row[0]</td><td ><input type='hidden' name='ordenes[]' value='$row[2]'>$row[2]</td><td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td><td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td><td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td><td ><input type='hidden' name='valores[]' value='$row[7]'>" . number_format($row[7], 2) . "</td><td ><input type='hidden' name='conceptos[]' value='$row[8]'>" . strtoupper($row[8]) . "</td><td ><input type='hidden' name='estados[]' value='$row[13]'>" . strtoupper($row[13]) . "</td></tr>";
 							$con += 1;

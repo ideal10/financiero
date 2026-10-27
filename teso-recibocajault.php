@@ -11,7 +11,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -1502,7 +1502,7 @@ date_default_timezone_set("America/Bogota");
 									$sqlr = "update tesoindustria set pagos=pagos+1 WHERE id_industria=$_POST[idrecaudo]";
 									mysql_query($sqlr, $linkbd);
 								}
-								//echo "c:".count($_POST[dcoding]);	
+								//echo "c:".count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);	
 								//******parte para el recaudo del cobro por recibo de caja
 								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
@@ -1871,7 +1871,7 @@ date_default_timezone_set("America/Bogota");
 						//********************* INDUSTRIA Y COMERCIO
 				} //*****fin del switch
 				$_POST['ncomp'] = $concecc;
-				//echo "c:  ".count($_POST[dcoding]);
+				//echo "c:  ".count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);
 				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($concecc,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";

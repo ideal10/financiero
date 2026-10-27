@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -166,7 +166,7 @@ ini_set('max_execution_time', 3600);
 			if (@$_POST['oculto'] == 2) {
 				$sqlr = "SELECT * FROM tesosinrecaudos WHERE id_recaudo='" . $_POST['var1'] . "'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				//********Comprobante contable en 000000000000
 				$sqlr = "UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp='26' AND numerotipo='$row[0]'";
 				mysqli_query($linkbd, $sqlr);
@@ -206,7 +206,7 @@ ini_set('max_execution_time', 3600);
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM tesosinrecaudos WHERE id_recaudo >-1 $crit1 $crit3 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$_POST['numtop'] = $ntr;
 
@@ -302,7 +302,7 @@ ini_set('max_execution_time', 3600);
 							</tr>
 						</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 						<table class='inicio'>
 							<tr>

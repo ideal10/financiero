@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['selectipo'] = "rp";
 		$sqlr = "select *from cuentapagar where estado='S' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentapagar'] = $row[1];
 		}
 		$_POST['pvigant'] = 0;
@@ -422,7 +422,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='11' ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 		$consec += 1;
@@ -430,7 +430,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select max(id_orden) from tesoordenpago";
 		$res = mysqli_query($sqlr, $linkbd);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 		$consec += 1;
@@ -474,7 +474,7 @@ date_default_timezone_set("America/Bogota");
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='" . $fechaBloqueo[0] . "' />";
 		?>
 		<table class="inicio">
@@ -1403,7 +1403,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='" . $_POST['conceptosContables'][$_POST['dcuentas'][$x]] . "' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
 					$res = mysqli_query($linkbd_v7, $sqlrH);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['conceptosHermanos'][] = $row[0];
 						$_POST['nombreConceptosHermanos'][] = $row[1];
 					}
@@ -1658,7 +1658,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 		}
 		?>
 		<?php
-		//echo count($_POST[dcuentas]);
+		//echo count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 		if ($_POST['oculto'] == '2') {
 			preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -1816,7 +1816,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 														//*** afectacion pptal DESCUENTOS
 														if ($rw1[0] != '') {
 															$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-															$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+															$rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
 															$sql = "insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo,seccion_presupuestal,medio_pago,vigencia_gasto) values ('" . $rw1[0] . "',$consec,$valordes,'$vigusu','orden','$rowSeccionPresupuestal[0]','CSF','1')";
 															mysql_query($sql, $linkbd);
@@ -1865,7 +1865,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 											}
 
 											$cuentas = concepto_cuentas($concepto, 'P', 3, $_POST['cc'], $fechaf);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacon = $cuentas[$cta][0];
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1895,7 +1895,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												$respa = mysql_query($sqlr, $linkbd);
 												$rowa = mysql_fetch_row($respa);
 												$cuentas = concepto_cuentas($rowa[0], 'AT', 5, $_POST['cc'], $fechaf);
-												$tam = count($cuentas);
+												$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 												for ($cta = 0; $cta < $tam; $cta++) {
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -1918,7 +1918,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												$respa = mysql_query($sqlr, $linkbd);
 												$rowa = mysql_fetch_row($respa);
 												$cuentas = concepto_cuentas($rowa[0], 'CT', 5, $_POST['cc'], $fechaf);
-												$tam = count($cuentas);
+												$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 												for ($cta = 0; $cta < $tam; $cta++) {
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -1938,7 +1938,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												}
 											} else {
 												$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc'], $fechaf);
-												$tam = count($cuentas);
+												$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 												for ($cta = 0; $cta < $tam; $cta++) {
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -2072,7 +2072,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						while ($row = mysql_fetch_row($res)) {
 							$codcomp = $row[0];
 							$arreglopagos = explode(",", $row[1]);
-							for ($i = 0; $i < count($arreglopagos); $i++) {
+							for ($i = 0; $i < count(is_array($arreglopagos ?? null) ? $arreglopagos : []); $i++) {
 								$pagosok++;
 								$sql = "UPDATE inv_servicio_det SET estado='S' WHERE  codcompro='$row[0]' AND numpago='" . $arreglopagos[$i] . "' ";
 								mysql_query($sql, $linkbd);

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['oculto2'] = $_GET['oculto2'];
 ?>
@@ -219,7 +219,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				//sacar el consecutivo 
 				$sqlr = "select * from tesoingresos where tesoingresos.estado<>'' " . $crit1 . " order by tesoingresos.codigo ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$_POST['numtop'] = $ntr;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -298,10 +298,10 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$sqlr2 = "select *from tesoingresos_det where tesoingresos_det.estado='S' and tesoingresos_det.codigo='$row[0]' and tesoingresos_det.modulo=4 and tesoingresos_det.vigencia='$vigusu'";
 					$resp2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($resp2);
+					$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 					$concep = $row2[2];
 					$cp = $row2[6];
 					if ($row[3] == "S") {
@@ -430,7 +430,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 						//sacar el consecutivo 
 						$sqlr = "SELECT DISTINCT T2.fecha,T2.id_recibos,T2.id_recaudo as liquidacion,T2.descripcion,T1.valor,T2.estado, T3.tercero FROM tesoreciboscaja_det T1 INNER JOIN tesoreciboscaja T2 ON T1.id_recibos=T2.id_recibos INNER JOIN tesorecaudos T3 ON T3.id_recaudo = T2.id_recaudo WHERE T1.ingreso='$_GET[idr]' AND T2.estado='S'" . $crit1 . $crit2;
 						$resp = view($sqlr);
-						$ntr = count($resp);
+						$ntr = count(is_array($resp ?? null) ? $resp : []);
 						$con = 1;
 						echo "
 						<table class='inicio' align='center' >

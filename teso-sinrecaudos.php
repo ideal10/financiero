@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 $linkbd = conectar_v7();
 titlepag();
@@ -251,7 +251,7 @@ titlepag();
 
 		$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[1];
 		}
 
@@ -259,7 +259,7 @@ titlepag();
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
 
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 
@@ -302,7 +302,7 @@ titlepag();
 		if ($_POST['bin'] == '1') {
 
 			$sql = "SELECT * FROM tesoingresos WHERE codigo = '$_POST[codingreso]' AND estado='S' ORDER BY codigo";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+			$row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
 			if ($row[0] != '') {
 				$_POST['ningreso'] = $row[1];
@@ -429,7 +429,7 @@ titlepag();
 									<?php
 									$sqlr = "select *from centrocosto where estado='S' order by id_cc	";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ("$row[0]" == $_POST['cc']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
@@ -521,16 +521,16 @@ titlepag();
 
 					$sqlri = "SELECT concepto FROM tesoingresos_det WHERE codigo='" . $_POST['codingreso'] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['codingreso'] . "' AND estado='S')";
 					$resi = mysqli_query($linkbd, $sqlri);
-					$rowi = mysqli_fetch_row($resi);
+					$rowi = ($resi ? mysqli_fetch_row($resi) : null);
 
 					$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='" . $rowi[0] . "' AND modulo='4' and tipo='C' AND fechainicial<'$fechaf' AND cc='" . $_POST['cc'] . "' AND cuenta!='' order by fechainicial asc";
 					$re = mysqli_query($linkbd, $sq);
-					while ($ro = mysqli_fetch_assoc($re)) {
+					while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 						$_POST['fechacausa'] = $ro["fechainicial"];
 					}
 					$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='" . $rowi[0] . "' AND tipo='C' AND cc='" . $_POST['cc'] . "' AND fechainicial='" . $_POST['fechacausa'] . "'";
 					$resc = mysqli_query($linkbd, $sqlrc);
-					$rowc = mysqli_fetch_row($resc);
+					$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 
 					if ($rowc[4] != '') {
 						$_POST['dcoding'][] = $_POST['codingreso'];
@@ -621,7 +621,7 @@ titlepag();
 				$sqlr = "select max(id_recaudo) from tesosinrecaudos";
 				//echo $sqlr;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$consec = $r[0];
 				}
 
@@ -646,17 +646,17 @@ titlepag();
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND estado='S')";
 						$resi = mysqli_query($linkbd, $sqlri);
 						//	echo "$sqlri <br>";
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc='" . $_POST['dncc'][$x] . "' and cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C' and cc='" . $_POST['dncc'][$x] . "' and fechainicial='" . $_POST['fechacausa'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
 							//	echo "con: $sqlrc <br>";
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 								$porce = $rowi[5];
 								if ($rowc[6] == 'S') {
 									$valordeb = $_POST['dvalores'][$x] * ($porce / 100);

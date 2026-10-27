@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -110,12 +110,12 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			$fec = date("d/m/Y");
 			$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[1];
 			}
 			$sqlr = "select * from tesorecaudos ORDER BY id_recaudo DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			$_POST['ncomp'] = $_GET['idrecaudo'];
 			$check1 = "checked";
@@ -129,7 +129,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			$sqlr = "select * from tesorecaudos where id_recaudo=" . $_POST['ncomp'];
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['fecha'] = $r[2];
 				$_POST['compcont'] = $r[1];
 				$consec = $r[0];
@@ -143,14 +143,14 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 
 			$sqlrS = "SELECT factura_electronica FROM tesorecaudo_factura_elec WHERE id_tesorecaudo = '" . $_POST['ncomp'] . "'";
 			$respS = mysqli_query($linkbd, $sqlrS);
-			$rowS = mysqli_fetch_row($respS);
+			$rowS = ($respS ? mysqli_fetch_row($respS) : null);
 			$_POST['facturaElectronica'] = $rowS[0];
 		}
 		$sqlr = "select *from tesorecaudos where tesorecaudos.id_recaudo=$_POST[idcomp] ";
 		$_POST['encontro'] = "";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['concepto'] = $row[6];
 			$_POST['valorecaudo'] = $row[5];
 			$_POST['totalc'] = $row[5];
@@ -241,7 +241,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			$_POST['dvalores'] = [];
 			$_POST['dfuente'] = [];
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dcoding'][] = $row[2];
 				$_POST['dncoding'][] = buscaingreso($row[2]);
 				$_POST['dvalores'][] = $row[3];

@@ -7,7 +7,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new Spreadsheet();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -40,11 +40,11 @@
 	$sqlr2="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 	$res2=mysqli_query($linkbd,$sqlr2);
 	$i=3;
-	while ($row2 =mysqli_fetch_row($res2))
+	while ($row2 =($res2 ? mysqli_fetch_row($res2) : null))
 	{
 		$sqlr="select valor_inicial from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		$row =mysqli_fetch_row($res);
+		$row =($res ? mysqli_fetch_row($res) : null);
 		$objPHPExcel->setActiveSheetIndex(0);
 		$objPHPExcel->getActiveSheet()->setCellValue([2, $i], $row[0]);
 		$objPHPExcel->getActiveSheet()->setCellValue([3, $i], $row2[11]);

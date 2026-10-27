@@ -11,7 +11,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -142,11 +142,11 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$cont = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$restric = " AND NOT(T2.estado = 'N' OR T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '$fechaini' AND '$fechafin'";
 					$sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '$row[0]' AND T1.cuentap = '$row[1]' AND T1.fuente = '$row[3]' AND T1.indicador_producto = '$row[4]' AND T1.bpin = '$row[5]' AND T1.seccion_presupuestal = '$row[6]' $restric";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
-					$row1 = mysqli_fetch_row($resp1);
+					$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 					$dif = $row[2] - $row1[0];
 
 					if ($dif != 0) {

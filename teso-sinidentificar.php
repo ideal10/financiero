@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -228,7 +228,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 	$_POST['vigencia'] = $vigencia;
 	$sqlr = "SELECT valor_inicial,descripcion_valor FROM dominios WHERE nombre_dominio='INGRESOS_IDENTIFICAR'";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['codingreso'] = $row[0];
 		$_POST['ningreso'] = $row[1];
 	}
@@ -274,7 +274,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 		<?php
 		$sqlr = "SELECT T2.valor_final FROM usuarios AS T1,dominios AS T2 WHERE T1.cc_usu='$sesion' AND T2.nombre_dominio='PERMISO_MODIFICA_DOC' AND T2.valor_inicial=T1.cc_usu ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 		if (@$_POST['bt'] == '1') //***** busca tercero
 		{
@@ -354,7 +354,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 										<select name='cc' onKeyUp=\"return tabular(event,this)\" style='width:100%;'>";
 			$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($row[0] == $_POST['cc']) {
 					echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 				} else {
@@ -428,7 +428,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 			unset($_POST['dvalores']);
 			$sqlr = "SELECT ingreso, valor FROM tesosinidentificar_det WHERE id_recaudo='" . @$_POST['numIngreso'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dcoding'][] = $row[0];
 				$_POST['dncoding'][] = buscaingresoPorIdentificar($row[0]);
 				$_POST['dvalores'][] = $row[1];
@@ -520,7 +520,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 				if ($bloq >= 1) {
 					$sqlr = "SELECT count(*) FROM tesosinidentificar WHERE id_recaudo='" . $_POST['idcomp'] . "'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$numerorecaudos = $r[0];
 					}
 					if ($numerorecaudos == 0) {
@@ -537,11 +537,11 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 							$resi = mysqli_query($linkbd, $sqlri);
-							while ($rowi = mysqli_fetch_row($resi)) {
+							while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 								//**** busqueda concepto contable*****
 								$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial<='$fechaf')";
 								$resc = mysqli_query($linkbd, $sqlrc);
-								while ($rowc = mysqli_fetch_row($resc)) {
+								while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 									$porce = $rowi[5];
 									if ($_POST['cc'] == $rowc[5]) {
 										if ($rowc[6] == 'N') {
@@ -575,7 +575,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 							} else {
 								$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 								$resi = mysqli_query($linkbd, $sqlri);
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									$porce = $rowi[5];
 									$vi = $_POST['dvalores'][$x] * ($porce / 100);
 								}
@@ -606,11 +606,11 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 					$resi = mysqli_query($linkbd, $sqlri);
-					while ($rowi = mysqli_fetch_row($resi)) {
+					while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 						//**** busqueda concepto contable*****
 						$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial<='$fechaf')";
 						$resc = mysqli_query($linkbd, $sqlrc);
-						while ($rowc = mysqli_fetch_row($resc)) {
+						while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 							$porce = $rowi[5];
 							if ($rowc[6] == 'N') {
 								$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
@@ -645,7 +645,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 					} else {
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							$porce = $rowi[5];
 							$vi = $_POST['dvalores'][$x] * ($porce / 100);
 						}
