@@ -73,7 +73,7 @@ titlepag();
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("adm"); ?></tr>
-</table>
+	</table>
 		<div class="bg-white group-btn p-1">
 			<button type="button" onclick="location.href='adm-bloqueoanionuevo.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
@@ -99,8 +99,7 @@ titlepag();
 					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
 				</svg>
 			</button>
-			</tr>
-	</table>
+		</div>
 	<form name="form2" method="post" action="adm-bloqueoanionuevo.php">
 		<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
@@ -111,9 +110,8 @@ titlepag();
 			echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>
-                                    <td colspan='5' class='titulos'>.: Agregar año de bloqueo:
-		</div>
-		<table>
+                                    <td colspan='5' class='titulos'>.: Agregar año de bloqueo:</td>
+                                </tr>
                                 
                                  ", 'ISO-8859-1');
 			echo mb_convert_encoding("<tr><td class='tamano01' style='width:4cm;''>:&middot; Año: </td>
