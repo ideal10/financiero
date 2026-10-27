@@ -86,6 +86,14 @@ final class MenuModuleTest extends TestCase
         $this->assertSame('code', $result['step']);
     }
 
+    public function test_a_code_that_differs_from_the_landing_page_prefix_resolves_through_its_alias(): void
+    {
+        $result = $this->resolve('/ccp-nueva.php', '/ccp-nueva.php', null, 'ccpet');
+
+        $this->assertSame(7, $result['module']['id']);
+        $this->assertSame('code', $result['step']);
+    }
+
     public function test_the_session_module_is_the_last_resort(): void
     {
         $result = $this->resolve('/unknown.php', '/unknown.php', ['modulo' => 2], 'nope');
