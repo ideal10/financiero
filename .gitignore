@@ -7,11 +7,10 @@ npm-debug.log
 /.fleet
 /.idea
 /.vscode
-
-comun.inc
 *.txt
 *.csv
-.*xls
+*.xls
+*.xlsx
 archivos/
 barras/
 balances/
@@ -20,7 +19,6 @@ chat/
 Excel/
 files/
 font/
-imagenes/
 informacion/
 /tcpdf/*
 !/tcpdf/tcpdf.php
