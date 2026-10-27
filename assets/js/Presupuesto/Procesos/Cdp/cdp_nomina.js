@@ -258,55 +258,111 @@ var app = new Vue({
 				let itemsActualizados = [];
 				this.modalFuentes = false;
 				this.isLoading = true;
-				this.arrData = this.arrData.map(
-					function(arrItem) {
-						if (arrItem.proyecto === vueObject.objTemporal.proyecto && 
-						arrItem.programatico === vueObject.objTemporal.programatico && 
-						arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu && 
-						arrItem.fuente === vueObject.objTemporal.fuente && 
-						arrItem.seccionPresu === vueObject.objTemporal.seccionPresu) {
-						
-							itemsActualizados.push(arrItem.id || arrItem.codFuncionario);
-							
-							if(vueObject.objTemporal.id == ''){
-								arrItem.fuente = item.codigo_fuente;
-							} else {
-								if(vueObject.objTemporal.id == arrItem.id){
-									arrItem.fuente = item.codigo_fuente;
-									vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
-								}
-							}
 
-							var formData = new FormData();
-							formData.append("rubro", arrItem.cuentaPresu);
-							formData.append("fuente", arrItem.fuente);
-							formData.append("tipo_presupuesto", arrItem.programatico != "" ? 3 : 1);
-							formData.append("seccion_presupuestal", arrItem.seccionPresu);
-							formData.append("indicador", arrItem.programatico);
-							formData.append("bpin", arrItem.proyecto);
-							formData.append("vigenCDP", app.vigencia);
-						
-							const promise = fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldo",{method:"POST",body:formData})
-								.then(function(response){return response.json()})
-								.then(function(data){
-									vueObject.$set(arrItem, 'saldo', data.saldo);
-									return {id: arrItem.id || arrItem.codFuncionario, saldo: data.saldo};
-								});
-						
-							promises.push(promise);
+				const itemsAfectados = [];
+
+				this.arrData = this.arrData.map(function (arrItem) {
+					if (
+						arrItem.proyecto === vueObject.objTemporal.proyecto &&
+						arrItem.programatico === vueObject.objTemporal.programatico &&
+						arrItem.cuentaPresu === vueObject.objTemporal.cuentaPresu &&
+						arrItem.fuente === vueObject.objTemporal.fuente &&
+						arrItem.seccionPresu === vueObject.objTemporal.seccionPresu
+					) {
+						itemsActualizados.push(arrItem.id || arrItem.codFuncionario);
+
+						if (vueObject.objTemporal.id == '') {
+							arrItem.fuente = item.codigo_fuente;
+						} else {
+							if (vueObject.objTemporal.id == arrItem.id) {
+								arrItem.fuente = item.codigo_fuente;
+								vueObject.valorFuentesG[arrItem.id] = item.codigo_fuente;
+							}
 						}
-						return arrItem; 
+
+						itemsAfectados.push(arrItem);
 					}
-				);
-				
-				const resultados = await Promise.all(promises);
-				
-				//console.log("Resultados de saldos:", resultados);
-				
+					return arrItem;
+				});
+
+				const mapaParametros = {};
+
+				itemsAfectados.forEach(function (arrItem) {
+					const tipoPresupuesto = arrItem.programatico != "" ? 3 : 1;
+					const clave = [
+						arrItem.cuentaPresu,
+						arrItem.fuente,
+						tipoPresupuesto,
+						arrItem.seccionPresu,
+						arrItem.proyecto,
+						arrItem.programatico,
+						app.vigencia,
+					].join('|');
+
+					if (!mapaParametros[clave]) {
+						mapaParametros[clave] = {
+							clave: clave,
+							parametros: {
+								rubro:                arrItem.cuentaPresu,
+								fuente:               arrItem.fuente,
+								tipo_presupuesto:     tipoPresupuesto,
+								seccion_presupuestal: arrItem.seccionPresu,
+								indicador:            arrItem.programatico,
+								bpin:                 arrItem.proyecto,
+								vigenCDP:             app.vigencia,
+							},
+							ids: [],
+						};
+					}
+					mapaParametros[clave].ids.push(arrItem.id || arrItem.codFuncionario);
+				});
+
+				const listaParametros = Object.values(mapaParametros).map(function (p) {
+					return { clave: p.clave, parametros: p.parametros };
+				});
+
+				if (listaParametros.length > 0) {
+					const formData = new FormData();
+					formData.append("items", JSON.stringify(listaParametros));
+
+					const promise = fetch(
+						base_url + "/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/getSaldosLote",
+						{ method: "POST", body: formData }
+					)
+					.then(function (response) { return response.json(); })
+					.then(function (data) {
+						const saldoPorClave = {};
+						(data.data || []).forEach(function (r) {
+							saldoPorClave[r.clave] = r.saldo;
+						});
+
+						itemsAfectados.forEach(function (arrItem) {
+							const tipoPresupuesto = arrItem.programatico != "" ? 3 : 1;
+							const clave = [
+								arrItem.cuentaPresu,
+								arrItem.fuente,
+								tipoPresupuesto,
+								arrItem.seccionPresu,
+								arrItem.proyecto,
+								arrItem.programatico,
+								app.vigencia,
+							].join('|');
+
+							vueObject.$set(arrItem, 'saldo', saldoPorClave[clave] ?? 0);
+						});
+
+						return true;
+					});
+
+					promises.push(promise);
+				}
+
+				await Promise.all(promises);
+
 				this.$nextTick(() => {
 					this.agruparInformacion();
 					this.ordenarArrDataCopy();
-					this.objTemporal = {proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: ""};
+					this.objTemporal = { proyecto: "", programatico: "", cuentaPresu: "", fuente: "", seccionPresu: "", id: "" };
 					this.isLoading = false;
 				});
 			}
