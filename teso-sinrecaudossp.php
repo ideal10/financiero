@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 				/*$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";	
@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select max(id_recaudo) from tesosinrecaudossp ";
 				$res = mysqli_query($linkbd, $sqlr);
 				$consec = 0;
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$consec = $r[0];
 				}
 				$consec += 1;
@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select max(id_recaudo) from tesosinrecaudossp";
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 							$consec = $r[0];
 						}
 						$consec += 1;
@@ -406,12 +406,12 @@ date_default_timezone_set("America/Bogota");
 							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 							$resi = mysqli_query($linkbd, $sqlri);
 							//	echo "$sqlri <br>";	    
-							while ($rowi = mysqli_fetch_row($resi)) {
+							while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 								//**** busqueda concepto contable*****
 								$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C'";
 								$resc = mysqli_query($linkbd, $sqlrc);
 								//	echo "con: $sqlrc <br>";	      
-								while ($rowc = mysqli_fetch_row($resc)) {
+								while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 									$porce = $rowi[5];
 									if ($rowc[6] == 'S') {
 										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);

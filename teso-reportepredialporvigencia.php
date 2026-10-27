@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "Vigencia; cedula_catastral; Id.Tercero ; Tercero; Direccion; Tipo; Predial; Interes Predial; Desc. Interes Predial; Sobretasa Bomberil; Int. Sobretasa Bomberil; Sobretasa Ambiental; Int. Sobretasa Ambiental; Descuentos; Valor total\r\n");
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$arregloFinal = generaReporteSinPagos($row[0], $vigencia);
 						$predial = 0;
 						$ipredial = 0;
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 						if ($total > 0) {
 							$sqlvig = "SELECT CONCAT(MIN(vigencia),'-',MAX(vigencia)) FROM tesoprediosavaluos WHERE codigocatastral='$row[0]' AND pago='N'";
 							$resvig = mysqli_query($linkbd, $sqlvig);
-							$rangovigencia = mysqli_fetch_row($resvig);
+							$rangovigencia = ($resvig ? mysqli_fetch_row($resvig) : null);
 							echo "<tr class='saludo3'>
 									<td class='titulos2'>
 										<a onClick='verDetallePredialAcumulado($np, $codcas,$numceros," . json_encode($arregloFinal) . ")' style='cursor:pointer;'>

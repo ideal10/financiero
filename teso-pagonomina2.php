@@ -6,7 +6,7 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 require 'funcionesnomima.inc.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT * FROM pptocuentas WHERE cuenta = '$cuenta' AND (vigencia = '$vigencia' or vigenciaf = '$vigencia')";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$valor2 = $r[1];
 		}
 		return $valor2;
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sqlr = "SELECT sueldo, cajacompensacion, icbf, sena, iti, esap, arp, salud_empleador, salud_empleado, pension_empleador, pension_empleado, sub_alimentacion, aux_transporte, prima_navidad FROM humparametrosliquida";
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['salmin'] = $row[0];
 			$_POST['tprimanav'] = $row[13];
 			$_POST['cajacomp'] = $row[1];
@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['tabgroup1'] = 2;
 				$sqlr = "SELECT vigencia FROM hum_nom_cdp_rp WHERE nomina='" . $_GET['nomina'] . "'";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['vigencia'] = $row[0];
 			}
 			$vigencia = $vigusu = $_POST['vigencia'];
@@ -404,13 +404,13 @@ date_default_timezone_set("America/Bogota");
 			if ($bloq >= 1) {
 				$sqlblfecha = "SELECT fecha FROM tesoegresosnomina WHERE tipo_mov = '201' AND estado = 'S' ORDER BY id_egreso DESC LIMIT 1";
 				$resblfecha = mysqli_query($linkbd, $sqlblfecha);
-				$rowblfecha = mysqli_fetch_row($resblfecha);
+				$rowblfecha = ($resblfecha ? mysqli_fetch_row($resblfecha) : null);
 				$fechamin = date('Ymd', strtotime($rowblfecha[0]));
 				if ((int)$fechamax >= (int)$fechamin) {
 					//************CREACION DEL COMPROBANTE CONTABLE ************************
 					$sqlr = "SELECT count(*) FROM tesoegresosnomina WHERE id_egreso = " . $_POST['egreso'] . " AND estado = 'S'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$nreg = $row[0];
 					if ($nreg == 0) {
 						$debitos = array_sum($_POST['devalores']);
@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 							$ideg = $_POST['egreso'];
 							$sqlr = "SELECT fecha FROM humnomina WHERE id_nom='" . $_POST['orden'] . "'";
 							$resp = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($resp);
+							$row = ($resp ? mysqli_fetch_row($resp) : null);
 							$fechacuantas = $row[0];
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 
@@ -542,15 +542,15 @@ date_default_timezone_set("America/Bogota");
 											$valorp = $_POST['devalores'][$y];
 											$sqlr = "SELECT id_retencion FROM humretenempleados WHERE id='" . $_POST['idedescuento'][$y] . "'";
 											$respr = mysqli_query($linkbd, $sqlr);
-											$rret = mysqli_fetch_row($respr);
+											$rret = ($respr ? mysqli_fetch_row($respr) : null);
 											$sq = "SELECT fechainicial FROM humvariablesretenciones_det WHERE codigo = '$rret[0]' AND fechainicial < '$fechaf' AND cuenta != '' order by fechainicial asc";
 											$re = mysqli_query($linkbd, $sq);
-											while ($ro = mysqli_fetch_assoc($re)) {
+											while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 												$_POST['fechacausa'] = $ro["fechainicial"];
 											}
 											$sqlr = "SELECT distinct * FROM humvariablesretenciones AS T1, humvariablesretenciones_det AS T2 WHERE T1.codigo ='$rret[0]' AND T1.codigo = T2.codigo  AND T2.fechainicial = '" . $_POST['fechacausa'] . "'";
 											$respr = mysqli_query($linkbd, $sqlr);
-											while ($rowr = mysqli_fetch_row($respr)) {
+											while ($rowr = ($respr ? mysqli_fetch_row($respr) : null)) {
 												$ctacont = $rowr[8];
 												$ncppto = buscacuentapres($_POST['derecursos'][$y], 2);
 												if ('S' == $rowr[10]) {
@@ -576,15 +576,15 @@ date_default_timezone_set("America/Bogota");
 											$valorp = $_POST['devalores'][$y];
 											$sqlr = "SELECT tiporetencion FROM hum_retencionesfun WHERE id = '" . $_POST['idedescuento'][$y] . "'";
 											$respr = mysqli_query($linkbd, $sqlr);
-											$rret = mysqli_fetch_row($respr);
+											$rret = ($respr ? mysqli_fetch_row($respr) : null);
 											$sq = "SELECT fechainicial FROM humvariablesretenciones_det WHERE codigo = '$rret[0]' AND fechainicial < '$fechaf' AND cuenta != '' ORDER BY fechainicial ASC";
 											$re = mysqli_query($linkbd, $sq);
-											while ($ro = mysqli_fetch_assoc($re)) {
+											while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 												$_POST['fechacausa'] = $ro["fechainicial"];
 											}
 											$sqlr = "SELECT distinct * FROM humvariablesretenciones AS T1,humvariablesretenciones_det AS T2 WHERE T1.codigo = '$rret[0]' AND T1.codigo = T2.codigo  AND T2.fechainicial = '$_POST[fechacausa]'";
 											$respr = mysqli_query($linkbd, $sqlr);
-											while ($rowr = mysqli_fetch_row($respr)) {
+											while ($rowr = ($respr ? mysqli_fetch_row($respr) : null)) {
 												$ctacont = $rowr[8];
 												if ('S' == $rowr[10]) {
 													$debito = $valorlibranza;
@@ -655,7 +655,7 @@ date_default_timezone_set("America/Bogota");
 				//carga tipos procesos adicionales
 				$sqlr = "SELECT rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '" . $_POST['orden'] . "' AND estado = 'S'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$_POST['bop'] = "";
 				$_POST['rp'] = $row[0];
 				$vigencia = $vigusu = $_POST['vigencia'] = $row[1];
@@ -718,7 +718,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '" . $_POST['vigencia'] . "' AND tipo_mov = '201' AND consvigencia != 0";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$consec = $r[0];
 						$_POST['drcuentas'][] = $r[3];
 						$_POST['drvalores'][] = $r[6];
@@ -764,7 +764,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlpago = "SELECT SUM(valor) FROM tesoegresosnomina_det WHERE id_orden = '" . $_POST['orden'] . "' AND cuentap = '" . $_POST['drcuentas'][$x] . "' AND fuente = '" . $_POST['drfuentes'][$x] . "' AND indicador_producto = '" . $_POST['drprogramatico'][$x] . "' AND bpin = '" . $_POST['drbpim'][$x] . "'";
 							$respago = mysqli_query($linkbd, $sqlpago);
-							$rowpago = mysqli_fetch_row($respago);
+							$rowpago = ($respago ? mysqli_fetch_row($respago) : null);
 							$totalpagos += $rowpago[0];
 							echo "
 									<input type='hidden' name='drcuentas[]' value='" . $_POST['drcuentas'][$x] . "'/>
@@ -880,7 +880,7 @@ date_default_timezone_set("America/Bogota");
 							$resp2 = mysqli_query($linkbd, $sqlr);
 							$i = 1;
 							//busca tipos de pago 
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								if ($row2[0] > 0) {
 									$chk = $tipopnom = $ctapresver = $netosver = $dsb = '';
 									$ccpersona = $row2[1];
@@ -894,21 +894,21 @@ date_default_timezone_set("America/Bogota");
 									$ctapresdiv = explode('<->', $row2[18]);
 									$netosdiv = explode('<->', $row2[19]);
 									$tipodiv = explode(', ', $row2[2]);
-									for ($xy = 0; $xy < count($tipodiv); $xy++) {
+									for ($xy = 0; $xy < count(is_array($tipodiv ?? null) ? $tipodiv : []); $xy++) {
 										if ($tipopnom == '') {
 											$tipopnom = "($tipodiv[$xy])" . nombrevariblespagonomina($tipodiv[$xy]);
 										} else {
 											$tipopnom = $tipopnom . '<br>' . "($tipodiv[$xy])" . nombrevariblespagonomina($tipodiv[$xy]);
 										}
 									}
-									for ($xy = 0; $xy < count($ctapresdiv); $xy++) {
+									for ($xy = 0; $xy < count(is_array($ctapresdiv ?? null) ? $ctapresdiv : []); $xy++) {
 										if ($ctapresver == '') {
 											$ctapresver = "($tipodiv[$xy]) " . $ctapresdiv[$xy];
 										} else {
 											$ctapresver = $ctapresver . '<br>' . "($tipodiv[$xy]) " . $ctapresdiv[$xy];
 										}
 									}
-									for ($xy = 0; $xy < count($netosdiv); $xy++) {
+									for ($xy = 0; $xy < count(is_array($netosdiv ?? null) ? $netosdiv : []); $xy++) {
 										if ($netosver == '') {
 											$netosver = "($tipodiv[$xy]) " . '$ ' . number_format($netosdiv[$xy], 2, '.', ',');
 										} else {
@@ -985,7 +985,7 @@ date_default_timezone_set("America/Bogota");
 									ON T1.idtercero = T3.codigo
 									WHERE T1.id_nom='" . $_POST['orden'] . "' AND T1.tipo_des='DS'";
 							$resp2 = mysqli_query($linkbd, $sqlrdesc);
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								$dsb = " ";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 								$chk = "";
@@ -1052,7 +1052,7 @@ date_default_timezone_set("America/Bogota");
 									FROM humnominaretenemp T1, hum_retencionesfun T2, humvariablesretenciones T3
 									WHERE T1.id=T2.id AND T2.tiporetencion=T3.codigo AND T1.id_nom='".$_POST['orden']."' AND T1.tipo_des='RE'";*/
 							$resp2 = mysqli_query($linkbd, $sqlrdesc);
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								$dsb = " ";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 								$chk = "";
@@ -1108,7 +1108,7 @@ date_default_timezone_set("America/Bogota");
 							//cuarta parte de los detalles de la orden de pago DATOS SALUD A
 							$sqlr = "SELECT * FROM humnomina_saludpension WHERE tipo = 'SR' AND id_nom = '" . $_POST['orden'] . "'";
 							$rescc = mysqli_query($linkbd, $sqlr);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1169,7 +1169,7 @@ date_default_timezone_set("America/Bogota");
 							//quinta parte de los detalles de la orden de pago SALUD EMPLEADO
 							$sqlr = "SELECT * FROM humnomina_saludpension WHERE tipo = 'SE' AND id_nom = '" . $_POST['orden'] . "'";
 							$rescc = mysqli_query($linkbd, $sqlr);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;'/>";
@@ -1230,7 +1230,7 @@ date_default_timezone_set("America/Bogota");
 							//sexta parte de los detalles de la orden de pago PENSION EMPRESA
 							$sqlr = "SELECT * FROM humnomina_saludpension WHERE tipo = 'PR' AND id_nom = '" . $_POST['orden'] . "'";
 							$rescc = mysqli_query($linkbd, $sqlr);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1291,7 +1291,7 @@ date_default_timezone_set("America/Bogota");
 							//septima parte de los detalles de la orden de pago PENSION EMPLEADO
 							$sqlr = "SELECT * FROM humnomina_saludpension WHERE tipo = 'PE' AND id_nom = '" . $_POST['orden'] . "'";
 							$rescc = mysqli_query($linkbd, $sqlr);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1352,7 +1352,7 @@ date_default_timezone_set("America/Bogota");
 							//octava parte de los detalles de la orden de pago Fondo de solidaridad
 							$sqlr = "SELECT * FROM humnomina_saludpension WHERE tipo = 'FS' AND id_nom = '" . $_POST['orden'] . "'";
 							$rescc = mysqli_query($linkbd, $sqlr);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1413,7 +1413,7 @@ date_default_timezone_set("America/Bogota");
 							//novena PARTE parte de los detalles de la orden de pago PARAFISCALES 
 							$sqlr2 = "SELECT cajas,icbf,sena,iti,esap,indiceinca FROM admfiscales WHERE estado='S' AND vigencia = '" . $_POST['vigencia'] . "'";
 							$resp2 = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								$cajascom = $row2[0];
 								$icbf = $row2[1];
 								$sena = $row2[2];
@@ -1423,7 +1423,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlr2 = "SELECT cajacompensacion,icbf,sena,iti,esap,arp FROM humparametrosliquida";
 							$resp2 = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								$tcajacomp = $row2[0];
 								$ticbfb = $row2[1];
 								$tsenab = $row2[2];
@@ -1435,12 +1435,12 @@ date_default_timezone_set("America/Bogota");
 							$resp2 = mysqli_query($linkbd, $sqlr);
 							$chk = "";
 							$dsb = "";
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 								$chk = "";
 								$dsb = "";
 								$dsb2 = "<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 								$sqlrpf = "SELECT tipo,porcentaje FROM humparafiscalesccpet WHERE codigo='$row2[1]'";
-								$rowpf = mysqli_fetch_row(mysqli_query($linkbd, $sqlrpf));
+								$rowpf = (($__q = mysqli_query($linkbd, $sqlrpf)) ? mysqli_fetch_row($__q) : null);
 								if ($rowpf[0] = 'A') {
 									$vatipa = "Aporte";
 								} else {
@@ -1926,7 +1926,7 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['cb'] != "") {
 									$sqlc = "SELECT cheque FROM tesocheques WHERE cuentabancaria = '" . $_POST['cb'] . "' AND estado = 'S' ORDER BY cheque asc";
 									$resc = mysqli_query($linkbd, $sqlc);
-									$rowc = mysqli_fetch_row($resc);
+									$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 									if ($rowc[0] != '') {
 										echo "<script>document.form2.ncheque.value='$rowc[0]';</script>";
 									}
@@ -2020,7 +2020,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['tdet'][$jp] != 'PR' && $_POST['tdet'][$jp] != 'SE' && $_POST['tdet'][$jp] != 'SR' && $_POST['tdet'][$jp] != 'PE' && $_POST['tdet'][$jp] != 'FS' && $_POST['tdet'][$jp] != 'F' && $_POST['tdet'][$jp] != 'DS' && $_POST['tdet'][$jp] != 'DR') {
 								$sqlr = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['orden'] . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 								if ($concepegre == '') {
 									$concepegre = "Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
 								}
@@ -2033,7 +2033,7 @@ date_default_timezone_set("America/Bogota");
 								/*
 										$sqlrtt="SELECT SUM(netopagar), cc,tipopago, cedulanit, estado, SUM(totaldev), salbas, SUM(arp), SUM(salud), SUM(pension), SUM(fondosolid), SUM(otrasdeduc), id FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND idfuncionario = '".$_POST['idfuncionario'][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
 										$restt= mysqli_query($linkbd,$sqlrtt);
-										while($rowtt=mysqli_fetch_row($restt)){
+										while($rowtt=($restt ? mysqli_fetch_row($restt) : null)){
 											if($rowtt[0]>0){
 												$ntercero = buscatercero($rowtt[3]);
 												$tipopresupuesto = buscartipovinculacion($_POST['orden'], $rowtt[2], $_POST['idfuncionario'][$jp]);

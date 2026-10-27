@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -370,12 +370,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			$_POST['id08'] = $_POST['id09'] = $_POST['id11'] = $_POST['id12'] = $_POST['id13'] = $_POST['id14'] = $_POST['id15'] = $_POST['id18'] = $_POST['id19'] = $_POST['id22'] = $_POST['id23'] = $_POST['id24'] = $_POST['id26'] = $_POST['id27'] = $_POST['id28'] = $_POST['id29'] = $_POST['id30'] = $_POST['id32'] = $_POST['id36'] = $_POST['id36a'] = $_POST['id36b'] = $_POST['id36c'] = $_POST['id36p'] = $_POST['id37'] = $_POST['id37a'] = $_POST['id37b'] = $_POST['id37c'] = $_POST['id37p'] = $_POST['id39'] = 0;
 			$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='CUENTA_CAJA'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[0];
 			}
 			$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil, actreondeoica FROM tesoparametros";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['salariomin'] = $row[0];
 				$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
 				$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
@@ -419,7 +419,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				$_POST['ntercero'] = $nresul;
 				$sqlr = "SELECT direccion, telefono, celular, email, depto, mnpio, regimen, id_tercero FROM terceros WHERE cedulanit = '$_POST[tercero]' AND estado = 'S'";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['direccion'] = $row[0];
 				$_POST['telefono'] = $row[1];
 				$_POST['celular'] = $row[2];
@@ -435,11 +435,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 		if ($_POST['bci'] == '1') {
 			$sql = "SELECT MAX(version) FROM codigosciiu";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$version = $row[0];
 			$sqlr = "SELECT * FROM codigosciiu WHERE version = '$version' AND codigo='" . $_POST['ciiu'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$nresul = $row[1];
 			if ($nresul != '') {
 				$_POST['nciiu'] = $nresul;
@@ -557,7 +557,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										<?php
 										$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											if ($row[1] == $_POST['dpto']) {
 												echo "<option value=$row[1] SELECTED>$row[2]</option>";
 											}
@@ -571,7 +571,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										<?php
 										$sqlr = "SELECT * FROM danemnpio WHERE danemnpio.danedpto='" . $_POST['dpto'] . "' ORDER BY nom_mnpio";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											if ($row[2] == $_POST['mnpio']) {
 												echo "<option value=$row[2] SELECTED>$row[3]</option>";
 											}
@@ -603,7 +603,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										<?php
 										$sqlr = "Select * from regimen where estado='1' order by id_regimen";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											if ("$row[0]" == $_POST['regimen']) {
 												echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 											}
@@ -747,11 +747,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								if ($_POST['bci'] == '1') {
 									$sql = "SELECT MAX(version) FROM codigosciiu";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 									$version = $row[0];
 									$sqlr = "SELECT * FROM codigosciiu WHERE version = '$version' AND codigo='" . $_POST['ciiu'] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 									$nresul = $row[1];
 									if ($nresul != '') {
 										$_POST['nciiu'] = $nresul;
@@ -868,7 +868,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							$codimpuesto = $_POST['tipo_impuesto'];
 							$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($row[2] == '05') {
 									$_POST['avisos'] = round((ceil($row[5] * ($_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
 								}
@@ -1233,7 +1233,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 											<?php
 											$sqlr = "SELECT * FROM tesosanciones WHERE estado='S'";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												if ("$row[0]" == $_POST['sancion']) {
 													echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 													$_POST['porcentaje'] = $row[4];
@@ -1574,13 +1574,13 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$cuentaindustria = '';
 						$sqlr = "SELECT concepto FROM tesoingresos_ica_det WHERE codigo = '" . $_POST['tipo_impuesto'] . "' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '" . $_POST['tipo_impuesto'] . "' OR codigo = '04') ORDER BY concepto ASC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							switch ($row[0]) {
 								case '00': { //************Sanciones
 									if ($_POST['id31'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $_POST['id31'];
@@ -1598,7 +1598,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								case '04': { //*****industria
 									$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 									$res2 = mysqli_query($linkbd, $sqlr2);
-									while ($row2 = mysqli_fetch_row($res2)) {
+									while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 										if ($row2[3] == 'N') {
 											if ($row2[6] == 'S') {
 												$valordeb = $_POST['industria'];
@@ -1627,7 +1627,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if($_POST['id39'] > 0){
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $_POST['id39'];
@@ -1657,7 +1657,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['avisos'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $_POST['avisos'];
@@ -1682,7 +1682,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['bomberil'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $_POST['bomberil'];
@@ -1707,7 +1707,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($bominteres > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P04' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $bominteres;
@@ -1726,7 +1726,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['id36c'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													//Debito
@@ -1748,7 +1748,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['retenciones'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'N') {
 													//si el total es negativo
@@ -1791,7 +1791,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['antivigact'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'N') {
 													$valordeb = $_POST['antivigact'];
@@ -1807,7 +1807,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['antivigant'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'N') {
 													//si el total es negativo
@@ -1839,7 +1839,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($totaldesica > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													//Debito
@@ -1861,7 +1861,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($_POST['id36b'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													//Debito
@@ -1883,7 +1883,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($indinteres > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $indinteres;
@@ -1899,7 +1899,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $indinteres;
@@ -1918,7 +1918,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									if ($aviinteres > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='$fechaf')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										while ($row2 = mysqli_fetch_row($res2)) {
+										while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											if ($row2[3] == 'N') {
 												if ($row2[6] == 'S') {
 													$valordeb = $aviinteres;
@@ -2013,7 +2013,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			$resDetSel = mysqli_query($linkbd, $sqlrDetSel);
 
 			cargartrazas('conta', 'comprobante_det', 'select', $vid, '3', $vid, '', '', $sqlrDetSel);
-			while ($rowDetSel = mysqli_fetch_row($resDetSel)) {
+			while ($rowDetSel = ($resDetSel ? mysqli_fetch_row($resDetSel) : null)) {
 
 				$debito = 0;
 				$credito = 0;
