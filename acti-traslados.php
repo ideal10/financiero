@@ -218,18 +218,21 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("acti"); ?></tr>
-		<tr class="cinta">
-			<td colspan="3" class="cinta">
-				<a href="acti-traslados.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
-				<a onClick="guardar(<?php echo $_POST['tipomov']; ?>)" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-				<a href="acti-buscatraslados.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar" /></a>
-				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-				<a onclick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atrás"></a>
-			</td>
-		</tr>
 	</table>
+		<div class="bg-white group-btn p-1">
+			<button type="button" onclick="location.href='acti-traslados.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Nuevo</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="iratras()" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+				<span>Atr&aacute;s</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
+				</svg>
+			</button>
+		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
