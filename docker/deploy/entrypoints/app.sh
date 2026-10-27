@@ -25,4 +25,4 @@ done
 # requests from financiero to AMS). See `ams-configure`, which generates and
 # persists AMS_INBOUND_TOKEN into .env.
 
-exec apache2-foreground
+exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile
