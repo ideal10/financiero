@@ -197,6 +197,43 @@ final class DatabaseTest extends TestCase
         $this->assertSame(['financiero', 'db', 'app', 'secret'], Database::legacyCredentials());
     }
 
+    public function test_a_network_member_connects_with_its_own_credentials(): void
+    {
+        $tenant = Database::resolve([], null, self::FIXTURES.'/missing', self::TENANT);
+        $member = ['host' => 'other-db', 'port' => 3309, 'database' => 'cubarral_regalias', 'username' => 'regalias', 'password' => 'regalias_secret', 'source' => 'network'];
+
+        $this->assertSame($member, Database::forDatabase($tenant, 'cubarral_regalias', 'ignored', $member));
+    }
+
+    public function test_a_tenant_cannot_reach_a_database_outside_its_network(): void
+    {
+        $tenant = Database::resolve([], null, self::FIXTURES.'/missing', self::TENANT);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage("The database other_tenant is not in this tenant's network.");
+
+        Database::forDatabase($tenant, 'other_tenant', 'root', null);
+    }
+
+    public function test_a_tenant_reaches_its_own_database_with_its_own_credentials(): void
+    {
+        $tenant = Database::resolve([], null, self::FIXTURES.'/missing', self::TENANT);
+
+        $this->assertSame($tenant, Database::forDatabase($tenant, null, 'root', null));
+        $this->assertSame($tenant, Database::forDatabase($tenant, 'san_juan_alcal', 'root', null));
+    }
+
+    public function test_without_the_registry_another_database_reuses_the_host_and_password(): void
+    {
+        $env = Database::resolve(self::ENV, null, self::FIXTURES.'/missing');
+
+        $this->assertSame(
+            [...$env, 'database' => 'cubarral_regalias', 'username' => 'regalias'],
+            Database::forDatabase($env, 'cubarral_regalias', 'regalias', null),
+        );
+        $this->assertSame([...$env, 'username' => 'app'], Database::forDatabase($env, null, null, null));
+    }
+
     /**
      * Sets the process environment, which App\Env reads before `.env` (and
      * which beats the container's own DB_* when run inside compose).

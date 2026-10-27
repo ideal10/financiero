@@ -18,7 +18,8 @@ use RuntimeException;
  * them is set, the legacy `zxy.inc.php` is used instead: the per-domain
  * `Librerias/core/bases/zxy<code>.inc.php` for the session's
  * `codigo_dominio` when it exists, else the root one. The legacy helpers in
- * comun.inc and Librerias/core/Helpers.php delegate here.
+ * comun.inc and Librerias/core/Helpers.php delegate here. Other DBs of the
+ * tenant's network (`redglobal`) are reached through configFor().
  */
 final class Database
 {
@@ -96,21 +97,65 @@ final class Database
     }
 
     /**
-     * Opens a persistent connection, optionally to another database or as
-     * another user (with the same password), as conectar_Multi() allows.
+     * The credentials for $database (default: the current one), as
+     * conectar_Multi(), connectBase() and Conexion request them for a
+     * `redglobal` network member. See forDatabase().
+     *
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'|'network'}
+     */
+    public static function configFor(?string $database = null, ?string $username = null): array
+    {
+        $config = self::config();
+        $isOtherTenantDatabase = $config['source'] === 'tenant' && $database !== null && $database !== $config['database'];
+
+        return self::forDatabase($config, $database, $username, $isOtherTenantDatabase ? TenantNetwork::credentialsFor($database) : null);
+    }
+
+    /**
+     * With the tenant registry, another DB is only reachable as a member of
+     * the tenant's network, with that member's own credentials ($member), so
+     * a request can never reach an arbitrary DB with its own password.
+     * Otherwise (and for the tenant's own DB) the current host and password
+     * are reused with $database and $username swapped in, as `redglobal`
+     * always assumed.
+     *
+     * @param  array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}  $config
+     * @param  array{host: string, port: int, database: string, username: string, password: string, source: 'network'}|null  $member
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'|'network'}
+     */
+    public static function forDatabase(array $config, ?string $database, ?string $username, ?array $member): array
+    {
+        if ($member !== null) {
+            return $member;
+        }
+
+        if ($database === null || $database === $config['database']) {
+            return $config['source'] === 'tenant' ? $config : [...$config, 'username' => $username ?? $config['username']];
+        }
+
+        if ($config['source'] === 'tenant') {
+            throw new RuntimeException("The database {$database} is not in this tenant's network.");
+        }
+
+        return [...$config, 'database' => $database, 'username' => $username ?? $config['username']];
+    }
+
+    /**
+     * Opens a persistent connection, optionally to a network member's
+     * database (see configFor()).
      *
      * @throws RuntimeException when the connection fails, whatever the mysqli_report() mode
      */
     public static function mysqli(?string $database = null, ?string $username = null): mysqli
     {
-        $config = self::config();
+        $config = self::configFor($database, $username);
 
         try {
             $connection = mysqli_connect(
                 'p:'.$config['host'],
-                $username ?? $config['username'],
+                $config['username'],
                 $config['password'],
-                $database ?? $config['database'],
+                $config['database'],
                 $config['port'],
             );
         } catch (mysqli_sql_exception $e) {
