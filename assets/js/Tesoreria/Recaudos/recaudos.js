@@ -307,9 +307,18 @@ const app = {
             }
 
             if(this.tipoRecaudo=="ingresos"){
-                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id;
+                }else{
+                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
+                }
+                
             }else{
-                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+id
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/comprobante-transferencia/ver/"+id;
+                }else{
+                    window.location.href = base_url+"/tesoreria/recaudos/transferencia/ver/"+id;
+                }
             }
         },
 

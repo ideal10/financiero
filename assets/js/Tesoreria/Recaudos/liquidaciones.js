@@ -463,10 +463,25 @@ const app = {
                 id = this.arrConsecutivos[index--].id;
             }
 
-            if(this.tipoLiquidacion == "liquidacion_ingresos"){
-                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
+            if(this.contabilidad == 1){
+                window.location.href = base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id;
             }else{
-                window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+                window.location.href = base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id;
+            }
+
+            if(this.tipoLiquidacion == "liquidacion_ingresos"){
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-ingresos-internos/ver/"+id;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
+                }
+                
+            }else{
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-transferencia/ver/"+id;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+                }
             }
            
         },
