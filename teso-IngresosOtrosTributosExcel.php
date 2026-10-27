@@ -10,7 +10,7 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class Articulo{
         private $linkbd;
         public function __construct() {
@@ -28,7 +28,7 @@
             ORDER BY CAST(i.codigo AS INT) ASC";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalCount = count($request);
+            $totalCount = count(is_array($request ?? null) ? $request : []);
             $opcionTercero = [
                 '' => 'OTROS',
                 'D' => 'DEPARTAMENTAL',
@@ -163,7 +163,7 @@
 
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 5;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->setActiveSheetIndex(0)

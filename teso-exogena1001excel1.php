@@ -3,7 +3,7 @@
 	
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007

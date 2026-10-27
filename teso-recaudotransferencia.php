@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 ?>
@@ -221,12 +221,12 @@ $linkbd->set_charset("utf8");
 			if (!$_POST['oculto']) {
 				$sqlr = "SELECT cuentacaja FROM tesoparametros";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['cuentacaja'] = $row[0];
 
 				$sqlr = "SELECT MAX(id_recaudo) FROM tesorecaudotransferencia";
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['idcomp'] = $r[0] + 1;
 
 				$fec = date("d/m/Y");
@@ -254,7 +254,7 @@ $linkbd->set_charset("utf8");
 
 			$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '" . $_POST['idrecaudo'] . "' AND estado = 'S'";
 			$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);
-			$cantExits = mysqli_num_rows($resComprobarExist);
+			$cantExits = ($resComprobarExist ? mysqli_num_rows($resComprobarExist) : 0);
 
 			if ($cantExits > 0) {
 				echo "<script>despliegamodalm('visible','2',' Ya existe un recaudo transferencia con esta liquidacion.');</script>";
@@ -262,7 +262,7 @@ $linkbd->set_charset("utf8");
 				$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '" . $_POST['idrecaudo'] . "'";
 				$res = mysqli_query($linkbd, $sqlr);
 
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['dcoding'][] = $row[2];
 					$_POST['dncoding'][] = buscaingreso($row[2]);
 					$_POST['dvalores'][] = $row[3];
@@ -272,7 +272,7 @@ $linkbd->set_charset("utf8");
 
 				$sqlr = "SELECT DISTINCT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = '" . $_POST['idrecaudo'] . "'";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 
 				$_POST['concepto'] = $row[6];
 				$_POST['tercero'] = $row[7];
@@ -386,7 +386,7 @@ $linkbd->set_charset("utf8");
 											<?php
 											$sqlr = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S' AND entidad = 'S'";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 												if ($i == $_POST['cc']) {
@@ -427,7 +427,7 @@ $linkbd->set_charset("utf8");
 											<?php
 											$sqlr = "SELECT TB.estado, TB.cuenta, TB.ncuentaban, TB.tipo, T.razonsocial, TB.tercero FROM tesobancosctas AS TB, terceros AS T WHERE TB.tercero = T.cedulanit AND TB.estado = 'S' ";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												$i = $row[1];
 												$ncb = buscacuenta($row[1]);
 												if ($i == $_POST['banco']) {
@@ -477,7 +477,7 @@ $linkbd->set_charset("utf8");
 
 												$sqlr = "select *from tesomediodepago where estado='S'";
 												$res = mysqli_query($linkbd, $sqlr);
-												while ($row = mysqli_fetch_row($res)) {
+												while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 													echo "<option value=$row[0] ";
 													$i = $row[0];
 													if ($i == $_POST['mediodepagosgr']) {
@@ -599,7 +599,7 @@ $linkbd->set_charset("utf8");
 								/* $sqlri = "Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=$vigusu"; */
 								$resi = mysqli_query($linkbd, $sqlri);
 								//	echo "$sqlri <br>";	    
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['dcc'][$x], "$fechaf");
 
 									foreach ($cuentasContables as $cuentaCont) {
@@ -632,7 +632,7 @@ $linkbd->set_charset("utf8");
 								$sqlri = "SELECT concepto, porcentaje, cuentapres  FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' )";
 								$resi = mysqli_query($linkbd, $sqlri);
 								//	echo "$sqlri <br>";	    
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									//**** busqueda concepto contable*****
 
 									$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['dcc'][$x], "$fechaf");
@@ -649,7 +649,7 @@ $linkbd->set_charset("utf8");
 											$valorcred = 0;
 											$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";
 											$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
-											$rowMedioPago = mysqli_fetch_row($resMedioPago);
+											$rowMedioPago = ($resMedioPago ? mysqli_fetch_row($resMedioPago) : null);
 											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 " . $_POST['idcomp'] . "', '" . $rowMedioPago[0] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', 'Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "', '', " . round($valordeb, 2) . ", " . $valorcred . ", '1', '" . $_POST['vigencia'] . "')";
 											mysqli_query($linkbd, $sqlr);
 										}
@@ -681,14 +681,14 @@ $linkbd->set_charset("utf8");
 								if ($_POST['dfuente'][$x] == '') {
 									$sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND estado = 'S'";
 									$respFuente = mysqli_query($linkbd, $sqlrFuente);
-									$rowFuente = mysqli_fetch_row($respFuente);
+									$rowFuente = ($respFuente ? mysqli_fetch_row($respFuente) : null);
 									$fuenteFinanciacion = $rowFuente[0];
 								} else {
 									$fuenteFinanciacion = $_POST['dfuente'][$x];
 								}
 
 								$sqlSeccionPresupuestal = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = '" . $_POST['dcc'][$x] . "'";
-								$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+								$rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
 								$medio_pa = '';
 								if ($_POST['medioDePago'] == '1') {
@@ -700,7 +700,7 @@ $linkbd->set_charset("utf8");
 								if ($_POST['medioDePago'] != 2) {
 									$sqlri = "SELECT porcentaje, cuentapres, cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' )";
 									$resi = mysqli_query($linkbd, $sqlri);
-									while ($rowi = mysqli_fetch_row($resi)) {
+									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										$porce = $rowi[0];
 										$vi = $_POST['dvalores'][$x] * ($porce / 100);
 
@@ -716,7 +716,7 @@ $linkbd->set_charset("utf8");
 
 									$resi = mysqli_query($linkbd, $sqlri);
 									//	echo "$sqlri <br>";	    
-									while ($rowi = mysqli_fetch_row($resi)) {
+									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										$porce = $rowi[0];
 										$vi = $_POST['dvalores'][$x] * ($porce / 100);
 

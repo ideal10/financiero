@@ -13,7 +13,7 @@ require "funciones.inc";
 require "conversor.php";
 setlocale(LC_ALL, "es_ES");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "select cobro_ambiental from tesoparametros";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cobro_ambiental'] = $row[0];
 		}
 
@@ -233,38 +233,38 @@ date_default_timezone_set("America/Bogota");
 		if (!$_POST['oculto']) {
 			$sqlr = "SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='BASE_PREDIAL' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['basepredial'] = $row[0];
 			}
 
 			$sqlr = "SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='BASE_PREDIALAMB' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['basepredialamb'] = $row[0];
 			}
 
 			$sqlr = "SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='NORMA_PREDIAL' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['aplicapredial'] = $row[0];
 			}
 
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['descuentoConDeuda'] = $row[0];
 			}
 
 			$sqlr = "SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='DESC_INTERESES' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['vigmaxdescint'] = $row[0];
 				$_POST['porcdescint'] = $row[1];
 				$_POST['aplicadescint'] = $row[2];
 			}
 			$sqlr = "SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND  tipo='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cobroalumbrado'] = $row[0];
 				$_POST['vcobroalumbrado'] = $row[1];
 				$_POST['tcobroalumbrado'] = $row[2];
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 			$check1 = "checked";
 			$sqlr = "SELECT * FROM tesotasainteres WHERE vigencia='$vigproy'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$tasam = [];
 			$tasam[0] = $r[14];
 			$tasam[1] = $r[15];
@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$vigproy' AND ingreso='01' AND estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($r[7] <= $fechaactual && $fechaactual <= $r[8]) {
 					$_POST['descuento'] = $r[2];
 					$condes = 1;
@@ -349,14 +349,14 @@ date_default_timezone_set("America/Bogota");
 			//*************cuenta caja
 			$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[0];
 			}
 
 			$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='8' ";
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$consec = $r[0];
 			}
 
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigencia'] = $vigusu;
 			$sqlr = "select *from tesotasainteres where vigencia='$vigproy'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$tasam = [];
 			$tasam[0] = $r[14];
 			$tasam[1] = $r[15];
@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 			//echo $sqlr;
 
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($r[7] <= $fechaactual && $fechaactual <= $r[8]) {
 					$_POST['descuento'] = $r[2];
 					$condes = 1;
@@ -451,7 +451,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['codcat'] != '') {
 			if ($_POST['ord'] == '' && $_POST['tot'] == '') {
 				$sqlr = "SELECT ord,tot FROM tesopredios WHERE cedulacatastral='$_POST[codcat]'";
-				$rowot = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				$rowot = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 				$_POST['ord'] = $rowot[0];
 				$_POST['tot'] = $rowot[1];
 				echo "<script>document.form2.ord.value=$rowot[0];document.form2.tot.value=$rowot[1];</script>";
@@ -462,7 +462,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dvalores'] = [];
 			$sqlr = "SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]' AND ord='$_POST[ord]' AND tot='$_POST[tot]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['catastral'] = $row[0];
 				$_POST['ntercero'] = $row[6];
 				$_POST['tercero'] = $row[5];
@@ -481,7 +481,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['buscav'] = "";
 				$sqlr2 = "select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$vigusu' AND codigocatastral='$row[0]' ";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				while ($row2 = mysqli_fetch_row($res2)) {
+				while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 
 					$_POST['tasa'] = $row2[0];
 					$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
@@ -637,7 +637,7 @@ date_default_timezone_set("America/Bogota");
 							if (!empty($_POST['tipop'])) {
 								$sql = "SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$_POST[vigencia]' GROUP BY codigo,nombre";
 								$result = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_array($result)) {
+								while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 
 									if ($row[0] == $_POST['tipop']) {
 										echo "<option value='$row[0]' SELECTED >$row[1]</option>";
@@ -662,7 +662,7 @@ date_default_timezone_set("America/Bogota");
 										if (!empty($_POST['tipop']) && !empty($_POST['rangos'])) {
 											$sql = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND id_rango=$_POST[rangos]  AND vigencia='$_POST[vigencia]'";
 											$result = mysqli_query($linkbd, $sql);
-											while ($row = mysqli_fetch_array($result)) {
+											while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 
 												if ($row[0] == $_POST['rangos']) {
 													echo "<option value='$row[0]' SELECTED >$row[1]</option>";
@@ -763,24 +763,24 @@ date_default_timezone_set("America/Bogota");
 						AND TB1.codigocatastral = TB2.cedulacatastral
 						ORDER BY TB1.vigencia ASC";
 				$res = mysqli_query($linkbd, $sqlr);
-				$cuentavigencias = mysqli_num_rows($res);
+				$cuentavigencias = ($res ? mysqli_num_rows($res) : 0);
 				$cv = 0;
 				$xpm = 0;
 				$sq = "select interespredial from tesoparametros ";
 				$result = mysqli_query($linkbd, $sq);
-				$rw = mysqli_fetch_row($result);
+				$rw = ($result ? mysqli_fetch_row($result) : null);
 				$interespredial = $rw[0];
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$totalintereses = 0;
 					$sql = "SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]'";
 					$rst = mysqli_query($linkbd, $sql);
-					if (!mysqli_fetch_row($rst)) {
+					if (!($rst ? mysqli_fetch_row($rst) : null)) {
 						$banderapre++;
 						$otros = 0;
 						$sqlr2 = "select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' ";
 
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						$base = $r[2];
 
 						$valorperiodo = $base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * ($_POST['deduccion'] / 100);
@@ -792,7 +792,7 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['aplicapredial'] == 'S') {
 							$sqlrp = "select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$_POST[codcat]' and vigencia=" . ($r[0] - 1) . " ";
 							$respr = mysqli_query($linkbd, $sqlrp);
-							$rowpr = mysqli_fetch_row($respr);
+							$rowpr = ($respr ? mysqli_fetch_row($respr) : null);
 							$baseant = 0;
 							$estant = $rowpr[3];
 							$baseant = $rowpr[2] + 0;
@@ -801,7 +801,7 @@ date_default_timezone_set("America/Bogota");
 							if ($estant == 'S') {
 								$sqlrav = "select distinct tesoliquidapredial_det.predial,tesoliquidapredial_det.avaluo from tesoliquidapredial_det,tesoliquidapredial where tesoliquidapredial_det.idpredial=tesoliquidapredial.idpredial and tesoliquidapredial.codigocatastral='$_POST[codcat]' and tesoliquidapredial.estado='P' AND tesoliquidapredial_det.vigliquidada='" . ($r[0] - 1) . "'";
 								$resav = mysqli_query($linkbd, $sqlrav);
-								while ($rowav = mysqli_fetch_row($resav)) {
+								while ($rowav = ($resav ? mysqli_fetch_row($resav) : null)) {
 									if ($predialant < ($rowav[0] * 2)) {
 										$baseant = $rowav[1] + 0;
 										$predialant = $rowav[0] + 0;
@@ -861,7 +861,7 @@ date_default_timezone_set("America/Bogota");
 								{
 									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd = mysqli_query($linkbd, $sqlrfd);
-									$rowfd = mysqli_fetch_row($resfd);
+									$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
@@ -916,7 +916,7 @@ date_default_timezone_set("America/Bogota");
 								{
 									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd=mysqli_query($linkbd, $sqlrfd);
-									$rowfd=mysqli_fetch_row($resfd);
+									$rowfd=($resfd ? mysqli_fetch_row($resfd) : null);
 									if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 									elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 									elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
@@ -968,7 +968,7 @@ date_default_timezone_set("America/Bogota");
 							{
 								$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 								$resfd = mysqli_query($linkbd, $sqlrfd);
-								$rowfd = mysqli_fetch_row($resfd);
+								$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 								if ($rowfd[24] != "0000-00-00") {
 									$ulfedes01 = $rowfd[24];
 								} elseif ($rowfd[22] != "0000-00-00") {
@@ -1028,7 +1028,7 @@ date_default_timezone_set("America/Bogota");
 							{
 								$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 								$resfd = mysqli_query($linkbd, $sqlrfd);
-								$rowfd = mysqli_fetch_row($resfd);
+								$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 								if ($rowfd[24] != "0000-00-00") {
 									$ulfedes01 = $rowfd[24];
 								} elseif ($rowfd[22] != "0000-00-00") {
@@ -1076,7 +1076,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr2 = "select *from tesoingresos_predial_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and modulo='4' and  estado='S')";
 						//echo $sqlr2."<br>";
 						$res3 = mysqli_query($linkbd, $sqlr2);
-						while ($r3 = mysqli_fetch_row($res3)) {
+						while ($r3 = ($res3 ? mysqli_fetch_row($res3) : null)) {
 							if ($r3[5] > 0 && $r3[5] < 100) {
 								if ($r3[2] == '26') {
 									$tasa_bomberil = 0;
@@ -1108,13 +1108,13 @@ date_default_timezone_set("America/Bogota");
 										//Se consultan los interes de la vigencia por mes
 										$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '" . $vigcal . "'";
 										$resinteres = mysqli_query($linkbd, $sqlintereses);
-										$rowinteres = mysqli_fetch_row($resinteres);
+										$rowinteres = ($resinteres ? mysqli_fetch_row($resinteres) : null);
 										$x1 = 3;
 										for ($i = 1; $i <= $y1; $i++) {
 											if ($interespredial != 'inicioanio') {
 												$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 												$resfd = mysqli_query($linkbd, $sqlrfd);
-												$rowfd = mysqli_fetch_row($resfd);
+												$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 												if ($rowfd[24] != "0000-00-00") {
 													$ulfedes01 = $rowfd[24];
 												} elseif ($rowfd[22] != "0000-00-00") {
@@ -1143,7 +1143,7 @@ date_default_timezone_set("America/Bogota");
 											if ($interespredial != 'inicioanio') {
 												$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 												$resfd = mysqli_query($linkbd, $sqlrfd);
-												$rowfd = mysqli_fetch_assoc($resfd);
+												$rowfd = ($resfd ? mysqli_fetch_assoc($resfd) : null);
 												if ($rowfd['fechafin4'] != "0000-00-00") {
 													$ulfedes01 = $rowfd['fechafin4'];
 												} elseif ($rowfd['fechafin5'] != "0000-00-00") {
@@ -1234,13 +1234,13 @@ date_default_timezone_set("America/Bogota");
 									for ($j = 0; $j <= $vig; $j++) {
 										$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '" . $vigcal . "'";
 										$resinteres = mysqli_query($linkbd, $sqlintereses);
-										$rowinteres = mysqli_fetch_row($resinteres);
+										$rowinteres = ($resinteres ? mysqli_fetch_row($resinteres) : null);
 										$x1 = 3;
 										for ($i = 1; $i <= $y1; $i++) {
 											if ($interespredial != 'inicioanio') {
 												$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 												$resfd = mysqli_query($linkbd, $sqlrfd);
-												$rowfd = mysqli_fetch_row($resfd);
+												$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 												if ($rowfd[24] != "0000-00-00") {
 													$ulfedes01 = $rowfd[24];
 												} elseif ($rowfd[22] != "0000-00-00") {
@@ -1346,13 +1346,13 @@ date_default_timezone_set("America/Bogota");
 						for ($j = 0; $j <= $vig; $j++) {
 							$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '" . $vigcal . "'";
 							$resinteres = mysqli_query($linkbd, $sqlintereses);
-							$rowinteres = mysqli_fetch_row($resinteres);
+							$rowinteres = ($resinteres ? mysqli_fetch_row($resinteres) : null);
 							$x1 = 3;
 							for ($i = 1; $i <= $y1; $i++) {
 								if ($interespredial != 'inicioanio') {
 									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd = mysqli_query($linkbd, $sqlrfd);
-									$rowfd = mysqli_fetch_row($resfd);
+									$rowfd = ($resfd ? mysqli_fetch_row($resfd) : null);
 									if ($rowfd[24] != "0000-00-00") {
 										$ulfedes01 = $rowfd[24];
 									} elseif ($rowfd[22] != "0000-00-00") {

@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -235,7 +235,7 @@ ini_set('max_execution_time', 3600);
 		}
 		$sqlr = "select max(id_exo) from exogena_cab";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['idexo'] = $row[0] + 1;
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
@@ -269,7 +269,7 @@ ini_set('max_execution_time', 3600);
 						<?php
 						$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['vigencias']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
@@ -335,7 +335,7 @@ ini_set('max_execution_time', 3600);
 				//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 				$query = "SELECT conta_pago FROM tesoparametros";
 				$resultado = mysqli_query($linkbd, $query);
-				$arreglo = mysqli_fetch_row($resultado);
+				$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 				$opcion = $arreglo[0];
 				if ($opcion == '1') {
 					$sqlr = "SELECT * FROM tesoordenpago WHERE tesoordenpago.id_orden>-1 $crit1 $crit2 $crit3 AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND tesoordenpago.estado!='R' AND tesoordenpago.estado!='N' ORDER BY tesoordenpago.id_orden DESC";
@@ -349,13 +349,13 @@ ini_set('max_execution_time', 3600);
 				$sqlr4 = "select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 $crit6 $crit9 $crit12 AND YEAR(tesopagotercerosvigant.fecha)='$_POST[vigencias]' AND and estado='S' order by tesopagotercerosvigant.id_PAGO DESC";
 				//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				//$resp2 = mysql_query($sqlr2,$linkbd);
 				//$ntr2 = mysql_num_rows($resp2);
 				//$resp3 = mysql_query($sqlr3,$linkbd);
 				//$ntr3 = mysql_num_rows($resp3);
 				$resp4 = mysqli_query($linkbd, $sqlr4);
-				$ntr4 = mysqli_num_rows($resp4);
+				$ntr4 = ($resp4 ? mysqli_num_rows($resp4) : 0);
 				$con = 0;
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv";
 				$namearch2 = "archivos/fmt1001_" . $_POST['vigencias'] . ".csv";
@@ -384,18 +384,18 @@ ini_set('max_execution_time', 3600);
 				//echo "nr:".$nr;
 				$iter = 'zebra11';
 				$iter2 = 'zebra22';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($opcion == 1) {
 						$ntr = buscatercero($row[6]);
 						//**busca retenciones en la fuente ***
 						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
-						$rowret = mysqli_fetch_row($respret);
+						$rowret = ($respret ? mysqli_fetch_row($respret) : null);
 						$valret = 0;
 						$valret += $rowret[0];
 						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
-						$rowret = mysqli_fetch_row($respret);
+						$rowret = ($respret ? mysqli_fetch_row($respret) : null);
 						$valretiva = 0;
 						$valretiva += $rowret[0];
 						//***
@@ -424,12 +424,12 @@ ini_set('max_execution_time', 3600);
 						//**busca retenciones en la fuente ***
 						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
-						$rowret = mysqli_fetch_row($respret);
+						$rowret = ($respret ? mysqli_fetch_row($respret) : null);
 						$valret = 0;
 						$valret += $rowret[0];
 						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
-						$rowret = mysqli_fetch_row($respret);
+						$rowret = ($respret ? mysqli_fetch_row($respret) : null);
 						$valretiva = 0;
 						$valretiva += $rowret[0];
 						//***
@@ -534,7 +534,7 @@ ini_set('max_execution_time', 3600);
   						fputs($Descriptor1,$row3[0].";".$row3[0].";".$row3[1].";".$ntr.";".$row3[10].";".$row3[3].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row3[5],2,".","").";".strtoupper("PAGO TERCEROS".$row3[7]).";".strtoupper($row3[9])."\r\n");
 					}*/
 				$valreteiva = 0;
-				while ($row4 = mysqli_fetch_row($resp4)) {
+				while ($row4 = ($resp4 ? mysqli_fetch_row($resp4) : null)) {
 					$ntr = buscatercero($row4[1]);
 					echo "
 						<tr class='$iter'>
@@ -579,10 +579,10 @@ ini_set('max_execution_time', 3600);
 						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
 						$sqlr = "select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlrt = "select *from terceros where cedulanit=$row[1]";
 							$rest = mysqli_query($linkbd, $sqlrt);
-							$rowt = mysqli_fetch_row($rest);
+							$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 							fputs($Descriptor2, $row[0] . ";" . $rowt[11] . ";" . $rowt[12] . ";" . $rowt[13] . ";" . $rowt[3] . ";" . $rowt[4] . ";" . $rowt[1] . ";" . $rowt[2] . ";" . $rowt[5] . ";" . $rowt[6] . ";" . $rowt[14] . ";" . $rowt[15] . ";169;0;" . $row[2] . ";0;0;" . $row[3] . ";0;" . $row[4] . ";0;0;0;0\r\n");
 							//fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
 							//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "

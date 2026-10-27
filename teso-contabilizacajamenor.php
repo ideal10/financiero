@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_V7 = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd_V7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "2") {
 			$sqlrCajaMenor = "select cuentacajamenor from tesoparametros";
 			$resCajaMenor = mysqli_query($linkbd_V7, $sqlrCajaMenor);
-			$rowCajaMenor = mysqli_fetch_row($resCajaMenor);
+			$rowCajaMenor = ($resCajaMenor ? mysqli_fetch_row($resCajaMenor) : null);
 
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

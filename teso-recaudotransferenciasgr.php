@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 		$fec = date("d/m/Y");
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[0];
 		}
 		$fec = date("d/m/Y");
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select max(id_recaudo) from tesorecaudotransferenciasgr ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 		$consec += 1;
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dvalores'] = [];
 			$sqlr = "SELECT ingreso, valor FROM tesorecaudotransferenciasgr_det WHERE id_recaudo='$_POST[ncomp]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dcoding'][] = $row[0];
 				$_POST['dncoding'][] = buscaingreso($row[0]);
 				$_POST['dvalores'][] = $row[1];
@@ -336,11 +336,11 @@ date_default_timezone_set("America/Bogota");
 						$user = $_SESSION['cedulausu'];
 						$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 						$res = mysqli_query($linkbd, $sql);
-						$num = mysqli_num_rows($res);
+						$num = ($res ? mysqli_num_rows($res) : 0);
 						if ($num == 1) {
 							$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=3 AND (id='1' OR id='3')";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 									echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 								} else {
@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PIC' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ($row[1] == $_POST['banco']) {
 											$_POST['nbanco'] = $row[4];
 											$_POST['ter'] = $row[5];
@@ -442,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 										<?php
 										$sqlr = "select * from centrocosto where estado='S'";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											if ($row[0] == $_POST['cc']) {
 												echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 											} else {
@@ -494,7 +494,7 @@ date_default_timezone_set("America/Bogota");
 										<?php
 										$sqlr = "SELECT * FROM tesoretenciones as cab, tesoretenciones_det as det WHERE cab.estado='S' AND det.destino = '$_POST[tiporet]' AND cab.terceros='1' AND cab.codigo=det.codigo ORDER BY cab.codigo ASC";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											if ("$row[0]" == $_POST['retencion']) {
 												echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 												$_POST['porcentaje'] = $row[5];
@@ -728,13 +728,13 @@ date_default_timezone_set("America/Bogota");
 			if ($bloq >= 1) {
 				$sqlblfecha = "SELECT fecha FROM tesorecaudotransferenciasgr WHERE tipo_mov = '101' AND estado = 'S' ORDER BY id_recaudo DESC LIMIT 1";
 				$resblfecha = mysqli_query($linkbd, $sqlblfecha);
-				$rowblfecha = mysqli_fetch_row($resblfecha);
+				$rowblfecha = ($resblfecha ? mysqli_fetch_row($resblfecha) : null);
 				$fechamin = date('Ymd', strtotime($rowblfecha[0]));
 				if ((int)$fechamax >= (int)$fechamin) {
 					if ($_POST['tipomovimiento'] == '101') {
 						$sqlr = "select count(*) from tesorecaudotransferenciasgr where id_recaudo=$_POST[idcomp]";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 							$numerorecaudos = $r[0];
 						}
 						if ($numerorecaudos == 0) {
@@ -759,19 +759,19 @@ date_default_timezone_set("America/Bogota");
 							for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 								$dd = $_POST['ddescuentos'][$x];
 								$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "'";
-								$rowdes = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+								$rowdes = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 
 								$sq = "SELECT cuenta from conceptoscontables_det where codigo='$rowdes[3]' and modulo='4' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-								$ro = mysqli_fetch_row(mysqli_query($linkbd, $sq));
+								$ro = (($__q = mysqli_query($linkbd, $sq)) ? mysqli_fetch_row($__q) : null);
 
 								$sq2 = "SELECT cuenta from conceptoscontables_det where codigo='$rowdes[9]' and modulo='4' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-								$ro2 = mysqli_fetch_row(mysqli_query($linkbd, $sq2));
+								$ro2 = (($__q = mysqli_query($linkbd, $sq2)) ? mysqli_fetch_row($__q) : null);
 
 								$sq3 = "SELECT concepto FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][0] . "' ORDER BY vigencia DESC LIMIT 1";
-								$ro3 = mysqli_fetch_row(mysqli_query($linkbd, $sq3));
+								$ro3 = (($__q = mysqli_query($linkbd, $sq3)) ? mysqli_fetch_row($__q) : null);
 
 								$sq4 = "SELECT cuenta from conceptoscontables_det where codigo='$ro3[0]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' and debito = 'S' order by fechainicial asc";
-								$ro4 = mysqli_fetch_row(mysqli_query($linkbd, $sq4));
+								$ro4 = (($__q = mysqli_query($linkbd, $sq4)) ? mysqli_fetch_row($__q) : null);
 
 								$banco = $_POST['banco'];
 								$fuenteRecurso = $_POST['cuentaMedioPago'];
@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 								} else {
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 									$resi = mysqli_query($linkbd, $sqlri);
-									while ($rowi = mysqli_fetch_row($resi)) {
+									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										$vi = $_POST['dvalores'][$x];
 									}
 								}
@@ -849,7 +849,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp='46' AND numerotipo='" . $_POST['ncomp'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 " . $_POST['ncomp'] . "','" . $row[2] . "','" . $row[3] . "' ,'" . $row[4] . "' , 'Reversion " . $row[5] . "',''," . $row[8] . "," . $row[7] . ",'2' ,'" . ".$row[10]." . "')";
 							mysqli_query($linkbd, $sqlr);
 						}

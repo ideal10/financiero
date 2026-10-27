@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -541,7 +541,7 @@ $cont=$cont+1;
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						// echo "C".count($_POST[dbancos]); 
+						// echo "C".count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); 
 						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							echo "<tr><td class='saludo2'><input name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "' type='text' size='40'></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST['dconsig'][$x] . "' type='text' ></td><td class='saludo2'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dbancos[]' value='" . $_POST['dbancos'][$x] . "' type='hidden' ><input name='dcts[]' value='" . $_POST['dcts'][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST['dcbs'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dccs2[]' value='" . $_POST['dccs2'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dcts2[]' value='" . $_POST['dcts2'][$x] . "' type='hidden' ><input name='dnbancos2[]' value='" . $_POST['dnbancos2'][$x] . "' type='hidden' ><input name='dbancos2[]' value='" . $_POST['dbancos2'][$x] . "' type='hidden' ><input name='dcbs2[]' value='" . $_POST['dcbs2'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];

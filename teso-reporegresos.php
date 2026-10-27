@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -241,13 +241,13 @@ date_default_timezone_set("America/Bogota");
 						$sqlr4 = "select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 " . $crit6 . $crit9 . $crit12 . " AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagotercerosvigant.id_PAGO DESC";
 						//echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$resp2 = mysqli_query($linkbd, $sqlr2);
-						$ntr2 = mysqli_num_rows($resp2);
+						$ntr2 = ($resp2 ? mysqli_num_rows($resp2) : 0);
 						$resp3 = mysqli_query($linkbd, $sqlr3);
-						$ntr3 = mysqli_num_rows($resp3);
+						$ntr3 = ($resp3 ? mysqli_num_rows($resp3) : 0);
 						$resp4 = mysqli_query($linkbd, $sqlr4);
-						$ntr4 = mysqli_num_rows($resp4);
+						$ntr4 = ($resp4 ? mysqli_num_rows($resp4) : 0);
 						$con = 1;
 
 						echo "<table class='inicio' align='center' >
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 						//echo "nr:".$nr;
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ntr = buscatercero($row[11]);
 							echo "<tr class='$iter'>
 									<td >
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = $iter2;
 							$iter2 = $aux;
 						}
-						while ($row2 = mysqli_fetch_row($resp2)) {
+						while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 							$ntr = buscatercero($row2[11]);
 							echo "<tr class='$iter'>
 									<td >
@@ -377,10 +377,10 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = $aux;
 						}
 						if (($crit20 == "") && ($crit21 == "")) {
-							while ($row3 = mysqli_fetch_row($resp3)) {
+							while ($row3 = ($resp3 ? mysqli_fetch_row($resp3) : null)) {
 								$sqlrCB = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$row[2]'";
 								$resCB = mysqli_query($linkbd, $sqlrCB);
-								$rowCB = mysqli_fetch_row($resCB);
+								$rowCB = ($resCB ? mysqli_fetch_row($resCB) : null);
 								$ntr = buscatercero($row3[1]);
 								echo "<tr class='$iter'>
 										<td >
@@ -430,10 +430,10 @@ date_default_timezone_set("America/Bogota");
 								$iter = $iter2;
 								$iter2 = $aux;
 							}
-							while ($row4 = mysqli_fetch_row($resp4)) {
+							while ($row4 = ($resp4 ? mysqli_fetch_row($resp4) : null)) {
 								$sqlrCB = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$row[2]'";
 								$resCB = mysqli_query($linkbd, $sqlrCB);
-								$rowCB = mysqli_fetch_row($resCB);
+								$rowCB = ($resCB ? mysqli_fetch_row($resCB) : null);
 								$ntr = buscatercero($row4[1]);
 								echo "<tr class='$iter'>
 										<td >

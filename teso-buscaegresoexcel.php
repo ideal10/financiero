@@ -4,7 +4,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 
 $linkbd = conectar_v7();
@@ -47,7 +47,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             $sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 ".$crit." ".$crit1." order by tesoordenpago.id_orden desc";
             $resp = mysqli_query($linkbd, $sqlr);
 $i=3;
-while ($row =mysqli_fetch_row($resp))
+while ($row =($resp ? mysqli_fetch_row($resp) : null))
 {
     if($row[13]=='S')
         $est="ACTIVO";
@@ -78,7 +78,7 @@ while ($row =mysqli_fetch_row($resp))
     $i+=1;
 }
 
-/*for( $i=0;$i<count($_POST[iteme]);$i++){
+/*for( $i=0;$i<count(is_array($_POST[iteme] ?? null) ? $_POST[iteme] : []);$i++){
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i+3,$_POST[iteme][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i+3,$_POST[vigenciae][$i]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i+3,$_POST[nrpe][$i]);

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -46,7 +46,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$_POST['numpredial'] = $_GET['idauto'];
 		$sqlrg = "SELECT * FROM tesoautorizapredial WHERE id_auto='$_POST[numpredial]'";
-		$rowg = mysqli_fetch_row(mysqli_query($linkbd, $sqlrg));
+		$rowg = (($__q = mysqli_query($linkbd, $sqlrg)) ? mysqli_fetch_row($__q) : null);
 		$_POST['fecha'] = date('d/m/Y', strtotime($rowg[2]));
 		$_POST['vigencia'] = "";
 		$_POST['fechav'] = date('d/m/Y', strtotime($rowg[3]));
@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
 		$anos = "";
 		$sqlra = "SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$_POST[numpredial]' ORDER BY vigencia";
 		$respa = mysqli_query($linkbd, $sqlra);
-		while ($rowa = mysqli_fetch_row($respa)) {
+		while ($rowa = ($respa ? mysqli_fetch_row($respa) : null)) {
 			$anos = $anos . $rowa[0] . ", ";
 		}
 		$_POST['periodos'] = $anos;
@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['dvalores'] = [];
 		$sqlrq = "SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]' AND ord='$_POST[ordt]' AND tot='$_POST[tot]'";
 		$resq = mysqli_query($linkbd, $sqlrq);
-		while ($rowq = mysqli_fetch_row($resq)) {
+		while ($rowq = ($resq ? mysqli_fetch_row($resq) : null)) {
 			$_POST['catastral'] = $rowq[0];
 			$_POST['ntercero'] = $rowq[6];
 			$_POST['tercero'] = $rowq[5];
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "select * from estratos where estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value=$row[0] ";
 								$i = $row[0];
 								if ($i == $_POST['estrato']) {
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "select * from rangoavaluos where estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value=$row[0] ";
 								$i = $row[0];
 								if ($i == $_POST['rangos']) {

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM tesoprescripciones,tesoprescripciones_det WHERE tesoprescripciones.estado<>'' AND tesoprescripciones.fecha BETWEEN '$fechaf' AND '$fechaf2' AND tesoprescripciones.id = tesoprescripciones_det.id ORDER BY tesoprescripciones.id ASC";
 			//echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteprescripcion.csv";
@@ -216,15 +216,15 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr2 = "SELECT porcentaje FROM tesoingresos_predial_det WHERE codigo='01' AND modulo='4' AND  estado='S' AND concepto='26' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' AND modulo='4' and  estado='S' AND concepto='26')";
 			$res3 = mysqli_query($linkbd, $sqlr2);
-			$r3 = mysqli_fetch_row($res3);
+			$r3 = ($res3 ? mysqli_fetch_row($res3) : null);
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$predial = 0;
 				$bomberil = 0;
 				$total = 0;
 				$sqlrPredialAvaluo = "SELECT tasa, tasa_bomberil FROM tesoprediosavaluos WHERE codigocatastral = '$row[3]' AND vigencia = '$row[6]'";
 				$resPredialAvaluo = mysqli_query($linkbd, $sqlrPredialAvaluo);
-				$rowPredialAvaluo = mysqli_fetch_row($resPredialAvaluo);
+				$rowPredialAvaluo = ($resPredialAvaluo ? mysqli_fetch_row($resPredialAvaluo) : null);
 
 				$predial = $row[7] * $rowPredialAvaluo[0] / 1000;
 
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrDir = "SELECT direccion FROM tesopredios WHERE cedulacatastral = '$row[3]'";
 				$resDir = mysqli_query($linkbd, $sqlrDir);
-				$rowDir = mysqli_fetch_row($resDir);
+				$rowDir = ($resDir ? mysqli_fetch_row($resDir) : null);
 
 				echo "<tr>
 										<td class='$iter'>" . $row[0] . "</td>

@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesorecaudotransferenciasgr where id_recaudo=$_POST[var1]  ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				//********Comprobante contable en 000000000000
 				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=46";
 				// echo $sqlr;
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
 
 				// echo "<div><div>sqlr:".$sqlr."</div></div>";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 
 				echo "<table class='inicio' align='center' >
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'zebra2';
 				$id = $_GET['id'];
 				//echo $id;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$estilo = '';
 					if ($id == $row[0]) {
 						$estilo = 'background-color:yellow';

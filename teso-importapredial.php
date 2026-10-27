@@ -16,7 +16,7 @@ require "validaciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 										if ($cancelainscribe == "C") {
 											$sql = "SELECT 1 from tesopredios WHERE documento='$numerodoc' AND estado='S' AND cedulacatastral='$predio' ";
 											$res = mysqli_query($linkbd, $sql);
-											$numPropietarios = mysqli_num_rows($res);
+											$numPropietarios = ($res ? mysqli_num_rows($res) : 0);
 											if ($numPropietarios > 0) {
 												$sql = "UPDATE tesopredios SET estado='N' WHERE documento='$numerodoc' AND cedulacatastral='$predio' AND estado='S' ";
 												if (mysqli_query($linkbd, $sql)) {
@@ -229,8 +229,8 @@ date_default_timezone_set("America/Bogota");
 										} else {
 											$sql = "SELECT documento from tesopredios WHERE estado='N' AND cedulacatastral='$predio' ";
 											$res = mysqli_query($linkbd, $sql);
-											$numPropietarios = mysqli_num_rows($res);
-											$row = mysqli_fetch_row($res);
+											$numPropietarios = ($res ? mysqli_num_rows($res) : 0);
+											$row = ($res ? mysqli_fetch_row($res) : null);
 
 											if ($numPropietarios > 0) {
 												$sql = "UPDATE tesopredios SET documento='$numerodoc',nombrepropietario='$nombre',estado='S' WHERE documento='" . $row[0] . "' AND cedulacatastral='$predio' ";
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT 1 FROM tesopredios WHERE cedulacatastral='$predio' AND documento='$numerodoc' AND estado='S' ";
 										$res = mysqli_query($linkbd, $sql);
-										$numPredios = mysqli_num_rows($res);
+										$numPredios = ($res ? mysqli_num_rows($res) : 0);
 										if ($numPredios == 0) {
 											$sql = "INSERT INTO tesopredios (cedulacatastral,ord,tot,e,d,documento,nombrepropietario,direccion,ha,met2,areacon,avaluo,vigencia,estado) VALUES ('$predio','$numeroorden','$totalregistros','','C','$numerodoc','$nombre','$direccion','$ha','$met2','$areaconst','$avaluo','$vigencia','S')";
 											if (mysqli_query($linkbd, $sql)) {
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 											$val = (int)(str_replace(".", "", $arregloDecretoVal[0]));
 											$sql = "SELECT 1 FROM tesoprediosavaluos WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
 											$res = mysqli_query($linkbd, $sql);
-											$numPredios = mysqli_num_rows($res);
+											$numPredios = ($res ? mysqli_num_rows($res) : 0);
 											if ($numPredios > 0) {
 												$sql = "UPDATE tesoprediosavaluos SET avaluo='$val' WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
 												if (mysqli_query($linkbd, $sql)) {
@@ -329,11 +329,11 @@ date_default_timezone_set("America/Bogota");
 											} else {
 												$sql = "SELECT MAX(vigencia) FROM tesopredios WHERE cedulacatastral='$predio'";
 												$resvig = mysqli_query($linkbd, $sql);
-												$rowvig = mysqli_fetch_row($resvig);
+												$rowvig = ($resvig ? mysqli_fetch_row($resvig) : null);
 
 												$sql = "SELECT ha,met2,areacon FROM tesopredios WHERE cedulacatastral='$predio' AND vigencia='" . $rowvig[0] . "' LIMIT 1 ";
 												$resh = mysqli_query($linkbd, $sql);
-												$rowh = mysqli_fetch_row($resh);
+												$rowh = ($resh ? mysqli_fetch_row($resh) : null);
 												$sql = "INSERT INTO tesoprediosavaluos(vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) VALUES ('$ano','$predio','$val','N','S','$totalregistros','$numeroorden','" . $rowh[0] . "','" . $rowh[1] . "','" . $rowh[2] . "','-1')";
 												if (mysqli_query($linkbd, $sql)) {
 													echo "SE HA INSERTADO EL PREDIO POR DECRETO CON CODIGO $predio A NOMBRE DEL SEÑOR(A) $nombre CON VIGENCIA $ano </br>";
@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 											$val = (int)(str_replace(".", "", $arregloDecretoVal[0]));
 											$sql = "SELECT 1 FROM tesoprediosavaluos WHERE codigocatastral='$predio' AND vigencia='$ano' AND pago='N' ";
 											$res = mysqli_query($linkbd, $sql);
-											$numPredios = mysqli_num_rows($res);
+											$numPredios = ($res ? mysqli_num_rows($res) : 0);
 											if ($numPredios > 0) {
 												$sql = "UPDATE tesoprediosavaluos SET avaluo='$val' WHERE codigocatastral='$predio' AND vigencia='$ano' ";
 												if (mysqli_query($linkbd, $sql)) {
@@ -359,11 +359,11 @@ date_default_timezone_set("America/Bogota");
 											} else {
 												$sql = "SELECT MAX(vigencia) FROM tesopredios WHERE cedulacatastral='$predio'";
 												$resvig = mysqli_query($linkbd, $sql);
-												$rowvig = mysqli_fetch_row($resvig);
+												$rowvig = ($resvig ? mysqli_fetch_row($resvig) : null);
 
 												$sql = "SELECT ha,met2,areacon FROM tesopredios WHERE cedulacatastral='$predio' AND vigencia='" . $rowvig[0] . "' LIMIT 1 ";
 												$resh = mysqli_query($linkbd, $sql);
-												$rowh = mysqli_fetch_row($resh);
+												$rowh = ($resh ? mysqli_fetch_row($resh) : null);
 
 												$sql = "INSERT INTO tesoprediosavaluos(vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) VALUES ('$ano','$predio','$val','N','S','$totalregistros','$numeroorden','" . $rowh[0] . "','" . $rowh[1] . "','" . $rowh[2] . "','-1')";
 												if (mysqli_query($linkbd, $sql)) {

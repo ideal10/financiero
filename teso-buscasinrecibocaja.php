@@ -5,7 +5,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "select * from tesosinreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				//********Comprobante contable en 000000000000
 				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
 				mysqli_query($linkbd, $sqlr);
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "select * from pptosinrecibocajappto where idrecibo=$row[0]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
 					mysqli_query($linkbd, $sqlr);
 				}
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$_POST['numtop'] = $ntr;
 
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 				</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 				<table class='inicio'>
 					<tr>
@@ -322,14 +322,14 @@ date_default_timezone_set("America/Bogota");
 				</table>";
 			} else {
 
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos encontrados: $ntr2'</script>";
 
 					$sqlr1 = "select * from tesosinrecaudos where id_recaudo='" . $row[4] . "'";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
-					$rowt = mysqli_fetch_row($resp1);
+					$rowt = ($resp1 ? mysqli_fetch_row($resp1) : null);
 					//echo $sqlr1."<br>";
 					//echo $rowt[4];
 

@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $sqlr = "SELECT * FROM meci_reportepersonalizado WHERE sist_cod='4' ORDER BY id_reporte";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             if ($row[0] == $_POST['report']) {
                                 echo "<option value='$row[0]' SELECTED>$row[4]</option>";
                                 $sqlReporte = $row[5];
@@ -286,7 +286,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'saludo1b';
                     $iter2 = 'saludo2b';
                     $filas = 1;
-                    while ($row = mysqli_fetch_row($result)) {
+                    while ($row = ($result ? mysqli_fetch_row($result) : null)) {
                         echo "<tr class='$iter' style='$stilo; $stado; cursor: hand' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>";
                         $x = 0;
                         while ($x < $cantColum) {
