@@ -1793,7 +1793,7 @@
 						"nombre"=>"Reconocimiento Predial",
 						"comando"=>"TFN",
 						"orden"=>17,
-						"estado"=>0,
+						"estado"=>1,
 						"ruta"=>"teso-reconocimientoPredial",
 					],
 					[
