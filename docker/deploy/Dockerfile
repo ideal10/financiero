@@ -24,35 +24,28 @@ RUN apk add --no-cache nodejs npm
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM php:8.5-apache
+FROM dunglas/frankenphp:1.13-php8.5-trixie
 
 WORKDIR /var/www/html
 
-ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=America/Bogota
+ENV TZ=America/Bogota
 
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
-# Build-only -dev packages are purged afterwards; the shared libraries the
-# compiled extensions link against are found with ldd and kept (the same
-# approach as the official php images), so no runtime package names (which
-# change between Debian releases) are hardcoded.
-RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates \
-    && savedAptMark="$(apt-mark showmanual)" \
-    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) zip gd intl mysqli pdo_mysql \
-    && apt-mark auto '.*' > /dev/null \
-    && apt-mark manual $savedAptMark > /dev/null \
-    && find /usr/local/lib/php/extensions -type f -name '*.so' -exec ldd '{}' ';' \
-        | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
-        | sort -u | xargs -r dpkg-query --search | cut -d: -f1 | sort -u | xargs -r apt-mark manual \
-    && apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false \
+# The pages call setlocale(LC_ALL, 'es_ES') with the bare name, which Debian
+# only generates as ISO-8859-1. Define it with UTF-8 (the pages' encoding)
+# instead: FrankenPHP threads share one process-wide locale, and a Latin-1
+# LC_CTYPE would reclassify UTF-8 bytes for ctype_*() and non-/u regexes in
+# concurrent requests too.
+RUN apt-get update && apt-get install -y --no-install-recommends locales \
+    && localedef -i es_ES -f UTF-8 es_ES \
     && rm -rf /var/lib/apt/lists/*
 
-RUN a2enmod rewrite \
-    && sed -i "s|AllowOverride None|AllowOverride All|" /etc/apache2/apache2.conf
+# install-php-extensions purges its build dependencies and keeps only the
+# runtime libraries the extensions link against.
+RUN install-php-extensions zip gd intl mysqli pdo_mysql
 
+COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/deploy/php.ini /usr/local/etc/php/conf.d/99-financiero.ini
 
 COPY . .
@@ -65,8 +58,15 @@ RUN mkdir -p archivos barras balances files informacion logs \
     && chown -R www-data:www-data archivos barras balances files informacion logs \
     && chmod -R 775 archivos barras balances files informacion logs
 
+# Run as www-data, as Apache's PHP did; the capability lets it still bind
+# port 80, and Caddy keeps its state under /data and /config.
+RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
+    && chown -R www-data:www-data /data/caddy /config/caddy
+
 COPY docker/deploy/entrypoints/ /entrypoints/
 RUN chmod +x /entrypoints/*.sh
+
+USER www-data
 
 EXPOSE 80
 
