@@ -19,11 +19,11 @@ services:
             DB_DATABASE: '${DB_DATABASE:-financiero}'
             DB_USERNAME: '${DB_USERNAME:-financiero}'
             DB_PASSWORD: '${DB_PASSWORD:-financiero}'
-            # Dev-only simplification: the tenant registry
-            # (App\CentralDatabase) lives in the same database.
+            # Tenant registry (App\CentralDatabase), a separate database on
+            # the same server; created by docker/dev/initdb/01-central.sh.
             CENTRAL_DB_HOST: db
             CENTRAL_DB_PORT: '3306'
-            CENTRAL_DB_DATABASE: '${DB_DATABASE:-financiero}'
+            CENTRAL_DB_DATABASE: '${CENTRAL_DB_DATABASE:-financiero_central}'
             CENTRAL_DB_USERNAME: '${DB_USERNAME:-financiero}'
             CENTRAL_DB_PASSWORD: '${DB_PASSWORD:-financiero}'
         extra_hosts:
@@ -44,8 +44,10 @@ services:
             MARIADB_USER: '${DB_USERNAME:-financiero}'
             MARIADB_PASSWORD: '${DB_PASSWORD:-financiero}'
             MARIADB_ROOT_PASSWORD: '${DB_PASSWORD:-financiero}'
+            CENTRAL_DB_DATABASE: '${CENTRAL_DB_DATABASE:-financiero_central}'
         volumes:
             - 'financiero-dev-db:/var/lib/mysql'
+            - './docker/dev/initdb:/docker-entrypoint-initdb.d:ro'
         healthcheck:
             test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
             retries: 3
