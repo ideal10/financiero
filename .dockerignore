@@ -1,0 +1,41 @@
+# Keeps a local `docker build` close to CI's clean checkout: no secrets,
+# server-local config, host dependencies or runtime data in the image.
+# Unlike .gitignore this must never match a tracked file (imagenes/ and
+# comun.inc are tracked despite .gitignore), or the image would lose it.
+
+# VCS, CI and editor state
+.git
+.github
+.idea
+.vscode
+.fleet
+.remember
+*.orig
+*.rej
+
+# Secrets and per-server config: the image reads DB_* from the environment.
+.env
+.env.*
+zxy.inc.php
+Librerias/core/bases/zxy*.inc.php
+inizxy.txt
+
+# Rebuilt by the vendor stage (copying the host's dev dependencies would
+# leak them into the --no-dev autoloader).
+vendor
+node_modules
+
+# Runtime data (recreated empty by the Dockerfile)
+archivos
+balances
+barras
+files
+logs
+informacion/*
+!informacion/listacamposnuevos.xlsx
+
+# Dev-only tooling (docker/dev stays: the dev image builds from this context)
+compose.yaml
+tests
+.phpunit.cache
+phpunit.xml.dist
