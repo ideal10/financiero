@@ -303,25 +303,36 @@
 				['x' => 115, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
 			];
 
-			if($intTipoEgreso == 1){
-				$arrFinal[] = [ 
-					"nombre" => $arrData['nombre_tercero'],
-					"documento"=> $arrData['tercero'],
-					'x' => 115, 
-					'y' => 240, 
-					'titulo' =>'Firma', 
-					'cc' => true
-				];
+			$coincidencias = array_filter($arrFirmas, function($item) {
+				return isset($item['documento']) && strpos((string)$item['documento'], '1124191526') !== false;
+			});
 
-				$bloques = [
-					['x' => 60, 'y' => 200, 'titulo' => 'Firma', 'cc' => false], // Bloque 1 sin CC/NIT
-					['x' => 10, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
-				];
+			if($intTipoEgreso == 1){
+				if(empty($coincidencias)){
+					$arrFinal[] = [ 
+						"nombre" => $arrData['nombre_tercero'],
+						"documento"=> $arrData['tercero'],
+						'x' => 115, 
+						'y' => 240, 
+						'titulo' =>'Firma', 
+						'cc' => true
+					];
+					$bloques = [
+						['x' => 60, 'y' => 200, 'titulo' => 'Firma', 'cc' => false], // Bloque 1 sin CC/NIT
+						['x' => 10, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
+					];
+				}else{
+					$bloques = [
+						['x' => 20, 'y' => 240, 'titulo' => 'Firma', 'cc' => false], // Bloque 1 sin CC/NIT
+						['x' => 110, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
+					];
+				}
 			}
+
 
 			foreach ($arrFirmas as $index => $firma) {
 				if($firma['nombre']!="BENEFICIARIO"){
-					$bloque = $bloques[$index]; 
+					$bloque = $bloques[$index];
 					if(!isset($arrFinal[$firma['cargo']])){
 						$arrFinal[$firma['cargo']] = [ 
 							"nombre" => $firma['nombre'],
