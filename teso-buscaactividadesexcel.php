@@ -7,7 +7,7 @@
 
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();
@@ -46,7 +46,7 @@
 	$estado="";
 	$sqlr="select *from codigosciiu where codigosciiu.porcentaje<>'' order by codigosciiu.codigo";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp)) {
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) {
 		$objPHPExcel->getActiveSheet()->setCellValue([1, $i], $row[0]);
 		$objPHPExcel->getActiveSheet()->setCellValue([2, $i], mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1'));
 		$objPHPExcel->getActiveSheet()->setCellValue([3, $i], $row[2]);

@@ -2,7 +2,7 @@
 require"comun.inc";
 require"funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -364,7 +364,7 @@ $nreg=$row[0];
 						   {
 								$valorp=$_POST['devalores'][$y];
 								//***buscar retenciones
-							//	echo "<br>c:".count($_POST[ddescuentos]);																
+							//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 							 //INCLUYE EL CHEQUE
 	 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$valorp.",'1' ,'".$vigusu."')";					
 							mysql_query($sqlr,$linkbd);
@@ -418,7 +418,7 @@ $nreg=$row[0];
 						   {
 								$valorp=$_POST['devalores'][$y];
 								//***buscar retenciones
-							//	echo "<br>c:".count($_POST[ddescuentos]);																
+							//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 							 //INCLUYE EL CHEQUE
 	 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$vnom.",'1' ,'".$vigusu."')";					
 							mysql_query($sqlr,$linkbd);
@@ -453,7 +453,7 @@ $nreg=$row[0];
 						   {
 								$valorp=$_POST['devalores'][$y];
 								//***buscar retenciones
-							//	echo "<br>c:".count($_POST[ddescuentos]);																
+							//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 							 //INCLUYE EL CHEQUE
 	 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$vauxali.",'1' ,'".$vigusu."')";					
 							mysql_query($sqlr,$linkbd);
@@ -487,7 +487,7 @@ $nreg=$row[0];
 						   {
 								$valorp=$_POST['devalores'][$y];
 								//***buscar retenciones
-							//	echo "<br>c:".count($_POST[ddescuentos]);																
+							//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 							 //INCLUYE EL CHEQUE
 	 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."' ,'".$_POST['deccs'][$y]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$auxtra.",'1' ,'".$vigusu."')";					
 							mysql_query($sqlr,$linkbd);
