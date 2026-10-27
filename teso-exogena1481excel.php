@@ -7,7 +7,7 @@
 	
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -26,16 +26,16 @@
 	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=3;
-	while ($row = mysqli_fetch_row($res)) 
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) 
 	{
 		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio,telefono,celular,email FROM terceros WHERE cedulanit='$row[0]'";
 		$rest=mysqli_query($linkbd, $sqlrt);
-		$rowt = mysqli_fetch_row($rest);
+		$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 		if($rowt[11] != ''){$telefono = $rowt[10];}
 		else {$telefono = $rowt[9];}
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysqli_query($linkbd, $sqlrf);
-		$rowf = mysqli_fetch_row($resf);
+		$rowf = ($resf ? mysqli_fetch_row($resf) : null);
 		$filbor="A".$xy.":X".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)

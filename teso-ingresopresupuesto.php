@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -350,7 +350,7 @@ session_start();
 					?>
 					<input type='hidden' name='elimina' id='elimina'>
 					<?php
-					// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
+					// echo "<TR><TD>t :".count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : [])."</TD></TR>";
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
 							<tr>
