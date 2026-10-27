@@ -1801,7 +1801,7 @@
 						"nombre"=>"Reconocimiento de Liquidaciones Predial",
 						"comando"=>"TFN",
 						"orden"=>18,
-						"estado"=>0,
+						"estado"=>1,
 						"ruta"=>"reconocimiento",
 					],
 					[
