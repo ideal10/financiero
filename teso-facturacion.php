@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -702,7 +702,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				{
 					global $linkbd;
 					$objunserializado = unserialize($_POST['serializados'][$ind]);
-					for ($i = 0; $i < count($objunserializado); $i++) {
+					for ($i = 0; $i < count(is_array($objunserializado ?? null) ? $objunserializado : []); $i++) {
 
 						$codcatastral = $objunserializado[$i]["catastro"];
 						$predial = $objunserializado[$i]["predial"];

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						/* $sqlr="SELECT * FROM tesoegresos WHERE id_egreso = ".$_POST['var1']." AND tipo_mov = '201' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								$row=mysqli_fetch_row($resp);
+								$row=($resp ? mysqli_fetch_row($resp) : null);
 								$op=$row[2];
 								$vpa=$row[7];
 								//********Comprobante contable en 000000000000
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 AND tipo_mov = '201' AND estado='S'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
 					if ($_POST['numres'] != "-1") {
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[11]);
 						if ($gidcta != "") {
 							if ($gidcta == $row[0]) {
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 					/* if($_POST['oculto']==2){
 								$sqlr="select * from tesoegresos where id_egreso=$_POST[var1] and tipo_mov='201' ";
 								$resp = mysqli_query($linkbd,$sqlr);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 								$op = $row[2];
 								$vpa = $row[7];
 								//********Comprobante contable en 000000000000
@@ -432,7 +432,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoegresos,tesoegresos_banco WHERE tesoegresos.id_egreso>-1 AND tesoegresos_banco.id_egreso = tesoegresos.id_egreso $crit1 $crit2 AND tesoegresos.tipo_mov = '201'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
 					if ($_POST['numres'] != "-1") {
@@ -521,7 +521,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[6]);
 						if ($gidcta != "") {
 							if ($gidcta == $row[0]) {

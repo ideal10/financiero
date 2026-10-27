@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlb = "SELECT * from tesoacuerdo where consecutivo='$_POST[numero]' and vigencia='$fecha[3]' AND estado <> 'N'";
 		$resb = mysqli_query($linkbd, $sqlb);
-		if (mysqli_num_rows($resb) != 0) {
+		if (($resb ? mysqli_num_rows($resb) : 0) != 0) {
 			echo "<script>despliegamodalm('visible','2','El Numero de Acuerdo YA EXISTE');</script>";
 		} else {
 			$nr = "1";

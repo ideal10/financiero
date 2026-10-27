@@ -107,7 +107,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT * FROM tesotraslados WHERE estado <> '' $crit2 ORDER BY id_trasladocab DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "
 						<table class='tablamv'>
@@ -130,31 +130,31 @@ date_default_timezone_set("America/Bogota");
 							<tbody style='max-height: 52vh;' id='divdet'>";
 				$iter = 'saludo3';
 				$iter2 = 'saludo3';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$sqlr2 = "SELECT concepto, origen FROM tesotraslados_cab WHERE id_consignacion = '$row[1]'";
 					$resp2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($resp2);
+					$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 					$valor = $row2[0];
 
 					$sqlr4 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[5]'";
 					$resp4 = mysqli_query($linkbd, $sqlr4);
-					$row4 = mysqli_fetch_row($resp4);
+					$row4 = ($resp4 ? mysqli_fetch_row($resp4) : null);
 					$CuentaOrigen = $row4[0];
 
 					if ($row[12] == 'INT') {
 						$sqlr3 = "SELECT nombre FROM redglobal WHERE codigo = '$row2[1]'";
 						$resp3 = mysqli_query($linkbd, $sqlr3);
-						$row3 = mysqli_fetch_row($resp3);
+						$row3 = ($resp3 ? mysqli_fetch_row($resp3) : null);
 						$destino = "$row2[1] - $row3[0]";
 
 						$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
 						$resp5 = mysqli_query($linkbd, $sqlr5);
-						$row5 = mysqli_fetch_row($resp5);
+						$row5 = ($resp5 ? mysqli_fetch_row($resp5) : null);
 						$CuentaDestino = $row5[0];
 					} else {
 						$sqlr3 = "SELECT nombre, base, usuario FROM redglobal WHERE codigo = '$row[13]'";
 						$resp3 = mysqli_query($linkbd, $sqlr3);
-						$row3 = mysqli_fetch_row($resp3);
+						$row3 = ($resp3 ? mysqli_fetch_row($resp3) : null);
 						$destino = "$row[13] - $row3[0]";
 
 						$linkmulti = conectar_Multi($row3[1], $row3[2]);
@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr5 = "SELECT TB2.nombre FROM tesobancosctas AS TB1 INNER JOIN cuentasnicsp AS TB2 ON TB1.cuenta = TB2.cuenta WHERE TB1.ncuentaban = '$row[8]'";
 						$resp5 = mysqli_query($linkmulti, $sqlr5);
-						$row5 = mysqli_fetch_row($resp5);
+						$row5 = ($resp5 ? mysqli_fetch_row($resp5) : null);
 						$CuentaDestino = $row5[0];
 					}
 

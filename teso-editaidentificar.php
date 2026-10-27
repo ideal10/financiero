@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -183,7 +183,7 @@ titlepag();
 			$_POST['vigencia'] = $vigencia;
 			$sqlr = "select valor_inicial,descripcion_valor from dominios where nombre_dominio='INGRESOS_IDENTIFICAR'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codingreso'] = $row[0];
 				$_POST['ningreso'] = $row[1];
 			}
@@ -194,7 +194,7 @@ titlepag();
 				$sqlr = "select max(id) from  tesoidentificar";
 				$res = mysqli_query($linkbd, $sqlr);
 				//echo $sqlr;
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $r[0];
 			}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
@@ -205,7 +205,7 @@ titlepag();
 
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 				if (!$_POST['oculto']) {
@@ -217,7 +217,7 @@ titlepag();
 					$cont = 0;
 					$_POST['idcomp'] = $_GET['idrecaudo'];
 					$total = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$p1 = substr($row[2], 0, 4);
 						$p2 = substr($row[2], 5, 2);
 						$p3 = substr($row[2], 8, 2);
@@ -239,7 +239,7 @@ titlepag();
 
 					$sqlr = "SELECT estado FROM `tesoidentificar` WHERE id=$_GET[idrecaudo]";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					if ($row[0] == "S" || $row[0] == "P") {
 						$_POST['estado'] = "ACTIVO";
 						$_POST['estadoc'] = "#0CD02A";
@@ -259,7 +259,7 @@ titlepag();
 					//echo $sqlr;
 					//$_POST[idcomp]=$_GET[idrecaudo];	
 					//$total=0;
-					while ($row = mysqli_fetch_row($res)) {	/*$p1=substr($row[2],0,4);
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {	/*$p1=substr($row[2],0,4);
 									$p2=substr($row[2],5,2);
 									$p3=substr($row[2],8,2);
 									$_POST[fecha]=$p3."/".$p2."/".$p1;	
@@ -357,7 +357,7 @@ titlepag();
 											$movimientos["201"]["estado"] = "";
 											$movimientos["401"]["nombre"] = "401-Reversion Total";
 											$movimientos["401"]["estado"] = "";
-											while ($row = mysqli_fetch_row($resultMov)) {
+											while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
 												$mov = $movimientos[$row[0]]["nombre"];
 												$movimientos[$codMovimiento]["estado"] = "selected";
 												$state = $movimientos[$row[0]]["estado"];
@@ -379,7 +379,7 @@ titlepag();
 
 											$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[1] ";
 												$i = $row[1];
 												$ncb = buscacuenta($row[1]);
@@ -434,7 +434,7 @@ titlepag();
 											<?php
 											$sqlr = "select *from centrocosto where estado='S'";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 												if ($i == $_POST['cc']) {
@@ -595,17 +595,17 @@ titlepag();
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
 						//	echo "$sqlri <br>";	    
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo=" . $rowi[2] . " and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
 							//	echo "con: $sqlrc <br>";	      
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 								$porce = $rowi[5];
 								if ($_POST['cc'] == $rowc[5]) {
 									if ($rowc[7] == 'S') {

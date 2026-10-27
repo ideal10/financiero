@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -216,7 +216,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from conceptoscontables where modulo='4' and tipo='PR' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -230,14 +230,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  conceptoscontables where modulo='4' and tipo='PR' ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_assoc($res);
+		$row = ($res ? mysqli_fetch_assoc($res) : null);
 		$_POST['numero'] = $row["codigo"];
 	}
 
 	if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "9")) {
 		$sqlr = "select *from conceptoscontables where conceptoscontables.codigo=$_POST[numero] and conceptoscontables.tipo='PR'  and conceptoscontables.modulo=4";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_assoc($res)) {
+		while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 			$_POST['nombre'] = $row["nombre"];
 			$_POST['numero'] = $row["codigo"];
 		}
@@ -257,7 +257,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
 		$cont = 0;
-		while ($row = mysqli_fetch_assoc($res)) {
+		while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 			$_POST['dcuentas'][$cont] = $row["cuenta"];
 			$_POST['dccs'][$cont] = $row["cc"];
 			$_POST['dncuentas'][$cont] = buscacuenta($row["cuenta"]);
@@ -271,12 +271,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from conceptoscontables WHERE codigo > '$_POST[numero]' and modulo='4' and tipo='PR' ORDER BY codigo ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = ($resn ? mysqli_fetch_row($resn) : null);
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from conceptoscontables WHERE codigo < '$_POST[numero]' and modulo='4' and tipo='PR' ORDER BY codigo DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = ($resp ? mysqli_fetch_row($resp) : null);
 	$prev = "'" . $row[0] . "'";
 
 	?>
@@ -381,7 +381,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {

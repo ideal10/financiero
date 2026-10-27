@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
 		$fec = date("d/m/Y");
 		$sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentatraslado'] = $row[0];
 		}
 		$_POST['fecha'] = $fec;
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 								<option value=''>Seleccione....</option>";
 					$sqlr = "SELECT codigo, base, nombre FROM redglobal WHERE tipo = 'EX' ORDER BY id";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						if ($_POST['tipotrasext'] == $row[0]) {
 							echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 							$_POST['baseext'] = $row[1];
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($_POST['cc'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED> $row[0] - $row[1]</option>";
 								$_POST['ccnombre'] = $row[1];
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1, terceros AS T2 WHERE T1.tercero = T2.cedulanit AND T1.estado = 'S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($_POST['banco'] == $row[1]) {
 								echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 								$_POST['nbanco'] = $row[4];
@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['tipotras'] == 1) {
 							$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['cc2'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									$_POST['ccnombre2'] = $row[1];
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti->set_charset("utf8");
 							$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 							$res = mysqli_query($linkmulti, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['cc2'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									$_POST['ccnombre2'] = $row[1];
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['tipotras'] == 1) {
 							$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['banco2'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 									$_POST['nbanco2'] = $row[4];
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti->set_charset("utf8");
 							$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ";
 							$res = mysqli_query($linkmulti, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['banco2'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 									$_POST['nbanco2'] = $row[4];

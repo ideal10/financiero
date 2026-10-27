@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -295,7 +295,7 @@ titlepag();
 		$_POST['precio'] = 0;
 		$sqlr = "SELECT MAX(CAST(codigo AS INT)) FROM tesoingresos_ventas WHERE codigo NOT REGEXP '^[a-z]' ORDER BY codigo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 		if (strlen($_POST['codigo']) == 1) {
 			$_POST['codigo'] = '0' . $_POST['codigo'];
@@ -356,7 +356,7 @@ titlepag();
 
 		$sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$_POST[fuente]' AND version = '1'";
 		$resFuente = mysqli_query($linkbd, $sqlFuente);
-		$rowFuente = mysqli_fetch_row($resFuente);
+		$rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null);
 
 		if ($rowFuente[0] != '') {
 
@@ -493,7 +493,7 @@ titlepag();
 									<?php
 									$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='IV' order by codigo";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
 										if ($i == $_POST['iva']) {
@@ -532,7 +532,7 @@ titlepag();
 									<?php
 									$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										$i = $row[0];
 										echo "<option value=$row[0] ";
 										if ($i == $_POST['concecont']) {
@@ -570,7 +570,7 @@ titlepag();
 
 						$resp = mysqli_query($linkbd, $sqlr);
 
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 						if ($row[0] == '1') {
 							//showmodal CUIN

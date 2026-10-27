@@ -4,7 +4,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 $linkbd = conectar_v7();
@@ -110,7 +110,7 @@ $linkbd->set_charset("utf8");
             //$sqlr = "SELECT SUM(ppto.valor), teso.id_recibos, teso.fecha, teso.estado FROM pptorecibocajappto AS ppto, tesoreciboscaja AS teso WHERE teso.id_recibos = ppto.idrecibo AND teso.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ppto.cuenta LIKE '1.1.01.01.014%' GROUP BY ppto.idrecibo";
             //echo $sqlr;
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = ($resp ? mysqli_num_rows($resp) : 0);
             $con = 1;
             $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
             $Descriptor1 = fopen($namearch, "w+");
@@ -132,7 +132,7 @@ $linkbd->set_charset("utf8");
             //echo "nr:".$nr;
             $iter = 'saludo1';
             $iter2 = 'saludo2';
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 if ($row[7] > 0) {
                     echo "<tr>
                                     <td class='$iter'>" . $row[1] . "</td>

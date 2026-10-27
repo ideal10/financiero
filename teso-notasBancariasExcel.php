@@ -15,7 +15,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -123,7 +123,7 @@
         $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 4;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);

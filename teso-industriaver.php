@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -223,7 +223,7 @@ $filtro3 = $_GET['filtro3'];
 		if (!$_POST['oculto']) {
 			$sqlr = "SELECT fecha, vigencia, ageliquidado, tipo, tercero, estado, ncuotas, numcorreccion, consorciounion, actividadespat,nestablecimientos, tipoingreso FROM tesoindustria WHERE id_industria='" . $_GET['idrecaudo'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['fecha'] = $row[0];
 			$_POST['idcomp'] = $_GET['idrecaudo'];
 			$_POST['tipo_impuesto'] = $row[11];
@@ -235,7 +235,7 @@ $filtro3 = $_GET['filtro3'];
 			$_POST['ntercero'] = $nresul;
 			$sqlrter = "SELECT direccion, telefono, celular, email, depto, mnpio, regimen, id_tercero FROM terceros WHERE cedulanit = '" . $_POST['tercero'] . "' AND estado='S'";
 			$rester = mysqli_query($linkbd, $sqlrter);
-			$rowter = mysqli_fetch_row($rester);
+			$rowter = ($rester ? mysqli_fetch_row($rester) : null);
 			$_POST['direccion'] = $rowter[0];
 			$_POST['telefono'] = $rowter[1];
 			$_POST['celular'] = $rowter[2];
@@ -262,7 +262,7 @@ $filtro3 = $_GET['filtro3'];
 			$_POST['nestable'] = $row[10];
 			$sqlr = "SELECT formulario_id08, formulario_id09, formulario_id10, formulario_id11, formulario_id12, formulario_id13,formulario_id14, formulario_id15, formulario_id16, formulario_id17, formulario_id18, formulario_id19 FROM tesoindustria_gra WHERE id_industria = '" . $_GET['idrecaudo'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['id08'] = $row[0];
 			$_POST['id09'] = $row[1];
 			$_POST['id10'] = $row[2];
@@ -277,19 +277,19 @@ $filtro3 = $_GET['filtro3'];
 			$_POST['id19'] = $row[11];
 			$sqlr = "SELECT codigociiu, tarifa, ingreso,valor FROM tesoindustria_ciiu WHERE id_industria = '" . $_GET['idrecaudo'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dciiu'][] = $row[0];
 				$_POST['dtarifas'][] = $row[1];
 				$_POST['dingresoact'][] = $row[2];
 				$_POST['dvalores'][] = $row[3];
 				$sqlrna = "SELECT * FROM codigosciiu WHERE codigo = '$row[0]'";
 				$resna = mysqli_query($linkbd, $sqlrna);
-				$rowna = mysqli_fetch_row($resna);
+				$rowna = ($resna ? mysqli_fetch_row($resna) : null);
 				$_POST['dnciiu'][] = $rowna[1];
 			}
 			$sqlr = "SELECT industria, avisos, formulario_id22, bomberil, formulario_id24, formulario_id25, formulario_id26, retenciones, formulario_id28, antivigant, antivigact, sanciones, formulario_id32, valortotal, saldofavor, formulario_id36,formulario_id36a, formulario_id36b, formulario_id36c, vadescuento, formulario_id37, formulario_id37a, formulario_id37b, formulario_id37c, formulario_id37p, formulario_id38, formulario_id39, totalpagar FROM tesoindustria_det WHERE id_industria = '" . $_GET['idrecaudo'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['industria'] = $row[0];
 			$_POST['id21'] = $_POST['avisos'] = $row[1];
 			$_POST['id22'] = $row[2];
@@ -320,7 +320,7 @@ $filtro3 = $_GET['filtro3'];
 			$_POST['id40'] = $_POST['saldopagar'] = $row[27];
 			$sqlr = "SELECT ddescuentos, dndescuentos, dporcentajes, ddesvalores FROM tesoindustria_san WHERE id_industria = '" . $_GET['idrecaudo'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['ddescuentos'][] = $row[0];
 				$_POST['dndescuentos'][] = $row[1];
 				$_POST['dporcentajes'][] = $row[2];
@@ -328,7 +328,7 @@ $filtro3 = $_GET['filtro3'];
 			}
 			$sqlr = "SELECT MIN(id_industria), MAX(id_industria) FROM tesoindustria ORDER BY id_industria";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 			$_POST['tabgroup1'] = 1;
@@ -465,7 +465,7 @@ $filtro3 = $_GET['filtro3'];
 									<?php
 									$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($row[1] == $_POST['dpto']) {
 											echo "<option value=$row[1] SELECTED>$row[2]</option>";
 										}
@@ -479,7 +479,7 @@ $filtro3 = $_GET['filtro3'];
 									<?php
 									$sqlr = "SELECT * FROM danemnpio WHERE danemnpio.danedpto='$_POST[dpto]' ORDER BY nom_mnpio";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($row[2] == $_POST['mnpio']) {
 											echo "<option value=$row[2] SELECTED>$row[3]</option>";
 										}
@@ -511,7 +511,7 @@ $filtro3 = $_GET['filtro3'];
 									<?php
 									$sqlr = "Select * from regimen where estado='1' order by id_regimen";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ("$row[0]" == $_POST['regimen']) {
 											echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 										}

@@ -16,7 +16,7 @@ require "validaciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			//echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
 				$_POST['documento'] = $row[5];
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 								$check = "SELECTED";
 							}
 						}
-						while ($row = mysqli_fetch_array($result)) {
+						while ($row = ($result ? mysqli_fetch_array($result) : null)) {
 							if (!empty($check)) {
 								if ($row[0] == $_POST['codigo']) {
 									echo "<option value='$row[0]' $check >$row[1]</option>";
@@ -267,9 +267,9 @@ date_default_timezone_set("America/Bogota");
 					$sql = "SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo='$_POST[tipop]' AND avaluo_fijo<>'' ";
 					//echo $sql;
 					$result = mysqli_query($linkbd, $sql);
-					$num = mysqli_num_rows($result);
+					$num = ($result ? mysqli_num_rows($result) : 0);
 					if ($num > 0) {
-						$row = mysqli_fetch_row($result);
+						$row = ($result ? mysqli_fetch_row($result) : null);
 						if ($row[0] == 0 && $row[1] > 0) {
 							echo "<td class='saludo1' width='10%'>Rango Avaluo:</td>";
 							echo "<td width='20%'>";
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<option value='' > Seleccione...</option>";
 							$sqlr = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND vigencia='$_POST[vigencia]'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
 							echo "</select>";
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<option value='A' >POR AVALUO</option>";
 							$sqlr = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND avaluo_fijo='F' AND vigencia='$_POST[vigencia]'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
 							echo "</select>";
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 					$resz = mysqli_query($linkbd, $sqlz);
 					echo "<select name='zona' id='zona'> ";
 					echo "<option value='' >Seleccione...</option>";
-					while ($rowz = mysqli_fetch_row($resz)) {
+					while ($rowz = ($resz ? mysqli_fetch_row($resz) : null)) {
 						if ($_POST['zona'] == $rowz[0])
 							echo "<option value='$rowz[0]' SELECTED>$rowz[1]</option>";
 						else
@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sql = "SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND avaluo_fijo<>''";
 			$result = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_array($result);
+			$row = ($result ? mysqli_fetch_array($result) : null);
 			//************** modificacion del presupuesto **************
 			$estrato = "";
 

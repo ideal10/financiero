@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['vbuscar'] == "1") {
 			$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero, razonsocial FROM terceros WHERE cedulanit = '$_POST[tercero]' AND estado = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($r[3] != "" && $r[1] != "") {
 					$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";
 				} elseif ($r[3] != "") {
@@ -343,14 +343,14 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT MAX(matricula) FROM tesoestablecimiento";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			if ($_POST['numMatricula'] == '') {
 				$_POST['numMatricula'] = $row[0] + 1;
 			}
 		}
 		$sqlr = "SELECT MAX(id) FROM tesorepresentantelegal";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		if ($_POST['id'] == '') {
 			$_POST['id'] = $row[0] + 1;
 		}

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -516,7 +516,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 										if ($rowc[3] == 'B') {
 											$valopb = $row2[4];
 											//***buscar retenciones
-											//	echo "<br>c:".count($_POST[ddescuentos]);
+											//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);
 											for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 												$sqlr = "select *from tesoretenciones_det inner join tesoretenciones on tesoretenciones_det.codigo=tesoretenciones.id where tesoretenciones.codigo='" . $_POST['ddescuentos'][$x] . "'";
 												$resdes = mysql_query($sqlr);

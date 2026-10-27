@@ -7,7 +7,7 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
                     if ($_POST['oculto'] == 2) {/*
                    $sqlr="select * from tesoegresos where id_egreso=$_POST[var1] and tipo_mov='201' ";
                    $resp = mysqli_query($linkbd, $sqlr);
-                   $row=mysqli_fetch_row($resp);
+                   $row=($resp ? mysqli_fetch_row($resp) : null);
                    $op=$row[2];
                    $vpa=$row[7];
                    //********Comprobante contable en 000000000000
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
                             }
                         }
                         $resp = mysqli_query($linkbd, $sqlr);
-                        $_POST['numtop'] = mysqli_num_rows($resp);
+                        $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
                         $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
                         $cond2 = "";
                         if ($_POST['numres'] != "-1") {
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
 							</tr>
 						</table>";
-                    } elseif (@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0') {
+                    } elseif (@($resp ? mysqli_num_rows($resp) : 0) == 0 || @($resp ? mysqli_num_rows($resp) : 0) == '0') {
                         echo "
 						<table class='inicio'>
 							<tr>
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
                     } else {
-                        while ($row = mysqli_fetch_row($resp)) {
+                        while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                             $ntr = buscatercero($row[11]);
                             if ($gidcta != "") {
                                 if ($gidcta == $row[0]) {
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
                             }
                             $sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
                             $respMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
-                            $rowMedioPago = mysqli_fetch_row($respMedioPago);
+                            $rowMedioPago = ($respMedioPago ? mysqli_fetch_row($respMedioPago) : null);
                             if ($rowMedioPago[0] == 2)
                                 $medioPago = "SSF";
                             else
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
                     }
                     $sqlr = "SELECT * FROM tesoegresos WHERE id_egreso>-1 and vigencia=$vigusu and tipo_mov='401' $crit1 $crit2";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $_POST['numtop'] = mysqli_num_rows($resp);
+                    $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
                     $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
                     $cond2 = "";
                     if ($_POST['numres'] != "-1") {
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
                     $filas = 1;
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                         $ntr = buscatercero($row[11]);
                         if ($gidcta != "") {
                             if ($gidcta == $row[0]) {
@@ -597,7 +597,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $sqlv = "SELECT valorpago FROM tesoegresos WHERE id_egreso=$row[0] AND tipo_mov='201' ";
                         $resul = mysqli_query($linkbd, $sqlv);
-                        $fila = mysqli_fetch_row($resul);
+                        $fila = ($resul ? mysqli_fetch_row($resul) : null);
                         $valor = $fila[0];
                         echo "
 							<td >$row[0]</td>
