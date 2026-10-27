@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -205,10 +205,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE tesobancosctas SET estado='S' WHERE cuenta='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE tesobancosctas SET estado='N' WHERE cuenta='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		//*****************************************************************
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuenta" . $crit1 . $crit2 . "order by cuentas.cuenta,terceros.cedulanit";
 			//echo $sqlr."<br>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$filas = 1;
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$saldebito = '0';
 				$salcredito = '0';
 				$saldo = '0';
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 				GROUP BY comprobante_det.cuenta
 				ORDER BY comprobante_det.cuenta";
 				$res1 = mysqli_query($linkbd, $sqlr3);
-				$row1 = mysqli_fetch_row($res1);
+				$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 				$saldebito = $row1[0];
 				$salcredito = $row1[1];
 
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 				GROUP BY comprobante_det.cuenta
 				ORDER BY comprobante_det.cuenta";
 				$res2 = mysqli_query($linkbd, $sqlr3);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 				$saldo = $row2[0] + $saldebito - $salcredito;
 				$saldofina += $saldo;
 				//echo $saldo."<br>";

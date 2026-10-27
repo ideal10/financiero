@@ -15,7 +15,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 setlocale(LC_ALL, "es_ES");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -317,12 +317,12 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
 					$sqlr = "select sum(totaliquidavig) from  tesoliquidapredial_det where idpredial=$row[0]";
 					$resp2 = mysqli_query($linkbd, $sqlr);
-					$r2 = mysqli_fetch_row($resp2);
+					$r2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 					$nter = buscatercero($row[4]);
 					if ($gidcta != "") {
 						if ($gidcta == $row[0]) {

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -294,7 +294,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechafin'] = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			if ($_GET['idop'] != "") {
 				$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor='$_GET[idop]' ";
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncomp'] = $r[0];
 			$_POST['codigo'] = $r[0];
 			$check1 = "checked";
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor=" . $_POST['ncomp'] . " ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['fecha'] = $r[2];
 			$consec = $r[0];
 			$_POST['estado'] = $r[4];
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from tesocontabilizacajamenor_det where id_cajamenor=$_POST[codigo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['atercero'][] = $r[2];
 				$_POST['adetalle'][] = $r[3];
 				$_POST['acc'][] = $r[4];
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -688,7 +688,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$iter2 = 'saludo2';
 					$sqlrg = "SELECT ingreso,valor FROM tesoreciboscaja_det WHERE id_recibos='$_POST[idcomp]'";
 					$resg = mysql_query($sqlrg, $linkbd);
-					/*for ($x=0;$x<count($_POST[dcoding]);$x++)
+					/*for ($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 									{		 
 									 	echo "<input name='dcoding[]' value='".$_POST[dcoding][$x]."' type='hidden' style='width:100%;' readonly>
 									 	<input name='dncoding[]' value='".$_POST[dncoding][$x]."' type='hidden' style='width:100%;' readonly>

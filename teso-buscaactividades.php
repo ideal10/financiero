@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -262,11 +262,11 @@ if (!checkPermisoLegacy("r", "teso-buscaactividades")) {
             <?php
             $sql = "SELECT MAX(version) FROM codigosciiu";
             $res = mysqli_query($linkbd, $sql);
-            $row = mysqli_fetch_row($res);
+            $row = ($res ? mysqli_fetch_row($res) : null);
             $version = $row[0];
             $sql = "SELECT MAX(version) FROM codigosciiu WHERE version <> $version";
             $res = mysqli_query($linkbd, $sql);
-            $row = mysqli_fetch_row($res);
+            $row = ($res ? mysqli_fetch_row($res) : null);
             $version2 = $row[0];
             $crit1 = "";
             if ($_POST['nombre'] != "") {
@@ -275,7 +275,7 @@ if (!checkPermisoLegacy("r", "teso-buscaactividades")) {
             //sacar el consecutivo
             $sqlr = "SELECT * FROM codigosciiu WHERE  version = '$version' $crit1 ORDER BY id";
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = ($resp ? mysqli_num_rows($resp) : 0);
             $_POST['numtop'] = $ntr;
             echo "
 					<table class='tablamv'>
@@ -299,7 +299,7 @@ if (!checkPermisoLegacy("r", "teso-buscaactividades")) {
             $iter2 = 'saludo2';
             $filas = 1;
             $x = 0;
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 if ($gidcta != "") {
                     if ($gidcta == $row[0]) {
                         $estilo = 'background-color:yellow';
@@ -324,7 +324,7 @@ if (!checkPermisoLegacy("r", "teso-buscaactividades")) {
                     $sololectura = "tabindex='$x' onfocusout='verificavacio($x)'";
                     $sql2 = "SELECT nombre, porcentaje FROM codigosciiu WHERE codigo = '$row[0]' AND version = '$version2'";
                     $res2 = mysqli_query($linkbd, $sql2);
-                    $row2 = mysqli_fetch_row($res2);
+                    $row2 = ($res2 ? mysqli_fetch_row($res2) : null);
                     $nombre2 = $row2[0];
                     if ($_POST['oculto'] == '') {
                         $_POST['vporcentaje1'][$x] = $row[2];
@@ -368,12 +368,12 @@ if (!checkPermisoLegacy("r", "teso-buscaactividades")) {
         <?php
         if ($_POST['oculto'] == '2') {
             $idcambio = explode(",", $_POST['idmod']);
-            $numid = count($idcambio);
+            $numid = count(is_array($idcambio ?? null) ? $idcambio : []);
             for ($x = 0; $x < $numid; $x++) {
                 if ($_POST['codpor'][$idcambio[$x]] != '') {
                     $sql = "UPDATE codigosciiu SET porcentaje ='" . $_POST['vporcentaje1'][$idcambio[$x]] . "' WHERE codigo = '" . $_POST['codpor'][$idcambio[$x]] . "' AND version = '$version'";
                     $res = mysqli_query($linkbd, $sql);
-                    $row = mysqli_fetch_row($res);
+                    $row = ($res ? mysqli_fetch_row($res) : null);
                 }
             }
         }

@@ -10,7 +10,7 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -32,14 +32,14 @@
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
             FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
             $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {
                     $sql="SELECT id_tercero,cedulanit as documento,direccion,tipodoc as tipo_documento,telefono,celular,email as correo,persona as tipo, regimen,
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '{$arrData[$i]['documento']}'";
-                    $arrData[$i]['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                    $arrData[$i]['nombre'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                     $arrData[$i]['cierre'] = $arrData[$i]['cierre'] > 0 ? $arrData[$i]['cierre'] :"N/A";
                     $arrData[$i]['recibo'] = $arrData[$i]['recibo'] > 0 ? $arrData[$i]['recibo'] :"N/A";
                 }
@@ -146,7 +146,7 @@
 
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 5;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->setActiveSheetIndex(0)

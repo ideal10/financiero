@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -380,7 +380,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 		$fec = date("d/m/Y");
 		$sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentatraslado'] = $row[0];
 		}
 		$_POST['fecha'] = $fec;
@@ -390,7 +390,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 		$res = mysqli_query($linkbd, $sqlr);
 		$sqlr = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['dorigen'] = $row[0];
 		$_POST['tipo_documento'] = '201';
 		$_POST['tipopago'] = 'CSF';
@@ -399,7 +399,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "SELECT d.valor_final FROM usuarios AS u INNER JOIN dominios AS d ON d.valor_inicial = u.cc_usu WHERE u.cc_usu = $sesion AND d.nombre_dominio = 'PERMISO_MODIFICA_DOC'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['fechabloq'] = $fechaBloqueo[0];
 	}
 
@@ -454,7 +454,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 											<option value=''>Seleccione....</option>";
 						$sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($_POST['tipotrasext'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 								$_POST['baseext'] = $row[1];
@@ -493,7 +493,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 							<?php
 							$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['cc'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED> $row[0] - $row[1]</option>";
 									$_POST['ccnombre'] = $row[1];
@@ -523,7 +523,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 							if ($_POST['tipotras'] == 1) {
 								$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									if ($_POST['cc2'] == $row[0]) {
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										$_POST['ccnombre2'] = $row[1];
@@ -536,7 +536,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 								$linkmulti->set_charset("utf8");
 								$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 								$res = mysqli_query($linkmulti, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									if ($_POST['cc2'] == $row[0]) {
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										$_POST['ccnombre2'] = $row[1];
@@ -913,7 +913,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 
 			$sqlr = "SELECT count(*) FROM tesotraslados_cab WHERE id_consignacion = '{$_POST['idcomp']}'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$numerorecaudos = $r[0];
 			}
 			if ($numerorecaudos == 0) {
@@ -1022,7 +1022,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						mysqli_query($linkmulti, $sqlr);
 						$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 						$resct = mysqli_query($linkmulti, $sqlct);
-						$rowct = mysqli_fetch_row($resct);
+						$rowct = ($resct ? mysqli_fetch_row($resct) : null);
 						$cuentaAux = '';
 						$cuentaAux = trim($rowct[0]);
 						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', " . round($credito, 2) . ", " . round($debito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
@@ -1083,7 +1083,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			$resDetSel = mysqli_query($linkbd, $sqlrDetSel);
 
 			cargartrazas('conta', 'comprobante_det', 'select', $vid, '10', $vid, '', '', $sqlrDetSel);
-			while ($rowDetSel = mysqli_fetch_row($resDetSel)) {
+			while ($rowDetSel = ($resDetSel ? mysqli_fetch_row($resDetSel) : null)) {
 
 				$debito = 0;
 				$credito = 0;

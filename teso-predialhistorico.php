@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -118,7 +118,7 @@ date_default_timezone_set("America/Bogota");
 					$saludo2 = 'saludo2';
 					$sqlr = "SELECT * FROM tesopredioshistorico WHERE cedulacatastral='$_POST[codcat]' order by fecha desc";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_array($res)) {
+					while ($row = ($res ? mysqli_fetch_array($res) : null)) {
 						echo '<tr class="' . $saludo1 . '">';
 						echo '<td style="width:3%">' . $row['numresolucion'] . '</td>';
 						echo '<td style="width:8%">' . $row['fecharesolucion'] . '</td>';

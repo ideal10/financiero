@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -747,7 +747,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						//***busca el consecutivo del comprobante contable
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'$esta')";
 						mysql_query($sqlr, $linkbd);
-						//echo "<br>C:".count($_POST[mddescuentos]);
+						//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
 						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcontable'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['dvalores'][$x] . ",0,'$esta','" . $vigusu . "')";
 							//	echo "$sqlr <br>";

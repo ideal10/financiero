@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -179,14 +179,14 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 
 				$sqlr = "select * from tesosinrecaudossp ORDER BY id_recaudo DESC";
 				$res = mysqli_query($linkbd, $sqlr);
 				//echo $sqlr;
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $r[0];
 				$_POST['ncomp'] = $_GET['idrecaudo'];
 				$check1 = "checked";
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesosinrecaudossp where id_recaudo=" . $_POST['ncomp'];
 				$res = mysqli_query($linkbd, $sqlr);
 				$consec = 0;
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['fecha'] = $r[2];
 					$_POST['compcont'] = $r[1];
 					$consec = $r[0];
@@ -217,7 +217,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['encontro'] = "";
 			$res = mysqli_query($linkbd, $sqlr);
 			//  echo $sqlr;
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['concepto'] = $row[6];
 				$_POST['valorecaudo'] = $row[5];
 				$_POST['totalc'] = $row[5];
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dncoding'] = [];
 					$_POST['dvalores'] = [];
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['dcoding'][] = $row[2];
 						$_POST['dncoding'][] = buscaingreso($row[2]);
 						$_POST['dvalores'][] = $row[3];
@@ -388,7 +388,7 @@ date_default_timezone_set("America/Bogota");
 	$idcomp=mysql_insert_id();
 	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
+	for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 	 {
 		 //***** BUSQUEDA INGRESO ********
 		$sqlri="Select * from tesoingresos_det where codigo=".$_POST[dcoding][$x];
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 	mysql_query($sqlr,$linkbd);
 	$idrec=mysql_insert_id();
 	//************** insercion de consignaciones **************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
+	for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 	 {
 	$sqlr="insert into tesosinrecaudos_det (id_recaudo,ingreso,valor,estado) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
 	if (!mysql_query($sqlr,$linkbd))

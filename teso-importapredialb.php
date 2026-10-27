@@ -11,7 +11,7 @@
 require "comun.inc";
 require "funciones.inc";
 require('php-excel-reader/excel_reader2.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -242,7 +242,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
           //     //echo "<br>Linea ".trim($datos[0])." ".trim($datos[1])." ".trim($datos[2])." ".trim($datos[3])." " ;
           //     //$arrayDatos = explode(",", $linea);
           //     //echo "<br>Linea ".implode(',', trim($datos)) ;
-          //     $tama=count($datos);
+          //     $tama=count(is_array($datos ?? null) ? $datos : []);
           //     $pl=strlen($datos[1]);
           //     //strpos($datos,"[' C ']",
           //     //echo "c:".$tama;
@@ -389,8 +389,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
           <?php
           // if($_POST[oculto]==2)
           // {
-          //     $nt=count($predial[0]);
-          //     $nf=count($predial);
+          //     $nt=count(is_array($predial[0] ?? null) ? $predial[0] : []);
+          //     $nf=count(is_array($predial ?? null) ? $predial : []);
           //     //echo "f:$nt C:$nf";
           //     $ai=0;
           //     $na=0;

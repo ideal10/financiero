@@ -7,7 +7,7 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						/* $sqlr="select * from tesoegresos where id_egreso='$_POST[var1]' and tipo_mov='201' ";
 	 					$resp = mysqli_query($linkbd, $sqlr);
-	 					$row = mysqli_fetch_row($resp);
+	 					$row = ($resp ? mysqli_fetch_row($resp) : null);
 		 				$op=$row[2];
 	 					$vpa=$row[7];
 	 					//********Comprobante contable en 000000000000
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 					}
 
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr1 = mysqli_num_rows($resp);
+					$ntr1 = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr1;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -340,7 +340,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 						$nuncilumnas = 0;
-					} elseif (@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0') {
+					} elseif (@($resp ? mysqli_num_rows($resp) : 0) == 0 || @($resp ? mysqli_num_rows($resp) : 0) == '0') {
 						echo "
 						<table class='inicio'>
 							<tr>
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 					} else {
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ntr2 = $ntr1;
 
 							echo "<script>document.getElementById('RecEnc').innerHTML = 'Pagos encontrados: $ntr2'</script>";
@@ -397,7 +397,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
 							$respMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
-							$rowMedioPago = mysqli_fetch_row($respMedioPago);
+							$rowMedioPago = ($respMedioPago ? mysqli_fetch_row($respMedioPago) : null);
 							if ($rowMedioPago[0] == 2)
 								$medioPago = "SSF";
 							else
@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 					}
 
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr3 = mysqli_num_rows($resp);
+					$ntr3 = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr3;
 
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 						$nuncilumnas = 0;
-					} elseif (@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0') {
+					} elseif (@($resp ? mysqli_num_rows($resp) : 0) == 0 || @($resp ? mysqli_num_rows($resp) : 0) == '0') {
 						echo "
 						<table class='inicio'>
 							<tr>
@@ -611,7 +611,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 					} else {
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ntr4 = $ntr3;
 
 							echo "<script>document.getElementById('PagEnc').innerHTML = 'Pagos encontrados: $ntr4'</script>";
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlv = "SELECT valorpago FROM tesoegresos WHERE id_egreso=$row[0] AND tipo_mov='201' ";
 							$resul = mysqli_query($linkbd, $sqlv);
-							$fila = mysqli_fetch_row($resul);
+							$fila = ($resul ? mysqli_fetch_row($resul) : null);
 							$valor = $fila[0];
 							echo "
 								<td >$row[0]</td>

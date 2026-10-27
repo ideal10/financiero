@@ -2,7 +2,7 @@
 	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc"; //guardar
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")

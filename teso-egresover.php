@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -637,7 +637,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['dncuentas'][] = buscaNombreCuenta($r[2], $_POST['vigencia']);
 
 				$_POST['drecursos'][] = buscafuenteppto($r[2], $_POST['vigencia']);
-				// echo count($_POST[drecursos]);
+				// echo count(is_array($_POST[drecursos] ?? null) ? $_POST[drecursos] : []);
 			}
 
 			?>

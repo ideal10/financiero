@@ -10,7 +10,7 @@ if (!checkPermisoLegacy("r", "teso-menuIngresos.php")) {
 	die();
 }
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -55,7 +55,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		/* $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1'";
 				$resp = view($sqlOpciones);
-				$filas = count($resp); */
+				$filas = count(is_array($resp ?? null) ? $resp : []); */
 		?>
 		<table class="inicio">
 			<tr>
@@ -68,7 +68,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						/* $sqlOpciones = "SELECT nom_opcion, ruta_opcion FROM opciones WHERE modulo = '4' AND niv_opcion = '1' AND vinculado_menu = '1' ORDER BY orden_sub_menu ASC";
 								$resOpciones = mysqli_query($linkbd, $sqlOpciones);
-								while($rowOpciones = mysqli_fetch_row($resOpciones))
+								while($rowOpciones = ($resOpciones ? mysqli_fetch_row($resOpciones) : null))
 								{
 									echo "<li onclick=\"location.href='$rowOpciones[1]'\" style='cursor:pointer'>".$rowOpciones[0]."</li>";
 								}*/

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -702,7 +702,7 @@ date_default_timezone_set("America/Bogota");
 									$iter2 = $aux;
 									$cr = $cr + 1;
 								}
-								//echo "<br>c: ".count($gdndescuentos);
+								//echo "<br>c: ".count(is_array($gdndescuentos ?? null) ? $gdndescuentos : []);
 								$_POST['contrete'] = $cr;
 							}
 							echo "
@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$_POST['sinConta'] = [];
 				$nametab = '';
-				//echo count($_POST[dcuentas]);
+				//echo count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlr = "SELECT codconcepago FROM pptocuentas WHERE cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$_POST[vigenciaop]'";
 					$res = mysql_query($sqlr, $linkbd);

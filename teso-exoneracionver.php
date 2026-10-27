@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -93,12 +93,12 @@ $linkbd->set_charset("utf8");
 
 			$sqlr = "SELECT max(id) from tesoexoneracion";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $row[0];
 
 			$sqlr = "select *from tesoexoneracion where id=" . $_POST['idpres'] . " ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['idpres'] = $row[0];
 			$_POST['fecha'] = $row[1];
@@ -108,7 +108,7 @@ $linkbd->set_charset("utf8");
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			//echo "s:$sqlr";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				//$_POST[vigencia]=$row[0];
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
@@ -238,7 +238,7 @@ $linkbd->set_charset("utf8");
 									<?php
 									$sqlr = "select *from estratos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['estrato']) {
@@ -261,7 +261,7 @@ $linkbd->set_charset("utf8");
 									<?php
 									$sqlr = "select *from rangoavaluos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['rangos']) {
@@ -293,10 +293,10 @@ $linkbd->set_charset("utf8");
 						<?php
 						$sqlr = "Select * from tesoexoneracion_det where cedulacatastral='$_POST[codcat]'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlrAvaluo = "SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[4]'";
 							$resAvaluo = mysqli_query($linkbd, $sqlrAvaluo);
-							$rowAvaluo = mysqli_fetch_row($resAvaluo);
+							$rowAvaluo = ($resAvaluo ? mysqli_fetch_row($resAvaluo) : null);
 							echo "<tr>
 											<td class='saludo1'>
 												<input type='hidden' name='pvigencias[]' id='pvigencias[]' value='" . $r[4] . "'>

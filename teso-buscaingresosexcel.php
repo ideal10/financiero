@@ -6,7 +6,7 @@
 
     require "comun.inc";
     require "funciones.inc";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 
@@ -46,10 +46,10 @@
     $sqlr="select * from tesoingresos where tesoingresos.estado<>'' order by tesoingresos.codigo ";
     $resp = mysqli_query($linkbd, $sqlr);
     $i=3;
-    while ($row =mysqli_fetch_row($resp)){
+    while ($row =($resp ? mysqli_fetch_row($resp) : null)){
     $sqlr2="select *from tesoingresos_det where tesoingresos_det.estado='S' and tesoingresos_det.codigo='$row[0]' and tesoingresos_det.modulo=4";
     $resp2 = mysqli_query($linkbd, $sqlr2);
-    $row2 = mysqli_fetch_row($resp2);
+    $row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
     $concep=$row2[2];
     $cp=$row2[6];
     $nter=buscatercero($row[4]);
@@ -72,7 +72,7 @@
                 //echo $i;
 }
             
-    /*for( $i=0;$i<count($_POST[nliquidacion]);$i++){
+    /*for( $i=0;$i<count(is_array($_POST[nliquidacion] ?? null) ? $_POST[nliquidacion] : []);$i++){
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i+3,$_POST[nliquidacion][$i]);
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i+3,$_POST[ccatastral][$i]);
         $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i+3,$_POST[efecha][$i]);

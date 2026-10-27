@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -216,14 +216,14 @@ date_default_timezone_set("America/Bogota");
 			$crit3 = '';
 			$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
 			$respBase = mysqli_query($linkbd, $sqlrBase);
-			$rowBase = mysqli_fetch_row($respBase);
+			$rowBase = ($respBase ? mysqli_fetch_row($respBase) : null);
 			if ($rowBase[0] == 'u657666394_alcaldiarosa') {
 				$crit3 = " and tesoliquidapredial.idpredial != 568 ";
 			}
 			$sqlr = "select *from tesoliquidapredial,tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=1 and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
 			$Descriptor1 = fopen($namearch, "w+");
@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 			//echo "nr:".$nr;
 			$iter = 'saludo1';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_assoc($resp)) {
+			while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 				$predial = 0;
 				$bomberil = 0;
 				$ambiental = 0;
@@ -265,11 +265,11 @@ date_default_timezone_set("America/Bogota");
 				$tercero = buscatercero($row['tercero']);
 				$sqlrCaja = "SELECT id_recibos, fecha FROM tesoreciboscaja WHERE id_recaudo=" . $row['idpredial'] . " AND tipo=1";
 				$resCaja = mysqli_query($linkbd, $sqlrCaja);
-				$rowCaja = mysqli_fetch_row($resCaja);
+				$rowCaja = ($resCaja ? mysqli_fetch_row($resCaja) : null);
 
 				$sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial=" . $row['idpredial'] . " AND vigencia=" . $row['vigliquidada'] . "";
 				$respDesc = mysqli_query($linkbd, $sqlrDesc);
-				$rowDesc = mysqli_fetch_row($respDesc);
+				$rowDesc = ($respDesc ? mysqli_fetch_row($respDesc) : null);
 
 				$intpredial = $row['intpredial'] - $rowDesc[0];
 				$intbomberil = $row['intbomb'] - $rowDesc[1];

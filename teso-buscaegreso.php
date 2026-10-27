@@ -4,7 +4,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['nombre'] != "")
 						$crit1 = "and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
 					//sacar el consecutivo 
-					if (count($crit2) > 1) {
+					if (count(is_array($crit2 ?? null) ? $crit2 : []) > 1) {
 						$resp = mysql_query($sqlr, $linkbd);
 						$con = 1;
 						$numcontrol = $_POST['nummul'] + 1;
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$filas = 1;
 
-						for ($xx = 0; $xx < count($crit2); $xx++) {
+						for ($xx = 0; $xx < count(is_array($crit2 ?? null) ? $crit2 : []); $xx++) {
 							if ($_POST['nombre'] != "" || $_POST['fecha'] != "" || $_POST['fecha2'] != "" || $_POST['nombreTercero'] != "") {
 								$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 $crit2[$xx] and tipo_mov='201' order by tesoordenpago.id_orden DESC";
 								if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {

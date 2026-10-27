@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_V7 = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 ?>
@@ -243,7 +243,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			if (!$_POST['oculto']) {
 				$sqlr = "select cuentacajamenor from tesoparametros";
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['ceuntacajamenor'] = $row[0];
 				}
 				$check1 = "checked";
@@ -254,7 +254,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				$sqlr = "select max(id) from tesoegresocajamenor";
 				$res = mysqli_query($linkbd_V7, $sqlr);
 				$consec = 0;
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$consec = $r[0];
 				}
 				$consec += 1;
@@ -318,7 +318,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$sqlr = "Select * from tesoacuerdo where estado='S'";
 						$resp = mysqli_query($linkbd_V7, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['acuerdo']) {
@@ -350,7 +350,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$sqlr = "Select * from tesocontabilizacajamenor where finaliza='1'";
 						$resp = mysqli_query($linkbd_V7, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['reintegro']) {
@@ -419,7 +419,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$sqlc = "select cheque from tesocheques where cuentabancaria='$_POST[cb]' and estado='S' order by cheque asc";
 							//echo $sqlc;
 							$resc = mysqli_query($linkbd_V7, $sqlr);
-							$rowc = mysqli_fetch_row($resc);
+							$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 							if ($rowc[0] == '') {
 							} else {
 								echo "<script>document.form2.ncheque.value='" . $rowc[0] . "';</script>";
@@ -504,7 +504,7 @@ if ($_POST['tipoegreso'] == 'apertura') {
 				$nombreCc = [];
 				$sqlr = "select *from centrocosto where estado='S'";
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 					$nombreCc[$row[0]] = $row[1];
 					echo "<option value=$row[0] ";
@@ -560,13 +560,13 @@ if ($_POST['buscaReintegro'] == '1') {
 	$nombreCc = [];
 	$sqlr = "select *from centrocosto where estado='S'";
 	$res = mysqli_query($linkbd_V7, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$nombreCc[$row[0]] = $row[1];
 	}
 	$sqlr = "SELECT cc, valor, conceptocontable FROM tesocontabilizacajamenor_det WHERE  id_cajamenor = $_POST[reintegro]";
 	$res = mysqli_query($linkbd_V7, $sqlr);
 	//echo $sqlr;
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['dcc'][] = $row[0];
 		$_POST['dnombreCc'][] = $nombreCc[$row[0]];
 		$_POST['dvalor'][] = $row[1];
@@ -713,7 +713,7 @@ if ($_POST['oculto'] == '3') {
 if ($_POST['oculto'] == '2') {
 	$sqlrCajaMenor = "select cuentacajamenor from tesoparametros";
 	$resCajaMenor = mysqli_query($linkbd_V7, $sqlrCajaMenor);
-	$rowCajaMenor = mysqli_fetch_row($resCajaMenor);
+	$rowCajaMenor = ($resCajaMenor ? mysqli_fetch_row($resCajaMenor) : null);
 
 	if ($rowCajaMenor != '') {
 
@@ -725,7 +725,7 @@ if ($_POST['oculto'] == '2') {
 			$sqlr = "select count(*) from tesoegresocajamenor where id=$_POST[idcomp] ";
 			$res = mysqli_query($linkbd_V7, $sqlr);
 			//echo $sqlr;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$numerorecaudos = $r[0];
 			}
 			if ($numerorecaudos == 0) {
@@ -735,7 +735,7 @@ if ($_POST['oculto'] == '2') {
 				$sqlr = "select max(id) from tesoegresocajamenor";
 				//echo $sqlr;
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$consec = $r[0];
 				}
 				$consec += 1;

@@ -15,7 +15,7 @@ if (!checkPermisoLegacy("r", "teso-recaudos.php")) {
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigencia'] = $vigusu;
 			$sqlr = "select * from cuentacaja where estado='S' and vigencia=" . $vigusu;
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[1];
 			}
 			/*$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select max(id_recaudo) from tesorecaudos ";
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$consec = $r[0];
 			}
 			$consec += 1;
@@ -277,8 +277,8 @@ date_default_timezone_set("America/Bogota");
 			if ($nresul != '') {
 				$sqlrFuente = "SELECT TIF.* FROM tesoingresos_fuentes AS TIF, tesoingresos AS TI WHERE TI.codigo = '" . $_POST['codingreso'] . "' AND TI.codigo = TIF.codigo AND TI.terceros = '' AND TIF.estado = 'S'";
 				$resFuente = mysqli_query($linkbd, $sqlrFuente);
-				$rowFuente = mysqli_fetch_row($resFuente);
-				$countFuentes = mysqli_num_rows($resFuente);
+				$rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null);
+				$countFuentes = ($resFuente ? mysqli_num_rows($resFuente) : 0);
 
 				if ($countFuentes == 1) {
 					$_POST['fuente'] = $rowFuente[2];
@@ -307,8 +307,8 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlrFuente = "SELECT TIF.* FROM tesoingresos_fuentes AS TIF, tesoingresos AS TI WHERE TI.codigo = '" . $_POST['codingreso'] . "' AND TI.codigo = TIF.codigo AND TI.terceros = '' AND TIF.estado = 'S'";
                     $resFuente = mysqli_query($linkbd, $sqlrFuente);
-                    $rowFuente = mysqli_fetch_row($resFuente);
-                    $countFuentes = mysqli_num_rows($resFuente);
+                    $rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null);
+                    $countFuentes = ($resFuente ? mysqli_num_rows($resFuente) : 0);
                     if($countFuentes == 1){
                         $_POST['fuente'] = $rowFuente[2];
                         $_POST['nfuente'] = buscafuenteccpet($_POST['fuente']);
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select max(id_recaudo) from tesorecaudos";
 				//echo $sqlr;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$consec = $r[0];
 				}
 				$consec += 1;
@@ -587,24 +587,24 @@ date_default_timezone_set("America/Bogota");
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlrGravado = "SELECT gravado FROM tesoingresos WHERE codigo='" . $_POST['dcoding'][$x] . "'";
 					$resGravado = mysqli_query($linkbd, $sqlrGravado);
-					$rowGravado = mysqli_fetch_row($resGravado);
+					$rowGravado = ($resGravado ? mysqli_fetch_row($resGravado) : null);
 					if ($rowGravado[0] == 'S') {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
 						// echo "$sqlri <br>";
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo=" . $rowi[2] . " and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
 							// echo "con: $sq <br>";
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
 							// echo "con: $sqlrc <br>";
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 								$porce = $rowi[5];
 								//$valorcred=0;
 								if ($rowc[6] == 'S') {

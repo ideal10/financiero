@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require_once __DIR__ . '/vendor/autoload.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				// AMS is told first; nothing local changes unless it agrees.
 				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
 				$errorAms = $anulacion->reverseInAms($row);
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos de caja encontrados: $ntr2'</script>";
@@ -370,7 +370,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";
 					}
 					$rest = mysqli_query($linkbd, $sqlrt);
-					$rowt = mysqli_fetch_row($rest);
+					$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];$row[11];$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 					if ($gidcta != "") {

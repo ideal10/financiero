@@ -11,7 +11,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -197,7 +197,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sql = "SELECT descripcion FROM tesoreciboscaja WHERE id_recibos=$idrecibo";
 
 		$result = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_array($result);
+		$row = ($result ? mysqli_fetch_array($result) : null);
 		return $row[0];
 	}
 	$vigencia = date('Y');
@@ -207,7 +207,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $_SESSION["vigencia"];
 	//	echo $sqlr;
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['cuentacaja'] = $row[1];
 	}
 	//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
@@ -215,7 +215,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select max(id_recibos) from  tesoreciboscaja ORDER BY id_recibos DESC";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		$_POST['ncomp'] = $_GET['idrecibo'];
 		$_POST['idcomp'] = $_GET['idrecibo'];
@@ -224,7 +224,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	if (!$_POST['oculto']) {
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cobrorecibo'] = $row[0];
 			$_POST['vcobrorecibo'] = $row[1];
 			$_POST['tcobrorecibo'] = $row[2];
@@ -244,13 +244,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	if ($_POST['oculto'] != "2") {
 		$sql = "SELECT * FROM tesoreciboscaja_banco WHERE id_recibos=$_POST[idcomp]";
 		$result = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($result);
+		$row = ($result ? mysqli_fetch_row($result) : null);
 		$_POST['concepto'] = $row[6];
 	}
 
 	$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[idcomp]";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($r = mysqli_fetch_row($res)) {
+	while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['tiporec'] = $r[10];
 	}
 	switch ($_POST['tiporec']) {
@@ -258,7 +258,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from tesoliquidapredial, tesoreciboscaja where tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.estado !=''  and tesoreciboscaja.id_recibos=" . $_POST['idcomp'];
 			$_POST['encontro'] = "";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codcatastral'] = $row[1];
 				//$_POST[idcomp]=$row[19];
 				$_POST['idrecaudo'] = $row[23];
@@ -281,19 +281,19 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$sqlr1 = "select nombrepropietario from tesopredios where cedulacatastral='$_POST[codcatastral]' and estado='S'";
 				$resul = mysqli_query($linkbd, $sqlr1);
-				$row1 = mysqli_fetch_row($resul);
+				$row1 = ($resul ? mysqli_fetch_row($resul) : null);
 				$_POST['ntercero'] = $row1[0];
 				if ($_POST['ntercero'] == '') {
 					$sqlr2 = "select *from tesopredios where cedulacatastral='" . $row[1] . "' ";
 					$resc = mysqli_query($linkbd, $sqlr2);
-					$rowc = mysqli_fetch_row($resc);
+					$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 					$_POST['ntercero'] = $rowc[6];
 				}
 				$_POST['encontro'] = 1;
 			}
 			$sqlr = "select *from tesoreciboscaja where tipo='1' and id_recaudo=$_POST[idrecaudo] ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			//$_POST[idcomp]=$row[0];
 			$_POST['fecha'] = $row[2];
 			$_POST['estadoc'] = $row[9];
@@ -317,7 +317,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//echo "$sqlr";
 			$_POST['encontro'] = "";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				//$_POST[idcomp]=$row[8];
 				$_POST['fecha'] = $row[12];
 				//ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
@@ -348,7 +348,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		case 3:
 			$sqlr = "select *from tesoreciboscaja,tesorecaudos where tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.id_recibos=" . $_POST['idcomp'];
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				//$_POST[idcomp]=$row[0];
 				$_POST['idrecaudo'] = $row[11];
 				$_POST['fecha'] = $row[2];
@@ -393,13 +393,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$vigencia = $vigusu;
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[0];
 		}
 		if (!$_POST['oculto']) {
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cobrorecibo'] = $row[0];
 				$_POST['vcobrorecibo'] = $row[1];
 				$_POST['tcobrorecibo'] = $row[2];
@@ -416,7 +416,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select id_recibos,id_recaudo from tesoreciboscaja ORDER BY id_recibos DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
@@ -431,7 +431,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "select id_recibos,id_recaudo from  tesoreciboscaja ORDER BY id_recibos DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			//$_POST[maximo]=$r[0];
 			$_POST['ncomp'] = $r[0];
 			$_POST['idcomp'] = $r[0];
@@ -444,7 +444,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from tesoreciboscaja where id_recibos='$_POST[idcomp]'";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['tiporec'] = $r[10];
 			$_POST['idrecaudo'] = $r[4];
 			$_POST['ncomp'] = $r[0];
@@ -465,7 +465,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tesoliquidapredial WHERE idpredial=$_POST[idrecaudo] AND  1=$_POST[tiporec]";
 				$_POST['encontro'] = "";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['codcatastral'] = $row[1];
 					$_POST['valorecaudo'] = $row[8];
 					$_POST['totalc'] = $row[8];
@@ -474,14 +474,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					if ($_POST['ntercero'] == '') {
 						$sqlr2 = "SELECT * FROM tesopredios WHERE cedulacatastral='" . $row[1] . "' ";
 						$resc = mysqli_query($linkbd, $sqlr2);
-						$rowc = mysqli_fetch_row($resc);
+						$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 						$_POST['ntercero'] = $rowc[6];
 					}
 					$_POST['encontro'] = 1;
 				}
 				$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos=$_POST[idcomp] ";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['fecha'] = $row[2];
 				$_POST['estadoc'] = $row[9];
 				if ($row[9] == 'N') {
@@ -506,7 +506,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tesoindustria WHERE id_industria=$_POST[idrecaudo] AND 2=$_POST[tiporec]";
 				$_POST['encontro'] = "";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['valorecaudo'] = $row[6];
 					$_POST['totalc'] = $row[6];
 					$_POST['tercero'] = $row[5];
@@ -515,7 +515,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$sqlr = "select *from tesoreciboscaja where  id_recibos=$_POST[idcomp] ";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['fecha'] = $row[2];
 				$_POST['estadoc'] = $row[9];
 				if ($row[9] == 'N') {
@@ -540,7 +540,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tesorecaudos where tesorecaudos.id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
 				$_POST['encontro'] = "";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['valorecaudo'] = $row[5];
 					$_POST['totalc'] = $row[5];
 					$_POST['tercero'] = $row[4];
@@ -549,7 +549,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$sqlr = "select *from tesoreciboscaja where  id_recibos=$_POST[idcomp] ";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['fecha'] = $row[2];
 				$_POST['estadoc'] = $row[9];
 				if ($row[9] == 'N') {
@@ -661,7 +661,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<option value=''>Seleccione....</option>";
 							$sqlr = "select TB1.estado,TB1.cuenta,TB1.ncuentaban,TB1.tipo,TB2.razonsocial,TB1.tercero from tesobancosctas TB1,terceros TB2 where TB1.tercero=TB2.cedulanit and TB1.estado='S' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ("$row[1]" == $_POST['banco']) {
 									echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 									$_POST['nbanco'] = $row[4];
@@ -684,7 +684,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$sqlr = "select nota from teso_notasrevelaciones where modulo='teso' and tipo_documento='5' and numero_documento='$_POST[idcomp]'";
 						// echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = ($res ? mysqli_fetch_row($res) : null);
 						$_POST['notaf'] = $row[0];
 						?>
 						<input name="formapa" id="formapa" type="hidden" value="<?php echo $_POST['formapa']; ?>" />
@@ -751,19 +751,19 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$_POST['trec'] = 'PREDIAL';
 						$res = mysqli_query($linkbd, $sqlr);
 						//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$vig = $row[1];
 							if ($vig == $vigusu) {
 								$sqlr2 = "select * from tesoingresos where codigo='01'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dcoding'][] = $row2[0];
 								$_POST['dncoding'][] = $row2[1] . " " . $vig;
 								$_POST['dvalores'][] = $row[11];
 							} else {
 								$sqlr2 = "select * from tesoingresos where codigo='03'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dcoding'][] = $row2[0];
 								$_POST['dncoding'][] = $row2[1] . " " . $vig;
 								$_POST['dvalores'][] = $row[11];
@@ -785,10 +785,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						}
 						$sqlr = "select *from tesoindustria where id_industria=$_POST[idrecaudo] and  2=$_POST[tiporec]";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlr2 = "select * from tesoingresos where codigo='02'";
 							$res2 = mysqli_query($linkbd, $sqlr2);
-							$row2 = mysqli_fetch_row($res2);
+							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 							$_POST['dcoding'][] = $row2[0];
 							$_POST['dncoding'][] = $row2[1];
 							$_POST['dvalores'][] = $row[6];
@@ -809,11 +809,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 						}
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$_POST['dcoding'][] = $row[2];
 							$sqlr2 = "select nombre from tesoingresos where codigo='" . $row[2] . "'";
 							$res2 = mysqli_query($linkbd, $sqlr2);
-							$row2 = mysqli_fetch_row($res2);
+							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 							$_POST['dncoding'][] = $row2[0];
 							$_POST['dvalores'][] = $row[3];
 						}
@@ -829,13 +829,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select * from tesoreciboscaja_banco where id_recibos=$_POST[ncomp]";
 				$res = mysqli_query($linkbd, $sqlr);
-				$numerofilas = mysqli_num_rows($res);
+				$numerofilas = ($res ? mysqli_num_rows($res) : 0);
 				if ($numerofilas > 0) {
 					echo "<script>despliegamodalm('visible','1','Ya existe un comprobante de cambio para este recibo');</script>";
 				} else {
 					$sqlr = "select id_recibos,id_comp,cuentabanco,recaudado,vigencia,id_recaudo,valor,descripcion from tesoreciboscaja where id_recibos=$_POST[ncomp]";
 					$result = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($result)) {
+					while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 						$bancoant = $row[2];
 						$recaudoant = $row[3];
 						$idcomp = $row[1];
@@ -887,7 +887,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						case 1: //***** PREDIAL *****************************************
 							$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='1' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($r = mysqli_fetch_row($res)) {
+							while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
@@ -920,7 +920,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								mysqli_query($linkbd, $sqlr);
 								$sqlr = "Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
 								$resq = mysqli_query($linkbd, $sqlr);
-								while ($rq = mysqli_fetch_row($resq)) {
+								while ($rq = ($resq ? mysqli_fetch_row($resq) : null)) {
 									$sqlr2 = "update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial=$_POST[idrecaudo]) AND vigencia=$rq[1]";
 									mysqli_query($linkbd, $sqlr2);
 								}
@@ -941,7 +941,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 										$resi = mysqli_query($linkbd, $sqlri);
-										while ($rowi = mysqli_fetch_row($resi)) {
+										while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 
 											//**** busqueda cuenta presupuestal*****
 
@@ -949,7 +949,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											//busqueda concepto contable
 											$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C'";
 											$resc = mysqli_query($linkbd, $sqlrc);
-											while ($rowc = mysqli_fetch_row($resc)) {
+											while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 												$porce = $rowi[5];
 
 												if ($rowc[7] == 'S') {
@@ -961,7 +961,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 														$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia='$vigusu'";
 														$respto = mysqli_query($linkbd, $sqlrpto);
-														$rowpto = mysqli_fetch_row($respto);
+														$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 														$vi = $_POST['dvalores'][$x] * ($porce / 100);
 														$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia='$vigusu'";
@@ -998,12 +998,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 								$sqlrs = "select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 								$res = mysqli_query($linkbd, $sqlrs);
-								$rowd == mysqli_fetch_row($res);
+								$rowd == ($res ? mysqli_fetch_row($res) : null);
 								$tasadesc = ($rowd[6] / 100);
 								$sqlrs = "select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
 								$res = mysqli_query($linkbd, $sqlrs);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									$vig = $row[1];
 									$vlrdesc = $row[10];
 									if ($vig == $vigusu) //*************VIGENCIA ACTUAL *****************
@@ -1014,20 +1014,20 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										$sqlr2 = "select * from tesoingresos_DET where codigo='01' AND MODULO='4' and vigencia=$vigusu";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										//****** $cuentacb   ES LA CUENTA CAJA O BANCO
-										while ($rowi = mysqli_fetch_row($res2)) {
+										while ($rowi = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											switch ($rowi[2]) {
 												case '01': //***  VALOR PREDIAL
 													//**** busca descuento PREDIAL
 													$sqlrds = "select * from tesoingresos_DET where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
 													$resds = mysqli_query($linkbd, $sqlrds);
-													while ($rowds = mysqli_fetch_row($resds)) {
+													while ($rowds = ($resds ? mysqli_fetch_row($resds) : null)) {
 														$descpredial = round($vlrdesc * round($rowds[5] / 100, 2), 2);
 													}
 
 													//****
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[4];
@@ -1042,7 +1042,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1060,7 +1060,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case '02': //***
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[8];
@@ -1077,7 +1077,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
 																	//echo "con: $sqlrpto <br>";
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1096,13 +1096,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case '03':
 													$sqlrds = "select * from tesoingresos_DET where codigo='01' and concepto='P10' AND MODULO='4' and vigencia=$vigusu";
 													$resds = mysqli_query($linkbd, $sqlrds);
-													while ($rowds = mysqli_fetch_row($resds)) {
+													while ($rowds = ($resds ? mysqli_fetch_row($resds) : null)) {
 														$descpredial = round($vlrdesc * round($rowds[5] / 100, 2), 2);
 													}
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[6];
@@ -1118,7 +1118,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1136,7 +1136,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P10':
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valordeb = round($row[10] * ($porce / 100), 2);
@@ -1148,7 +1148,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1166,7 +1166,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P01':
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valordeb = round($row[10] * $porce / 100, 2);
@@ -1178,7 +1178,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1196,7 +1196,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P02':
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[5];
@@ -1211,7 +1211,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1230,7 +1230,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[7];
@@ -1246,7 +1246,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1265,7 +1265,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[6];
@@ -1281,7 +1281,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1300,7 +1300,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[9];
@@ -1316,7 +1316,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1335,7 +1335,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = 0;
@@ -1352,7 +1352,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 															$respto = mysqli_query($linkbd, $sqlrpto);
-															$rowpto = mysqli_fetch_row($respto);
+															$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 															$vi = $valorcred;
 															$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1380,12 +1380,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 
 										//****** $cuentacb   ES LA CUENTA CAJA O BANCO
-										while ($rowi = mysqli_fetch_row($res2)) {
+										while ($rowi = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											switch ($rowi[2]) {
 												case 'P03': //***
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[4];
@@ -1400,7 +1400,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1418,7 +1418,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P06': //***
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[8];
@@ -1434,7 +1434,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1454,7 +1454,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[6];
@@ -1469,7 +1469,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
 																	mysqli_query($linkbd, $sqlr);
@@ -1486,7 +1486,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P01':
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valordeb = $row[10];
@@ -1503,7 +1503,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												case 'P02':
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[5];
@@ -1519,7 +1519,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1538,7 +1538,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[7];
@@ -1554,7 +1554,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1573,7 +1573,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[6];
@@ -1589,7 +1589,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1608,7 +1608,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = $row[9];
@@ -1624,7 +1624,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
-																	$rowpto = mysqli_fetch_row($respto);
+																	$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 																	$vi = $valordeb;
 																	$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1643,7 +1643,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 													$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='C'";
 													$resc = mysqli_query($linkbd, $sqlrc);
-													while ($rowc = mysqli_fetch_row($resc)) {
+													while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 														$porce = $rowi[5];
 														if ($rowc[6] == 'S') {
 															$valorcred = 0;
@@ -1659,7 +1659,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 															$respto = mysqli_query($linkbd, $sqlrpto);
-															$rowpto = mysqli_fetch_row($respto);
+															$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 															$vi = $valordeb;
 															$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
 															mysqli_query($linkbd, $sqlr);
@@ -1682,7 +1682,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								//*******************
 								$sqlr = "Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
 								$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 									$sqlr2 = "update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo]) AND vigencia=$row[1]";
 									mysqli_query($linkbd, $sqlr2);
 								}
@@ -1699,7 +1699,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 							$res = mysqli_query($linkbd, $sqlr);
 							//echo $sqlr;
-							while ($r = mysqli_fetch_row($res)) {
+							while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
@@ -1746,12 +1746,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											//***** BUSQUEDA INGRESO ********
 											$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 											$resi = mysqli_query($linkbd, $sqlri);
-											while ($rowi = mysqli_fetch_row($resi)) {
+											while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 												//**** busqueda cuenta presupuestal*****
 												//busqueda concepto contable
 												$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C'";
 												$resc = mysqli_query($linkbd, $sqlrc);
-												while ($rowc = mysqli_fetch_row($resc)) {
+												while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 													$porce = $rowi[5];
 
 													if ($rowc[7] == 'S') {
@@ -1763,7 +1763,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia='$vigusu'";
 															$respto = mysqli_query($linkbd, $sqlrpto);
-															$rowpto = mysqli_fetch_row($respto);
+															$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 															$vi = $_POST['dvalores'][$x] * ($porce / 100);
 															$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia='$vigusu'";
 															mysqli_query($linkbd, $sqlr);
@@ -1799,7 +1799,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										//***** BUSQUEDA INGRESO ********
 										$sqlr = "Select * from tesoindustria_det where id_industria=" . $_POST['idrecaudo'];
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$industria = $row[1];
 										$avisos = $row[2];
 										$bomberil = $row[3];
@@ -1810,12 +1810,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										$antivigant = $row[10];
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 										$res = mysqli_query($linkbd, $sqlri);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											if ($row[2] == '04') //*****industria
 											{
 												$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='04' and tipo='C'";
 												$res2 = mysqli_query($linkbd, $sqlr2);
-												while ($row2 = mysqli_fetch_row($res2)) {
+												while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 													if ($row2[3] == 'N') {
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
@@ -1826,7 +1826,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															//*** retencion ica
 															$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
 															$rescr = mysqli_query($linkbd, $sqlr2);
-															while ($rowcr = mysqli_fetch_row($rescr)) {
+															while ($rowcr = ($rescr ? mysqli_fetch_row($rescr) : null)) {
 																if ($rowcr[3] == 'N') {
 																	if ($rowcr[6] == 'S') {
 																		$cuentaretencion = $rowcr[4];
@@ -1841,7 +1841,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															if ($valordeb < 0) {
 																$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
 																$res2 = mysqli_query($linkbd, $sqlr2);
-																while ($row2 = mysqli_fetch_row($res2)) {
+																while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																	if ($row2[3] == 'N') {
 																		if ($row2[7] == 'S') {
 																			$cuentacbr = $row2[4];
@@ -1868,7 +1868,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											{
 												$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='05' and tipo='C'";
 												$res2 = mysqli_query($linkbd, $sqlr2);
-												while ($row2 = mysqli_fetch_row($res2)) {
+												while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 													if ($row2[3] == 'N') {
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
@@ -1892,7 +1892,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											{
 												$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
 												$res2 = mysqli_query($linkbd, $sqlr2);
-												while ($row2 = mysqli_fetch_row($res2)) {
+												while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 													if ($row2[3] == 'N') {
 														if ($row2[7] == 'S') {
 															$valordeb = 0;
@@ -1913,7 +1913,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											{
 												$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
 												$res2 = mysqli_query($linkbd, $sqlr2);
-												while ($row2 = mysqli_fetch_row($res2)) {
+												while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 													if ($row2[3] == 'N') {
 														if ($row2[7] == 'S') {
 															$valorcred = 0;
@@ -1934,7 +1934,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											{
 												$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='06' and tipo='C'";
 												$res2 = mysqli_query($linkbd, $sqlr2);
-												while ($row2 = mysqli_fetch_row($res2)) {
+												while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 													if ($row2[3] == 'N') {
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
@@ -1988,13 +1988,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 								$resi = mysqli_query($linkbd, $sqlri);
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									//**** busqueda cuenta presupuestal*****
 									//busqueda concepto contable
 									$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C'";
 									$resc = mysqli_query($linkbd, $sqlrc);
 									//echo "concc: $sqlrc <br>";
-									while ($rowc = mysqli_fetch_row($resc)) {
+									while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 										$porce = $rowi[5];
 										echo "";
 										if ($rowc[6] == 'S' and $_POST['dcoding'][$x] != $_POST['cobrorecibo']) {
@@ -2008,7 +2008,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 												$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 												$respto = mysqli_query($linkbd, $sqlrpto);
-												$rowpto = mysqli_fetch_row($respto);
+												$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
 												$vi = $_POST['dvalores'][$x] * ($porce / 100);
 												$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -2049,7 +2049,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 												$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 												$respto = mysqli_query($linkbd, $sqlrpto);
-												$rowpto = mysqli_fetch_row($respto);
+												$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 												$vi = $_POST['dvalores'][$x] * ($porce / 100);
 												$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='" . $rowi[6] . "' and vigencia=$vigusu";
 

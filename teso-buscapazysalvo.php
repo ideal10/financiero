@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
             <?php
             $sqlr = "SELECT * FROM tesopazysalvo WHERE id_recaudo=$_POST[var1]";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             $oculto = $_POST['oculto'];
             if (true) {
                 $crit1 = " ";
@@ -154,7 +154,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $sqlr = "SELECT * FROM tesopazysalvo WHERE idrecibo >-1 $crit1 $crit2 ORDER BY id DESC";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $ntr = mysqli_num_rows($resp);
+                $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                 $con = 1;
                 echo "
 						<table class='inicio' align='center' >
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                     if ($row[4] == 'S') {
                         $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
                     } else {

@@ -154,7 +154,7 @@
             $linkbd -> set_charset("utf8");
             $sqlr = "SELECT * FROM tesotasainteres WHERE vigencia>='$vigencia'";
             $res = mysqli_query($linkbd,$sqlr);
-            while ($row = mysqli_fetch_assoc($res))
+            while ($row = ($res ? mysqli_fetch_assoc($res) : null))
             {
                 $mesesInteres[$row['vigencia']][] = $row['inmopri'];
                 $mesesInteres[$row['vigencia']][] = $row['inmoseg'];

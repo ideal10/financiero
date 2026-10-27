@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 $linkbd = conectar_v7();
 $scroll = $_GET['scrtop'];
@@ -119,14 +119,14 @@ titlepag();
 	$vigencia = $vigusu;
 	$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $_SESSION["vigencia"];
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['cuentacaja'] = $row[1];
 	}
 
 	if (!$_POST['oculto']) {
 		$sqlr = "select max(id_recibos) from  tesosinreciboscaja ORDER BY id_recibos DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		$_POST['ncomp'] = $_GET['idrecibo'];
 		$_POST['idcomp'] = $_GET['idrecibo'];
@@ -137,7 +137,7 @@ titlepag();
 		$_POST['tabgroup1'] = 1;
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cobrorecibo'] = $row[0];
 			$_POST['vcobrorecibo'] = $row[1];
 			$_POST['tcobrorecibo'] = $row[2];
@@ -146,7 +146,7 @@ titlepag();
 
 	$sqlr = "select * from tesosinreciboscaja where id_recibos=$_POST[idcomp]";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($r = mysqli_fetch_row($res)) {
+	while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['tiporec'] = $r[10];
 	}
 
@@ -155,7 +155,7 @@ titlepag();
 		case 3:
 			$sqlr = "select *from tesosinreciboscaja,tesosinrecaudos where tesosinrecaudos.id_recaudo=tesosinreciboscaja.id_recaudo and tesosinreciboscaja.id_recibos=" . $_POST['idcomp'];
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['idrecaudo'] = $row[11];
 				$_POST['fecha'] = $row[2];
 				$_POST['vigencia'] = $row[3];
@@ -260,7 +260,7 @@ titlepag();
 										<?php
 										$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											echo "<option value=$row[1] ";
 											$i = $row[1];
 											if ($i == $_POST['banco']) {
@@ -339,7 +339,7 @@ titlepag();
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$cr = 0;
-						while ($rowd = mysqli_fetch_row($resd)) {
+						while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 
 							$nresult = buscacuentapres($rowd[1], $rowd[4]);
 							echo "
@@ -403,7 +403,7 @@ titlepag();
 									<?php
 									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ("$row[0]" == $_POST['retencion']) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 											$_POST['porcentaje'] = $row[5];
@@ -470,10 +470,10 @@ titlepag();
 							$valorRetencion = 0;
 							$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
 							$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
-							while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
+							while ($rowRetencion = ($resRetencion ? mysqli_fetch_row($resRetencion) : null)) {
 								$sqlr = "SELECT iva FROM tesoretenciones WHERE id = '$rowRetencion[0]' AND estado = 'S'";
 								$res = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 								if ($row[0] == 1) {
 									$valorRetencion = round((doubleVal($_POST['iva']) * doubleVal($rowRetencion[1])) / 100);
 								} else {
@@ -585,11 +585,11 @@ titlepag();
 					$_POST['dvalores'] = [];
 					$sqlr = "select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['dcoding'][] = $row[2];
 						$sqlr2 = "select nombre from tesoingresos where codigo='" . $row[2] . "'";
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						$_POST['dncoding'][] = $row2[0];
 						$_POST['dvalores'][] = $row[3];
 					}

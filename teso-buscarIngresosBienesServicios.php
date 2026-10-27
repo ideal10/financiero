@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
 	cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -197,7 +197,7 @@
 					$sqlr = "SELECT DISTINCT T1.id_recibos, T1.id_recaudo, T1.fecha, T1.concepto, T1.tercero, T1.valor, T1.estado FROM teso_ingreso_bienes_servicios AS T1 INNER JOIN teso_ingreso_bienes_servicios_det AS T2 ON T1.id_recibos = T2.id_recibos WHERE $critm ORDER BY T1.id_recibos DESC ";
 					$resp = mysqli_query($linkbd, $sqlr);
 					$con = 1;
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					echo "
 							<tr>
 								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
@@ -231,14 +231,14 @@
 									</tr>
 								";
 						$nuncilumnas = 0;
-					} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+					} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 						echo "
 									<tr>
 										<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
 									</tr>
 								";
 					} else {
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$ntr2 = $ntr;
 							echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos encontrados: $ntr2'</script>";
 							$ntercero = buscatercero($row[4]);

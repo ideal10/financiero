@@ -11,7 +11,7 @@
 	require"comun.inc";
 	require"validaciones.inc";
 	require"funciones.inc"; //guardar
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -109,7 +109,7 @@
     ";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row = mysqli_fetch_row($resp)) 
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$scrit="";
 		if($row[7] > 0){

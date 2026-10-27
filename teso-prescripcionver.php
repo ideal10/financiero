@@ -9,7 +9,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -84,24 +84,24 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dvalores'] = [];
 			$sqlr = "select *from  tesoparametros where estado='S' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['agespre'] = 0;
 				$_POST['tesorero'] = buscatercero($row[1]);
 			}
 			$sqlr = "SELECT max(id) from tesoprescripciones";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $row[0];
 			$sqlr = "select *from tesoprescripciones where id=" . $_POST['idpres'] . " ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['idpres'] = $row[0];
 			$_POST['fecha'] = $row[1];
 			$_POST['nresol'] = $row[2];
 			$_POST['codcat'] = $row[3];
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
 				$_POST['documento'] = $row[5];
@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 										<option value=''>Seleccione ...</option>";
 							$sqlr = "select *from estratos where estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($row[0] == $_POST['estrato']) {
 									echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 									$_POST['nestrato'] = $row[1];
@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 								<option value=''>Seleccione ...</option>";
 							$sqlr = "select *from rangoavaluos where estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($row[0] == $_POST['rangos']) {
 									echo "<option value='$row[0]' SELECTED>Entre $row[1] - $row[2] SMMLV</option>";
 									$_POST['nrango'] = $row[1] . " - " . $row[2] . " SMMLV";
@@ -253,10 +253,10 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$sqlr = "Select * from tesoprescripciones_det where id=$_POST[idpres]";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlrAvaluo = "SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[1]'";
 							$resAvaluo = mysqli_query($linkbd, $sqlrAvaluo);
-							$rowAvaluo = mysqli_fetch_row($resAvaluo);
+							$rowAvaluo = ($resAvaluo ? mysqli_fetch_row($resAvaluo) : null);
 							echo "
 							<input type='hidden' name='pvigencias[]' id='pvigencias[]' value='$r[1]'/>
 							<input type='hidden' name='pavaluo[]' id='pavaluo[]' value='$rowAvaluo[0]'/>

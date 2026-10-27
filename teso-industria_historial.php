@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -289,12 +289,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			$_POST['id08'] = $_POST['id09'] = $_POST['id11'] = $_POST['id12'] = $_POST['id13'] = $_POST['id14'] = $_POST['id15'] = $_POST['id18'] = $_POST['id19'] = $_POST['id22'] = $_POST['id23'] = $_POST['id24'] = $_POST['id26'] = $_POST['id27'] = $_POST['id28'] = $_POST['id29'] = $_POST['id30'] = $_POST['id32'] = $_POST['id36'] = $_POST['id36a'] = $_POST['id36b'] = $_POST['id36c'] = $_POST['id36p'] = $_POST['id37'] = $_POST['id37a'] = $_POST['id37b'] = $_POST['id37c'] = $_POST['id37p'] = $_POST['id39'] = 0;
 			$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='CUENTA_CAJA'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentacaja'] = $row[0];
 			}
 			$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil, actreondeoica FROM tesoparametros";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['salariomin'] = $row[0];
 				$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
 				$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
@@ -337,7 +337,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				$_POST['ntercero'] = $nresul;
 				$sqlr = "SELECT direccion, telefono, celular, email, depto, mnpio, regimen, id_tercero FROM terceros WHERE cedulanit = '$_POST[tercero]' AND estado = 'S'";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['direccion'] = $row[0];
 				$_POST['telefono'] = $row[1];
 				$_POST['celular'] = $row[2];
@@ -353,11 +353,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 		if ($_POST['bci'] == '1') {
 			$sql = "SELECT MAX(version) FROM codigosciiu";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$version = $row[0];
 			$sqlr = "SELECT * FROM codigosciiu WHERE version = '$version' AND codigo='" . $_POST['ciiu'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$nresul = $row[1];
 			if ($nresul != '') {
 				$_POST['nciiu'] = $nresul;
@@ -464,7 +464,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									<?php
 									$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($row[1] == $_POST['dpto']) {
 											echo "<option value=$row[1] SELECTED>$row[2]</option>";
 										}
@@ -478,7 +478,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									<?php
 									$sqlr = "SELECT * FROM danemnpio WHERE danemnpio.danedpto='" . $_POST['dpto'] . "' ORDER BY nom_mnpio";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($row[2] == $_POST['mnpio']) {
 											echo "<option value=$row[2] SELECTED>$row[3]</option>";
 										}
@@ -510,7 +510,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									<?php
 									$sqlr = "Select * from regimen where estado='1' order by id_regimen";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ("$row[0]" == $_POST['regimen']) {
 											echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 										}
@@ -654,11 +654,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							if ($_POST['bci'] == '1') {
 								$sql = "SELECT MAX(version) FROM codigosciiu";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 								$version = $row[0];
 								$sqlr = "SELECT * FROM codigosciiu WHERE version = '$version' AND codigo='" . $_POST['ciiu'] . "'";
 								$res = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 								$nresul = $row[1];
 								if ($nresul != '') {
 									$_POST['nciiu'] = $nresul;
@@ -776,7 +776,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$val_cambio = "onChange=\"validar();\"";
 						$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[2] == '05') {
 								$_POST['avisos'] = round((ceil($row[5] * ($_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
 							}

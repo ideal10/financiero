@@ -10,7 +10,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	if($_POST['tiporec'] != 1){
 		if($rowvt[0] != ''){
 			if($_POST['tiporec'] == 2){

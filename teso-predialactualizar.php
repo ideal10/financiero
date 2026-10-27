@@ -16,7 +16,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota");
 	{
 		$vecotorCcInsert = explode('@@@', $_POST['vecotorCcInsert']);
 		$existe = false;
-		for ($i = 0; $i < count($vecotorCcInsert); $i++) {
+		for ($i = 0; $i < count(is_array($vecotorCcInsert ?? null) ? $vecotorCcInsert : []); $i++) {
 			if ($vecotorCcInsert[$i] == $cc) {
 				$existe = true;
 			}
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select *from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' AND estado='S' order by ord";;
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['doc'][] = $row[4];
 				$_POST['ords'][] = $row[1];
 				$_POST['ntercero'][] = $row[6];
@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['tercero'] = [];
 			$sqlr = "select * from tesopredios where cedulacatastral='" . $_POST['codcat'] . "' and estado='S' order by ord";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['catastral'] = $row[0];
 				$_POST['ord'] = $row[1];
 				$_POST['tot'] = $row[2];
@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "select * from tesoprediosavaluos where codigocatastral='" . $_POST['codcat'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dvigencias'][] = $row[0];
 				$_POST['davaluos'][] = $row[2];
 				$_POST['dtodos'][] = $row[3];
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from estratos where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from rangoavaluos where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
@@ -859,7 +859,7 @@ date_default_timezone_set("America/Bogota");
 			$hoy = date("Y-m-d H:i:s");
 
 
-			for ($i = 0; $i < count($vecotorCcEliminar); $i++) {
+			for ($i = 0; $i < count(is_array($vecotorCcEliminar ?? null) ? $vecotorCcEliminar : []); $i++) {
 				//echo "if (_POST[vecotorCcEliminar]!='') { ".$_POST[vecotorCcEliminar].'<br>';
 				if ($_POST['vecotorCcEliminar'] != '') {
 					//	echo "if (_POST[vecotorCcEliminar]!='') { <<<<<Entro>>>>>>".'<br>';
@@ -867,9 +867,9 @@ date_default_timezone_set("America/Bogota");
 					$resultado = mysqli_query($linkbd, $sqlr);
 					//si el propietario existe se elimina y se registra en el historico :)
 					//		echo "if ( mysql_num_rows($resultado)>0) { ".mysql_num_rows($resultado).'<br>';
-					if (mysqli_num_rows($resultado) > 0) {
+					if (($resultado ? mysqli_num_rows($resultado) : 0) > 0) {
 						//			echo "if ( mysql_num_rows($resultado)>0) { <<<<Entro>>>>>".'<br>';
-						$row = mysqli_fetch_row($resultado);
+						$row = ($resultado ? mysqli_fetch_row($resultado) : null);
 						$sqlr = "INSERT INTO tesopredioshistorico (cedulacatastral,ord,tot,e,d,documento,nombrepropietario,direccion,ha,met2,areacon,avaluo,vigencia,estado,tipopredio,estratos,fecha,funcionario,accion,numresolucion,descripcionreso,fecharesolucion) values ('$row[0]','$row[1]','$row[2]','$row[3]','$row[4]','$row[5]','$row[6]','$row[7]','$row[8]','$row[9]','$row[10]',$row[11],'$row[12]','N','$row[14]','$row[15]','$hoy','$_SESSION[cedulausu]','Cambio de Propietario','$_POST[numresolucion]','$_POST[detallecambio]','$fechaf')";
 						//echo $sqlr.'<br>';
 						mysqli_query($linkbd, $sqlr);
@@ -881,7 +881,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 
-			for ($i = 0; $i < count($vecotorNombre); $i++) {
+			for ($i = 0; $i < count(is_array($vecotorNombre ?? null) ? $vecotorNombre : []); $i++) {
 
 				if (buscarCc($vecotorCc[$i])) {
 					$sqlr = "INSERT into tesopredios (cedulacatastral,ord,tot,e,d,documento,nombrepropietario,direccion,ha,met2,areacon,avaluo,vigencia,estado,tipopredio,clasifica) values ('$_POST[catastral]','$vectorOrd[$i]','$_POST[tot]','','$vectorTipoDoc[$i]','$vecotorCc[$i]','$vecotorNombre[$i]','$_POST[direccion]','$_POST[ha]','$_POST[mt2]','$_POST[areac]',$_POST[avaluo],'$vigusu','S','$_POST[tipop]','$_POST[rangos]$_POST[estrato]')";
@@ -894,7 +894,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlr = "SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[catastral]' AND documento='$vecotorCc[$i]'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$rowaux = mysqli_fetch_array($res);
+					$rowaux = ($res ? mysqli_fetch_array($res) : null);
 
 					$actualiza = 'Se ha Actualizado: ';
 

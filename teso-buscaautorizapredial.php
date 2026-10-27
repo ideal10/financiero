@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -118,7 +118,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM tesoautorizapredial WHERE autoriza LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
 				}
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "
 					<table class='inicio'>
@@ -140,11 +140,11 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$anos = "";
 					$sqlra = "SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$row[0]' ORDER BY vigencia DESC";
 					$respa = mysqli_query($linkbd, $sqlra);
-					while ($rowa = mysqli_fetch_row($respa)) {
+					while ($rowa = ($respa ? mysqli_fetch_row($respa) : null)) {
 						$anos = $anos . $rowa[0] . ", ";
 					}
 					switch ($row[10]) {

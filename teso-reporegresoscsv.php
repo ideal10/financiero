@@ -8,7 +8,7 @@
 
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");	
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -100,7 +100,7 @@
 	$sqlr3="select *from tesopagoterceros where tesopagoterceros.id_PAGO>-1 ".$crit5.$crit8.$crit11." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagoterceros.id_PAGO DESC";
 	$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 ".$crit6.$crit9.$crit12." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagotercerosvigant.id_PAGO DESC";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$ntr=buscatercero($row[11]);
 		$objWorksheet->fromArray([$row[0],$row[2],$row[11],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[3])),$row[10],$row[14],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]],NULL,"A$cont");
@@ -121,7 +121,7 @@
 		$cont=$cont+1;	
 	}
 	$resp = mysqli_query($linkbd, $sqlr2);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$ntr=buscatercero($row[11]);
 		$objWorksheet->fromArray([$row[0],$row[2],$row[11],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[3])),$row[10],'',number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]],NULL,"A$cont");
@@ -142,7 +142,7 @@
 		$cont=$cont+1;	
 	}
 	$resp = mysqli_query($linkbd, $sqlr3);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$ntr=buscatercero($row[1]);
 		$objWorksheet->fromArray([$row[0],$row[0],$row[1],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[10])),0,'',number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO TERCEROS ".$row[7]),$row[9]],NULL,"A$cont");
@@ -163,7 +163,7 @@
 		$cont=$cont+1;	
 	}
 	$resp = mysqli_query($linkbd, $sqlr4);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$ntr=buscatercero($row[1]);
 		$objWorksheet->fromArray([$row[0],$row[0],$row[1],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[10])),0,'',number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO VIG ANTERIOR ".$row[7]),$row[9]],NULL,"A$cont");

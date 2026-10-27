@@ -5,7 +5,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require_once 'Librerias/core/Helpers.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION)) {
     header("location: index.php");
 }

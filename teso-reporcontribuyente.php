@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 
 					//echo "<div><div>sqlr:".$sqlr."</div></div>";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					//****** FIN SQL EGRESOS
 					//**** EGRESOS NOMINA
 					if ($_POST['tercero'] != "")
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 " . $crit1 . $crit2 . " AND FECHA BETWEEN '$fechaf' AND '$fechaf2' and estado!='N' order by tesoegresosnomina.id_egreso DESC";
 					//echo "<div><div>sqlr:".$sqlr."</div></div>";
 					$resp2 = mysqli_query($linkbd, $sqlr);
-					$ntr2 = mysqli_num_rows($resp2);
+					$ntr2 = ($resp2 ? mysqli_num_rows($resp2) : 0);
 					//****** FIN SQL EGRESOS NOMINA
 					$ntr += $ntr2;
 					$con = 1;
@@ -250,7 +250,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1';
 					$iter2 = 'saludo2';
 					//**** egresos
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[11]);
 						echo "<tr class='$iter'><td >EGRESOS</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format($row[7], 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
 						$con += 1;
@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 						fputs($Descriptor1, "EGRESOS;" . $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format($row[7], 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					}
 					//**** egresos nomina
-					while ($row = mysqli_fetch_row($resp2)) {
+					while ($row = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 						$ntr = buscatercero($row[11]);
 						echo "<tr class='$iter'><td >EGRESOS NOMINA</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format($row[7], 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
 						$con += 1;

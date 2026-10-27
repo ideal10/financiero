@@ -8,7 +8,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 require "comun.inc";
 require "funciones.inc";
-session_start(); 
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $objPHPExcel = new Spreadsheet();
 
 //----Propiedades----

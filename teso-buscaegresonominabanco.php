@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 					/* if($_POST['oculto'] == 2){
 								$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso=$_POST[var1]";
 								$resp = mysqli_query($linkbd,$sqlr);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 								$op = $row[2];
 								$vpa = $row[7];
 								//********Comprobante contable en 000000000000
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 								mysqli_query($linkbd,$sqlr);
 								$sqlr = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = '$_POST[var1]'";
 								$res = mysqli_query($linkbd,$sqlr);
-								while($row=mysqli_fetch_row($res)){
+								while($row=($res ? mysqli_fetch_row($res) : null)){
 									if($row[3]=='N'){
 										$sqlru = "UPDATE humnomina_det SET estado='S' WHERE id_nom=$_POST[var1] AND cedulanit=$row[4]";
 										mysqli_query($linkbd,$sqlru);
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 						$crit1 = "AND concat_ws(' ', id_egreso) LIKE '%$_POST[nombre]%'";
 					$sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso>-1 $crit1 ORDER BY id_egreso DESC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[11]);
 						$banco = buscatercero(buscabanco($row[9]));
 						if ($gidcta != "") {
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						$sqlr = "SELECT * FROM tesoegresos WHERE id_egreso = $_POST[var1]";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						$op = $row[2];
 						$vpa = $row[7];
 						//********Comprobante contable en 000000000000
@@ -379,7 +379,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = '$_POST[var1]'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[3] == 'N') {
 								$sqlru = "UPDATE humnomina_det SET estado='S' WHERE id_nom=$_POST[var1] AND cedulanit=$row[4]";
 								mysqli_query($linkbd, $sqlru);
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoegresosnomina,tesoegresosnomina_banco WHERE tesoegresosnomina.id_egreso>-1 AND tesoegresosnomina_banco.id_egreso=tesoegresosnomina.id_egreso $crit1 $crit2 and tesoegresosnomina.vigencia=$vigusu";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
 					if ($_POST['numres'] != "-1") {
@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[6]);
 						if ($gidcta != "") {
 							if ($gidcta == $row[0]) {

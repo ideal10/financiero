@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 ?>
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 2) {
 						$sqlr = "select * from tesoordenpago where id_orden=$_POST[var1] and tipo_mov='201' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						$rpe = $row[4];
 						$vpa = $row[10];
 						$nop = $row[0];
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 						//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
 						$sqlr = "select * from tesoordenpago_det where id_orden=$nop";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlr = "update pptorp_detalle set saldo=saldo+$r[4] where cuenta='$r[2]' and vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 							mysqli_query($linkbd, $sqlr);
 							//	echo "<br>".$sqlr;
@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 							//sacar el consecutivo
 							$sqlrTercero = "select cedulanit from terceros where terceros.estado='S' " . $criTercero . " order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2,terceros.razonsocial";
 							$respTercero = mysqli_query($linkbd, $sqlrTercero);
-							while ($rowTercero = mysqli_fetch_row($respTercero)) {
+							while ($rowTercero = ($respTercero ? mysqli_fetch_row($respTercero) : null)) {
 								$crit2[] = " AND tercero LIKE '%$rowTercero[0]%'";
 							}
 						}
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 							$crit1 = "and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
 					}
 					//sacar el consecutivo
-					if (count($crit2) > 1) {
+					if (count(is_array($crit2 ?? null) ? $crit2 : []) > 1) {
 						//$resp = mysqli_query($linkbd, $sqlr);
 						$numcontrol = doubleVal($_POST['nummul']) + 1;
 						if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$filas = 1;
 
-						for ($xx = 0; $xx < count($crit2); $xx++) {
+						for ($xx = 0; $xx < count(is_array($crit2 ?? null) ? $crit2 : []); $xx++) {
 							if ($_POST['nombre'] != "" || $_POST['fecha'] != "" || $_POST['fecha2'] != "" || $_POST['nombreTercero'] != "") {
 								$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 $crit2[$xx] and tipo_mov='201' order by tesoordenpago.id_orden DESC";
 								if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								$resp = mysqli_query($linkbd, $sqlr);
-								$ntr = mysqli_num_rows($resp);
+								$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 								$_POST['numtop'] = $ntr;
 								$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 								$cond2 = "";
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$detalle = $row[2];
 								$ntr = buscatercero($row[6]);
 								switch ($row[13]) {
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							$resp = mysqli_query($linkbd, $sqlr);
-							$ntr = mysqli_num_rows($resp);
+							$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 							$_POST['numtop'] = $ntr;
 							$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 							$cond2 = "";
@@ -547,7 +547,7 @@ date_default_timezone_set("America/Bogota");
 						$filas = 1;
 
 						if (isset($resp)) {
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$detalle = $row[2];
 								$ntr = buscatercero($row[6]);
 								switch ($row[13]) {
@@ -654,7 +654,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						$rpe = $row[4];
 						$vpa = $row[10];
 						$nop = $row[0];
@@ -674,7 +674,7 @@ date_default_timezone_set("America/Bogota");
 						//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
 						$sqlr = "select * from tesoordenpago_det where id_orden=$nop and tipo_mov='201' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlr = "update pptorp_detalle set saldo=saldo+$r[4] where cuenta='$r[2]' and vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 							mysqli_query($linkbd, $sqlr);
 							//	echo "<br>".$sqlr;
@@ -702,7 +702,7 @@ date_default_timezone_set("America/Bogota");
 
 
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$cond2 = "";
@@ -792,7 +792,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$detalle = $row[2];
 						$ntr = buscatercero($row[11]);
 						switch ($row[8]) {

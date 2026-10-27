@@ -6,7 +6,7 @@
 
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -24,16 +24,16 @@
 	$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det_1009 where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=4;
-	while ($row = mysqli_fetch_row($res)) 
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) 
 	{
 		$sqlrCodigo = "SELECT codigo FROM contcodigosinternos WHERE codigo='$row[0]'";
 		$resCodigo=mysqli_query($linkbd, $sqlrCodigo);
-		$rowCodigo = mysqli_fetch_row($resCodigo);
+		$rowCodigo = ($resCodigo ? mysqli_fetch_row($resCodigo) : null);
 		if($rowCodigo[0]=='')
 		{
 			$sqlrt="select * from terceros where cedulanit='$row[1]'";
 			$rest=mysqli_query($linkbd, $sqlrt);
-			$rowt=mysqli_fetch_row($rest);
+			$rowt=($rest ? mysqli_fetch_row($rest) : null);
 			$filbor="A".$xy.":N".$xy;
 			$objPHPExcel-> getActiveSheet ()
 					-> getStyle ($filbor)

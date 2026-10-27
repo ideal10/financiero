@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -235,7 +235,7 @@ ini_set('max_execution_time', 3600);
 		}
 		$sqlr = "select max(id_exo) from exogena_cab_1001_2276";
 		$resp = mysqli_query($linkbd_v7, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['idexo'] = $row[0] + 1;
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
@@ -269,7 +269,7 @@ ini_set('max_execution_time', 3600);
 						<?php
 						$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['vigencias']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
@@ -326,12 +326,12 @@ ini_set('max_execution_time', 3600);
 				//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 				$query = "SELECT conta_pago FROM tesoparametros";
 				$resultado = mysqli_query($linkbd_7, $query);
-				$arreglo = mysqli_fetch_row($resultado);
+				$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 				$opcion = $arreglo[0];
 
 				$sqlr2 = "SELECT tesoegresosnomina_det.tipo, tesoegresosnomina_det.ndes, tesoegresosnomina.vigencia, tesoegresosnomina_det.tercero, tesoegresosnomina.id_egreso, tesoegresosnomina.fecha, SUM(tesoegresosnomina_det.valor), tesoegresosnomina.concepto, tesoegresosnomina.estado FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') group by tesoegresosnomina_det.tipo, tesoegresosnomina_det.ndes, tesoegresosnomina.vigencia, tesoegresosnomina_det.tercero, tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 				$resp2 = mysqli_query($linkbd_v7, $sqlr2);
-				$ntr2 = mysqli_num_rows($resp2);
+				$ntr2 = ($resp2 ? mysqli_num_rows($resp2) : 0);
 
 
 				$con = 0;
@@ -368,7 +368,7 @@ ini_set('max_execution_time', 3600);
 					$linkbd->set_charset("utf8");
 					$sqlr = "SELECT cajacompensacion, icbf, sena, iti, esap, arp FROM humparametrosliquida";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					switch ($codigo) {
 						case $row[0]:
 							$vpara = 'cajas';
@@ -394,7 +394,7 @@ ini_set('max_execution_time', 3600);
 					if ($vpara != '' && $vigencia != '') {
 						$sqlr = "SELECT $vpara FROM admfiscales WHERE vigencia = '$vigencia'";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = ($res ? mysqli_fetch_row($res) : null);
 						return $row[0];
 					}
 				}
@@ -402,11 +402,11 @@ ini_set('max_execution_time', 3600);
 				$iter = 'zebra11';
 				$iter2 = 'zebra22';
 
-				while ($row2 = mysqli_fetch_row($resp2)) {
+				while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 					$valorExogena = '';
 					$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[0]' AND CT.idnum = C.idnum ";
 					$respCod = mysqli_query($linkbd_7, $sqlrCod);
-					$rowCod = mysqli_fetch_row($respCod);
+					$rowCod = ($respCod ? mysqli_fetch_row($respCod) : null);
 
 					$valorExogena = $rowCod[0];
 					//echo $row2[26]."--->>".$row2[5]."<br>";
@@ -489,10 +489,10 @@ ini_set('max_execution_time', 3600);
 						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
 						$sqlr = "select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det_1001_2276 where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlrt = "select *from terceros where cedulanit=$row[1]";
 							$rest = mysqli_query($linkbd_v7, $sqlrt);
-							$rowt = mysqli_fetch_row($rest);
+							$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 							fputs($Descriptor2, $row[0] . ";" . $rowt[11] . ";" . $rowt[12] . ";" . $rowt[13] . ";" . $rowt[3] . ";" . $rowt[4] . ";" . $rowt[1] . ";" . $rowt[2] . ";" . $rowt[5] . ";" . $rowt[6] . ";" . $rowt[14] . ";" . $rowt[15] . ";169;0;" . $row[2] . ";0;0;" . $row[3] . ";0;" . $row[4] . ";0;0;0;0\r\n");
 							//fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
 							//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "

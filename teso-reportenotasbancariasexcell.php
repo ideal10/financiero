@@ -8,7 +8,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -93,7 +93,7 @@
 	$cont=4;
 	$sqlr = "SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row = mysqli_fetch_row($resp)) 
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		if($row[4]=='S'){
 			$imgsem="ACTIVO";
@@ -103,15 +103,15 @@
 		}
 		$sqlrd = "SELECT SUM(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab = '$row[1]'";
 		$resn = mysqli_query($linkbd,$sqlrd);
-		$rn = mysqli_fetch_row($resn);
+		$rn = ($resn ? mysqli_fetch_row($resn) : null);
 		
 		$sqlr1 = "SELECT * FROM tesobancosctas tb1, cuentasnicsp tb2 WHERE tb1.cuenta = tb2.cuenta AND tb1.ncuentaban = '$rn[1]'";
 		$res1 = mysqli_query($linkbd,$sqlr1);
-		$rn1 = mysqli_fetch_assoc($res1);
+		$rn1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 
 		$sqltn = "SELECT nombre, tipo FROM tesogastosbancarios WHERE codigo = '$row[14]'";
 		$restn = mysqli_query($linkbd,$sqltn);
-		$rowtn = mysqli_fetch_row($restn);
+		$rowtn = ($restn ? mysqli_fetch_row($restn) : null);
 		if($rowtn[1] == 'G'){
 			$tipnota = "GASTO";
 		}else{

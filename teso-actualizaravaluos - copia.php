@@ -11,7 +11,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -124,7 +124,7 @@ date_default_timezone_set("America/Bogota");
 	{
 		$vecotorCcInsert = explode('@@@', $_POST['vecotorCcInsert']);
 		$existe = false;
-		for ($i = 0; $i < count($vecotorCcInsert); $i++) {
+		for ($i = 0; $i < count(is_array($vecotorCcInsert ?? null) ? $vecotorCcInsert : []); $i++) {
 			if ($vecotorCcInsert[$i] == $cc) {
 				$existe = true;
 			}

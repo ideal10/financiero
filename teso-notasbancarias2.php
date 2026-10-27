@@ -146,7 +146,7 @@ require_once('/controllers/TesoRetencionesController.php');
                     <div class="col-3 container--crear__datos">
                         <select name="tipoMovimiento" id="tipoMovimiento" class="form-control" onChange="document.form2.submit();">
                             <?php
-                            for ($x = 0; $x < count($movimientos); $x++) {
+                            for ($x = 0; $x < count(is_array($movimientos ?? null) ? $movimientos : []); $x++) {
                                 $codigoMov = $movimientos[$x]['id'] . $movimientos[$x]['codigo'];
                                 if ($codigoMov == @$_POST['tipoMovimiento']) {
                                     echo "<option value='" . $codigoMov . "' SELECTED>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
@@ -252,7 +252,7 @@ require_once('/controllers/TesoRetencionesController.php');
                             <select name="cc" id="cc" class="form-control">
                                 <option value="-1">Seleccione...</option>
                                 <?php
-                                for ($xx = 0; $xx < count($centroCosto); $xx++) {
+                                for ($xx = 0; $xx < count(is_array($centroCosto ?? null) ? $centroCosto : []); $xx++) {
                                     if ($centroCosto[$xx]['id_cc'] == @$_POST['cc']) {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "' SELECTED>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
                                     } else {
@@ -289,7 +289,7 @@ require_once('/controllers/TesoRetencionesController.php');
                             <select name="RetencionIngreso" id="RetencionIngreso" class="form-control">
                                 <option value="-1">Seleccione...</option>
                                 <?php
-                                for ($y = 0; $y < count($retencion); $y++) {
+                                for ($y = 0; $y < count(is_array($retencion ?? null) ? $retencion : []); $y++) {
                                     if ('R-' . $retencion[$y]['codigo'] == @$_POST['RetencionIngreso']) {
                                         echo "<option value='R-" . $retencion[$y]['codigo'] . "' SELECTED>" . $retencion[$y]['codigo'] . " - " . $retencion[$y]['nombre'] . "</option>";
                                     } else {

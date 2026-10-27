@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -332,7 +332,7 @@ session_start();
 											if ($rowc[3] == 'N') {
 												$valorp = $_POST['devalores'][$y];
 												//***buscar retenciones
-												//	echo "<br>c:".count($_POST[ddescuentos]);																
+												//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 												//INCLUYE EL CHEQUE
 												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'" . $_POST['deccs'][$y] . "' , 'Pago Banco " . $ncppto . "','$_POST[cheque]  $_POST[ntransfe]',0," . $vnom . ",'1' ,'" . $vigusu . "')";
 												mysql_query($sqlr, $linkbd);
@@ -362,7 +362,7 @@ session_start();
 											if ($rowc[3] == 'N') {
 												$valorp = $_POST['devalores'][$y];
 												//***buscar retenciones
-												//	echo "<br>c:".count($_POST[ddescuentos]);																
+												//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 												//INCLUYE EL CHEQUE
 												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'" . $_POST['deccs'][$y] . "' , 'Pago Banco " . $ncppto . "','$_POST[cheque]  $_POST[ntransfe]',0," . $vauxali . ",'1' ,'" . $vigusu . "')";
 												mysql_query($sqlr, $linkbd);
@@ -391,7 +391,7 @@ session_start();
 											if ($rowc[3] == 'N') {
 												$valorp = $_POST['devalores'][$y];
 												//***buscar retenciones
-												//	echo "<br>c:".count($_POST[ddescuentos]);																
+												//	echo "<br>c:".count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);																
 												//INCLUYE EL CHEQUE
 												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'" . $_POST['deccs'][$y] . "' , 'Pago Banco " . $ncppto . "','$_POST[cheque]  $_POST[ntransfe]',0," . $auxtra . ",'1' ,'" . $vigusu . "')";
 												mysql_query($sqlr, $linkbd);
@@ -411,7 +411,7 @@ session_start();
 							$concepto = $rowc[0];
 							//echo "<br>$sqlr";		
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST['deccs'][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];
 								if ('S' == $cuentas[$zt][3]) {
@@ -514,7 +514,7 @@ session_start();
 							$rowc = mysql_fetch_row($respr);
 							$concepto = $rowc[0];
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST['deccs'][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];
 								if ('S' == $cuentas[$zt][3]) {
@@ -553,7 +553,7 @@ session_start();
 					 $concepto=$rowc[0];*/
 							//  echo "<br>".$concepto;
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST['deccs'][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							//echo "<br>tam:".$tam." Cta".$cuentas[0][0];
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];

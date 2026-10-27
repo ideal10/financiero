@@ -1,12 +1,12 @@
 <?php 
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd=conectar_bd();	
     $conexion = conectar_v7();
     $sqlr="select *from configbasica where estado='S'";
     $res=mysqli_query($conexion,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
