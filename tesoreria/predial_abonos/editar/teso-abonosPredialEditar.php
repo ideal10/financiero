@@ -6,7 +6,7 @@ date_default_timezone_set("America/Bogota");
 /*ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);*/
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if($_POST){
     $obj = new Plantilla();
     if($_POST['action']=="get"){
@@ -56,7 +56,7 @@ class Plantilla{
             LEFT JOIN tesobancosctas cta ON tb.cuentabanco = cta.cuenta
             LEFT JOIN terceros t ON cta.tercero = t.cedulanit
             WHERE tb.estado = 'S' AND tb.id_abono = $id";
-        $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+        $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
         $documento = strClean($request['tercero']);
         $idAcuerdo = strClean($request['idacuerdo']);
         $codigoCatastro = strClean($request['codcatastral']);
@@ -65,14 +65,14 @@ class Plantilla{
                     INNER JOIN predios p ON tp.codcatastral = p.codigo_catastro
                     INNER JOIN predio_propietarios pp ON pp.predio_id = p.id
                     WHERE tp.idacuerdo = '$idAcuerdo' AND pp.documento = '$documento' AND p.codigo_catastro = '$codigoCatastro'";
-        $request['nombre'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+        $request['nombre'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
 
-        $request['codigo'] = mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")->fetch_assoc()['codcatastral'];
+        $request['codigo'] = ((($__q = mysqli_query($this->linkbd, "SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo = '$request[idacuerdo]'")) && ($__r = $__q->fetch_assoc())) ? ($__r['codcatastral'] ?? null) : null);
         $request['id_predio'] = "";
-        $arrDet = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codcatastral FROM tesoabono_det WHERE id_abono = $id"),MYSQLI_ASSOC);
+        $arrDet = (($__q = mysqli_query($this->linkbd, "SELECT codcatastral FROM tesoabono_det WHERE id_abono = $id")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
         if(!empty($arrDet)){
             $codigo= $request['codigo'];
-            $request['id_predio'] = mysqli_query($this->linkbd,"SELECT id FROM predios WHERE codigo_catastro = '$codigo'")->fetch_assoc()['id'];
+            $request['id_predio'] = ((($__q = mysqli_query($this->linkbd, "SELECT id FROM predios WHERE codigo_catastro = '$codigo'")) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
         }
         return $request;
     }
@@ -95,11 +95,11 @@ class Plantilla{
         FROM tesoacuerdopredial_det adet
         INNER JOIN tesoabono_det abodet ON adet.vigencia = abodet.vigencia
         WHERE adet.idacuerdo = $id AND adet.estado = 'P' AND abodet.id_abono = $idabono ORDER BY adet.vigencia DESC";
-        $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-        $total = count($request);
+        $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+        $total = count(is_array($request ?? null) ? $request : []);
         for ($i=0; $i < $total ; $i++) {
             $sql = "SELECT valor_avaluo FROM predio_avaluos WHERE predio_id = $idPredio AND vigencia = '{$request[$i]['vigencia']}'";
-            $request[$i]['valor_avaluo'] = intval(mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor_avaluo']);
+            $request[$i]['valor_avaluo'] = intval(((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['valor_avaluo'] ?? null) : null));
             $request[$i]['predial'] = intval($request[$i]['predial']);
             $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
             $request[$i]['predial_intereses'] = intval($request[$i]['predial_intereses']);
@@ -114,12 +114,12 @@ class Plantilla{
     }
     public function selectConsecutivo(){
         $sql = "SELECT MAX(id_abono) as id FROM tesoabono WHERE estado = 'S'";
-        $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+        $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
         return $request;
     }
     public function selectConsecutivos(){
         $sql = "SELECT id_abono as id FROM tesoabono WHERE estado = 'S'";
-        $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+        $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
         return $request;
     }
 }
