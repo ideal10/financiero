@@ -267,9 +267,7 @@
             return $request;
         }
         public function selectBases(){
-            $sql = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return $request;
+            return array_map(fn ($member) => ['base' => $member['base'], 'usuario' => $member['usuario']], \App\TenantNetwork::members(['in_accounting_consolidation' => true]));
         }
         public function selectNiveles(){
             $sql = "SELECT * FROM nivelesctas  WHERE estado='S' ORDER BY id_nivel";

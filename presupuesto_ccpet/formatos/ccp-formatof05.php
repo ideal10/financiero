@@ -140,9 +140,8 @@
             /* array_push($contratos, $row); */
         }
 
-        $sqlrBaseReg = "SELECT base, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo = 'N'";
-        $respBaseReg = mysqli_query($linkbd, $sqlrBaseReg);
-        $rowBaseReg = mysqli_fetch_row($respBaseReg);
+        $baseReg = \App\TenantNetwork::members(['in_consolidated_report' => true, 'in_cuipo_report' => false])[0] ?? null;
+        $rowBaseReg = $baseReg === null ? null : [$baseReg['base'], $baseReg['usuario']];
 
         $linkmulti = conectar_Multi($rowBaseReg[0], $rowBaseReg[1]);
 	    $linkmulti -> set_charset("utf8");

@@ -607,12 +607,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							mysqli_query($linkbd, $sqlr);
 						}
 						if ($_POST['tipoentidad'] == 'RG') {
-							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'  ORDER BY id ASC";
+							$redglobalFilters = ['type' => 'internal', 'in_cuipo_report' => true];
 						} else {
-							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo ='S'  ORDER BY id ASC";
+							$redglobalFilters = ['in_consolidated_report' => true, 'in_cuipo_report' => true];
 						}
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre'], $redglobalMember['tipo'], $redglobalMember['usuario']];
 							$numid = $c = 0;
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
@@ -1051,12 +1051,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							}
 						}
 						if ($_POST['tipoentidad'] == 'RG') {
-							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE tipo = 'IN' AND cuipo ='S'   ORDER BY id ASC";
+							$redglobalFilters = ['type' => 'internal', 'in_cuipo_report' => true];
 						} else {
-							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' AND cuipo ='S'  ORDER BY id ASC";
+							$redglobalFilters = ['in_consolidated_report' => true, 'in_cuipo_report' => true];
 						}
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre'], $redglobalMember['tipo'], $redglobalMember['usuario']];
 							$numid = $c = 0;
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
@@ -3378,9 +3378,9 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							mysqli_query($linkbd, $sqlr);
 						}
 
-						$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE cuipo ='S'  ORDER BY id ASC";
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						$redglobalFilters = ['in_cuipo_report' => true];
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre'], $redglobalMember['tipo'], $redglobalMember['usuario']];
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -4483,9 +4483,9 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$sqlr = "CREATE TABLE " . $_SESSION['tablatemporal'] . " (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(20), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(20), cpc2 varchar(100), programatico2 varchar(50), numrp varchar(10), codsectorial varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 							mysqli_query($linkbd, $sqlr);
 						}
-						$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE cuipo ='S' ORDER BY id ASC";
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						$redglobalFilters = ['in_cuipo_report' => true];
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre'], $redglobalMember['tipo'], $redglobalMember['usuario']];
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";

@@ -107,9 +107,7 @@
 	$cont=4;
 
 	$crit3 = '';
-	$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
-	$respBase = mysqli_query($linkbd, $sqlrBase);
-	$rowBase = ($respBase ? mysqli_fetch_row($respBase) : null);
+	$rowBase = [\App\TenantNetwork::members(['database' => 'u657666394_alcaldiarosa'])[0]['base'] ?? null];
 	if($rowBase[0]=='u657666394_alcaldiarosa'){
 		$crit3=" and tesoliquidapredial.idpredial != 568 ";
 	}
