@@ -520,6 +520,7 @@ class EntradaNoContableModel extends Mysql
                 ccp_registro_contrato_det
             WHERE
                 codigo = $codigoRegistroContrato
+                AND LENGTH(cod_articulo) = 9
         ";
 
         $rows = $this->select_all($sql);

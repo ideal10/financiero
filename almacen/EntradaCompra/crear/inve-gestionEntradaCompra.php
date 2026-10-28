@@ -469,6 +469,7 @@
                     ccp_registro_contrato_det
                 WHERE
                     codigo = $codigoRegistroContrato
+                    AND LENGTH(cod_articulo) = 9
             ";
 
             $rows = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);

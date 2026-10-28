@@ -271,15 +271,18 @@
                     "cesion_contrato"=>$_POST["cesion_contrato"]
                 ];
                 $opcion = "";
-                $items = json_decode($_POST["items"], true);
+                $items = !empty($_POST["items"]) ? json_decode($_POST["items"], true) : [];
+                $articulos = !empty($_POST["articulos"]) ? json_decode($_POST["articulos"], true) : [];
+                if (!is_array($items)) $items = [];
+                if (!is_array($articulos)) $articulos = [];
                 $arrAdiciones = json_decode($_POST["adiciones"], true);
                 if($intCodigo == 0){
                     $opcion=1;
-                    $request = $this->insert_cab($cab, $items);
+                    $request = $this->insert_cab($cab, $items, $articulos);
                     $intId = $request;
                 } else{
                     $opcion=2;
-                    $request = $this->update_cab($intCodigo,$cab, $items,$arrAdiciones);
+                    $request = $this->update_cab($intCodigo,$cab, $items,$arrAdiciones, $articulos);
                 }
 
                 if ($request > 0) {
@@ -465,7 +468,8 @@
             if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $id = intval($_POST["id"]);
                 $dataCab = $this->get_data_edit($id);
-                $dataDet = $this->get_data_edit_det($dataCab["consecutivo"], $dataCab['ingresa_almacen']);
+                $dataDet = $this->get_data_edit_items($dataCab["consecutivo"]);
+                $dataArticulos = $this->get_data_edit_articulos($dataCab["consecutivo"]);
                 $dataAdiciones = $this->selectDetAdiciones($dataCab['consecutivo']);
                 $dataDocumentos = [
                     "precontractual"=>[
@@ -497,6 +501,7 @@
                 $arrResponse = array(
                     "arrCab" => $dataCab,
                     "arrDet" => $dataDet,
+                    "arrArticulos" => $dataArticulos,
                     "arrAdiciones"=>$dataAdiciones,
                     "arrDocumentos"=>$dataDocumentos,
                     "arrIds" => $this->get_consecutivos()

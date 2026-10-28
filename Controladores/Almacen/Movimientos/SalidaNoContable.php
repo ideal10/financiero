@@ -62,16 +62,16 @@ class SalidaNoContable extends Controllers
     public function ver(string $params)
     {
         if (checkPermiso("r", "inve-menu-registro-no-contable")) {
-            $arrParams = explode(",",$params);
+            $arrParams = explode(",", $params);
             $intId = $arrParams[0];
-            
+
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/almacen/movimientos/salida-no-contable/crear'],
                 "guardar" => ["mostrar" => true, "funcion" => "update()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/almacen/movimientos/salida-no-contable/buscar'],
                 "ventana" => ["mostrar" => true],
                 "pdf" => ["mostrar" => true, "funcion" => "pdf($intId)"],
-                "anular" => ["mostrar"=>true,"funcion"=>"anularItem($intId)"],
+                "anular" => ["mostrar" => true, "funcion" => "anularItem($intId)"],
             ];
             $data['titulo_pagina'] = 'Salida no contable';
             $data['nombre_tipo_pagina'] = 'Ver';
@@ -95,14 +95,14 @@ class SalidaNoContable extends Controllers
 
             $data['titulo_pagina'] = "SALIDA NO CONTABLE";
             $data['modulo'] = "ALMACEN";
-            $data['nombre_archivo'] ="salida_almacen_no_contable_".$id;
+            $data['nombre_archivo'] = "salida_almacen_no_contable_" . $id;
             $data['data'] = $request;
             $data['consecutivo'] = $id;
-            $this->view->getView($this,"Almacen/Movimientos/SalidaNoContable/salida-no-contable-pdf",$data,true);
-        }else{
-            header("location: ".URL);
+            $this->view->getView($this, "Almacen/Movimientos/SalidaNoContable/salida-no-contable-pdf", $data, true);
+        } else {
+            header("location: " . URL);
             die();
-        } 
+        }
     }
 
     /* --------------------------
@@ -341,4 +341,3 @@ class SalidaNoContable extends Controllers
         die();
     }
 }
-
