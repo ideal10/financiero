@@ -223,10 +223,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['idcomp'] = $_GET['idr'];
         }
 
-        $sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
-        $restt = mysqli_query($linkbd, $sqltt);
-        $rowtt = mysqli_fetch_row($restt);
-        $_POST['unilocal'] = $rowtt[0];
+        $_POST['unilocal'] = \App\TenantNetwork::members(['type' => 'internal'])[0]['codigo'] ?? null;
         $sqlr = "SELECT fecha, concepto, origen, estado FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['idcomp'] . "'";
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
@@ -250,12 +247,10 @@ date_default_timezone_set("America/Bogota");
                 $_POST['estadonew'] = 1;
                 break;
         }
-        $sqlorigen = "SELECT base, nombre, usuario FROM redglobal WHERE codigo = '$row[2]'";
-        $resorigen = mysqli_query($linkbd, $sqlorigen);
-        $roworigen = mysqli_fetch_row($resorigen);
-        $_POST['baseorigen'] = $roworigen[0];
-        $_POST['norigen'] = $roworigen[1];
-        $_POST['usuariobase'] = $roworigen[2];
+        $roworigen = \App\TenantNetwork::members(['code' => (string) $row[2]])[0] ?? null;
+        $_POST['baseorigen'] = $roworigen['base'] ?? null;
+        $_POST['norigen'] = $roworigen['nombre'] ?? null;
+        $_POST['usuariobase'] = $roworigen['usuario'] ?? null;
         $linkmulti = conectar_Multi($_POST['baseorigen'], $_POST['usuariobase']);
         $linkmulti->set_charset("utf8");
         $sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '" . $_POST['idcomp'] . "'";
@@ -263,11 +258,9 @@ date_default_timezone_set("America/Bogota");
         while ($row = mysqli_fetch_row($res)) {
             $_POST['dtipotraslado'][] = $row[0];
             $_POST['ddestino'][] = $row[1];
-            $sqldest = "SELECT nombre, base FROM redglobal WHERE codigo = '$row[1]'";
-            $resdest = mysqli_query($linkbd, $sqldest);
-            $rowdest = mysqli_fetch_row($resdest);
-            $_POST['dndestino'][] = $rowdest[0];
-            $_POST['dbase'][] = $rowdest[1];
+            $rowdest = \App\TenantNetwork::members(['code' => (string) $row[1]])[0] ?? null;
+            $_POST['dndestino'][] = $rowdest['nombre'] ?? null;
+            $_POST['dbase'][] = $rowdest['base'] ?? null;
             $_POST['dconsig'][] = $row[2];
             $_POST['dccs'][] = $row[3];
             $sqlcc1 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[3]'";
@@ -310,12 +303,10 @@ date_default_timezone_set("America/Bogota");
             $_POST['dvalores'][] = $row[9];
 
             if ('EXT' == $row[0]) {
-                $sqlext = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE codigo = $row[1]";
-                $resext = mysqli_query($linkbd, $sqlext);
-                $rowext = mysqli_fetch_row($resext);
-                $_POST['baseext'] = $rowext[1];
-                $_POST['ndestino'] = $rowext[2];
-                $_POST['usuariobase'] = $rowext[3];
+                $rowext = \App\TenantNetwork::members(['code' => (string) $row[1]])[0] ?? null;
+                $_POST['baseext'] = $rowext['base'] ?? null;
+                $_POST['ndestino'] = $rowext['nombre'] ?? null;
+                $_POST['usuariobase'] = $rowext['usuario'] ?? null;
                 echo "
 							<input type='hidden' name='ndestino' id='ndestino' value='" . $_POST['ndestino'] . "'>
 							<input type='hidden' name='baseext' id='baseext' value='" . $_POST['baseext'] . "'>

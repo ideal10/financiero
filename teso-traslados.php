@@ -388,10 +388,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 		$_POST['idcomp'] = selconsecutivo('tesotraslados_cab', 'id_consignacion');
 		$sqlr = "SELECT MAX(id_consignacion) FROM tesotraslados_cab";
 		$res = mysqli_query($linkbd, $sqlr);
-		$sqlr = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
-		$res = mysqli_query($linkbd, $sqlr);
-		$row = ($res ? mysqli_fetch_row($res) : null);
-		$_POST['dorigen'] = $row[0];
+		$_POST['dorigen'] = \App\TenantNetwork::members(['type' => 'internal'])[0]['codigo'] ?? null;
 		$_POST['tipo_documento'] = '201';
 		$_POST['tipopago'] = 'CSF';
 		$_POST['corresponder'] = 'N';
@@ -452,9 +449,8 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 										<td>
 											<select name='tipotrasext' id='tipotrasext' onKeyUp=\"return tabular(event,this)\" onChange=\"validar()\" style='width:100%;'>
 											<option value=''>Seleccione....</option>";
-						$sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
-						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
+						foreach (\App\TenantNetwork::members(['type' => 'external']) as $red) {
+							$row = [$red['codigo'], $red['base'], $red['nombre'], $red['usuario']];
 							if ($_POST['tipotrasext'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 								$_POST['baseext'] = $row[1];

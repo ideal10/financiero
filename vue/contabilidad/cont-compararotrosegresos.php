@@ -7,10 +7,7 @@
 		$accion = $_GET['accion'];
 		switch ($accion){
 			case 'sel1':{
-				$sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
-				$restt = mysqli_query($linkbd,$sqltt);
-				$rowtt = mysqli_fetch_row($restt);
-				$unidadlocal = $rowtt[0];
+				$unidadlocal = \App\TenantNetwork::members(['type' => 'internal'])[0]['codigo'] ?? null;
 				$datosproceso1 = [];
 				$sql = "SELECT T1.id_trasladocab, T1.fecha, T1.ncuentaban1, T1.tipo_traslado, SUM(T1.valor), T2.concepto, T2.origen, T2.estado  FROM tesotraslados AS T1 INNER JOIN tesotraslados_cab AS T2 ON T1.id_trasladocab = T2.id_consignacion WHERE T1.fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."'GROUP BY T1.id_trasladocab ORDER BY T1.id_trasladocab DESC";
 				$res = mysqli_query($linkbd,$sql);

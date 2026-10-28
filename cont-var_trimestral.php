@@ -447,11 +447,9 @@ date_default_timezone_set("America/Bogota");
 					//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 					$bases = [];
 					$usuariosBase = [];
-					$sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S' ORDER BY id";
-					$resBases = mysqli_query($linkbd_v7, $sqlrBases);
-					while ($rowBases = mysqli_fetch_row($resBases)) {
-						array_push($bases, $rowBases[0]);
-						array_push($usuariosBase, $rowBases[1]);
+					foreach (\App\TenantNetwork::members(['in_accounting_consolidation' => true]) as $rowBases) {
+						array_push($bases, $rowBases['base']);
+						array_push($usuariosBase, $rowBases['usuario']);
 					}
 
 					echo "<table class='inicio' >
