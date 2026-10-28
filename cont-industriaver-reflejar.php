@@ -800,7 +800,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								break;
 							case '04': { //*****pago voluntario
-									if($_POST['pagoVoluntario'] > 0){
+									if($_POST['unidadesComerciales'] > 0){
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										while ($row2 = mysqli_fetch_row($res2)) {
