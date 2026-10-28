@@ -548,6 +548,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="interesesind" id="interesesind" value="<?php echo $_POST['interesesind']; ?>" />
 				<input type="hidden" name="interesesavi" id="interesesavi" value="<?php echo $_POST['interesesavi']; ?>" />
 				<input type="hidden" name="interesesbom" id="interesesbom" value="<?php echo $_POST['interesesbom']; ?>" />
+				<input type="hidden" name="unidadesComerciales" id="unidadesComerciales" value="<?php echo $_POST['unidadesComerciales']; ?>" />
 				<?php
 				$_POST['totalc'] = 0;
 				for ($x = 0; $x < count($_POST['dbancos']); $x++) {
@@ -799,7 +800,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								break;
-							case '04': { //*****pago voluntario
+							case '04': { //*****unidades comerciales
 									if($_POST['unidadesComerciales'] > 0){
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
