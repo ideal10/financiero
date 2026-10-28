@@ -340,7 +340,6 @@
                                 "contenido" => $infoDetalle
                             ]
                         ];
-}
 
                         HelperVarios::auditoria($id_clasificador,'crear',"",$info );
 
