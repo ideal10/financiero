@@ -1,10 +1,14 @@
-name: Deploy
+name: Deploy Production
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -19,7 +23,8 @@ jobs:
           submodules: recursive
 
       - name: Make Image Tag
-        run: echo "IMAGE_TAG=$(sed 's/\//-/g' <<< $GITHUB_REF_NAME)" >> $GITHUB_ENV
+        run: |
+          echo "IMAGE_TAG=production" >> $GITHUB_ENV
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v4
@@ -40,4 +45,4 @@ jobs:
 
       - name: Notify Deployment Webhook
         run: |
-          curl --request GET "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+          curl --request GET "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=financiero-$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
