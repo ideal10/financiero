@@ -251,11 +251,9 @@ date_default_timezone_set("America/Bogota");
 
 			$bases = [];
 			$usuariosBase = [];
-			$sqlrBases = "SELECT base, usuario FROM redglobal WHERE nombre IN ('ADMINISTRACIÓN CENTRAL', 'ADMINISTRACION CENTRAL', 'REGALIAS')";
-			$resBases = mysqli_query($linkbd, $sqlrBases);
-			while ($rowBases = mysqli_fetch_row($resBases)) {
-				array_push($bases, $rowBases[0]);
-				array_push($usuariosBase, $rowBases[1]);
+			foreach (array_filter(\App\TenantNetwork::members(), fn ($member) => in_array(mb_strtoupper(trim($member['nombre'])), ['ADMINISTRACIÓN CENTRAL', 'ADMINISTRACION CENTRAL', 'REGALIAS'], true)) as $rowBases) {
+				array_push($bases, $rowBases['base']);
+				array_push($usuariosBase, $rowBases['usuario']);
 			}
 
 			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {

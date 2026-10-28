@@ -234,10 +234,8 @@
 
     if($action == 'unidades'){
         $uniEjecutoras = [];
-        $sqlr = "SELECT * FROM redglobal WHERE cuipo = 'S' ORDER BY id ASC";
-        $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
-            array_push($uniEjecutoras, $row);
+        foreach (\App\TenantNetwork::members(['in_cuipo_report' => true]) as $unidad) {
+            array_push($uniEjecutoras, [(string) $unidad['id'], $unidad['codigo'], $unidad['base'], $unidad['nombre'], $unidad['tipo'], $unidad['unirreporte'], $unidad['usuario'], $unidad['cuipo'], $unidad['contabilidad']]);
         }
         $out['uniEjecutoras'] = $uniEjecutoras;
     }

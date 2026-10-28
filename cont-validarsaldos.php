@@ -354,11 +354,9 @@ date_default_timezone_set("America/Bogota");
                 //$linkbd=conectar_bd();
                 $bases = [];
                 $usuariosBase = [];
-                $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S' ORDER BY id";
-                $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                while ($rowBases = mysqli_fetch_row($resBases)) {
-                    array_push($bases, $rowBases[0]);
-                    array_push($usuariosBase, $rowBases[1]);
+                foreach (\App\TenantNetwork::members(['in_accounting_consolidation' => true]) as $rowBases) {
+                    array_push($bases, $rowBases['base']);
+                    array_push($usuariosBase, $rowBases['usuario']);
                 }
                 $tam = $niveles[$_POST['nivel'] - 1];
                 $crit1 = " and left(cuenta,$tam)>='" . $_POST['cuenta1'] . "' and left(cuenta,$tam)<='" . $_POST['cuenta2'] . "'";
