@@ -1802,7 +1802,7 @@
 						"comando"=>"TFN",
 						"orden"=>18,
 						"estado"=>1,
-						"ruta"=>"reconocimiento",
+						"ruta"=>"tesoreria/predial/reconocimiento",
 					],
 					[
 						"llave"=>"opciones.predial.19",
