@@ -1208,7 +1208,8 @@ if (!empty($arrNotificacion)) {
                         // undefined variable: PHP 7.4 warned and never entered it, so
                         // $_POST['egreso'] keeps the form's value. PHP 8 throws instead.
 
-                        $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
+                        $concepto = mysqli_real_escape_string($linkbd, (string) $_POST['concepto']);
+                        $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$concepto','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
 
                         if (!mysqli_query($linkbd, $sqlr)) {
                             echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n');</script>";
