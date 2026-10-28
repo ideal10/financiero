@@ -11,11 +11,12 @@ use RuntimeException;
 /**
  * The single source of database credentials and connections.
  *
- * On a web request with the tenant registry configured (CENTRAL_DB_*, see
- * CentralDatabase), credentials come from the request host's `tenants` row
- * (see Tenancy). Otherwise, and always on the CLI, they come from the DB_*
- * variables (the process environment, else `.env`; see Env). When none of
- * them is set, the legacy `zxy.inc.php` is used instead: the per-domain
+ * With TENANCY_ENABLED=true (see Tenancy::isEnabled()), credentials come
+ * from the request host's `tenants` row in the central registry, which DB_*
+ * then points at (see CentralDatabase); the CLI has no request host, so it
+ * has no tenant DB. Otherwise they come from the DB_* variables (the
+ * process environment, else `.env`; see Env). When none of them is set, the
+ * legacy `zxy.inc.php` is used instead: the per-domain
  * `Librerias/core/bases/zxy<code>.inc.php` for the session's
  * `codigo_dominio` when it exists, else the root one. The legacy helpers in
  * comun.inc and Librerias/core/Helpers.php delegate here. Other DBs of the
@@ -32,24 +33,44 @@ final class Database
 
     /**
      * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}
+     *
+     * @throws RuntimeException on the CLI with tenancy enabled, as there is no request host to pick the tenant
      */
     public static function config(): array
     {
         if (self::$config === null) {
-            $env = [];
-            foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
-                $value = Env::get($key);
-                if ($value !== null) {
-                    $env[$key] = $value;
+            $tenant = null;
+
+            if (Tenancy::isEnabled()) {
+                if (Request::host() === '') {
+                    throw new RuntimeException('No tenant DB on the CLI with TENANCY_ENABLED=true: it comes from the request host, and DB_* is the central DB.');
                 }
+
+                $tenant = Tenancy::current();
             }
 
-            $tenant = CentralDatabase::isConfigured() && Request::host() !== '' ? Tenancy::current() : null;
-
-            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__), $tenant);
+            self::$config = self::resolve(self::envValues(), $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__), $tenant);
         }
 
         return self::$config;
+    }
+
+    /**
+     * The DB_* variables that are set.
+     *
+     * @return array<string, string>
+     */
+    public static function envValues(): array
+    {
+        $env = [];
+        foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
+            $value = Env::get($key);
+            if ($value !== null) {
+                $env[$key] = $value;
+            }
+        }
+
+        return $env;
     }
 
     /**
@@ -74,6 +95,19 @@ final class Database
             ];
         }
 
+        return self::fromEnv($env) ?? self::fromZxy($domainCode, $rootPath);
+    }
+
+    /**
+     * The credentials in the given DB_* values, or null when none is set.
+     *
+     * @param  array<string, string>  $env
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'}|null
+     *
+     * @throws RuntimeException when only some of them are set
+     */
+    public static function fromEnv(array $env): ?array
+    {
         $missing = array_values(array_filter(self::REQUIRED_ENV, fn (string $key): bool => ($env[$key] ?? '') === ''));
 
         if ($missing === []) {
@@ -93,7 +127,7 @@ final class Database
             throw new RuntimeException('Incomplete DB config, missing: '.implode(', ', $missing).'. Set all DB_* variables in .env or none of them.');
         }
 
-        return self::fromZxy($domainCode, $rootPath);
+        return null;
     }
 
     /**

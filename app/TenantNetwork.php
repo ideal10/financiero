@@ -9,9 +9,9 @@ use InvalidArgumentException;
 /**
  * The current tenant's network: the tenants (usually including itself)
  * whose DBs its consolidated budget, CUIPO and accounting reports read
- * from. With the tenant registry in use it comes from the central
+ * from. With TENANCY_ENABLED=true it comes from the central
  * `tenant_network_members` table; otherwise (single-tenant DB_* or zxy
- * config, and the CLI) from the tenant DB's own legacy `redglobal` table.
+ * config) from the tenant DB's own legacy `redglobal` table.
  *
  * A compatibility adapter: members() returns rows in the legacy `redglobal`
  * shape, so the legacy pages can swap their query for it without touching
@@ -35,12 +35,12 @@ final class TenantNetwork
     private static array $credentials = [];
 
     /**
-     * Whether the network comes from the central registry, i.e. this request
-     * is connected to its tenant DB through it (see Database::config()).
+     * Whether the network comes from the central registry, i.e. tenancy is
+     * enabled (see Tenancy::isEnabled()).
      */
     public static function isCentral(): bool
     {
-        return Database::config()['source'] === 'tenant';
+        return Tenancy::isEnabled();
     }
 
     /**

@@ -56,27 +56,66 @@ final class DatabaseTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_the_cli_ignores_the_tenant_registry(): void
+    public function test_without_tenancy_a_web_request_connects_to_the_env_database(): void
     {
-        self::putenv([...self::ENV, 'CENTRAL_DB_HOST' => 'unreachable.invalid']);
-        unset($_SERVER['HTTP_HOST']);
+        self::putenv([...self::ENV, 'TENANCY_ENABLED' => 'false']);
+        $_SERVER['HTTP_HOST'] = 'alcaldiarosa.example.com';
 
         $this->assertSame('env', Database::config()['source']);
+        $this->assertSame('financiero', Database::config()['database']);
     }
 
     #[RunInSeparateProcess]
-    public function test_central_db_is_configured_by_any_central_key(): void
+    public function test_with_tenancy_the_cli_has_no_tenant_database(): void
     {
-        foreach (['CENTRAL_DB_HOST', 'CENTRAL_DB_PORT', 'CENTRAL_DB_DATABASE', 'CENTRAL_DB_USERNAME', 'CENTRAL_DB_PASSWORD'] as $key) {
+        self::putenv([...self::ENV, 'TENANCY_ENABLED' => 'true']);
+        unset($_SERVER['HTTP_HOST']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('No tenant DB on the CLI with TENANCY_ENABLED=true');
+
+        Database::config();
+    }
+
+    #[RunInSeparateProcess]
+    public function test_with_tenancy_the_env_database_is_the_central_one(): void
+    {
+        self::putenv([...self::ENV, 'DB_PORT' => '3307', 'TENANCY_ENABLED' => 'true']);
+
+        $this->assertSame([
+            'host' => 'db',
+            'port' => 3307,
+            'database' => 'financiero',
+            'username' => 'app',
+            'password' => 'secret',
+            'source' => 'env',
+        ], CentralDatabase::config());
+    }
+
+    #[RunInSeparateProcess]
+    public function test_without_tenancy_there_is_no_central_database(): void
+    {
+        self::putenv([...self::ENV, 'TENANCY_ENABLED' => 'false']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('The central DB is only used with TENANCY_ENABLED=true');
+
+        CentralDatabase::config();
+    }
+
+    #[RunInSeparateProcess]
+    public function test_with_tenancy_the_central_database_needs_the_env_config(): void
+    {
+        foreach (array_keys(self::ENV) as $key) {
             putenv($key);
             unset($_SERVER[$key], $_ENV[$key]);
         }
+        self::putenv(['TENANCY_ENABLED' => 'true']);
 
-        $this->assertFalse(CentralDatabase::isConfigured());
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Missing central DB config');
 
-        putenv('CENTRAL_DB_DATABASE=financiero');
-
-        $this->assertTrue(CentralDatabase::isConfigured());
+        CentralDatabase::config();
     }
 
     public function test_env_config_defaults_the_port(): void

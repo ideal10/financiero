@@ -10,11 +10,30 @@ use RuntimeException;
  * current request (a static property reset on every new process) —
  * deliberately not persisted in $_SESSION, to avoid a stale tenant
  * resolution leaking across requests on a shared, persistent worker.
+ *
+ * Only in use with TENANCY_ENABLED=true (see isEnabled()); otherwise the app
+ * runs single-tenant, as it did before the registry existed.
  */
 class Tenancy
 {
     /** @var array{id: int, base: string, host: string, port: string, user: string, password: string}|null */
     private static ?array $current = null;
+
+    /**
+     * Whether TENANCY_ENABLED turns multi-tenancy on, which changes what DB_*
+     * point at: the central registry instead of the one tenant DB. Unset
+     * means off; an unrecognized value throws rather than reading as off, so
+     * a typo cannot run the legacy pages against the central DB.
+     *
+     * @throws RuntimeException when TENANCY_ENABLED is not a boolean
+     */
+    public static function isEnabled(): bool
+    {
+        $value = env('TENANCY_ENABLED', 'false');
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            ?? throw new RuntimeException("TENANCY_ENABLED must be true or false, got: {$value}");
+    }
 
     /**
      * @return array{id: int, base: string, host: string, port: string, user: string, password: string}

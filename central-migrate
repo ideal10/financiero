@@ -3,7 +3,8 @@
 
 /**
  * Runs the pending central DB migrations (Database/Central), or rolls back
- * the last batch with --rollback. Connects with the CENTRAL_DB_* variables.
+ * the last batch with --rollback. Needs TENANCY_ENABLED=true: it connects
+ * with the DB_* variables, which then point at the central DB.
  *
  * Usage:
  *   php central-migrate [--rollback]
