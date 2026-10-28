@@ -60,6 +60,7 @@
                 <th>Concepto</th>
                 <th>Valor total</th>
                 <th>Estado</th>
+                <th>Recibo de caja</th>
                 <th>Opciones</th>
             </tr>
         </thead>
@@ -76,6 +77,7 @@
                         {{ item.estado == 'S' ? 'Pendiente de pago' : (item.estado == 'P') ? 'Pago realizado' : (item.estado == 'R' ? 'Reversado' : 'Anulado') }}
                     </span>
                 </td>
+                <td>{{item.id_recibos}}</td>
                 <td>
                     <div v-if="item.estado == 'S' && item.fecha > fechaBloqueo" class="d-flex justify-center">
                         <app-button btn="anular" @click="anularRecaudo(item.id_recaudo, index)"></app-button>

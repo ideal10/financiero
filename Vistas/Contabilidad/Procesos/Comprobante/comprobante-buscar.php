@@ -98,7 +98,7 @@
             <label class="form-label m-0" for="">Centro costo <span class="text-danger fw-bolder">*</span></label>
             <select v-model="selectCentroCosto">
                 <option value="">Seleccione</option>
-                <option v-for="item in arrCentroCostos" :value="item">{{ item.nombre }}</option>
+                <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
             </select>
         </div>
     </div>

@@ -498,7 +498,16 @@
     }
     function getIngresosDet($code,$tabla="tesoingresos_det"){
         $con = getConexion();
-        $sql="SELECT * FROM $tabla where codigo='$code'AND estado='S'";
+        $sql="SELECT 
+            cab.*,
+            d.gravado as contabiliza
+        FROM 
+            $tabla cab 
+        INNER JOIN 
+            tesoingresos d ON cab.codigo = d.codigo
+        WHERE 
+            cab.codigo='$code'AND 
+            cab.estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
@@ -1150,7 +1159,7 @@
     }
     function firmasPdf($intTipo,$strFecha){
 		$con = getConexion();
-		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento, titulo
         FROM firmaspdf_det
         WHERE idfirmas = '$intTipo' AND estado = 'S' ORDER BY orden";
 		$request = $con->select_all($sql);
@@ -1724,7 +1733,7 @@
 
                     $sql = "SELECT id_opcion as id, nom_opcion as nombre
                     FROM opciones
-                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
+                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY nom_opcion";
 
                     $arrSecciones = $con->select_all($sql);
 
@@ -1752,7 +1761,7 @@
 
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
                         FROM opciones
-                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
+                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY nom_opcion";
                         $arrOpciones = $con->select_all($sql);
 
                         foreach ($arrOpciones as &$opcion) {
@@ -1798,7 +1807,7 @@
                     FROM opciones
                     WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1
                     AND orden_sub_menu = 0 AND tipo = 1
-                    ORDER BY orden";
+                    ORDER BY nom_opcion";
                     $arrOpciones = $con->select_all($sql);
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";

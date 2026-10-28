@@ -10,11 +10,13 @@
             2=>["adicion"=>"plan_adiciones","reduccion"=>"plan_reducciones","traslado"=>"plan_traslados"],
         ];
 
+        private $rubro;
         private $flagMeta;
 
         function __construct(){
             parent::__construct();
             $this->flagMeta = configBasica()["meta"];
+            $this->rubro = new Rubros(["estado_rubro"=>true]);
         }
 
         public function insertDatos($data){
@@ -252,75 +254,11 @@
                 $detalle = $con->select_all($sql);
 
                 foreach ($detalle as $cta) {
-                    if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
-                        if($cta['bpim'] != ""){
-                            $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
-                                "cuenta"=>$cta['cuenta'],
-                                "fuente"=>$cta['fuente'],
-                                "dependencia"=>$cta['dependencia'],
-                                "medio_pago"=>$cta['medio_pago'],
-                                "indicador"=>$cta['indicador'],
-                                "bpin"=>$cta['bpim'],
-                                "meta"=>$cta['meta'],
-                                "vigencia_gasto"=>$cta['codigo_vigencia'],
-                                "con"=>$con
-                            ])['data'][0];
-    
-                            if(empty($rubro)){
-                                $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
-                                    "cuenta"=>$cta['cuenta'],
-                                    "fuente"=>$cta['fuente'],
-                                    "dependencia"=>$cta['dependencia'],
-                                    "medio_pago"=>$cta['medio_pago'],
-                                    "indicador"=>$cta['indicador'],
-                                    "bpin"=>$cta['bpim'],
-                                    "meta"=>$cta['meta'],
-                                    "vigencia_gasto"=>$cta['codigo_vigencia'],
-                                    "con"=>$con
-                                ])['data'][0];
-                            }
-    
-                            $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
-                            $rubro['indicador_codigo'] = $cta['indicador'];
-                            $rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
-                            $parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
-                        }else{
-                            $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
-                                "cuenta"=>$cta['cuenta'],
-                                "fuente"=>$cta['fuente'],
-                                "dependencia"=>$cta['dependencia'],
-                                "medio_pago"=>$cta['medio_pago'],
-                                "vigencia_gasto"=>$cta['codigo_vigencia'],
-                                "con"=>$con
-                            ])['data'][0];
-
-                            $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
-                        }
-
-                        
-                        $rubro['cuenta'] = $rubro['codigo'];
-                        $rubro['bpim'] = $cta['bpim'];
-                        $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
-                        $rubro['indicador'] = $rubro['indicador_codigo'];
-                        $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro,$con);
-                        $codigoRubro = $rubro['rubro'];
-                        $nombreRubro = $rubro['nombre_rubro'];
-                    }else{
-                        $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
-                            "cuenta"=>$cta['cuenta'],
-                            "fuente"=>$cta['fuente'],
-                            "vigencia_gasto"=>$cta['codigo_vigencia'],
-                            "con"=>$con
-                        ])['data'][0];
-                        
-                        $codigoRubro = $rubro['codigo']."-".$rubro['fuente'];
-                        $nombreRubro = $rubro['nombre']."-".$rubro['nombre_fuente'];
-                    }
-
-    
+                    $rubro = $this->rubro->getRubro($cta);
+                    
                     $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
                     $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
-                    $saldo = $rubro['saldo'];
+                    $saldo = $rubro["estado"]['saldo'];
                     $valor = $ingreso > 0 ? $ingreso : $gasto;
 
                     if(($valor >= $rubro['saldo']) && $flag ){
@@ -336,20 +274,20 @@
                         "vigencia"=>$cta['codigo_vigencia'],
                         "medio_pago"=>$cta['medio_pago'],
                         "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$cta['cuenta'] != "" ? $rubro['nombre'] : ""],
-                        "fuente"=>["codigo"=>$rubro['fuente'],"nombre"=>$rubro['nombre_fuente']],
+                        "fuente"=>["codigo"=>$rubro['fuente']["codigo"],"nombre"=>$rubro["fuente"]['nombre']],
                         "bpin"=>$cta['bpim'],
                         "nombre_bpin"=>$cta['bpim'] != "" ? $rubro['nombre'] : "",
-                        "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
-                        "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
-                        "meta"=>$this->flagMeta == 1 && isset($rubro['meta'])? $rubro['meta'] : "",
-                        "nombre_meta"=>$this->flagMeta == 1 && isset($rubro['meta']) ? $rubro['nombre_meta'] : "",
-                        "nombre_vigencia"=>$rubro['nombre_vigencia'],
-                        "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
+                        "indicador"=>$cta['bpim'] != "" ? $rubro['indicador']["codigo"] : "",
+                        "nombre_indicador"=>$cta['bpim'] != "" ? $rubro['indicador']["nombre"] : "",
+                        "meta"=>$this->flagMeta == 1 && $rubro['meta']["codigo"] != "" ? $rubro['meta']["codigo"] : "",
+                        "nombre_meta"=>$this->flagMeta == 1 && $rubro['meta']["codigo"] != "" ? $rubro["meta"]['nombre'] : "",
+                        "nombre_vigencia"=>$rubro['vigencia_gasto']["nombre"],
+                        "nombre_dependencia"=>$rubro['dependencia']["nombre"],
                         "saldo"=>$saldo, 
                         "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso,2)],
                         "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto,2)],
-                        "rubro"=>$codigoRubro,
-                        "nombre_rubro"=>$nombreRubro
+                        "rubro"=>$rubro["codigo"],
+                        "nombre_rubro"=>$rubro["nombre"]
                     ];
 
                     $arrDetalle[] = $rubro;

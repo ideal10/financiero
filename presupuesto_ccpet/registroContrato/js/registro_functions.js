@@ -368,7 +368,7 @@ var app = new Vue({
             this.strSecopUrl = objData.arrCab.secop_url;
             this.ingresaAlmacen = objData.arrCab.ingresa_almacen;
             this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
-            if (this.ingresaAlmacen == 'N') this.arrayItems = objData.arrDet;
+            if (objData.arrArticulos !== undefined) { this.arrayItems = objData.arrDet || []; this.listArticulosAgregados = objData.arrArticulos || []; } else if (this.ingresaAlmacen == 'N') this.arrayItems = objData.arrDet;
             else this.listArticulosAgregados = objData.arrDet;
             this.arrAdiciones = objData.arrAdiciones;
             this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
@@ -780,8 +780,8 @@ var app = new Vue({
             formData.append("es_adicion",this.isAdicion);
             formData.append("ingresa_almacen",this.ingresaAlmacen);
             formData.append("adiciones",JSON.stringify(this.arrAdiciones));
-            if (this.ingresaAlmacen == 'N') formData.append("items", JSON.stringify(this.arrayItems));
-            else formData.append("items", JSON.stringify(this.listArticulosAgregados));
+            formData.append("items", JSON.stringify(this.arrayItems));
+            formData.append("articulos", JSON.stringify(this.listArticulosAgregados));
             formData.append("precontractual_compras",this.pdfCompras);
             formData.append("precontractual_proyectos",this.pdfProyectos);
             formData.append("precontractual_disponibilidad",this.pdfDisponibilidad);

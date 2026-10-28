@@ -383,7 +383,7 @@ class EntradaNoContable extends Controllers
                 die();
             }
 
-            // Validar que ningún artículo quede con saldo 0 o negativo
+            // Validar que ningún artículo quede con saldo negativo
             $validaArticulos = $this->model->validarSaldoArticulosActualizacion($id, $items);
             if (!$validaArticulos["status"]) {
                 echo json_encode([

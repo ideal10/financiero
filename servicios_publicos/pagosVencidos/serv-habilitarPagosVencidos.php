@@ -206,6 +206,42 @@
         }
     }
 
+    if ($action == "anular_factura") 
+    {
+        $factura = $_GET['id'];
+        $corteActivo = buscaCorteActivo();
+
+        $sqlCorteDet = "SELECT estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $corteFactura = $rowCorteDet['id_corte'];
+        $estadoFactura = $rowCorteDet['estado_pago'];
+
+        $sqlDeuda = "SELECT SUM(deuda_anterior) AS total_deuda FROM srvfacturas WHERE num_factura = $factura";
+        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDeuda));
+        $deudaFactura = $rowCorte['total_deuda'];
+
+        if ($estadoFactura == "S") {
+            if ($corteFactura == $corteActivo) {
+
+                if ($deudaFactura == 0) {
+                    $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'N' WHERE numero_facturacion = $factura";
+                    mysqli_query($linkbd, $sqlUpdate);
+        
+                    $out["status"] = "100";
+                } else {
+                    /* No se puede anular la factura porque tiene deuda */
+                    $out["status"] = "103";    
+                }
+            } else {
+                /* Periodo liquidado de la factura no se encuentra activo */
+                $out["status"] = "102";
+            }
+        } else {
+            /* Estado de factura distinta a pendiente de pago */
+            $out["status"] = "101";
+        }
+    }
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();

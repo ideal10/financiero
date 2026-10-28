@@ -210,6 +210,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['pagoVoluntario'] = $r2[31];
 			$_POST['autoretenciones'] = $r2[19];
 			$_POST['seguridad'] = $r2[18];
+			$_POST['unidadesComerciales'] = $r2[15];
 			if (($r2[22] + $r2[23] + $r2[24]) > 0) {
 				$_POST['descuenindus'] = $r2[22]; //descuento industria
 				$_POST['descuenaviso'] = $r2[23]; //descuento avisos
@@ -547,6 +548,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="interesesind" id="interesesind" value="<?php echo $_POST['interesesind']; ?>" />
 				<input type="hidden" name="interesesavi" id="interesesavi" value="<?php echo $_POST['interesesavi']; ?>" />
 				<input type="hidden" name="interesesbom" id="interesesbom" value="<?php echo $_POST['interesesbom']; ?>" />
+				<input type="hidden" name="unidadesComerciales" id="unidadesComerciales" value="<?php echo $_POST['unidadesComerciales']; ?>" />
 				<?php
 				$_POST['totalc'] = 0;
 				for ($x = 0; $x < count($_POST['dbancos']); $x++) {
@@ -610,8 +612,8 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "UPDATE comprobante_det SET valcredito=0, valcredito=0 WHERE tipo_comp=3 AND numerotipo='" . $_POST['idcomp'] . "'";
 					mysqli_query($linkbd, $sqlr);
 				} else {
-					$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] - $_POST['autoretenciones'] + $_POST['sanciones'] + $_POST['pagoVoluntario'];
-					$totalica = $_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'] + $_POST['pagoVoluntario'] + $_POST['seguridad'];
+					$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] - $_POST['autoretenciones'] + $_POST['sanciones'] + $_POST['pagoVoluntario'] + $_POST['unidadesComerciales'];
+					$totalica = $_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'] + $_POST['pagoVoluntario'] + $_POST['seguridad'] + $_POST['unidadesComerciales'];
 					$totalbombe = $_POST['bomberil'] - $_POST['descuenbombe'];
 					$totalavisos = $_POST['avisos'] - $_POST['descuenaviso'];
 					$totalRetenciones = $_POST['retenciones'] + $_POST['autoretenciones'] + $_POST['antivigant'] + $_POST['saldopanterior'];
@@ -793,6 +795,27 @@ date_default_timezone_set("America/Bogota");
 														$cuenta_retencionica = $row2[4];
 													}
 												} */
+											}
+										}
+									}
+								}
+								//break;
+							case '04': { //*****unidades comerciales
+									if($_POST['unidadesComerciales'] > 0){
+										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
+										$res2 = mysqli_query($linkbd, $sqlr2);
+										while ($row2 = mysqli_fetch_row($res2)) {
+											if ($row2[3] == 'N') {
+												if ($row2[6] == 'S') {
+													$valordeb = $_POST['unidadesComerciales'];
+													$valorcred = 0;
+													$cuentaindustria = $row2[4];
+												} else {
+													$valorcred = $_POST['unidadesComerciales'];
+													$valordeb = 0;
+												}
+												$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 {$_POST['idcomp']}', '$row2[4]','{$_POST['tercero']}', '$row2[5]','Pago por unidades comerciales adicionales {$_POST['ageliquida']}','','$valordeb', '$valorcred','1','{$_POST['vigencia']}')";
+												mysqli_query($linkbd, $sqlr);
 											}
 										}
 									}

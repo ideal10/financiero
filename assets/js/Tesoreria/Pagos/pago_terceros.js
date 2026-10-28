@@ -1,7 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { formatNumber, cleanFormatNumber, openWindow } from "../../utils/generales.js";
+import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js?v=1.0.1";
 const app = {
     components: {
         "multiselect": Multiselect,
@@ -239,13 +239,27 @@ const app = {
             const { signal } = this.currentController;
 
             this.isLoading = true;
-            const response = await fetch(base_url + "/Tesoreria/Pagos/PagoTerceros/PagoTerceros/calcular", { method: "POST", body: JSON.stringify(this.objForm), signal });
-            const objData = await response.json();
-            this.isLoading = false;
+            //Solo se envían los datos necesarios para calcular; el detalle de cálculos anteriores no se necesita
+            //y reenviarlo hacía crecer la petición con cada ítem agregado.
+            const objPayload = {
+                ...this.objForm,
+                retenciones: this.objForm.retenciones.map(({ detalle, total, valor, cuenta, cc, consecutivo, ...item }) => item)
+            };
+            try {
+                const response = await fetch(base_url + "/Tesoreria/Pagos/PagoTerceros/PagoTerceros/calcular", { method: "POST", body: JSON.stringify(objPayload), signal });
+                const objData = await response.json();
+                this.isLoading = false;
 
-            this.objForm.retenciones = objData.info;
-            this.objForm.total_pago = objData.total_pago;
-            this.objForm.total_diferencia = objData.total_diferencia;
+                this.objForm.retenciones = objData.info;
+                this.objForm.total_pago = objData.total_pago;
+                this.objForm.total_diferencia = objData.total_diferencia;
+            } catch (error) {
+                //Una petición cancelada por un cálculo más reciente no debe quitar el estado de carga
+                if (error.name !== "AbortError") {
+                    this.isLoading = false;
+                    console.error(error);
+                }
+            }
         },
 
         showTab: function (tab) {
@@ -329,4 +343,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.config.globalProperties.$parseDecimal = parseDecimal;
 App.mount("#myapp");

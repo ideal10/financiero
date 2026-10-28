@@ -116,9 +116,9 @@ if(!empty($arrCab)){
     $rowBarras = $con->select($sqlBarras);
     $fecdi = explode('-', $arrCab['fecha']);
     //$cod02 = date("Y"); //codigo tipo recaudo
-    $cod02 = "3";//codigo tipo recaudo
+    $cod02 = "03";//codigo tipo recaudo
     $cod03 = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);//Numero Liquidacion
-    $cod04 = "";
+    $cod04 = "000000000";
     $cod05 = "";//codigo cuenta bancaria
     $cod06 = str_pad($arrCab['valortotal'], 10, "0", STR_PAD_LEFT);//total a pagar
     $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite

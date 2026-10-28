@@ -227,15 +227,24 @@ class OtrosRecaudosModel extends Mysql{
 
         
 
-        $sql = "
-            SELECT
+        $sql = 
+            "SELECT
                 recaudo.id_recaudo,
                 recaudo.fecha,
                 recaudo.tercero,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero,
                 recaudo.valortotal,
                 recaudo.concepto,
-                recaudo.estado
+                recaudo.estado,
+                IFNULL((
+                    SELECT rc.id_recibos
+                    FROM tesoreciboscaja AS rc
+                    WHERE rc.id_recaudo = recaudo.id_recaudo
+                    AND rc.tipo = '3'
+                    AND rc.estado = 'S'
+                    ORDER BY rc.id_recibos DESC
+                    LIMIT 1
+                ), '') AS id_recibos
             FROM
                 tesorecaudos AS recaudo
             INNER JOIN 

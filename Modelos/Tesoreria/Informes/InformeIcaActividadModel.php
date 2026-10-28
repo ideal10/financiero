@@ -14,13 +14,45 @@
 		}
 
 		public function selectICA(string $strFechaInicial,string $strFechaFinal){
-			$sql = "SELECT liq.id_industria AS liquidacion, rec.id_recibos AS reciboCaja, rec.fecha, liq.ageliquidado, liq.tercero, liq.valortotal AS valor
+			$sql = 
+			"SELECT 
+				liq.id_industria AS liquidacion,
+				rec.id_recibos AS reciboCaja,
+				rec.fecha,
+				liq.ageliquidado,
+				liq.tercero,
+				liq.valortotal AS valor,
+				det.industria,
+				det.avisos,
+				det.bomberil,
+				(det.retenciones + det.formulario_id28) AS retenciones ,
+				det.sanciones,
+				ROUND(
+					det.intereses + 
+					CASE 
+						WHEN (det.formulario_id37a + det.formulario_id37b + det.formulario_id37c) > 0 
+							THEN (det.formulario_id37a + det.formulario_id37b + det.formulario_id37c)
+						ELSE det.formulario_id37
+					END
+				, 2) AS intereses,
+				ROUND(
+					det.valordescuento + det.vadescuento +
+					CASE 
+						WHEN (det.formulario_id36a + det.formulario_id36b + det.formulario_id36c) > 0 
+							THEN (det.formulario_id36a + det.formulario_id36b + det.formulario_id36c)
+						ELSE det.formulario_id36
+					END
+				, 2) AS descuentos,
+				det.antivigant AS anticio_anterior,
+				det.antivigact AS anticio_actual,
+				det.formulario_id39 AS pago_voluntario
 			FROM tesoreciboscaja AS rec 
-			INNER JOIN tesoindustria AS liq 
-			ON rec.id_recaudo = liq.id_industria
+			INNER JOIN tesoindustria AS liq ON rec.id_recaudo = liq.id_industria
+			INNER JOIN tesoindustria_det AS det ON liq.id_industria = det.id_industria
 			WHERE rec.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-			AND liq.estado NOT IN ('N', 'R') AND rec.tipo = '2'
-			ORDER BY liq.id_industria DESC";
+			AND rec.estado NOT IN ('N', 'R') 
+			AND rec.tipo = '2'
+			ORDER BY liq.id_industria DESC;";
 			$request = $this->select_all($sql);
 			foreach ($request as &$row) {
 

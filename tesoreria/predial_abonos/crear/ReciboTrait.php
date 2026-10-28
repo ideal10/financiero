@@ -7,7 +7,7 @@
             $sql = "UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = $id";
             mysqli_query($con,$sql);
             $sql = "SELECT descripcion,valor FROM tesoreciboscaja WHERE id_recibos = $id";
-            $request = mysqli_query($con,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($con, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
         public function insertReciboCaja($con,int $idAbono,int $id, string $concepto, string $cuenta,int $total,string $recaudado,array $arrAcuerdo){

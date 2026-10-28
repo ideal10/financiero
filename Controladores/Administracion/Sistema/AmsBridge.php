@@ -84,10 +84,16 @@
 
         /**
          * Updates only the given keys in .env, keeping every other line (DB_*, etc.) and the
-         * file's existing permissions untouched.
+         * file's existing permissions untouched. A missing .env is created empty first.
          */
         private function escribirEnv(array $arrCambios): bool{
             $strRuta = realpath(__DIR__.'/../../..').'/.env';
+            if(!file_exists($strRuta)){
+                if(@file_put_contents($strRuta,'',LOCK_EX) === false){
+                    return false;
+                }
+                @chmod($strRuta,0640);
+            }
             if(!is_file($strRuta) || !is_writable($strRuta)){
                 return false;
             }

@@ -89,8 +89,8 @@
             <tr class="bg-gray">
                 <td></td>
                 <td class="fw-bold">Gastos no operacionales</td>
-                <td class="text-right fw-bold">{{$formatNumber(totales.actual.gastos_no_operacionales_actual)}}</td>
-                <td class="text-right fw-bold">{{$formatNumber(totales.anterior.gastos_no_operacionales_actual)}}</td>
+                <td class="text-right fw-bold">{{totales.actual.gastos_no_operacionales_actual_formato}}</td>
+                <td class="text-right fw-bold">{{totales.anterior.gastos_no_operacionales_actual_formato}}</td>
             </tr>
             <tr v-for="(data,index) in combinado.gastos_no_operacionales" :key="index" class="bg-white">
                 <td>{{data.cuenta}}</td>

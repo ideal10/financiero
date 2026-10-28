@@ -358,11 +358,19 @@
             return $data;
         }
 
+        public function get_data_edit_items($codigo) {
+            $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo AND (cod_articulo = 0 OR cod_articulo IS NULL OR cod_articulo = '')";
+            return $this->select_all($sql);
+        }
+
+        public function get_data_edit_articulos($codigo) {
+            $sql = "SELECT cod_articulo AS codigo_articulo, descripcion AS nombre_articulo, unidad AS unidad_medida, cantidad, valor_unitario, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo AND cod_articulo > 0";
+            return $this->select_all($sql);
+        }
+
         public function get_data_edit_det($codigo, $ingresaAlmacen) {
-            if ($ingresaAlmacen == 'N') $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
-            else $sql = "SELECT cod_articulo AS codigo_articulo, descripcion AS nombre_articulo, unidad AS unidad_medida, cantidad, valor_unitario, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
-            $data = $this->select_all($sql);
-            return $data;
+            if ($ingresaAlmacen == 'N') return $this->get_data_edit_items($codigo);
+            else return $this->get_data_edit_articulos($codigo);
         }
 
         public function get_consecutivos() {
@@ -453,7 +461,7 @@
         }
 
         /* Create data */
-        public function insert_cab($data, $items) {
+        public function insert_cab($data, $items, $articulos = []) {
             $vigencia = date("Y", strtotime($data["fecha"]));
             $consecutivo = $this->get_search_consecutivo($vigencia);
             $sql = "INSERT INTO ccp_registro_contrato (
@@ -515,12 +523,12 @@
             $id = $this->insert($sql, $cab);
             $this->create_auditoria("Crear", $consecutivo + 1);
             if ($id > 0) {
-                $this->insert_items($items, $consecutivo + 1, '', $data['ingresa_almacen']);
+                $this->insert_items($items, $consecutivo + 1, '', $data['ingresa_almacen'], $articulos);
             }
 
             return $id;
         }
-        public function update_cab($intConsecutivo,$data, $items,$arrAdiciones) {
+        public function update_cab($intConsecutivo,$data, $items,$arrAdiciones, $articulos = []) {
             $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $vigencia = date("Y", strtotime($data["fecha"]));
@@ -582,16 +590,21 @@
             $request = $this->update($sql, $cab);
             $this->create_auditoria("Editar", $intConsecutivo);
             if ($request > 0) {
-                $this->insert_items($items, $intConsecutivo,$arrAdiciones, $data['ingresa_almacen']);
+                $this->insert_items($items, $intConsecutivo,$arrAdiciones, $data['ingresa_almacen'], $articulos);
             }
 
             return $request;
         }
-        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen) {
+        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen = '', $articulos = []) {
             $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
             $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
 
-            if ($ingresaAlmacen == 'N') {
+            if (empty($articulos) && $ingresaAlmacen == 'S' && !empty($items)) {
+                $articulos = $items;
+                $items = [];
+            }
+
+            if (!empty($items) && is_array($items)) {
                 $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
                 foreach ($items as $item) {
                     $data = [
@@ -604,9 +617,11 @@
                     ];
                     $this->insert($sql, $data);
                 }
-            } else {
+            }
+
+            if (!empty($articulos) && is_array($articulos)) {
                 $sql = "INSERT INTO ccp_registro_contrato_det (codigo, cod_articulo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?, ?)";
-                foreach ($items as $item) {
+                foreach ($articulos as $item) {
                     $data = [
                         $consecutivo,
                         $item['codigo_articulo'],
@@ -620,10 +635,12 @@
                 }
             }
 
-            $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp,meses,dias,valor) VALUES (?, ?,?,?,?)";
-            foreach ($arrAdiciones as $item) {
-                $data = [$consecutivo,$item["consvigencia"],$item['meses'],$item['dias'],$item['valor']];
-                $this->insert($sql, $data);
+            if (!empty($arrAdiciones) && is_array($arrAdiciones)) {
+                $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp,meses,dias,valor) VALUES (?, ?,?,?,?)";
+                foreach ($arrAdiciones as $item) {
+                    $data = [$consecutivo,$item["consvigencia"],$item['meses'],$item['dias'],$item['valor']];
+                    $this->insert($sql, $data);
+                }
             }
         }
         public function insertDocumento(int $intCodigo,string $strNombreTipo,string $strTipo,string $strRuta){
@@ -639,10 +656,7 @@
             return !empty($request) ? $request['ruta'] : "";
         }
         private function create_auditoria(string $accion, int $consecutivo) {
-            $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
-            $funcion = $this->select($sql_funcion);
-
-            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$funcion["id"],$accion,$consecutivo);
+            HelperVarios::auditoria($consecutivo, $accion,"Registro de contratos");
         }
 
         /* Update data */

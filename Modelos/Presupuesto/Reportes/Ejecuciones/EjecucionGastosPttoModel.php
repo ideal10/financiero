@@ -1,6 +1,7 @@
 <?php
     class EjecucionGastosPttoModel extends Mysql {
         private $vigencia; 
+
         function __construct(){
             parent::__construct();
             $this->vigencia = getVigenciaActual();
@@ -125,7 +126,7 @@
                 cp.nombre,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
-                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
+                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia and cp.idunidadej = det.seccion_presupuestal
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
@@ -598,43 +599,7 @@
                 "egresos_anterior"=>$arrEgresosCuentasAnterior,
             ];
 
-            if($modo =="inversion"){
-                return ["bloque"=>$arrBloqueCuentas,"cuentas"=>getCuentasGastosInversion()];
-            }
             return $arrBloqueCuentas;
-        }
-
-        public function selectSeccionesPresupuestales(){
-            $arrBases = getBases();
-            $arrDependencias = [];
-            foreach ($arrBases as $base) {
-                $con = connectBase($base['base'], $base['usuario']);
-                $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as seccion FROM pptoseccion_presupuestal WHERE estado='S'";
-                $dependencias = $con->select_all($sql);
-                foreach ($dependencias as $dependencia) {
-                    $dependencia['unidad'] = $base['codigo']; 
-                    array_push($arrDependencias,$dependencia);
-                }
-            }
-            return $arrDependencias;
-        }
-        
-        public function selectClasificadores($modo="cab",$clasificadores=[]){
-            $rubros = [];
-            if($modo=="cab"){
-                $sql = "SELECT id,nombre FROM ccpet_clasificadorgastos_cab WHERE estado = 1";
-                $rubros = $this->select_all($sql);
-            }else{
-                if(!empty($clasificadores)){
-                    $clasificadores = implode(",",$clasificadores);
-                    $sql = "SELECT rubros FROM ccpet_clasificadorgastos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
-                    $request = $this->select_all($sql);
-                    foreach ($request as $data) {
-                        $rubros[] = $data['rubros'];
-                    }
-                }
-            }
-            return $rubros;
         }
     }
 ?>

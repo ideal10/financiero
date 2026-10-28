@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF
 	{
 		public function Header()
@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -65,7 +65,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -93,7 +93,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -154,7 +154,7 @@
         $pdf->MultiCell(25,5,"TOTAL CUOTAS:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(15,5,$arrCabecera['cuotas'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,"TOTAL ACUERDO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"$ " . number_format($arrCabecera['valor_pago'], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$ " . number_format((float)($arrCabecera['valor_pago'] ?? 0), 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
@@ -192,7 +192,7 @@
         
         
         $pdf->MultiCell(50,5,"VALOR DE CUOTA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(140,5,"$ " . number_format($valorCuota, 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,5,"$ " . number_format((float)($valorCuota ?? 0), 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         
         $pdf->MultiCell(50,5,"PAGUE HASTA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -203,15 +203,15 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
-        $res = mysqli_query($linkbd, $sqlr)->fetch_assoc();
+        $res = (($__q = mysqli_query($linkbd, $sqlr)) ? $__q->fetch_assoc() : null);
         $fecdi = explode('/', $fechaPago);
         $codini = $res['codini'];
         $cod01 = $res['codigo'];//codigo GS1 Asignado
         //$cod02 = date("Y"); //codigo tipo recaudo
-        $cod02 = "4";
+        $cod02 = "04";
         $cod03 = str_pad($arrCabecera['idacuerdo'], 7, "0", STR_PAD_LEFT);//Numero Liquidacion
         //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
-        $cod04 = "";
+        $cod04 = "000000000";
         $cod05 = "";//codigo cuenta bancaria
         $cod06 = str_pad($valorCuota, 10, "0", STR_PAD_LEFT);//total a pagar
         $cod07 = "$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite
@@ -235,7 +235,7 @@
         $pdf->MultiCell(60,8,"PÁGUESE HASTA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,8,$fechaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(60,8,"VALOR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(35,8,"$ " . number_format($valorCuota, 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,"$ " . number_format((float)($valorCuota ?? 0), 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
         
@@ -258,7 +258,7 @@
         $pdf->MultiCell(60,8,"PÁGUESE HASTA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,8,$fechaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(60,8,"VALOR:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(35,8,"$ " . number_format($valorCuota, 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,8,"$ " . number_format((float)($valorCuota ?? 0), 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
         $pdf->write1DBarcode($codtot, 'C128', 50, '', 160, 16, 0.25, $style, 'N');

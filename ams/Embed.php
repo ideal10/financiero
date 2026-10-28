@@ -27,13 +27,33 @@ class Embed
     }
 
     /**
-     * Same expired-session handling as the MVC controllers: without a login in
-     * the session, send the user back to the app root (native login). Call it
-     * after session_start() and before any output.
+     * Whether the session still carries the identity the embed token is minted
+     * from. A session holding only `login` (partially cleared or from another
+     * login flow) counts as expired.
+     */
+    private static function hasIdentity(): bool
+    {
+        if (empty($_SESSION['login'])) {
+            return false;
+        }
+
+        foreach (['nickusu', 'usuario'] as $key) {
+            if (! is_string($_SESSION[$key] ?? null) || $_SESSION[$key] === '') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Same expired-session handling as the MVC controllers: without a usable
+     * login in the session, send the user back to the app root (native login).
+     * Call it after session_start() and before any output.
      */
     public static function requireSession(): void
     {
-        if (isset($_SESSION['login'])) {
+        if (static::hasIdentity()) {
             return;
         }
 
@@ -48,7 +68,12 @@ class Embed
      */
     public static function get(string $path, array $data = []): string
     {
-        $token = Auth::issueEmbedToken($_SESSION['nickusu'], $_SESSION['usuario'], $_SESSION['cedulausu'], $_SESSION['correousu']);
+        $token = Auth::issueEmbedToken(
+            $_SESSION['nickusu'],
+            $_SESSION['usuario'],
+            isset($_SESSION['cedulausu']) ? (string) $_SESSION['cedulausu'] : null,
+            isset($_SESSION['correousu']) ? (string) $_SESSION['correousu'] : null,
+        );
         $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => 1]));
 
         return ams_embed_base_url() . '/private/embed/login' . static::queryParams([
@@ -72,16 +97,26 @@ class Embed
 
     public static function create(string $path, string $modulo, string $titulo): void
     {
-        header('Cache-control: no-cache, no-store, must-revalidate');
-        header('Content-Type: text/html;charset=utf8');
-        header('Access-Control-Allow-Origin: ' . ams_embed_base_url());
-        header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . ams_embed_base_url() . ' https://code.jquery.com');
-        header('Vary: Origin');
-
-        // Check the session before the legacy includes: comun.inc prints a notice on
-        // a fresh session, which would make the redirect fail with "headers already sent".
+        // Check the session before anything that can fail or print: comun.inc prints a
+        // notice on a fresh session, which would make the redirect fail with "headers
+        // already sent", and the AMS config lookups below throw when it is incomplete.
         session_start();
         static::requireSession();
+
+        try {
+            $baseUrl = ams_embed_base_url();
+        } catch (\RuntimeException $e) {
+            error_log('AMS embed misconfigured for path "' . $path . '": ' . $e->getMessage());
+            static::renderError($titulo, 503, 'Configuración incompleta', 'La conexión con AMS no está configurada en este servidor. Comunícate con soporte técnico.');
+
+            return;
+        }
+
+        header('Cache-control: no-cache, no-store, must-revalidate');
+        header('Content-Type: text/html;charset=utf8');
+        header('Access-Control-Allow-Origin: ' . $baseUrl);
+        header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
+        header('Vary: Origin');
 
         require __DIR__.'/../comun.inc';
         require __DIR__.'/../funciones.inc';
@@ -94,7 +129,12 @@ class Embed
             $iframe = static::iframe($path, [], true);
         } catch (ApiException $e) {
             error_log('AMS embed failed for path "' . $path . '": ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
-            static::renderError($titulo);
+
+            if (in_array($e->statusCode, [401, 403], true)) {
+                static::renderError($titulo, 502, 'AMS rechazó la autenticación', 'AMS no aceptó las credenciales con las que Financiero se conecta (token de servicio inválido o vencido). Comunícate con soporte técnico.');
+            } else {
+                static::renderError($titulo, 503, 'No se pudo conectar con AMS', 'El servicio de AMS no respondió correctamente. Por favor intenta nuevamente en unos minutos. Si el problema persiste, comunícate con soporte técnico.');
+            }
 
             return;
         }
@@ -190,8 +230,15 @@ EOF;
         exit;
     }
 
-    private static function renderError(string $titulo): void
+    private static function renderError(string $titulo, int $status, string $heading, string $message): void
     {
+        if (! headers_sent()) {
+            http_response_code($status);
+        }
+
+        $heading = htmlspecialchars($heading, ENT_QUOTES, 'UTF-8');
+        $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+
         echo <<<EOF
 <!DOCTYPE html>
 <html lang="es">
@@ -252,12 +299,8 @@ EOF;
     </head>
     <body>
         <div class="ams-error-box">
-            <h1>No se pudo cargar este módulo</h1>
-            <p>
-                Ocurrió un problema al conectar con el servicio. Por favor
-                intenta nuevamente en unos minutos. Si el problema persiste,
-                comunícate con soporte técnico.
-            </p>
+            <h1>{$heading}</h1>
+            <p>{$message}</p>
             <button onclick="window.location.reload()">Reintentar</button>
         </div>
     </body>

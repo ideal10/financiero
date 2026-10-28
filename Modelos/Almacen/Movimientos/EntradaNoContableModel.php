@@ -300,23 +300,23 @@ class EntradaNoContableModel extends Mysql
             $total_salidas = (float)($stockRow["total_salida"] ?? 0);
 
             // Fórmula requerida: Saldo final = Total de entradas - Total de salidas
-            $total_entradas = $total_entrada_otros + $nueva_entrada;
-            $saldo_final = $total_entradas - $total_salidas;
+            $total_entradas = round($total_entrada_otros + $nueva_entrada, 4);
+            $saldo_final = round($total_entradas - $total_salidas, 4);
 
             if ($estaEnItems) {
                 // Validación para artículos en el listado de actualización
-                if ($saldo_final <= 0) {
+                if ($saldo_final < 0) {
                     return [
                         'status' => false,
-                        'msg' => "El artículo '{$nombreArticulo}' ({$cod_articulo}) no puede quedar con saldo 0 o negativo. Saldo final = Total entradas ({$total_entradas}) - Total salidas ({$total_salidas}) = {$saldo_final}."
+                        'msg' => "El artículo '{$nombreArticulo}' ({$cod_articulo}) no puede quedar con saldo negativo. Saldo final = Total entradas ({$total_entradas}) - Total salidas ({$total_salidas}) = {$saldo_final}."
                     ];
                 }
             } else {
                 // Validación para artículos que estaban en la entrada y fueron retirados
-                if ($total_salidas > 0 && $saldo_final <= 0) {
+                if ($total_salidas > 0 && $saldo_final < 0) {
                     return [
                         'status' => false,
-                        'msg' => "No se puede eliminar el artículo '{$nombreArticulo}' ({$cod_articulo}) porque cuenta con salidas registradas ({$total_salidas}) y su saldo final quedaría en {$saldo_final} (saldo 0 o negativo)."
+                        'msg' => "No se puede eliminar el artículo '{$nombreArticulo}' ({$cod_articulo}) porque cuenta con salidas registradas ({$total_salidas}) y su saldo final quedaría en {$saldo_final} (saldo negativo)."
                     ];
                 }
             }
@@ -520,6 +520,7 @@ class EntradaNoContableModel extends Mysql
                 ccp_registro_contrato_det
             WHERE
                 codigo = $codigoRegistroContrato
+                AND LENGTH(cod_articulo) = 9
         ";
 
         $rows = $this->select_all($sql);

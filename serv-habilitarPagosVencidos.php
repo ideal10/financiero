@@ -77,7 +77,7 @@ if (!checkPermisoLegacy("r", "serv-habilitarPagosVencidos.php")) {
 					</tr>
 
 					<tr>
-						<td class="textonew01" style="width: 10%;">Número de factura vencida: *</td>
+						<td class="textonew01" style="width: 10%;">Número de factura vencida:</td>
 						<td style="width: 15%;">
 							<input type="number" v-model="facturaVencida" style="width: 100%;" autocomplete="off">
 						</td>
@@ -93,7 +93,7 @@ if (!checkPermisoLegacy("r", "serv-habilitarPagosVencidos.php")) {
 					</tr>
 
 					<tr>
-						<td class="textonew01" style="width: 10%;">Número de factura con deuda: *</td>
+						<td class="textonew01" style="width: 10%;">Número de factura con deuda:</td>
 						<td style="width: 15%;">
 							<input type="number" v-model="facturaDeuda" style="width: 100%;" autocomplete="off">
 						</td>
@@ -109,7 +109,7 @@ if (!checkPermisoLegacy("r", "serv-habilitarPagosVencidos.php")) {
 					</tr>
 
 					<tr>
-						<td class="textonew01" style="width: 10%;">Número de factura con deuda: *</td>
+						<td class="textonew01" style="width: 10%;">Número de factura con deuda:</td>
 						<td style="width: 15%;">
 							<input type="number" v-model="facturaRecalcular" style="width: 100%;" autocomplete="off">
 						</td>
@@ -126,12 +126,28 @@ if (!checkPermisoLegacy("r", "serv-habilitarPagosVencidos.php")) {
 					</tr>
 
 					<tr>
-						<td class="textonew01" style="width: 10%;">Número de factura activa: *</td>
+						<td class="textonew01" style="width: 10%;">Número de factura activa:</td>
 						<td style="width: 15%;">
 							<input type="number" v-model="facturaPendiente" style="width: 100%;" autocomplete="off">
 						</td>
 						<td colspan="2" style="padding-bottom:0px">
 							<button type="button" @click="vencerFactura()" class="btn btn-primary">Vencer factura</button>
+						</td>
+					</tr>
+				</table>
+
+				<table class="inicio ancho">
+					<tr>
+						<td class="titulos" colspan="6">Anular factura sin deuda</td>
+					</tr>
+
+					<tr>
+						<td class="textonew01" style="width: 10%;">Número de factura:</td>
+						<td style="width: 15%;">
+							<input type="number" v-model="facturaAnular" style="width: 100%;" autocomplete="off">
+						</td>
+						<td colspan="2" style="padding-bottom:0px">
+							<button type="button" @click="anularFactura()" class="btn btn-primary">Anular factura</button>
 						</td>
 					</tr>
 				</table>

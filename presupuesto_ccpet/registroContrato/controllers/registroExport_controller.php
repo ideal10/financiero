@@ -213,53 +213,30 @@
                     $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    if ($ingresaAlmacen == 'N') {
-                        $pdf->MultiCell(78,8,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(18,8,"Unidad de medida","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(18,8,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(38,8,"Valor unitario","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(38,8,"Subtotal","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        $pdf->SetFont('helvetica','',8);
-                        $pdf->SetFillColor(255,255,255);
-                        foreach ($items as $item) {
-                            $height = $pdf->getNumLines($item['descripcion'])*5;
-                            $pdf->MultiCell(78,$height,$item['descripcion'],"LRBT",'',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(18,$height,$item['unidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(18,$height,$item['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(38,$height,formatNum($item['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(38,$height,formatNum($item['subtotal']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->ln();
+                    $sqlItems = "SELECT cod_articulo, descripcion, unidad, cantidad, valor_unitario, valor_total FROM ccp_registro_contrato_det WHERE codigo = $consecutivo";
+                    $rowItems = $con->select_all($sqlItems);
 
-                            $getY = $pdf->getY();
-                            if ($getY > 200) {
-                                $pdf->AddPage();
-                            }
-                        }
-                    } else {
-                        $pdf->MultiCell(20,8,"Código articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(65,8,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,8,"Unidad de medida","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,8,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,8,"Valor unitario","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,8,"Subtotal","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        $pdf->SetFont('helvetica','',8);
-                        $pdf->SetFillColor(255,255,255);
-                        foreach ($items as $item) {
-                            $height = $pdf->getNumLines($item['nombre_articulo'])*5;
-                            $pdf->MultiCell(20,$height,$item['codigo_articulo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(65,$height,$item['nombre_articulo'],"LRBT",'',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(25,$height,$item['unidad_medida'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,$item['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(30,$height,formatNum($item['valor_unitario']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(30,$height,formatNum($item['subtotal']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->ln();
+                    $pdf->MultiCell(78,8,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(18,8,"Unidad de medida","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(18,8,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(38,8,"Valor unitario","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(38,8,"Subtotal","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->ln();
+                    $pdf->SetFont('helvetica','',8);
+                    $pdf->SetFillColor(255,255,255);
 
-                            $getY = $pdf->getY();
-                            if ($getY > 200) {
-                                $pdf->AddPage();
-                            }
+                    foreach ($rowItems as $item) {
+                        $height = $pdf->getNumLines($item['descripcion'])*5;
+                        $pdf->MultiCell(78,$height,$item['descripcion'],"LRBT",'',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(18,$height,$item['unidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(18,$height,$item['cantidad'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(38,$height,formatNum($item['valor_unitario']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(38,$height,formatNum($item['valor_total']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->ln();
+
+                        $getY = $pdf->getY();
+                        if ($getY > 200) {
+                            $pdf->AddPage();
                         }
                     }
 

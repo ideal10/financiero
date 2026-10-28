@@ -56,8 +56,8 @@ const app = ({
             searchConsecutivo: '',
             searchTercero: '',
             searchEstado: '',
-            searchFechaIni: '',
-            searchFechaFin: '',
+            searchFechaIni: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            searchFechaFin: new Date().toISOString().split("T")[0],
             listadoRecaudos: [],
 
             consecutivo: '',

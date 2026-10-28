@@ -545,8 +545,8 @@
                 foreach ($data as $d) {
                     if($seccion == $d['seccion']){
                         
-                        $d['saldo_anterior_formato'] = formatNum($d['saldo_anterior']);
-                        $d['saldo_final_formato'] = formatNum($d['saldo_final']);
+                        $d['saldo_anterior_formato'] = formatNum($d['saldo_anterior'],2);
+                        $d['saldo_final_formato'] = formatNum($d['saldo_final'],2);
                         $datos[$seccion][] = $d;
                     }
                 }

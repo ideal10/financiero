@@ -218,7 +218,6 @@
 
         $row = 15;
         $arrSecciones = $arrData['datos'];
-        $arrFuentes = getFuentesCcpet();
         foreach ($arrSecciones as $seccion) {
 
             $objPHPExcel->setActiveSheetIndex(0)
@@ -384,28 +383,11 @@
                 
                 $detalle = $dependencia['detalle'];
                 foreach($detalle as $det){
-                    $rubro = "";
                     $nombre = $det['nombre'];
-                    $fuente ="";
-                    $sector ="";
-                    $programa="";
-                    $producto="";
-                    $meta ="";
-                    if($det['tipo']=="C"){
-                        $fuente = array_values(array_filter($arrFuentes,function($e)use($det){return $det['fuente'] ==$e['codigo'];}))[0];
-                        $fuente = $fuente['codigo']." - ".$fuente['nombre'];
-                        $meta = $det['meta'] != "" ? "Meta: ".$det['nombre_meta']." - " : "";
-                        if(isset($det['bpim'])){
-                            $sector =$det['sector'];
-                            $programa=$det['programa'];
-                            $producto=$det['producto'];
-                            $nombre = "$det[tipo_inversion]: $det[nombre]";
-                        }
-                        $nombre = $nombre." - ".$meta.$fuente;
-                        if($det['medio_pago'] == "SSF")$nombre.="/ Sin situación de fondos";
-                    }else{
+                    if($det['tipo']!="C"){
                         $nombre = isset($det['tipo_inversion']) ? "$det[tipo_inversion]: $det[nombre]" : $nombre; 
                     }
+
                     $resaltar = $data['objeto']->validarPresupuesto(
                         $det['definitivo'],
                         $det['total_disponibilidad_definitivo'],

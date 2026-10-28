@@ -13,7 +13,7 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-cdp-buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/presupuesto-ccpet"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ccp-gestioncdp"],
                 ];
@@ -64,28 +64,46 @@
 			}
 			die();
 		}
-		public function getSaldo(){
-			if($_SESSION){
-				if($_POST){
-					$saldoParametros = [
-						"cuenta"=>strClean($_POST['rubro']),
-						"fuente"=>strClean($_POST['fuente']),
-						"tipo_presupuesto"=>intval($_POST['tipo_presupuesto']),
-						"dependencia"=>strClean($_POST['seccion_presupuestal']),
-						"medio_pago"=>"CSF",
-						"vig_gasto"=>1,
-						"bpin"=>strClean($_POST['bpin']),
-						"indicador"=>strClean($_POST['indicador']),
-						"vigencia"=>strClean($_POST['vigenCDP']),
-						"meta"=>'',
-						"con"=>$this->model
-					];
-					$saldo = saldoRubroGastoCcpet($saldoParametros);
-					echo json_encode(["saldo"=>$saldo],JSON_UNESCAPED_UNICODE);
+
+		public function getSaldosLote()
+		{
+			if (!empty($_SESSION) && !empty($_POST)) {
+				$items = json_decode($_POST['items'], true);
+				if (!is_array($items)) {
+					echo json_encode(["status" => false, "msg" => "Formato inválido"], JSON_UNESCAPED_UNICODE);
+					die();
 				}
+
+				$model  = $this->model;   // UNA sola instancia → caché compartida
+				$salida = [];
+
+				foreach ($items as $it) {
+					$p = $it['parametros'] ?? [];
+
+					$saldoParametros = [
+						"cuenta"           => strClean($p['rubro']                ?? ''),
+						"fuente"           => strClean($p['fuente']               ?? ''),
+						"tipo_presupuesto" => intval($p['tipo_presupuesto']       ?? 1),
+						"dependencia"      => strClean($p['seccion_presupuestal'] ?? ''),
+						"medio_pago"       => "CSF",
+						"vig_gasto"        => 1,
+						"bpin"             => strClean($p['bpin']                 ?? ''),
+						"indicador"        => strClean($p['indicador']            ?? ''),
+						"vigencia"         => strClean($p['vigenCDP']             ?? ''),
+						"meta"             => '',
+					];
+
+					$salida[] = [
+						"clave" => $it['clave'] ?? '',
+						"saldo" => $model->saldoRubroGastoCcpetCache($saldoParametros),
+					];
+				}
+
+				echo json_encode(["status" => true, "data" => $salida], JSON_UNESCAPED_UNICODE);
 			}
 			die();
 		}
+		
 		public function save() {
 			if (!empty($_SESSION)) {
 				$data = json_decode($_POST['data'], true);

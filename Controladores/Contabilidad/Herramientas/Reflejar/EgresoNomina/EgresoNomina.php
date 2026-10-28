@@ -70,7 +70,7 @@
                         if($requestComp > 0){
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                             foreach ($request['detalle'] as $data) {
-                                $requestDet = setComprobanteDet("",$data['centro_costo'],17,$intId,$data['valor'],$data['tercero'],$data['nombre_tipo'],$request['vigencia'],2,"",1,$data['conceptos']);
+                                $requestDet = setComprobanteDet("",$data['cc'],17,$intId,$data['valor'],$data['tercero'],$data['nombre_tipo'],$request['vigencia'],2,"",1,$data['conceptos']);
                                 if($requestDet < 1){
                                     $arrResponse = array("status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo.");
                                     break;

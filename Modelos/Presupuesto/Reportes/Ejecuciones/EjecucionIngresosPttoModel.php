@@ -420,6 +420,24 @@
             return $request;
         }
 
+        public function selectRecaudoReversion($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
+            $sql = "SELECT 
+            det.fuente, 
+            det.dependencia as seccion_presupuestal, 
+            det.medio_pago, 
+            det.vigencia_codigo as vigencia_gasto, 
+            SUM(det.valor * -1) as valor,
+            det.codigo as cuenta
+            FROM ccpet_reversion_rubros AS tsa
+            INNER JOIN ccpet_reversion_rubros_det AS det ON tsa.id_rubro = det.id_rubro 
+            WHERE tsa.estado = 'S' AND tsa.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+            $strSituacion $strDependencia $strVigencia $strFuente
+            GROUP BY det.fuente, det.dependencia, det.medio_pago, det.vigencia_codigo,det.codigo";
+            
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
         public function selectCuentas($con,$arrFiltros,$modo){
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $strFechaFinal = $arrFiltros['fecha_final'];
@@ -434,6 +452,7 @@
             $arrFuentes = $arrFiltros['fuentes'];
             $strVigencia=""; 
             $strVigenciaOtro = "";
+            $strVigenciaCodigo = "";
             $strFuente=""; 
             $strFuenteOtro ="";
             $strTipo="";
@@ -441,6 +460,7 @@
             $strSituacion=$arrFiltros['medio_pago'] != "" ? "AND det.medio_pago = '$arrFiltros[medio_pago]'"  : ""; 
             $strArea= isset($arrFiltros['area']) ? " AND det.area = $arrFiltros[area]" :"";
             $strDependencia=" AND det.seccion_presupuestal = $arrFiltros[dependencia]";
+            $strDependenciaOtro=" AND det.dependencia = $arrFiltros[dependencia]";
             
             if(!empty($arrTipos)){
                 $arrTipos = array_filter($arrTipos,function($e){return $e!="'2.3'";});
@@ -452,6 +472,7 @@
                 $datos = implode(",",$arrVigencias);
                 $strVigencia = " AND det.vigencia_gasto IN ($datos)";
                 $strVigenciaOtro = " AND det.codigo_vigenciag IN ($datos)";
+                $strVigenciaCodigo = " AND det.vigencia_codigo IN ($datos)";
             }
             if(!empty($arrFuentes)){
                 $datos = implode(",",$arrFuentes);
@@ -514,7 +535,9 @@
                 $strDependencia,
                 $strVigencia,
                 $strFuente,
-                $strSituacion
+                $strSituacion,
+                $strDependenciaOtro,
+                $strVigenciaCodigo
             );
            
             $arrRecaudoAnterior = $this->selectCuentasRecaudo(
@@ -526,7 +549,9 @@
                 $strDependencia,
                 $strVigencia,
                 $strFuente,
-                $strSituacion
+                $strSituacion,
+                $strDependenciaOtro,
+                $strVigenciaCodigo
             );
 
             $arrAdicionAnterior = $this->selectAdicion(
@@ -601,7 +626,7 @@
         }
 
         public function selectCuentasRecaudo($con, $intVigenciaInicial, $intVigenciaFinal, $strFechaInicial, 
-        $strFechaFinal, $strDependencia, $strVigencia, $strFuente, $strSituacion){
+        $strFechaFinal, $strDependencia, $strVigencia, $strFuente, $strSituacion,$strDependenciaOtro,$strVigenciaCodigo){
 
             $arrRecaudoRecibo = $this->selectRecaudoRecibo(
                 $con,
@@ -795,10 +820,21 @@
                 $strSituacion
             );
 
+            $arrRecaudoReversion = $this->selectRecaudoReversion(
+                $con,
+                $intVigenciaInicial,
+                $intVigenciaFinal,
+                $strFechaInicial,
+                $strFechaFinal,
+                $strDependenciaOtro,
+                $strVigenciaCodigo,
+                $strFuente,
+                $strSituacion,
+            );
+
             $arrData = [$arrRecaudoRecibo,$arrRecaudoSinRecibo,$arrRecaudoBienes,$arrRecaudoTransporteSinRecibo,$arrRecaudoTransporteImpuesto,
             $arrRecaudoNotaBanco,$arrRecaudoTransferencia,$arrRecaudoRetencion,$arrRecaudoOtroEgreso,$arrRecaudoPago,$arrRecaudoFactura,
-            $arrRecaudoFacturaAcuerdo,$arrRecaudoFacturaAntiguo,$arrRecaudoFacturaCumaribo,$arrRecaudoSuperavit,$arrRecaudoIndustria];
-
+            $arrRecaudoFacturaAcuerdo,$arrRecaudoFacturaAntiguo,$arrRecaudoFacturaCumaribo,$arrRecaudoSuperavit,$arrRecaudoIndustria,$arrRecaudoReversion];
             $arrCuentas = [];
             foreach ($arrData as $data) {
                 foreach ($data as $cuenta) {

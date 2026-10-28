@@ -267,7 +267,7 @@
             $sql = "SELECT SUM(valor) as total FROM plan_banco_proyectos_det 
             WHERE banco_proyecto_id = $proyecto AND indicador = '$indicador'";
             $totalIndicador = $this->select($sql)['total'];
-            $porcentaje = $totalFuente/$totalIndicador;
+            $porcentaje = $totalIndicador == 0 ? 0 : $totalFuente/$totalIndicador;
             return $porcentaje;
         }
         
