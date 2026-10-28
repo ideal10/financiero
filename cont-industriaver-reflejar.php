@@ -548,7 +548,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="interesesind" id="interesesind" value="<?php echo $_POST['interesesind']; ?>" />
 				<input type="hidden" name="interesesavi" id="interesesavi" value="<?php echo $_POST['interesesavi']; ?>" />
 				<input type="hidden" name="interesesbom" id="interesesbom" value="<?php echo $_POST['interesesbom']; ?>" />
-				<input type="hidden" name="unidadesComerciales" id="unidadesComerciales" value="<?php echo $_POST['unidadesComerciales']; ?>" />
+				<input type="text" name="unidadesComerciales" id="unidadesComerciales" value="<?php echo $_POST['unidadesComerciales']; ?>" />
 				<?php
 				$_POST['totalc'] = 0;
 				for ($x = 0; $x < count($_POST['dbancos']); $x++) {
