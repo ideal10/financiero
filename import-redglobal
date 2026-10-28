@@ -1,0 +1,93 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Copies a tenant's legacy `redglobal` table (read from its own DB) into the
+ * central `tenant_network_members` table. Each row's `base` must match the
+ * `db_database` of a registered tenant, preferring one on the owner's own
+ * server when several do; unmatched rows are listed and skipped, so register
+ * those tenants first and re-run. Re-running updates the rows in place.
+ *
+ * Usage:
+ *   php import-redglobal --tenant=<domain> [--dry-run]
+ *
+ * Exit code: 0 all rows imported, 1 error, 2 some rows unmatched.
+ */
+
+use App\CentralDatabase;
+use App\TenantNetwork;
+
+require __DIR__.'/vendor/autoload.php';
+
+$options = getopt('', ['tenant:', 'dry-run']);
+$domain = $options['tenant'] ?? '';
+$dryRun = array_key_exists('dry-run', $options);
+
+if ($domain === '') {
+    fwrite(STDERR, "Usage: php import-redglobal --tenant=<domain> [--dry-run]\n");
+    exit(1);
+}
+
+try {
+    $central = CentralDatabase::connection();
+
+    $statement = $central->prepare('SELECT * FROM tenants WHERE domain = ?');
+    $statement->execute([$domain]);
+    $owner = $statement->fetch() ?: throw new RuntimeException("No tenant with domain {$domain}.");
+
+    $tenantDb = new PDO(
+        "mysql:host={$owner['db_host']};port={$owner['db_port']};dbname={$owner['db_database']};charset=utf8mb4",
+        $owner['db_username'],
+        $owner['db_password'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC],
+    );
+    $rows = $tenantDb->query('SELECT * FROM redglobal ORDER BY id')->fetchAll();
+
+    $candidates = $central->prepare('SELECT id, db_host, db_port FROM tenants WHERE db_database = ?');
+    $upsert = $central->prepare('INSERT INTO tenant_network_members
+        (tenant_id, member_tenant_id, code, name, type, in_consolidated_report, in_cuipo_report, in_accounting_consolidation, position, created_at, updated_at)
+        VALUES (:tenant_id, :member_tenant_id, :code, :name, :type, :in_consolidated_report, :in_cuipo_report, :in_accounting_consolidation, :position, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE code = VALUES(code), name = VALUES(name), type = VALUES(type),
+            in_consolidated_report = VALUES(in_consolidated_report), in_cuipo_report = VALUES(in_cuipo_report),
+            in_accounting_consolidation = VALUES(in_accounting_consolidation), position = VALUES(position), updated_at = NOW()');
+
+    $unmatched = 0;
+    if (! $dryRun) {
+        $central->beginTransaction();
+    }
+
+    foreach ($rows as $row) {
+        $candidates->execute([$row['base']]);
+        $matches = $candidates->fetchAll();
+        if (count($matches) > 1) {
+            $matches = array_values(array_filter($matches, fn (array $tenant): bool => $tenant['db_host'] === $owner['db_host'] && (int) $tenant['db_port'] === (int) $owner['db_port']));
+        }
+
+        if (count($matches) !== 1) {
+            $unmatched++;
+            echo sprintf("UNMATCHED  %s %s (base %s): %s\n", $row['codigo'], $row['nombre'], $row['base'], $matches === [] ? 'no tenant has this database' : 'several tenants have this database');
+
+            continue;
+        }
+
+        $member = TenantNetwork::fromLegacyRow($row, (int) $owner['id'], (int) $matches[0]['id']);
+        echo sprintf("%s %s %s → tenant %d (%s)\n", $dryRun ? 'WOULD LINK' : 'LINKED    ', $member['code'], $member['name'], $member['member_tenant_id'], $member['type']);
+
+        if (! $dryRun) {
+            $upsert->execute($member);
+        }
+    }
+
+    if (! $dryRun) {
+        $central->commit();
+    }
+} catch (Throwable $e) {
+    if (isset($central) && $central->inTransaction()) {
+        $central->rollBack();
+    }
+    fwrite(STDERR, $e->getMessage()."\n");
+    exit(1);
+}
+
+echo sprintf("%d of %d rows %s.\n", count($rows) - $unmatched, count($rows), $dryRun ? 'would be imported' : 'imported');
+exit($unmatched > 0 ? 2 : 0);

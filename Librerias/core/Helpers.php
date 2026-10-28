@@ -11,9 +11,7 @@
     define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
-    $httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-    define('URL', rtrim(request_scheme() . '://' . $httpHost . str_replace('\\', '/', dirname($scriptName)), '/'));
+    define('URL', \App\Request::baseUrl());
 
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
@@ -703,10 +701,7 @@
         return $connect;
     }
     function getBases(){
-        $con = getConexion();
-        $sql = "SELECT codigo,base, usuario,nombre FROM redglobal WHERE cuipo = 'S'";
-        $request = $con->select_all($sql);
-        return $request;
+        return \App\TenantNetwork::members(['in_cuipo_report' => true]);
     }
     function getNombreCuentaNicsp($cuenta){
         $con = getConexion();
@@ -2177,10 +2172,7 @@
     $codigo = $this->strSeccion['codigo'];
     $nombre = $this->strSeccion['nombre']; */
     function getBasesActiva(){
-        $con = getConexion();
-        $sql = "SELECT codigo, base, usuario,nombre FROM redglobal WHERE tipo = 'IN'";
-        $request = $con->select($sql);
-        return $request;
+        return \App\TenantNetwork::members(['type' => 'internal'])[0] ?? false;
     }
 
     // Grupo de funciones para convertir numeros en texto
