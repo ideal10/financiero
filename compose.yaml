@@ -12,6 +12,10 @@ services:
             WWWUSER: '${WWWUSER:-1000}'
             XDEBUG_MODE: '${XDEBUG_MODE:-off}'
             XDEBUG_CLIENT_PORT: '${XDEBUG_CLIENT_PORT:-9003}'
+            # Multi-tenancy (App\Tenancy), off by default. When on, DB_*
+            # point at the central tenant registry instead of the tenant DB,
+            # so set DB_DATABASE to it too (e.g. financiero_central).
+            TENANCY_ENABLED: '${TENANCY_ENABLED:-false}'
             # DB credentials, read by App\Database (app/Database.php);
             # docker/deploy/entrypoints/app.sh refuses to boot without them.
             DB_HOST: db
@@ -19,13 +23,6 @@ services:
             DB_DATABASE: '${DB_DATABASE:-financiero}'
             DB_USERNAME: '${DB_USERNAME:-financiero}'
             DB_PASSWORD: '${DB_PASSWORD:-financiero}'
-            # Tenant registry (App\CentralDatabase), a separate database on
-            # the same server; created by docker/dev/initdb/01-central.sh.
-            CENTRAL_DB_HOST: db
-            CENTRAL_DB_PORT: '3306'
-            CENTRAL_DB_DATABASE: '${CENTRAL_DB_DATABASE:-financiero_central}'
-            CENTRAL_DB_USERNAME: '${DB_USERNAME:-financiero}'
-            CENTRAL_DB_PASSWORD: '${DB_PASSWORD:-financiero}'
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         volumes:
@@ -44,7 +41,6 @@ services:
             MARIADB_USER: '${DB_USERNAME:-financiero}'
             MARIADB_PASSWORD: '${DB_PASSWORD:-financiero}'
             MARIADB_ROOT_PASSWORD: '${DB_PASSWORD:-financiero}'
-            CENTRAL_DB_DATABASE: '${CENTRAL_DB_DATABASE:-financiero_central}'
         volumes:
             - 'financiero-dev-db:/var/lib/mysql'
             - './docker/dev/initdb:/docker-entrypoint-initdb.d:ro'

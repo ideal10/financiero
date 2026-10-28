@@ -3,33 +3,27 @@ set -e
 
 # PHP reads the DB credentials straight from the environment (App\Database
 # in app/Database.php), so the image stays tenant-agnostic (no credentials
-# baked in). Two modes, chosen the way App\CentralDatabase::isConfigured()
-# does, by whether any CENTRAL_DB_* is set:
+# baked in). TENANCY_ENABLED (App\Tenancy::isEnabled()) picks what they are:
 #
-# - multi-tenant: each request's tenant DB comes from the central `tenants`
-#   registry, so all five CENTRAL_DB_* are required and DB_* are not;
-# - single-tenant: the DB_* variables are the one database. zxy.inc.php is
-#   only the fallback for legacy servers that don't set them.
+# - off (unset/false): the DB_* variables are the one tenant database.
+#   zxy.inc.php is only the fallback for legacy servers that don't set them;
+# - on (true): DB_* are the central `tenants` registry, and each request's
+#   tenant DB comes from it.
 #
-# Fail loudly at boot if the mode's variables are missing/empty, rather than
-# letting the container come up "healthy" while every DB-backed page fails
-# later (or silently falls back to a stray zxy.inc.php). DB_PORT is
-# intentionally excluded: it's legitimately optional (defaults to 3306).
-tenancy=
-for var in CENTRAL_DB_HOST CENTRAL_DB_PORT CENTRAL_DB_DATABASE CENTRAL_DB_USERNAME CENTRAL_DB_PASSWORD; do
-    eval "value=\${$var:-}"
-    if [ -n "$value" ]; then
-        tenancy=1
-    fi
-done
+# Fail loudly at boot if a variable is missing/empty or TENANCY_ENABLED is
+# not a boolean, rather than letting the container come up "healthy" while
+# every DB-backed page fails later (or silently falls back to a stray
+# zxy.inc.php). DB_PORT is intentionally excluded: it's legitimately
+# optional (defaults to 3306).
+case "$(printf '%s' "${TENANCY_ENABLED:-}" | tr '[:upper:]' '[:lower:]')" in
+    ''|true|false|1|0|yes|no|on|off) ;;
+    *)
+        echo "app.sh: TENANCY_ENABLED must be true or false, got: $TENANCY_ENABLED; refusing to boot" >&2
+        exit 1
+        ;;
+esac
 
-if [ -n "$tenancy" ]; then
-    required="CENTRAL_DB_HOST CENTRAL_DB_PORT CENTRAL_DB_DATABASE CENTRAL_DB_USERNAME CENTRAL_DB_PASSWORD"
-else
-    required="DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD"
-fi
-
-for var in $required; do
+for var in DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do
     eval "value=\${$var:-}"
     if [ -z "$value" ]; then
         echo "app.sh: required env var $var is unset or empty; refusing to boot" >&2
