@@ -1,0 +1,65 @@
+name: Commit Lint
+
+on:
+  pull_request:
+    branches:
+      - main
+      - staging
+  push:
+    branches:
+      - staging
+
+concurrency:
+  group: commitlint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Resolve commit range
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "from=$PR_BASE" >> "$GITHUB_OUTPUT"
+            echo "to=$PR_HEAD" >> "$GITHUB_OUTPUT"
+          elif [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            # New branch or force-push over an unknown base: lint the tip only.
+            echo "from=$PUSH_AFTER~1" >> "$GITHUB_OUTPUT"
+            echo "to=$PUSH_AFTER" >> "$GITHUB_OUTPUT"
+          else
+            echo "from=$PUSH_BEFORE" >> "$GITHUB_OUTPUT"
+            echo "to=$PUSH_AFTER" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install commitlint
+        run: npm install --no-save --no-package-lock --ignore-scripts @commitlint/cli@19.8.1 @commitlint/config-conventional@19.8.1
+
+      - name: Lint commit messages
+        run: >
+          npx commitlint
+          --config commitlint.config.cjs
+          --from "${{ steps.range.outputs.from }}"
+          --to "${{ steps.range.outputs.to }}"
+          --verbose
