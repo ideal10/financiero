@@ -296,16 +296,17 @@ ini_set('max_execution_time', 1800);
 				<td style="width:18%">
 					<select name="secpresupuestal" id="secpresupuestal" style="width:98%;height:30px;" onChange="document.form2.submit();">
 						<?php
+						$redglobalRows = [];
 						if (($_POST["valcheck1"] ?? '') == '' && ($_POST["valcheck2"] ?? '') == '') {
-							$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
+							$redglobalRows = \App\TenantNetwork::members(['type' => 'internal']);
 						} elseif (($_POST["valcheck1"] ?? '') == 'checked') {
 							$_POST['secpresupuestal'] = '0';
 							echo " <option value='0' SELECTED>0 - TODAS</option>";
 						} else {
-							$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
+							$redglobalRows = \App\TenantNetwork::members(['type' => 'external']);
 						}
-						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
+						foreach ($redglobalRows as $redglobalMember) {
+							$row = [$redglobalMember['id'], $redglobalMember['codigo'], $redglobalMember['nombre']];
 							if ($row[1] == ($_POST['secpresupuestal'] ?? '')) {
 								echo "<option value='$row[1]' SELECTED>$row[1] -  $row[2]</option>";
 							} else {
@@ -393,12 +394,12 @@ ini_set('max_execution_time', 1800);
 				mysqli_query($linkbd, $sqlr);
 			}
 			if ($_POST['secpresupuestal'] == '0') {
-				$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
+				$redglobalFilters = [];
 			} else {
-				$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal WHERE codigo = '" . $_POST['secpresupuestal'] . "'";
+				$redglobalFilters = ['code' => (string) $_POST['secpresupuestal']];
 			}
-			$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-			while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+			foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+				$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 				$c = $numid = 0;
 				echo "
 						<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL: $rowredglobal[2]';</script>";
@@ -2138,12 +2139,12 @@ ini_set('max_execution_time', 1800);
 						</tr>";
 			}
 			if ($_POST['secpresupuestal'] == '0') {
-				$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
+				$redglobalFilters = [];
 			} else {
-				$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal WHERE codigo = '" . $_POST['secpresupuestal'] . "'";
+				$redglobalFilters = ['code' => (string) $_POST['secpresupuestal']];
 			}
-			$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-			while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+			foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+				$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 				//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 				//$resty = mysqli_query($linkbd,$sqlty);
 				//while ($rowty = mysqli_fetch_row($resty))

@@ -197,10 +197,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						*/
 
 				$crit3 = '';
-				$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
-				$respBase = mysqli_query($linkbd, $sqlrBase);
-				$rowBase = mysqli_fetch_row($respBase);
-				if ($rowBase[0] == 'u657666394_alcaldiarosa') {
+				if (\App\TenantNetwork::members(['database' => 'u657666394_alcaldiarosa']) !== []) {
 					$crit3 = " AND cab.tipo_comp != 5 AND cab.numerotipo != 916";
 				}
 				if ($_POST['compcero'] == 'S') {
