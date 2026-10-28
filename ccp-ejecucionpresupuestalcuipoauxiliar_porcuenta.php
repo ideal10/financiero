@@ -288,9 +288,7 @@ ini_set('max_execution_time', 720);
 		$resver = mysqli_query($linkbd, $sqlver);
 		while ($rowver = mysqli_fetch_row($resver)) {
 			if (($rowver[31] == $_POST['selcdp']) || ($_POST['selcdp'] == '-1')) {
-				$sqlredglobal = "SELECT tipo FROM redglobal WHERE codigo = '$rowver[3]'";
-				$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-				$rowredglobal = mysqli_fetch_row($resredglobal);
+				$rowredglobal = array_map(fn ($redglobalMember) => [$redglobalMember['tipo']], \App\TenantNetwork::members(['code' => (string) $rowver[3]]))[0] ?? null;
 				$vardobleclick = '';
 				if ($rowredglobal[0] == 'IN') {
 					if ($rowver[26] != '0') {

@@ -19,9 +19,8 @@
                 mkdir($imageFolder,0755,true);
             }
 
-            if(move_uploaded_file($temp['tmp_name'], $filetowrite)){ 
-                $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on' ? "https://" : "http://"; 
-                $baseurl = URL."/".$filetowrite; 
+            if(move_uploaded_file($temp['tmp_name'], $filetowrite)){
+                $baseurl = URL."/".$filetowrite;
                 echo json_encode(['location' => $baseurl]); 
             }else{ 
                 header("HTTP/1.1 400 Upload failed."); 

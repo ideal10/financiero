@@ -11,11 +11,16 @@ use RuntimeException;
 /**
  * The single source of database credentials and connections.
  *
- * Credentials come from the DB_* variables (the process environment, else
- * `.env`; see Env). When none of them is set, the legacy `zxy.inc.php` is used
- * instead: the per-domain `Librerias/core/bases/zxy<code>.inc.php` for the
- * session's `codigo_dominio` when it exists, else the root one. The legacy
- * helpers in comun.inc and Librerias/core/Helpers.php delegate here.
+ * With TENANCY_ENABLED=true (see Tenancy::isEnabled()), credentials come
+ * from the request host's `tenants` row in the central registry, which DB_*
+ * then points at (see CentralDatabase); the CLI has no request host, so it
+ * has no tenant DB. Otherwise they come from the DB_* variables (the
+ * process environment, else `.env`; see Env). When none of them is set, the
+ * legacy `zxy.inc.php` is used instead: the per-domain
+ * `Librerias/core/bases/zxy<code>.inc.php` for the session's
+ * `codigo_dominio` when it exists, else the root one. The legacy helpers in
+ * comun.inc and Librerias/core/Helpers.php delegate here. Other DBs of the
+ * tenant's network (`redglobal`) are reached through configFor().
  */
 final class Database
 {
@@ -23,37 +28,85 @@ final class Database
 
     private const array REQUIRED_ENV = ['DB_HOST', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'];
 
-    /** @var array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}|null */
+    /** @var array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}|null */
     private static ?array $config = null;
 
     /**
-     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}
+     *
+     * @throws RuntimeException on the CLI with tenancy enabled, as there is no request host to pick the tenant
      */
     public static function config(): array
     {
         if (self::$config === null) {
-            $env = [];
-            foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
-                $value = Env::get($key);
-                if ($value !== null) {
-                    $env[$key] = $value;
+            $tenant = null;
+
+            if (Tenancy::isEnabled()) {
+                if (Request::host() === '') {
+                    throw new RuntimeException('No tenant DB on the CLI with TENANCY_ENABLED=true: it comes from the request host, and DB_* is the central DB.');
                 }
+
+                $tenant = Tenancy::current();
             }
 
-            self::$config = self::resolve($env, $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__));
+            self::$config = self::resolve(self::envValues(), $_SESSION['codigo_dominio'] ?? null, dirname(__DIR__), $tenant);
         }
 
         return self::$config;
     }
 
     /**
-     * Resolves the credentials from the given DB_* values, falling back to the
-     * zxy files under $rootPath when none is set.
+     * The DB_* variables that are set.
+     *
+     * @return array<string, string>
+     */
+    public static function envValues(): array
+    {
+        $env = [];
+        foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
+            $value = Env::get($key);
+            if ($value !== null) {
+                $env[$key] = $value;
+            }
+        }
+
+        return $env;
+    }
+
+    /**
+     * Resolves the credentials from the current tenant when given, else from
+     * the given DB_* values, falling back to the zxy files under $rootPath
+     * when none is set.
      *
      * @param  array<string, string>  $env
-     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'|'zxy'}
+     * @param  array{base: string, host: string, port: string, user: string, password: string}|null  $tenant
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}
      */
-    public static function resolve(array $env, ?string $domainCode, string $rootPath): array
+    public static function resolve(array $env, ?string $domainCode, string $rootPath, ?array $tenant = null): array
+    {
+        if ($tenant !== null) {
+            return [
+                'host' => $tenant['host'],
+                'port' => $tenant['port'] !== '' ? (int) $tenant['port'] : self::DEFAULT_PORT,
+                'database' => $tenant['base'],
+                'username' => $tenant['user'],
+                'password' => $tenant['password'],
+                'source' => 'tenant',
+            ];
+        }
+
+        return self::fromEnv($env) ?? self::fromZxy($domainCode, $rootPath);
+    }
+
+    /**
+     * The credentials in the given DB_* values, or null when none is set.
+     *
+     * @param  array<string, string>  $env
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'env'}|null
+     *
+     * @throws RuntimeException when only some of them are set
+     */
+    public static function fromEnv(array $env): ?array
     {
         $missing = array_values(array_filter(self::REQUIRED_ENV, fn (string $key): bool => ($env[$key] ?? '') === ''));
 
@@ -74,25 +127,69 @@ final class Database
             throw new RuntimeException('Incomplete DB config, missing: '.implode(', ', $missing).'. Set all DB_* variables in .env or none of them.');
         }
 
-        return self::fromZxy($domainCode, $rootPath);
+        return null;
     }
 
     /**
-     * Opens a persistent connection, optionally to another database or as
-     * another user (with the same password), as conectar_Multi() allows.
+     * The credentials for $database (default: the current one), as
+     * conectar_Multi(), connectBase() and Conexion request them for a
+     * `redglobal` network member. See forDatabase().
+     *
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'|'network'}
+     */
+    public static function configFor(?string $database = null, ?string $username = null): array
+    {
+        $config = self::config();
+        $isOtherTenantDatabase = $config['source'] === 'tenant' && $database !== null && $database !== $config['database'];
+
+        return self::forDatabase($config, $database, $username, $isOtherTenantDatabase ? TenantNetwork::credentialsFor($database) : null);
+    }
+
+    /**
+     * With the tenant registry, another DB is only reachable as a member of
+     * the tenant's network, with that member's own credentials ($member), so
+     * a request can never reach an arbitrary DB with its own password.
+     * Otherwise (and for the tenant's own DB) the current host and password
+     * are reused with $database and $username swapped in, as `redglobal`
+     * always assumed.
+     *
+     * @param  array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'}  $config
+     * @param  array{host: string, port: int, database: string, username: string, password: string, source: 'network'}|null  $member
+     * @return array{host: string, port: int, database: string, username: string, password: string, source: 'tenant'|'env'|'zxy'|'network'}
+     */
+    public static function forDatabase(array $config, ?string $database, ?string $username, ?array $member): array
+    {
+        if ($member !== null) {
+            return $member;
+        }
+
+        if ($database === null || $database === $config['database']) {
+            return $config['source'] === 'tenant' ? $config : [...$config, 'username' => $username ?? $config['username']];
+        }
+
+        if ($config['source'] === 'tenant') {
+            throw new RuntimeException("The database {$database} is not in this tenant's network.");
+        }
+
+        return [...$config, 'database' => $database, 'username' => $username ?? $config['username']];
+    }
+
+    /**
+     * Opens a persistent connection, optionally to a network member's
+     * database (see configFor()).
      *
      * @throws RuntimeException when the connection fails, whatever the mysqli_report() mode
      */
     public static function mysqli(?string $database = null, ?string $username = null): mysqli
     {
-        $config = self::config();
+        $config = self::configFor($database, $username);
 
         try {
             $connection = mysqli_connect(
                 'p:'.$config['host'],
-                $username ?? $config['username'],
+                $config['username'],
                 $config['password'],
-                $database ?? $config['database'],
+                $config['database'],
                 $config['port'],
             );
         } catch (mysqli_sql_exception $e) {
