@@ -561,8 +561,7 @@
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo)";
         $arrFuentes = mysqli_fetch_all(mysqli_query($linkbd, $sqlrFuentes),MYSQLI_ASSOC);
 
-        $sqlrUnidades = "SELECT * FROM redglobal WHERE cuipo = 'S' ORDER BY id ASC";
-        $arrUnidades = mysqli_fetch_all(mysqli_query($linkbd, $sqlrUnidades),MYSQLI_ASSOC);
+        $arrUnidades = \App\TenantNetwork::members(['in_cuipo_report' => true]);
 
         $arrArbol = [];
         $arrCuentasPrincipales = array_values(array_filter($arrCuentas,fn($e) => $e['tipo'] == "A"));

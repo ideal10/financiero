@@ -265,9 +265,7 @@
         }
 
         public function selectBases(){
-            $sql = "SELECT base, usuario FROM redglobal";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return $request;
+            return array_map(fn ($member) => ['base' => $member['base'], 'usuario' => $member['usuario']], \App\TenantNetwork::members());
         }
 
         public function selectNiveles(){

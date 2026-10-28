@@ -215,10 +215,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$crit3 = '';
 			$crit4 = '';
 			$crit5 = '';
-			$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
-			$respBase = mysqli_query($linkbd, $sqlrBase);
-			$rowBase = mysqli_fetch_row($respBase);
-			if ($rowBase[0] == 'u657666394_alcaldiarosa') {
+			if (\App\TenantNetwork::members(['database' => 'u657666394_alcaldiarosa']) !== []) {
 				$crit3 = " AND T.id_recibos != 1188 AND T.id_recibos != 1189 ";
 				$crit4 = " AND T.id_recibos != 2442 AND T.id_recibos != 2443 ";
 				$crit5 = " AND T.id_recibos != 3208 AND T.id_recibos != 3209 ";

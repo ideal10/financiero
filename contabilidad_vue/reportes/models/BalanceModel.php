@@ -28,9 +28,7 @@
             return $request;
         }
         public function selectCentroExterno(){
-            $sql = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' ORDER BY id";
-            $request = $this->select_all($sql);
-            return $request;
+            return array_map(fn ($member) => ['codigo' => $member['codigo'], 'base' => $member['base'], 'nombre' => $member['nombre'], 'usuario' => $member['usuario']], \App\TenantNetwork::members(['type' => 'external']));
         }
         public function selectCriterios(){
             $arrCriterio = [];

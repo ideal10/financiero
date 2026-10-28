@@ -1697,9 +1697,9 @@ ini_set('max_execution_time', 1800);
 							mysqli_query($linkbd, $sqlr);
 						}
 
-						$sqlredglobal = "SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						$redglobalFilters = [];
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -2187,9 +2187,9 @@ ini_set('max_execution_time', 1800);
 							$sqlr = "CREATE TABLE " . $_SESSION['tablatemporal'] . " (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 							mysqli_query($linkbd, $sqlr);
 						}
-						$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
-						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						$redglobalFilters = [];
+						foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember) {
+							$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";

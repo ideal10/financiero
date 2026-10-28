@@ -295,11 +295,9 @@ date_default_timezone_set("America/Bogota");
 
 			$bases = [];
 			$usuariosBase = [];
-			$sqlrBases = "SELECT base, usuario FROM redglobal";
-			$resBases = mysqli_query($linkbd, $sqlrBases);
-			while ($rowBases = mysqli_fetch_row($resBases)) {
-				array_push($bases, $rowBases[0]);
-				array_push($usuariosBase, $rowBases[1]);
+			foreach (\App\TenantNetwork::members() as $rowBases) {
+				array_push($bases, $rowBases['base']);
+				array_push($usuariosBase, $rowBases['usuario']);
 			}
 
 			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {

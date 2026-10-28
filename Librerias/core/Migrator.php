@@ -364,12 +364,22 @@ class Migrator
         return $files;
     }
 
+    /**
+     * Migrations run from the login page, before its headers are sent: any
+     * text a migration file prints (e.g. whitespace before `<?php`) is
+     * discarded so it cannot break the response.
+     */
     private function loadMigration(string $filePath): Migration
     {
         $con = $this->con;
         $schema = $this->schema;
-        /** @var Migration $migration */
-        $migration = include $filePath;
+        ob_start();
+        try {
+            /** @var Migration $migration */
+            $migration = include $filePath;
+        } finally {
+            ob_end_clean();
+        }
 
         if (!$migration instanceof Migration) {
             throw new RuntimeException(

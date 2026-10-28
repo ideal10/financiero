@@ -96,11 +96,11 @@
 	}
 
 	//$codigo_sec = str_pad($_POST['secpresupuestal'], 2, '0', STR_PAD_LEFT);
-	if($_POST['unidad_ejecutora']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
-	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['unidad_ejecutora']."'";}
-	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-	while ($rowredglobal = mysqli_fetch_row($resredglobal))
+	if($_POST['unidad_ejecutora']=='0'){$redglobalFilters = [];}
+	else {$redglobalFilters = ['code' => (string) $_POST['unidad_ejecutora']];}
+	foreach (\App\TenantNetwork::members($redglobalFilters) as $redglobalMember)
 	{
+		$rowredglobal = [$redglobalMember['codigo'], $redglobalMember['base'], $redglobalMember['nombre']];
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM cuentasccpet";

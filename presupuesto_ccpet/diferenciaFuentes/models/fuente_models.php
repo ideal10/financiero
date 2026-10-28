@@ -148,10 +148,7 @@
         }
 
         public function getBases() {
-            $con = new Mysql();
-            $sql = "SELECT codigo,base, usuario FROM redglobal";
-            $request = $con->select_all($sql);
-            return $request;
+            return \App\TenantNetwork::members();
         }
 
         public function getNombreFuente($fuente) {

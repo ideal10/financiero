@@ -216,9 +216,8 @@ date_default_timezone_set("America/Bogota");
 							<td>
 								<select name='tipotrasext' id='tipotrasext' onKeyUp=\"return tabular(event,this)\" onChange=\"validar()\" style='width:100%;height:30px;'>
 								<option value=''>Seleccione....</option>";
-					$sqlr = "SELECT codigo, base, nombre FROM redglobal WHERE tipo = 'EX' ORDER BY id";
-					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
+					foreach (\App\TenantNetwork::members(['type' => 'external']) as $red) {
+						$row = [$red['codigo'], $red['base'], $red['nombre']];
 						if ($_POST['tipotrasext'] == $row[0]) {
 							echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
 							$_POST['baseext'] = $row[1];
