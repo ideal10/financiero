@@ -1,0 +1,35 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Runs the pending central DB migrations (Database/Central), or rolls back
+ * the last batch with --rollback. Needs TENANCY_ENABLED=true: it connects
+ * with the DB_* variables, which then point at the central DB.
+ *
+ * Usage:
+ *   php central-migrate [--rollback]
+ */
+
+use App\CentralDatabase;
+use App\CentralMigrator;
+
+require __DIR__.'/vendor/autoload.php';
+
+$rollback = array_key_exists('rollback', getopt('', ['rollback']));
+
+try {
+    $migrator = new CentralMigrator(CentralDatabase::connection(), __DIR__.'/Database/Central');
+    $names = $rollback ? $migrator->rollback() : $migrator->migrate();
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage()."\n");
+    exit(1);
+}
+
+if ($names === []) {
+    echo $rollback ? "Nothing to roll back.\n" : "Nothing to migrate.\n";
+    exit(0);
+}
+
+foreach ($names as $name) {
+    echo ($rollback ? 'Rolled back: ' : 'Migrated: ').$name."\n";
+}

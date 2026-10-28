@@ -4,9 +4,9 @@ class Conexion{
 	private $conect;
 
 	public function __construct($base="",$user="",$password=""){
-        $arrData = baseDatos();
-        $strBase = $base=="" ? $arrData['base'] : $base;
-        $strUserName = $base=="" ? $arrData['user'] : $user;
+        $arrData = \App\Database::configFor($base ?: null, $base == "" ? null : $user);
+        $strBase = $arrData['database'];
+        $strUserName = $arrData['username'];
         $strHostName = $arrData['host'];
         $strPassword = $password=="" ? $arrData['password'] : $password;
 		$connectionString = "mysql:host=". $strHostName.";port=". $arrData['port'].";dbname=". $strBase.";charset=utf8";

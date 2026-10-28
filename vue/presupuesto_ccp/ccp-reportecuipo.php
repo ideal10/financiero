@@ -17,9 +17,8 @@
 			}break;
             case 'secpresu':{
                 $Secpre = [];
-                $sql = "SELECT codigo, nombre, base, usuario, tipo FROM redglobal WHERE cuipo = 'S'";
-                $res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				foreach (\App\TenantNetwork::members(['in_cuipo_report' => true]) as $red) {
+					$row = [$red['codigo'], $red['nombre'], $red['base'], $red['usuario'], $red['tipo']];
 					$datos = [];
 					$agrupa = "$row[0]<->$row[2]<->$row[3]";
 					array_push($datos, $row[0]);//codigo

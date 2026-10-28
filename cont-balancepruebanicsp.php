@@ -779,9 +779,8 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             <option value="">Seleccione...</option>
                             <?php
                             //$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
-                            $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' AND contabilidad = 'S' ORDER BY id";
-                            $res = mysqli_query($linkbd_v7, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            foreach (\App\TenantNetwork::members(['type' => 'external', 'in_accounting_consolidation' => true]) as $member) {
+                                $row = [$member['codigo'], $member['base'], $member['nombre'], $member['usuario']];
                                 if ($_POST['cc'] == $row[0]) {
                                     echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
                                     $_POST['baseext'] = $row[1];
@@ -810,9 +809,8 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         if ($_POST['consolidado'] != '1') {
                             $baseCentral = '';
                             $usuarioBase = '';
-                            $sqlrCentral = "SELECT base, usuario FROM redglobal WHERE tipo = 'IN'";
-                            $resCentral = mysqli_query($linkbd_v7, $sqlrCentral);
-                            $rowCentral = mysqli_fetch_row($resCentral);
+                            $central = \App\TenantNetwork::members(['type' => 'internal'])[0] ?? null;
+                            $rowCentral = $central === null ? null : [$central['base'], $central['usuario']];
                             $baseCentral = $rowCentral[0];
                             $usuarioBase = $rowCentral[1];
                         }
@@ -891,9 +889,8 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 $busqueda = "";
 
                 if (empty($baseCentral)) {
-                    $sqlrCentral = "SELECT base, usuario FROM redglobal WHERE tipo = 'IN'";
-                    $resCentral = mysqli_query($linkbd_v7, $sqlrCentral);
-                    $rowCentral = ($resCentral ? mysqli_fetch_row($resCentral) : null);
+                    $central = \App\TenantNetwork::members(['type' => 'internal'])[0] ?? null;
+                    $rowCentral = $central === null ? null : [$central['base'], $central['usuario']];
                     if ($rowCentral && !empty($rowCentral[0])) {
                         $baseCentral = $rowCentral[0];
                         $usuarioBase = $rowCentral[1] ?? 'root';
@@ -1021,11 +1018,9 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
-                    $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                    while ($rowBases = mysqli_fetch_row($resBases)) {
-                        array_push($bases, $rowBases[0]);
-                        array_push($usuarios, $rowBases[1]);
+                    foreach (\App\TenantNetwork::members(['in_accounting_consolidation' => true]) as $rowBases) {
+                        array_push($bases, $rowBases['base']);
+                        array_push($usuarios, $rowBases['usuario']);
                     }
 
                     foreach ($bases as $clave => $base) {
@@ -1171,11 +1166,9 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 if ($_POST['consolidado'] == '1') {
                     $bases = [];
                     $usuarios = [];
-                    $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
-                    $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                    while ($rowBases = mysqli_fetch_row($resBases)) {
-                        array_push($bases, $rowBases[0]);
-                        array_push($usuarios, $rowBases[1]);
+                    foreach (\App\TenantNetwork::members(['in_accounting_consolidation' => true]) as $rowBases) {
+                        array_push($bases, $rowBases['base']);
+                        array_push($usuarios, $rowBases['usuario']);
                     }
                     foreach ($bases as $clave => $base) {
                         $linkmulti = conectar_Multi($base, $usuarios[$clave]);
@@ -1313,11 +1306,9 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                     if ($_POST['consolidado'] == '1') {
                         $bases = [];
                         $usuarios = [];
-                        $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
-                        $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                        while ($rowBases = mysqli_fetch_row($resBases)) {
-                            array_push($bases, $rowBases[0]);
-                            array_push($usuarios, $rowBases[1]);
+                        foreach (\App\TenantNetwork::members(['in_accounting_consolidation' => true]) as $rowBases) {
+                            array_push($bases, $rowBases['base']);
+                            array_push($usuarios, $rowBases['usuario']);
                         }
 
                         foreach ($bases as $clave => $base) {
