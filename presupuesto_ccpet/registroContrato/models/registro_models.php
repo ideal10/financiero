@@ -639,10 +639,7 @@
             return !empty($request) ? $request['ruta'] : "";
         }
         private function create_auditoria(string $accion, int $consecutivo) {
-            $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
-            $funcion = $this->select($sql_funcion);
-
-            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$funcion["id"],$accion,$consecutivo);
+            HelperVarios::auditoria($consecutivo, $accion,"Registro de contratos");
         }
 
         /* Update data */

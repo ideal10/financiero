@@ -9,7 +9,7 @@
         /* crear */
         public function get() {
 
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $arrResponse = array(
                     "areas" => $this->get_areas(),
                     "contratos_gobernacion"=>$this->getContratos("gobernacion"),
@@ -21,7 +21,7 @@
         }
 
         public function dataSolicitud() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $cdp = $_POST["codCdp"];
                 $arrResponse = array(
                     "dataSolicitud" => $this->get_data_solicitud($cdp)
@@ -32,7 +32,7 @@
         }
 
         public function getAreaSupervisor() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $cedulaSupervisor = $_POST["cedulaSupervisor"];
                 $arrResponse = array(
                     "areas" => $this->get_area_supervisor($cedulaSupervisor) == null ? '' : $this->get_area_supervisor($cedulaSupervisor)
@@ -43,7 +43,7 @@
         }
 
         public function bancosTercero() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $documento = $_POST["documento"];
                 $arrResponse = array(
                     "bancos" => $this->get_bancos($documento)
@@ -54,7 +54,7 @@
         }
 
         public function articulosAlmacen() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $limitePagina = $_POST['limite_pagina'];
                 $paginaActual = $_POST['pagina_actual'];
                 $searchArticulo = $_POST['search_articulo'];
@@ -65,7 +65,7 @@
         }
 
         public function carguePlantillaInventario() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $arrResponse = [];
                 $rows = [];
                 $errors = [];
@@ -238,7 +238,7 @@
         }
 
         public function save() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("w","ccp-registroContratoCrear")) {
                 $intCodigo = intval($_POST['consecutivo']);
                 $intId = intval($_POST['id']);
                 $cab = [
@@ -415,7 +415,7 @@
 
         /* buscar */
         public function search() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
@@ -440,7 +440,7 @@
         }
 
         public function anula() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("d","ccp-registroContratoCrear")) {
                 $id = $_POST["id"];
                 $result = $this->anula_registro($id);
                 if ($result) {
@@ -462,7 +462,7 @@
 
         /* editar */
         public function visualizar() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $id = intval($_POST["id"]);
                 $dataCab = $this->get_data_edit($id);
                 $dataDet = $this->get_data_edit_det($dataCab["consecutivo"], $dataCab['ingresa_almacen']);
@@ -507,7 +507,7 @@
         }
 
         public function getSearchTerceros() {
-            if (!empty($_SESSION)) {
+            if (checkPermiso("r","ccp-registroContratoCrear")) {
                 $tercero = $_POST["tercero"];
                 $terceros = $this->getSearchTercerosContratos($tercero);
 

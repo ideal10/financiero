@@ -6,8 +6,9 @@ require 'comun.inc';
 require 'funciones.inc';
 require_once 'Librerias/core/Helpers.php';
 session_start();
-if (empty($_SESSION)) {
-	header("location: index.php");
+if (!checkPermisoLegacy("w", "ccp-registroContratoCrear")) {
+    header("location: index2");
+    die();
 }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");

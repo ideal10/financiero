@@ -5,8 +5,9 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 session_start();
-if (empty($_SESSION)) {
-    header("location: index.php");
+if (!checkPermisoLegacy("r", "ccp-registroContratoCrear")) {
+    header("location: index2");
+    die();
 }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
