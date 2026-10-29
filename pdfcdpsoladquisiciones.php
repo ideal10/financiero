@@ -1,6 +1,6 @@
 <?php
 //V 1000 12/12/16 
-	require('fpdf.php');
+	require_once('tcpdf/tcpdf_include.php');
 	require('comun.inc');
 	require"funciones.inc";
 	header('Content-Type: text/html; charset=utf-8');
@@ -48,7 +48,7 @@
 			
 		}
 	}	
-	class PDF extends FPDF
+	class PDF extends TCPDF
 	{
 		//Cabecera de página
 		public function Header()
@@ -62,7 +62,7 @@
 			$this->Image('imagenes/eng.jpg',18,12,30,20);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 1,'' );
+			$this->RoundedRect(10, 10, 199, 31, 1,'1111','');
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 			$this->SetY(31);
@@ -123,13 +123,13 @@
 		$posy=$this->GetY();
 		$this->SetY($posy-10);
 		$this->Cell(175);
-		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
+		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 	
 		}
 	}
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 	$pdf->AddPage();
 	$pdf->SetAutoPageBreak(true,20);
 	//********************************************************************************************************************************
@@ -137,7 +137,7 @@
 	$pdf->cell(0.1);
 	$pdf->SetY(45);
 	$pdf->Cell(35,5,'SOLICITA: ',0,0,'L');
-	$pdf->RoundedRect(10,50, 199, 5, 1,'' );
+	$pdf->RoundedRect(10,50, 199, 5, 1,'1111','');
 	$pdf->SetFont('Arial','B',9);
 	$pdf->SetY(50);
 	$pdf->Cell(3);
@@ -178,7 +178,7 @@
     $pdf->Cell(24,5,'PRODUCTOS SOLICITADOS:',0,1,'L'); 
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy);
-	$pdf->RoundedRect(10,$posy, 199, 5, 1.2,'' );
+	$pdf->RoundedRect(10,$posy, 199, 5, 1.2,'1111','');
 	$pdf->SetFont('times','B',10);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+0.1);

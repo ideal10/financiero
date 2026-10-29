@@ -1,13 +1,13 @@
 <?php 
-require('fpdf.php');
+require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
 session_start();
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
+//$pdf=new TCPDF('P','mm','Letter'); 
 
-class PDF extends FPDF
+class PDF extends TCPDF
 {
 
 //Cabecera de página
@@ -33,7 +33,7 @@ while($row=mysql_fetch_row($res))
  //$rs="Municipio de Cubarral";
  //$nit="892000812-0";
 	$this->SetFont('Arial','B',14);		
-	$this->RoundedRect(10, 10, 195, 31, 2,'' );
+	$this->RoundedRect(10, 10, 195, 31, 2,'1111','');
 	$this->Cell(0.1);
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(11);
@@ -90,7 +90,7 @@ public function Footer()
 
     $this->SetY(1);
 	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 
 	
 	
 }
@@ -98,8 +98,8 @@ public function Footer()
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
+$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 $pdf->AddPage();
 
 $pdf->SetAutoPageBreak(true,20);
@@ -109,7 +109,7 @@ $pdf->SetFont('Arial','B',12);
 $pdf->SetY(46);   
 $pdf->cell(120);
 $pdf->cell(27,8,'VALOR: ',0,0,'R');
-$pdf->RoundedRect(157, 46 ,48 , 8, 2,'' );
+$pdf->RoundedRect(157, 46 ,48 , 8, 2,'1111','');
 if($_POST['tiporec']==4)	
 $pdf->cell(48,8,'$'.$_POST['totalcf'],0,0,'R');
 if($_POST['tiporec']==5 && $_POST['tipovista']!=1)
@@ -157,7 +157,7 @@ $pdf->cell(0.01);
 $pdf->SetFont('Arial','B',10);
 
 $pdf->cell(35,5,'FORMA DE PAGO: ',0,0,'L',1);
-$pdf->RoundedRect(10, 55 ,195 , 22, 2,'' );
+$pdf->RoundedRect(10, 55 ,195 , 22, 2,'1111','');
 
 //$pdf->cell(4,5,'','1',0,'C',1);
 //$pdf->cell(0.8);
@@ -228,7 +228,7 @@ while ($con<8-count($_POST['dcoding']))
  $con=$con+1;   
 	}
 $niy=$pdf->Gety();
-$pdf->RoundedRect(10, 78 ,195 ,$niy-78 , 2,'' );
+$pdf->RoundedRect(10, 78 ,195 ,$niy-78 , 2,'1111','');
 
 
 $pdf->SetFont('Arial','B',7);

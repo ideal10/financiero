@@ -1,14 +1,14 @@
 <?php
 //V 1000 12/12/16 
-require('fpdf.php');
+require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
 require"funciones.inc";
 session_start();
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
+//$pdf=new TCPDF('P','mm','Letter'); 
+class PDF extends TCPDF
 {
 
 //Cabecera de página
@@ -28,7 +28,7 @@ while($row=mysql_fetch_row($res))
     $this->Image('imagenes/eng.jpg',18,12,30,20);
 	$this->SetFont('Arial','B',10);
 	$this->SetY(10);
-	$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
+	$this->RoundedRect(10, 10, 199, 31, 2.5,'1111','');
 	$this->Cell(0.1);
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(31);
@@ -73,7 +73,7 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(46);
 	$this->ln(4);
 	$this->line(10,60,209,60);
-	$this->RoundedRect(10,61, 199, 5, 1,'' );
+	$this->RoundedRect(10,61, 199, 5, 1,'1111','');
 //********************************************************************************************************************************	
 	$this->SetFont('Arial','B',10);
 	$this->SetY(61);
@@ -109,7 +109,7 @@ public function Footer()
 
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+	$this->Cell(0,10,'Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 
 	
 	
 }
@@ -117,8 +117,8 @@ public function Footer()
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('L','mm','Legal'); 
-$pdf->AliasNbPages();
+$pdf=new PDF('L', 'mm', 'LEGAL', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 $pdf->AddPage();
 
 $pdf->SetFont('Times','',10);

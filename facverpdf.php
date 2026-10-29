@@ -1,5 +1,5 @@
 <?php
-	require 'fpdf.php';
+	require_once('tcpdf/tcpdf_include.php');
 	require_once("tcpdf/tcpdf_include.php");
 	require 'comun.inc';
     require 'funcionesSP.inc.php';
@@ -46,8 +46,8 @@
 	if($_POST['codver']!=""){
 		$_POST['tercero'].='-'.$_POST['codver'];
 	}
-	//$pdf=new FPDF('P','mm','Letter');
-	class PDF extends FPDF
+	//$pdf=new TCPDF('P','mm','Letter');
+	class PDF extends TCPDF
 	{
 		//Cabecera de p�gina
 		public function Header()
@@ -209,8 +209,8 @@ public function Footer()
 //Creaci�n del objeto de la clase heredada
 
 //$pdf=new PDF();
-$pdf=new PDF('P','mm','Letter');
-$pdf->AliasNbPages();
+$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1);
 $pdf->AddPage();
 $totalSinIva=0;
 //$totaliva = 0;

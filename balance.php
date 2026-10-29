@@ -1,12 +1,12 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require('fpdf.php');
+require_once('tcpdf/tcpdf_include.php');
 session_start();
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
+//$pdf=new TCPDF('P','mm','Letter'); 
+class PDF extends TCPDF
 {
 //Cabecera de página
 public function Header()
@@ -80,8 +80,8 @@ public function Footer()
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
+$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 $pdf->AddPage();
 $pdf->SetFont('Times','',10);
  

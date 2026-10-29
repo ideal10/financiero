@@ -1,6 +1,6 @@
 <?php
 	error_reporting(0);
-	require('fpdf.php');
+	require_once('tcpdf/tcpdf_include.php');
 	require('comun.inc');
 	require"funciones.inc";
 	header('Content-Type: text/html; charset=utf-8');
@@ -21,7 +21,7 @@
 			mysql_query($sqlr2,$linkbd);
 		}
 	}
-	class PDF extends FPDF
+	class PDF extends TCPDF
 	{
 		//Cabecera de página
 		public function Header()
@@ -35,7 +35,7 @@
 			$this->Image('imagenes/eng.jpg',18,12,30,20);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 1,'' );
+			$this->RoundedRect(10, 10, 199, 31, 1,'1111','');
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 			$this->SetY(31);
@@ -97,13 +97,13 @@
 		$posy=$this->GetY();
 		$this->SetY($posy-10);
 		$this->Cell(175);
-		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
+		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 	
 		}
 	}
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',8);
 	$pdf->SetAutoPageBreak(true,20);
@@ -112,7 +112,7 @@
 	$pdf->cell(0.1);
 	$pdf->SetY(45);
 	$pdf->Cell(35,5,'SOLICITA: ',0,0,'L');
-	$pdf->RoundedRect(10,50, 199, 5, 1,'' );
+	$pdf->RoundedRect(10,50, 199, 5, 1,'1111','');
 	$pdf->SetFont('Arial','B',9);
 	$pdf->SetY(50);
 	$pdf->Cell(3);
@@ -147,7 +147,7 @@
 	else{$adicion=5;} 
 	$pdf->SetFont('arial','',10);
 	$posy=$pdf->GetY();	
-	$pdf->RoundedRect(10,$posy+1, 199, 40+$adicion, 1,'' );
+	$pdf->RoundedRect(10,$posy+1, 199, 40+$adicion, 1,'1111','');
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 	$cont1="Este CERTIFICADO DE DISPONIBILIDAD PRESUPUESTAL, se solicita como requisito previo en cumplimiento de las normas vigentes en materia presupuestal y contractual y con el fin de garantizar la existencia de aprobacion presupuestal disponible y libre de afectacion para asumir un compromiso aproximadamente por:";
@@ -202,7 +202,7 @@
 	{	
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+1); 
-		$pdf->RoundedRect(10,$posy+1, 199, 5, 1,'' );
+		$pdf->RoundedRect(10,$posy+1, 199, 5, 1,'1111','');
 		$pdf->SetFont('Arial','B',9);
 		if($_POST['dtipogastos'][$con]==2 || $_POST['dtipogastos'][$con]==3)
 		{

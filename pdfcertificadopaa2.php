@@ -1,6 +1,6 @@
 <?php
 
-require('fpdf.php');
+require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
 require('funciones.inc');
 require "conversor.php";
@@ -10,8 +10,8 @@ ini_set('memory_limit', 51200000000);
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
+//$pdf=new TCPDF('P','mm','Letter'); 
+class PDF extends TCPDF
 {
 	//Cabecera de página
 	public function Header()
@@ -99,8 +99,8 @@ class PDF extends FPDF
 
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Legal');
-$pdf->AliasNbPages();
+$pdf=new PDF('P', 'mm', 'LEGAL', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1);
 $linkbd=conectar_bd();
 $dvigencias=[];
 $dcodcatas=[];
