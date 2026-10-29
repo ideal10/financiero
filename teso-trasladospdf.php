@@ -132,6 +132,7 @@
 
 	$pdf->AddPage();
 
+	$pdf->Ln(3);
 	$pdf->SetFont('helvetica','B',10);
 	$lineas = $pdf->getNumLines($_POST['concepto'],160);
 	$lineas2 = $lineas * 5;
