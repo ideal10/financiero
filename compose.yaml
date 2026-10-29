@@ -34,6 +34,8 @@ services:
             - financiero-dev
     db:
         image: 'mariadb:10.11'
+        # Legacy code relies on MySQL 5.x non-strict mode (omitted NOT NULL columns default silently).
+        command: ['--sql-mode=NO_ENGINE_SUBSTITUTION']
         ports:
             - '${FORWARD_DB_PORT:-3306}:3306'
         environment:
