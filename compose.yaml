@@ -20,9 +20,9 @@ services:
             # docker/deploy/entrypoints/app.sh refuses to boot without them.
             DB_HOST: db
             DB_PORT: '3306'
-            DB_DATABASE: '${DB_DATABASE:-financiero}'
-            DB_USERNAME: '${DB_USERNAME:-financiero}'
-            DB_PASSWORD: '${DB_PASSWORD:-financiero}'
+            DB_DATABASE: '${DB_DATABASE}'
+            DB_USERNAME: '${DB_USERNAME}'
+            DB_PASSWORD: '${DB_PASSWORD}'
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         volumes:
@@ -34,13 +34,18 @@ services:
             - financiero-dev
     db:
         image: 'mariadb:10.11'
+        # Legacy code relies on MySQL 5.x non-strict mode (omitted NOT NULL columns default silently).
+        command: ['--sql-mode=NO_ENGINE_SUBSTITUTION']
         ports:
             - '${FORWARD_DB_PORT:-3306}:3306'
         environment:
-            MARIADB_DATABASE: '${DB_DATABASE:-financiero}'
-            MARIADB_USER: '${DB_USERNAME:-financiero}'
-            MARIADB_PASSWORD: '${DB_PASSWORD:-financiero}'
-            MARIADB_ROOT_PASSWORD: '${DB_PASSWORD:-financiero}'
+            MARIADB_ROOT_PASSWORD: '${DB_PASSWORD}'
+            MARIADB_ROOT_HOST: '%'
+            MARIADB_DATABASE: '${DB_DATABASE}'
+            MARIADB_USER: '${DB_USERNAME}'
+            MARIADB_PASSWORD: '${DB_PASSWORD}'
+            MARIADB_ALLOW_EMPTY_PASSWORD: 'yes'
+            MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
         volumes:
             - 'financiero-dev-db:/var/lib/mysql'
             - './docker/dev/initdb:/docker-entrypoint-initdb.d:ro'
