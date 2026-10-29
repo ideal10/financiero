@@ -1,6 +1,6 @@
 <?php
 //V 1000 12/12/16 
-require('fpdf.php');
+require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
 session_start();
 $nomuser=$_SESSION['usuario'];
@@ -9,8 +9,8 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 //*****las variables con los contenidos***********
 //**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF{
+//$pdf=new TCPDF('P','mm','Letter'); 
+class PDF extends TCPDF{
 	//Cabecera de página
 	public function Header(){	
 		$linkbd = conectar_v7();
@@ -25,7 +25,7 @@ class PDF extends FPDF{
     	$this->Image('imagenes/eng.jpg',23,10,25,25);
 		$this->SetFont('Arial','B',10);
 		$this->SetY(10);
-		$this->RoundedRect(10, 10, 260, 38, 5,'' );
+		$this->RoundedRect(10, 10, 260, 38, 5,'1111','');
 		$this->Cell(0.1);
     	$this->Cell(50,38,'','R',0,'C'); 
 		$this->SetY(31);
@@ -91,7 +91,7 @@ class PDF extends FPDF{
 
 //********************************************************************************************************************************
 		$this->line(10.1,52,269,52);
-		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
+		$this->RoundedRect(10,53, 260, 9, 1.2,'1111','');	
         $this->SetFont('Arial','B',9);
         $this->SetY(55);
     	$this->Cell(15,5,'Item ',0,0,'C'); 
@@ -124,13 +124,13 @@ class PDF extends FPDF{
 	public function Footer(){
 	    $this->SetY(-15);
 		$this->SetFont('Arial','I',10);
-		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 
 	}
 }
 //Creación del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('L','mm','Letter'); 
-$pdf->AliasNbPages();
+$pdf=new PDF('L', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 $pdf->AddPage();
 
 $pdf->SetFont('Times','',8);
@@ -198,8 +198,8 @@ if($_POST['tipomov']==1)
         $v=$pdf->gety();
     }
     $x=$pdf->getx();
-	$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'' );
-	$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'' );
+	$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'1111','');
+	$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'1111','');
     $pdf->Cell(8);
     $pdf->Cell(125,6,'ENTREGA: ',0,0,'L');
     $pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
@@ -247,8 +247,8 @@ if($_POST['tipomov']==1)
 			$v=$pdf->gety();
 		}
 		$x=$pdf->getx();
-		$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'' );
-		$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'' );
+		$pdf->RoundedRect($x+7, $v, 120 , 40, 1.2,'1111','');
+		$pdf->RoundedRect($x+130, $v, 120 , 40, 1.2,'1111','');
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'ENTREGA: ',0,0,'L');
 		$pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
@@ -297,8 +297,8 @@ else
         $v=$pdf->gety();
     }
     $x=$pdf->getx();
-	$pdf->RoundedRect($x+7, $v, 120 , 35, 1.2,'' );
-	$pdf->RoundedRect($x+130, $v, 120 , 35, 1.2,'' );
+	$pdf->RoundedRect($x+7, $v, 120 , 35, 1.2,'1111','');
+	$pdf->RoundedRect($x+130, $v, 120 , 35, 1.2,'1111','');
     $pdf->Cell(8);
     $pdf->Cell(125,6,'RECIBIO: ',0,0,'L');
     $pdf->Cell(200,6,'ENTREGA: ',0,0,'L');
@@ -345,8 +345,8 @@ else
 
 		if($contabene%2=='0')
 		{
-			$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'' );
-			$pdf->RoundedRect($x+130, $v, 120 , 22, 1.2,'' );
+			$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'1111','');
+			$pdf->RoundedRect($x+130, $v, 120 , 22, 1.2,'1111','');
 			$pdf->Cell(8);
 			$pdf->Cell(125,6,'RECIBIO: ',0,0,'L');
 			$pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
@@ -376,7 +376,7 @@ else
 		{
 			if($contabene-$z < '2')
 			{
-				$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'' );
+				$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'1111','');
 				$pdf->Cell(8);
 				$pdf->Cell(125,6,'RECIBIO: ',0,0,'L');
 				$pdf->ln(5.5);
@@ -397,8 +397,8 @@ else
 			}
 			else
 			{
-				$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'' );
-				$pdf->RoundedRect($x+130, $v, 120 , 22, 1.2,'' );
+				$pdf->RoundedRect($x+7, $v, 120 , 22, 1.2,'1111','');
+				$pdf->RoundedRect($x+130, $v, 120 , 22, 1.2,'1111','');
 				$pdf->Cell(8);
 				$pdf->Cell(125,6,'RECIBIO: ',0,0,'L');
 				$pdf->Cell(200,6,'RECIBIO: ',0,0,'L');
