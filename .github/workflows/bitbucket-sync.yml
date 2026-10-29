@@ -1,0 +1,41 @@
+name: Bitbucket Sync
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bitbucket-sync
+
+env:
+  BITBUCKET_REPO: https://bitbucket.org/soportespid/financiero.git
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: master
+            target: main
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch branch from Bitbucket
+        run: git fetch "$BITBUCKET_REPO" "${{ matrix.source }}"
+
+      - name: Fast-forward GitHub branch to Bitbucket HEAD
+        run: |
+          # git push only accepts fast-forward updates for an existing ref
+          # unless --force is passed, so a non-fast-forward update here is
+          # rejected by git itself rather than silently rewriting history.
+          git push origin "FETCH_HEAD:refs/heads/${{ matrix.target }}"
