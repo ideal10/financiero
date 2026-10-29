@@ -36,6 +36,29 @@ final class Env
     }
 
     /**
+     * The value of $key, empty string included, or null when it is unset.
+     * For settings that may legitimately be blank, such as a local DB password.
+     */
+    public static function getAllowingEmpty(string $key): ?string
+    {
+        self::load();
+
+        foreach ([getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null] as $value) {
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        foreach ([getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null] as $value) {
+            if (is_string($value)) {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Loads `.env` into $_ENV/$_SERVER once per request. putenv() stays
      * untouched: it is not thread-safe under FrankenPHP's ZTS build.
      */

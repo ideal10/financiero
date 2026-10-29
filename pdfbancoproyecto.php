@@ -1,6 +1,6 @@
 <?php
 //V 1000 12/12/16 
-	require('fpdf.php');
+	require_once('tcpdf/tcpdf_include.php');
 	require('comun.inc');
 	require "funciones.inc";
 	require "conversor.php";
@@ -57,7 +57,7 @@
 		}$cont=0;
 	}
 	
-	class PDF extends FPDF
+	class PDF extends TCPDF
 	{
 		//Cabecera de página
 		public function Header()
@@ -71,7 +71,7 @@
 			$this->Image('imagenes/eng.jpg',18,12,30,20);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 1,'' );
+			$this->RoundedRect(10, 10, 199, 31, 1,'1111','');
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 			$this->SetY(31);
@@ -133,13 +133,13 @@
 		$posy=$this->GetY();
 		$this->SetY($posy-10);
 		$this->Cell(175);
-		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
+		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {:ptp:}',0,0,'R'); // el parametro {:ptp:} 	
 		}
 	}
 	//Creación del objeto de la clase heredada
 	//$pdf=new PDF('P','mm',array(210,140));
-	$pdf=new PDF('P','mm','Letter'); 
-	$pdf->AliasNbPages();
+	$pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',8);
 	$pdf->SetAutoPageBreak(true,20);
@@ -148,7 +148,7 @@
 	$pdf->cell(0.1);
 	$pdf->SetY(45);
 	$pdf->Cell(35,5,'SOLICITA: ',0,0,'L');
-	$pdf->RoundedRect(10,50, 199, 5, 1,'' );
+	$pdf->RoundedRect(10,50, 199, 5, 1,'1111','');
 	$pdf->SetFont('Arial','B',9);
 	$pdf->SetY(50);
 	$pdf->Cell(3);
@@ -215,7 +215,7 @@
 	$res=mysqli_query($linkbd,$sql);
 	$fila=mysqli_fetch_row($res);
 	$pdf->MultiCell(147,6.5,' '.strtoupper(mb_convert_encoding($fila[0], 'UTF-8', 'ISO-8859-1')),'T',1,'L');
-	$pdf->RoundedRect(10, 66.5 ,197 , 26, 0,'' );
+	$pdf->RoundedRect(10, 66.5 ,197 , 26, 0,'1111','');
 	$pdf->line(60,72,60,92.2);
 	$posy=$pdf->GetY();
 	$sql="SELECT MAX(cod_meta) FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' ";
