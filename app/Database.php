@@ -64,7 +64,7 @@ final class Database
     {
         $env = [];
         foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
-            $value = Env::get($key);
+            $value = $key === 'DB_PASSWORD' ? Env::getAllowingEmpty($key) : Env::get($key);
             if ($value !== null) {
                 $env[$key] = $value;
             }
@@ -108,7 +108,18 @@ final class Database
      */
     public static function fromEnv(array $env): ?array
     {
-        $missing = array_values(array_filter(self::REQUIRED_ENV, fn (string $key): bool => ($env[$key] ?? '') === ''));
+        // DB_PASSWORD may be empty (a local root account), so it only has to
+        // be present; the other keys must also be non-empty.
+        $missing = array_values(array_filter(
+            self::REQUIRED_ENV,
+            fn (string $key): bool => $key === 'DB_PASSWORD' ? ! isset($env[$key]) : ($env[$key] ?? '') === '',
+        ));
+
+        // docker compose always exports DB_PASSWORD, even blank, so it alone
+        // does not make a partial config.
+        if (count($missing) === count(self::REQUIRED_ENV) - 1 && ! in_array('DB_PASSWORD', $missing, true)) {
+            return null;
+        }
 
         if ($missing === []) {
             return [

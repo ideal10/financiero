@@ -23,13 +23,19 @@ case "$(printf '%s' "${TENANCY_ENABLED:-}" | tr '[:upper:]' '[:lower:]')" in
         ;;
 esac
 
-for var in DB_HOST DB_DATABASE DB_USERNAME DB_PASSWORD; do
+for var in DB_HOST DB_DATABASE DB_USERNAME; do
     eval "value=\${$var:-}"
     if [ -z "$value" ]; then
         echo "app.sh: required env var $var is unset or empty; refusing to boot" >&2
         exit 1
     fi
 done
+
+# DB_PASSWORD may be empty (a local root account), but it must be set.
+if [ -z "${DB_PASSWORD+x}" ]; then
+    echo "app.sh: required env var DB_PASSWORD is unset; refusing to boot" >&2
+    exit 1
+fi
 
 # NOTE: inbound requests from AMS (api/*.php, guarded by
 # ams_require_inbound_token() in ams/Helpers.php) are authenticated via
