@@ -1,5 +1,4 @@
 <?php
-//V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
@@ -7,95 +6,134 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+
+
+	/**
+	 * Siglas que se conservan en mayusculas al normalizar un texto.
+	 */
+	const SIGLAS_PDF = ['NIT', 'IVA', 'ICA', 'CC', 'SGP', 'DIAN', 'PAC', 'UVT', 'SSF', 'CSF', 'SAS', 'ESE', 'EPS', 'IPS', 'ARL', 'RUT', 'CDP', 'RP', 'CXP', 'SENA', 'SISBEN', 'PSE'];
+	const PALABRAS_MENORES_PDF = ['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'o', 'u', 'en', 'a', 'por', 'para', 'con', 'al'];
+
+	/**
+	 * Convierte un texto en mayusculas a "Tipo Titulo" (nombres, descripciones).
+	 */
+	function textoTituloPdf(string $texto): string
+	{
+		$partes = preg_split('/(\s+)/u', mb_strtolower(trim($texto)), -1, PREG_SPLIT_DELIM_CAPTURE);
+		$primera = true;
+		foreach ($partes as $i => $parte) {
+			if ($parte === '' || trim($parte) === '') {
+				continue;
+			}
+			$mayus = mb_strtoupper($parte);
+			if (in_array($mayus, SIGLAS_PDF, true) || preg_match('/^([a-z]\.){1,}[a-z]?\.?$/iu', $parte)) {
+				$partes[$i] = $mayus;
+			} elseif (!$primera && in_array($parte, PALABRAS_MENORES_PDF, true)) {
+				$partes[$i] = $parte;
+			} else {
+				$partes[$i] = mb_strtoupper(mb_substr($parte, 0, 1)) . mb_substr($parte, 1);
+			}
+			$primera = false;
+		}
+
+		return implode('', $partes);
+	}
+
+	/**
+	 * Convierte un texto en mayusculas a "Tipo oracion" (concepto, valor en letras).
+	 * Con $soloSiGrita, si el texto no viene en mayusculas solo se pone mayuscula a la primera letra.
+	 */
+	function textoOracionPdf(string $texto, bool $soloSiGrita = false): string
+	{
+		$texto = trim($texto);
+		if ($soloSiGrita) {
+			$letras = preg_replace('/[^\p{L}]/u', '', $texto);
+			if ($letras === '' || mb_strlen(preg_replace('/[^\p{Lu}]/u', '', $letras)) / mb_strlen($letras) < 0.6) {
+				return mb_strtoupper(mb_substr($texto, 0, 1)) . mb_substr($texto, 1);
+			}
+		}
+		$resultado = mb_strtolower($texto);
+		$resultado = preg_replace_callback('/(^|[.!?]\s+)(\p{L})/u', fn ($m) => $m[1] . mb_strtoupper($m[2]), $resultado);
+		$resultado = preg_replace_callback('/\b(' . implode('|', array_map('strtolower', SIGLAS_PDF)) . ')\b/iu', fn ($m) => mb_strtoupper($m[1]), $resultado);
+		$resultado = preg_replace('/\bm\/cte\b/iu', 'M/Cte', $resultado);
+
+		return $resultado;
+	}
+
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$tipos='';
+			$nit = '';
+			$rs = '';
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];
-				$rs=strtoupper($row[1]);}
-			if($_POST['nomdep']!='')
-			{
-				if($_POST['nompro']!=''){$titulo1="Listado: ".$_POST['nomdep'].", Proceso: ".$_POST['nompro'];}
-				else {$titulo1="Listado: ".$_POST['nomdep'];}
+			while($row=mysqli_fetch_row($resp)){
+				$nit=$row[0];
+				$rs=strtoupper($row[1]);
 			}
-			else
-			{
-				if($_POST['nompro']!=''){$titulo1="Listado Proceso: ".$_POST['nompro'];}
-				else {$titulo1="Listado General";}
-			}	
-			if($_POST['nomtiporadica']!=""){$nomtipro=$_POST['nomtiporadica'];}
-			else{$nomtipro="Todas";}
-			$cuotas="";
-			if(isset($_POST['tipo'])){
-				if($_POST['tipo']=="1"){
-					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
-					$res=mysqli_query($linkbd,$sql);
-					$fila=mysqli_fetch_row($res);
-					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
-				}
-			}
-            if($_POST['estado']=='REVERSADO'){
-                $this->StartTransform();
-                $this->SetY(18);
-                $this->Setx(64);
-                $this->SetFont('helvetica','B',66);
-                $this->SetTextColor(255,192,203);
-                $this->Rotate(7);
-                $this->Cell(10,0,'REVERSADO',0,0,'L',false,0,0,false,'T','C');
-                $this->StopTransform();
-            }else if($_POST['estado']!='ACTIVO')
-			{
-				$this->StartTransform();
-				$this->SetY(18);
-				$this->Setx(64);
-				$this->SetFont('helvetica','B',66);
-				$this->SetTextColor(255,192,203);
-				$this->Rotate(7);
-				$this->Cell(10,0,'ANULADO',0,0,'L',false,0,0,false,'T','C');
-				$this->StopTransform();
-			}
-			$this->SetTextColor(0,0,0);
-			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
-			$this->SetFont('helvetica','B',8);
-			$this->SetY(10);
-			$this->RoundedRect(10, 10, 195, 31, 2.5,'1111'); //Borde del encabezado
-			$this->Cell(52,31,'','R',0,'L'); //Linea que separa el encabazado verticalmente
-			$this->SetY(32.5);
-			$this->Cell(52,5,''.$rs,0,0,'C',false,0,1,false,'T','B'); //Nombre Municipio
-			$this->SetFont('helvetica','B',8);
-			$this->SetY(36.5);
-			$this->Cell(52,5,''.$nit,0,0,'C',false,0,1,false,'T','C'); //Nit
-			$this->SetFont('helvetica','B',14);
-			$this->SetY(10);
-			$this->SetX(62);
-			$this->Cell(107,12,'RECIBO OFICIAL DE CAJA',0,0,'C'); 
-			$this->SetFont('helvetica','I',9);
-			$this->SetY(22);
-			$this->SetX(62);
-			$this->MultiCell(107,14,"CONCEPTO: ".$_POST['concepto'],'T','L',false,0,'','',true,1,false,true,14,'T',false);
-			$this->SetFont('helvetica','B',9);
-			$this->SetY(36);
-			$this->SetX(62);
-			$this->Cell(107,5," Liquidación: ".$tipos[$_POST['trec']-1].' No '.substr($_POST['idrecaudo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
-			$this->SetY(10);
-			$this->SetX(169);
-			$this->Cell(37.8,30.7,'','L',0,'L');
-			$this->SetY(29);
-			$this->SetX(169.5);
-			$this->Cell(35,5," NUMERO: ".$_POST['idcomp'] ,0,0,'L');
-			$this->SetY(34);
-			$this->SetX(169.5);
-			$this->Cell(35,5," FECHA: ".$_POST['fecha'],0,0,'L');
 
-			//-----------------------------------------------------
+			$this->SetTextColor(0,0,0);
+
+			//Marco, escudo y datos de la entidad
+			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+			$this->SetDrawColor(0,0,0);
+			$this->RoundedRect(10, 10, 196, 29, 1, '1111');
+			$this->Line(40, 10, 40, 39);
+			$this->Line(160, 10, 160, 39);
+			$this->SetFont('helvetica','B',12);
+			$this->SetXY(40, 10);
+			$this->Cell(120, 9, $rs, 0, 0, 'C');
+			$this->SetFont('helvetica','B',11);
+			$this->SetXY(40, 18);
+			$this->Cell(120, 6, $nit, 0, 0, 'C');
+
+			//Titulo
+			$this->Line(40, 26, 160, 26);
+			$this->SetFont('helvetica','B',14);
+			$this->SetXY(40, 26);
+			$this->Cell(120, 13, 'RECIBO OFICIAL DE CAJA', 0, 0, 'C');
+
+			//Numero y fecha
+			$this->SetFont('helvetica','B',10);
+			$this->SetXY(161, 12);
+			$this->Cell(44, 5, 'NÚMERO', 0, 0, 'C');
+			$this->SetFont('helvetica','B',13);
+			$this->SetXY(161, 17);
+			$this->Cell(44, 7, $_POST['idcomp'] ?? '', 0, 0, 'C');
+			$this->Line(160, 26, 206, 26);
+			$this->SetFont('helvetica','B',10);
+			$this->SetXY(161, 28);
+			$this->Cell(44, 5, 'FECHA', 0, 0, 'C');
+			$this->SetFont('helvetica','',10);
+			$this->SetXY(161, 33);
+			$this->Cell(44, 5, $_POST['fecha'] ?? '', 0, 0, 'C');
 		}
-		public function Footer() 
+
+		public function Footer()
 		{
+			//Marca de agua segun el estado del recibo
+			$estado = $_POST['estado'] ?? 'ACTIVO';
+			if ($estado != 'ACTIVO') {
+				$this->StartTransform();
+				$this->SetY(90);
+				$this->SetX(40);
+				$this->SetFont('helvetica','B',66);
+				$this->SetTextColor(255,120,140);
+				$this->SetAlpha(0.35);
+				$this->Rotate(20);
+				$this->Cell(10,0,$estado == 'REVERSADO' ? 'REVERSADO' : 'ANULADO',0,0,'L',false,0,0,false,'T','C');
+				$this->SetAlpha(1);
+				$this->StopTransform();
+				$this->SetTextColor(0,0,0);
+			}
+
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
+			$direcc = '';
+			$telefonos = '';
+			$dirweb = '';
+			$coemail = '';
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
@@ -106,162 +144,157 @@
 				$coemail=strtoupper($row[2]);
 			}
 
-			$sqlrUriario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[usuario_elaboro]'";
-			$resUsuario = mysqli_query($linkbd, $sqlrUriario);
-			$rowUsuario = mysqli_fetch_row($resUsuario);
-			$styleline = '';
+			$usuarioElaboro = mysqli_real_escape_string($linkbd, (string) ($_POST['usuario_elaboro'] ?? ''));
+			$resUsuario = mysqli_query($linkbd, "SELECT nom_usu FROM usuarios WHERE usu_usu = '$usuarioElaboro'");
+			$rowUsuario = $resUsuario ? mysqli_fetch_row($resUsuario) : null;
 
 			$this->SetY(-25);
 			$this->SetFont('helvetica','I',8);
-			$this->Cell(0, 0, 'Elaboró: '. strtoupper($rowUsuario[0]), 0, false, 'L',  0, '', 0, false, 'T', 'M');
+			$this->Cell(0, 0, 'Elaboró: '. textoTituloPdf((string) ($rowUsuario[0] ?? '')), 0, 1, 'L');
 
-			$this->SetY(-16);
-			$this->SetFont('helvetica', 'BI', 8);
-			$txt = <<<EOD
-Dirección: $direcc, Telefonos: $telefonos
-Email:$dirweb, Pagina Web: $coemail
-EOD;
-			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
-			$this->SetY(-13);
-			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Line(10, 280, 203, 280,$styleline);
+			$this->SetDrawColor(0,0,0);
+			$this->Line(10, $this->GetY() + 2, 206, $this->GetY() + 2);
+			$this->SetY(-19);
+			$this->SetFont('helvetica', 'BI', 7);
+			$this->Cell(0, 4, "Dirección: $direcc, Teléfonos: $telefonos", 0, 1, 'C');
+			$this->Cell(0, 4, "Email: $dirweb, Página web: $coemail", 0, 1, 'C');
+			$this->SetFont('helvetica', 'I', 8);
+			$this->Cell(0, 4, 'Página '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, 0, 'C');
 		}
 	}
-	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
-	// set document information
+
+	$pdf = new MYPDF('P','mm','LETTER', true, 'UTF-8', false);
+	$pdf->SetDocInfoUnicode(true);
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('G&CSAS');
 	$pdf->SetTitle('Modulo Tesoreria');
 	$pdf->SetSubject('Recibo de Caja');
-	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 42, 10);// set margins
-	$pdf->SetHeaderMargin(42);// set margins
-	$pdf->SetFooterMargin(20);// set margins
-	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	// set some language-dependent strings (optional)
-	if (@file_exists(__DIR__.'/lang/spa.php')) 
+	$pdf->SetKeywords('Recibo de Caja');
+	$pdf->SetMargins(10, 44, 10);
+	$pdf->SetHeaderMargin(10);
+	$pdf->SetFooterMargin(25);
+	$pdf->SetAutoPageBreak(TRUE, 28);
+	if (@file_exists(__DIR__.'/lang/spa.php'))
 	{
 		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
-	// ---------------------------------------------------------
 	$pdf->AddPage();
 
-	$pdf->SetFont('helvetica','B',12);
-	$pdf->SetX(138);
-	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
-	$pdf->Cell(48,8,'$'.$_POST['totalcf'],0,1,'R',false,'',0,false,'T','C');
-	$pdf->RoundedRect(157, 42 ,48 , 8, 2,'1111');
+	$colorEtiqueta = [214,238,255];
+	$colorTitulo = [153,221,255];
+	$pdf->SetDrawColor(180,180,180);
 
-	$pdf->ln(1.5);	
-	$pdf->SetFont('helvetica','B',10);	
-	$pdf->SetFillColor(255,255,255);
-	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
-	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,mb_convert_encoding($_POST['ntercero'], 'UTF-8', 'ISO-8859-1'),0,1,'L',true,'',1,false,'T','C');
-	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');
-	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,$_POST['tercero'],0,1,'L',true,'',0,false,'T','C');
-	$pdf->SetFillColor(255,255,255);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->Cell(35,6,'LA SUMA DE: ',0,0,'L',true,'',0,false,'T','C');
-	$pdf->SetFont('helvetica','',8);
-	$pdf->Cell(160,6,$_POST['letras'],0,1,'L',true,'',1,false,'T','C');
-	$pdf->SetFillColor(245,245,245);
-	$pdf->SetFont('helvetica','B',10);
-	$pdf->Cell(35,6,'FORMA DE PAGO: ',0,0,'L',true,'',0,false,'T','C');
-	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(22,6,'EFECTIVO ',0,0,'L',true,'',0,false,'T','C');
-	if($_POST['modorec']=='caja'){$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');}
-	else{$pdf->Cell(4,5,' ',1,0,'C',true,'',0,false,'T','C');}
-	$pdf->Cell(19,6,'  BANCO ',0,0,'L',true,'',0,false,'T','C');
-	if($_POST['modorec']=='banco')
-	{
-		$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');
-		$pdf->Cell(114,5,' Cuenta:'.$_POST['cb']." ".$_POST['nbanco'],0,1,'L',true,'',1,false,'T','C');
-	}
-	else {$pdf->Cell(4,5,' ',1,1,'C',true,'',0,false,'T','C');}
-	$pdf->RoundedRect(10, 52.5 ,195 , 25, 2,'1111');
+	//Valor destacado
+	$pdf->SetFont('helvetica','B',13);
+	$pdf->SetFillColor($colorTitulo[0],$colorTitulo[1],$colorTitulo[2]);
+	$pdf->Cell(98,9,'VALOR RECIBIDO',1,0,'C',true);
+	$pdf->Cell(98,9,'$'.($_POST['totalcf'] ?? ''),1,1,'C',false);
+	$pdf->Ln(3);
 
-	$pdf->ln(8);	
-	$pdf->Cell(156,6,'DESCRIPCION ','B',0,'C',false,'',0,false,'T','C');
-	$pdf->Cell(39,6,'VALOR ','LB',1,'C',false,'',1,false,'T','C');
-	$pdf->ln(1);
-	$pdf->SetFont('helvetica','I',10);
-	$con=0;
-	//while ($con<<count($_POST[balan]))
-	while ($con<count((array) $_POST['dcoding']))
-	{	
-		if ($con%2==0){
-			$pdf->SetFillColor(245,245,245);
-		}else{
-			$pdf->SetFillColor(255,255,255);
+	//Datos del recibo
+	$fila = function (string $etiqueta, string $valor, bool $zebra, int $tamano = 10) use ($pdf, $colorEtiqueta) {
+		$pdf->SetFont('helvetica','',$tamano);
+		$lineas = max(1, $pdf->getNumLines($valor, 146));
+		$alto = max(7, $lineas * 4.6 + 2.4);
+		$pdf->SetFont('helvetica','B',9);
+		$pdf->SetFillColor($colorEtiqueta[0],$colorEtiqueta[1],$colorEtiqueta[2]);
+		$pdf->MultiCell(50, $alto, $etiqueta, 1, 'L', true, 0, '', '', true, 0, false, true, $alto, 'M');
+		$pdf->SetFont('helvetica','',$tamano);
+		$zebra ? $pdf->SetFillColor(245,245,245) : $pdf->SetFillColor(255,255,255);
+		$pdf->MultiCell(146, $alto, $valor, 1, 'L', true, 1, '', '', true, 0, false, true, $alto, 'M');
+	};
+
+	$cuotas = '';
+	if (($_POST['tipo'] ?? '') == "1") {
+		$idacuerdo = (int) ($_POST['idrecaudo'] ?? 0);
+		$resCuota = mysqli_query($linkbd, "SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$idacuerdo");
+		$filaCuota = $resCuota ? mysqli_fetch_row($resCuota) : null;
+		if ($filaCuota) {
+			$cuotas = ' - Cuota No. '.$filaCuota[1].' de '.$filaCuota[0];
 		}
-		if ($_POST['dcoding'][$con]!=''){
-			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".$_POST['dncoding'][$con],0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
-		}else{
-			$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
+	}
+
+	$fila('RECIBIMOS DE', textoTituloPdf(mb_convert_encoding($_POST['ntercero'] ?? '', 'UTF-8', 'ISO-8859-1')), false);
+	$fila('C.C. o NIT', (string) ($_POST['tercero'] ?? ''), true);
+	$fila('LA SUMA DE', textoOracionPdf((string) ($_POST['letras'] ?? '')), false, 9);
+	$fila('CONCEPTO', textoOracionPdf((string) ($_POST['concepto'] ?? ''), true), true, 9);
+	$fila('LIQUIDACIÓN No', substr((string) ($_POST['idrecaudo'] ?? ''), 0, 60).$cuotas, false);
+
+	//Forma de pago
+	$esCaja = ($_POST['modorec'] ?? '') == 'caja';
+	$esBanco = ($_POST['modorec'] ?? '') == 'banco';
+	$pdf->SetFont('helvetica','B',9);
+	$pdf->SetFillColor($colorEtiqueta[0],$colorEtiqueta[1],$colorEtiqueta[2]);
+	$pdf->Cell(50,7,'FORMA DE PAGO',1,0,'L',true);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->SetFillColor(245,245,245);
+	$pdf->Cell(30,7,'EFECTIVO  '.($esCaja ? '[X]' : '[  ]'),'TB',0,'L',true);
+	$pdf->Cell(30,7,'BANCO  '.($esBanco ? '[X]' : '[  ]'),'TB',0,'L',true);
+	$pdf->Cell(86,7,$esBanco ? 'Cuenta: '.($_POST['cb'] ?? '').' '.textoTituloPdf((string) ($_POST['nbanco'] ?? '')) : '','TBR',1,'L',true,'',1);
+	$pdf->Ln(5);
+
+	//Detalle
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFillColor($colorTitulo[0],$colorTitulo[1],$colorTitulo[2]);
+	$pdf->Cell(196,6,'DETALLE DEL RECAUDO',1,1,'C',true);
+	$pdf->SetFillColor($colorEtiqueta[0],$colorEtiqueta[1],$colorEtiqueta[2]);
+	$pdf->Cell(150,6,'DESCRIPCIÓN',1,0,'C',true);
+	$pdf->Cell(46,6,'VALOR',1,1,'C',true);
+	$pdf->SetFont('helvetica','',9);
+
+	$codigos = (array) ($_POST['dcoding'] ?? []);
+	$con = 0;
+	foreach ($codigos as $con => $codigo) {
+		$pdf->SetFillColor($con % 2 == 0 ? 245 : 255, $con % 2 == 0 ? 245 : 255, $con % 2 == 0 ? 245 : 255);
+		if ($codigo != '') {
+			$pdf->Cell(150,6,$codigo.' - '.textoOracionPdf((string) ($_POST['dncoding'][$con] ?? ''), true),'LR',0,'L',true,'',1);
+			$pdf->Cell(46,6,number_format((float) ($_POST['dvalores'][$con] ?? 0),2),'LR',1,'R',true);
+		} else {
+			$pdf->Cell(150,6,'','LR',0,'L',true);
+			$pdf->Cell(46,6,'','LR',1,'R',true);
 		}
-		$con=$con+1;   
 	}
-	while ($con<8-count((array) $_POST['dcoding'])){	
-		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
-		else{$pdf->SetFillColor(255,255,255);}
-		$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
-		$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
-		$con=$con+1;   
+	$filas = count($codigos);
+	for ($i = $filas; $i < 6; $i++) {
+		$pdf->SetFillColor($i % 2 == 0 ? 245 : 255, $i % 2 == 0 ? 245 : 255, $i % 2 == 0 ? 245 : 255);
+		$pdf->Cell(150,6,'','LR',0,'L',true);
+		$pdf->Cell(46,6,'','LR',1,'R',true);
 	}
-	$niy=$pdf->Gety();
-	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );
-	$pdf->ln(5);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFillColor($colorTitulo[0],$colorTitulo[1],$colorTitulo[2]);
+	$pdf->Cell(150,7,'TOTAL',1,0,'R',true);
+	$pdf->Cell(46,7,'$'.($_POST['totalcf'] ?? ''),1,1,'R',true);
 
-	if ($con%2==0){
-		$pdf->SetFillColor(245,245,245);
-	}else{
-		$pdf->SetFillColor(255,255,255);
-	}
-
-	$pdf->ln(25);
-	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
+	//Firmas
+	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . mysqli_real_escape_string($linkbd, (string) ($_POST['fecha'] ?? '')) . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
+	$firmas = [];
 	while ($row = mysqli_fetch_row($res)) {
-		$_POST['ppto'][] = $row[0];
-		$_POST['nomcargo'][] = $row[1];
+		$firmas[] = ['nombre' => $row[0], 'cargo' => $row[1]];
 	}
-	for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
-		$pdf->ln(14);
-		$v = $pdf->gety();
-		if ($v >= 251) {
+	$pdf->SetDrawColor(0,0,0);
+	$pdf->Ln(6);
+	for ($x = 0; $x < count($firmas); $x += 2) {
+		if ($pdf->GetY() > 236) {
 			$pdf->AddPage();
-			$pdf->ln(20);
-			$v = $pdf->gety();
 		}
-		$pdf->setFont('helvetica', 'B', 8);
-		if (($x % 2) == 0) {
-			if (isset ($_POST['ppto'][$x + 1])) {
-				$pdf->Line(17, $v, 107, $v);
-				$pdf->Line(112, $v, 202, $v);
-				$v2 = $pdf->gety();
-				$pdf->Cell(104, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-				$pdf->Cell(104, 4, '' . $_POST['nomcargo'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-				$pdf->SetY($v2);
-				$pdf->Cell(295, 4, '' . $_POST['ppto'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-				$pdf->Cell(295, 4, '' . $_POST['nomcargo'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-			} else {
-				$pdf->Line(50, $v, 160, $v);
-				$pdf->Cell(190, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
-				$pdf->Cell(190, 4, '' . $_POST['nomcargo'][$x], 0, 0, 'C', false, 0, 0, false, 'T', 'C');
-			}
-			$v3 = $pdf->gety();
+		$pdf->Ln(16);
+		$y = $pdf->GetY();
+		$par = array_slice($firmas, $x, 2);
+		$ancho = count($par) == 2 ? 98 : 196;
+		foreach ($par as $i => $firma) {
+			$x0 = count($par) == 2 ? 10 + $i * 98 : 10;
+			$centro = $x0 + $ancho / 2;
+			$pdf->Line($centro - 32, $y, $centro + 32, $y);
+			$pdf->SetXY($x0, $y + 1);
+			$pdf->SetFont('helvetica','B',8);
+			$pdf->Cell($ancho, 4, (string) $firma['nombre'], 0, 1, 'C');
+			$pdf->SetX($x0);
+			$pdf->SetFont('helvetica','',7);
+			$pdf->Cell($ancho, 4, (string) $firma['cargo'], 0, 1, 'C');
 		}
-		$pdf->SetY($v3);
-		$pdf->SetFont('helvetica', '', 7);
+		$pdf->SetY($y + 10);
 	}
-	// ---------------------------------------------------------
-	$pdf->Output('reporterecaudo.pdf', 'I');//Close and output PDF document
-?>
+
+	$pdf->Output('reporterecaudo.pdf', 'I');
