@@ -1,5 +1,5 @@
 <?php
-	require('fpdf.php');
+	require_once('tcpdf/tcpdf_include.php');
 	require('comun.inc');
 	require('funciones.inc');
 	require "conversor.php";
@@ -9,8 +9,8 @@
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
-	//$pdf=new FPDF('P','mm','Letter'); 
-	class PDF extends FPDF
+	//$pdf=new TCPDF('P','mm','Letter'); 
+	class PDF extends TCPDF
 	{
 		//Cabecera de página
 		public function Header()
@@ -30,7 +30,7 @@
 			$this->Image('imagenes/eng.jpg',23,13,25,25);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
-			$this->RoundedRect(10, 10, 199, 31, 1.5,'' );
+			$this->RoundedRect(10, 10, 199, 31, 1.5,'1111','');
 			$this->Cell(0.1);
 			$this->Cell(50,31,'','R',0,'L'); 
 
@@ -179,8 +179,8 @@
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$pdf=new PDF('P','mm','Legal');
-	$pdf->AliasNbPages();
+	$pdf=new PDF('P', 'mm', 'LEGAL', false, 'ISO-8859-1', false);
+$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1);
 	$dvigencias=[];
 	$dcodcatas=[];
 	$dpredial=[];

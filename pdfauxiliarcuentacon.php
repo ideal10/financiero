@@ -1,173 +1,172 @@
 <?php
 	require('comun.inc');
-	require('fpdf.php');
 	require "funciones.inc";
 	session_start();
 	require_once("tcpdf/tcpdf_include.php");
-	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
-	class MYPDF extends TCPDF 
+
+	/**
+	 * Valor numerico de un campo del formulario (admite separador de miles).
+	 */
+	function valorNumericoPdf($valor): float
 	{
+		return (float) str_replace(',', '', (string) $valor);
+	}
 
-		//Cabecera de página
+	class MYPDF extends TCPDF
+	{
 		public function Header()
-		{	
-    		$linkbd = conectar_v7();
-			$linkbd -> set_charset("utf8");
-			$sqlr="select *from configbasica where estado='S'";
-			//echo $sqlr;
-			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
-			{
-				$nit=$row[0];
-				$rs=$row[1];
+		{
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$nit = '';
+			$rs = '';
+			$res = mysqli_query($linkbd, "SELECT * FROM configbasica WHERE estado='S'");
+			while ($row = mysqli_fetch_row($res)) {
+				$nit = $row[0];
+				$rs = $row[1];
 			}
-	  		//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',23,10,25,25);
-			$this->SetFont('Helvetica','B',10);
-			$this->SetY(10);
-			$this->RoundedRect(10, 10, 260, 31, 2.5,'' );
-			$this->Cell(0.1);
-			$this->Cell(50,31,'','R',0,'L'); 
-			$this->SetY(31);
-			$this->Cell(0.1);
-			$this->Cell(50,5,'',0,0,'C'); 
-			$this->SetFont('Helvetica','B',8);
-			$this->SetY(35);
-			$this->Cell(0.1);
-			$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 
-			//*****************************************************************************************************************************
-			$this->SetFont('Helvetica','B',14);
-			$this->SetY(12);
-			$this->Cell(54.1);
-			$this->Cell(200,10,$rs,0,1,'C'); 
-			$this->SetFont('Helvetica','B',12);
-			$this->SetY(22);
-			$this->Cell(54.1);
-			$this->Cell(200,8,'AUXILIAR CUENTA CONTABLE',0,1,'C'); 
-			$this->SetFont('Helvetica','B',10);
-			$this->SetY(30);
-			$this->Cell(54);
-			$this->Cell(200,5,'Cuenta: '.$_POST['cuenta'].' '.$_POST['ncuenta'],0,0,'C');
-			$this->SetY(35);
-			$this->Cell(54);
-			$this->Cell(200,5,'Desde: '.$_POST['fecha'].' Hasta:'.$_POST['fecha2'],0,0,'C');
+			//Marco, escudo y datos de la entidad
+			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+			$this->SetDrawColor(0, 0, 0);
+			$this->RoundedRect(10, 10, 260, 29, 1, '1111');
+			$this->Line(40, 10, 40, 39);
+			$this->Line(210, 10, 210, 39);
+			$this->SetFont('helvetica', 'B', 13);
+			$this->SetXY(40, 10);
+			$this->Cell(170, 8, strtoupper($rs), 0, 0, 'C');
+			$this->SetFont('helvetica', 'B', 10);
+			$this->SetXY(40, 17);
+			$this->Cell(170, 5, $nit, 0, 0, 'C');
 
-			//********************************************************************************************************************************
-			$this->line(10.1,42,269,42);
-			$this->RoundedRect(10,43, 260, 9, 1.2,'' );	
-			$this->SetFont('Helvetica','B',9);
-			$this->SetY(43);
-			$this->Cell(0.1);
-			$this->Cell(15,5,'Fecha ',0,0,'C'); 
-			$this->SetY(43);
-			$this->Cell(10);
-			$this->Cell(65,5,'Tipo Comp - No Comp',0,0,'C');
-			$this->SetY(43);
-        	$this->Cell(75.1);
-			$this->Cell(41,5,'Tercero',0,0,'C');
-			$this->SetY(43);
-        	$this->Cell(101.1);
-			$this->Cell(75,5,'CC',0,0,'C');			
-			$this->SetY(43);
-        	$this->Cell(150.1);
-			$this->Cell(31,5,'Saldo Anterior',0,0,'C');
-			$this->SetY(43);
-        	$this->Cell(177.1);
-			$this->Cell(62,5,'Movimiento Periodo',0,0,'C');
-			$this->SetY(43);
-        	$this->Cell(233.1);
-			$this->Cell(31,5,'Saldo Final',0,0,'C');
-			$this->SetY(47);
-        	$this->Cell(180.1);
-			$this->Cell(31,5,'Debitos',0,1,'C');
-			$this->SetY(47);
-        	$this->Cell(205.1);
-			$this->Cell(31,5,'Creditos',0,1,'C');
-			$this->line(10.1,53,269,53);
-			$this->ln(4);
-			//***********************************************************************************************************************************
+			//Titulo y cuenta
+			$this->Line(40, 23, 210, 23);
+			$this->SetFont('helvetica', 'B', 13);
+			$this->SetXY(40, 23);
+			$this->Cell(170, 8, 'AUXILIAR CUENTA CONTABLE', 0, 0, 'C');
+			$this->SetFont('helvetica', '', 9);
+			$this->SetXY(40, 31);
+			$this->Cell(170, 6, 'Cuenta: ' . ($_POST['cuenta'] ?? '') . ' ' . ($_POST['ncuenta'] ?? ''), 0, 0, 'C', false, '', 1);
+
+			//Periodo
+			$this->SetFont('helvetica', 'B', 9);
+			$this->SetXY(211, 12);
+			$this->Cell(58, 5, 'PERIODO', 0, 0, 'C');
+			$this->SetFont('helvetica', '', 9);
+			$this->SetXY(211, 20);
+			$this->Cell(58, 5, 'Desde: ' . ($_POST['fecha'] ?? ''), 0, 0, 'C');
+			$this->SetXY(211, 27);
+			$this->Cell(58, 5, 'Hasta: ' . ($_POST['fecha2'] ?? ''), 0, 0, 'C');
+
+			//Cabecera de la tabla
+			$this->SetFillColor(153, 221, 255);
+			$this->SetFont('helvetica', 'B', 8);
+			$this->SetXY(10, 42);
+			$this->Cell(20, 10, 'Fecha', 1, 0, 'C', true);
+			$this->Cell(38, 10, 'Tipo Comp - No Comp', 1, 0, 'C', true);
+			$this->Cell(66, 10, 'Tercero', 1, 0, 'C', true);
+			$this->Cell(12, 10, 'CC', 1, 0, 'C', true);
+			$this->Cell(31, 10, 'Saldo Anterior', 1, 0, 'C', true);
+			$this->Cell(62, 5, 'Movimiento Periodo', 1, 0, 'C', true);
+			$this->Cell(31, 10, 'Saldo Final', 1, 0, 'C', true);
+			$this->SetXY(177, 47);
+			$this->Cell(31, 5, 'Debitos', 1, 0, 'C', true);
+			$this->Cell(31, 5, 'Creditos', 1, 0, 'C', true);
 		}
-		//Pie de página
+
 		public function Footer()
 		{
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$direccion = '';
+			$telefonos = '';
+			$web = '';
+			$email = '';
+			$res = mysqli_query($linkbd, "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'");
+			while ($row = mysqli_fetch_row($res)) {
+				$direccion = strtoupper($row[0]);
+				$telefonos = $row[1];
+				$web = strtoupper($row[2]);
+				$email = strtoupper($row[3]);
+			}
 
-			$this->SetY(-15);
-			$this->SetFont('Helvetica','I',10);
-			$this->Cell(0, 10, 'Impreso por: Software - Ideal 10 SAS. Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, false, 'R', 0, '', 0, false, 'T', 'M');
+			$this->SetY(-25);
+			$this->SetFont('helvetica', 'I', 8);
+			$this->Cell(0, 0, 'Impreso por: ' . ($_SESSION['nickusu'] ?? ''), 0, 1, 'L');
+
+			$this->SetDrawColor(0, 0, 0);
+			$this->Line(10, $this->GetY() + 2, 270, $this->GetY() + 2);
+			$this->SetY(-19);
+			$this->SetFont('helvetica', 'BI', 7);
+			$this->Cell(0, 4, "Dirección: $direccion, Teléfonos: $telefonos", 0, 1, 'C');
+			$this->Cell(0, 4, "Email: $email, Página web: $web", 0, 1, 'C');
+			$this->SetFont('helvetica', 'I', 8);
+			$this->Cell(0, 4, 'Página ' . $this->getAliasNumPage() . ' de ' . $this->getAliasNbPages(), 0, 0, 'C');
 		}
 	}
 
-	$pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);// create new PDF document // Orientacion del pdf
-	$pdf->SetDocInfoUnicode (true); 
-	// set document information
+	$pdf = new MYPDF('L', 'mm', 'LETTER', true, 'UTF-8', false);
+	$pdf->SetDocInfoUnicode(true);
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('Ideal10sas');
-	$pdf->SetTitle('Certificados');
-	$pdf->SetSubject('Certificado de Disponibilidad');
-	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 60, 10);// set margins // Posicion de los valores de cada columna
-	$pdf->SetHeaderMargin(90);// set margins
-	$pdf->SetFooterMargin(20);// set margins
-	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	// set some language-dependent strings (optional)
-	if (@file_exists(__DIR__.'/lang/spa.php')) 
-	{
-		require_once(__DIR__.'/lang/spa.php');
+	$pdf->SetTitle('Auxiliar Cuenta Contable');
+	$pdf->SetSubject('Auxiliar Cuenta Contable');
+	$pdf->SetKeywords('Auxiliar, Cuenta Contable');
+	$pdf->SetMargins(10, 53, 10);
+	$pdf->SetHeaderMargin(10);
+	$pdf->SetFooterMargin(25);
+	$pdf->SetAutoPageBreak(true, 28);
+	$pdf->SetCellPadding(1);
+	if (@file_exists(__DIR__ . '/lang/spa.php')) {
+		require_once(__DIR__ . '/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
-	
 	$pdf->AddPage();
 
-	$pdf->SetFont('Times','',8);
+	$pdf->SetDrawColor(180, 180, 180);
+	$pdf->SetFont('helvetica', '', 8);
 
-	$pdf->SetAutoPageBreak(true,10);
-
-	$pdf->SetY(54);   
-	$con=0;
-
-	//while ($con<15)
-	while ($con<count($_POST['tipocomps']))
-	{
-		if ($con%2==0)
-		{
-			$pdf->SetFillColor(255,255,255);
+	/**
+	 * Recorta el texto con "..." para que quepa en el ancho de la celda.
+	 */
+	$ajustar = function (string $texto, float $ancho) use ($pdf): string {
+		if ($pdf->GetStringWidth($texto) <= $ancho) {
+			return $texto;
 		}
-		else
-		{
-			$pdf->SetFillColor(245,245,245);
+		while ($texto !== '' && $pdf->GetStringWidth($texto . '...') > $ancho) {
+			$texto = mb_substr($texto, 0, -1);
 		}
-	
 
-		$pdf->Cell(15,4,''.$_POST['fechas'][$con],0,0,'L',1);//descrip
+		return rtrim($texto) . '...';
+	};
 
-		$pdf->Cell(65,4,substr(''.$_POST['tipocomps'][$con].'-'.$_POST['ncomps'][$con],0,50),0,0,'L',1);//descrip
-
-		$pdf->Cell(60,4,''.$_POST['terceros'][$con].' - '.substr($_POST['nterceros'][$con],0,50),0,0,'L',1);//descrip
-		
-		$pdf->Cell(2,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
-
-		$pdf->Cell(31,4,''.number_format($_POST['saldanteriores'][$con],2),0,0,'R',1);//descrip
-		$pdf->Cell(30,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
-
-		$pdf->Cell(25,4,''.number_format($_POST['creditos'][$con],2),0,0,'R',1);//descrip
-
-		$pdf->Cell(31,4,''.number_format($_POST['nuevosaldos'][$con],2),0,0,'R',1);
-		$pdf->ln(4);	
-
-		$con=$con+1;
+	$tipos = (array) ($_POST['tipocomps'] ?? []);
+	foreach ($tipos as $con => $tipo) {
+		if ($con % 2 == 0) {
+			$pdf->SetFillColor(255, 255, 255);
+		} else {
+			$pdf->SetFillColor(240, 247, 255);
+		}
+		$tercero = ($_POST['terceros'][$con] ?? '') . ' - ' . ($_POST['nterceros'][$con] ?? '');
+		$pdf->Cell(20, 5, '' . ($_POST['fechas'][$con] ?? ''), 'LR', 0, 'C', true);
+		$pdf->Cell(38, 5, $ajustar($tipo . '-' . ($_POST['ncomps'][$con] ?? ''), 36), 'LR', 0, 'L', true);
+		$pdf->Cell(66, 5, $ajustar($tercero, 64), 'LR', 0, 'L', true);
+		$pdf->Cell(12, 5, '' . ($_POST['ccs'][$con] ?? ''), 'LR', 0, 'C', true);
+		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['saldanteriores'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['debitos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['creditos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['nuevosaldos'][$con] ?? 0), 2), 'LR', 1, 'R', true);
 	}
-	$pdf->ln(6);	
-	$pdf->SetFont('Times','B',10);
 
-	$pdf->Cell(141,5,'Total','T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['totiniciales'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['sumadebitos'],2,".",","),'T',0,'R');
-	$pdf->Cell(25,5,''.number_format($_POST['sumacreditos'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['totnuevosaldos'],2,".",","),'T',0,'R');
+	//Totales
+	$pdf->SetDrawColor(0, 0, 0);
+	$pdf->SetFillColor(153, 221, 255);
+	$pdf->SetFont('helvetica', 'B', 9);
+	$pdf->Cell(136, 6, 'TOTAL', 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['totiniciales'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['sumadebitos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['sumacreditos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['totnuevosaldos'] ?? 0), 2, ".", ","), 1, 1, 'R', true);
 
-	$pdf->Output();
-?> 
-
-
+	$pdf->Output('auxiliar_cuenta_contable.pdf', 'I');

@@ -155,6 +155,30 @@ final class DatabaseTest extends TestCase
         Database::resolve(['DB_HOST' => 'db', 'DB_DATABASE' => 'financiero'], null, self::FIXTURES.'/zxy');
     }
 
+    public function test_env_config_accepts_an_empty_password(): void
+    {
+        $config = Database::resolve([...self::ENV, 'DB_PASSWORD' => ''], null, self::FIXTURES.'/zxy');
+
+        $this->assertSame('env', $config['source']);
+        $this->assertSame('', $config['password']);
+    }
+
+    public function test_an_empty_password_alone_is_not_a_partial_env_config(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('No DB config');
+
+        Database::resolve(['DB_PASSWORD' => ''], null, self::FIXTURES.'/missing');
+    }
+
+    public function test_an_empty_username_is_still_missing(): void
+    {
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('missing: DB_USERNAME');
+
+        Database::resolve([...self::ENV, 'DB_USERNAME' => '', 'DB_PASSWORD' => ''], null, self::FIXTURES.'/zxy');
+    }
+
     public function test_a_port_alone_is_not_a_partial_env_config(): void
     {
         $this->expectException(RuntimeException::class);
