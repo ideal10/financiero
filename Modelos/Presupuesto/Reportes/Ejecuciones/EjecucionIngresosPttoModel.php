@@ -438,6 +438,50 @@
             return $request;
         }
 
+        public function selectRecaudoPagoTerceros($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
+            $sql = "SELECT det.fuente, 
+            det.seccion_presupuestal, 
+            det.medio_pago, 
+            det.vigencia_gasto, 
+            SUM(det.valor) as valor, 
+            det.productoservicio as cpc,
+            det.cuenta 
+            FROM pptoretencionpago det
+            INNER JOIN tesopagotercerosvigant trc ON trc.id_pago=det.idrecibo
+            WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
+            AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND trc.estado='S' 
+            $strSituacion $strDependencia $strVigencia $strFuente AND det.tipo='egreso'
+            GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.productoservicio,det.cuenta
+            ORDER BY det.cuenta ASC";
+            
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
+        public function selectRecaudoPagoTercerosRet($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
+            try{
+                $sql = "SELECT det.fuente, 
+                det.seccion_presupuestal, 
+                det.medio_pago, 
+                det.vigencia_gasto, 
+                SUM(det.valor) as valor, 
+                det.productoservicio as cpc,
+                det.cuenta 
+                FROM tesopagotercerosvigant_retencionpago det
+                INNER JOIN tesopagotercerosvigant trc ON trc.id_pago=det.idrecibo
+                WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
+                AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND trc.estado='S' 
+                $strSituacion $strDependencia $strVigencia $strFuente AND det.tipo='egreso'
+                GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.productoservicio,det.cuenta
+                ORDER BY det.cuenta ASC";
+                
+                $request = $con->select_all($sql);
+            }catch(Exception $e){
+                $request  = [];
+            }
+            return $request;
+        }
+
         public function selectCuentas($con,$arrFiltros,$modo){
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $strFechaFinal = $arrFiltros['fecha_final'];
@@ -748,6 +792,30 @@
                 $strSituacion
             );
 
+            $arrRecaudoPagoTerceros = $this->selectRecaudoPagoTerceros(
+                $con,
+                $intVigenciaInicial,
+                $intVigenciaFinal,
+                $strFechaInicial,
+                $strFechaFinal,
+                $strDependencia,
+                $strVigencia,
+                $strFuente,
+                $strSituacion
+            );
+
+            $arrRecaudoPagoTercerosRet = $this->selectRecaudoPagoTercerosRet(
+                $con,
+                $intVigenciaInicial,
+                $intVigenciaFinal,
+                $strFechaInicial,
+                $strFechaFinal,
+                $strDependencia,
+                $strVigencia,
+                $strFuente,
+                $strSituacion
+            );
+
             $arrRecaudoPago = $this->selectRecaudoPago(
                 $con,
                 $intVigenciaInicial,
@@ -832,9 +900,27 @@
                 $strSituacion,
             );
 
-            $arrData = [$arrRecaudoRecibo,$arrRecaudoSinRecibo,$arrRecaudoBienes,$arrRecaudoTransporteSinRecibo,$arrRecaudoTransporteImpuesto,
-            $arrRecaudoNotaBanco,$arrRecaudoTransferencia,$arrRecaudoRetencion,$arrRecaudoOtroEgreso,$arrRecaudoPago,$arrRecaudoFactura,
-            $arrRecaudoFacturaAcuerdo,$arrRecaudoFacturaAntiguo,$arrRecaudoFacturaCumaribo,$arrRecaudoSuperavit,$arrRecaudoIndustria,$arrRecaudoReversion];
+            $arrData = [
+                $arrRecaudoRecibo,
+                $arrRecaudoSinRecibo,
+                $arrRecaudoBienes,
+                $arrRecaudoTransporteSinRecibo,
+                $arrRecaudoTransporteImpuesto,
+                $arrRecaudoNotaBanco,
+                $arrRecaudoTransferencia,
+                $arrRecaudoRetencion,
+                $arrRecaudoOtroEgreso,
+                $arrRecaudoPago,
+                $arrRecaudoFactura,
+                $arrRecaudoFacturaAcuerdo,
+                $arrRecaudoFacturaAntiguo,
+                $arrRecaudoFacturaCumaribo,
+                $arrRecaudoSuperavit,
+                $arrRecaudoIndustria,
+                $arrRecaudoReversion,
+                $arrRecaudoPagoTerceros,
+                $arrRecaudoPagoTercerosRet
+            ];
             $arrCuentas = [];
             foreach ($arrData as $data) {
                 foreach ($data as $cuenta) {
