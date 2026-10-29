@@ -29,8 +29,6 @@ const app = ({
 
 
             //Filtros
-            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            strFechaFinal:new Date().toISOString().split("T")[0],
             filtroNombre:'',
             strEstado:"",
             arrEstados:[],
@@ -109,8 +107,6 @@ const app = ({
             if (tipoBusqueda == "rubro_gasto") {
                 formData.append("rubro",this.strRubro); 
             } else {
-                formData.append("fecha_inicial",this.strFechaInicial);
-                formData.append("fecha_final",this.strFechaFinal);
                 formData.append("nombre", this.filtroNombre);
                 formData.append("estado",this.strEstado);
             }
@@ -429,18 +425,15 @@ const app = ({
 
         nextItem:function(type){
             let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(e => e.id == id);
-
-            if(index === -1)return;
-            
-            if(type=="next" && this.arrConsecutivos[index + 1]){
-                id = this.arrConsecutivos[index + 1].id;
-            }else if(type=="prev" && this.arrConsecutivos[index - 1]){
-                id = this.arrConsecutivos[index - 1].id;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/presupuesto/herramientas/clasificadores-ingresos/ver/' +id;
-            
+            window.location.href=base_url+'/presupuesto/herramientas/clasificadores-gastos/ver/' +id;
         },
+
 
         viewEdit:function(id){
             window.location.href=base_url+'/presupuesto/herramientas/clasificadores-gastos/ver/'+id;

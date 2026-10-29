@@ -12,7 +12,7 @@
             $detalles = $data['detalles'];
                         
             $sql = "INSERT INTO ccpet_clasificadoringresos_cab(nombre, estado, user, fecha_creacion) VALUES (?,?,?,?)";
-            $id_clasificador = $this->insert($sql,[$nombreClasificador, "S" , $user, $fecha]);
+            $id_clasificador = $this->insert($sql,[$nombreClasificador, "1" , $user, $fecha]);
 
             
 
@@ -33,8 +33,6 @@
 
         
         public function selectDatos($intPaginas, $intPaginaNow, $strBuscar, array $Filtros){
-            $strFechaInicial = $Filtros['fecha_inicial'];
-            $strFechaFinal = $Filtros['fecha_final'];
             $filtroNombre = $Filtros['nombre'];
             $strEstado = $Filtros['estado'];
 
@@ -54,14 +52,6 @@
             WHERE nombre LIKE '%$filtroNombre%'
             AND estado LIKE '%$strEstado%'";
 
-            if($strFechaInicial != "" && $strFechaFinal != ""){
-                $sql .= " AND fecha_creacion BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            } else if($strFechaInicial != ""){
-                $sql .= " AND fecha_creacion >= '$strFechaInicial'";
-            } else if($strFechaFinal != ""){
-                $sql .= " AND fecha_creacion <= '$strFechaFinal'";
-            }
-
             $sql .= " ORDER BY id DESC $limit";
 
             $sqlTotal = "SELECT COUNT(*) AS total
@@ -69,13 +59,6 @@
             WHERE nombre LIKE '%$filtroNombre%'
             AND estado LIKE '%$strEstado%'";
 
-            if($strFechaInicial != "" && $strFechaFinal != ""){
-                $sqlTotal .= " AND fecha_creacion BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            } else if($strFechaInicial != ""){
-                $sqlTotal .= " AND fecha_creacion >= '$strFechaInicial'";
-            } else if($strFechaFinal != ""){
-                $sqlTotal .= " AND fecha_creacion <= '$strFechaFinal'";
-            }
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -126,7 +109,7 @@
         public function deleteDatos($id){
 
             $sql = "UPDATE ccpet_clasificadoringresos_cab
-            SET estado = 'N'
+            SET estado = '2'
             WHERE id= ?";
             $this -> update($sql, [$id]);
 

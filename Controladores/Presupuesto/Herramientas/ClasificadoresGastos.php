@@ -16,6 +16,8 @@
                     "guardar" => ["mostrar" => checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "funcion" => "guardar()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/crear"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
+                    
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Gastos";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -39,6 +41,7 @@
                     "guardar" => ["mostrar" =>checkPermiso("w","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/ver/$id/"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Gastos";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -58,6 +61,7 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-gastos/crear"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/clasificadores-gastos/buscar"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Gastos";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -90,8 +94,6 @@
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipoCuenta = strClean($_POST['tipo_cuenta']);
                 $strTipo = strClean($_POST['tipo']);
-                $strFechaInicial = $_POST['fecha_inicial'] ;
-                $strFechaFinal = $_POST['fecha_final'];
                 $filtroNombre = strClean($_POST['nombre']);
                 $strEstado = $_POST['estado'];
 
@@ -163,6 +165,13 @@
                             }
                         }
                         unset($rubro);
+                    }else if($strTipoCuenta == 'deuda'){
+                        $request = $this->model->selectRubrosFuncionamiento($intPaginas,$intPaginaNow,$strBuscar);
+                        foreach ($request['data'] as &$rubro) {
+                            $rubro['tipo_clasificador'] = 'deuda';
+                        }
+                        unset($rubro);
+                    
                     } else {
                         $funcionamiento = $this->model->selectRubrosFuncionamiento(0,1,$strBuscar);
                         $inversion = $this->model->selectRubrosInversion(0,  1, '', '', '', $strBuscar);
@@ -258,8 +267,6 @@
                     
                 }else{ 
                     $Filtros = [
-                        "fecha_inicial" => $strFechaInicial,
-                        "fecha_final" => $strFechaFinal,
                         "nombre" => $filtroNombre,
                         "estado" => $strEstado
                     ];
@@ -302,11 +309,6 @@
                         "status" => false,
                         "msg" => "Por favor, revise los campos",
                         "errores" => $errores
-                    ];
-                } else if(!checkBlock($_SESSION['cedulausu'], $fecha)){
-                    $arrResponse = [
-                        "status" => false,
-                        "msg" => "No es posible guardar, la fecha está bloqueada."
                     ];
                 } else {
                     try {
@@ -390,62 +392,52 @@
             if(checkPermiso("d","ccp-visualizarclasificadorpresupuestal")){
                 $id=$_POST['id_clasificador'];
 
-                $request = $this->model->selectDato($id);  
-                
-                if(!empty($request)){
-                    if(!checkBlock($_SESSION['cedulausu'], $request['fecha_creacion'] )){
-                        $arrResponse = array(
-                            "status"=>false,
-                            "msg"=>"No es posible anular, la fecha está bloqueada."); 
-                    } else{
-                        try {
+                $request = $this->model->selectDato($id);
 
-                            $this->model->beginTransaction();
+                try {
+                    $this->model->beginTransaction();
 
-                            $response = $this->model->deleteDatos($id);
+                    $response = $this->model->deleteDatos($id);
 
-                            $infoDetalle = [];
+                    $infoDetalle = [];
 
-                            foreach($request['detalle'] as $det){
-                                $infoDetalle[] =
-                                $det['rubros'] .
-                                "|" . $det['nombre'] .
-                                "|" . $det['tipo'];
-                            }
-
-
-                            $info = [
-                                "cabecera" => [
-                                    "Consecutivo|" . $id,
-                                    "Fecha|" . $request["fecha_creacion"],
-                                    "Nombre|" . $request["nombre"],
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Código", "Nombre", "Tipo"],
-                                    "contenido" => $infoDetalle
-                                ]
-                            ];
-    
-                            HelperVarios::auditoria($id, 'anular', "", $info);
-
-                            $arrResponse = [
-                                "status" => true,
-                                "msg" => "El clasificador de gastos se anuló correctamente."
-                            ];
-
-                            $this->model->commit();
-
-
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array (
-                                "status" => false,
-                                "msg"=> "Ha ocurrido un error, intente de nuevo.",
-                                "error"=>$e->getMessage()
-                            );
-                        }
+                    foreach($request['detalle'] as $det){
+                        $infoDetalle[] =
+                        $det['rubros'] .
+                        "|" . $det['nombre'] .
+                        "|" . $det['tipo'];
                     }
 
+
+                    $info = [
+                        "cabecera" => [
+                            "Consecutivo|" . $id,
+                            "Fecha|" . $request["fecha_creacion"],
+                            "Nombre|" . $request["nombre"],
+                        ],
+                        "detalle" => [
+                            "columnas" => ["Código", "Nombre", "Tipo"],
+                            "contenido" => $infoDetalle
+                        ]
+                    ];
+
+                    HelperVarios::auditoria($id, 'anular', "", $info);
+
+                    $arrResponse = [
+                        "status" => true,
+                        "msg" => "El clasificador de gastos se anuló correctamente."
+                    ];
+
+                    $this->model->commit();
+
+
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    $arrResponse = array (
+                        "status" => false,
+                        "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                        "error"=>$e->getMessage()
+                    );
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

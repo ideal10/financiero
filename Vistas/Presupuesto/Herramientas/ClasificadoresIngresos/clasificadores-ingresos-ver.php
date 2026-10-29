@@ -8,10 +8,9 @@
                 <label class="form-label">No. Clasificador<span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                    <input type="text" style="text-align:center;"  v-model="objRubro.id" @change="nextItem()">
+                    <input type="text" style="text-align:center;"  v-model="intConsecutivo" @change="nextItem()">
                     <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                 </div>
-                
             </div>
         </div>
     <div class="d-flex">

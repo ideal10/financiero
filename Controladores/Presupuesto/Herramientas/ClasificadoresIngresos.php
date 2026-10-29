@@ -16,6 +16,7 @@
                     "guardar" => ["mostrar" => checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "funcion" => "guardar()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Ingresos";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -39,6 +40,7 @@
                     "guardar" => ["mostrar" => checkPermiso("u","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/ver/$id/"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Ingresos";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -58,6 +60,7 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
+                    "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Ingresos";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -90,8 +93,6 @@
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = strClean($_POST['buscar']);
                 $strTipo = strClean($_POST['tipo']);
-                $strFechaInicial = $_POST['fecha_inicial'] ;
-                $strFechaFinal = $_POST['fecha_final'];
                 $filtroNombre = strClean($_POST['nombre']);
                 $strEstado = $_POST['estado'];
 
@@ -141,8 +142,6 @@
 
                 }else{ 
                     $Filtros = [
-                        "fecha_inicial" => $strFechaInicial,
-                        "fecha_final" => $strFechaFinal,
                         "nombre" => $filtroNombre,
                         "estado" => $strEstado
                     ];
@@ -187,11 +186,6 @@
                         "status" => false,
                         "msg" => "Por favor, revise los campos",
                         "errores" => $errores
-                    ];
-                } else if(!checkBlock($_SESSION['cedulausu'], $fecha)){
-                    $arrResponse = [
-                        "status" => false,
-                        "msg" => "No es posible guardar, la fecha está bloqueada."
                     ];
                 } else {
                     try {
@@ -276,60 +270,49 @@
 
                 $request = $this->model->selectDato($id);  
                 
-                if(!empty($request)){
-                    if(!checkBlock($_SESSION['cedulausu'], $request['fecha_creacion'] )){
-                        $arrResponse = array(
-                            "status"=>false,
-                            "msg"=>"No es posible anular, la fecha está bloqueada."); 
-                    } else{
-                        try {
+                try {
+                    $this->model->beginTransaction();
 
-                            $this->model->beginTransaction();
+                    $response = $this->model->deleteDatos($id);
 
-                            $response = $this->model->deleteDatos($id);
+                    $infoDetalle = [];
 
-                            $infoDetalle = [];
-
-                            foreach($request['detalle'] as $det){
-                                $infoDetalle[] =
-                                $det['rubros'] .
-                                "|" . $det['nombre'] .
-                                "|" . $det['tipo'];
-                            }
-
-
-                            $info = [
-                                "cabecera" => [
-                                    "Consecutivo|" . $id,
-                                    "Fecha|" . $request["fecha_creacion"],
-                                    "Nombre|" . $request["nombre"],
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Código", "Nombre", "Tipo"],
-                                    "contenido" => $infoDetalle
-                                ]
-                            ];
-
-                            HelperVarios::auditoria($id, 'anular', "", $info);
-
-                            $arrResponse = [
-                                "status" => true,
-                                "msg" => "El clasificador de ingresos se anuló correctamente."
-                            ];
-
-                            $this->model->commit();
-
-
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array (
-                                "status" => false,
-                                "msg"=> "Ha ocurrido un error, intente de nuevo.",
-                                "error"=>$e->getMessage()
-                            );
-                        }
+                    foreach($request['detalle'] as $det){
+                        $infoDetalle[] =
+                        $det['rubros'] .
+                        "|" . $det['nombre'] .
+                        "|" . $det['tipo'];
                     }
 
+                    $info = [
+                        "cabecera" => [
+                            "Consecutivo|" . $id,
+                            "Fecha|" . $request["fecha_creacion"],
+                            "Nombre|" . $request["nombre"],
+                        ],
+                        "detalle" => [
+                            "columnas" => ["Código", "Nombre", "Tipo"],
+                            "contenido" => $infoDetalle
+                        ]
+                    ];
+
+                    HelperVarios::auditoria($id, 'anular', "", $info);
+
+                    $arrResponse = [
+                        "status" => true,
+                        "msg" => "El clasificador de ingresos se anuló correctamente."
+                    ];
+
+                    $this->model->commit();
+
+
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    $arrResponse = array (
+                        "status" => false,
+                        "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                        "error"=>$e->getMessage()
+                    );
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

@@ -8,7 +8,7 @@
                 <label class="form-label">No. Clasificador<span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                    <input type="text" style="text-align:center;"  v-model="objRubro.id" @change="nextItem()">
+                    <input type="text" style="text-align:center;"  v-model="intConsecutivo" @change="nextItem()">
                     <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                 </div>
                 
@@ -47,6 +47,7 @@
                         <select v-model="selectTipoCuenta" @change="getSearch(1,'rubro_gasto')">
                             <option value="">Todo</option>
                             <option value="funcionamiento">Funcionamiento</option>
+                            <option value="deuda">Servicio a la deuda</option>
                             <option value="inversion">Inversión</option>
                         </select>
                     </div>
