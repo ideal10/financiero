@@ -1,6 +1,5 @@
 <?php
 	require('comun.inc');
-	require('fpdf.php');
 	require "funciones.inc";
 	session_start();
 	require_once("tcpdf/tcpdf_include.php");
