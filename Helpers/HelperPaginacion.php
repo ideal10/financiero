@@ -780,6 +780,7 @@
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
+            $filtros['tipo_gasto'] = isset($filtros['tipo_gasto']) ? " AND det.cuenta LIKE '$filtros[tipo_gasto]%'" : "";
             $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND (cab.codigo = '$filtros[cuenta]' OR det.cuenta = '$filtros[cuenta]')" : "";
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND det.fuente = '$filtros[fuente]'" : ""; 
             $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND det.seccion_presupuestal = '$filtros[dependencia]'" : ""; 
@@ -821,7 +822,7 @@
             WHERE det.vigencia = $vigencia 
             AND cab.tipo = 'C'
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto]
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] $filtros[tipo_gasto]
             GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago
             ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')
             $limit";
@@ -844,7 +845,7 @@
             WHERE det.vigencia = $vigencia 
             AND cab.tipo = 'C'
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto]
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] $filtros[tipo_gasto]
             GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago
             ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')
             ";

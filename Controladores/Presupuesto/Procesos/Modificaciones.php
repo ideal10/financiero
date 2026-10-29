@@ -309,6 +309,9 @@
                     }
                     $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="rubro_gasto"){
+                    $arrTipoGasto = [1=>"2.1",2=>"2.2",4=>"2.4"];
+                    $filtros["tipo_gasto"] = $arrTipoGasto[$_POST["tipo_gasto"]];
+                    
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
                         $filtros['cuenta'] = $arrRubro[0];

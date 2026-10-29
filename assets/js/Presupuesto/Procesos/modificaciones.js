@@ -187,6 +187,7 @@ const app = {
             formData.append("buscar",this.strBuscar);
             formData.append("tipo_modificacion",this.intTipoModificacion);
             formData.append("seccion",this.selectSeccion);
+            formData.append("tipo_gasto",this.selectTipoGasto);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getBuscar",{method:"POST",body:formData});

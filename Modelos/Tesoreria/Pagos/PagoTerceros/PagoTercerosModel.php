@@ -389,7 +389,8 @@ class PagoTercerosModel extends Mysql
 
         $sqlConcepto = "SELECT * FROM conceptoscontables_det 
             WHERE codigo='$codigo'
-            AND modulo=2 
+            AND tipo = 'RI'
+            AND modulo=4 
             AND cc = '01' 
             ORDER BY fechainicial DESC";
 
