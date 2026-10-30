@@ -17,7 +17,7 @@ class RecaudosModel extends Mysql {
             "columna_consecutivo"=>"id_recibos",
             "columna_liquidacion"=>"id_recaudo",
             "columna_banco"=>"cuentabanco",
-            "columna_valor"=>"valor",
+            "columna_valor"=>"valortotal",
             "columna_recaudado"=>"recaudado",
             "columna_comp"=>"id_comp",
             "columna_cuenta_bancaria"=>"cuentabanco",
@@ -512,7 +512,7 @@ class RecaudosModel extends Mysql {
         tr.{$arrComprobante['columna_liquidacion']} as id_recaudo,
         tr.fecha,
         tsr.concepto,
-        tr.{$arrComprobante['columna_valor']} as valor,
+        tsr.{$arrComprobante['columna_valor']} as valor,
         tr.{$arrComprobante['columna_recaudado']} as recaudado,
         tsr.tercero,
         tr.estado,
@@ -524,7 +524,6 @@ class RecaudosModel extends Mysql {
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
         WHERE tr.{$arrComprobante['columna_consecutivo']} = ?";
-
 
         $request = $this->select($sql,[$id]);
         if(!empty($request)){
