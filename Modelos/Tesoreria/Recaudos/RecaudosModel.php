@@ -456,7 +456,7 @@ class RecaudosModel extends Mysql {
         tr.{$arrComprobante['columna_liquidacion']} as id_recaudo,
         DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
         tsr.concepto,
-        tr.{$arrComprobante['columna_valor']} as valor,
+        tsr.{$arrComprobante['columna_valor']} as valor,
         tsr.tercero,
         tr.estado
         FROM {$arrComprobante['cabecera']} tr
