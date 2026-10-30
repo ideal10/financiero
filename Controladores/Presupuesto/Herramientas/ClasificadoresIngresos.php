@@ -1,5 +1,6 @@
 <?php
     class ClasificadoresIngresos extends Controllers{
+        protected $rubro;
         public function __construct()
         {
             session_start();
@@ -8,6 +9,7 @@
                 header("location: " . URL);
                 die();
             }
+            $this->rubro = new Rubros();
         }
 
         public function crear(){
@@ -37,7 +39,7 @@
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
-                    "guardar" => ["mostrar" => checkPermiso("u","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
+                    "guardar" => ["mostrar" => checkPermiso("u","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == '1', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/ver/$id/"],
                     "atras" => ["mostrar" => true, "url" => URL . "/ccp-visualizarclasificadorpresupuestal"],
@@ -111,32 +113,33 @@
                     $con = connectBase($base['base'], $base['usuario']);
                     $filtros = ["con" => $con ];
 
-                    $request = HelperPaginacion::rubrosIngresos($intPaginas, $intPaginaNow, $strBuscar, $filtros );
-                    $parametrosRubro = getPttoParametroRubro("ingreso");
+                    $request = HelperPaginacion::rubrosIngresos($intPaginas, $intPaginaNow, $strBuscar, $filtros);
 
                     foreach ($request['data'] as &$rubro) {
-                        if (empty($parametrosRubro['cuenta'])) {
-                            $rubro['codigo'] = '';
-                        }
 
-                        if (empty($parametrosRubro['fuente'])) {
-                            $rubro['fuente'] = '';
-                            $rubro['nombre_fuente'] = '';
-                        }
+                        $arrRubro= [
+                                "cuenta" => $rubro['codigo'],
+                                "fuente" => $rubro['fuente'],
+                                "dependencia" => $rubro['dependencia'],
+                                "vigencia_gasto" => $rubro['vigencia'],
+                                "medio_pago" => $rubro['medio_pago'],
+                                "bpim" => "",
+                                "indicador" => "",
+                                "meta" => ""
+                        ];
 
-                        if (empty($parametrosRubro['dependencia'])) {
-                            $rubro['dependencia'] = '';
-                            $rubro['nombre_dependencia'] = '';
-                        }
+                        $rubroFormato = $this->rubro->getRubro($arrRubro);
 
-                        if (empty($parametrosRubro['vigencia'])) {
-                            $rubro['vigencia'] = '';
-                            $rubro['nombre_vigencia'] = '';
-                        }
+                        $rubro['codigo_completo'] =
+                            $rubro['codigo'] . "-" .
+                            $rubro['fuente'] . "-" .
+                            $rubro['dependencia'] . "-" .
+                            $rubro['vigencia'] . "-" .
+                            $rubro['medio_pago'];
 
-                        if (empty($parametrosRubro['medio_pago'])) {
-                            $rubro['medio_pago'] = '';
-                        }
+                        $rubro['codigo_visible'] = $rubroFormato['codigo'];    
+                        $rubro['nombre'] = $rubro['nombre'];
+
                     }
                     unset($rubro);
 
@@ -352,7 +355,7 @@
 
                 $datosClasificadores = $this->model->selectDato($id);
 
-                if(empty($datosClasificadores) || $datosClasificadores['estado'] != 'S'){
+                if(empty($datosClasificadores) || $datosClasificadores['estado'] != '1'){
                     $arrResponse = [
                         "status" => false,
                         "msg" => "No es posible actualizar este clasificador, está anulado ."

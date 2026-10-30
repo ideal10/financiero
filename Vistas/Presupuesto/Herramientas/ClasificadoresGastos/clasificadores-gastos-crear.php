@@ -33,8 +33,8 @@
                         <label class="form-label">Tipo:</label>
                         <select v-model="selectTipoCuenta" @change="getSearch(1,'rubro_gasto')">
                             <option value="">Todo</option>
-                            <option value="funcionamiento">Funcionamiento</option>
-                            <option value="deuda">Servicio a la deuda</option>
+                            <option value="1">Funcionamiento</option>
+                            <option value="2">Servicio a la deuda</option>
                             <option value="inversion">Inversión</option>
                         </select>
                     </div>
@@ -48,8 +48,8 @@
                     </thead>
                     <tbody v-if="arrData.length > 0">
                         <tr v-for="(rubro, index) in arrData" :key="index" @click= "seleccionarRubro(rubro)" :class="{ 'table-primary': rubroSeleccionado(rubro) }" style="cursor: pointer;">
-                            <td>{{ [rubro.subprograma,rubro.codigo, rubro.bpin, rubro.meta, rubro.fuente, rubro.dependencia, rubro.vigencia, rubro.medio_pago].filter(Boolean).join(' - ') }}</td>
-                            <td>{{ [rubro.nombre, rubro.nombre_meta,rubro.nombre_fuente, rubro.nombre_dependencia, rubro.nombre_vigencia].filter(Boolean).join(' - ') }} </td>
+                            <td>{{ rubro.codigo_visible}}</td>
+                            <td>{{rubro.nombre}}-{{rubro.nombre_fuente}}</td>
                         </tr>
                     </tbody>
                     <tbody v-else>

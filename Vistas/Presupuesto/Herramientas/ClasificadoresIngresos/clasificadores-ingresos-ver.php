@@ -53,8 +53,8 @@
 
                     <tbody v-if="arrData.length > 0">
                         <tr v-for="(rubro, index) in arrData":key="index"@click="seleccionarRubro(rubro)" :class="{ 'table-primary': rubroSeleccionado(rubro) }" style="cursor: pointer;">
-                             <td>{{ [rubro.codigo,rubro.fuente, rubro.dependencia, rubro.vigencia, rubro.medio_pago].filter(Boolean).join(' - ') }}</td>
-                            <td>{{ [rubro.nombre,rubro.nombre_fuente, rubro.nombre_dependencia, rubro.nombre_vigencia].filter(Boolean).join(' - ') }} </td>
+                            <td>{{ rubro.codigo_visible}}</td>
+                            <td>{{rubro.nombre}}-{{rubro.nombre_fuente}}</td>
                         </tr>
                     </tbody>
 

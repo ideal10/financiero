@@ -174,7 +174,19 @@ const app = ({
             
             formData.append("fecha",this.strFecha);
             formData.append("nombre", this.txtNombre);
-            formData.append("detalles",JSON.stringify(this.arrCuentasSeleccionadas));
+            const detallesGuardar = this.arrCuentasSeleccionadas.map(rubro => {
+
+                const rubroOriginal = this.arrRubrosSeleccionados.find(item =>
+                    item.codigo === rubro.codigo
+                );
+
+                return {
+                    ...rubro,
+                    codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                };
+            });
+
+            formData.append("detalles", JSON.stringify(detallesGuardar));
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -275,15 +287,30 @@ const app = ({
             if(objData.status){
                 this.objRubro = objData.data;
                 this.txtNombre = objData.data.nombre;
-                this.arrRubrosSeleccionados = objData.data.detalle
-                    .filter(data => data.tipo === "C")
-                    .map(data => ({
-                        codigo: data.rubros,
-                        nombre: data.nombre,
-                        tipo: data.tipo
-                    }));
                 this.intConsecutivo=this.objRubro.id;
                 this.arrConsecutivos= objData.consecutivos;
+
+                const detalles = objData.data.detalle;
+
+                this.arrRubrosSeleccionados = detalles
+                    .filter(data => data.tipo === "C")
+                    .map(data => {
+
+                        const rubroOriginal = this.arrData.find(rubro =>
+                            rubro.codigo_completo === data.rubros ||
+                            rubro.codigo === data.rubros
+                        );
+
+                        return {
+                            ...(rubroOriginal || {}),
+                            codigo: rubroOriginal
+                                ? rubroOriginal.codigo
+                                : data.rubros,
+                            codigo_completo: data.rubros,
+                            nombre: data.nombre,
+                            tipo: data.tipo
+                        };
+                    });
 
                 this.arrCuentasSeleccionadas = ordenarArbol(
                     this.arrCuentas,
@@ -310,7 +337,19 @@ const app = ({
 
                     formData.append("id_clasificador", this.objRubro.id);
                     formData.append("nombre", this.txtNombre);
-                    formData.append("detalles", JSON.stringify(this.arrCuentasSeleccionadas));
+                    const detallesGuardar = this.arrCuentasSeleccionadas.map(rubro => {
+                        const rubroOriginal = this.arrRubrosSeleccionados.find(item =>
+                            item.codigo === rubro.codigo
+                        );
+
+                        return {
+                            ...rubro,
+                            codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                        };
+                    });
+
+                    formData.append("detalles", JSON.stringify(detallesGuardar));
+                    
 
                     this.isLoading = true;
                     const response = await fetch(base_url + "/Presupuesto/Herramientas/ClasificadoresIngresos/updateCabecera",{method: "POST", body: formData});

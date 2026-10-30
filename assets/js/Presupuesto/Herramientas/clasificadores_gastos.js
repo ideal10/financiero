@@ -138,36 +138,42 @@ const app = ({
 
         seleccionarRubro: function(rubro){
 
-            let inversion = rubro.tipo_clasificador == "inversion";
+            const tipo = rubro.tipo_clasificador;
 
-            let index = this.arrRubrosSeleccionados.findIndex(item =>
-                inversion
-                    ? item.tipo_clasificador == "inversion" &&
+                const index = this.arrRubrosSeleccionados.findIndex(item =>
+                    item.tipo_clasificador === tipo &&
                     item.codigo === rubro.codigo &&
-                    item.indicador === rubro.indicador 
-                    : item.tipo_clasificador == "funcionamiento" &&
-                    item.codigo === rubro.codigo
+                    (
+                        tipo !== "inversion" ||
+                        item.indicador === rubro.indicador
+                    )
+                );
 
-            );
+                if (index !== -1) {
+                    this.arrRubrosSeleccionados.splice(index, 1);
+                } else {
+                    this.arrRubrosSeleccionados.push(rubro);
+                }
 
-            if (index !== -1) {
-                this.arrRubrosSeleccionados.splice(index, 1);
-            } else {
-                this.arrRubrosSeleccionados.push(rubro);
-            }
+                const funcionamiento = this.arrRubrosSeleccionados.filter(
+                    item => item.tipo_clasificador === "funcionamiento"
+                );
 
-            let rubrosInversion = this.arrRubrosSeleccionados.filter(
-                item => item.tipo_clasificador == "inversion"
-            );
+                const deuda = this.arrRubrosSeleccionados.filter(
+                    item => item.tipo_clasificador === "deuda"
+                );
 
-            let funcionamiento = this.arrRubrosSeleccionados.filter(
-                item => item.tipo_clasificador == "funcionamiento"
-            );
+                const rubrosInversion = this.arrRubrosSeleccionados.filter(
+                    item => item.tipo_clasificador === "inversion"
+                );
 
-            this.arrCuentasSeleccionadas = [
-                ...ordenarArbol(this.arrCuentas, funcionamiento),
-                ...this.construirArbolInversion(rubrosInversion)
-            ];
+                this.arrCuentasSeleccionadas = [
+                    ...ordenarArbol(
+                        this.arrCuentas,
+                        [...funcionamiento, ...deuda]
+                    ),
+                    ...this.construirArbolInversion(rubrosInversion)
+                ];
             
         },
 
@@ -238,99 +244,146 @@ const app = ({
 
         rubroSeleccionado: function(rubro) {
 
-            let inversion = rubro.tipo_clasificador == "inversion";
+            const inversion = rubro.tipo_clasificador === "inversion";
 
             return this.arrRubrosSeleccionados.some(item =>
-                inversion
-                    ? item.tipo_clasificador == "inversion" &&
-                    item.codigo === rubro.codigo &&
-                    item.indicador === rubro.indicador 
-                    : item.tipo_clasificador == "funcionamiento" &&
-                    item.codigo === rubro.codigo 
+                item.tipo_clasificador === rubro.tipo_clasificador &&
+                item.codigo === rubro.codigo &&
+                (
+                    !inversion ||
+                    item.indicador === rubro.indicador
+                )
             );
         },
 
+        
         getDatos: async function(){
             const id = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("id", id);
 
             this.isLoading = true;
-            const response = await fetch(base_url + "/Presupuesto/Herramientas/ClasificadoresGastos/getDatos",{method: "POST", body: formData});
+
+            const response = await fetch(
+                base_url + "/Presupuesto/Herramientas/ClasificadoresGastos/getDatos",
+                { method: "POST", body: formData }
+            );
+
             const objData = await response.json();
             this.isLoading = false;
 
             if(objData.status){
+
                 this.objRubro = objData.data;
                 this.txtNombre = objData.data.nombre;
-                this.intConsecutivo=objData.data.id;
-                this.arrConsecutivos= objData.consecutivos;
+                this.intConsecutivo = objData.data.id;
+                this.arrConsecutivos = objData.consecutivos;
 
                 const detalles = objData.data.detalle;
-                const cuentasArbol= this.arrCuentas;
+                const cuentasArbol = this.arrCuentas;
 
-                const enCuentasArbol = codigo =>
-                    cuentasArbol.some(cuenta=>
-                        (cuenta.codigo) === (codigo) ||
-                        (cuenta.cuenta) === (codigo)
-                    );
-                    
-                this.arrRubrosSeleccionados = detalles  
-                .filter(detalle => {
-                    if (detalle.tipo === "C") {
-                        return true;
+                const buscarRubroOriginal = (detalle) => {
+
+                    if(detalle.rubro_original){
+                        return detalle.rubro_original;
                     }
 
-                    return (
-                        detalle.tipo === "A" &&
-                        !enCuentasArbol(detalle.rubros)
-                    );
-                })
-                .map(detalle => {
-                    const rubroFuncionamiento = detalle.tipo === "C";
-
-                    const rubroOriginal = (this.arrData).find(rubro =>
-                        (rubro.codigo) ===(detalle.rubros) &&
-                        rubro.tipo_clasificador === (
-                            rubroFuncionamiento
-                                ? "funcionamiento"
-                                : "inversion"
+                    return this.arrData.find(rubro =>
+                        (
+                            rubro.codigo_completo === detalle.rubros ||
+                            rubro.codigo === detalle.rubros
                         )
                     );
+                };
 
-                    return {
-                        ...(rubroOriginal),
-                        codigo: detalle.rubros,
-                        nombre: detalle.nombre,
-                        tipo: detalle.tipo,
-                        tipo_clasificador: rubroFuncionamiento
-                            ? "funcionamiento"
-                            : "inversion"
-                    };
-                }); 
+                const enCuentasArbol = codigo =>
+                    cuentasArbol.some(cuenta =>
+                        cuenta.codigo === codigo ||
+                        cuenta.cuenta === codigo
+                    );
 
-               const cuentasSeleccionadas = new Map();
+                
+                this.arrRubrosSeleccionados = detalles
+                    .filter(detalle => {
+                        if(detalle.tipo === "C"){
+                            return true;
+                        }
+
+                        return (
+                            detalle.tipo === "A" &&
+                            !enCuentasArbol(detalle.rubros)
+                        );
+                    })
+                    .map(detalle => {
+
+                        const codigo = String(detalle.rubros);
+
+                        let tipoClasificador;
+
+                        if(codigo.startsWith("2.2")){
+                            tipoClasificador = "deuda";
+                        }else if(codigo.startsWith("2.1")){
+                            tipoClasificador = "funcionamiento";
+                        }else{
+                            tipoClasificador = "inversion";
+                        }
+
+                        const rubroOriginal = buscarRubroOriginal(detalle);
+
+                        return {
+                            ...(rubroOriginal || {}),
+                            codigo: rubroOriginal
+                                ? rubroOriginal.codigo
+                                : detalle.rubros,
+                            codigo_completo: detalle.rubros,
+                            nombre: detalle.nombre,
+                            tipo: detalle.tipo,
+                            tipo_clasificador: tipoClasificador
+                        };
+                    });
+
+               
+                const cuentasSeleccionadas = new Map();
 
                 detalles.forEach(detalle => {
+
+                    const rubroOriginal = buscarRubroOriginal(detalle);
+
                     const cuentaArbol = cuentasArbol.find(cuenta =>
-                        (cuenta.codigo) === (detalle.rubros) ||
-                        (cuenta.cuenta) === (detalle.rubros)
+                        cuenta.codigo === detalle.rubros ||
+                        cuenta.cuenta === detalle.rubros ||
+                        (
+                            rubroOriginal &&
+                            (
+                                cuenta.codigo === rubroOriginal.codigo ||
+                                cuenta.cuenta === rubroOriginal.codigo
+                            )
+                        )
                     );
 
                     const cuenta = cuentaArbol
                         ? { ...cuentaArbol }
-                        : {
-                            codigo: detalle.rubros,
-                            nombre: detalle.nombre,
-                            tipo: detalle.tipo
-                        };
+                        : rubroOriginal
+                            ? { ...rubroOriginal }
+                            : {
+                                codigo: detalle.rubros,
+                                nombre: detalle.nombre,
+                                tipo: detalle.tipo
+                            };
 
-                    cuenta.codigo = detalle.rubros;
+                    cuenta.codigo = rubroOriginal
+                        ? rubroOriginal.codigo
+                        : detalle.rubros;
+
                     cuenta.nombre = detalle.nombre;
                     cuenta.tipo = detalle.tipo;
 
-                    if (!cuentasSeleccionadas.has(detalle.rubros)) {
-                        cuentasSeleccionadas.set((detalle.rubros), cuenta);
+                    if(rubroOriginal){
+                        cuenta.codigo_completo = detalle.rubros;
+                    }
+
+                    if(!cuentasSeleccionadas.has(cuenta.codigo)){
+                        cuentasSeleccionadas.set(cuenta.codigo, cuenta);
                     }
                 });
 
@@ -338,11 +391,11 @@ const app = ({
                     cuentasSeleccionadas.values()
                 );
 
-                
-            } else {
+            }else{
                 console.log(objData.msg);
             }
         },
+
 
         async guardar(){
             const vue = this;
@@ -352,7 +405,23 @@ const app = ({
             
             formData.append("fecha",this.strFecha);
             formData.append("nombre", this.txtNombre);
-            formData.append("detalles",JSON.stringify(this.arrCuentasSeleccionadas));
+            const detallesGuardar = this.arrCuentasSeleccionadas.map(rubro => {
+
+                const rubroOriginal = this.arrRubrosSeleccionados.find(item =>
+                    item.codigo === rubro.codigo &&
+                    (
+                        item.tipo_clasificador !== "inversion" ||
+                        item.indicador === rubro.indicador
+                    )
+                );
+
+                return {
+                    ...rubro,
+                    codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                };
+            });
+
+        formData.append("detalles", JSON.stringify(detallesGuardar));
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -454,10 +523,25 @@ const app = ({
             }).then(async (result) => {
                 if(result.isConfirmed){
                     const formData = new FormData();
-
                     formData.append("id_clasificador", this.objRubro.id);
                     formData.append("nombre", this.txtNombre);
-                    formData.append("detalles", JSON.stringify(this.arrCuentasSeleccionadas));
+
+                    const detallesGuardar = this.arrCuentasSeleccionadas.map(rubro => {
+                    const rubroOriginal = this.arrRubrosSeleccionados.find(item =>
+                        item.codigo === rubro.codigo &&
+                        (
+                            item.tipo_clasificador !== "inversion" ||
+                            item.indicador === rubro.indicador
+                        )
+                    );
+
+                    return {
+                        ...rubro,
+                        codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                    };
+                });
+
+                formData.append("detalles", JSON.stringify(detallesGuardar));
 
                     this.isLoading = true;
                     const response = await fetch(base_url + "/Presupuesto/Herramientas/ClasificadoresGastos/updateCabecera",{method: "POST", body: formData});
