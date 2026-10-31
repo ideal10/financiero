@@ -70,8 +70,8 @@ try {
             continue;
         }
 
-        $member = TenantNetwork::fromLegacyRow($row, (int) $owner['id'], (int) $matches[0]['id']);
-        echo sprintf("%s %s %s → tenant %d (%s)\n", $dryRun ? 'WOULD LINK' : 'LINKED    ', $member['code'], $member['name'], $member['member_tenant_id'], $member['type']);
+        $member = TenantNetwork::fromLegacyRow($row, $owner['id'], $matches[0]['id']);
+        echo sprintf("%s %s %s → tenant %s (%s)\n", $dryRun ? 'WOULD LINK' : 'LINKED    ', $member['code'], $member['name'], $member['member_tenant_id'], $member['type']);
 
         if (! $dryRun) {
             $upsert->execute($member);

@@ -16,7 +16,7 @@ use RuntimeException;
  */
 class Tenancy
 {
-    /** @var array{id: int, base: string, host: string, port: string, user: string, password: string}|null */
+    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string}|null */
     private static ?array $current = null;
 
     /**
@@ -36,7 +36,7 @@ class Tenancy
     }
 
     /**
-     * @return array{id: int, base: string, host: string, port: string, user: string, password: string}
+     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string}
      */
     public static function current(): array
     {
@@ -60,7 +60,8 @@ class Tenancy
         }
 
         return [
-            'id' => (int) $tenant['id'],
+            'id' => (string) $tenant['id'],
+            'legacy_domain_code' => $tenant['legacy_domain_code'],
             'base' => $tenant['db_database'],
             'host' => $tenant['db_host'],
             'port' => (string) $tenant['db_port'],
