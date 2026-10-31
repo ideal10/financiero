@@ -6,6 +6,11 @@ RewriteEngine On
 # getallheaders() fallback in ams/Helpers.php.
 CGIPassAuth On
 
+# Tenant file storage: served only through file.php, which checks the tenant
+# and session first. Keep in sync with the @private matcher in
+# docker/Caddyfile.
+RewriteRule ^storage(/|$) - [F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^/]+)$ $1.php [NC,L]
