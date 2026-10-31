@@ -4490,14 +4490,9 @@
 		$accion=strtoupper(str_pad($accion,50," "));
 		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
 		$pre="log";
-		$directory = "logs";
 		$date=date("ymd");
 		$fileName=str_replace (' ','',"$pre$usuario$date");
-		if(!file_exists($directory)) mkdir($directory, 0700);
-
-		$f = fopen("$directory/$fileName.TXT","a");
-		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
-		fclose($f);
+		App\Storage::attempt(fn () => App\Storage::private()->append("logs/$fileName.TXT", $cadena."\r\n"));
 	}
 	function getUserIpAddr(){
 		if(!empty($_SERVER['HTTP_CLIENT_IP']))//IP de un servicio compartido
@@ -6112,10 +6107,7 @@
 		$codigo_sql2 = str_replace( "'", "\'",$codigo_sql);
 		$sql = "INSERT INTO trazas (id, modulo, nombre_tabla, tipo_modificacion, codigo, tipo_comp, num_comp, vigencia,	descripcion, usuario, fecha_hora, ip_usuario, codigo_sql) VALUES ('$numid', '$modulo', '$nomtabla', '$tmodificacion', '$codigo', '$tipo_comp', '$num_comp', '$vigencia', '$descripcion', '".$_SESSION["usuario"]."', '$fechaanulada', '$ipequipo','$codigo_sql2')";
 		mysqli_query($linkbd, $sql);
-		$namearch = "logs/logs.txt";
-		$infoarchivo = fopen($namearch, "a+");
-		fputs($infoarchivo, $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n");
-		fclose($infoarchivo);
+		App\Storage::attempt(fn () => App\Storage::private()->append("logs/logs.txt", $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n"));
 	}
 
 	function saldoCdp($consvigencia, $vigencia){

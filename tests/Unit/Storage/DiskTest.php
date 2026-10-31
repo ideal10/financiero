@@ -76,6 +76,16 @@ final class DiskTest extends TestCase
         $this->assertSame([], $disk->files('informacion/temp/nadie'));
     }
 
+    public function test_append_creates_then_extends_a_file(): void
+    {
+        $logs = Storage::forTenant(self::TENANT, Zone::Private);
+
+        $logs->append('logs/error/contabilidad.log', "a\n");
+        $logs->append('logs/error/contabilidad.log', "b\n");
+
+        $this->assertSame("a\nb\n", $logs->get('logs/error/contabilidad.log'));
+    }
+
     public function test_delete_ignores_missing_files(): void
     {
         $disk = $this->uploads();

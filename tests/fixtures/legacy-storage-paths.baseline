@@ -185,11 +185,10 @@
 5	facturapdfspcubarral.php
 1	facverpdf.php
 2	ficha_activos_fijos_pdf.php
-5	funciones.inc
+4	funciones.inc
 1	funciones01.inc
 1	funciones02.inc
 1	funciones11.inc
-2	funcionesSP.inc.php
 1	generaEgresosPdf.php
 1	generaObligacionesPdf.php
 1	generaOtrosEgresosPdf.php

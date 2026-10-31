@@ -307,13 +307,7 @@
 			return $request;
 		}
 		public function montarArchivo(array $archivo, string $ruta, string $nombre){
-			$url_temp = $archivo['tmp_name'];
-			$directorio = BASE_URL.$ruta;
-			$ruta = $directorio.$nombre;
-			if(!file_exists($directorio)){
-				mkdir($directorio);
-			}
-			move_uploaded_file($url_temp, $ruta);
+			return \App\Storage::attempt(fn () => \App\Storage::uploads()->storeUpload($archivo, $ruta, $nombre, overwrite: true));
 		}
 		public function infoArchivo( float $consec, string $cuenta, string $archivo_nom, float $saldo, string $strFechaInicial, string $strFechaFinal, string $usuario, string $fechaHoy, float $saldoCalculado, float $SaldoDiferencia){
 

@@ -74,6 +74,31 @@ final class Disk
     }
 
     /**
+     * Appends $contents to $path, creating it: for logs. A locked native
+     * append on local disk; a read and rewrite on a remote adapter.
+     *
+     * @return string the normalized logical path written
+     */
+    public function append(string $path, string $contents): string
+    {
+        return $this->run('append', $path, function (string $path) use ($contents): string {
+            if ($this->localRoot === null) {
+                $existing = $this->filesystem->fileExists($path) ? $this->filesystem->read($path) : '';
+                $this->filesystem->write($path, $existing.$contents);
+
+                return $path;
+            }
+
+            $this->filesystem->createDirectory(dirname($path));
+            if (file_put_contents($this->localRoot.'/'.$path, $contents, FILE_APPEND | LOCK_EX) === false) {
+                throw StorageException::operationFailed($this->zone, 'append', $path);
+            }
+
+            return $path;
+        });
+    }
+
+    /**
      * Copies a file built on local disk (a spreadsheet saved by
      * PhpSpreadsheet, a ZIP, an fopen() export) into the zone. $localFile is
      * left in place for the caller to remove.

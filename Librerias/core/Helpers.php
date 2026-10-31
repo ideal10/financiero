@@ -80,18 +80,16 @@
         print_r($array);
         print"</pre>";
     }
-    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"){
-        $url_temp = $data['tmp_name'];
-        $directorio = BASE_URL.$ruta;
-        $ruta = $directorio.$nombre;
-        if(!file_exists($directorio)){
-            mkdir($directorio);
-        }
-        move_uploaded_file($url_temp, $ruta);
+    /**
+     * Stores the upload $data as $nombre under $ruta in the tenant's
+     * uploads (see App\Storage), replacing a file of the same name. False
+     * when it was refused or failed (logged).
+     */
+    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"): bool{
+        return \App\Storage::attempt(fn () => \App\Storage::uploads()->storeUpload($data, $ruta, $nombre, overwrite: true));
     }
-    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"){
-        $ruta = BASE_URL.$ruta.$nombre;
-        if(file_exists($ruta)){ unlink($ruta); }
+    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"): bool{
+        return \App\Storage::attempt(fn () => \App\Storage::uploads()->delete($ruta.$nombre));
     }
     function getRealIP(){
         if (isset($_SERVER["HTTP_CLIENT_IP"])){
@@ -1449,10 +1447,6 @@
 		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
         $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 
-		if (!is_dir(dirname($logFile))) {
-			mkdir(dirname($logFile), 0777, true);
-		}
-
 		$timestamp = date('Y-m-d H:i:s');
 		$linea = "[$timestamp] $mensaje";
 
@@ -1464,7 +1458,7 @@
 			}
 		}
 
-		file_put_contents($logFile, $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
+		\App\Storage::attempt(fn () => \App\Storage::private()->append($logFile, $linea . PHP_EOL));
 
 		return $logFile;
 	}
