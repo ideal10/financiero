@@ -16,6 +16,7 @@
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    \App\Tenancy::guardSession();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
 

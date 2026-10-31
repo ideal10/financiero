@@ -45,6 +45,33 @@ class Tenancy
         return self::$current;
     }
 
+    /**
+     * Binds the active session to the request's tenant: every tenant shares
+     * one session store, so a session ID copied from one tenant's host must
+     * not log anyone in on another's. An unbound session is bound to the
+     * current tenant; one bound to another tenant is emptied and given a new
+     * ID. A no-op with tenancy off, on the CLI, or before session_start().
+     */
+    public static function guardSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE || Request::host() === '' || ! self::isEnabled()) {
+            return;
+        }
+
+        $tenantId = self::current()['id'];
+
+        if (($_SESSION['tenant_id'] ?? null) === $tenantId) {
+            return;
+        }
+
+        if (isset($_SESSION['tenant_id'])) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+
+        $_SESSION['tenant_id'] = $tenantId;
+    }
+
     private static function resolve(): array
     {
         $domain = Request::tenantSubdomain();
