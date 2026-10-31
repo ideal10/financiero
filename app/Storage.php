@@ -165,9 +165,11 @@ final class Storage
             });
         }
 
-        $extension = pathinfo($name, PATHINFO_EXTENSION);
-        $file = tempnam(sys_get_temp_dir(), 'storage-').($extension === '' ? '' : '.'.$extension);
-        self::$temporaryFiles[] = $file;
+        // Keep the extension: readers such as PhpSpreadsheet pick a format by it.
+        $extension = preg_replace('/[^A-Za-z0-9]/', '', pathinfo($name, PATHINFO_EXTENSION));
+        $reserved = tempnam(sys_get_temp_dir(), 'storage-');
+        $file = $extension === '' ? $reserved : $reserved.'.'.$extension;
+        array_push(self::$temporaryFiles, ...array_unique([$reserved, $file]));
 
         $target = fopen($file, 'wb');
         stream_copy_to_stream($stream, $target);

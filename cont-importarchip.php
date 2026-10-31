@@ -165,9 +165,9 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 				if ($_POST['oculto'] == 2) {
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
-						$archivo = $_FILES['archivotexto']['name'];
-						$archivoF = "$archivo";
-						if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
+						$archivo = App\Storage::temporaryCopy(fopen($_FILES['archivotexto']['tmp_name'], 'rb'), $_FILES['archivotexto']['name']);
+						$archivoF = $archivo;
+						if (is_file($archivoF)) {
 							//echo "El archivo se subio correctamente ";
 							$subio = 1;
 						}
