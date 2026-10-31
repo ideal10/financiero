@@ -230,7 +230,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 			{
 				$sqlr = "UPDATE contraclasecontratos SET adjunto='',version='' WHERE id='$_POST[idclase]'";
 				mysqli_query($linkbd, $sqlr);
-				unlink("informacion/plantillas_contratacion/$_POST[archdel]"); {
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete('informacion/plantillas_contratacion/'.basename($_POST['archdel']))); {
 					echo "<script>despliegamodalm('visible','3','Plantilla de la Clase de Contrato Eliminada con exito'); document.form2.ocudelplan.value='2';</script>";
 				}
 			}

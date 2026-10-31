@@ -159,7 +159,7 @@
 1	contabilidad_vue/reportes/controllers/EstadoFinancieroExportController.php
 1	contabilidad_vue/reportes/controllers/EstadoResultadosExportController.php
 3	contra-clasecontratos.php
-3	contra-clasecontratosbusca.php
+2	contra-clasecontratosbusca.php
 3	contra-clasecontratosedita.php
 4	contra-editagestioncontratos.php
 1	contra-editarexpedirpaaa.php
