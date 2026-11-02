@@ -28,8 +28,8 @@ final class LegacyStoragePathsTest extends TestCase
     private const string PATTERN = '~(^|["\'`/.])(informacion|archivos|files|anexos|backups|logs|fotos|formatos|archivosfacsp)/'
         .'|assets/(files|img/(perfil_|modulo_|tinymce|logos|firmas))|almacen/archivos|imagenes/(escudo|eng|firma|logo)~';
 
-    /** Lines that already go through the storage layer. */
-    private const string MIGRATED = '~Storage::|storageUrl\(~';
+    /** Lines that already go through the storage layer (Storage::, Branding::, storageUrl() in JS). */
+    private const string MIGRATED = '~Storage::|Branding::|storageUrl\(~';
 
     /** Third-party code, tests and the storage layer itself. */
     private const array EXCLUDED_DIRECTORIES = [

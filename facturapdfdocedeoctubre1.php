@@ -286,7 +286,7 @@
 		}
 		//cuadro 1 
 		{
-			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
+			$pdf->Image(App\Storage\Branding::path('imagenes/eng.jpg'),158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'JUNTA COMUNITARIA DE ACUEDUCTO',0,1,'C',false,0,0,false,'T','C');

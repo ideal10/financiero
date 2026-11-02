@@ -22,14 +22,7 @@
             $strRazon = $request['razonsocial'];
 
             //Parte Izquierda
-            $codigo_dominio = $_SESSION['codigo_dominio'];
-	
-            if ($codigo_dominio) {
-                $logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-                
-            } else {
-                $logo1 = 'imagenes/escudo.jpg';
-            }
+            $logo1 = App\Storage\Branding::logoPath();
             $this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
             $this->SetFont('helvetica','B',8);
             $this->SetY(10);

@@ -429,7 +429,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['vision']; ?></textarea></td>
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['mision']; ?></textarea></td>
@@ -485,7 +485,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['policalidad']; ?></textarea></td>

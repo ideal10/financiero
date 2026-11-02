@@ -1203,12 +1203,8 @@
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 			
 			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
-			if($codigo_dominio) {
-				$rutaFirma = "imagenes/firmas/" . $codigo_dominio . "/firma.png";
-			} else {
-				$rutaFirma = "imagenes/firma.png";
-			}
-			$pdf->Image($rutaFirma,150,174,40,18);
+			$rutaFirma = $codigo_dominio ? "imagenes/firmas/" . basename($codigo_dominio) . "/firma.png" : "imagenes/firma.png";
+			$pdf->Image(App\Storage::assets()->firstLocalPath([$rutaFirma]) ?? App\Storage::repoPath($rutaFirma),150,174,40,18);
 
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);

@@ -1,3 +1,4 @@
+<?php require_once __DIR__.'/vendor/autoload.php'; ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
@@ -87,7 +88,7 @@
 				barra_imagenes("serv");
 			</script>
 			<td style='height:50px; width:36%;margin-right:0px;padding-right:0px'>
-				<img src='imagenes/escudo.jpg' style='width:14%;height:131%;float:left;margin-top:1px;' />
+				<img src='<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>' style='width:14%;height:131%;float:left;margin-top:1px;' />
 				<table style='width:85%;height:100%; background: -webkit-linear-gradient(#80cf07,#187401);float:left; border-top-right-radius:4px; border-bottom-right-radius:4px;'>
 					<tr>
 						<td style='font-family:;font-style:italic;text-align:center;font-size:100%;color:#ffffff;'>MUNICIPIO DE CUBARRAL SP</td>

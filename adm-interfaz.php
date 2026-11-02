@@ -210,12 +210,14 @@ titlepag();
 				$_POST['nimagen2'] = "";
 			}
 			if ($_POST['nimagen1'] != "") {
-				echo "<script>document.getElementById('dirimag1').value='imagenes/$_POST[nimagen1]';</script>";
+				$dirimag = 'imagenes/' . basename($_POST['nimagen1']);
+				echo "<script>document.getElementById('dirimag1').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 			} else {
 				echo "<script>document.getElementById('dirimag1').value='imagenes/photo01.png';</script>";
 			}
 			if ($_POST['nimagen2'] != "") {
-				echo "<script>document.getElementById('dirimag2').value='imagenes/$_POST[nimagen2]';</script>";
+				$dirimag = 'imagenes/' . basename($_POST['nimagen2']);
+				echo "<script>document.getElementById('dirimag2').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 			} else {
 				echo "<script>document.getElementById('dirimag2').value='imagenes/photo01.png';</script>";
 			}
@@ -231,7 +233,8 @@ titlepag();
 				$_POST[$nomimagenes3] = "0";
 				if ($row[0] != 0) {
 					$_POST[$nomimagenes2] = $row[1];
-					echo "<script>document.getElementById('$nomimagenes1').value='imagenes/$_POST[$nomimagenes2]';</script>";
+					$dirimag = 'imagenes/' . basename($_POST[$nomimagenes2]);
+					echo "<script>document.getElementById('$nomimagenes1').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 				} else {
 					$_POST[$nomimagenes2] = "";
 					echo "<script>document.getElementById('$nomimagenes1').value='imagenes/photo01.png';</script>";
@@ -694,12 +697,11 @@ titlepag();
 					$usersave = $_SESSION['cedulausu'];
 					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']);
 					try {
-						$temarchivo = App\Storage::uploads()->localPath($temarchivo);
+						$contenido = App\Storage::uploads()->get($temarchivo);
+						App\Storage::assets()->put('imagenes/escudo.jpg', $contenido);
+						App\Storage::assets()->put('imagenes/eng.jpg', $contenido);
 					} catch (App\Storage\StorageException) {
-						$temarchivo = '';
 					}
-					copy($temarchivo, "imagenes/escudo.jpg");
-					copy($temarchivo, "imagenes/eng.jpg");
 					echo "<script>document.getElementById('imaini1').value='0';</script>";
 				}
 				$camarchi2 = $_POST['nimagen2'];
@@ -708,11 +710,9 @@ titlepag();
 					$usersave = $_SESSION['cedulausu'];
 					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen2']);
 					try {
-						$temarchivo = App\Storage::uploads()->localPath($temarchivo);
+						App\Storage::assets()->put('imagenes/logoentidad.jpg', App\Storage::uploads()->get($temarchivo));
 					} catch (App\Storage\StorageException) {
-						$temarchivo = '';
 					}
-					copy($temarchivo, "imagenes/logoentidad.jpg");
 					echo "<script>document.getElementById('imaini2').value='0';</script>";
 				}
 				$_POST['oculto'] = "1";
@@ -736,11 +736,9 @@ titlepag();
 						$usersave = $_SESSION['cedulausu'];
 						$temarchivo = "informacion/temp/us$usersave/" . basename($_POST[$nomimagenes1]);
 						try {
-							$temarchivo = App\Storage::uploads()->localPath($temarchivo);
+							App\Storage::assets()->put("imagenes/photo_$contfotos.jpg", App\Storage::uploads()->get($temarchivo));
 						} catch (App\Storage\StorageException) {
-							$temarchivo = '';
 						}
-						copy($temarchivo, "imagenes/photo_$contfotos.jpg");
 						echo "<script>document.getElementById('$nomimagenes2').value='0';</script>";
 						$sqlr = "UPDATE dominios SET valor_final='1' WHERE valor_inicial='$i' AND nombre_dominio='FOTOS_PORTADA'";
 						($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;

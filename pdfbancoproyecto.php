@@ -68,7 +68,7 @@
 			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{$nit=$row[0];$rs=$row[1];}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',18,12,30,20);
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),18,12,30,20);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 1,'1111','');
