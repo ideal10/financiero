@@ -1,7 +1,7 @@
 7	Controladores/Parametrizacion/Presupuesto/FormatosFut.php
 1	Controladores/Presupuesto/Procesos/ActoAdministrativo.php
 2	Controladores/TransLiquidacionTramiteExport.php
-4	Librerias/core/Helpers.php
+3	Librerias/core/Helpers.php
 3	Rutas/parametrizacion.php
 1	Vistas/Administracion/Reportes/auditoria-pdf.php
 1	Vistas/Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf.php

@@ -56,6 +56,8 @@ final class FileServerTest extends TestCase
     public function test_only_logos_are_served_without_a_login(): void
     {
         $this->assertFalse(FileServer::requiresLogin(Zone::Assets, 'assets/img/logos/escudo02.jpg'));
+        $this->assertFalse(FileServer::requiresLogin(Zone::Assets, 'imagenes/escudo.jpg'));
+        $this->assertTrue(FileServer::requiresLogin(Zone::Assets, 'imagenes/eng.jpg'));
         $this->assertTrue(FileServer::requiresLogin(Zone::Assets, 'assets/img/firmas/02/firma_alcalde.png'));
         $this->assertTrue(FileServer::requiresLogin(Zone::Uploads, 'assets/img/perfil_ab12.png'));
         $this->assertTrue(FileServer::requiresLogin(Zone::Uploads, 'informacion/extractos/e.pdf'));

@@ -33,6 +33,7 @@ final class FileServer
     /** Assets anyone may load: the tenant logo shows on the login page. */
     private const array PUBLIC_PREFIXES = [
         'assets/img/logos/',
+        'imagenes/escudo.jpg',
     ];
 
     /**
