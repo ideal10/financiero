@@ -83,8 +83,8 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" id="form2" method="post" enctype="multipart/form-data">
 		<?php
 		$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
-		$ruta_temporal = "informacion/extractos/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
-		$ruta_extractos = "informacion/extractos/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
+		$ruta_temporal = "informacion/extractos/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
+		$ruta_extractos = "informacion/extractos/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
 		// Older saves skipped the <codigo>/ folder: fall back to the extractos root.
 		$ruta_extracto = fn ($nombre) => App\Storage::uploads()->exists($ruta_extractos . basename($nombre)) ? $ruta_extractos . basename($nombre) : "informacion/extractos/" . basename($nombre);
 		if ($_POST['oculto'] == '') {
@@ -101,8 +101,6 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$_POST['saldoext'] = 0;
 			}
-
-			$_POST['rutaad'] = $ruta_temporal;
 
 			// Limpiar solo archivos, no subdirectorios
 			foreach (App\Storage::uploads()->files($ruta_temporal) as $archivo) {
@@ -133,7 +131,6 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta']; ?>">
 				<input type="hidden" name="fechaini" id="fechaini" value="<?php echo $_POST['fechaini']; ?>">
 				<input type="hidden" name="fechafin" id="fechafin" value="<?php echo $_POST['fechafin']; ?>">
-				<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
 				<input type="hidden" name="bandera" id="bandera" value="<?php echo $_POST['bandera'] ?>">
 				<input type="hidden" name="saldocal" id="saldocal" value="<?php echo $_POST['saldocal'] ?>">
 				<input type="hidden" name="diferencia" id="diferencia" value="<?php echo $_POST['diferencia'] ?>">

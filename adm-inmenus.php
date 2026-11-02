@@ -364,7 +364,7 @@ titlepag();
 		if ($_POST['oculto'] == 3) //exportar Archivo
 		{
 			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
+			$rutaad = "informacion/temp/us$usersave/"; // @storage-path
 			$namearch = $rutaad . basename($_POST['archivod']) . ".csv";
 			$Descriptor1 = fopen('php://temp', 'w+');
 			$sqlr = "SELECT * FROM opciones ORDER BY id_opcion";
@@ -380,7 +380,7 @@ titlepag();
 		if ($_POST['oculto'] == 4) //Importar Archivo
 		{
 			$usersave = $_SESSION['cedulausu'];
-			$namearch = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']);
+			$namearch = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']); // @storage-path
 			try {
 				$gestor = App\Storage::uploads()->readStream($namearch);
 			} catch (App\Storage\StorageException) {

@@ -674,7 +674,7 @@ date_default_timezone_set("America/Bogota");
 			if (in_array($_FILES['plantillaad']['name'], $archad)) { ?><script>
 					despliegamodalm('visible', '2', 'Ya existe un Documento en el Marco Legal con este nombre');
 				</script><?php } else {
-							$rutaad = "informacion/marco_legal/temp/";
+							$rutaad = "informacion/marco_legal/temp/"; // @storage-path
 							try {
 								$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
 							} catch (App\Storage\StorageException) {

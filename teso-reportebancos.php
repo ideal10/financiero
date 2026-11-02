@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
                     $ntr += ($respSinIdentificar ? mysqli_num_rows($respSinIdentificar) : 0);
 
 
-                    $namearch = "archivos/" . $_SESSION['usuario'] . "-reportecontribuyente.csv";
+                    $namearch = "archivos/" . $_SESSION['usuario'] . "-reportecontribuyente.csv"; // @storage-path
                     $Descriptor1 = fopen('php://temp', 'w+');
                     fputs($Descriptor1, "ITEM;NUM. COMPROBANTE;COMPROBANTE;FECHA;VALOR;ESTADO\r\n");
 

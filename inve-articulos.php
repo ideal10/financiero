@@ -427,15 +427,10 @@ titlepag();
 
 			$camarchi1 = $_POST['nimagen1'];
 			if ($_POST['imaini1'] == "2" && $_POST['nimagen1'] != "") {
-				$camarchi1 = "articulo_" . $camarchi1;
+				$camarchi1 = "articulo_" . basename($camarchi1);
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']);
-				try {
-					$temarchivo = App\Storage::uploads()->localPath($temarchivo);
-				} catch (App\Storage\StorageException) {
-					$temarchivo = '';
-				}
-				copy($temarchivo, "imagenes/" . $camarchi1);
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']); // @storage-path
+				App\Storage::attempt(fn () => App\Storage::assets()->put("imagenes/" . $camarchi1, App\Storage::uploads()->get($temarchivo)));
 				echo "<script>document.getElementById('imaini1').value='0';</script>";
 			}
 

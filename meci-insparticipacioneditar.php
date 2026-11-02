@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		//archivos
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			$rutaad = "informacion/protocolos_eticos/temp/";
+			$rutaad = "informacion/protocolos_eticos/temp/"; // @storage-path
 			try {
 				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
 			} catch (App\Storage\StorageException) {

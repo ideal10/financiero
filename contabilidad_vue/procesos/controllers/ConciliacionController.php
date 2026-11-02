@@ -301,9 +301,9 @@
 					$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 
 					if ($codigo_dominio) {
-						$ruta_descarga = "/informacion/extractos/$codigo_dominio/";
+						$ruta_descarga = "/informacion/extractos/$codigo_dominio/"; // @storage-path
 					} else {
-						$ruta_descarga = "/informacion/extractos/";
+						$ruta_descarga = "/informacion/extractos/"; // @storage-path
 					}
 					
 					$extracto = $this->montarArchivo($_FILES['pdf_extracto'], $ruta_descarga);

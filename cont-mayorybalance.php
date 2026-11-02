@@ -523,7 +523,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['tsaldofinaldeb'] = 0;
 							$_POST['tsaldofinalcred'] = 0;
 
-							$namearch = "archivos/" . $_SESSION['usuario'] . "libromayorybalance-nivel$_POST[nivel].csv";
+							$namearch = "archivos/" . $_SESSION['usuario'] . "libromayorybalance-nivel$_POST[nivel].csv"; // @storage-path
 							$Descriptor1 = fopen('php://temp', 'w+');
 							fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR DEB;SALDO ANTERIOR CRED;DEBITO;CREDITO;SALDO FINAL DEB;SALDO FINAL CRED\r\n");
 							$co = 'saludo1';

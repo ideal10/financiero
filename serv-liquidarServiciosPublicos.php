@@ -105,7 +105,7 @@
 						<td>Sistema</td>
 						<td class="saludot" style="width:1.5cm;">Perfil: </td>
 						<td>Contador</td>
-						<td rowspan="2"><img class="marco01" id="imagencmS" src="fotos/blanco.png" style="height:57px; width:50px;" /></td>
+						<td rowspan="2"><img class="marco01" id="imagencmS" src="<?= htmlspecialchars(App\Storage::uploads()->url('fotos/blanco.png')) ?>" style="height:57px; width:50px;" /></td>
 					</tr>
 					<tr>
 						<td class="saludot" style="width:1.5cm;">Fecha ingreso:</td>

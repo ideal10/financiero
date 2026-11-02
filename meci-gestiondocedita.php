@@ -417,12 +417,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$nomar = $_POST['codigospid'] . "." . $extension;
 				}
 				if ($_POST['arcori'] == $_POST['nomarch']) {
-					$dircarga = "informacion/calidad_documental/documentos/";
+					$dircarga = "informacion/calidad_documental/documentos/"; // @storage-path
 				} else {
-					$dircarga = "informacion/calidad_documental/temp/";
+					$dircarga = "informacion/calidad_documental/temp/"; // @storage-path
 				}
 				$origen = $dircarga . basename($_POST['nomarch']);
-				$destino = "informacion/calidad_documental/documentos/" . basename($nomar);
+				$destino = "informacion/calidad_documental/documentos/" . basename($nomar); // @storage-path
 				if ($origen !== $destino) {
 					App\Storage::attempt(fn () => App\Storage::uploads()->delete($destino));
 					App\Storage::attempt(fn () => App\Storage::uploads()->copy($origen, $destino));

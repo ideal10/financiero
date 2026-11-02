@@ -88,7 +88,7 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(["FECHA","TIPO COMP","No COMP","CC","CUENTA","CONCEPTO","TERCERO","NOMBRE TERCERO","SALDO INICIAL","DEBITOS","CREDITOS","SALDO"],NULL,'A3');
 	$cont=3;
-	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
+	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv"; // @storage-path
 	$gestor = App\Storage::uploads()->exists($namearch) ? App\Storage::uploads()->readStream($namearch) : FALSE;
 	if ($gestor !== FALSE)
 	{

@@ -758,7 +758,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['tcredito'] = 0;
 						$_POST['tsaldofinal'] = 0;
 						$cuentachipno = [];
-						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv";
+						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 
 						fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
@@ -1075,7 +1075,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['tcredito'] = 0;
 						$_POST['tsaldofinal'] = 0;
 						$cuentachipno = [];
-						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv";
+						$namearch = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 
 						fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
@@ -1279,11 +1279,11 @@ date_default_timezone_set("America/Bogota");
 
 					<?php
 					if ($_POST['gchip'] == '1') {
-						$namearch2 = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.txt";
+						$namearch2 = "archivos/CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA.txt"; // @storage-path
 						$Descriptor2 = fopen('php://temp', 'w+');
 						fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $_POST['vigencias'] . "\tCGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA\r\n");
 
-						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 						fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA\r\n");
 						for ($x = 0; $x < count((array) $_POST['cuentac']); $x++) {

@@ -284,8 +284,8 @@ ini_set('max_execution_time', 3600);
 			<?php
 			$oculto = $_POST['oculto'];
 			$con = 1;
-			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv";
-			$namearch2 = "archivos/fmt1001_" . $_POST['vigencias'] . ".csv";
+			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv"; // @storage-path
+			$namearch2 = "archivos/fmt1001_" . $_POST['vigencias'] . ".csv"; // @storage-path
 			$Descriptor1 = fopen('php://temp', 'w+');
 			$Descriptor2 = fopen('php://temp', 'w+');
 			fputs($Descriptor1, "CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");

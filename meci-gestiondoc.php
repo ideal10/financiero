@@ -485,9 +485,9 @@ date_default_timezone_set("America/Bogota");
 				$extension = end($trozos);
 				$nomar = "$_POST[codigospid].$extension";
 				if ($_POST['arcori'] == $_POST['nomarch']) {
-					$dircarga = "informacion/calidad_documental/documentos/";
+					$dircarga = "informacion/calidad_documental/documentos/"; // @storage-path
 				} else {
-					$dircarga = "informacion/calidad_documental/temp/";
+					$dircarga = "informacion/calidad_documental/temp/"; // @storage-path
 				}
 				App\Storage::attempt(fn () => App\Storage::uploads()->copy($dircarga . basename($_POST['nomarch']), "informacion/calidad_documental/documentos/" . basename($nomar)));
 				$sqlr2 = "INSERT INTO callistadoc(id,codigospid,version,versionant,fechaprov,idresponsable,nomarchivo,estado,fechamejora,cambios,mejocam) VALUES ('$_POST[idarchivo]', '$_POST[codigospid]','$vers1','$vers2','$_POST[fechapro]','$_POST[responsable]','$nomar','S','', '$_POST[codigospid].txt','$checkmejora')";

@@ -611,7 +611,7 @@ date_default_timezone_set("America/Bogota");
 				$res = mysqli_query($linkbd_v7, $sqlr);
 				$_POST['tsaldofinal'] = 0;
 				$_POST['tsaldofinalant'] = 0;
-				$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				$co = 'zebra1';

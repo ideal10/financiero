@@ -457,7 +457,7 @@ ini_set('max_execution_time', 5000);
 					$row = ($res ? mysqli_fetch_row($res) : null);
 					$presc = $row[2];
 					$catastralactual = "";
-					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredial.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredial.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "COD CATASTRAL;VIGENCIA;TERCERO;NOMBRE TERCERO;DIRECCION TERCERO;AVALUO;PREDIAL;INTERESES PREDIAL;DESC. INTERESES;SOBRETASA BOMBERIL;INTERESES;SOBRETASA AMBIENTAL;INTERESES;VALOR TOTAL;PAGO\r\n");
 					$sqlr = "SELECT tesopredios.cedulacatastral,tesopredios.ord,tesopredios.tot,tesopredios.e,tesopredios.d,tesopredios.documento,tesopredios.nombrepropietario,tesopredios.direccion,tesopredios.ha,tesopredios.met2,tesopredios.areacon,tesopredios.avaluo,tesopredios.vigencia,tesopredios.estado,tesopredios.tipopredio,tesopredios.estratos,tesoprediosavaluos.vigencia,tesoprediosavaluos.codigocatastral,tesoprediosavaluos.avaluo,tesoprediosavaluos.pago,tesoprediosavaluos.estado,tesoprediosavaluos.tot,tesoprediosavaluos.ord,tesoprediosavaluos.ha,tesoprediosavaluos.met2,tesoprediosavaluos.areacon,tesoprediosavaluos.tipopredio,tesoprediosavaluos.estratos from tesopredios,tesoprediosavaluos where tesopredios.cedulacatastral=tesoprediosavaluos.codigocatastral and tesoprediosavaluos.estado='S' AND tesoprediosavaluos.vigencia = ( SELECT MAX( tp.vigencia ) FROM tesoprediosavaluos tp WHERE tp.codigocatastral = tesopredios.cedulacatastral ) " . $criterio2 . " " . $criterio . " " . $criterio3 . " group by tesopredios.cedulacatastral order by tesopredios.cedulacatastral";

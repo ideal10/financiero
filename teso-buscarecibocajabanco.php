@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2';
 					$filas = 1;
 					$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
 					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
@@ -529,7 +529,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2';
 					$filas = 1;
 					$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
 					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {

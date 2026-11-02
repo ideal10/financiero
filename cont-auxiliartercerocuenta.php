@@ -184,7 +184,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		}
 	}
     $nombreCSV = $_SESSION['usuario'] . "_tercerocuenta_" . time() . ".csv";
-    $namearch = "archivos/" . $nombreCSV;
+    $namearch = "archivos/" . $nombreCSV; // @storage-path
     $rutaCSV = App\Storage::uploads()->url($namearch, download: true);
 	?>
 

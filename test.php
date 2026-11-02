@@ -16,8 +16,8 @@ if($_GET['cc']!="")
 		$_SESSION['otro']=$_GET['cc'];
 	}
 $nombref=$_SESSION['otro'];
-			  $filename = "fotos/$nombref.jpg";
-  			  $filename2 = "equivida-hc/fotos/$nombref.jpg";
+			  $filename = "fotos/$nombref.jpg"; // @storage-path
+  			  $filename2 = "equivida-hc/fotos/" . basename((string) $nombref) . ".jpg"; // @storage-path not-storage: another app's folder (equivida-hc), not this tenant's files
 			  try {
 				  $fotoUrl = App\Storage::uploads()->url($filename);
 			  } catch (App\Storage\StorageException) {

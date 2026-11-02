@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
 					$tpredial = 0;
 					$tbomberil = 0;
 					$tambiental = 0;
-					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "No;cedula_catastral; direccion; documento_propietario; nombre_propietario; tipo_predio; clasificacion; avaluo\r\n");
 					while ($row = ($res ? mysqli_fetch_row($res) : null)) {

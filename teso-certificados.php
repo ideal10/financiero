@@ -321,7 +321,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                 $resp = mysqli_query($linkbd, $sqlr);
                 $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                 $con = 1;
-                $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv";
+                $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv"; // @storage-path
                 $Descriptor1 = fopen('php://temp', 'w+');
                 fputs($Descriptor1, "EGRESO;ORDEN PAGO;Doc Tercero;TERCERO;FECHA;VALOR_EGRESO;CONCEPTO;ESTADO\r\n");
                 echo "<table class='inicio' align='center' ><tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='8' class='saludo3'>Resultados Encontrados: $ntr</td></tr><tr><td  class='titulos2'>Egreso</td><td  class='titulos2'>Orden Pago</td><td class='titulos2'>Doc Tercero</td><td class='titulos2'>Tercero</td><td class='titulos2'>Fecha</td><td class='titulos2'>Valor Egreso</td><td class='titulos2' ><center>RETENCION</td><td class='titulos2'><center>VLR RETENCION</td></tr>";

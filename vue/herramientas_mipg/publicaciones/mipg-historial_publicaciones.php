@@ -28,7 +28,7 @@
 			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
-				$archivo = "informacion/archivos/".basename((string) $request[$i]['texnombre']);
+				$archivo = "informacion/archivos/".basename((string) $request[$i]['texnombre']); // @storage-path
 				try {
 					$request[$i]['descripcion'] = App\Storage::uploads()->exists($archivo)
 						? substr(App\Storage::uploads()->get($archivo), 0, 500)

@@ -336,8 +336,6 @@ date_default_timezone_set("America/Bogota");
 					$_POST[nradicado]=$_POST[nradicado].($mx);
 					$_POST[codbarras]=$_POST[nradicado];*/
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
-			$ruta = "informacion/documentosradicados/temp/RA/" . $_POST['nradicado'];
-			$_POST['rutaad'] = $ruta . "/";
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;
 			$_POST['modestado'] = "";
@@ -758,7 +756,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="iddelad" id="iddelad" value="<?php echo @$_POST['iddelad'] ?>" />
 		<input type="hidden" name="ocudelad" id="ocudelad" value="<?php echo @$_POST['oculdel'] ?>" />
 		<input type="hidden" name="refrest" id="refrest" value="<?php echo @$_POST['refrest'] ?>" />
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo @$_POST['rutaad'] ?>" />
 		<input type="hidden" id="oculto" name="oculto" value="<?php echo @$_POST['oculto'] ?>" />
 		<input type="hidden" name="busquedas" id="busquedas" value="<?php echo @$_POST['busquedas']; ?>" />
 		<input type="hidden" name="idelimina" id="idelimina" value="<?php echo @$_POST['idelimina'] ?>" />

@@ -253,7 +253,7 @@
 		}
 		public function uploadFiles($txtRadicado, $files) {
 			$disco = App\Storage::uploads();
-			$uploadDir = 'informacion/documentosradicados/RP/' . basename((string) $txtRadicado) . '/';
+			$uploadDir = 'informacion/documentosradicados/RP/' . basename((string) $txtRadicado) . '/'; // @storage-path
 			$zipFile = tempnam(sys_get_temp_dir(), 'radicado');
 			$zip = new ZipArchive();
 			if ($zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {

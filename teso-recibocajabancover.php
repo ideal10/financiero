@@ -2136,7 +2136,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "CODIGO;VALOR\r\n");
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {

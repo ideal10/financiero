@@ -407,7 +407,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['tdebito'] = 0;
 				$_POST['tcredito'] = 0;
 				$_POST['tsaldofinal'] = 0;
-				$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				$co = 'zebra1';

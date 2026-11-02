@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 					//****** FIN SQL EGRESOS NOMINA
 					$ntr += $ntr2;
 					$con = 1;
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reportecontribuyente.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reportecontribuyente.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "TIPO;No MOV;ORDEN PAGO;Doc Tercero;TERCERO;FECHA;VALOR;CONCEPTO;ESTADO\r\n");
 					echo "<table class='inicio' align='center' ><tr><td colspan='9' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='9' class='saludo3'>Pagos Encontrados: $ntr</td></tr><tr><td  class='titulos2'>TIPO</td><td  class='titulos2'>No Mov</td><td  class='titulos2'>Orden Pago</td><td class='titulos2'>Doc Tercero</td><td class='titulos2'>Tercero</td><td class='titulos2'>Fecha</td><td class='titulos2'>Valor</td><td class='titulos2'>Concepto</td><td class='titulos2' width='3%'><center>Estado</td></tr>";

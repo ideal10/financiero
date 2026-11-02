@@ -494,7 +494,7 @@ date_default_timezone_set("America/Bogota");
 				$extci = explode('.', $_POST['nimagen']);
 				$adnombre = "foto$codigo." . $extci[1];
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']);
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']); // @storage-path
 				App\Storage::attempt(fn () => App\Storage::uploads()->copy($temarchivo, "informacion/fotos_usuarios/$adnombre"));
 			}
 			$sqlr = "INSERT INTO usuarios (id_usu,nom_usu,cc_usu,usu_usu,pass_usu,est_usu,id_rol,foto_usu) values('$codigo', '$_POST[nombre]','$_POST[cc]','$_POST[usuario]','$_POST[contras]',1,$_POST[rol],'$adnombre')";

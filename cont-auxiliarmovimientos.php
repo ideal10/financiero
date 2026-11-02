@@ -200,7 +200,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				if ($_POST['tipocomprobante'] != '') {
 					$criterio1 = " and comprobante_cab.tipo_comp=" . $_POST['tipocomprobante'] . "";
 				}
-				$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
 				echo "<table class='inicio' >

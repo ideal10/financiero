@@ -438,12 +438,6 @@
 						$_POST['ddesvaloresRet'][] = $r[1];
 					}
 
-					$codigo_dominio = $_SESSION['codigo_dominio'];
-					$ruta_save = "informacion/resolucion_no_presupuestal";
-
-					$rutaSave = $codigo_dominio ? $ruta_save . "/" . $codigo_dominio : $ruta_save; 
-					$_POST['rutaSave'] = $codigo_dominio ? $rutaSave. "/" : $ruta_save . "/";
-
 				}
 
 			//*********** cuenta origen va al credito y la destino al debito
@@ -656,7 +650,6 @@
 													<td class="saludo1">Concepto:</td>
 													<td colspan="5">
 														<input type="hidden" value="<?php echo "1" ?>" name="oculto">
-														<input type="hidden" name="rutaSave" id="rutaSave" value="<?php echo $_POST['rutaSave'] ?>">
 														<input type="text" name="concepto" value="<?php echo $_POST['concepto'] ?>" style="width:100%;">
 													</td>
 													<td class="saludo1" style="width:8%;">Valor a Pagar:</td>

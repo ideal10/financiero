@@ -203,7 +203,7 @@
                             }
     
                             if($request > 0){
-                                if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");}
+                                if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");} // @storage-path
                                 if($opcion == 1){
                                     $arrResponse = [ "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request];
                                     insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Crear",$request,"Acto administrativo",$tipoActo['funciones']);

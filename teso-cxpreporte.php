@@ -127,7 +127,7 @@ $linkbd->set_charset("utf8");
             $resp = mysqli_query($linkbd, $sqlr);
             $ntr = ($resp ? mysqli_num_rows($resp) : 0);
             $con = 1;
-            $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
+            $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv"; // @storage-path
             $Descriptor1 = fopen('php://temp', 'w+');
             fputs($Descriptor1, "No RP;FECHA;Detalle;VALOR\r\n");
             echo "<table class='inicio' align='center' >

@@ -1204,7 +1204,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				if (is_uploaded_file($_FILES['plantillaadest']['tmp_name'])) {
-					$rutaad = "informacion/proyectos/temp/";
+					$rutaad = "informacion/proyectos/temp/"; // @storage-path
 					try {
 						$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaadest'], $rutaad, overwrite: true));
 					} catch (App\Storage\StorageException) {
@@ -1216,7 +1216,7 @@ date_default_timezone_set("America/Bogota");
 					</script><?php
 							}
 							if (is_uploaded_file($_FILES['plantillaadsec']['tmp_name'])) {
-								$rutaad = "informacion/proyectos/temp/";
+								$rutaad = "informacion/proyectos/temp/"; // @storage-path
 								try {
 									$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaadsec'], $rutaad, overwrite: true));
 								} catch (App\Storage\StorageException) {

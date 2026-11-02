@@ -1441,7 +1441,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 $_POST['tdebito'] = 0;
                 $_POST['tcredito'] = 0;
                 $_POST['tsaldofinal'] = 0;
-                $namearch = "archivos/" . ($_SESSION['usuario'] ?? 'user') . "balanceprueba-nivel" . ($_POST['nivel'] ?? '1') . ".csv";
+                $namearch = "archivos/" . ($_SESSION['usuario'] ?? 'user') . "balanceprueba-nivel" . ($_POST['nivel'] ?? '1') . ".csv"; // @storage-path
                 $Descriptor1 = @fopen('php://temp', 'w+');
                 if ($Descriptor1) {
                     fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");

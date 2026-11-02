@@ -1091,13 +1091,6 @@
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 			
-			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
-			if($codigo_dominio) {
-				$rutaFirma = "imagenes/" . $codigo_dominio . "/firma.png";
-			} else {
-				$rutaFirma = "imagenes/firma.png";
-			}
-			//$pdf->Image($rutaFirma,150,174,40,18);
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);

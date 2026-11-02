@@ -4667,8 +4667,8 @@
 		 */
 		private static function empaquetar(string $temporal, string $destino, array $archivos): void{
 			$disco = \App\Storage::uploads();
-			$ruta = "informacion/documentosradicados/temp/".trim($temporal, '/').'/';
-			$rutadestino = "informacion/documentosradicados/".$destino;
+			$ruta = "informacion/documentosradicados/temp/".trim($temporal, '/').'/'; // @storage-path
+			$rutadestino = "informacion/documentosradicados/".$destino; // @storage-path
 			$ziplocal = tempnam(sys_get_temp_dir(), 'zipplan');
 			$zip = new ZipArchive();
 			$zip->open($ziplocal, ZipArchive::CREATE | ZipArchive::OVERWRITE);

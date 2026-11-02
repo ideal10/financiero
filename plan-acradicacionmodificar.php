@@ -409,15 +409,14 @@ date_default_timezone_set("America/Bogota");
 				}
 				$_POST['horres'] = $_POST['horres'] . " " . $rowre[0];
 			}
-			$ruta = "informacion/documentosradicados/temp/RA/" . $_POST['nradicado'];
-			$rutaorigen = "informacion/documentosradicados/RA/" . $_POST['nradicado'];
+			$ruta = "informacion/documentosradicados/temp/RA/" . $_POST['nradicado']; // @storage-path
+			$rutaorigen = "informacion/documentosradicados/RA/" . $_POST['nradicado']; // @storage-path
 			$yconta = count((array) $_POST['nomarchivo']);
 			for ($y = 0; $y < $yconta; $y++) {
 				$nomarch = $rutaorigen . '/' . basename($_POST['nomarchivo'][$y]);
 				$nuevoarch = $ruta . '/' . basename($_POST['nomarchivo'][$y]);
 				App\Storage::attempt(fn () => App\Storage::uploads()->copy($nomarch, $nuevoarch));
 			}
-			$_POST['rutaad'] = $ruta . "/";
 			$_POST['modestado'] = "";
 			$_POST['tabgroup1'] = 1;
 			$_POST['oculto'] = "0";
@@ -825,7 +824,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="iddelad" id="iddelad" value="<?php echo $_POST['iddelad'] ?>">
 		<input type="hidden" name="ocudelad" id="ocudelad" value="<?php echo $_POST['oculdel'] ?>">
 		<input type="hidden" name="refrest" id="refrest" value="<?php echo $_POST['refrest'] ?>">
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
 		<input type="hidden" id="oculto" name="oculto" value="0">
 		<input type="hidden" name="busquedas" id="busquedas" value="<?php echo $_POST['busquedas']; ?>">
 		<input type="hidden" name="idelimina" id="idelimina" value="<?php echo $_POST['idelimina'] ?>">

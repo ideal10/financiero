@@ -218,8 +218,8 @@ date_default_timezone_set("America/Bogota");
 					$trozos = explode(".", $_POST['nomarchdoc']);
 					$extension = end($trozos);
 					$nomar = "archivodoc$idayudadet.$extension";
-					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchdoc']);
-					$dirdoc2 = "informacion/ayudas/fijo/$nomar";
+					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchdoc']); // @storage-path
+					$dirdoc2 = "informacion/ayudas/fijo/$nomar"; // @storage-path
 					App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirdoc1, $dirdoc2));
 					$sqlr2 = "INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '" . $_POST['idayuda'] . "','D','$nomar','S')";
 					mysqli_query($linkbd, $sqlr2);
@@ -237,8 +237,8 @@ date_default_timezone_set("America/Bogota");
 					$trozos = explode(".", $_POST['nomarchvid']);
 					$extension = end($trozos);
 					$nomar = "archivovid$idayudadet.$extension";
-					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchvid']);
-					$dirdoc2 = "informacion/ayudas/fijo/$nomar";
+					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchvid']); // @storage-path
+					$dirdoc2 = "informacion/ayudas/fijo/$nomar"; // @storage-path
 					App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirdoc1, $dirdoc2));
 					$sqlr2 = "INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '" . $_POST['idayuda'] . "','V','$nomar','S')";
 					mysqli_query($linkbd, $sqlr2);
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		if (is_uploaded_file($_FILES['archivodoc']['tmp_name'])) //archivos
 		{
-			$rutaad = "informacion/ayudas/temp/";
+			$rutaad = "informacion/ayudas/temp/"; // @storage-path
 			try {
 				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['archivodoc'], $rutaad, overwrite: true));
 			} catch (App\Storage\StorageException) {
@@ -266,7 +266,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		if (is_uploaded_file($_FILES['archivovid']['tmp_name'])) //archivos
 		{
-			$rutaad = "informacion/ayudas/temp/";
+			$rutaad = "informacion/ayudas/temp/"; // @storage-path
 			try {
 				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['archivovid'], $rutaad, overwrite: true));
 			} catch (App\Storage\StorageException) {

@@ -85,10 +85,10 @@
      * uploads (see App\Storage), replacing a file of the same name. False
      * when it was refused or failed (logged).
      */
-    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"): bool{
+    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"): bool{ // @storage-path
         return \App\Storage::attempt(fn () => \App\Storage::uploads()->storeUpload($data, $ruta, $nombre, overwrite: true));
     }
-    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"): bool{
+    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"): bool{ // @storage-path
         return \App\Storage::attempt(fn () => \App\Storage::uploads()->delete($ruta.$nombre));
     }
     function getRealIP(){
@@ -1444,7 +1444,7 @@
     ], 'facturacion'); ; */
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
-        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
+        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log'; // @storage-path
 
 		$timestamp = date('Y-m-d H:i:s');
 		$linea = "[$timestamp] $mensaje";
@@ -1479,14 +1479,9 @@
 		$accion=strtoupper(str_pad($accion,50," "));
 		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
 		$pre="log";
-		$directory = BASE_URL."/logs";
 		$date=date("ymd");
 		$fileName=str_replace (' ','',"$pre$usuario$date");
-		if(!file_exists($directory)) mkdir($directory, 0700);
-
-		$f = fopen("$directory/$fileName.TXT","a");
-		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
-		fclose($f);
+		\App\Storage::attempt(fn () => \App\Storage::private()->append("logs/$fileName.TXT", $cadena."\r\n"));
 	}
     function updateExcel(){
         try{

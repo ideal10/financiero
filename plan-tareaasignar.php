@@ -267,12 +267,10 @@ date_default_timezone_set("America/Bogota");
 				$_POST['nradicadot'] = $_POST['codbarras'] = $_POST['nradicado'] = $mx;
 			}
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
-			$ruta = "informacion/documentosradicados/temp/" . $_SESSION['usuario'];
 			$usuarioCarpeta = basename((string) $_SESSION['usuario']);
 			if (! in_array($usuarioCarpeta, ['', '.', '..'], true)) {
 				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/documentosradicados/temp/$usuarioCarpeta"));
 			}
-			$_POST['rutaad'] = $ruta . "/";
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;
 			$_POST['modestado'] = "";
@@ -614,7 +612,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="iddelad" id="iddelad" value="<?php echo @$_POST['iddelad'] ?>" />
 		<input type="hidden" name="ocudelad" id="ocudelad" value="<?php echo @$_POST['oculdel'] ?>" />
 		<input type="hidden" name="refrest" id="refrest" value="<?php echo @$_POST['refrest'] ?>" />
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo @$_POST['rutaad'] ?>" />
 		<input type="hidden" id="oculto" name="oculto" value="<?php echo @$_POST['oculto'] ?>" />
 		<input type="hidden" name="busquedas" id="busquedas" value="<?php echo @$_POST['busquedas']; ?>" />
 		<input type="hidden" name="idelimina" id="idelimina" value="<?php echo @$_POST['idelimina'] ?>" />

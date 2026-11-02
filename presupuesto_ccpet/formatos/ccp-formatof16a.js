@@ -115,7 +115,7 @@ const app = Vue.createApp({
           formData.append("fechaFinal", fechaFinal);
 
 
-          const URL = `presupuesto_ccpet/formatos/ccp-formatof16a.php?action=buscarSaldos`;
+          const URL = `presupuesto_ccpet/formatos/ccp-formatof16a.php?action=buscarSaldos`; // @storage-path not-storage: presupuesto_ccpet/formatos/ code module, not a file path
 
           this.loading =  true;
 
@@ -158,7 +158,7 @@ const app = Vue.createApp({
 
       vigenciasDelgasto: async function(){
         
-        const URL = `presupuesto_ccpet/formatos/ccp-formatof16a.php?action=vigenciasDelGasto`;
+        const URL = `presupuesto_ccpet/formatos/ccp-formatof16a.php?action=vigenciasDelGasto`; // @storage-path not-storage: presupuesto_ccpet/formatos/ code module, not a file path
 
         await axios.post(URL)
             .then(

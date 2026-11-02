@@ -692,7 +692,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['tcredito'] = 0;
 					$_POST['tsaldofinal'] = 0;
 					$cuentachipno = [];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 
 					fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
@@ -890,11 +890,11 @@ date_default_timezone_set("America/Bogota");
 
 				<?php
 				if ($_POST['gchip'] == '1') {
-					$namearch2 = "archivos/SALDOS_Y_MOVIMIENTOS.txt";
+					$namearch2 = "archivos/SALDOS_Y_MOVIMIENTOS.txt"; // @storage-path
 					$Descriptor2 = fopen('php://temp', 'w+');
 					fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $_POST['vigencias'] . "\tCGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
 
-					$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
 

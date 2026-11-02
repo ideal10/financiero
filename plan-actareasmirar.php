@@ -64,8 +64,6 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculid'] = $_GET['idradicado'];
 			$_POST['oculres'] = $_GET['idresponsable'];
 			$_POST['tiprad'] = $_GET['tiporad'];
-			$ruta = "informacion/documentosradicados/responsables/" . $_POST['tiprad'] . "/" . $_POST['oculres'];
-			$_POST['rutaad'] = $ruta . "/";
 			$sqlr = "SELECT codigobarras,estado,estado2 FROM planacradicacion WHERE numeror ='" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['oculrad'] = $row[0];
@@ -444,7 +442,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculrad" id="oculrad" value="<?php echo  $_POST['oculrad']; ?>">
 		<input type="hidden" name="resocul" id="resocul" value="<?php echo  $_POST['resocul']; ?>">
 		<input type="hidden" name="codrad" id="codrad" value="<?php echo  $_POST['codrad']; ?>">
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo  $_POST['rutaad'] ?>">
 		<input type="hidden" name="rutara" id="rutara" value="<?php echo  $_POST['rutara'] ?>">
 		<input type="hidden" name="esttra" id="esttra" value="<?php echo  $_POST['esttra'] ?>">
 		<input type="hidden" name="estrad" id="estrad" value="<?php echo  $_POST['estrad'] ?>">

@@ -232,20 +232,16 @@ date_default_timezone_set("America/Bogota");
 			$_POST['tiprad'] = $_GET['tiporad'];
 			$_POST['resocul'] = "hidden";
 			$_POST['numrespon'] = "";
-			$ruta = "informacion/documentosradicados/temp/responsables/" . $_POST['tiprad'] . "/" . $_POST['oculres'];
 			$tipoCarpeta = basename((string) $_POST['tiprad']);
 			$responsableCarpeta = basename((string) $_POST['oculres']);
 			if (! in_array($tipoCarpeta, ['', '.', '..'], true) && ! in_array($responsableCarpeta, ['', '.', '..'], true)) {
 				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/documentosradicados/temp/responsables/$tipoCarpeta/$responsableCarpeta"));
 			}
-			$_POST['rutaad'] = $ruta . "/";
 			$sqlr = "SELECT codigobarras,narchivosad,estado2 FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['oculrad'] = $row[0];
 			$_POST['mararcori'] = $row[1];
 			$_POST['estrad'] = $row[2];
-			$rutara = "informacion/documentosradicados/" . $_POST['tiprad'] . "/" . $_POST['oculrad'];
-			$_POST['rutara'] = $ruta . "/";
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;
 			$_POST['tabgroup1'] = 1;
@@ -908,8 +904,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculrad" id="oculrad" value="<?php echo $_POST['oculrad']; ?>">
 		<input type="hidden" name="resocul" id="resocul" value="<?php echo $_POST['resocul']; ?>">
 		<input type="hidden" name="codrad" id="codrad" value="<?php echo $_POST['codrad']; ?>">
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
-		<input type="hidden" name="rutara" id="rutara" value="<?php echo $_POST['rutara'] ?>">
 		<input type="hidden" name="iddelad" id="iddelad" value="<?php echo $_POST['iddelad'] ?>">
 		<input type="hidden" name="archivonom" id="archivonom" value="<?php echo $_POST['archivonom'] ?>">
 		<input type="hidden" name="idelimina" id="idelimina" value="<?php echo $_POST['idelimina'] ?>">

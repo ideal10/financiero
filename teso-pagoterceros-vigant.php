@@ -293,8 +293,8 @@
 			$_POST['idcomp'] = $r[0] + 1;
 
 			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
-			$ruta_temporal = "informacion/resolucion_no_presupuestal/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
-			$ruta_resoluciones = "informacion/resolucion_no_presupuestal/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
+			$ruta_temporal = "informacion/resolucion_no_presupuestal/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
+			$ruta_resoluciones = "informacion/resolucion_no_presupuestal/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
 
 			//*********** cuenta origen va al credito y la destino al debito
 			if (!$_POST['oculto']) {
@@ -303,9 +303,6 @@
 				$_POST['fecha'] = $fec;
 				$_POST['vigencia'] = date("Y");
 				$_POST['modoPago'] = 'CSF';
-
-				$_POST['rutaad'] = $ruta_temporal;
-				$_POST['rutaSave'] = $ruta_resoluciones;
 
 				// Limpiar solo archivos, no subdirectorios
 				foreach (App\Storage::uploads()->files($ruta_temporal) as $archivo) {
@@ -497,8 +494,6 @@
 												<tr>
 													<td class="saludo1">Concepto:</td>
 													<td colspan="7">
-														<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
-														<input type="hidden" name="rutaSave" id="rutaSave" value="<?php echo $_POST['rutaSave'] ?>">
 														<input type="hidden" value="<?php echo "1" ?>" name="oculto">
 														<input type="text" name="concepto" value="<?php echo $_POST['concepto'] ?>" style="width:100%;">
 													</td>

@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
-			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv";
+			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv"; // @storage-path
 			$Descriptor1 = fopen('php://temp', 'w+');
 			$lista = ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'];
 			fputcsv($Descriptor1, $lista, ";", escape: '\\');

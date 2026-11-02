@@ -504,15 +504,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				//PROGRAMACION DE INGRESOS
 				case 1: {
 						$numid = $c = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
 						$Descriptor2 = fopen('php://temp', 'w+');
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
 						$Descriptor3 = fopen('php://temp', 'w+');
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
 						$Descriptor4 = fopen('php://temp', 'w+');
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
 						$Descriptor5 = fopen('php://temp', 'w+');
 
 						unset($nomsector);
@@ -908,15 +908,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				case 2: {
 						unset($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial, $sec_presupuestal);
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
 						$Descriptor2 = fopen('php://temp', 'w+');
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
 						$Descriptor3 = fopen('php://temp', 'w+');
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
 						$Descriptor4 = fopen('php://temp', 'w+');
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
 						$Descriptor5 = fopen('php://temp', 'w+');
 
 						if ($_POST['tipoentidad'] == 'RS') {
@@ -3265,15 +3265,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				case 3: {
 						unset($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux, $sectorial);
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
 						$Descriptor2 = fopen('php://temp', 'w+');
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
 						$Descriptor3 = fopen('php://temp', 'w+');
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
 						$Descriptor4 = fopen('php://temp', 'w+');
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
 						$Descriptor5 = fopen('php://temp', 'w+');
 						if ($_POST['tipoentidad'] == 'RS') {
 							echo "
@@ -4346,15 +4346,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						unset($detsectorial);
 						$numerocuenta = $nombrecuenta = $secpresupuestal = $vigenciagasto = $programatico = $varbpin = $varcpc = $varfuentes = $situaciondondos = $politicapublica = $terceroschip = $compromisos = $obligaciones = $pagos = $tablasinfo = $varfuentes2 = $varcpc2 = $programatico2 = $numero_rp = '';
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
 						$Descriptor2 = fopen('php://temp', 'w+');
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
 						$Descriptor3 = fopen('php://temp', 'w+');
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
 						$Descriptor4 = fopen('php://temp', 'w+');
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
 						$Descriptor5 = fopen('php://temp', 'w+');
 						if ($_POST['tipoentidad'] == 'RS') {
 							echo "

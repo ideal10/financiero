@@ -458,7 +458,6 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			$pdf->MultiCell(200,6," \n ".mb_convert_encoding(strtoupper($teso), 'ISO-8859-1')." \n SECRETARIA DE HACIENDA MUNICIPAL",0,'C');	
 			$posy3=$pdf->GetY();
 			$pdf->Image(App\Storage\Branding::path('imagenes/firma_adriana.jpg'), 75 ,$posy3-32, 70 ,20,'jpg');
-            //$pdf->Image('imagenes/firma_adriana.png', 75, $posy3-32, 90, 0, 'PNG');
 			$pdf->ln(4);
 			$pdf->SetFont('times','',8);
 			//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);

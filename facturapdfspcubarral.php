@@ -1101,8 +1101,8 @@
 			$pdf->MultiCell(45,0,'La presente factura presta mérito ejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
-			$rutaFirma = $codigo_dominio ? "imagenes/firmas/" . basename($codigo_dominio) . "/firma.png" : "imagenes/firma.png";
-			$pdf->Image(App\Storage::assets()->firstLocalPath([$rutaFirma]) ?? App\Storage::repoPath($rutaFirma),157,180,50,28);
+			$rutaFirma = $codigo_dominio ? "imagenes/firmas/" . basename($codigo_dominio) . "/firma.png" : "imagenes/firma.png"; // @storage-path
+			$pdf->Image(App\Storage\Branding::path($rutaFirma),157,180,50,28);
 			
 			$pdf->SetY(210 +$yy);
 			$pdf->SetX(152+$xx);

@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 				$contad = 0;
 				$crit1 = " ";
 				$crit2 = " ";
-				$namearch = "informacion/temp/documentos_en_mejora.csv";
+				$namearch = "informacion/temp/documentos_en_mejora.csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				if ($_POST['nombre'] != "") {
 					$crit1 = " AND cgd.proceso= ANY (SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%') ";

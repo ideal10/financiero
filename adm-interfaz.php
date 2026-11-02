@@ -679,7 +679,7 @@ titlepag();
 				if ($_POST['imaini1'] == "2" && $_POST['nimagen1'] != "") {
 					$camarchi1 = "escudo.jpg";
 					$usersave = $_SESSION['cedulausu'];
-					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']);
+					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']); // @storage-path
 					try {
 						$contenido = App\Storage::uploads()->get($temarchivo);
 						App\Storage::assets()->put('imagenes/escudo.jpg', $contenido);
@@ -692,7 +692,7 @@ titlepag();
 				if ($_POST['imaini2'] == "2" && $_POST['nimagen2'] != "") {
 					$camarchi2 = "logoentidad.jpg";
 					$usersave = $_SESSION['cedulausu'];
-					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen2']);
+					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen2']); // @storage-path
 					try {
 						App\Storage::assets()->put('imagenes/logoentidad.jpg', App\Storage::uploads()->get($temarchivo));
 					} catch (App\Storage\StorageException) {
@@ -718,7 +718,7 @@ titlepag();
 					if ($_POST[$nomimagenes2] == "2" && $_POST[$nomimagenes1] != "") {
 						$camarchi1 = "escudo.jpg";
 						$usersave = $_SESSION['cedulausu'];
-						$temarchivo = "informacion/temp/us$usersave/" . basename($_POST[$nomimagenes1]);
+						$temarchivo = "informacion/temp/us$usersave/" . basename($_POST[$nomimagenes1]); // @storage-path
 						try {
 							App\Storage::assets()->put("imagenes/photo_$contfotos.jpg", App\Storage::uploads()->get($temarchivo));
 						} catch (App\Storage\StorageException) {

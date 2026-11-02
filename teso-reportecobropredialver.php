@@ -370,7 +370,11 @@ date_default_timezone_set("America/Bogota");
 		while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 			$_POST['nomarchivos'][] = $row[2];
 			$_POST['rutarchivos'][] = basename($row[4]);
-			$_POST['tamarchivos'][] = filesize($row[4]);
+			try {
+				$_POST['tamarchivos'][] = App\Storage::uploads()->size($row[4]);
+			} catch (App\Storage\StorageException) {
+				$_POST['tamarchivos'][] = 0;
+			}
 			$_POST['patharchivos'][] = basename($row[4]);
 		}
 
@@ -568,7 +572,7 @@ date_default_timezone_set("America/Bogota");
                                     </table></div>";
 
 					if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-						$rutaad = "informacion/proyectos/temp/";
+						$rutaad = "informacion/proyectos/temp/"; // @storage-path
 						$nomarchivo = $_FILES['plantillaad']['name'];
 						$sqlr = "SELECT * FROM planproyectos WHERE archivo='" . $nomarchivo . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
@@ -588,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 							</script><?php }
 								}
 								if (is_uploaded_file($_FILES['plantillaad1']['tmp_name'])) {
-									$rutaad = "informacion/proyectos/temp/";
+									$rutaad = "informacion/proyectos/temp/"; // @storage-path
 									try {
 										$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad1'], $rutaad, overwrite: true));
 									} catch (App\Storage\StorageException) {
@@ -629,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 			mysqli_query($linkbd, $sql);
 			for ($i = 0; $i < count((array) $_POST['nomarchivos']); $i++) {
 				$nombre = $_POST['nomarchivos'][$i];
-				$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i];
+				$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i]; // @storage-path
 				$sqlr = "INSERT INTO tesocobroreporte_adj(numresolucion,codcatastral,nombre,vigencia,ruta,proceso) VALUES ('$_POST[numresolucion]','" . $_POST['codigcatas'] . "','$nombre','$vigusu','$ruta','$proce') ";
 				mysqli_query($linkbd, $sqlr);
 			}

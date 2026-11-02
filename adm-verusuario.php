@@ -520,7 +520,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$camarchi = ",foto_usu='$adnombre'";
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']);
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']); // @storage-path
 				App\Storage::attempt(fn () => App\Storage::uploads()->copy($temarchivo, "informacion/fotos_usuarios/$adnombre"));
 			} else if ($_POST['imaini'] == "2" && $_POST['nimagen'] == "") {
 				$camarchi = ",foto_usu=''";

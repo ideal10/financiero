@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 						$saldant = 0;
 						$compinicial = 0;
 						$compdif = '';
-						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 						fputs($Descriptor1, "FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
 						echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";
@@ -331,7 +331,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$saldant = 0;
 						$compinicial = 0;
 						$compdif = '';
-						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 						fputs($Descriptor1, "FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
 						echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";
@@ -396,7 +396,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$saldant = 0;
 						$compinicial = 0;
 						$compdif = '';
-						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv";
+						$namearch = "archivos/" . $_SESSION['usuario'] . "movimientos-periodo.csv"; // @storage-path
 						$Descriptor1 = fopen('php://temp', 'w+');
 						fputs($Descriptor1, "FECHA;TIPO_COMP;N COMP;CUENTA;NOM CUENTA;CC;TERCERO;NOM TERCERO;DETALLE;DEBITO;CREDITO\r\n");
 						echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Auxiliar Movimientos<input type='hidden' name='saldoinicial' value='$compinicial'></td></tr>";

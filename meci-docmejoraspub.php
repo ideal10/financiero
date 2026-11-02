@@ -70,7 +70,7 @@
 			{
 				$contad=0;
 				$ames=$_POST['mes']+1;
-				$namearch="informacion/temp/mejoras_publicadas.csv";
+				$namearch="informacion/temp/mejoras_publicadas.csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+'); 
 				$crit1=" AND (cld.fechaprov >= '".$_POST['ano']."-".$ames."-01' AND cld.fechaprov <= '".$_POST['ano']."-".$ames."-31' ) ";
 				//sacar el consecutivo 

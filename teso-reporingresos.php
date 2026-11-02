@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
-				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
+				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv"; // @storage-path
 				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "RECIBO;LIQUIDACION;INGRESOS;NOMB. INGRESO;CONCEPTO;USUARIO;FECHA;VALOR;TIPO;ESTADO\r\n");
 				echo "

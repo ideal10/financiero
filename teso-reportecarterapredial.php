@@ -271,7 +271,7 @@ ini_set('max_execution_time', 0);
 					$iter2 = 'saludo2';
 					$filas = 1;
 
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reportecarterapredial.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reportecarterapredial.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "VIGENCIA;CODIGO CATASTRAL;DOCUMENTO;NOMBRE PROPIETARIO;DIRECCION;PREDIAL;INTERESES PREDIAL;BOMBERIL;INTERESES BOMBERIL;AMBIENTAL;INTERESES AMBIENTAL;DESCUENTOS;TOTAL;FECHA DEUDA;ESTADO\r\n");
 

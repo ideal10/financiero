@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd, $sqlr);
 					$np = 1;
 					$codcat = "'" . $row[0] . "'";
-					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv"; // @storage-path
 					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "Vigencia; cedula_catastral; Id.Tercero ; Tercero; Direccion; Tipo; Predial; Interes Predial; Desc. Interes Predial; Sobretasa Bomberil; Int. Sobretasa Bomberil; Sobretasa Ambiental; Int. Sobretasa Ambiental; Descuentos; Valor total\r\n");
 					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
