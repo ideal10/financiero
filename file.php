@@ -30,7 +30,9 @@ try {
         throw StorageException::invalidPath($path, 'not logged in');
     }
 
-    $headers = FileServer::headers($path, $disk->mimeType($path), $disk->size($path), ! empty($_GET['d']));
+    $size = $disk->size($path);
+    $headers = FileServer::headers($path, $disk->mimeType($path), $size, ! empty($_GET['d']));
+    $range = FileServer::range($_SERVER['HTTP_RANGE'] ?? null, $size);
     $stream = $disk->readStream($path);
 } catch (Throwable) {
     http_response_code(404);
@@ -39,9 +41,34 @@ try {
     exit;
 }
 
+if ($range === false) {
+    http_response_code(416);
+    header("Content-Range: bytes */{$size}");
+    exit;
+}
+
+if ($range !== null) {
+    [$first, $last] = $range;
+    http_response_code(206);
+    $headers['Content-Range'] = "bytes {$first}-{$last}/{$size}";
+    $headers['Content-Length'] = (string) ($last - $first + 1);
+}
+
 foreach ($headers as $name => $value) {
     header("{$name}: {$value}");
 }
 
-fpassthru($stream);
+$output = fopen('php://output', 'wb');
+if ($range === null) {
+    stream_copy_to_stream($stream, $output);
+} else {
+    // Remote streams may not seek: read past the skipped bytes instead.
+    if (! stream_get_meta_data($stream)['seekable'] || fseek($stream, $first) !== 0) {
+        $skip = $first;
+        while ($skip > 0 && ! feof($stream)) {
+            $skip -= strlen((string) fread($stream, min($skip, 1 << 16)));
+        }
+    }
+    stream_copy_to_stream($stream, $output, $last - $first + 1);
+}
 fclose($stream);

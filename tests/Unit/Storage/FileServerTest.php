@@ -112,4 +112,33 @@ final class FileServerTest extends TestCase
 
         $this->assertStringStartsWith('inline; filename="a_b_c.pdf";', $headers['Content-Disposition']);
     }
+
+    /**
+     * @return array<string, array{0: string|null, 1: array{0: int, 1: int}|false|null}>
+     */
+    public static function ranges(): array
+    {
+        return [
+            'no header' => [null, null],
+            'from an offset' => ['bytes=100-', [100, 999]],
+            'closed range' => ['bytes=0-99', [0, 99]],
+            'end past the file' => ['bytes=900-5000', [900, 999]],
+            'suffix' => ['bytes=-200', [800, 999]],
+            'suffix longer than the file' => ['bytes=-5000', [0, 999]],
+            'start past the file' => ['bytes=1000-', false],
+            'reversed' => ['bytes=50-10', false],
+            'several ranges' => ['bytes=0-1,5-6', null],
+            'other unit' => ['items=0-1', null],
+            'empty' => ['bytes=-', null],
+        ];
+    }
+
+    /**
+     * @param  array{0: int, 1: int}|false|null  $expected
+     */
+    #[DataProvider('ranges')]
+    public function test_range_requests_resolve_to_inclusive_byte_offsets(?string $header, array|false|null $expected): void
+    {
+        $this->assertSame($expected, FileServer::range($header, 1000));
+    }
 }

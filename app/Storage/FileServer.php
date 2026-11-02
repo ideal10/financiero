@@ -101,6 +101,7 @@ final class FileServer
             'Content-Disposition' => sprintf('%s; filename="%s"; filename*=UTF-8\'\'%s', $inline ? 'inline' : 'attachment', $asciiName, rawurlencode($name)),
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-cache',
+            'Accept-Ranges' => 'bytes',
         ];
 
         // Browsers' PDF viewers break inside a sandboxed document.
@@ -109,5 +110,31 @@ final class FileServer
         }
 
         return $headers;
+    }
+
+    /**
+     * The byte range a Range request header asks for, so video and audio
+     * can seek: [first, last] (inclusive), null to send the whole file (no
+     * header, or a form not supported such as several ranges), or false
+     * when the range lies outside the file (416).
+     *
+     * @return array{0: int, 1: int}|false|null
+     */
+    public static function range(?string $header, int $size): array|false|null
+    {
+        if ($header === null || ! preg_match('/^bytes=(\d*)-(\d*)$/', trim($header), $matches) || $matches[1].$matches[2] === '') {
+            return null;
+        }
+
+        if ($matches[1] === '') {
+            $length = min((int) $matches[2], $size);
+
+            return $length > 0 ? [$size - $length, $size - 1] : false;
+        }
+
+        $first = (int) $matches[1];
+        $last = $matches[2] === '' ? $size - 1 : min((int) $matches[2], $size - 1);
+
+        return $first < $size && $first <= $last ? [$first, $last] : false;
     }
 }
