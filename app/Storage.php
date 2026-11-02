@@ -141,6 +141,24 @@ final class Storage
     }
 
     /**
+     * A <script> defining the global JS helper storageUrl(zone, path,
+     * download), the client-side twin of Disk::url(), for links that JS or
+     * Vue templates build from a file name: storageUrl('uploads',
+     * 'informacion/proyectos/temp/' + name). Emit it once per page head.
+     */
+    public static function urlScript(): string
+    {
+        $endpoint = json_encode(self::endpoint(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+
+        return <<<HTML
+            <script>window.storageUrl = window.storageUrl || function (zone, path, download) {
+                var query = 'z=' + encodeURIComponent(zone) + '&p=' + encodeURIComponent(String(path).replace(/^(\.{0,2}\/)+/, ''));
+                return {$endpoint} + '?' + query + (download ? '&d=1' : '');
+            };</script>
+            HTML;
+    }
+
+    /**
      * Whether $tmp is a file PHP received as an upload in this request
      * (any readable file while faked).
      */

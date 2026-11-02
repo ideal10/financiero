@@ -103,4 +103,14 @@ final class StorageTest extends TestCase
     {
         $this->assertSame(dirname(__DIR__, 3).'/imagenes/escudo.jpg', Storage::repoPath('/imagenes/escudo.jpg'));
     }
+
+    public function test_the_js_url_helper_targets_the_same_endpoint(): void
+    {
+        $_SERVER['DOCUMENT_ROOT'] = dirname(dirname(__DIR__, 3));
+
+        $script = Storage::urlScript();
+
+        $this->assertStringStartsWith('<script>window.storageUrl = ', $script);
+        $this->assertStringContainsString(json_encode(Storage::endpoint(), JSON_UNESCAPED_SLASHES), $script);
+    }
 }
