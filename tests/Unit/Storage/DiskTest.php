@@ -194,6 +194,36 @@ final class DiskTest extends TestCase
         $this->uploads()->storeUpload($file, 'archivos', $name);
     }
 
+    /**
+     * @return array<string, array{0: callable(Disk): mixed}>
+     */
+    public static function executableWrites(): array
+    {
+        return [
+            'put' => [fn (Disk $disk) => $disk->put('archivos/x.php.csv', 'a')],
+            'writeStream' => [fn (Disk $disk) => $disk->writeStream('archivos/x.phtml', fopen('php://memory', 'rb'))],
+            'append' => [fn (Disk $disk) => $disk->append('archivos/.htaccess', 'a')],
+            'copy target' => [fn (Disk $disk) => $disk->copy('archivos/a.csv', 'archivos/a.php')],
+            'move target' => [fn (Disk $disk) => $disk->move('archivos/a.csv', 'archivos/a.phar')],
+        ];
+    }
+
+    /**
+     * @param  callable(Disk): mixed  $write
+     */
+    #[DataProvider('executableWrites')]
+    public function test_no_write_creates_an_executable_file_type(callable $write): void
+    {
+        $this->uploads()->put('archivos/a.csv', 'a');
+
+        try {
+            $write($this->uploads());
+            $this->fail('a write created an executable file type');
+        } catch (StorageException) {
+            $this->assertSame(['archivos/a.csv'], $this->uploads()->files('archivos'));
+        }
+    }
+
     public function test_local_path_points_at_the_file_on_local_disk(): void
     {
         Storage::forTenant(self::TENANT, Zone::Assets)->put('assets/img/logos/escudo02.jpg', 'logo');

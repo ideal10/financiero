@@ -54,6 +54,7 @@ final class Disk
     public function put(string $path, string $contents): string
     {
         return $this->run('write', $path, function (string $path) use ($contents): string {
+            LogicalPath::assertNotExecutable($path);
             $this->filesystem->write($path, $contents);
 
             return $path;
@@ -67,6 +68,7 @@ final class Disk
     public function writeStream(string $path, $stream): string
     {
         return $this->run('writeStream', $path, function (string $path) use ($stream): string {
+            LogicalPath::assertNotExecutable($path);
             $this->filesystem->writeStream($path, $stream);
 
             return $path;
@@ -82,6 +84,7 @@ final class Disk
     public function append(string $path, string $contents): string
     {
         return $this->run('append', $path, function (string $path) use ($contents): string {
+            LogicalPath::assertNotExecutable($path);
             if ($this->localRoot === null) {
                 $existing = $this->filesystem->fileExists($path) ? $this->filesystem->read($path) : '';
                 $this->filesystem->write($path, $existing.$contents);
@@ -108,6 +111,7 @@ final class Disk
     public function putLocalFile(string $localFile, string $path): string
     {
         return $this->run('putLocalFile', $path, function (string $path) use ($localFile): string {
+            LogicalPath::assertNotExecutable($path);
             $stream = @fopen($localFile, 'rb');
             if ($stream === false) {
                 throw StorageException::invalidPath($localFile, 'local file not readable');
@@ -196,12 +200,12 @@ final class Disk
 
     public function copy(string $from, string $to): void
     {
-        $this->run('copy', $from, fn (string $from) => $this->filesystem->copy($from, LogicalPath::normalize($to, $this->zone)));
+        $this->run('copy', $from, fn (string $from) => $this->filesystem->copy($from, self::writableTarget($to, $this->zone)));
     }
 
     public function move(string $from, string $to): void
     {
-        $this->run('move', $from, fn (string $from) => $this->filesystem->move($from, LogicalPath::normalize($to, $this->zone)));
+        $this->run('move', $from, fn (string $from) => $this->filesystem->move($from, self::writableTarget($to, $this->zone)));
     }
 
     public function size(string $path): int
@@ -370,6 +374,17 @@ final class Disk
     private function log(string $operation, string $path, string $message): void
     {
         error_log(sprintf('[storage] %s %s %s "%s": %s', $this->owner, $this->zone->value, $operation, addcslashes($path, "\0..\37\177"), $message));
+    }
+
+    /**
+     * $path normalized into $zone, refusing an executable file type.
+     */
+    private static function writableTarget(string $path, Zone $zone): string
+    {
+        $path = LogicalPath::normalize($path, $zone);
+        LogicalPath::assertNotExecutable($path);
+
+        return $path;
     }
 
     private static function uploadErrorMessage(int $error): string
