@@ -220,6 +220,7 @@ var app = new Vue({
         }
     },
     methods: {
+        storageUrl: (...args) => window.storageUrl(...args),
         calcularFechaFinal: function () {
             const mes = parseFloat(this.duracion);
             const dias = parseFloat(this.duracion_dias);

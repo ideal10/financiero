@@ -2,13 +2,9 @@
 1	Controladores/Presupuesto/Procesos/ActoAdministrativo.php
 3	Librerias/core/Helpers.php
 3	Rutas/parametrizacion.php
-1	Vistas/GestionHumana/Procesos/Contratos/ContratosLaborales/contratos-ver.php
-1	Vistas/GestionHumana/Procesos/Contratos/ContratosNovedades/novedad-ver.php
 1	Vistas/Parametrizacion/Presupuesto/FormatosFut/formatos-fut-menu.php
 2	acti-gestionactivos.php
 1	acti-recuperacionpdf.php
-2	activos_fijos/fichaTecnica/acti-fichaTecnicaActivo.js
-1	activos_fijos/reporte_activos/acti-fichaActivoFijo.js
 3	adm-addusuario.php
 8	adm-ayudasguardar.php
 11	adm-backups.php
@@ -29,7 +25,6 @@
 1	ccp-formatof16.php
 1	ccp-formatof16a.php
 10	ccp-informescgr.php
-18	ccp-registroContratoEditar.php
 10	ccp-reportescuipo.php
 20	ccp-reportescuipo2022.php
 12	ccp-reportescuipo2022b.php
@@ -274,9 +269,6 @@
 2	teso-exogena2276.php
 1	teso-exogena_2276excel.php
 1	teso-importapredialb.php
-4	teso-inscripcionIndustriaEditar.php
-1	teso-notificacion-embargo-buscar.php
-1	teso-notificacion-embargo-editar.php
 1	teso-pagonominaver-regrabarnn.php
 1	teso-pagoterceros-editar.php
 2	teso-pagoterceros-vigant.php
@@ -315,11 +307,7 @@
 2	teso-verexogena1009.php
 2	teso-verexogena2276.php
 2	test.php
-1	transporte/js/functions_registro_automotor.js
 1	vue/herramientas_mipg/publicaciones/mipg-historial_publicaciones.php
-1	vue/herramientas_mipg/tareas_ideal/responder/mipg-tereasIdealResponder.js
 1	vue/herramientas_mipg/tareas_ideal/responder/mipg-tereasIdealResponder.php
 1	vue/herramientas_mipg/ventanilla_unica/crear/mipg-ventanillaUnicaCrear.php
-1	vue/herramientas_mipg/ventanilla_unica/editar/mipg-ventanillaUnicaEditar.js
 1	vue/herramientas_mipg/ventanilla_unica/editar/mipg-ventanillaUnicaEditar.php
-1	vue/herramientas_mipg/ventanilla_unica/visualizar/mipg-ventanillaUnicaVisualizar.js

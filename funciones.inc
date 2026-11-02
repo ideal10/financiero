@@ -2988,6 +2988,8 @@
 	//FIN CARGA MENU DESPLEGABLE
 	//INICIO CARGA CUADRO DE TITULOS
 	function cuadro_titulos(){
+		// Every legacy page prints this inside <body> (titlepag() runs before <!DOCTYPE> on some), so it hosts storageUrl() for the page's scripts.
+		echo App\Storage::urlScript();
 		$url = request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$hora=time();
 		$linkbd = conectar_v7();
