@@ -122,20 +122,6 @@ date_default_timezone_set("America/Bogota");
 			location.href = "meci-insparticipacionbusca.php";
 		}
 	</script>
-	<?php
-	function eliminarDir()
-	{
-		$carpeta = "informacion/protocolos_eticos/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
-	?>
 </head>
 
 <body>
@@ -245,10 +231,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['bloqueo2'] = "disabled";
 					$_POST['bloqueo3'] = "disabled";
 					$_POST['bloqueo4'] = "";
-					$rutaad = "informacion/protocolos_eticos/temp/";
-					if (App\Storage::uploads()->directoryExists($rutaad)) {
-						eliminarDir();
-					}
+					App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/protocolos_eticos/temp"));
 					$sql4 = "SELECT * FROM meciprotocoloseticos WHERE id='" . $_POST['oculid'] . "'";
 					$row4 = ($legacyQueryResult = mysqli_query($linkbd, $sql4)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['protocolo'] = $row4[1];

@@ -569,9 +569,6 @@ date_default_timezone_set("America/Bogota");
 
 					if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
 						$rutaad = "informacion/proyectos/temp/";
-						if (App\Storage::uploads()->directoryExists($rutaad)) {
-							eliminarDir();
-						}
 						$nomarchivo = $_FILES['plantillaad']['name'];
 						$sqlr = "SELECT * FROM planproyectos WHERE archivo='" . $nomarchivo . "'";
 						$resp = mysqli_query($linkbd, $sqlr);

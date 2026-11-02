@@ -601,20 +601,6 @@ date_default_timezone_set("America/Bogota");
 				else{$val01="disabled";} */
 		return $val01;
 	}
-	function eliminarDir($carpeta)
-	{
-		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$carpeta2 = "informacion/gestion_contratos/" . $vigusu . "/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 
@@ -735,8 +721,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['botguardar'] = "1";
 			$ruta = "informacion/gestion_contratos/" . $vigusu . "/" . $_POST['nproceso'];
 
-			if (($vigusu != "") && ($_POST['nproceso'] != "") && App\Storage::uploads()->directoryExists($ruta)) {
-				eliminarDir($_POST['nproceso']);
+			$vigenciaCarpeta = basename((string) $vigusu);
+			$procesoCarpeta = basename((string) $_POST['nproceso']);
+			if (! in_array($vigenciaCarpeta, ['', '.', '..'], true) && ! in_array($procesoCarpeta, ['', '.', '..'], true)) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/gestion_contratos/$vigenciaCarpeta/$procesoCarpeta"));
 			}
 			$_POST['rutaad'] = $ruta . "/";
 			$_POST['oculto'] = "0";

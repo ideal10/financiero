@@ -91,18 +91,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/ayudas/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -139,10 +127,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if (@$_POST['oculto'] == "") {
 			$_POST['idayuda'] = $_GET['doc'];
-			$rutaad = "informacion/ayudas/temp/";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/ayudas/temp"));
 			$sqlr = "SELECT idmodulo,descripcion FROM adm_ayuda WHERE idayuda= '" . $_POST['idayuda'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;

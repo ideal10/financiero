@@ -93,18 +93,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/ayudas/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -155,10 +143,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if (@$_POST['oculto'] == "") {
 			$_POST['idayuda'] = selconsecutivo('adm_ayuda', 'idayuda');
-			$rutaad = "informacion/ayudas/temp/";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/ayudas/temp"));
 		}
 		?>
 		<table class="inicio ancho">

@@ -184,19 +184,6 @@ ini_set('display_errors', '1');
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir($carpeta)
-	{
-		$carpeta2 = "informacion/documentosradicados/temp/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 

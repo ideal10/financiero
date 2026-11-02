@@ -210,19 +210,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir($carpeta)
-	{
-		$carpeta2 = "informacion/documentosradicados/temp/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 
@@ -281,8 +268,9 @@ date_default_timezone_set("America/Bogota");
 			}
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
 			$ruta = "informacion/documentosradicados/temp/" . $_SESSION['usuario'];
-			if (App\Storage::uploads()->directoryExists($ruta)) {
-				eliminarDir($_SESSION['usuario']);
+			$usuarioCarpeta = basename((string) $_SESSION['usuario']);
+			if (! in_array($usuarioCarpeta, ['', '.', '..'], true)) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/documentosradicados/temp/$usuarioCarpeta"));
 			}
 			$_POST['rutaad'] = $ruta . "/";
 			$_POST['banmlg'] = 0;

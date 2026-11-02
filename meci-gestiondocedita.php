@@ -133,20 +133,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			document.form2.submit();
 		}
 	</script>
-	<?php
-	function eliminarDir()
-	{
-		$carpeta = "informacion/calidad_documental/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
-	?>
 </head>
 
 <body>
@@ -453,10 +439,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					}
 					//archivos
 					if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-						$rutaad = "informacion/calidad_documental/temp/";
-						if (App\Storage::uploads()->directoryExists($rutaad)) {
-							eliminarDir();
-						}
+						$rutaad = "informacion/calidad_documental/temp/"; // @storage-path
+						App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory($rutaad));
 						try {
 							$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
 						} catch (App\Storage\StorageException) {

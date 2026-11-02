@@ -259,9 +259,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir($carpeta)
-	{
-	}
 	?>
 </head>
 
@@ -340,9 +337,6 @@ date_default_timezone_set("America/Bogota");
 					$_POST[codbarras]=$_POST[nradicado];*/
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
 			$ruta = "informacion/documentosradicados/temp/RA/" . $_POST['nradicado'];
-			if (App\Storage::uploads()->directoryExists($ruta)) {
-				eliminarDir($_POST['nradicado']);
-			}
 			$_POST['rutaad'] = $ruta . "/";
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;

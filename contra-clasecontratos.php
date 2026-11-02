@@ -70,18 +70,6 @@ if (!checkPermisoLegacy("w", "contra-clasecontratosbusca.php")) {
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/plantillas_contratacion/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -202,10 +190,8 @@ if (!checkPermisoLegacy("w", "contra-clasecontratosbusca.php")) {
 			if (in_array($_FILES['plantillaad']['name'], $archad)) {
 				echo "<script>despliegamodalm('visible','2','Ya existe una Plantilla con este nombre');</script>";
 			} else {
-				$rutaad = "informacion/plantillas_contratacion/temp/";
-				if (App\Storage::uploads()->directoryExists($rutaad)) {
-					eliminarDir();
-				}
+				$rutaad = "informacion/plantillas_contratacion/temp/"; // @storage-path
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory($rutaad));
 				try {
 					$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
 				} catch (App\Storage\StorageException) {

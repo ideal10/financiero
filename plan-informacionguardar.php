@@ -91,19 +91,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -155,12 +142,9 @@ date_default_timezone_set("America/Bogota");
 		<img id="imagencm" src="imagenes/nofoto.jpg" style="height:260px; width:260px;  position: fixed; top: 160px; left: 820px; visibility: hidden;" />
 		<?php
 		if ($_POST['oculto'] == "") {
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
+			$usersave = basename((string) $_SESSION['cedulausu']);
 			$_POST['gradescr'] = "Escribe aquí la Información de interés";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 			echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
 			$_POST['ttle02'] = 15;
 			$_POST['ttle01'] = 15;

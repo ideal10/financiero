@@ -180,18 +180,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/marco_legal/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -332,10 +320,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['ocumlg'] == "") //marco legal
 		{
-			$rutaad = "informacion/marco_legal/temp/";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/marco_legal/temp"));
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
 				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {

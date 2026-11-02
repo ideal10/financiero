@@ -184,20 +184,6 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 	</script>
-	<?php
-	function eliminarDir($carpeta)
-	{
-		$carpeta2 = "informacion/documentosradicados/temp/responsables/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
-	?>
 </head>
 
 <body>
@@ -247,8 +233,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['resocul'] = "hidden";
 			$_POST['numrespon'] = "";
 			$ruta = "informacion/documentosradicados/temp/responsables/" . $_POST['tiprad'] . "/" . $_POST['oculres'];
-			if (App\Storage::uploads()->directoryExists($ruta)) {
-				eliminarDir($_POST['tiprad'] . "/" . $_POST['oculres']);
+			$tipoCarpeta = basename((string) $_POST['tiprad']);
+			$responsableCarpeta = basename((string) $_POST['oculres']);
+			if (! in_array($tipoCarpeta, ['', '.', '..'], true) && ! in_array($responsableCarpeta, ['', '.', '..'], true)) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/documentosradicados/temp/responsables/$tipoCarpeta/$responsableCarpeta"));
 			}
 			$_POST['rutaad'] = $ruta . "/";
 			$sqlr = "SELECT codigobarras,narchivosad,estado2 FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";

@@ -120,19 +120,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 

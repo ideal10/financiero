@@ -96,19 +96,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -165,11 +152,8 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == "") {
 			$_POST['codigo'] = $_GET['codigo'];
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			$usersave = basename((string) $_SESSION['cedulausu']);
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 			$sqlr = "SELECT * FROM infor_interes WHERE indices='$_POST[codigo]'";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {

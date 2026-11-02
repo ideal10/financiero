@@ -100,19 +100,6 @@ titlepag();
 	</script>
 	<?php
 
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 	<style>
 		[draggable] {
@@ -206,11 +193,8 @@ titlepag();
 		<?php
 		if ($_POST['oculto'] == "") {
 			$_POST['tabgroup1'] = 1;
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			if (App\Storage::uploads()->directoryExists($rutaad)) {
-				eliminarDir();
-			}
+			$usersave = basename((string) $_SESSION['cedulausu']);
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 		}
 		switch ($_POST['tabgroup1']) {
 			case 1:
