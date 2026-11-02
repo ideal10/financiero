@@ -1,4 +1,3 @@
-1	Controladores/General/TinymceImagenes.php
 7	Controladores/Parametrizacion/Presupuesto/FormatosFut.php
 1	Controladores/Presupuesto/Procesos/ActoAdministrativo.php
 2	Controladores/TransLiquidacionTramiteExport.php
@@ -66,10 +65,8 @@
 10	alertas.php
 1	almacen/controllers/informeMovimientosExportController.php
 4	assets/js/Parametrizacion/Presupuesto/formatos_fut.js
-2	assets/js/Presupuesto/Procesos/acto_administrativo.js
 1	balance.php
 1	balancepdf.php
-5	ccp-actualizaprogramatico.php
 1	ccp-buscacdppdf.php
 1	ccp-buscacdppdfpr.php
 1	ccp-buscacdppdfr.php
@@ -368,7 +365,6 @@
 2	presu-listadodisponibilidades.php
 2	presu-listadoregistros_det.php
 2	presu-origening.php
-1	presu-principal.php
 2	presu-recursos2.php
 11	presu-reportescgr.php
 1	presu-reportescgr1.php
@@ -518,7 +514,6 @@
 1	teso-pdfsinidentificar.php
 1	teso-pdfsinrecaja.php
 1	teso-pdftraslados.php
-1	teso-planos.php
 1	teso-plantillacobro.php
 1	teso-preliquidacionmasver.php
 1	teso-recibocaja-regrabar-auto.php
@@ -566,11 +561,9 @@
 1	tesoreria/ingresos/controllers/PagoTercerosVigantExportController.php
 1	tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php
 1	tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php
-2	tesoreria/legalizacion_comision/controllers/legalizacion_comision_controller.php
 1	tesoreria/legalizacion_comision/controllers/legalizacion_comision_export_controller.php
 1	tesoreria/reportes/controllers/ReporteEgresoExportController.php
 2	test.php
-1	trans-principal.php
 1	transporte/controllers/ActoImpuestoExportController.php
 1	transporte/controllers/DeclaracionImpuestoExportController.php
 1	transporte/controllers/IngresoInternoExportController.php

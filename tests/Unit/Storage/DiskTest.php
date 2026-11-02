@@ -244,6 +244,21 @@ final class DiskTest extends TestCase
         $this->assertSame('/file.php?z=uploads&p=archivos%2Fx.csv&d=1', $this->uploads()->url('archivos/x.csv', download: true));
     }
 
+    public function test_url_if_exists_links_stored_files_only(): void
+    {
+        $_SERVER['DOCUMENT_ROOT'] = dirname(__DIR__, 3);
+        $this->uploads()->put('assets/img/perfil_abc.png', 'png');
+
+        $this->assertSame('/file.php?z=uploads&p=assets%2Fimg%2Fperfil_abc.png', $this->uploads()->urlIfExists('assets/img/perfil_abc.png'));
+        $this->assertNull($this->uploads()->urlIfExists('assets/img/perfil_missing.png'));
+        $this->assertNull($this->uploads()->urlIfExists('assets/img/usuario_defecto.png'));
+        $this->assertNull($this->uploads()->urlIfExists('assets/img/perfil_../../.env'));
+
+        $private = Storage::forTenant(self::TENANT, Zone::Private);
+        $private->put('backups/dump.sql', 'sql');
+        $this->assertNull($private->urlIfExists('backups/dump.sql'));
+    }
+
     public function test_the_private_zone_has_no_urls(): void
     {
         $this->expectException(StorageException::class);

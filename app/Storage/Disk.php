@@ -327,6 +327,23 @@ final class Disk
     }
 
     /**
+     * url() of $path when it is a file stored in this zone, else null, with
+     * nothing logged: for names that are either a tenant upload or an image
+     * shipped with the app (assets/img/modulo_x.png, usuario_defecto.png),
+     * so the caller falls back to the shipped one.
+     */
+    public function urlIfExists(string $path, bool $download = false): ?string
+    {
+        try {
+            $path = LogicalPath::normalize($path, $this->zone);
+
+            return $this->zone->isServable() && $this->filesystem->fileExists($path) ? $this->url($path, $download) : null;
+        } catch (StorageException|FilesystemException) {
+            return null;
+        }
+    }
+
+    /**
      * Normalizes $path and runs $operation on it, turning any failure into
      * a logged StorageException.
      *

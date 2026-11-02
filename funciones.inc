@@ -3067,7 +3067,7 @@
 		
         $htmlBtn = '
             <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
-                <img class="img-contain border-rounded" src="'.$url."/assets/img/".$_SESSION['info']['foto'].'" height="40">
+                <img class="img-contain border-rounded" src="'.htmlspecialchars(App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['info']['foto']) ?? $url."/assets/img/".$_SESSION['info']['foto']).'" height="40">
             </div>
             <div class="d-none dropdown-content border border-radius bg-white">
                 <ul>
