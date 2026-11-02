@@ -10,6 +10,8 @@ use App\Storage\Zone;
 use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemAdapter;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+use League\Flysystem\Visibility;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -232,7 +234,14 @@ final class Storage
     private static function adapter(string $driver, string $root): FilesystemAdapter
     {
         return match ($driver) {
-            'local' => new LocalFilesystemAdapter($root, linkHandling: LocalFilesystemAdapter::SKIP_LINKS, lazyRootCreation: true),
+            // Directories default to 0700 in Flysystem: readable by the
+            // web server only when it wrote them, not after a CLI import.
+            'local' => new LocalFilesystemAdapter(
+                $root,
+                PortableVisibilityConverter::fromArray([], Visibility::PUBLIC),
+                linkHandling: LocalFilesystemAdapter::SKIP_LINKS,
+                lazyRootCreation: true,
+            ),
             's3' => throw new StorageException('STORAGE_DRIVER=s3 needs league/flysystem-aws-s3-v3, which is not installed yet.'),
             default => throw new StorageException("Unknown STORAGE_DRIVER: {$driver}"),
         };

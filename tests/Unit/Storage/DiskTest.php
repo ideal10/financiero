@@ -39,6 +39,14 @@ final class DiskTest extends TestCase
         $this->assertSame('pdf', $this->uploads()->get('informacion/extractos/02/e.pdf'));
     }
 
+    public function test_directories_are_readable_by_other_local_users(): void
+    {
+        $this->uploads()->put('informacion/extractos/02/e.pdf', 'pdf');
+
+        $this->assertSame('0755', substr(sprintf('%o', fileperms($this->root.'/'.self::TENANT.'/uploads/informacion/extractos')), -4));
+        $this->assertSame('0644', substr(sprintf('%o', fileperms($this->root.'/'.self::TENANT.'/uploads/informacion/extractos/02/e.pdf')), -4));
+    }
+
     public function test_tenants_do_not_see_each_others_files(): void
     {
         $this->uploads()->put('archivos/reporte.csv', 'a');
