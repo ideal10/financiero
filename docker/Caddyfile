@@ -31,6 +31,12 @@
 	@private path /.* */.* *.inc /logs/* /storage/*
 	error @private 404
 
+	# The legacy tenant data folders in the web root (single-tenant clones
+	# keep their files there): also served only through file.php. formatos/
+	# stays open for the shipped templates. Keep in sync with .htaccess.
+	@tenantdata path_regexp ^/((informacion|archivos|files|fotos|anexos|backups|archivosfacsp|almacen/archivos|assets/files|assets/img/(tinymce|logos|firmas))(/|$)|assets/img/(perfil_|modulo_[0-9a-f]{12}\.)|imagenes/(escudo|eng|firma|logo))
+	error @tenantdata 404
+
 	# Extensionless URLs: /foo -> /foo.php, and AMS's /api/foo -> /api/foo.php.
 	@extensionless {
 		path_regexp ^/(api/)?[^/]+$
