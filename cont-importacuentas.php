@@ -164,10 +164,11 @@ date_default_timezone_set("America/Bogota");
 				$subio = '';
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 					$archivo = $_FILES['archivotexto']['name'];
-					$archivoF = "./archivos/$archivo";
-					if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
-						//echo "El archivo se subio correctamente";
+					try {
+						$archivoF = App\Storage::uploads()->localPath(App\Storage::uploads()->storeUpload($_FILES['archivotexto'], 'archivos', overwrite: true));
 						$subio = 1;
+					} catch (App\Storage\StorageException) {
+						$archivo = '';
 					}
 				}
 				//$contenido = fopen($fich,"r+");

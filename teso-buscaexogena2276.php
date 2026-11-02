@@ -47,11 +47,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function archivocsv() {
-			document.form2.action = "archivos/<?php echo $_SESSION['usuario']; ?>-reporterecaudos.csv";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
-			document.form2.action = "";
-			document.form2.target = "";
+			window.open(<?php echo json_encode(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv", download: true)); ?>, '_blank');
 		}
 	</script>
 	<?php
@@ -195,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv";
-			$Descriptor1 = fopen($namearch, "w+");
+			$Descriptor1 = fopen('php://temp', 'w+');
 			$lista = ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'];
 			fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			while ($row1 = ($resp1 ? mysqli_fetch_row($resp1) : null)) {
@@ -204,6 +200,7 @@ date_default_timezone_set("America/Bogota");
 				$lista = [$row1[0], $row1[6], $row1[2], $row1[4], $ntercero, number_format((float) ($row1[5] ?? 0), 2, ",", ""), $row1[7]];
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
+			App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 			fclose($Descriptor1);
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";

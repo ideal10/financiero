@@ -261,8 +261,6 @@ date_default_timezone_set("America/Bogota");
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//continuar**** creacion balance de prueba
-				//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
-				//$Descriptor1 = fopen($namearch,"w+");
 				//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				echo "<table class='inicio' ><tr><td colspan='6' class='titulos'>Balance de Prueba</td></tr>";
 				echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final</td></tr>";
@@ -410,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['tcredito'] = 0;
 				$_POST['tsaldofinal'] = 0;
 				$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
-				$Descriptor1 = fopen($namearch, "w+");
+				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				$co = 'zebra1';
 				$co2 = 'zebra2';
@@ -451,6 +449,7 @@ date_default_timezone_set("America/Bogota");
 					$co2 = $aux;
 					$i = 1 + $i;
 				}
+				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 				fclose($Descriptor1);
 				echo "
 					<tr class='$co'>

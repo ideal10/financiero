@@ -185,7 +185,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 	}
     $nombreCSV = $_SESSION['usuario'] . "_tercerocuenta_" . time() . ".csv";
     $namearch = "archivos/" . $nombreCSV;
-    $rutaCSV = $namearch;
+    $rutaCSV = App\Storage::uploads()->url($namearch, download: true);
 	?>
 
 	<span id="todastablas2"></span>
@@ -205,7 +205,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel" /></a>
-				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"; ?>" download = "<?php echo "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+				<a href="<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv", download: true)); ?>" download = "<?php echo htmlspecialchars($_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"); ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 				<a href="cont-auxiliarescontabilidad.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td> -->
 		</tr>
@@ -230,7 +230,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
                 <path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z" />
             </svg>
 		</button>
-		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="cargarcsv('<?php echo $rutaCSV; ?>')">
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="cargarcsv('<?php echo htmlspecialchars($rutaCSV); ?>')">
 			<span>Exportar csv</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z" />
@@ -413,10 +413,9 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 							<td class='titulos2'>Credito</td>
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
-				//$namearch = "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv";
                 
                 //$_SESSION['csv_actual'] = $nombreCSV;
-				$Descriptor1 = fopen($namearch, "w+");
+				$Descriptor1 = fopen('php://temp', 'w+');
 				$lista = ['FECHA', 'TIPO COMP', 'No COMP', 'CC', 'CUENTA', 'NOM CUENTA', 'TERCERO', 'DETALLE', 'SALDO ANT', 'DEBITO', 'CREDITO', 'SALDO'];
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				$sqlr = "SELECT distinct * FROM comprobante_cab, comprobante_det WHERE comprobante_det.tercero LIKE '%$_POST[tercero]%' and  comprobante_cab.fecha between 	'" . $_POST['fecha'] . "' and '" . $_POST['fecha2'] . "' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]'  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' AND comprobante_det.centrocosto like '%$_POST[cc]%' GROUP BY comprobante_det.id_det order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
@@ -488,6 +487,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					$lista = [$row[3], $row2[1], $row[1], $row[14], $row[12], $nc, $nt, $row[15], number_format((float) ($saldant ?? 0), 2, ",", ""), number_format((float) ($row[17] ?? 0), 2, ",", ""), number_format((float) ($row[18] ?? 0), 2, ",", ""), number_format((float) ($ns ?? 0), 2, ",", "")];
 					fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				}
+				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 				fclose($Descriptor1);
 				$ns = $compinicial + $sumad - $sumac;
 				echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='totiniciales' value='$compinicial'>$" . number_format((float) ($compinicial ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format((float) ($ns ?? 0), 2) . "</td></tr>";

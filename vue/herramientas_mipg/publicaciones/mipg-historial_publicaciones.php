@@ -28,18 +28,13 @@
 			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
-				$archivo = "../../../informacion/archivos/".$request[$i]['texnombre'];
-				if (file_exists($archivo)) {
-					$handle = fopen($archivo, 'r');
-					if ($handle) {
-						$contenido = fread($handle, 500);
-						fclose($handle);
-						$request[$i]['descripcion'] = $contenido;
-					} else {
-						$request[$i]['descripcion'] = 'No se pudo abrir el archivo';
-					}
-				} else {
-					$request[$i]['descripcion'] = 'Archivo no encontrado';
+				$archivo = "informacion/archivos/".basename((string) $request[$i]['texnombre']);
+				try {
+					$request[$i]['descripcion'] = App\Storage::uploads()->exists($archivo)
+						? substr(App\Storage::uploads()->get($archivo), 0, 500)
+						: 'Archivo no encontrado';
+				} catch (App\Storage\StorageException) {
+					$request[$i]['descripcion'] = 'No se pudo abrir el archivo';
 				}
 			}
 			return $request;

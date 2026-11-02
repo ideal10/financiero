@@ -33,20 +33,10 @@
             $request['titulos'] = strtoupper($request['titulos']);
             $request['imgnombre'] = $request['imgnombre'] ? "informacion/imagenes/".$request['imgnombre'] : "";
             $request['imgnombre'] = URL."/".$request['imgnombre'];
-            $txtarchivo = URL."/informacion/archivos/".$request['texnombre'];
-
             try {
-                $ar = fopen($txtarchivo, "r");
-                if (!$ar) {
-                    throw new Exception("");
-                }
-
-                while (!feof($ar)) {
-                    $linea = fgets($ar);
-                    $request['contenido'] .= str_replace('<br />', '', nl2br($linea));
-                }
-                fclose($ar);
-            } catch (Exception) {
+                $texto = App\Storage::uploads()->get("informacion/archivos/".basename((string) $request['texnombre']));
+                $request['contenido'] = str_replace('<br />', '', nl2br($texto));
+            } catch (App\Storage\StorageException) {
                 $request['contenido'] = "No se pudo abrir el archivo";
             }
             return $request;

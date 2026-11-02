@@ -128,7 +128,7 @@ $linkbd->set_charset("utf8");
             $ntr = ($resp ? mysqli_num_rows($resp) : 0);
             $con = 1;
             $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
-            $Descriptor1 = fopen($namearch, "w+");
+            $Descriptor1 = fopen('php://temp', 'w+');
             fputs($Descriptor1, "No RP;FECHA;Detalle;VALOR\r\n");
             echo "<table class='inicio' align='center' >
                             <tr>
@@ -162,6 +162,8 @@ $linkbd->set_charset("utf8");
                 $iter = $iter2;
                 $iter2 = $aux;
             }
+            App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+            fclose($Descriptor1);
             echo "</table>";
         }
         ?>

@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 					<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
 				</svg>
 			</button>
-			<button type="button" onClick="location.href='<?php echo "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv"; ?>'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+			<button type="button" onClick="location.href='<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv", download: true)); ?>'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Exportar CSV</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
@@ -285,8 +285,8 @@ date_default_timezone_set("America/Bogota");
 			$con = 1;
 			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv";
 			$namearch2 = "archivos/fmt1001_" . $_POST['vigencias'] . ".csv";
-			$Descriptor1 = fopen($namearch, "w+");
-			$Descriptor2 = fopen($namearch2, "w+");
+			$Descriptor1 = fopen('php://temp', 'w+');
+			$Descriptor2 = fopen('php://temp', 'w+');
 			fputs($Descriptor1, "CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 			//fputs($Descriptor2,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 			fputs($Descriptor2, "Concepto;Tipo de documento;N�mero identificaci�n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Raz�n social informado;Direcci�n;C�digo dpto;C�digo mcp;Pa�s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenci�n en la fuente practicada en renta;Retenci�n en la fuente asumida en renta;Retenci�n en la fuente practicada IVA r�gimen com�n;Retenci�n en la fuente asumida  IVA r�gimen simplificado;Retenci�n en la fuente practicada IVA no domiciliados;Retenci�n en la fuente practicadas CREE;Retenci�n en la fuente asumidas CREE\r\n");
@@ -331,6 +331,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
+			App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 			fclose($Descriptor1);
 			echo "</table>";
 			if ($_POST['oculto'] == 2 || $_POST['oculto'] == 3) {
@@ -365,6 +366,10 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					echo "<script>despliegamodalm('visible','2','Ya Se ha almacenado un documento con ese consecutivo');</script>";
 				}
+			}
+			if (isset($Descriptor2)) {
+				App\Storage::uploads()->writeStream($namearch2, $Descriptor2);
+				fclose($Descriptor2);
 			}
 			?>
 			<div id="bgventanamodal2">

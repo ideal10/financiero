@@ -89,7 +89,8 @@
 	$objWorksheet->fromArray(["FECHA","TIPO COMP","No COMP","CC","CUENTA","CONCEPTO","TERCERO","NOMBRE TERCERO","SALDO INICIAL","DEBITOS","CREDITOS","SALDO"],NULL,'A3');
 	$cont=3;
 	$namearch="archivos/".$_SESSION['usuario']."tercerocuenta$_POST[nivel].csv";
-	if (($gestor = fopen($namearch, "r")) !== FALSE) 
+	$gestor = App\Storage::uploads()->exists($namearch) ? App\Storage::uploads()->readStream($namearch) : FALSE;
+	if ($gestor !== FALSE)
 	{
     	while (($datos = fgetcsv($gestor, 1000, ";", escape: '\\')) !== FALSE) 
 		{

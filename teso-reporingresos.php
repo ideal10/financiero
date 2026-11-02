@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
 				</svg>
 			</button>
-			<button type="button" onclick="var a=document.createElement('a');a.href='<?php echo "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv"; ?>';a.download='<?php echo "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv"; ?>';document.body.appendChild(a);a.click();a.remove()" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="var a=document.createElement('a');a.href='<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv", download: true)); ?>';a.download='<?php echo htmlspecialchars($_SESSION['usuario'] . "-reporteingresos.csv"); ?>';document.body.appendChild(a);a.click();a.remove()" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Exportar CSV</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
-				$Descriptor1 = fopen($namearch, "w+");
+				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "RECIBO;LIQUIDACION;INGRESOS;NOMB. INGRESO;CONCEPTO;USUARIO;FECHA;VALOR;TIPO;ESTADO\r\n");
 				echo "
 						<table class='inicio' align='center' >
@@ -355,6 +355,8 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = $aux;
 					fputs($Descriptor1, $row[0] . ";" . $row[4] . ";" . $ingresos['codigo'] . ";" . $ingresos['nombre'] . ";" . $row[11] . ";" . $row[12] . ";" . $row[2] . ";" . number_format((float) ($row[8] ?? 0), 2, ",", "") . ";INGRESOS PROPIOS;" . strtoupper($row[9]) . "\r\n");
 				}
+				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+				fclose($Descriptor1);
 				echo "
 						</table>
 						<input type='hidden' name='lista_recibos' value='" . serialize($listaRecibos) . "'/>
