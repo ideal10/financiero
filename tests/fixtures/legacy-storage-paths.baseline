@@ -1,7 +1,7 @@
 7	Controladores/Parametrizacion/Presupuesto/FormatosFut.php
 1	Controladores/Presupuesto/Procesos/ActoAdministrativo.php
 2	Controladores/TransLiquidacionTramiteExport.php
-5	Librerias/core/Helpers.php
+4	Librerias/core/Helpers.php
 3	Rutas/parametrizacion.php
 1	Vistas/Administracion/Reportes/auditoria-pdf.php
 1	Vistas/Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf.php
@@ -59,7 +59,7 @@
 11	adm-backups.php
 4	adm-inmenus.php
 8	adm-interfaz.php
-3	adm-restore.php
+2	adm-restore.php
 2	adm-verusuario.php
 8	adm_ayudaseditar.php
 10	alertas.php

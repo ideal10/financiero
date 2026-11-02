@@ -1444,7 +1444,6 @@
     ], 'facturacion'); ; */
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
-		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
         $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
 
 		$timestamp = date('Y-m-d H:i:s');
