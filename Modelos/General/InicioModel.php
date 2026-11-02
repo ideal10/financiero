@@ -31,8 +31,7 @@
             $request = $this->select($sql);
             $request['contenido'] ="";
             $request['titulos'] = strtoupper($request['titulos']);
-            $request['imgnombre'] = $request['imgnombre'] ? "informacion/imagenes/".$request['imgnombre'] : "";
-            $request['imgnombre'] = URL."/".$request['imgnombre'];
+            $request['imgnombre'] = $request['imgnombre'] ? App\Storage::uploads()->url("informacion/imagenes/".basename((string) $request['imgnombre'])) : "";
             try {
                 $texto = App\Storage::uploads()->get("informacion/archivos/".basename((string) $request['texnombre']));
                 $request['contenido'] = str_replace('<br />', '', nl2br($texto));

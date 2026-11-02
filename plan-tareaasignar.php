@@ -281,13 +281,9 @@ date_default_timezone_set("America/Bogota");
 			}
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
 			$ruta = "informacion/documentosradicados/temp/" . $_SESSION['usuario'];
-			if (!file_exists($ruta)) {
-				mkdir($ruta);
-			} //Se ha creado el directorio en la ruta
-			else {
+			if (App\Storage::uploads()->directoryExists($ruta)) {
 				eliminarDir($_SESSION['usuario']);
-				mkdir($ruta);
-			} // "ya existe el directorio en la ruta ";
+			}
 			$_POST['rutaad'] = $ruta . "/";
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;
@@ -368,8 +364,7 @@ date_default_timezone_set("America/Bogota");
 		//******Eliminar Archivo de la Lista*****************************************
 		if (@$_POST['iddelad'] != '') {
 			$posi = $_POST['iddelad'];
-			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
-			unlink($archivodell);
+			App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/" . basename($_POST['nomarchivo'][$posi])));
 			unset($_POST['nomarchivo'][$posi]);
 			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
@@ -655,8 +650,12 @@ date_default_timezone_set("America/Bogota");
 		}
 		//archivos
 		if (@is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], "informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/", overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 		}
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
@@ -692,7 +691,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//guarda Los archivos y crear .zip***********************************************************************
 			if ($yconta > 0) {
-				zipplan::zipcrear($_POST['rutaad'], $_POST['codbarras'], $_POST['nomarchivo'], 'TR');
+				zipplan::zipcrear(basename($_SESSION['usuario']), $_POST['codbarras'], $_POST['nomarchivo'], 'TR');
 				for ($y = 0; $y < $yconta; $y++) {
 					$numid = selconsecutivo('planacarchivosad', 'idarchivoad');
 					$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo,tipot) VALUES ('$numid','" . $_POST['nradicadot'] . "','" . $_POST['nomarchivo'][$y] . "','TR')";

@@ -306,11 +306,8 @@ titlepag();
 			}
 			$usersave = $_SESSION['cedulausu'];
 			$rutaad = "informacion/temp/us$usersave/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
+			if (App\Storage::uploads()->directoryExists($rutaad)) {
 				eliminarDir();
-				mkdir($rutaad);
 			}
 			$_POST['imaini1'] = "0";
 
@@ -437,7 +434,7 @@ titlepag();
 			//function cargar_imagen
 			function preloader() {
 				if (document.getElementById) {
-					document.getElementById('imagencm1').src = document.getElementById('dirimag1').value + "?=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm1').src = document.getElementById('dirimag1').value + (document.getElementById('dirimag1').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
 				}
 			}
 
@@ -458,19 +455,20 @@ titlepag();
 		</script>
 		<?php
 		if (is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen1']['name'];
 			$tipo = $_FILES['adnimagen1']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen1']['tmp_name'], $destino)) {
+			try {
+				$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen1'], "informacion/temp/us$usersave/", overwrite: true);
+				$archivo = basename($destino);
+				$destino = App\Storage::uploads()->url($destino);
 				echo "
 						<script>
-							document.getElementById('nimagen1').value='" . $_FILES['adnimagen1']['name'] . "';
+							document.getElementById('nimagen1').value='$archivo';
 							document.getElementById('dirimag1').value='$destino';
 							document.getElementById('dirimag1').scr='$destino';
 							document.getElementById('imaini1').value='2';
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen1').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -489,7 +487,12 @@ titlepag();
 			if ($_POST['imaini1'] == "2" && $_POST['nimagen1'] != "") {
 				$camarchi1 = "articulo_" . $camarchi1;
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/$_POST[nimagen1]";
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']);
+				try {
+					$temarchivo = App\Storage::uploads()->localPath($temarchivo);
+				} catch (App\Storage\StorageException) {
+					$temarchivo = '';
+				}
 				copy($temarchivo, "imagenes/" . $camarchi1);
 				echo "<script>document.getElementById('imaini1').value='0';</script>";
 			}

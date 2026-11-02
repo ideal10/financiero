@@ -246,11 +246,8 @@ date_default_timezone_set("America/Bogota");
 					$_POST['bloqueo3'] = "disabled";
 					$_POST['bloqueo4'] = "";
 					$rutaad = "informacion/protocolos_eticos/temp/";
-					if (!file_exists($rutaad)) {
-						mkdir($rutaad);
-					} else {
+					if (App\Storage::uploads()->directoryExists($rutaad)) {
 						eliminarDir();
-						mkdir($rutaad);
 					}
 					$sql4 = "SELECT * FROM meciprotocoloseticos WHERE id='" . $_POST['oculid'] . "'";
 					$row4 = ($legacyQueryResult = mysqli_query($linkbd, $sql4)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
@@ -524,10 +521,14 @@ date_default_timezone_set("America/Bogota");
 		//archivos
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
 			$rutaad = "informacion/protocolos_eticos/temp/";
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
 		?><script>
-				document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+				document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 			</script><?php
-						copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 						$_POST['banarc'] = "1";
 					}
 					//********guardar
@@ -553,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 								$sqln = "UPDATE meciprotocoloseticos SET idclase='" . $_POST['protocolo'] . "',fechaprotocolo='" . $_POST['fecmls'] . "',descripcion='" . $_POST['desmar'] . "',adjunto='" . $_POST['nomarch'] . "'  WHERE id='" . $_POST['oculid'] . "'";
 								mysqli_query($linkbd, $sqln, $linkbd);
 								if ($_POST['banarc'] == "1") {
-									copy("informacion/protocolos_eticos/temp/" . $_POST['maradj'][$x], ("informacion/protocolos_eticos/" . $_POST['maradj'][$x]));
+									App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/protocolos_eticos/temp/" . basename($_POST['maradj'][$x]), "informacion/protocolos_eticos/" . basename($_POST['maradj'][$x])));
 								}
 								$clamensaje = "Se Modifico con Exito el Documento de Protocolo Etico";
 								break;

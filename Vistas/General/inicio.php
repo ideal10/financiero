@@ -107,7 +107,7 @@
                             $titulo = ucfirst(strtolower($publicacion['titulos']));
                             $fecha = $publicacion['fecha_inicio'];
                             $fecha = date_format(date_create($fecha),"d/m/Y");
-                            $imgUrl = URL."/informacion/imagenes/".$publicacion['imgnombre'];
+                            $imgUrl = App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']));
                             $url = "plan-mostrainformacion.php?idinfo=".$publicacion['indices'];
                             $html='
                             <li class="d-flex align-items-center gap-2">

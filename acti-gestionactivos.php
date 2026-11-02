@@ -1205,21 +1205,27 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				if (is_uploaded_file($_FILES['plantillaadest']['tmp_name'])) {
 					$rutaad = "informacion/proyectos/temp/";
-					$nomarchivo = $_FILES['plantillaadest']['name'];
+					try {
+						$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaadest'], $rutaad, overwrite: true));
+					} catch (App\Storage\StorageException) {
+						$nomarchivo = '';
+					}
 				?><script>
-						document.getElementById('foto').value = '<?php echo $_FILES['plantillaadest']['name']; ?>';
-						document.getElementById('patharchivoest').value = '<?php echo $_FILES['plantillaadest']['name']; ?>';
+						document.getElementById('foto').value = <?php echo json_encode($nomarchivo); ?>;
+						document.getElementById('patharchivoest').value = <?php echo json_encode($nomarchivo); ?>;
 					</script><?php
-								copy($_FILES['plantillaadest']['tmp_name'], $rutaad . $_FILES['plantillaadest']['name']);
 							}
 							if (is_uploaded_file($_FILES['plantillaadsec']['tmp_name'])) {
 								$rutaad = "informacion/proyectos/temp/";
-								$nomarchivo = $_FILES['plantillaadsec']['name'];
+								try {
+									$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaadsec'], $rutaad, overwrite: true));
+								} catch (App\Storage\StorageException) {
+									$nomarchivo = '';
+								}
 								?><script>
-						document.getElementById('ficha').value = '<?php echo $_FILES['plantillaadsec']['name']; ?>';
-						document.getElementById('patharchivosec').value = '<?php echo $_FILES['plantillaadsec']['name']; ?>';
+						document.getElementById('ficha').value = <?php echo json_encode($nomarchivo); ?>;
+						document.getElementById('patharchivosec').value = <?php echo json_encode($nomarchivo); ?>;
 					</script><?php
-								copy($_FILES['plantillaadsec']['tmp_name'], $rutaad . $_FILES['plantillaadsec']['name']);
 							}
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';

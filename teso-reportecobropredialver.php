@@ -546,7 +546,7 @@ date_default_timezone_set("America/Bogota");
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
 					for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
-						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
+						$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['patharchivos'][$x])));
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
                                     <input type='hidden' name='rutarchivos[]' value='" . $_POST['rutarchivos'][$x] . "'/>
@@ -569,35 +569,39 @@ date_default_timezone_set("America/Bogota");
 
 					if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
 						$rutaad = "informacion/proyectos/temp/";
-						if (!file_exists($rutaad)) {
-							mkdir($rutaad);
-						} else {
+						if (App\Storage::uploads()->directoryExists($rutaad)) {
 							eliminarDir();
-							mkdir($rutaad);
 						}
 						$nomarchivo = $_FILES['plantillaad']['name'];
 						$sqlr = "SELECT * FROM planproyectos WHERE archivo='" . $nomarchivo . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
 						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						if ($ntr == 0) {
+							try {
+								$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+							} catch (App\Storage\StorageException) {
+								$archivoSubido = '';
+							}
 					?><script>
-								document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
-								document.getElementById('nomarchadj').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+								document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
+								document.getElementById('nomarchadj').value = '<?php echo $archivoSubido; ?>';
 							</script><?php
-										copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 									} else { ?><script>
 								despliegamodalm('visible', 3, 'Ya se ingres\xf3 un Archivo con el nombre ' + '<?php echo $nomarchivo; ?>');
 							</script><?php }
 								}
 								if (is_uploaded_file($_FILES['plantillaad1']['tmp_name'])) {
 									$rutaad = "informacion/proyectos/temp/";
-									$nomarchivo = $_FILES['plantillaad1']['name'];
+									try {
+										$nomarchivo = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad1'], $rutaad, overwrite: true));
+									} catch (App\Storage\StorageException) {
+										$nomarchivo = '';
+									}
 										?><script>
-							document.getElementById('rutarchivo').value = '<?php echo $_FILES['plantillaad1']['name']; ?>';
+							document.getElementById('rutarchivo').value = '<?php echo $nomarchivo; ?>';
 							document.getElementById('tamarchivo').value = '<?php echo $_FILES['plantillaad1']['size']; ?>';
-							document.getElementById('patharchivo').value = '<?php echo $_FILES['plantillaad1']['name']; ?>';
+							document.getElementById('patharchivo').value = '<?php echo $nomarchivo; ?>';
 						</script><?php
-									copy($_FILES['plantillaad1']['tmp_name'], $rutaad . $_FILES['plantillaad1']['name']);
 								}
 									?>
 				</div>

@@ -158,11 +158,8 @@ date_default_timezone_set("America/Bogota");
 			$usersave = $_SESSION['cedulausu'];
 			$rutaad = "informacion/temp/us$usersave/";
 			$_POST['gradescr'] = "Escribe aquí la Información de interés";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
+			if (App\Storage::uploads()->directoryExists($rutaad)) {
 				eliminarDir();
-				mkdir($rutaad);
 			}
 			echo "<script>document.getElementById('dirimag').value='imagenes/nofoto.jpg';</script>";
 			$_POST['ttle02'] = 15;
@@ -349,35 +346,35 @@ date_default_timezone_set("America/Bogota");
 		</script>
 		<?php
 		if (is_uploaded_file($_FILES['adjuntom']['tmp_name'])) {
-			$archivo = $_FILES['adjuntom']['name'];
 			$tipo = $_FILES['adjuntom']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adjuntom']['tmp_name'], $destino)) {
+			try {
+				$archivo = basename(App\Storage::uploads()->storeUpload($_FILES['adjuntom'], "informacion/temp/us$usersave/", overwrite: true));
 				echo "
 						<script>
-							document.getElementById('nomarch').value='" . $_FILES['adjuntom']['name'] . "';
+							document.getElementById('nomarch').value='$archivo';
 							despliegamodalm('visible','3','Archivo Adjunto Cargado Con �xito');
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nomarch').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
 		}
 		if (is_uploaded_file($_FILES['adnimagen']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen']['name'];
 			$tipo = $_FILES['adnimagen']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen']['tmp_name'], $destino)) {
+			try {
+				$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen'], "informacion/temp/us$usersave/", overwrite: true);
+				$archivo = basename($destino);
+				$destino = App\Storage::uploads()->url($destino);
 				echo "
 						<script>
-							document.getElementById('nimagen').value='" . $_FILES['adnimagen']['name'] . "';
+							document.getElementById('nimagen').value='$archivo';
 							document.getElementById('dirimag').value='$destino';
 							document.getElementById('dirimag').scr='$destino';
 							despliegamodalm('visible','3','Imagen Cargada Con Exito');
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -387,27 +384,17 @@ date_default_timezone_set("America/Bogota");
 			$usersave = $_SESSION['cedulausu'];
 			//almacenar en el servidor archivo
 			if ($_POST['nomarch'] != "") {
-				$adnombre = $_POST['nomarch'];
-				$temarchivo = "informacion/temp/us$usersave/$adnombre";
-				copy($temarchivo, "informacion/adjuntos/$adnombre");
+				$adnombre = basename($_POST['nomarch']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/temp/us$usersave/$adnombre", "informacion/adjuntos/$adnombre"));
 			}
 			//almacenar en el servidor imagen
 			if ($_POST['nimagen'] != "") {
-				$adnombre = $_POST['nimagen'];
-				$temarchivo = "informacion/temp/us$usersave/$adnombre";
-				$destino = "informacion/imagenes/$adnombre";
-				// Verificar si la carpeta 'informacion/imagenes' existe, si no, crearla
-				if (!file_exists('informacion/imagenes')) {
-					mkdir('informacion/imagenes', 0777, true);
-				}
-				copy($temarchivo, $destino);
+				$adnombre = basename($_POST['nimagen']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/temp/us$usersave/$adnombre", "informacion/imagenes/$adnombre"));
 			}
 			//archivar
 			$texnombre = "archivo$codigo.txt";
-			$ar = fopen("informacion/archivos/$texnombre", "w") or die("Problemas en la creacion");
-			fputs($ar, $_REQUEST['gradescr']);
-			fputs($ar, "\n");
-			fclose($ar);
+			App\Storage::attempt(fn () => App\Storage::uploads()->put("informacion/archivos/$texnombre", $_REQUEST['gradescr'] . "\n")) or die("Problemas en la creacion");
 
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'], $fecha);
 			$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";

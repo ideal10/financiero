@@ -71,7 +71,7 @@
 				$contad=0;
 				$ames=$_POST['mes']+1;
 				$namearch="informacion/temp/mejoras_publicadas.csv";
-				$Descriptor1 = fopen($namearch,"w+"); 
+				$Descriptor1 = fopen('php://temp', 'w+'); 
 				$crit1=" AND (cld.fechaprov >= '".$_POST['ano']."-".$ames."-01' AND cld.fechaprov <= '".$_POST['ano']."-".$ames."-31' ) ";
 				//sacar el consecutivo 
 				$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.estado='S' ".$crit1." ORDER BY cgd.proceso, cgd.id";
@@ -113,7 +113,7 @@
 					$res2=mysqli_query($linkbd,$sqlr2);
 					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$politicas=$row2[0];
-					$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+					$bdescargar='<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 					$contad++;
 					if($politicas==""){$nombredel=strtoupper($procesos)."\\n".strtoupper($documentos);}
 					else{$nombredel=strtoupper($procesos)."\\n".strtoupper($politicas);}
@@ -136,6 +136,7 @@
 					$iter2=$aux;
 				}
 				echo"</table>";
+				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 				fclose($Descriptor1);
 			}
 	?></div>

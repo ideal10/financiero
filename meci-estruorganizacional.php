@@ -333,11 +333,8 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocumlg'] == "") //marco legal
 		{
 			$rutaad = "informacion/marco_legal/temp/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
+			if (App\Storage::uploads()->directoryExists($rutaad)) {
 				eliminarDir();
-				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
 				$xx = count((array) $_POST['marcla']);
@@ -693,10 +690,14 @@ date_default_timezone_set("America/Bogota");
 					despliegamodalm('visible', '2', 'Ya existe un Documento en el Marco Legal con este nombre');
 				</script><?php } else {
 							$rutaad = "informacion/marco_legal/temp/";
+							try {
+								$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+							} catch (App\Storage\StorageException) {
+								$archivoSubido = '';
+							}
 							?><script>
-					document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+					document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 				</script><?php
-							copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 						}
 					}
 					if ($_POST['oculto'] == "1") //********guardar
@@ -760,7 +761,7 @@ date_default_timezone_set("America/Bogota");
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciestructuraorg_marcolegal (id,id_det,idnormativa,fechanorma,descripcion,adjunto,estado,idcatenormativa) VALUES ('$numidml','','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S','" . $_POST['marcate'][$x] . "')";
 									mysqli_query($linkbd, $sqlmlg);
-									copy("informacion/marco_legal/temp/" . $_POST['maradj'][$x], ("informacion/marco_legal/" . $_POST['maradj'][$x]));
+									App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/marco_legal/temp/" . basename($_POST['maradj'][$x]), "informacion/marco_legal/" . basename($_POST['maradj'][$x])));
 								}
 								break;
 							case 5:

@@ -258,7 +258,8 @@ $altura = $_GET['altura'];
 				echo $sqlr;
 				echo "error " . mysqli_error($linkbd);
 			} else {
-				copy("informacion/plantillas_contratacion/temp/$_POST[nomarch]", ("informacion/plantillas_contratacion/$_POST[nomarch]"));
+				$nomarch = basename($_POST['nomarch']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/plantillas_contratacion/temp/$nomarch", "informacion/plantillas_contratacion/$nomarch"));
 				echo "<script>document.form2.nombre.focus();</script>";
 				echo "<script>despliegamodalm('visible','3','Se Modifico la Clase de Contrato con Exito');</script>";
 			}
@@ -274,14 +275,15 @@ $altura = $_GET['altura'];
 				echo "<script>despliegamodalm('visible','2','Ya existe una Plantilla con este nombre');</script>";
 			} else {
 				$rutaad = "informacion/plantillas_contratacion/temp/";
-				if (!file_exists($rutaad)) {
-					mkdir($rutaad);
-				} else {
+				if (App\Storage::uploads()->directoryExists($rutaad)) {
 					eliminarDir();
-					mkdir($rutaad);
 				}
-				echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-				copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
+				try {
+					$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+				} catch (App\Storage\StorageException) {
+					$archivoSubido = '';
+				}
+				echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 			}
 		}
 		?>

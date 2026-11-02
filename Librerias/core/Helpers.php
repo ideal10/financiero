@@ -1494,7 +1494,7 @@
 
             $base = baseDatos()['base'];
             $con = getConexion();
-            $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
+            $archivo = \App\Storage::repoPath("informacion/listacamposnuevos.xlsx");
             $inputFileType = IOFactory::identify($archivo);
             $objReader = IOFactory::createReader($inputFileType);
             $objPHPExcel = $objReader->load($archivo);

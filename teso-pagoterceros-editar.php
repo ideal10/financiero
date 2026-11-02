@@ -860,7 +860,7 @@
 										<td>
 											<div class='upload' style="height: 23px">
 												<?php 
-													$direcachivo = $_POST['rutaSave'].$_POST['nomarch'];
+													$direcachivo = htmlspecialchars(App\Storage::uploads()->url("informacion/resolucion_no_presupuestal/" . (($_SESSION['codigo_dominio'] ?? null) ? $_SESSION['codigo_dominio'] . "/" : "") . basename($_POST['nomarch']), download: true));
 													echo "<a href='$direcachivo' download><img src='imagenes/descargar.png' title='Descargar Archivo' ></a>";
 												?>
 											</div>

@@ -255,10 +255,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['estadofech'] = "hidden";
 				}
 				$_POST['fechame'] = $row[17];
-				$archivo = "informacion/calidad_documental/cambios/" . $row[18];
-				$handle = fopen($archivo, "r"); // Abris el archivo
-				$contenido = fread($handle, filesize($archivo)); //Lees el archivo
-				fclose($archivo);
+				try {
+					$contenido = App\Storage::uploads()->get("informacion/calidad_documental/cambios/" . basename((string) $row[18]));
+				} catch (App\Storage\StorageException) {
+					$contenido = "";
+				}
 				$_POST['tcambios'] = $contenido;
 				$_POST['mejcam'] = $row[19];
 			}
@@ -434,15 +435,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				} else {
 					$dircarga = "informacion/calidad_documental/temp/";
 				}
-				unlink("informacion/calidad_documental/documentos/" . $nomar);
-				copy($dircarga . $_POST['nomarch'], ("informacion/calidad_documental/documentos/" . $nomar));
+				$origen = $dircarga . basename($_POST['nomarch']);
+				$destino = "informacion/calidad_documental/documentos/" . basename($nomar);
+				if ($origen !== $destino) {
+					App\Storage::attempt(fn () => App\Storage::uploads()->delete($destino));
+					App\Storage::attempt(fn () => App\Storage::uploads()->copy($origen, $destino));
+				}
 				$sqlr = "UPDATE callistadoc SET version='$vers1',versionant='$vers2',fechaprov='$_POST[fechapro]',idresponsable='$_POST[responsable]', nomarchivo='$nomar',estado='$_POST[estado1]',fechamejora='$_POST[fechame]',mejocam='$checkmejora' WHERE id='$_POST[idarchivo]'";
 				mysqli_query($linkbd, $sqlr);
 				//combertir en .txt	el textarea	
-				$ar = fopen("informacion/calidad_documental/cambios/" . $_POST['codigospid'] . ".txt", "w+") or die("Problemas en la creacion");
-				fputs($ar, $_REQUEST['tcambios']);
-				fputs($ar, "\n");
-				fclose($ar);
+				App\Storage::attempt(fn () => App\Storage::uploads()->put("informacion/calidad_documental/cambios/" . basename($_POST['codigospid']) . ".txt", $_REQUEST['tcambios'] . "\n")) or die("Problemas en la creacion");
 		?><script>
 					document.form2.nombre.focus();
 				</script><?php
@@ -452,16 +454,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					//archivos
 					if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
 						$rutaad = "informacion/calidad_documental/temp/";
-						if (!file_exists($rutaad)) {
-							mkdir($rutaad);
-						} else {
+						if (App\Storage::uploads()->directoryExists($rutaad)) {
 							eliminarDir();
-							mkdir($rutaad);
+						}
+						try {
+							$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+						} catch (App\Storage\StorageException) {
+							$archivoSubido = '';
 						}
 							?><script>
-				document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+				document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 			</script><?php
-						copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 					}
 						?>
 	</form>

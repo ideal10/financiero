@@ -252,9 +252,9 @@
 				$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 
 				if ($codigo_dominio) {
-					$ruta_descarga = "informacion/extractos/$codigo_dominio/$extracto";
+					$ruta_descarga = \App\Storage::uploads()->url("informacion/extractos/$codigo_dominio/" . basename($extracto));
 				} else {
-					$ruta_descarga = "informacion/extractos/$extracto";
+					$ruta_descarga = \App\Storage::uploads()->url("informacion/extractos/" . basename($extracto));
 				}
 
 				if (!empty($arrData['extractos']['archivo'])) {
@@ -298,8 +298,6 @@
 					$strFechahoy = date("Y-m-d");
 					$consec = searchConsec("cont_extractos_conciliacion", "id");
 
-					$extracto = $_FILES['pdf_extracto']['name'];
-					
 					$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 
 					if ($codigo_dominio) {
@@ -308,7 +306,7 @@
 						$ruta_descarga = "/informacion/extractos/";
 					}
 					
-					$this->montarArchivo($_FILES['pdf_extracto'], $ruta_descarga, $extracto);
+					$extracto = $this->montarArchivo($_FILES['pdf_extracto'], $ruta_descarga);
 
 					$this->infoArchivo($consec, $strCuenta, $extracto, $intValorSaldo, $strFechaInicial, $strFechaFinal, $strUsuario, $strFechahoy, $intValorSaldoCalculado, $intValorSaldoDiferencia);
 					$arrData = ["status"=>true,"msg"=>"Extracto guardado"];

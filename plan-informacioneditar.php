@@ -167,11 +167,8 @@ date_default_timezone_set("America/Bogota");
 			$_POST['codigo'] = $_GET['codigo'];
 			$usersave = $_SESSION['cedulausu'];
 			$rutaad = "informacion/temp/us$usersave/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
+			if (App\Storage::uploads()->directoryExists($rutaad)) {
 				eliminarDir();
-				mkdir($rutaad);
 			}
 			$sqlr = "SELECT * FROM infor_interes WHERE indices='$_POST[codigo]'";
 			$res = mysqli_query($linkbd, $sqlr);
@@ -180,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['fechaini'] = $row[7];
 				$_POST['fechafin'] = $row[8];
 				if ($row[3] != "") {
-					$_POST['dirimag'] = "informacion/imagenes/$row[3]";
+					$_POST['dirimag'] = App\Storage::uploads()->url("informacion/imagenes/" . basename($row[3]));
 				} else {
 					$_POST['dirimag'] = "imagenes/nofoto.jpg";
 				}
@@ -202,14 +199,12 @@ date_default_timezone_set("America/Bogota");
 				$_POST['colorf2'] = $row[20];
 				$_POST['link_nom'] = $row[21];
 
-				$txtarchivo = "informacion/archivos/$row[5]";
-				$ar = fopen($txtarchivo, "r") or die("No se pudo abrir el archivo");
-				while (!feof($ar)) {
-					$linea = fgets($ar);
-					$lineasalto = nl2br($linea);
-					$_POST['gradescr'] = $_POST['gradescr'] . str_replace('<br />', '', $lineasalto);
+				try {
+					$texto = App\Storage::uploads()->get("informacion/archivos/" . basename($row[5]));
+				} catch (App\Storage\StorageException) {
+					die("No se pudo abrir el archivo");
 				}
-				fclose($ar);
+				$_POST['gradescr'] = $_POST['gradescr'] . str_replace('<br />', '', nl2br($texto));
 			}
 		}
 		?>
@@ -359,37 +354,37 @@ date_default_timezone_set("America/Bogota");
 		</script>
 		<?php
 		if (is_uploaded_file($_FILES['adjuntom']['tmp_name'])) {
-			$archivo = $_FILES['adjuntom']['name'];
 			$tipo = $_FILES['adjuntom']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adjuntom']['tmp_name'], $destino)) {
+			try {
+				$archivo = basename(App\Storage::uploads()->storeUpload($_FILES['adjuntom'], "informacion/temp/us$usersave/", overwrite: true));
 				echo "
 						<script>
-							document.getElementById('nomarch').value='" . $_FILES['adjuntom']['name'] . "';
+							document.getElementById('nomarch').value='$archivo';
 							document.getElementById('arcini').value='2';
 							despliegamodalm('visible','3','Archivo Adjunto Cargado Con �xito');
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nomarch').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
 		}
 		if (is_uploaded_file($_FILES['adnimagen']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen']['name'];
 			$tipo = $_FILES['adnimagen']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen']['tmp_name'], $destino)) {
+			try {
+				$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen'], "informacion/temp/us$usersave/", overwrite: true);
+				$archivo = basename($destino);
+				$destino = App\Storage::uploads()->url($destino);
 				echo "
 						<script>
-							document.getElementById('nimagen').value='" . $_FILES['adnimagen']['name'] . "';
+							document.getElementById('nimagen').value='$archivo';
 							document.getElementById('dirimag').value='$destino';
 							document.getElementById('dirimag').scr='$destino';
 							document.getElementById('imaini').value='2';
 							despliegamodalm('visible','3','Imagen Cargada Con Éxito');
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -400,25 +395,18 @@ date_default_timezone_set("America/Bogota");
 			$dat02 = "";
 			//almacenar en el servidor archivo
 			if ($_POST['arcini'] == "2" && $_POST['nomarch'] != "") {
-				unlink("informacion/adjuntos/$_POST[noarin]");
-				$adnombre = $_POST['nomarch'];
-				$temarchivo = "informacion/temp/us$usersave/$adnombre";
-				copy($temarchivo, "informacion/adjuntos/$adnombre");
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/adjuntos/" . basename($_POST['noarin'])));
+				$adnombre = basename($_POST['nomarch']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/temp/us$usersave/$adnombre", "informacion/adjuntos/$adnombre"));
 				$_POST['noarin'] = $adnombre;
 				$_POST['arcini'] = '1';
 				$dat02 = ",adjunto='$_POST[nomarch]'";
 			}
 			//almacenar en el servidor imagen
 			if ($_POST['imaini'] == "2" && $_POST['nimagen'] != "") {
-				unlink("informacion/imagenes/$_POST[noimin]");
-				$adnombre = $_POST['nimagen'];
-				$temarchivo = "informacion/temp/us$usersave/$adnombre";
-				$destino = "informacion/imagenes/$adnombre";
-				// Verificar si la carpeta 'informacion/imagenes' existe, si no, crearla
-				if (!file_exists('informacion/imagenes')) {
-					mkdir('informacion/imagenes', 0777, true);
-				}
-				copy($temarchivo, $destino);
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/imagenes/" . basename($_POST['noimin'])));
+				$adnombre = basename($_POST['nimagen']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/temp/us$usersave/$adnombre", "informacion/imagenes/$adnombre"));
 
 				$_POST['noimin'] = $adnombre;
 				$_POST['imaini'] = '1';
@@ -426,10 +414,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//archivar
 			$texnombre = "archivo$_POST[codigo].txt";
-			$ar = fopen("informacion/archivos/$texnombre", "w") or die("Problemas en la creacion");
-			fputs($ar, $_REQUEST['gradescr']);
-			fputs($ar, "\n");
-			fclose($ar);
+			App\Storage::attempt(fn () => App\Storage::uploads()->put("informacion/archivos/$texnombre", $_REQUEST['gradescr'] . "\n")) or die("Problemas en la creacion");
 			$titulo = $_POST['gratitulo'];
 			$sqlr = "UPDATE infor_interes SET titulos='$_POST[gratitulo]', $dat01 texnombre='$texnombre',fecha_inicio='$_POST[fechaini]', fecha_fin='$_POST[fechafin]' $dat02,tipoletrat='$_POST[tple01]',formatoletrat='$_POST[flle01]',tamanoletrat='$_POST[ttle01]', colorletrat='$_POST[colorl1]',colorfondot='$_POST[colorf1]',tipoletrad='$_POST[tple02]',formatoletrad='$_POST[flle02]', 	tamanoletrad='$_POST[ttle02]',colorletrad='$_POST[colorl2]',colorfondod='$_POST[colorf2]', link='" . $_POST['link_nom'] . "' WHERE indices='$_POST[codigo]'";
 			if (!mysqli_query($linkbd, $sqlr)) {

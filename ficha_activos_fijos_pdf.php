@@ -203,7 +203,7 @@ EOD;
 	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	if($row[0] != ''){
 		$nomfoto = $row[0];
-		$imagePath = 'informacion/proyectos/temp/' . $nomfoto;
+		$imagePath = App\Storage::uploads()->firstLocalPath(['informacion/proyectos/temp/' . basename($nomfoto)]) ?? 'imagenes/nofoto.jpg';
 	}else{
 		$nomfoto = 'nofoto.jpg';
 		$imagePath = 'imagenes/' . $nomfoto;

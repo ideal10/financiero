@@ -4645,45 +4645,42 @@
 		return $firmas;
 	}
 	class zipplan{
-		public static function zipcrear($ruta,$nombre,$archivos,$tipo){
-			$rutadestino="informacion/documentosradicados/$tipo/$nombre";
-			$rutadestinozip="informacion/documentosradicados/$tipo/$nombre.zip";
-			mkdir($rutadestino, 0777);
-			$yconta=count($archivos);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nomarch=$ruta.$archivos[$y];
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				copy($nomarch, $nuevoarch);
-			}
-			$zip = new ZipArchive();
-			$zip->open($rutadestinozip, ZipArchive::CREATE);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				$zip->addFile($nuevoarch);
-			}
-			$zip->close();
+		/**
+		 * @param  string  $temporal  the staging folder under the radicados
+		 *                            temp folder, such as "RA/<radicado>"
+		 */
+		public static function zipcrear($temporal,$nombre,$archivos,$tipo){
+			self::empaquetar($temporal, basename($tipo)."/".basename($nombre), $archivos);
 		}
-		public static function zipcrear2($ruta,$nombre,$archivos,$tipo){
-			$rutadestino="informacion/documentosradicados/responsables/$tipo/$nombre";
-			$rutadestinozip="informacion/documentosradicados/responsables/$tipo/$nombre.zip";
-			mkdir($rutadestino, 0777);
-			$yconta=count($archivos);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nomarch=$ruta.$archivos[$y];
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				copy($nomarch, $nuevoarch);
-			}
+		public static function zipcrear2($temporal,$nombre,$archivos,$tipo){
+			self::empaquetar($temporal, "responsables/".basename($tipo)."/".basename($nombre), $archivos);
+		}
+		/**
+		 * Copies each of $archivos from the radicados staging folder
+		 * $temporal into the radicados folder $destino and stores a ZIP of
+		 * them next to it at "$destino.zip", with the same entry names (the
+		 * logical paths) the legacy addFile() used.
+		 *
+		 * @param  list<string>  $archivos
+		 */
+		private static function empaquetar(string $temporal, string $destino, array $archivos): void{
+			$disco = \App\Storage::uploads();
+			$ruta = "informacion/documentosradicados/temp/".trim($temporal, '/').'/';
+			$rutadestino = "informacion/documentosradicados/".$destino;
+			$ziplocal = tempnam(sys_get_temp_dir(), 'zipplan');
 			$zip = new ZipArchive();
-			$zip->open($rutadestinozip, ZipArchive::CREATE);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				$zip->addFile($nuevoarch);
+			$zip->open($ziplocal, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+			foreach ($archivos as $archivo) {
+				$nuevoarch = $rutadestino.'/'.basename($archivo);
+				if (\App\Storage::attempt(fn () => $disco->copy($ruta.basename($archivo), $nuevoarch))) {
+					$zip->addFromString($nuevoarch, $disco->get($nuevoarch));
+				}
 			}
 			$zip->close();
+			if (is_file($ziplocal) && filesize($ziplocal) > 0) {
+				\App\Storage::attempt(fn () => $disco->putLocalFile($ziplocal, $rutadestino.'.zip'));
+			}
+			@unlink($ziplocal);
 		}
 		public static function zipdesc($nombre,$tipo){
 			$nomarchivo="C:/xampp/htdocs/financiero";

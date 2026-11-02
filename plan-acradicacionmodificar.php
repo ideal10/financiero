@@ -423,15 +423,12 @@ date_default_timezone_set("America/Bogota");
 				$_POST['horres'] = $_POST['horres'] . " " . $rowre[0];
 			}
 			$ruta = "informacion/documentosradicados/temp/RA/" . $_POST['nradicado'];
-			if (!file_exists($ruta)) {
-				mkdir($ruta);
-			}
 			$rutaorigen = "informacion/documentosradicados/RA/" . $_POST['nradicado'];
 			$yconta = count((array) $_POST['nomarchivo']);
 			for ($y = 0; $y < $yconta; $y++) {
-				$nomarch = $rutaorigen . $_POST['nomarchivo'][$y];
-				$nuevoarch = $ruta . '/' . $_POST['nomarchivo'][$y];
-				copy($nomarch, $nuevoarch);
+				$nomarch = $rutaorigen . '/' . basename($_POST['nomarchivo'][$y]);
+				$nuevoarch = $ruta . '/' . basename($_POST['nomarchivo'][$y]);
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy($nomarch, $nuevoarch));
 			}
 			$_POST['rutaad'] = $ruta . "/";
 			$_POST['modestado'] = "";
@@ -520,8 +517,7 @@ date_default_timezone_set("America/Bogota");
 		//******Eliminar Archivo de la Lista*****************************************
 		if ($_POST['iddelad'] != '') {
 			$posi = $_POST['iddelad'];
-			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
-			unlink($archivodell);
+			App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/documentosradicados/temp/RA/" . basename($_POST['nradicado']) . "/" . basename($_POST['nomarchivo'][$posi])));
 			unset($_POST['nomarchivo'][$posi]);
 			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
@@ -867,19 +863,16 @@ date_default_timezone_set("America/Bogota");
 		}
 		//archivos
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
-			if (file_exists($_POST['rutaad'] . $_FILES['plantillaad']['name'])) {
-				echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			} else {
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], "informacion/documentosradicados/temp/RA/" . basename($_POST['nradicado']) . "/", overwrite: true));
+				echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
+			} catch (App\Storage\StorageException) {
 				echo "<script>despliegamodalm('visible','2','No Se pudo cargar el archivo, favor intentar de nuevo');</script>";
 			}
 		}
 		//modificar la informacion de la Radicación**************************
 		if ($_POST['oculto'] == "1") {
-			/*$nomdirarchivo="informacion/documentosradicados/".$_POST['codbarras'].".zip";
-					comprimir($_POST['rutaad'],($_POST['codbarras'].".zip"));
-					copy(($_POST['codbarras'].".zip"),($nomdirarchivo));
-					if (file_exists($nomdirarchivo))*/ {
+			{
 				$vallecesc = "LN";
 				$xconta = count((array) $_POST['docres']);
 				for ($x = 0; $x < $xconta; $x++) {

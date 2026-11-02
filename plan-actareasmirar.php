@@ -42,18 +42,6 @@ date_default_timezone_set("America/Bogota");
 		}
 		rmdir($carpeta2);
 	}
-	function cargarchivos($nomcarpeta)
-	{
-		$nomarccomp = "R" . $nomcarpeta . ".zip";
-		$ruta = "informacion/documentosradicados/responsables/R$nomcarpeta";
-		copy(($ruta . '.zip'), ($nomarccomp));
-		$zip = new ZipArchive;
-		if ($zip->open($nomarccomp) === TRUE) {
-			$zip->extractTo(getcwd() . "/");
-			$zip->close();
-		}
-		unlink($nomarccomp);
-	}
 	?>
 </head>
 
@@ -95,7 +83,6 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculrad'] = $row[0];
 			$_POST['esttra'] = $row[1];
 			$_POST['estrad'] = $row[2];
-			$rutara = 'informacion/documentosradicados/' . $_POST['oculrad'];
 			$fechalec = date("Y-m-d");
 			$sqllec = "UPDATE planacresponsables SET estado='LS', fechares='$fechalec' WHERE estado='LN' AND codigo='" . $_POST['oculres'] . "'";
 			$reslec = mysqli_query($linkbd, $sqllec);
@@ -272,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									echo "</select>";
 									if ($_POST['archiad'] != "") {
-										echo "<a id='arcorig' href='informacion/documentosradicados/" . $_POST['tiprad'] . "/" . $_POST['oculrad'] . "/" . $_POST['archiad'] . "' download><img src='imagenes/descargar.png' title='Descargar Archivo' ></a>";
+										echo "<a id='arcorig' href='" . htmlspecialchars(App\Storage::uploads()->url("informacion/documentosradicados/" . basename($_POST['tiprad']) . "/" . basename($_POST['oculrad']) . "/" . basename($_POST['archiad']), download: true)) . "' download><img src='imagenes/descargar.png' title='Descargar Archivo' ></a>";
 									} else {
 										echo '<a id="arcorig"><img src="imagenes/descargard.png" title="Sin Archivo" ></a>';
 									}
@@ -440,7 +427,7 @@ date_default_timezone_set("America/Bogota");
 											</td>
 											<td>";
 								if (($_POST["archiad$row2[0]"]) != "") {
-									echo '<a href="informacion/documentosradicados/responsables/' . $_POST['tiprad'] . '/' . $row2[0] . '/' . $_POST["archiad" . $row2[0]] . '" download><img src="imagenes/descargar.png" title="Descargar Archivo"/></a>';
+									echo '<a href="' . htmlspecialchars(App\Storage::uploads()->url('informacion/documentosradicados/responsables/' . basename($_POST['tiprad']) . '/' . basename($row2[0]) . '/' . basename($_POST["archiad" . $row2[0]]), download: true)) . '" download><img src="imagenes/descargar.png" title="Descargar Archivo"/></a>';
 								} else {
 									echo '<a href="#"><img src="imagenes/descargard.png" title="Sin Archivo"/></a>';
 								}
@@ -477,8 +464,12 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		//archivos
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], "informacion/documentosradicados/responsables/" . basename($_POST['tiprad']) . "/" . basename($_POST['oculres']) . "/", overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 		}
 		?>
 	</form>

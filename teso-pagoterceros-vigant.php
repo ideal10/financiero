@@ -292,6 +292,10 @@
 			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['idcomp'] = $r[0] + 1;
 
+			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+			$ruta_temporal = "informacion/resolucion_no_presupuestal/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
+			$ruta_resoluciones = "informacion/resolucion_no_presupuestal/" . ($codigo_dominio ? $codigo_dominio . "/" : "");
+
 			//*********** cuenta origen va al credito y la destino al debito
 			if (!$_POST['oculto']) {
 				$check1 = "checked";
@@ -300,30 +304,12 @@
 				$_POST['vigencia'] = date("Y");
 				$_POST['modoPago'] = 'CSF';
 
-				$codigo_dominio = $_SESSION['codigo_dominio'];
-				$ruta_base = "informacion/resolucion_no_presupuestal/temp";
-				$ruta_save = "informacion/resolucion_no_presupuestal";
+				$_POST['rutaad'] = $ruta_temporal;
+				$_POST['rutaSave'] = $ruta_resoluciones;
 
-				// Crear directorio base
-				if (!file_exists($ruta_base)) {
-					mkdir($ruta_base, 0777, true);
-				}
-
-				// Definir ruta completa
-				$ruta = $codigo_dominio ? $ruta_base . "/" . $codigo_dominio : $ruta_base; 
-				$_POST['rutaad'] = $codigo_dominio ? $ruta. "/" : $ruta_base . "/";
-
-				$rutaSave = $codigo_dominio ? $ruta_save . "/" . $codigo_dominio : $ruta_save; 
-				$_POST['rutaSave'] = $codigo_dominio ? $rutaSave. "/" : $ruta_save . "/";
-
-				// Manejar el directorio
-				if (!file_exists($ruta)) {
-					mkdir($ruta, 0777, true);
-				} else {
-					// Limpiar solo archivos, no subdirectorios
-					foreach (glob($ruta . "/*") as $archivo) {
-						if (is_file($archivo)) unlink($archivo);
-					}
+				// Limpiar solo archivos, no subdirectorios
+				foreach (App\Storage::uploads()->files($ruta_temporal) as $archivo) {
+					App\Storage::attempt(fn () => App\Storage::uploads()->delete($archivo));
 				}
 			}
 			switch ($_POST['tabgroup1']) {
@@ -912,17 +898,10 @@
 									mysqli_query($linkbd, $sqlr);
 
 									//guardar archivo
-									$dirorigen = $_POST['rutaad'] . $_POST['nomarch'];
-									// Construir destino
-									$destino_base = $_POST['rutaSave'] ;
-									/* if ($codigo_dominio) {
-										$destino_base .= $codigo_dominio . "/";
-										if (!file_exists($destino_base)) mkdir($destino_base, 0777, true);
-									} */
+									$dirorigen = $ruta_temporal . basename($_POST['nomarch']);
+									$dirdestino = $ruta_resoluciones . basename($_POST['nomarch']);
 
-									$dirdestino = $destino_base . $_POST['nomarch'];
-
-									copy($dirorigen, $dirdestino);
+									App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirorigen, $dirdestino));
 
 									//***busca el consecutivo del comprobante contable
 									$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ({$_POST['idcomp']}, 15, '$fechaf', '{$_POST['concepto']}', 0, $totalpagar, $totalpagar, 0, 1)";
@@ -1024,11 +1003,11 @@
 						}
 							//archivos
 						if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-							copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
-							if (file_exists($_POST['rutaad'] . $_FILES['plantillaad']['name'])) {
-								echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
+							try {
+								$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $ruta_temporal, overwrite: true));
+								echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 
-							} else {
+							} catch (App\Storage\StorageException) {
 								echo "
 										<script>
 											Swal.fire({

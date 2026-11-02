@@ -290,11 +290,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('arial','',10);
 	$pdf->Cell(60,5.5,$cargo,0,'C');
 	$cod=$_POST['codigot'];
-	if(!file_exists("informacion/proyectos/temp")){
-		mkdir("informacion/proyectos/temp",0777);
-	}
-	$filename="informacion/proyectos/temp/solicitudbanco$cod.pdf";
-	$pdf->Output($filename,'F');
+	$filename=App\Storage::uploads()->put("informacion/proyectos/temp/solicitudbanco".basename($cod).".pdf", $pdf->Output('', 'S'));
 	$host=$_SERVER['REQUEST_URI'];
-	echo "<meta http-equiv=\"refresh\" content=\"0;URL='/financiero/informacion/proyectos/temp/solicitudbanco$cod.pdf' \" />";
+	echo "<meta http-equiv=\"refresh\" content=\"0;URL='".htmlspecialchars(App\Storage::uploads()->url($filename))."' \" />";
 ?> 

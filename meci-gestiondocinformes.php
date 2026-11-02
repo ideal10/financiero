@@ -60,13 +60,13 @@ date_default_timezone_set("America/Bogota");
 		function cargabotones(tinf) {
 			switch (tinf) {
 				case "1":
-					mostrarboton('botcsv', "window.open('informacion/temp/documentos_derogados.csv','_blank')");
+					mostrarboton('botcsv', "window.open(" + <?php echo json_encode(App\Storage::uploads()->url("informacion/temp/documentos_derogados.csv", download: true)); ?> + ",'_blank')");
 					break;
 				case "2":
-					mostrarboton('botcsv', "window.open('informacion/temp/documentos_en_mejora.csv','_blank')");
+					mostrarboton('botcsv', "window.open(" + <?php echo json_encode(App\Storage::uploads()->url("informacion/temp/documentos_en_mejora.csv", download: true)); ?> + ",'_blank')");
 					break;
 				case "3":
-					mostrarboton('botcsv', "window.open('informacion/temp/mejoras_publicadas.csv','_blank')");
+					mostrarboton('botcsv', "window.open(" + <?php echo json_encode(App\Storage::uploads()->url("informacion/temp/mejoras_publicadas.csv", download: true)); ?> + ",'_blank')");
 					break;
 			}
 		}
