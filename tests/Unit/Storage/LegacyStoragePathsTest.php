@@ -16,6 +16,12 @@ use SplFileInfo;
  * signature) without going through Storage:: or the storageUrl() JS helper,
  * and compares them with the committed baseline. A file may only go down.
  *
+ * A line that only builds a logical path handed to Storage elsewhere (such
+ * as `$rutaad = "informacion/temp/us$id/";`) is marked with an
+ * `@storage-path` comment, which exempts it:
+ *
+ *     $rutaad = "informacion/temp/us$id/"; // @storage-path
+ *
  * After moving call sites onto Storage, shrink the baseline with:
  *
  *     UPDATE_STORAGE_BASELINE=1 vendor/bin/phpunit --filter LegacyStoragePathsTest
@@ -28,8 +34,12 @@ final class LegacyStoragePathsTest extends TestCase
     private const string PATTERN = '~(^|["\'`/.])(informacion|archivos|files|anexos|backups|logs|fotos|formatos|archivosfacsp)/'
         .'|assets/(files|img/(perfil_|modulo_|tinymce|logos|firmas))|almacen/archivos|imagenes/(escudo|eng|firma|logo)~';
 
-    /** Lines that already go through the storage layer (Storage::, Branding::, storageUrl() in JS). */
-    private const string MIGRATED = '~Storage::|Branding::|storageUrl\(~';
+    /**
+     * Lines that already go through the storage layer (Storage::,
+     * Branding::, storageUrl() in JS) or are marked as a logical path
+     * handed to it.
+     */
+    private const string MIGRATED = '~Storage::|Branding::|storageUrl\(|@storage-path\b~';
 
     /** Third-party code, tests and the storage layer itself. */
     private const array EXCLUDED_DIRECTORIES = [
