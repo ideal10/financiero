@@ -159,17 +159,23 @@
 
                             $rubroFormato = $this->rubro->getRubro($arrRubro);
 
-                            $rubro['codigo_completo'] =
-                                $rubro['indicador'] . "-" .
-                                $rubro['bpin'] . "-" .
-                                ($rubro['meta'] ?? "") . "-" .
-                                $rubro['fuente'] . "-" .
-                                $rubro['seccion'] . "-" .
-                                $rubro['vigencia'] . "-" .
-                                $rubro['pago'];
+                            $partesCodigo = [];
+
+                            $partesCodigo[] = $rubro['indicador'];
+                            $partesCodigo[] = $rubro['bpin'];
+
+                            if (!empty($rubro['meta'])){
+                                $partesCodigo[]=$rubro['meta'];
+                            }
+                            $partesCodigo[] = $rubro['fuente'];
+                            $partesCodigo[] = $rubro['seccion'];
+                            $partesCodigo[] = $rubro['vigencia'];
+                            $partesCodigo[] = $rubro['pago'];
+
+                            $rubro['codigo_completo'] = implode ('-', $partesCodigo);
 
                             $rubro['codigo_visible'] = $rubroFormato['codigo'];
-                            $rubro['nombre'] = $rubro['nombre'];;
+                            $rubro['nombre'] = $rubro['nombre'];
 
 
                         }
@@ -285,7 +291,7 @@
                         $codigo = $detalle['rubros'];
 
                         
-                        if (substr($codigo, '2.1.') || substr($codigo, '2.2.')) {
+                        if (substr($codigo,0,4) === '2.1.' || substr($codigo,0,4) === '2.2.' ) {
 
                             $partes = explode('-', $codigo);
 
@@ -293,10 +299,7 @@
 
                                 $cuenta = implode('-', array_slice($partes, 0, -4));
 
-                                $resultado = $this->model->selectRubrosGastos(
-                                    1,
-                                    1,
-                                    '',
+                                $resultado = $this->model->selectRubrosGastos(1,1,'',
                                     [
                                         "cuenta" => $cuenta,
                                         "fuente" => $partes[count($partes) - 4],
@@ -309,20 +312,17 @@
                                 $detalle['rubro_original'] = $resultado['data'][0] ?? null;
                             }
 
-                      
                         } else {
 
                             $partes = explode('-', $codigo);
 
-                            if (count($partes) == 7) {
+                            if (count($partes) == 6 || count($partes) == 7) {
 
-                                $resultado = $this->model->selectRubrosInversion(
-                                    1,
-                                    1,
-                                    '',
-                                    '',
-                                    '',
-                                    '',
+                            if(count($partes) == 6){
+                                array_splice($partes,2,0,'');
+                            }
+
+                                $resultado = $this->model->selectRubrosInversion(1,1,'', '','', '',
                                     [
                                         "indicador" => $partes[0],
                                         "bpin" => $partes[1],
@@ -334,7 +334,7 @@
                                     ]
                                 );
 
-                                $detalle['rubro_original'] = $resultado['data'][0] ?? null;
+                                $detalle['rubro_original'] = $resultado['data'][0];
                             }
                         }
                     }

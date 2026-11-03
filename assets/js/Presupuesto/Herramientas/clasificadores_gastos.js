@@ -198,7 +198,7 @@ const app = ({
                     let cuenta = this.arrCuentas.find(item =>
                         item.tipo_inversion === nivel.tipo_inversion &&
                         (
-                           (item.codigo) ===(nivel.codigo) ||
+                            (item.codigo) ===(nivel.codigo) ||
                             (item.cuenta) === (nivel.codigo)
                         )
                     );
@@ -342,7 +342,6 @@ const app = ({
                         };
                     });
 
-               
                 const cuentasSeleccionadas = new Map();
 
                 detalles.forEach(detalle => {
@@ -399,8 +398,6 @@ const app = ({
 
         async guardar(){
             const vue = this;
-           
-
             const formData = new FormData();
             
             formData.append("fecha",this.strFecha);
@@ -417,7 +414,8 @@ const app = ({
 
                 return {
                     ...rubro,
-                    codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                    codigo: rubroOriginal?.codigo_completo || rubro.codigo,
+                    tipo: rubro.tipo_inversion === "proyecto" ? "C": rubro.tipo
                 };
             });
 
@@ -443,7 +441,7 @@ const app = ({
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
-                             setTimeout(function(){
+                            setTimeout(function(){
                                 window.location.href=base_url+'/presupuesto/herramientas/clasificadores-gastos/ver/'+objData.id;
                             },1500);
                         }
@@ -537,7 +535,8 @@ const app = ({
 
                     return {
                         ...rubro,
-                        codigo: rubroOriginal?.codigo_completo || rubro.codigo
+                        codigo: rubroOriginal?.codigo_completo || rubro.codigo,
+                        tipo: rubro.tipo_inversion === "proyecto" ? "C": rubro.tipo
                     };
                 });
 
@@ -556,9 +555,6 @@ const app = ({
                 }
             });
         },
-  
-        
-      
     },
     computed: {
     
