@@ -137,9 +137,9 @@
                         unset($rubro);
                         
 
-                        
     
                     } else if($strTipoCuenta == 'inversion'){
+                        
                         $request = $this->model->selectRubrosInversion($intPaginas,  $intPaginaNow, '', '', '', $strBuscar);
 
                         foreach ($request['data'] as &$rubro) {
@@ -150,7 +150,7 @@
                                 "cuenta" => "",
                                 "bpim" => $rubro['bpin'],
                                 "indicador" => $rubro ['indicador'],
-                                "meta" => $rubro ['meta'],
+                                "meta" => $rubro ['meta'] ?? "",
                                 "fuente" => $rubro['fuente'],
                                 "dependencia" => $rubro['seccion'],
                                 "vigencia_gasto" => $rubro['vigencia'],
@@ -174,116 +174,6 @@
 
                         }
                         unset($rubro);
-                    }else {
-                        $funcionamiento = $this->model->selectRubrosGastos(0, 1,$strBuscar,["tipo_gasto" => "2.1"]);
-                        $deuda = $this->model->selectRubrosGastos(0,1,$strBuscar,["tipo_gasto" => "2.2"] );
-                        $inversion = $this->model->selectRubrosInversion(0,  1, '', '', '', $strBuscar);
-
-                        
-                        foreach ($funcionamiento['data'] as &$rubro) {
-                            $rubro['tipo_clasificador'] = 'funcionamiento';
-
-                            $arrRubro = [
-                                "cuenta" => $rubro['codigo'],
-                                "fuente" => $rubro['fuente'],
-                                "dependencia" => $rubro['dependencia'],
-                                "vigencia_gasto" => $rubro['vigencia'],
-                                "medio_pago" => $rubro['medio_pago'],
-                                "bpim" => "",
-                                "indicador" => "",
-                                "meta" => ""
-                            ];
-
-                            $rubroFormato = $this->rubro->getRubro($arrRubro);
-
-                            $rubro['codigo_completo'] =
-                                $rubro['codigo'] . "-" .
-                                $rubro['fuente'] . "-" .
-                                $rubro['dependencia'] . "-" .
-                                $rubro['vigencia'] . "-" .
-                                $rubro['medio_pago'];
-
-                            $rubro['codigo_visible'] = $rubroFormato['codigo'];
-                            $rubro['nombre'] = $rubro['nombre'];
-                        }
-                        unset($rubro);
-
-                        foreach ($deuda['data'] as &$rubro) {
-                            $rubro['tipo_clasificador'] = 'deuda';
-
-                            $arrRubro = [
-                                "cuenta" => $rubro['codigo'],
-                                "fuente" => $rubro['fuente'],
-                                "dependencia" => $rubro['dependencia'],
-                                "vigencia_gasto" => $rubro['vigencia'],
-                                "medio_pago" => $rubro['medio_pago'],
-                                "bpim" => "",
-                                "indicador" => "",
-                                "meta" => ""
-                            ];
-
-                            $rubroFormato = $this->rubro->getRubro($arrRubro);
-
-                            $rubro['codigo_completo'] =
-                                $rubro['codigo'] . "-" .
-                                $rubro['fuente'] . "-" .
-                                $rubro['dependencia'] . "-" .
-                                $rubro['vigencia'] . "-" .
-                                $rubro['medio_pago'];
-
-                            $rubro['codigo_visible'] = $rubroFormato['codigo'];
-                            $rubro['nombre'] = $rubro['nombre'];
-                        }
-                        unset($rubro);
-
-                        foreach ($inversion['data'] as &$rubro) {
-                            $rubro['tipo_clasificador'] = 'inversion';
-                            $rubro['tipo'] = 'A';
-
-                            $arrRubro = [
-                                "cuenta" => "",
-                                "bpim" => $rubro['bpin'],
-                                "indicador" => $rubro['indicador'],
-                                "meta" => $rubro['meta'] ?? "",
-                                "fuente" => $rubro['fuente'],
-                                "dependencia" => $rubro['seccion'],
-                                "vigencia_gasto" => $rubro['vigencia'],
-                                
-                                "medio_pago" => $rubro['pago']
-                            ];
-
-                            $rubroFormato = $this->rubro->getRubro($arrRubro);
-
-                            $rubro['codigo_completo'] =
-                                $rubro['indicador'] . "-" .
-                                $rubro['bpin'] . "-" .
-                                ($rubro['meta'] ?? "") . "-" .
-                                $rubro['fuente'] . "-" .
-                                $rubro['seccion'] . "-" .
-                                $rubro['vigencia'] . "-" .
-                                $rubro['pago'];
-
-                            $rubro['codigo_visible'] = $rubroFormato['codigo'];
-                            $rubro['nombre'] = $rubro['nombre'];
-                        }
-                        unset($rubro);
-
-
-
-                        $datos = array_merge( $funcionamiento['data'], $deuda ['data'], $inversion['data']);
-
-                        $totalRegistros = count($datos);
-                        $totalPaginas = $intPaginas > 0 ? (int) ceil($totalRegistros / $intPaginas) : 1;
-                        $inicio = ($intPaginaNow - 1) * $intPaginas;
-
-                        $request = [
-                            "data" => array_slice($datos, $inicio, $intPaginas),
-                            "start_page" => max(1, $intPaginaNow - floor(CANT_BTNS / 2)),
-                            "limit_page" => min(max(1, $intPaginaNow - floor(CANT_BTNS / 2)) + CANT_BTNS, $totalPaginas + 1),
-                            "total_pages" => $totalPaginas,
-                            "total_records" => $totalRegistros
-                        ];
-                        
                     }
                     
                 }else{ 
@@ -390,67 +280,67 @@
                 $request = $this->model->selectDato($id); 
                 if (!empty($request)) {
 
-    foreach ($request['detalle'] as &$detalle) {
+                    foreach ($request['detalle'] as &$detalle) {
 
-        $codigo = $detalle['rubros'];
+                        $codigo = $detalle['rubros'];
 
-        // Recuperar rubros de funcionamiento y deuda
-        if (str_starts_with($codigo, '2.1.') || str_starts_with($codigo, '2.2.')) {
+                        
+                        if (substr($codigo, '2.1.') || substr($codigo, '2.2.')) {
 
-            $partes = explode('-', $codigo);
+                            $partes = explode('-', $codigo);
 
-            if (count($partes) >= 5) {
+                            if (count($partes) >= 5) {
 
-                $cuenta = implode('-', array_slice($partes, 0, -4));
+                                $cuenta = implode('-', array_slice($partes, 0, -4));
 
-                $resultado = $this->model->selectRubrosGastos(
-                    1,
-                    1,
-                    '',
-                    [
-                        "cuenta" => $cuenta,
-                        "fuente" => $partes[count($partes) - 4],
-                        "dependencia" => $partes[count($partes) - 3],
-                        "vigencia_gasto" => $partes[count($partes) - 2],
-                        "medio_pago" => $partes[count($partes) - 1]
-                    ]
-                );
+                                $resultado = $this->model->selectRubrosGastos(
+                                    1,
+                                    1,
+                                    '',
+                                    [
+                                        "cuenta" => $cuenta,
+                                        "fuente" => $partes[count($partes) - 4],
+                                        "dependencia" => $partes[count($partes) - 3],
+                                        "vigencia_gasto" => $partes[count($partes) - 2],
+                                        "medio_pago" => $partes[count($partes) - 1]
+                                    ]
+                                );
 
-                $detalle['rubro_original'] = $resultado['data'][0] ?? null;
-            }
+                                $detalle['rubro_original'] = $resultado['data'][0] ?? null;
+                            }
 
-        // Recuperar rubros de inversión
-        } else {
+                      
+                        } else {
 
-            $partes = explode('-', $codigo);
+                            $partes = explode('-', $codigo);
 
-            if (count($partes) == 7) {
+                            if (count($partes) == 7) {
 
-                $resultado = $this->model->selectRubrosInversion(
-                    1,
-                    1,
-                    '',
-                    '',
-                    '',
-                    '',
-                    [
-                        "indicador" => $partes[0],
-                        "bpin" => $partes[1],
-                        "meta" => $partes[2],
-                        "fuente" => $partes[3],
-                        "dependencia" => $partes[4],
-                        "vigencia_gasto" => $partes[5],
-                        "medio_pago" => $partes[6]
-                    ]
-                );
+                                $resultado = $this->model->selectRubrosInversion(
+                                    1,
+                                    1,
+                                    '',
+                                    '',
+                                    '',
+                                    '',
+                                    [
+                                        "indicador" => $partes[0],
+                                        "bpin" => $partes[1],
+                                        "meta" => $partes[2],
+                                        "fuente" => $partes[3],
+                                        "dependencia" => $partes[4],
+                                        "vigencia_gasto" => $partes[5],
+                                        "medio_pago" => $partes[6]
+                                    ]
+                                );
 
-                $detalle['rubro_original'] = $resultado['data'][0] ?? null;
-            }
-        }
-    }
+                                $detalle['rubro_original'] = $resultado['data'][0] ?? null;
+                            }
+                        }
+                    }
 
-    unset($detalle);
-}
+                    unset($detalle);
+                }
 
                 if(!empty($request)){
                     $arrResponse = array (

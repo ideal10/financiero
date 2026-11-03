@@ -45,7 +45,6 @@
                     <div class="form-control w-25">
                         <label class="form-label">Tipo:</label>
                         <select v-model="selectTipoCuenta" @change="getSearch(1,'rubro_gasto')">
-                            <option value="">Todo</option>
                             <option value="1">Funcionamiento</option>
                             <option value="2">Servicio a la deuda</option>
                             <option value="inversion">Inversión</option>

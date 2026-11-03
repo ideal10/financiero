@@ -387,7 +387,7 @@
 			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
             INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
-            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '%$strBuscar%' OR cpp.nombre LIKE '%$strBuscar%' OR cpp.fuente LIKE '%$strBuscar%') 
+            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '%$strBuscar%' OR cpp.nombre LIKE '%$strBuscar%' OR cpp.fuente LIKE '%$strBuscar%' OR cpp.indicador LIKE '%$strBuscar%') 
             AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
             GROUP BY cpp.id, cpp.codigo, cpp.indicador, cpp.seccion, cpp.vigencia, cpp.pago, cpp.meta
@@ -473,7 +473,7 @@
 			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
             INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
-            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '%$strBuscar%' OR cpp.nombre LIKE '%$strBuscar%' OR cpp.fuente LIKE '%$strBuscar%') 
+            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '%$strBuscar%' OR cpp.nombre LIKE '%$strBuscar%' OR cpp.fuente LIKE '%$strBuscar%' OR cpp.indicador LIKE '%$strBuscar%') 
             AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
             ";

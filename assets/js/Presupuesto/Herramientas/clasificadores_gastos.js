@@ -32,7 +32,7 @@ const app = ({
             filtroNombre:'',
             strEstado:"",
             arrEstados:[],
-            selectTipoCuenta: "",
+            selectTipoCuenta: "1",
 
 
             //Paginación
