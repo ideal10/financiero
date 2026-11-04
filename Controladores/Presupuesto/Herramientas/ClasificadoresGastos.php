@@ -9,7 +9,6 @@
                 header("location: " . URL);
                 die();
             }
-            $this->rubro = new Rubros();
         }
 
         public function crear(){
@@ -100,66 +99,31 @@
                 $strEstado = $_POST['estado'];
 
                 if($strTipo == "rubro_gasto"){
-                    if ($strTipoCuenta == '1' || $strTipoCuenta == '2') {
-                        $filtros = ["tipo_gasto" => $strTipoCuenta == '1' ? "2.1" : "2.2"];
+                    if ($strTipoCuenta != 'inversion') {
+                        $arrTipoGasto = [
+                            1=>[
+                                "codigo"=>"2.1",
+                                "nombre"=>"funcionamiento"
+                            ],
+                            2=>[
+                                "codigo"=>"2.2",
+                                "nombre"=>"deuda",
+                            ],
+                            4=>[
+                                "codigo"=>"2.4",
+                                "nombre"=>"gastos",
+                            ]
+                        ];
+
+                        $filtros = [
+                            "tipo_gasto" => $arrTipoGasto[$strTipoCuenta]["codigo"],
+                            "tipo_clasificador"=>$arrTipoGasto[$strTipoCuenta]["nombre"]
+                        ];
+
                         $request = $this->model->selectRubrosGastos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
-
-                        $tipoClasificador = $strTipoCuenta == '1'
-                            ? 'funcionamiento'
-                            : 'deuda';
-
-                        foreach ($request['data'] as &$rubro) {
-                            $rubro['tipo_clasificador'] = $tipoClasificador;
-
-                            $arrRubro= [
-                                "cuenta" => $rubro['codigo'],
-                                "fuente" => $rubro['fuente'],
-                                "dependencia" => $rubro['dependencia'],
-                                "vigencia_gasto" => $rubro['vigencia'],
-                                "medio_pago" => $rubro['medio_pago'],
-                                "bpim" => "",
-                                "indicador" => "",
-                                "meta" => ""
-                            ];
-
-                            $rubroFormato = $this->rubro->getRubro($arrRubro);
-                            
-                            $rubro['codigo_completo'] = $rubroFormato['rubro'];
-                            $rubro['codigo_visible'] = $rubroFormato['codigo'];    
-                            $rubro['nombre'] = $rubro['nombre'];
-                        }
-                        unset($rubro);
-                        
-
-    
                     } else if($strTipoCuenta == 'inversion'){
-                        
-                        $request = $this->model->selectRubrosInversion($intPaginas,  $intPaginaNow, '', '', '', $strBuscar);
-
-                        foreach ($request['data'] as &$rubro) {
-                            $rubro['tipo_clasificador'] = 'inversion';
-                            $rubro['tipo'] = 'A';
-
-                            $arrRubro= [
-                                "cuenta" => "",
-                                "bpim" => $rubro['bpin'],
-                                "indicador" => $rubro ['indicador'],
-                                "meta" => $rubro ['meta'] ?? "",
-                                "fuente" => $rubro['fuente'],
-                                "dependencia" => $rubro['seccion'],
-                                "vigencia_gasto" => $rubro['vigencia'],
-                                "medio_pago" => $rubro['pago'],
-                            ];
-
-                            $rubroFormato = $this->rubro->getRubro($arrRubro);
-
-                            $rubro['codigo_completo'] = $rubroFormato['rubro'];
-                            $rubro['codigo_visible'] = $rubroFormato['codigo'];
-                            $rubro['nombre'] = $rubro['nombre'];
-
-
-                        }
-                        unset($rubro);
+                        $filtros['tipo_clasificador'] = 'inversion';
+                        $request = $this->model->selectRubrosInversion($intPaginas,  $intPaginaNow, '', '', '', $strBuscar,$filtros);
                     }
                     
                 }else{ 

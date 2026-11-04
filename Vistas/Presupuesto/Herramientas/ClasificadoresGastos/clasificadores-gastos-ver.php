@@ -47,6 +47,7 @@
                         <select v-model="selectTipoCuenta" @change="getSearch(1,'rubro_gasto')">
                             <option value="1">Funcionamiento</option>
                             <option value="2">Servicio a la deuda</option>
+                            <option value="4">Gastos de comercialización</option>
                             <option value="inversion">Inversión</option>
                         </select>
                     </div>
