@@ -7,24 +7,52 @@
  * reversals.
  *
  * The rules are the legacy screens' (teso-prescripciones.php,
- * teso-exoneracionpredios.php): per fiscal year, the principal of predial
- * (concept 01), bomberil (02) and sobretasa ambiental (03) is booked on the
- * concept's accounts in `conceptoscontables_det` (modulo 4, tipo PR), on the
- * debit side when the account row has debito = 'S' and on the credit side
- * otherwise. Interest and street lighting were never booked there and still are
- * not. Two differences: amounts arrive in the payload (AMS computed each year
- * with its own rate, where the legacy screen reused the current year's), and
- * each call is recorded in `ams_settlement_vouchers` so replays and reversals
- * are idempotent.
+ * teso-exoneracionpredios.php): per fiscal year, the principal of predial,
+ * bomberil and sobretasa ambiental is booked on the concept's accounts in
+ * `conceptoscontables_det` (modulo 4, tipo PR), on the debit side when the
+ * account row has debito = 'S' and on the credit side otherwise. Interest and
+ * street lighting were never booked there and still are not.
+ *
+ * Each voucher type has its own write-off concepts (PREDIAL_SALDADA_CONCEPTOS),
+ * as the concept catalog names them (`conceptoscontables`, modulo 4, tipo PR:
+ * PRESCRIPCION 01-03, EXONERACION 04-06, EXENTO 07-09). The legacy screens
+ * disagree with each other: teso-exoneracionpredios.php booked exoneraciones
+ * and exentos on 01-03, and the cont-*-reflejar.php re-post screens mix sets
+ * (02/09/07 and 08/09/07). The catalog names are the one consistent source.
+ *
+ * Other differences from the legacy screens: amounts arrive in the payload (AMS
+ * computed each year with its own rate, where the legacy screen reused the
+ * current year's), and each call is recorded in `ams_settlement_vouchers` so
+ * replays and reversals are idempotent.
  */
 
 require_once __DIR__ . '/ContabilidadPredialShared.php';
 
+const PREDIAL_TIPO_COMP_PRESCRIPCION = 18;
+const PREDIAL_TIPO_COMP_EXONERACION = 32;
+const PREDIAL_TIPO_COMP_EXENTO = 33;
+
+/** Write-off concept (`conceptoscontables_det.codigo`, tipo PR) per voucher type and amount. */
 const PREDIAL_SALDADA_CONCEPTOS = [
-    'predial' => '01',
-    'bomberil' => '02',
-    'ambiental' => '03',
+    PREDIAL_TIPO_COMP_PRESCRIPCION => ['predial' => '01', 'bomberil' => '02', 'ambiental' => '03'],
+    PREDIAL_TIPO_COMP_EXONERACION => ['predial' => '04', 'bomberil' => '05', 'ambiental' => '06'],
+    PREDIAL_TIPO_COMP_EXENTO => ['predial' => '07', 'bomberil' => '08', 'ambiental' => '09'],
 ];
+
+/**
+ * The write-off concepts of a voucher type. An unknown type is refused rather
+ * than booked on another type's accounts.
+ *
+ * @return array{predial: string, bomberil: string, ambiental: string}
+ */
+function predial_saldada_conceptos(int $tipoComp): array
+{
+    if (! isset(PREDIAL_SALDADA_CONCEPTOS[$tipoComp])) {
+        throw new InvalidArgumentException("No write-off concepts are defined for comprobante type {$tipoComp}.");
+    }
+
+    return PREDIAL_SALDADA_CONCEPTOS[$tipoComp];
+}
 
 function predial_saldada_responder(int $status, array $body)
 {
@@ -135,12 +163,13 @@ function predial_saldada_cuentas(mysqli $con, string $concepto, string $fecha): 
  * @param  array<int, array<string, int|float>>  $vigencias  from predial_resumen_por_vigencia()
  * @return array<int, array{cuenta: string, cc: string, detalle: string, debito: float, credito: float}>
  */
-function predial_saldada_lineas(mysqli $con, array $vigencias, string $etiqueta, string $codigoCatastro, string $fecha): array
+function predial_saldada_lineas(mysqli $con, int $tipoComp, array $vigencias, string $etiqueta, string $codigoCatastro, string $fecha): array
 {
+    $conceptos = predial_saldada_conceptos($tipoComp);
     $lineas = [];
 
     foreach ($vigencias as $vigencia) {
-        foreach (PREDIAL_SALDADA_CONCEPTOS as $campo => $concepto) {
+        foreach ($conceptos as $campo => $concepto) {
             $valor = round((float) $vigencia[$campo], 2);
 
             if ($valor == 0.0) {
@@ -238,7 +267,7 @@ function predial_saldada_contabilizar(array $input, string $consecutiveField, in
             $tercero = (string) ($con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc()['nit'] ?? '');
         }
 
-        $lineas = predial_saldada_lineas($con, $vigencias, $etiqueta, $codigoCatastro, $fecha);
+        $lineas = predial_saldada_lineas($con, $tipoComp, $vigencias, $etiqueta, $codigoCatastro, $fecha);
 
         if ($lineas === []) {
             predial_saldada_responder(422, ['error' => 'The assessments carry no predial, bomberil or ambiental principal to book.']);

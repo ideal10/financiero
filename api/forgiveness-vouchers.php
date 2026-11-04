@@ -16,12 +16,10 @@ ams_require_inbound_token();
  * forgiven fiscal year and concept, from the assessments AMS sends (see
  * ContabilidadPredialSaldada.php). Idempotent on `forgiveness_consecutive`.
  */
-const TIPO_COMP_PRESCRIPCION = 18;
-
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input)) {
     predial_saldada_responder(422, ['error' => 'The request body must be a JSON object.']);
 }
 
-predial_saldada_contabilizar($input, 'forgiveness_consecutive', TIPO_COMP_PRESCRIPCION, 'Prescripcion');
+predial_saldada_contabilizar($input, 'forgiveness_consecutive', PREDIAL_TIPO_COMP_PRESCRIPCION, 'Prescripcion');
