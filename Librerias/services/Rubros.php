@@ -198,8 +198,10 @@
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
                 if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
 
-                
-                $rubroSinFormato[]=$data["partes"]["meta"]['codigo'];
+                if($this->flagMeta){
+                    $rubroSinFormato[]=$data["partes"]["meta"]['codigo'];
+                }
+
                 $rubroSinFormato[]=$data["fuente"];
                 $rubroSinFormato[]=$data["dependencia"];
                 $rubroSinFormato[]=$data["vigencia_gasto"];
