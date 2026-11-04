@@ -159,21 +159,7 @@
 
                             $rubroFormato = $this->rubro->getRubro($arrRubro);
 
-                            $partesCodigo = [];
-
-                            $partesCodigo[] = $rubro['indicador'];
-                            $partesCodigo[] = $rubro['bpin'];
-
-                            if (!empty($rubro['meta'])){
-                                $partesCodigo[]=$rubro['meta'];
-                            }
-                            $partesCodigo[] = $rubro['fuente'];
-                            $partesCodigo[] = $rubro['seccion'];
-                            $partesCodigo[] = $rubro['vigencia'];
-                            $partesCodigo[] = $rubro['pago'];
-
-                            $rubro['codigo_completo'] = implode ('-', $partesCodigo);
-
+                            $rubro['codigo_completo'] = $rubroFormato['rubro'];
                             $rubro['codigo_visible'] = $rubroFormato['codigo'];
                             $rubro['nombre'] = $rubro['nombre'];
 
