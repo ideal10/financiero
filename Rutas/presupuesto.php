@@ -43,6 +43,18 @@
     $router->setRoute("presupuesto/herramientas/reversion-rubros/crear/","Presupuesto/Herramientas/ReversionRubros/crear/");
     $router->setRoute("presupuesto/herramientas/reversion-rubros/buscar/","Presupuesto/Herramientas/ReversionRubros/buscar/");
     $router->setRoute("presupuesto/herramientas/reversion-rubros/ver/","Presupuesto/Herramientas/ReversionRubros/ver/");
+
+    //Clasificacion Ingresos
+    $router->setRoute("presupuesto/herramientas/clasificadores-ingresos/crear/","Presupuesto/Herramientas/ClasificadoresIngresos/crear/");
+    $router->setRoute("presupuesto/herramientas/clasificadores-ingresos/buscar/","Presupuesto/Herramientas/ClasificadoresIngresos/buscar/");
+    $router->setRoute("presupuesto/herramientas/clasificadores-ingresos/ver/","Presupuesto/Herramientas/ClasificadoresIngresos/ver/");
+
+    //Clasificacion Gastos
+    $router->setRoute("presupuesto/herramientas/clasificadores-gastos/crear/","Presupuesto/Herramientas/ClasificadoresGastos/crear/");
+    $router->setRoute("presupuesto/herramientas/clasificadores-gastos/buscar/","Presupuesto/Herramientas/ClasificadoresGastos/buscar/");
+    $router->setRoute("presupuesto/herramientas/clasificadores-gastos/ver/","Presupuesto/Herramientas/ClasificadoresGastos/ver/");
+
+
   
     /* Reportes */
 

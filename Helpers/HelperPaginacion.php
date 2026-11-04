@@ -717,8 +717,8 @@
                 ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
                 INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = det.seccion_presupuestal
                 INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
-                WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' 
-                OR det.fuente LIKE '$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
+                WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '%$strBuscar%' OR cab.codigo LIKE '%$strBuscar%' 
+                OR det.fuente LIKE '%$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago 
                 ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion') $limit";
                
@@ -737,8 +737,8 @@
                 SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'reduccion' AS origen
                 FROM ccpet_reducciones
                 ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
-                WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' 
-                OR det.fuente LIKE '$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
+                WHERE det.vigencia = $vigencia AND (cab.nombre LIKE '%$strBuscar%' OR cab.codigo LIKE '%$strBuscar%' 
+                OR det.fuente LIKE '%$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago
                 ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')";
                 

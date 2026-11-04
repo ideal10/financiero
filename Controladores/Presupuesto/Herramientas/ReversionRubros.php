@@ -221,7 +221,7 @@
             }
         }
 
-          public function getDatos(){
+        public function getDatos(){
             if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 

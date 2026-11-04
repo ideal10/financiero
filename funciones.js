@@ -5,20 +5,50 @@
 // accounts: Cuentas mayores o agregadoras.
 // rubrosJoin: cuentas auxiliares utilizadas.
 */
-function ordenarArbol(accountsMayor, rubrosJoin){
-    
-    const filterAccounts = accountsMayor.map((element) => {
-        let largeAccount = element[0].length;
-        let a = (rubrosJoin.find((e) => e[0].substring(0, largeAccount) == element[0]));
-        return a != undefined ? element : ''
+function ordenarArbol(arrCuentas, arrRubrosSeleccionados){
+    let arrCuentasOrdenadas = [];
+
+    arrRubrosSeleccionados.forEach(rubro => {
+        let cuenta = arrCuentas.find(
+            item => item.codigo === rubro.codigo
+        );
+
+        if (!cuenta) {
+            cuenta = rubro;
+        }
+
+        while (cuenta) {
+            let cuentaEncontrada = false;
+
+            for (let i = 0; i < arrCuentasOrdenadas.length; i++) {
+                if (arrCuentasOrdenadas[i].codigo === cuenta.codigo) {
+                    cuentaEncontrada = true;
+                    break;
+                }
+            }
+
+            if (!cuentaEncontrada) {
+                arrCuentasOrdenadas.push(cuenta);
+            }
+
+            if (!cuenta.padre) {
+                break;
+            }
+
+            let codigoPadre = cuenta.padre;
+
+            cuenta = arrCuentas.find(
+                item => item.codigo === codigoPadre
+            );
+        }
     });
 
-    const shortenAccount = filterAccounts.filter((element) => element != '');
-    const completeAccounts = rubrosJoin.concat(shortenAccount);
+    arrCuentasOrdenadas.sort((a, b) => {
+        return Number(a.nivel) - Number(b.nivel);
+    });
 
-    const ord = completeAccounts.map(e => Object.values(e));
+    return arrCuentasOrdenadas;
     
-    return ord.sort();
 }
 
 /* Buesca nombre de cuentas ccpet y fuentes, 
