@@ -87,6 +87,7 @@
                 <select v-model="selectTipoGasto">
                     <option value="1" v-if="intTipoModificacion == 1">Funcionamiento</option>
                     <option value="2" v-if="intTipoModificacion == 1">Servicio a la deuda</option>
+                    <option value="4" v-if="intTipoModificacion == 1">Gastos de comercialización</option>
                     <option value="3">Inversión</option>
                 </select>
             </div>

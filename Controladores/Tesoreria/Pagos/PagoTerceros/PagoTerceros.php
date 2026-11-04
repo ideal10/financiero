@@ -217,11 +217,6 @@
                     $totalPagoMiles = 0;
 
                     foreach ($retenciones as $d) {
-                        /*
-                         * Se descarta el resultado de cálculos anteriores. Cada fila del detalle se construye copiando $d,
-                         * por lo que si $d trae su "detalle" previo, cada fila lo arrastra anidado y el tamaño crece
-                         * exponencialmente con cada recálculo (al agregar ítems uno por uno).
-                         */
                         unset($d['detalle'],$d['total'],$d['valor'],$d['cuenta'],$d['cc'],$d['consecutivo']);
                         $detalle = [];
                         $total = 0;
