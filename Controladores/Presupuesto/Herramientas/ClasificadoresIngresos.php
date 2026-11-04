@@ -130,14 +130,8 @@
 
                         $rubroFormato = $this->rubro->getRubro($arrRubro);
 
-                        $rubro['codigo_completo'] =
-                            $rubro['codigo'] . "-" .
-                            $rubro['fuente'] . "-" .
-                            $rubro['dependencia'] . "-" .
-                            $rubro['vigencia'] . "-" .
-                            $rubro['medio_pago'];
-
-                        $rubro['codigo_visible'] = $rubroFormato['codigo'];    
+                        $rubro['codigo_completo'] = $rubroFormato['rubro'];
+                        $rubro['codigo_visible'] = $rubroFormato['codigo'];
                         $rubro['nombre'] = $rubro['nombre'];
 
                     }
