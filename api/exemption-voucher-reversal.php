@@ -16,7 +16,7 @@ ams_require_inbound_token();
  * annulled. Idempotent: one never booked, or already reversed, answers ok
  * untouched.
  */
-const TIPOS_COMP_EXENCION = ['exoneration' => 32, 'exemption' => 33];
+const TIPOS_COMP_EXENCION = ['exoneration' => PREDIAL_TIPO_COMP_EXONERACION, 'exemption' => PREDIAL_TIPO_COMP_EXENTO];
 
 $input = json_decode(file_get_contents('php://input'), true);
 

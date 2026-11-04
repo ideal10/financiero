@@ -18,8 +18,8 @@ ams_require_inbound_token();
  * Idempotent on `kind` + `exemption_consecutive`.
  */
 const TIPOS_COMP_EXENCION = [
-    'exoneration' => [32, 'Exoneracion'],
-    'exemption' => [33, 'Exento'],
+    'exoneration' => [PREDIAL_TIPO_COMP_EXONERACION, 'Exoneracion'],
+    'exemption' => [PREDIAL_TIPO_COMP_EXENTO, 'Exento'],
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
