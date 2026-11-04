@@ -113,6 +113,9 @@ if(!empty($datosCab)){
     $pdf->strTitulo = $strTitulo;
     $pdf->intConsecutivo = $intConsecutivo;
     $pdf->strEstado = $strEstado;
+
+    $datosCab['tercero']  = $datosCab['tercero'] != "" ? $datosCab['tercero'] : "";
+    $datosCab['nombre_tercero']  = $datosCab['tercero'] != "" ? $datosCab['nombre_tercero'] : "";
     
     $pdf->SetDocInfoUnicode (true);
     // set document information

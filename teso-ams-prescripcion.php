@@ -4,4 +4,4 @@ require __DIR__ . '/vendor/autoload.php';
 
 use AMS\Embed;
 
-Embed::create('financiero/prescripcions', 'teso', ':: IDEAL 10 - Tesorería');
+Embed::create('private/treasury/forgiveness', 'teso', ':: IDEAL 10 - Tesorería');

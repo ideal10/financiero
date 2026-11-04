@@ -2168,6 +2168,102 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												document.getElementById('titulosubproceso').innerHTML='';
 											</script>";
 									}
+									//RETENCIONES DE EGRESO NO PRESUPUESTAL
+									{
+										$cx = 0;
+										$sqlretencionO = "
+											SELECT prc.valor, SUBSTRING_INDEX(prc.fuente, '_', 1), prc.productoservicio, prc.idrecibo, trc.mediopago, prc.seccion_presupuestal
+											FROM tesopagotercerosvigant_retencionpago AS prc
+											INNER JOIN tesopagotercerosvigant AS trc
+											ON trc.id_pago = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
+											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND prc.tipo = 'egreso' ";//11
+										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
+										$totalcx = mysqli_num_rows($resretencionO);
+										while ($rowretencionO = mysqli_fetch_row($resretencionO)) {
+											if ($rowretencionO[5] != '') {
+												$sec_presupuestal[] = $rowretencionO[5];
+											} else {
+												$sec_presupuestal[] = "-";
+											}
+											$detsectorial[] = $nomsector;
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+											$auxcpc = trim($rowretencionO[2]);
+											if ($auxcpc != '') {
+												$varcpc[] = $auxcpc;
+											} else {
+												$varcpc[] = 'NO APLICA';
+											}
+											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionO[1]%' AND seccion_presupuestal LIKE '$rowretencionO[5]%' AND cuenta IS NOT NULL AND opcion != 2";
+											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
+											$countNormaIng = mysqli_num_rows($resrNormaIng);
+											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+												switch ($rowrNormaIng[1]) {
+													case 3:
+														$varnorma1[] = 'SI';
+														$varnorma2[] = $rowrNormaIng[0];
+														break;
+													case 5:
+														$varnorma3[] = $rowrNormaIng[0];
+														break;
+													case 6:
+														$varnorma4[] = $rowrNormaIng[0];
+														break;
+												}
+											}
+											if ($countNormaIng == 0) {
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+											}
+											if ($rownormas[0] == 'SI') {
+												$valdestiesp[] = round($rowretencionO[0]);
+											} else {
+												$valdestiesp[] = 0;
+											}
+											if ($rowretencionO[1] != '') {
+												$varfuentes2[] = $rowretencionO[1];
+												$auxfuente = $rowretencionO[1];
+												if ($auxfuente != '') {
+													$varfuentes[] = $auxfuente;
+												} else {
+													$varfuentes[] = 'NO APLICA';
+												}
+											} else {
+												$varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA';
+											}
+											$vartercerochip[] = 1;
+											$varpolpublicas[] = '';
+											if ($rowretencionO[4] == '2') {
+												$valrecactualscf[] = round($rowretencionO[0]);
+												$valrecactualccf[] = 0;
+											} else {
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowretencionO[0]);
+											}
+											$valrecanteriorscf[] = 0;
+											$valrecanteriorccf[] = 0;
+											$valtotalcuenta[] = round($rowretencionO[0]);
+											$tablasinfo[] = "Retencion de Orden de Pago  No: $rowretencionO[3]";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo "
+												<script>
+													progres2 = '" . round($porcentaje2) . "';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Retencion de egreso no presupuestal  No: $rowretencionO[3] ($rowcta[0])';
+												</script>";
+											flush();
+											ob_flush();
+											usleep(1);
+										}
+										echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+									}
 									//SUPERAVIT PPTO
 									{
 										$cx = 0;

@@ -53,8 +53,11 @@
                     "vig_gasto"=>$data['codigo_vigencia'],
                 ]);
             }
+
+            $rubroOrdenado = $this->ordenarRubro($parametros,$rubro);
             
-            $rubro['rubro'] = $this->ordenarRubro($parametros,$rubro);
+            $rubro['rubro'] = $rubroOrdenado["rubro"];
+            $rubro["rubro_sin_formato"] = $rubroOrdenado["rubro_sin_formato"];
             $rubro['indicador'] = $rubro['indicador_codigo'];
             $rubro['nombre_rubro'] = $this->getNombreRubro($rubro);
             $codigoRubro = $rubro['rubro'];
@@ -162,36 +165,69 @@
 
         private function ordenarRubro($parametros,$data){
             $rubro = [];
+            $rubroSinFormato = [];
+
             if($parametros['tipo']=="inversion"){
+                $arrIndicador = $data['indicador'];
+                $arrSubprograma = $data['subprograma'];
+                
+
+                $rubroSinFormato[]=implode("",$arrIndicador);
+                $rubroSinFormato[]=$data["bpim"];
+
                 if($parametros['indicador']){
-                    $arrIndicador = $data['indicador'];
-                    $arrSubprograma = $data['subprograma'];
                     $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrIndicador[2].$arrIndicador[3]";
                     if($parametros['subprograma']){
                         $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
                     }
                     $rubro[] = $indicador;
                 }
+
+                
+
                 if($parametros['bpin']){$rubro[] = $data['bpim'];}
+                
                 if($parametros['meta'] && $this->flagMeta){
                     if($data["partes"]["meta"] != 0 && $data["partes"]["meta"]!=""){
                         $rubro[] = $data["partes"]["meta"]['codigo'];
+                        
                     }
                 }
                 if($parametros['fuente']){$rubro[] = $data['fuente'];}
                 if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
                 if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
-            }else if($parametros['tipo']=="funcionamiento"){
+
+                if($this->flagMeta){
+                    $rubroSinFormato[]=$data["partes"]["meta"]['codigo'];
+                }
+
+                $rubroSinFormato[]=$data["fuente"];
+                $rubroSinFormato[]=$data["dependencia"];
+                $rubroSinFormato[]=$data["vigencia_gasto"];
+                $rubroSinFormato[]= $data["medio_pago"];
+
+            }else if($parametros['tipo']=="funcionamiento" || $parametros['tipo']=="ingreso"){
                 if($parametros['cuenta']){$rubro[] = $data['cuenta'];}
                 if($parametros['fuente']){$rubro[] = $data['fuente'];}
                 if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
                 if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
+
+                $rubroSinFormato[]=$data["cuenta"];
+                $rubroSinFormato[]=$data["fuente"];
+                $rubroSinFormato[]=$data["dependencia"];
+                $rubroSinFormato[]=$data["vigencia_gasto"];
+                $rubroSinFormato[]= $data["medio_pago"];
             }
 
             $rubro = implode("-",$rubro);
-            return $rubro;
+            $rubroSinFormato = implode("-",$rubroSinFormato);
+
+            return [
+                "rubro"=>$rubro,
+                "rubro_sin_formato"=>$rubroSinFormato
+            ];
         }
 
         private function setConfiguracion(){

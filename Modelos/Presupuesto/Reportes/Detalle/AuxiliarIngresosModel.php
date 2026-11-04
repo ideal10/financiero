@@ -379,6 +379,102 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
+        public function selectRetencionPagoTerceros($filtros){
+            $arrData = [];
+            $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
+            $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
+
+            $sql = "SELECT prc.idrecibo, 
+            trc.fecha, 
+            prc.valor,
+            trc.concepto,
+            trc.tercero
+            FROM pptoretencionpago prc
+            INNER JOIN tesopagotercerosvigant trc ON trc.id_pago=prc.idrecibo
+            WHERE prc.cuenta = '$filtros[cuenta]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') 
+            AND NOT(trc.estado='N') 
+            AND trc.fecha between '$filtros[fecha_inicial]' AND '$filtros[fecha_final]' 
+            AND prc.seccion_presupuestal = '$filtros[dependencia]'
+            AND prc.medio_pago = '$filtros[medio_pago]' 
+            AND prc.vigencia_gasto = '$filtros[vigencia_gasto]' 
+            AND prc.tipo='egreso' 
+            AND prc.fuente = '$filtros[fuente]'";
+
+            $request = $this->select_all($sql);
+            $total = 0;
+            if(!empty($request)){
+                foreach ($request as $e) {
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                    $estado = "";
+                    $url = URL."/teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
+                    array_push($arrData,array(
+                        "url"=>$url,
+                        "tipo"=>"D",
+                        "comprobante"=>"Otros Egresos",
+                        "consecutivo"=>$e['idrecibo'],
+                        "fecha"=>$e['fecha'],
+                        "estado"=>$estado,
+                        "valor"=>$e['valor'],
+                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
+                    ));
+                    $total+=$e['valor'];
+                }
+            }
+            return array("data"=>$arrData,"total"=>$total);
+        }
+
+        public function selectRetencionPagoTercerosRet($filtros){
+            $arrData = [];
+            $total = 0;
+
+            try{
+                $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
+                $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
+    
+                $sql = "SELECT prc.idrecibo, 
+                trc.fecha, 
+                prc.valor,
+                trc.concepto,
+                trc.tercero
+                FROM tesopagotercerosvigant_retencionpago prc
+                INNER JOIN tesopagotercerosvigant trc ON trc.id_pago=prc.idrecibo
+                WHERE prc.cuenta = '$filtros[cuenta]' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') 
+                AND NOT(trc.estado='N') 
+                AND trc.fecha between '$filtros[fecha_inicial]' AND '$filtros[fecha_final]' 
+                AND prc.seccion_presupuestal = '$filtros[dependencia]'
+                AND prc.medio_pago = '$filtros[medio_pago]' 
+                AND prc.vigencia_gasto = '$filtros[vigencia_gasto]' 
+                AND prc.tipo='egreso' 
+                AND prc.fuente = '$filtros[fuente]'";
+    
+                $request = $this->select_all($sql);
+                
+                if(!empty($request)){
+                    foreach ($request as $e) {
+                        $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                        $estado = "";
+                        $url = URL."/teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
+                        array_push($arrData,array(
+                            "url"=>$url,
+                            "tipo"=>"D",
+                            "comprobante"=>"Otros Egresos",
+                            "consecutivo"=>$e['idrecibo'],
+                            "fecha"=>$e['fecha'],
+                            "estado"=>$estado,
+                            "valor"=>$e['valor'],
+                            "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                            "objeto"=>$e['concepto']
+                        ));
+                        $total+=$e['valor'];
+                    }
+                }
+            }catch(Exception $e){
+
+            }
+            return array("data"=>$arrData,"total"=>$total);
+        }
+
         public function selectRetencionEgresos($filtros){
             $arrData = [];
             $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];

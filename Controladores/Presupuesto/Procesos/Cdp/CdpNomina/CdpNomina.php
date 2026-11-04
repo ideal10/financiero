@@ -74,7 +74,7 @@
 					die();
 				}
 
-				$model  = $this->model;   // UNA sola instancia → caché compartida
+				$model  = $this->model;
 				$salida = [];
 
 				foreach ($items as $it) {

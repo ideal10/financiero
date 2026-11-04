@@ -204,6 +204,8 @@
             $arrCumariboSp = $this->ingresos->selectCumariboSp($filtros);
             $arrEgresos = $this->ingresos->selectRetencionEgresos($filtros);
             $arrOtrosEgresos = $this->ingresos->selectRetencionOtrosEgresos($filtros);
+            $arrPagoTerceros = $this->ingresos->selectRetencionPagoTerceros($filtros);
+            $arrPagoTercerosRet = $this->ingresos->selectRetencionPagoTercerosRet($filtros);
             $arrOrdenPago = $this->ingresos->selectRetencionOrdenPago($filtros);
             $arrRecaudoFactura = $this->ingresos->selectRecaudoFactura($filtros);
             $arrCumariboSpAntiguo = $this->ingresos->selectCumariboSpAntiguo($filtros);
@@ -212,7 +214,7 @@
 
             $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']+$arrBienesYServicios['total']
             +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total']
-            +$arrRecaudoFacturaAcuerdo['total']+$arrIndustria['total'];
+            +$arrRecaudoFacturaAcuerdo['total']+$arrIndustria['total']+$arrPagoTerceros["total"]+$arrPagoTercerosRet["total"];
 
             $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'];
             $saldo = $definitivo-$total;
@@ -244,6 +246,10 @@
             array_push($arrData,$arrEgresos['data']);
             //Otros egresos
             array_push($arrData,$arrOtrosEgresos['data']);
+            //Pago terceros
+            array_push($arrData,$arrPagoTerceros['data']);
+            //Pago terceros ret
+            array_push($arrData,$arrPagoTercerosRet['data']);
             //Orden pago
             array_push($arrData,$arrOrdenPago['data']);
             //Facturas

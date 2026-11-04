@@ -1786,7 +1786,7 @@
 						"comando"=>"TFM",
 						"orden"=>16,
 						"estado"=>0,
-						"ruta"=>"teso-amd-updateigac",
+						"ruta"=>"teso-ams-cartera_predials",
 					],
 					[
 						"llave"=>"opciones.predial.17",
