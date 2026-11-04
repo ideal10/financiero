@@ -57,7 +57,6 @@
             $rubroOrdenado = $this->ordenarRubro($parametros,$rubro);
             
             $rubro['rubro'] = $rubroOrdenado["rubro"];
-            $rubro["rubro_sin_formato"] = $rubroOrdenado["rubro_sin_formato"];
             $rubro['indicador'] = $rubro['indicador_codigo'];
             $rubro['nombre_rubro'] = $this->getNombreRubro($rubro);
             $codigoRubro = $rubro['rubro'];
@@ -66,6 +65,7 @@
             $partes["codigo"] = $codigoRubro;
             $partes["nombre"] = $nombreRubro;
             $partes["estado"] = $arrEstado;
+            $partes["rubro"] = $rubroOrdenado["rubro_sin_formato"];
 
             return $partes;
         }
