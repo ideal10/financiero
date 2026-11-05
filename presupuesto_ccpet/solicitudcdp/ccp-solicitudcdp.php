@@ -629,7 +629,7 @@ if ($action == 'saldoPorCuenta') {
 
 
 
-if ($action == 'guardarCdp') {
+if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
     
     try{
         $mysql->beginTransaction();
@@ -679,13 +679,13 @@ if ($action == 'guardarCdp') {
     
             $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES (?, ?, ?)";
             $mysql->insert($sqlrInsert,[$_POST["solicitud"],$_POST["vigencia"],$_POST["consecutivo"]]);
-    
-            insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Crear", $_POST["consecutivo"]);
+
+            HelperVarios::auditoria($_POST["consecutivo"], 'crear');
         } else {
             $estado = 'R';
             $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = ? AND vigencia = ?";
             $mysql->update($sqlr,["R",$_POST["consecutivo"],$_POST["vigencia"]]);
-            insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Reversar", $_POST["consecutivo"]);
+            HelperVarios::auditoria($_POST["consecutivo"], 'reversar');
         }
     
         //verificar si ya existe un cdp con el mismo consecutivo y estado

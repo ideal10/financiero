@@ -6303,6 +6303,7 @@
                             $request = mysqli_query($linkbd,$sql)->fetch_assoc();
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 							$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
+							$opcion["modulo"] = $modulo["id"];
 
                             if(empty($request)){
                                 $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
@@ -6339,12 +6340,13 @@
                     AND orden_sub_menu = 0 AND tipo = 1 
                     ORDER BY orden";
                     $arrOpciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
-                    //if($modulo['id'] == 7){dep($sql);exit;}
+
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                         $request = mysqli_query($linkbd,$sql)->fetch_assoc();
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 						$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
+						$opcion["modulo"] = $modulo["id"];
                         if(empty($request)){
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
                             $request = mysqli_query($linkbd,$sql)->fetch_assoc();

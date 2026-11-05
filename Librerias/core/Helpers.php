@@ -1769,6 +1769,7 @@
                             $request = $con->select($sql);
                             $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+                            $opcion["modulo"] = $modulo["id"];
 
                             if(empty($request)){
                                 $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
@@ -1814,6 +1815,7 @@
                         $request = $con->select($sql);
                         $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
+                        $opcion["modulo"] = $modulo["id"];
 
                         if(empty($request)){
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";

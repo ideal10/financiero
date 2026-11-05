@@ -57,7 +57,7 @@
         die();
     }
     public function changeData(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("d","ccp-gestioncdp")){
 
             $id = intval($_POST['consvigencia']);
             $vigencia = intval($_POST['vigencia']);
