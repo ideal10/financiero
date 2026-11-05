@@ -61,7 +61,7 @@
     $router->setRoute("gestion-humana/procesos/nomina/aprobar/buscar/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/buscar");
     $router->setRoute("gestion-humana/procesos/nomina/aprobar/crear/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/crear");
     $router->setRoute("gestion-humana/procesos/nomina/aprobar/ver/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/ver");
-     $router->setRoute("gestion-humana/procesos/nomina/aprobar/pdf/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/pdf");
+    $router->setRoute("gestion-humana/procesos/nomina/aprobar/pdf/","GestionHumana/Procesos/Nomina/Aprobar/Aprobar/pdf");
     //Otros
     $router->setRoute("gestion-humana/procesos/nomina/validar/","GestionHumana/Procesos/Nomina/Validar/Validar/ver");
     $router->setRoute("gestion-humana/procesos/nomina/retroactivos/","GestionHumana/Procesos/Nomina/Retroactivos/Retroactivos/crear");
@@ -79,4 +79,6 @@
     $router->setRoute("gestion-humana/reportes/reportes-nomina-excel/","GestionHumana/Reportes/ReportesNomina/excel");
 
     $router->setRoute("gestion-humana/reportes/reporte-descuentos-globalizado/reporte/","GestionHumana/Reportes/ReporteDescuentosGlobalizado/ReporteDescuentosGlobalizado");
+
+    $router->setRoute("gestion-humana/reportes/reporte-variables-pago/reporte/","GestionHumana/Reportes/ReporteVariablesPago/ReporteVariablesPago");
 ?>
