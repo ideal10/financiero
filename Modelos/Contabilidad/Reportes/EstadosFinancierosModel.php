@@ -290,8 +290,8 @@
             $reporte['totales']['deficit_operacional_actual'] = $deficitOperacionalActual;
             $reporte['totales']['deficit_ejercicio_actual'] = $deficitEjercicioActual;
 
-            $reporte['totales']['deficit_operacional_actual_formato'] = formatNum($deficitOperacionalActual,2);
-            $reporte['totales']['deficit_ejercicio_actual_formato'] = formatNum($deficitEjercicioActual,2);
+            $reporte['totales']['deficit_operacional_actual_formato'] = formatNum($deficitOperacionalActual*-1,2);
+            $reporte['totales']['deficit_ejercicio_actual_formato'] = formatNum($deficitEjercicioActual*-1,2);
 
             return $reporte;
         }
