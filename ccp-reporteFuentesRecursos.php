@@ -120,59 +120,148 @@ date_default_timezone_set("America/Bogota");
                         <button type="button" class="btn btn-primary" @click="generate()">Generar</button>
                     </div>
                 </div>
-                <div class="table-responsive" style="height:60vh">
-                    <table class="table fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th class="bg-primary text-white" colspan="3"></th>
-                                <th class="bg-primary text-white" colspan="2">Inicial</th>
-                                <th class="bg-primary text-white" colspan="2">Adición</th>
-                                <th class="bg-primary text-white" colspan="2">Reducción</th>
-                                <th class="bg-primary text-white" colspan="2">Traslados</th>
-                                <th class="bg-primary text-white" colspan="2">Definitivo</th>
-                                <th class="bg-primary text-white" colspan="3"></th>
-                            </tr>
-                            <tr class="text-center">
-                                <th>Vigencia del gasto</th>
-                                <th>Fuente</th>
-                                <th>Nombre fuente</th>
-                                <th>Ingresos</th>
-                                <th>Gastos</th>
-                                <th>Ingresos</th>
-                                <th>Gastos</th>
-                                <th>Ingresos</th>
-                                <th>Gastos</th>
-                                <th>Crédito</th>
-                                <th>Contracrédito</th>
-                                <th>Ingresos</th>
-                                <th>Gastos</th>
-                                <th>Recaudo</th>
-                                <th>Pago</th>
-                                <th>Diferencia (Recaudo - Pago)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrData" :key="index">
-                                <td class="text-nowrap">{{data.vigencia}}</td>
-                                <td>{{data.codigo}}</td>
-                                <td>{{data.nombre}}</td>
-                                <td class="text-right" :class="data.inicial_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.inicial_ingresos)}}</td>
-                                <td class="text-right" :class="data.inicial_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.inicial_gastos)}}</td>
-                                <td class="text-right" :class="data.adiciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.adiciones_ingresos)}}</td>
-                                <td class="text-right" :class="data.adiciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.adiciones_gastos)}}</td>
-                                <td class="text-right" :class="data.reducciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.reducciones_ingresos)}}</td>
-                                <td class="text-right" :class="data.reducciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.reducciones_gastos)}}</td>
-                                <td class="text-right" :class="data.traslados_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.traslados_credito)}}</td>
-                                <td class="text-right" :class="data.traslados_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.traslados_contracredito)}}</td>
-                                <td class="text-right" :class="data.definitivo_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.definitivo_ingresos)}}</td>
-                                <td class="text-right" :class="data.definitivo_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.definitivo_gastos)}}</td>
-                                <td class="text-right">{{formatNumero(data.recaudo)}}</td>
-                                <td class="text-right">{{formatNumero(data.pago)}}</td>
-                                <td class="text-right" :class="data.diferencia_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.diferencia)}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+
+                <div ref="tabla" class="nav-tabs p-1"  style="overflow-x: auto;" >
+                    <div class="nav-item active" @click="showTab(1)">Tabla</div>
+                    <div class="nav-item"  @click="showTab(2)">Graficas</div>
                 </div>
+
+                <div ref="rTabsContent" class="nav-tabs-content">
+                    <div class="nav-content active ">
+                        <div class="workstation-display" ref="tablaDatos">
+                            <div class="table-responsive" style="height:60vh">
+                                <table class="table fw-normal">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th class="bg-primary text-white" colspan="3"></th>
+                                            <th class="bg-primary text-white" colspan="2">Inicial</th>
+                                            <th class="bg-primary text-white" colspan="2">Adición</th>
+                                            <th class="bg-primary text-white" colspan="2">Reducción</th>
+                                            <th class="bg-primary text-white" colspan="2">Traslados</th>
+                                            <th class="bg-primary text-white" colspan="2">Definitivo</th>
+                                            <th class="bg-primary text-white" colspan="3"></th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Vigencia del gasto</th>
+                                            <th>Fuente</th>
+                                            <th>Nombre fuente</th>
+                                            <th>Ingresos</th>
+                                            <th>Gastos</th>
+                                            <th>Ingresos</th>
+                                            <th>Gastos</th>
+                                            <th>Ingresos</th>
+                                            <th>Gastos</th>
+                                            <th>Crédito</th>
+                                            <th>Contracrédito</th>
+                                            <th>Ingresos</th>
+                                            <th>Gastos</th>
+                                            <th>Recaudo</th>
+                                            <th>Pago</th>
+                                            <th>Diferencia (Recaudo - Pago)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(data,index) in arrData" :key="index">
+                                            <td class="text-nowrap">{{data.vigencia}}</td>
+                                            <td>{{data.codigo}}</td>
+                                            <td>{{data.nombre}}</td>
+                                            <td class="text-right" :class="data.inicial_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.inicial_ingresos)}}</td>
+                                            <td class="text-right" :class="data.inicial_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.inicial_gastos)}}</td>
+                                            <td class="text-right" :class="data.adiciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.adiciones_ingresos)}}</td>
+                                            <td class="text-right" :class="data.adiciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.adiciones_gastos)}}</td>
+                                            <td class="text-right" :class="data.reducciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.reducciones_ingresos)}}</td>
+                                            <td class="text-right" :class="data.reducciones_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.reducciones_gastos)}}</td>
+                                            <td class="text-right" :class="data.traslados_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.traslados_credito)}}</td>
+                                            <td class="text-right" :class="data.traslados_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.traslados_contracredito)}}</td>
+                                            <td class="text-right" :class="data.definitivo_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.definitivo_ingresos)}}</td>
+                                            <td class="text-right" :class="data.definitivo_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.definitivo_gastos)}}</td>
+                                            <td class="text-right">{{formatNumero(data.recaudo)}}</td>
+                                            <td class="text-right">{{formatNumero(data.pago)}}</td>
+                                            <td class="text-right" :class="data.diferencia_estado == 0 ? 'bg-danger text-white' : ''">{{formatNumero(data.diferencia)}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-content graficas-scroll"> 
+                         <div class="d-flex w-100 justify-center">
+
+                            <div class="w-25 cursor-pointer cards mb-3 ">
+                                <div class="d-flex align-items-center p-2">
+                                    <div class="me-2 p-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
+                                            <path fill="#419278" d="M512 80c0 18-14.3 34.6-38.4 48c-29.1 16.1-72.5 27.5-122.3 30.9c-3.7-1.8-7.4-3.5-11.3-5C300.6 137.4 248.2 128 192 128c-8.3 0-16.4 .2-24.5 .6l-1.1-.6C142.3 114.6 128 98 128 80c0-44.2 86-80 192-80S512 35.8 512 80zM160.7 161.1c10.2-.7 20.7-1.1 31.3-1.1c62.2 0 117.4 12.3 152.5 31.4C369.3 204.9 384 221.7 384 240c0 4-.7 7.9-2.1 11.7c-4.6 13.2-17 25.3-35 35.5c0 0 0 0 0 0c-.1 .1-.3 .1-.4 .2c0 0 0 0 0 0s0 0 0 0c-.3 .2-.6 .3-.9 .5c-35 19.4-90.8 32-153.6 32c-59.6 0-112.9-11.3-148.2-29.1c-1.9-.9-3.7-1.9-5.5-2.9C14.3 274.6 0 258 0 240c0-34.8 53.4-64.5 128-75.4c10.5-1.5 21.4-2.7 32.7-3.5zM416 240c0-21.9-10.6-39.9-24.1-53.4c28.3-4.4 54.2-11.4 76.2-20.5c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 19.3-16.5 37.1-43.8 50.9c-14.6 7.4-32.4 13.7-52.4 18.5c.1-1.8 .2-3.5 .2-5.3zm-32 96c0 18-14.3 34.6-38.4 48c-1.8 1-3.6 1.9-5.5 2.9C304.9 404.7 251.6 416 192 416c-62.8 0-118.6-12.6-153.6-32C14.3 370.6 0 354 0 336l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 342.6 135.8 352 192 352s108.6-9.4 148.1-25.9c7.8-3.2 15.3-6.9 22.4-10.9c6.1-3.4 11.8-7.2 17.2-11.2c1.5-1.1 2.9-2.3 4.3-3.4l0 3.4 0 5.7 0 26.3zm32 0l0-32 0-25.9c19-4.2 36.5-9.5 52.1-16c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 10.5-5 21-14.9 30.9c-16.3 16.3-45 29.7-81.3 38.4c.1-1.7 .2-3.5 .2-5.3zM192 448c56.2 0 108.6-9.4 148.1-25.9c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 44.2-86 80-192 80S0 476.2 0 432l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 438.6 135.8 448 192 448z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h2 class="fs-3 fw-bold m-0">Total Recaudado </h2>
+                                        <h1 class="fs-3">{{formatNumero(totalRecaudado)}}</h1>
+                                        <p>Ingresos recaudados en el período.</p>
+                                    </div>
+                                </div>   
+                            </div>
+
+                            <div class="w-25 cursor-pointer cards mb-3 ">
+                                <div class="d-flex align-items-center p-2">
+                                    <div class="me-2 p-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 640 640">
+                                            <path fill="#A24401" d="M128 128C128 92.7 156.7 64 192 64L341.5 64C358.5 64 374.8 70.7 386.8 82.7L493.3 189.3C505.3 201.3 512 217.6 512 234.6L512 512C512 547.3 483.3 576 448 576L192 576C156.7 576 128 547.3 128 512L128 128zM336 122.5L336 216C336 229.3 346.7 240 360 240L453.5 240L336 122.5zM192 152C192 165.3 202.7 176 216 176L264 176C277.3 176 288 165.3 288 152C288 138.7 277.3 128 264 128L216 128C202.7 128 192 138.7 192 152zM192 248C192 261.3 202.7 272 216 272L264 272C277.3 272 288 261.3 288 248C288 234.7 277.3 224 264 224L216 224C202.7 224 192 234.7 192 248zM304 324L304 328C275.2 328.3 252 351.7 252 380.5C252 406.2 270.5 428.1 295.9 432.3L337.6 439.3C343.6 440.3 348 445.5 348 451.6C348 458.5 342.4 464.1 335.5 464.1L280 464C269 464 260 473 260 484C260 495 269 504 280 504L304 504L304 508C304 519 313 528 324 528C335 528 344 519 344 508L344 503.3C369 499.2 388 477.6 388 451.5C388 425.8 369.5 403.9 344.1 399.7L302.4 392.7C296.4 391.7 292 386.5 292 380.4C292 373.5 297.6 367.9 304.5 367.9L352 367.9C363 367.9 372 358.9 372 347.9C372 336.9 363 327.9 352 327.9L344 327.9L344 323.9C344 312.9 335 303.9 324 303.9C313 303.9 304 312.9 304 323.9z"/>
+                                        </svg>
+
+                                    </div>
+                                    <div>
+                                        <h2 class="fs-3 fw-bold m-0">Total Pagado</h2>
+                                        <h1 class="fs-3">{{formatNumero(totalPagado)}}</h1>
+                                        <p>Gastos pagado el periodo.</p>
+                                    </div>
+                                </div>   
+                            </div>
+
+                        </div>
+
+                        <div class="w-100 justify-center m-4">
+                        <h2 style="text-align: center;">Superávit o Déficit Fiscal de Caja</h2>
+                            <h3 style="text-align: center;">Diferencia neta en tiempo real entre Ingresos Recaudados y Gastos Pagados</h3>
+                            <div class="d-flex w-100 justify-center">
+                                <div class="w-100 h-100">
+                                    <div class="w-100">
+                                        <line-chart2 :fuentes="arrData"></line-chart2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-100 justify-center m-4">
+                            <h2 style="text-align: center;">Efectividad del Recaudo por Fuente</h2>
+                            <div class="d-flex w-100 justify-center">
+                                <div class="w-100 h-100">
+                                    <div class="w-100">
+                                        <line-chart3 :fuentes="arrData"></line-chart3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-100 justify-center m-4">
+                            <h2 style="text-align: center;">Efectividad del Recaudo por Fuente</h2>
+                            <div class="d-flex w-100 justify-center">
+                                <div class="w-100 h-100">
+                                    <div class="w-100">
+                                        <line-chart4 :fuentes="arrData"></line-chart4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                                    
+                    </div>
+
+
+                </div>
+                    
+                
+                
+                
             </div>
         </section>
         <div v-show="isModal" class="modal">
@@ -239,5 +328,8 @@ date_default_timezone_set("America/Bogota");
     <script src="Librerias/vue/axios.min.js"></script>
     <script type="module" src="presupuesto_ccpet/reporte_fuentes/js/functions_reporte.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 </body>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
 
 </html>

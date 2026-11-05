@@ -232,7 +232,7 @@
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Compromisos</h2>
-                            <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrGastos.compromisos)}}</h1>
+                            <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrGastos.compromisos_actual)}}</h1>
                             <p>Total Compromisos para el periodo.</p>
                         </div>
                     </div>   
@@ -271,9 +271,6 @@
                 </div>
             </div>
 
-           
-            
-            
                 
             <div class="w-100 justify-center m-4">
                 <h2 style="text-align: center;">Comparación Acumulada Definitivo vs Compromisos vs Obligaciones vs Pagos</h2>
@@ -370,6 +367,42 @@
                         </div>
                     </div>
                 </div>   
+                
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-50 justify-center m-4">
+                        <h2 style="text-align: center;">Evolución Mensual Acumulada Pagos - Velocidad del Gasto (Burn Rate)</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart12 :datos-mensuales="arrDatosMensuales"></line-chart12>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-50 justify-center m-4">
+                        <h2 style="text-align: center;">Porcentaje de Reserva Presupuestal </h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart13 :gastos="arrGastos"></line-chart13>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-50 justify-center m-4">
+                        <h2 style="text-align: center;">Modificaciones Presupuestales</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart14 :datos-mensuales="arrDatosMensuales"></line-chart4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>  
              
                      
 
