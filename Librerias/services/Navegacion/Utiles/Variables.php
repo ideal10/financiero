@@ -723,7 +723,7 @@
 			[
 				"llave"=>"menus.legacy.11",
 				"nombre"=>"Recursos",
-				"estado"=>1,
+				"estado"=>0,
 				"orden"=>1,
 			],
 			[
@@ -824,6 +824,14 @@
 						"orden"=>6,
 						"estado"=>1,
 						"ruta"=>"gestion-humana/reportes/reporte-descuentos-globalizado/reporte",
+					],
+					[
+						"llave"=>"opciones.reporteNomina.1",
+						"nombre"=>"Reporte Por Variables de Pago",
+						"comando"=>"",
+						"orden"=>7,
+						"estado"=>1,
+						"ruta"=>"gestion-humana/reportes/reporte-variables-pago/reporte",
 					],
 				]
 			],
