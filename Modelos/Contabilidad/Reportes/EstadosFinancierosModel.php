@@ -91,11 +91,11 @@
 
                 $reporte['patrimonio'][] = ["cuenta"=>32,"nombre"=>"Utilidad del ejercicio","saldo_final"=>$utilidad];
                 $reporte['totales']['patrimonio']+=$utilidad;
-                $reporte['totales']['patrimonio_formato']=formatNum($reporte['totales']['patrimonio'],2);
+                $reporte['totales']['patrimonio_formato']=formatNum(abs($reporte['totales']['patrimonio']),2);
 
                 $totalPasivoPatrimonio = $reporte['totales']['patrimonio']+$reporte['totales']['total_pasivo'];
                 $reporte['totales']['pasivo_patrimonio'] = $totalPasivoPatrimonio;
-                $reporte['totales']['pasivo_patrimonio_formato'] = formatNum($totalPasivoPatrimonio,2);
+                $reporte['totales']['pasivo_patrimonio_formato'] = formatNum(abs($totalPasivoPatrimonio),2);
             }
 
             return $reporte;
