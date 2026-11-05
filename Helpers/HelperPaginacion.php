@@ -1113,7 +1113,7 @@
                 $strSector = $arrIndicador[0];
                 $strPrograma = $arrIndicador[0].$arrIndicador[1];
                 $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
-
+                //
                 $arrPtto = HelperPresupuesto::getEstadoRubro([
                     "tipo_presupuesto" => 3,
                     "bpin" => $strBpin,

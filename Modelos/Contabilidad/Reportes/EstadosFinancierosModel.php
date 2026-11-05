@@ -181,6 +181,10 @@
                 $creditos = $d['creditos'];
                 $saldoFinal = ($saldoInicial + $saldoAnterior + $debitos) - $creditos;
 
+                if($clase != 1){
+                    $saldoFinal = $saldoFinal * -1;
+                }
+
                 $d['saldo_anterior'] = $saldoAnterior;
                 $d['saldo_inicial'] = $saldoInicial;
                 $d['debitos'] = $debitos;
