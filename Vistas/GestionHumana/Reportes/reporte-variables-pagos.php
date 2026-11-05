@@ -23,6 +23,7 @@
             <tr class="text-center">
 				<th class="text-center">No.</th>
 				<th>Nombre</th>
+				<th>Sector</th>
 				<th>Sección</th>
 				<th>CC</th>
 				<th>Cuenta</th>
@@ -37,6 +38,7 @@
 			<tr class="text-center" v-for="(item,index) in listadoReporte" :key="index" @dblclick="">
 				<td>{{ index + 1 }}</td>
 				<td>{{ item.auxCodigo }} - {{ item.nombretipopago }}</td>
+				<td>{{ item.nombreSector }}</td>
 				<td>{{ item.seccionPresu }}</td>
 				<td>{{ item.centroCosto }}</td>
 				<td>{{ item.cuentaPresu }}</td>

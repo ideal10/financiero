@@ -53,24 +53,39 @@
 					$row['auxCodigo'] = $row['tipoPago'];
 					$row['nombretipopago'] = $this->selectNombrePago($row['tipoPago']);
 				}
+
+				if (strlen($row['programatico']) != ''){
+					$auxCodigo = substr($row['programatico'], 0, 2);
+					$row['nombreSector'] = $this->selectNombreSector($auxCodigo);
+				}else{
+					$row['nombreSector'] = '';
+				}
+				
 			}
 
 			return $request;
 		}
 
-		public function selectNombrePago($codigo){
+		private function selectNombrePago($codigo){
 			$sql ="SELECT nombre FROM ccpethumvariables WHERE codigo = ?";
 			$params = [$codigo];
 			$request = $this->select($sql, $params);
 			return $this->extraerNombre($request);
 		}
 
-		public function selectNombreParafiscal($codigo){
+		private function selectNombreParafiscal($codigo){
 			
 			$sql ="SELECT nombre FROM humparafiscalesccpet WHERE codigo = ?";
 			$params = [$codigo];
 			$request = $this->select($sql, $params);
 			
+			return $this->extraerNombre($request);
+		}
+
+		private function selectNombreSector($codigo){
+			$sql ="SELECT nombre FROM ccpetsectores WHERE codigo = ?";
+			$params = [$codigo];
+			$request = $this->select($sql, $params);
 			return $this->extraerNombre($request);
 		}
 
@@ -94,6 +109,8 @@
 			// 3) Texto plano normal
 			return (string) $nombre;
 		}
+
+		
 
 		
 

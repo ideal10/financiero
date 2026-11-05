@@ -28,20 +28,21 @@
         ->setKeywords("usuarios phpexcel")
         ->setCategory("reportes");
     $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:I1')
-        ->mergeCells('A2:I2')
+        ->mergeCells('A1:J1')
+        ->mergeCells('A2:J2')
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo);
     $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A3', 'Nombre')
-        ->setCellValue('B3', 'SeccióN')
-        ->setCellValue('C3', 'CC')
-        ->setCellValue('D3', 'Cuenta')
-        ->setCellValue('E3', 'Proyecto')
-        ->setCellValue('F3', 'Programatico')
-        ->setCellValue('G3', 'Fuente')
-        ->setCellValue('H3', 'Meta')
-        ->setCellValue('I3', 'Valor');
+        ->setCellValue('B3', 'Sector')
+        ->setCellValue('C3', 'SeccióN')
+        ->setCellValue('D3', 'CC')
+        ->setCellValue('E3', 'Cuenta')
+        ->setCellValue('F3', 'Proyecto')
+        ->setCellValue('G3', 'Programatico')
+        ->setCellValue('H3', 'Fuente')
+        ->setCellValue('I3', 'Meta')
+        ->setCellValue('J3', 'Valor');
 
     
    $objPHPExcel-> getActiveSheet ()
@@ -71,7 +72,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A3:I3")
+        -> getStyle ("A3:J3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -86,11 +87,11 @@
     );
 
 
-    $objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A1:J1')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A3:J3')->applyFromArray($borders);
 
-    $objPHPExcel->getActiveSheet()->getStyle("A3:I3")->getFont()->setBold(true);
+    $objPHPExcel->getActiveSheet()->getStyle("A3:J3")->getFont()->setBold(true);
 
     $row = 4;
     $sheet = $objPHPExcel->getActiveSheet();
@@ -100,25 +101,26 @@
         $valorOtros = (float) str_replace(['$', ',', ' '], '', $item['total_valor']);
         $sheet
         ->setCellValue("A$row", "{$item['auxCodigo']} - {$item['nombretipopago']}")
-        ->setCellValue("B$row", $item['seccionPresu'])
-        ->setCellValue("C$row", $item['centroCosto'])
-        ->setCellValue("D$row", $item['cuentaPresu']);
-        $sheet->setCellValueExplicit("E$row",(string) $item['proyecto'],PHPExcel_Cell_DataType::TYPE_STRING);
+        ->setCellValue("B$row", $item['nombreSector'])
+        ->setCellValue("C$row", $item['seccionPresu'])
+        ->setCellValue("D$row", $item['centroCosto'])
+        ->setCellValue("E$row", $item['cuentaPresu']);
+        $sheet->setCellValueExplicit("F$row",(string) $item['proyecto'],PHPExcel_Cell_DataType::TYPE_STRING);
         $sheet
-        ->setCellValue("F$row", $item['programatico'])
-        ->setCellValue("G$row", $item['fuente'])
-        ->setCellValue("H$row", $item['meta'])
-        ->setCellValue("I$row", $valorOtros);
+        ->setCellValue("G$row", $item['programatico'])
+        ->setCellValue("H$row", $item['fuente'])
+        ->setCellValue("I$row", $item['meta'])
+        ->setCellValue("J$row", $valorOtros);
 
-        $sheet->getStyle("A$row:I$row")->applyFromArray($borders);
+        $sheet->getStyle("A$row:J$row")->applyFromArray($borders);
         $row++;
     }
 
-    foreach(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as $col) {
+    foreach(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] as $col) {
         $sheet->getColumnDimension($col)->setAutoSize(true);
     }
     
-    foreach(['I'] as $col) {
+    foreach(['J'] as $col) {
         $range = $col . '4:' . $col . ($row - 1);
         $sheet->getStyle($range)->getNumberFormat()->setFormatCode('"$"#,##0.00');
         $sheet->getStyle($range)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
