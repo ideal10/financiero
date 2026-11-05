@@ -27,7 +27,7 @@
 				WHERE h.id_cdp = c.consvigencia 
 				AND h.vigencia = c.vigencia
 				AND h.estado = 'S' 
-				AND h.fecha BETWEEN '2026-01-01' AND '2026-02-28'
+				AND h.fecha BETWEEN ? AND ?
 			)
 			GROUP BY
 				c.seccionPresu,
