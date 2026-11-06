@@ -21,6 +21,11 @@ const app = {
             arrTipos:[],
             arrInfo:[],
             arrTotal:[],
+            arrDatosCDP:[],
+            totalCDP:0,
+            valorTotalCDP:0,
+            arrTendenciaCDP:[],
+            tiempoRespuesta:0,
             arrVigencias:[
                 {id:"",nombre:"Todas"},
                 {id:1,nombre:"1 - Vigencia actual"},
@@ -60,11 +65,22 @@ const app = {
             formData.append("filtro_saldo",this.selectFiltroSaldo);
             formData.append("filtro_pagar",this.selectFiltroPagar);
             this.isLoading = true;
+            const tiempoInicio=performance.now();
             const response = await fetch(base_url+"/Presupuesto/Reportes/Otros/ConsolidadoCdp/generar",{method:"POST",body:formData});
             const objData = await response.json();
+            const tiempoFin=performance.now();
+            this.tiempoRespuesta = Number(
+                ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
+            );
             this.isLoading = false;
             this.arrInfo = objData.datos;
             this.arrTotal = objData.totales;
+            this.arrTendenciaCDP = objData.tendencia_cdp;
+            this.totalCDP = new Set(
+                this.arrInfo.map(cdp => cdp.cdp)
+            ).size;
+
+            this.valorTotalCDP = Number(this.arrTotal.total_cdp || 0);
         },
 
         exportData:function(type=""){
@@ -110,10 +126,198 @@ const app = {
             data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
+
+        showTab:function(tab){
+            let tabs = this.$refs.tabla.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
     },
 }
 
-const App = Vue.createApp(app);
-App.config.globalProperties.$formatNumber = formatNumber;
-App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
-App.mount("#myapp");
+const VueApp = Vue.createApp(app);
+VueApp.config.globalProperties.$formatNumber = formatNumber;
+VueApp.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+
+VueApp.component('line-chart2', {
+    props: ['datosMensuales'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosMensuales: {
+            handler() {
+                if (this.datosMensuales.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: this.datosMensuales.map(mes => mes.mes),
+                    datasets: [{
+                        label: "CDP emitidos",
+                        data: this.datosMensuales.map(mes => mes.cantidad),
+                        borderColor: "rgb(74, 144, 194)",
+                        backgroundColor: "rgba(74, 144, 194,0.6)",
+                        fill: false
+                    }]
+                },
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return value.toLocaleString('es-CO');
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 8
+                            }
+                        }
+                    },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('es-CO');
+                                },
+                                beginAtZero: true,
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Cantidad de CDP',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+    }
+});
+
+VueApp.component('line-chart3', {
+    props: ['datosMensuales'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosMensuales: {
+            handler() {
+                if (this.datosMensuales.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: this.datosMensuales.map(mes => mes.mes),
+                    datasets: [{
+                        label: "Valor de CDP",
+                        data: this.datosMensuales.map(mes => mes.monto),
+                        borderColor: "rgb(74, 144, 194)",
+                        backgroundColor: "rgba(74, 144, 194,0.6)",
+                        fill: false
+                    }]
+                },
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 0
+                                }) + ' M';
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 8
+                            }
+                        }
+                    },
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+                                const value = data.datasets[tooltipItem.datasetIndex]
+                                    .data[tooltipItem.index];
+
+                                return '$ ' + Number(value).toLocaleString('es-CO');
+                            }
+                        }
+                    },
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + (value / 1000000).toLocaleString('es-CO') + ' M';
+                                },
+                                beginAtZero: true,
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valor en millones ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+    }
+});
+
+
+
+VueApp.mount("#myapp");

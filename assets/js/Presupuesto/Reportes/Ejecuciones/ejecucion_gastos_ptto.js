@@ -52,6 +52,7 @@ const app = {
             arrDatosMensuales:[],
             arrSectores:[],
             sectorSeleccionado:null,
+            tiempoRespuesta:0,
             arrVigencias:[
                 {id:1,nombre:"Vigencia actual"},
                 {id:2,nombre:"Reservas"},
@@ -137,8 +138,13 @@ const app = {
             formData.append("cuenta_final",this.strCuentaFinal)
             formData.append("situacion",this.selectSituacion)
             this.isLoading = true;
+            const tiempoInicio=performance.now();
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/generar",{method:"POST",body:formData})
             const objData = await response.json()
+            const tiempoFin=performance.now();
+            this.tiempoRespuesta = Number(
+                ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
+            );
             this.isLoading = false;
             this.arrDatosMensuales = objData.datos.datosMensuales;
             this.arrGastos = objData.datos.gastos;

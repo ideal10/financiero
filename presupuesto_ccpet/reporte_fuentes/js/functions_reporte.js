@@ -13,6 +13,7 @@ const app = {
             txtFechaInicial:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
             txtFechaFinal:new Date().toISOString().split("T")[0],
             selectGasto:"1",
+            tiempoRespuesta:0,
             arrData: []
         }
     },
@@ -48,8 +49,13 @@ const app = {
             formData.append("gasto",this.selectGasto);
             formData.append("fuentes",JSON.stringify(arrFuentes));
             this.isLoading = true;
+            const tiempoInicio=performance.now();
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            const tiempoFin=performance.now();
+            this.tiempoRespuesta = Number(
+                ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
+            );
             this.isLoading = false;
             this.arrData = objData;
         },

@@ -86,9 +86,30 @@
                 $totalObligacion = 0;
                 $totalPago = 0;
 
+                $arrMeses = [];
+                for ($mes = 1; $mes <= 12; $mes++) {
+                    $arrMeses[$mes] = [
+                        "mes" => $mes,
+                        "cantidad" => [],
+                        "monto" => 0
+                    ];
+                }
+
                 $arrReporte = [];
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDatos[$i];
+
+                    $fecha = $det['fecha'];
+                    if (!empty($fecha)) {
+                        $mes = (int) date('m', strtotime(str_replace('/', '-', $fecha)));
+
+                        if ($mes >= 1 && $mes <= 12) {
+
+                            $arrMeses[$mes]["cantidad"][$det['cdp']] = true;  
+                            $arrMeses[$mes]["monto"] += (float) $det['valor_cdp'];
+                        }
+                    }
+                    
 
                     $det['descripcion'] = $det['nombre_cuenta'];
                     $det['format_saldo'] = formatNum($det['valor_saldo']);
@@ -107,6 +128,34 @@
                     
 
                 }
+
+                $arrNombresMeses = [
+                    1 => "Enero",
+                    2 => "Febrero",
+                    3 => "Marzo",
+                    4 => "Abril",
+                    5 => "Mayo",
+                    6 => "Junio",
+                    7 => "Julio",
+                    8 => "Agosto",
+                    9 => "Septiembre",
+                    10 => "Octubre",
+                    11 => "Noviembre",
+                    12 => "Diciembre"
+                ];
+
+                $arrTendenciaCDP = [];
+
+                foreach ($arrMeses as $mes) {
+                    $numeroMes = $mes["mes"];
+
+                    $arrTendenciaCDP[] = [
+                        "mes" => $arrNombresMeses[$numeroMes],
+                        "cantidad" => count($mes["cantidad"]),
+                        "monto" => $mes["monto"]
+                    ];
+                }
+
                 $arrData = [
                     "datos"=>$arrReporte,
                     "totales"=>[
@@ -120,7 +169,8 @@
                         "format_rp"=>formatNum($totalRp),
                         "format_obligacion"=>formatNum($totalObligacion),
                         "format_egreso"=>formatNum($totalPago),
-                    ]
+                    ],
+                    "tendencia_cdp"=>$arrTendenciaCDP
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }

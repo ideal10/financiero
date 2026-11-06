@@ -1,7 +1,7 @@
 const URL ='presupuesto_ccpet/reporte_pac/ccp-reportepac.php';
 const URLEXPORT = 'presupuesto_ccpet/reporte_pac/reportepac_controller_export.php';
 
-var app = new Vue({
+const app = {
     el:"#myapp",
     data() {
         return {
@@ -19,6 +19,10 @@ var app = new Vue({
             arrDataIngresos:[],
             mesesUnicos:[],
             sumatorias:[],
+            arrTotalMensuales: [],
+            totalPagos:0,
+            totalRecaudo:0,
+            tiempoRespuesta:0,
         }
     },
     mounted() {
@@ -54,10 +58,18 @@ var app = new Vue({
             formData.append("gasto",this.selectGasto);
             formData.append("fuentes",JSON.stringify(arrFuentes));
             this.isLoading = true;
+            const tiempoInicio=performance.now();
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            const tiempoFin=performance.now();
+            this.tiempoRespuesta = Number(
+                ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
+            );
             this.isLoading = false;
             this.arrData = objData;
+            this.arrTotalMensuales = this.agruparTotalesPorMes(objData);
+            this.totalRecaudo = this.arrTotalMensuales.reduce((total, mes) => total + mes.recaudo, 0);
+            this.totalPagos = this.arrTotalMensuales.reduce((total, mes) => total + mes.pago, 0);
             this.arrDataIngresos = await this.agruparPorMesFuentes(objData);
             this.sumatorias = this.sumarTotales(this.arrDataIngresos);
             console.log(this.arrDataIngresos);
@@ -155,5 +167,154 @@ var app = new Vue({
         formatNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
+        showTab:function(tab){
+            let tabs = this.$refs.tabla.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+
+        agruparTotalesPorMes: function(datos) {
+            const resultado = {};
+
+            datos.forEach(({ mes, recaudo, pago }) => {
+
+                if (!resultado[mes]) {
+                    resultado[mes] = {
+                        mes: mes,
+                        recaudo: 0,
+                        pago: 0
+                    };
+                }
+
+                resultado[mes].recaudo += Number(recaudo) || 0;
+                resultado[mes].pago += Number(pago) || 0;
+
+            });
+
+            return Object.values(resultado).sort((a, b) =>
+                a.mes.localeCompare(b.mes)
+            );
+        },
     },
-})
+};
+
+const vueApp = new Vue(app);
+
+Vue.component('line-chart2', {
+    props: ['datosMensuales'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosMensuales: {
+            handler() {
+                if (this.datosMensuales && this.datosMensuales.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'bar',
+
+                data: {
+                    labels: this.datosMensuales.map(mes => mes.mes),
+
+                    datasets: [
+                        {
+                            label: "Recaudo total",
+                            data: this.datosMensuales.map(mes => mes.recaudo),
+                            backgroundColor: "rgba(65, 146, 120,0.8)",
+                            borderColor: "rgb(65, 146, 120)",
+                            borderWidth: 1
+                        },
+                        {
+                            label: "Pagos totales",
+                            data: this.datosMensuales.map(mes => mes.pago),
+                            backgroundColor: "rgba(162, 68, 1, 0.8)",
+                            borderColor: "rgb(162, 68, 1)",
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 1
+                                }) + ' M';
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 8
+                            }
+                        }
+                    },
+
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+                                const value = data.datasets[tooltipItem.datasetIndex]
+                                    .data[tooltipItem.index];
+
+                                return data.datasets[tooltipItem.datasetIndex].label +
+                                    ': $ ' + Number(value).toLocaleString('es-CO');
+                            }
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + (value / 1000000).toLocaleString('es-CO') + ' M';
+                                },
+                                beginAtZero: true,
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valores en millones de pesos ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                },
+
+                plugins: [ChartDataLabels]
+            });
+        }
+    }
+});
+
+vueApp.$mount("#myapp");
