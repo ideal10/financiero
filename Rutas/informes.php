@@ -12,4 +12,5 @@
     $router->setRoute("informes/tesoreria/pagos-por-rubro/","Tesoreria/Informes/InformePagoRubros/informe");
     $router->setRoute("informes/tesoreria/informe-cargue-contratos/reporte/","Informes/Tesoreria/InformeCargueContratos/InformeCargueContratos");
     $router->setRoute("informes/tesoreria/informe-cargue-adic/reporte/","Informes/Tesoreria/InformeCargueAdic/InformeCargueAdic");
+    $router->setRoute("informes/tesoreria/informe-liquidacion-contratos/reporte/","Informes/Tesoreria/InformeLiquidacionContratos/InformeLiquidacionContratos");
 ?>

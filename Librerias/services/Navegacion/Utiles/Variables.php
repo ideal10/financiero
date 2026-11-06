@@ -4262,7 +4262,7 @@
 								"comando"=>"",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"",
+								"ruta"=>"informes/tesoreria/informe-liquidacion-contratos/reporte",
 							],
 							[
 								"llave"=>"opciones.legacy.403",
