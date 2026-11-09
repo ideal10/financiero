@@ -81,7 +81,10 @@
     foreach ($infoReporte['info_reporte'] as $item) {
         $fechaTimestamp = strtotime($item['fecha']);
         $fechaExcel = PHPExcel_Shared_Date::PHPToExcel($fechaTimestamp);
-        $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']);
+       /*  $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']); */
+        $valorNumerico = (int) floor(
+            (float) str_replace(['$', ' ', ','], ['', '', '.'], $item['valor'])
+        );
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", $item['tercero'])
         ->setCellValue("B$row", $item['tipo_persona'])
