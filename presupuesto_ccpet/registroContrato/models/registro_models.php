@@ -216,10 +216,13 @@ class cdpModel extends Mysql
     {
         $filtroStrBuscar = "";
         $filtroFechas = "";
+        $filtroCdp = "";
 
-        if ($strBuscar != "") $filtroStrBuscar = " AND cab.objeto LIKE '$strBuscar'";
+        if (!empty($strBuscar)) $filtroStrBuscar = " AND cab.objeto LIKE '$strBuscar'";
 
         if ((!empty($strFechaIni)) && !empty($strFechaFin)) $filtroFechas = " AND cab.fecha BETWEEN '$strFechaIni' AND '$strFechaFin'";
+
+        if (!empty($strCdp)) $filtroCdp = " AND cab.cdp LIKE $strCdp ";
 
         $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id
             FROM ccp_registro_contrato
@@ -246,9 +249,9 @@ class cdpModel extends Mysql
                     CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' 
                     AND cab.id LIKE '$strCodigo%' 
                     AND cab.contrato LIKE '$strContrato%'
-                    AND cab.cdp LIKE '$strCdp%' 
                     $filtroStrBuscar
                     $filtroFechas
+                    $filtroCdp
                 ORDER BY 
                     id DESC 
                 $limit";
@@ -269,9 +272,9 @@ class cdpModel extends Mysql
                     CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' 
                     AND cab.id LIKE '$strCodigo%' 
                     AND cab.contrato LIKE '$strContrato%'
-                    AND cab.cdp LIKE '$strCdp%' 
                     $filtroStrBuscar
                     $filtroFechas
+                    $filtroCdp
                 ORDER BY 
                     id DESC";
 
