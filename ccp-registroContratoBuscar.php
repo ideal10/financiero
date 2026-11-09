@@ -89,12 +89,12 @@ date_default_timezone_set("America/Bogota");
             </div>
 
             <div class="d-flex">
-                <div class="form-control">
+                <div class="form-control w-25">
                     <label class="form-label m-0" for="">Consecutivo</label>
                     <input type="text" v-model="txtConsecutivo">
                 </div>
 
-                <div class="form-control">
+                <div class="form-control w-25">
                     <label class="form-label m-0" for="">CDP</label>
                     <input type="text" v-model="txtCdp">
                 </div>
@@ -105,15 +105,26 @@ date_default_timezone_set("America/Bogota");
                 </div>
 
                 <div class="form-control">
-                    <label class="form-label m-0" for="">Documento o nombre de beneficiario</label>
-                    <input type="text" v-model="txtTercero">
+                    <label class="form-label m-0" for="">Beneficiario</label>
+                    <input type="text" v-model="txtTercero" placeholder="Documento o nombre">
                 </div>
 
                 <div class="form-control">
                     <label class="form-label m-0" for="">Objeto</label>
                     <input type="text" v-model="txtObjeto">
                 </div>
-                <div class="form-control">
+
+                <div class="form-control w-15">
+                    <label class="form-label m-0" for="">Fecha inicial</label>
+                    <input type="date" v-model="strFechaInicial">
+                </div>
+
+                <div class="form-control w-15">
+                    <label class="form-label m-0" for="">Fecha final</label>
+                    <input type="date" v-model="strFechaFinal">
+                </div>
+
+                <div class="form-control w-25">
                     <label class="form-label m-0" for="">Por página:</label>
                     <select v-model="selectPorPagina">
                         <option value="25">25</option>
@@ -125,7 +136,7 @@ date_default_timezone_set("America/Bogota");
                         <option value="">Todo</option>
                     </select>
                 </div>
-                <div class="form-control justify-between">
+                <div class="form-control justify-between w-15">
                     <div></div>
                     <button type="button" @click="getSearch(1,'buscar')" class="btn btn-primary">Buscar</button>
                 </div>
