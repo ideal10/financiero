@@ -13,10 +13,43 @@
 			return $infoReporte;
 		}
 		public function selectContratos(string $strFechaInicial,string $strFechaFinal){
-			$sql ="SELECT tercero, fecha, secop_codigo, valor, fecha_inicio, fecha_terminacion, tipo_secop, objeto, tipo_contrato_gobernacion
+
+			/* $sql ="SELECT tercero, fecha, secop_codigo, valor, fecha_inicio, fecha_terminacion, tipo_secop, objeto, tipo_contrato_gobernacion
 			FROM ccp_registro_contrato
 			WHERE estado = 'A' AND tipo_contrato_gobernacion <> 1 AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-			ORDER BY codigo DESC";
+			ORDER BY codigo DESC, fecha DESC"; */
+
+			$sql ="SELECT tercero,
+				fecha,
+				secop_codigo,
+				valor,
+				fecha_inicio,
+				fecha_terminacion,
+				tipo_secop,
+				objeto,
+				tipo_contrato_gobernacion
+			FROM (
+				SELECT tercero,
+					fecha,
+					secop_codigo,
+					valor,
+					fecha_inicio,
+					fecha_terminacion,
+					tipo_secop,
+					objeto,
+					tipo_contrato_gobernacion,
+					contrato,
+					ROW_NUMBER() OVER (
+						PARTITION BY contrato
+						ORDER BY fecha ASC, secop_codigo ASC
+					) AS rn
+				FROM ccp_registro_contrato
+				WHERE estado = 'A'
+				AND tipo_contrato_gobernacion <> 1
+				AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+			) t
+			WHERE rn = 1
+			ORDER BY contrato DESC, fecha DESC";
 			$request = $this->select_all($sql);
 			foreach ($request as &$row) {
 				$infoTercero = getTercero($row['tercero']);
