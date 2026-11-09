@@ -4269,7 +4269,7 @@
 								"nombre"=>"Planillas Cargue Adic",
 								"comando"=>"",
 								"orden"=>2,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"informes/tesoreria/informe-cargue-adic/reporte",
 							],
 							[
@@ -4279,6 +4279,14 @@
 								"orden"=>3,
 								"estado"=>1,
 								"ruta"=>"informes/tesoreria/informe-cargue-contratos/reporte",
+							],
+							[
+								"llave"=>"opciones.estampillas.1",
+								"nombre"=>"Planillas Cargue Adiciones",
+								"comando"=>"",
+								"orden"=>4,
+								"estado"=>1,
+								"ruta"=>"informes/tesoreria/informe-cargue-adic/reporte",
 							],
 						],
 					],
