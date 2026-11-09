@@ -46,9 +46,8 @@
 				FROM ccp_registro_contrato
 				WHERE estado = 'A'
 				AND tipo_contrato_gobernacion <> 1
-				AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
 			) t
-			WHERE rn = 1
+			WHERE rn = 1 AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
 			ORDER BY contrato DESC, fecha DESC";
 			$request = $this->select_all($sql);
 			foreach ($request as &$row) {
