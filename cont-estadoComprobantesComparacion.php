@@ -124,6 +124,7 @@ date_default_timezone_set("America/Bogota");
 								<li onClick="location.href='cont-comparacion-otrosRecaudos-contabilidad.php'" class='mgbt3'>Comparar Otros recaudos - contabilidad </li>
 								<li onClick="location.href='cont-comparacion-liquidacionIngresosInternos.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Ingresos internos - contabilidad </li>
 								<li onClick="location.href='cont-comparacion-liquidacionRecaudoTransferencia.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Recaudo transferencia - contabilidad </li>
+								<li onClick="location.href='contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte'" style="cursor:pointer;">Liquidaciones predial pagas sin recibo de caja.</li>
 							</ol>
 						</td>
 					</tr>
