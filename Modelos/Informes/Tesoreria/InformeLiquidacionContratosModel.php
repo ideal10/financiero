@@ -37,7 +37,8 @@
 						ON rp.vigencia = ord.vigencia AND rp.consvigencia = ord.id_rp
 				INNER JOIN contratos AS c
 						ON c.vigencia = rp.vigencia AND c.cdp = rp.idcdp
-				WHERE ord.estado = 'P' AND c.estado = 'A' AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+				WHERE ord.estado = 'P' AND c.estado = 'A' AND rp.tipo_mov = '201'
+				AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
 				ORDER BY ord.id_orden DESC, ord.fecha DESC;";
 
 			$request = $this->select_all($sql);
