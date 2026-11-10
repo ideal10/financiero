@@ -221,7 +221,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 			if ($cambios > 0) {
 				$info = [
 						"cabecera"=>[
-							"Observación|"."Cambio en fechas y vigencias de bloqueo reportes",
+							"Observación|"."Cambio de fecha de bloqueo de usuarios",
 							"Concepto|"."PERMISO_MODIFICA_DOC",
 
 						],
