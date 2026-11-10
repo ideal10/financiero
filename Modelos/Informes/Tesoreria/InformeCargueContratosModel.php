@@ -44,7 +44,7 @@
 						ORDER BY fecha ASC, secop_codigo ASC
 					) AS rn
 				FROM ccp_registro_contrato
-				WHERE estado != 'N'
+				WHERE estado <> 'N'
 				AND tipo_contrato_gobernacion <> 1
 			) t
 			WHERE rn = 1 AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
