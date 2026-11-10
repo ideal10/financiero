@@ -27,7 +27,7 @@
 				SELECT
 					c.secop_codigo,
 					ord.vigencia,
-					ord.base,
+					ord.base AS valorpagar,
 					ord.fecha,
 					ord.id_orden,
 					CASE WHEN c.rn = 1 THEN 'NO' ELSE 'SI' END AS tipo_pago,
