@@ -3,6 +3,8 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
+require 'Helpers/HelperVarios.php';
+require 'Librerias/core/Helpers.php';
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -97,21 +99,21 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 	</tr>
 	<form name="form2" method="post" action="">
 		<?php
-		if (!$_POST['oculto']) {
-			$sqlr = "SELECT valor_inicial,valor_final FROM dominios WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
-			$resp = mysqli_query($linkbd, $sqlr);
-			$fila = mysqli_fetch_row($resp);
-			preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $fila[0], $fecha);
-			$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
-			$_POST['nfecha1'] = $_POST['fecha'] = $fechaf;
-			$_POST['nvigencia1'] = $_POST['ages'] = $fila[1];
-			$chekt = "  ";
-		}
-		$sqlr = "SELECT * FROM parametros WHERE estado = 'S'";
-		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
-			$_POST['vigenciaact'] = $r[1];
-		}
+			if (!$_POST['oculto']) {
+				$sqlr = "SELECT valor_inicial,valor_final FROM dominios WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
+				$resp = mysqli_query($linkbd, $sqlr);
+				$fila = mysqli_fetch_row($resp);
+				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $fila[0], $fecha);
+				$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
+				$_POST['nfecha1'] = $_POST['fecha'] = $fechaf;
+				$_POST['nvigencia1'] = $_POST['ages'] = $fila[1];
+				$chekt = "  ";
+			}
+			$sqlr = "SELECT * FROM parametros WHERE estado = 'S'";
+			$res = mysqli_query($linkbd, $sqlr);
+			while ($r = mysqli_fetch_row($res)) {
+				$_POST['vigenciaact'] = $r[1];
+			}
 		?>
 		<table class="inicio ancho">
 			<tr>
@@ -151,12 +153,12 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 			$cambios = 0;
 			$tam = 0;
 			if ($_POST['ages'] != $_POST['nvigencia1']) {
-				$sqlr = "UPDATE dominios SET valor_final = '" . $_POST['ages'] . "' WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
+				$sqlr = "UPDATE dominios SET valor_final = '{$_POST['ages']}' WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
 				mysqli_query($linkbd, $sqlr);
 				cargartrazas('adm', 'dominios', 'editar', '', '0', '0', $_POST['ages'], '', $sqlr);
 				$cambios = 1;
 			}
-			if ($_POST['fecha'] != $_POST['nfecha1']) {
+			if ($_POST['fecha'] != $_POST['nfecha1']) {				
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fechas);
 				$fechan = "$fechas[3]-$fechas[2]-$fechas[1]";
 				$sqlr = "UPDATE dominios SET valor_inicial = '$fechan' WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
@@ -164,31 +166,72 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 				cargartrazas('adm', 'dominios', 'editar', '', '0', '0', $_POST['ages'], '', $sqlr);
 				$cambios = 1;
 			}
+			$infoDetalle = [];
 			$tam = count($_POST['id']);
 			for ($x = 0; $x < $tam; $x++) {
+				$fechad = '';
 				if (!esta_en_array($_POST['bloqueados'], $_POST['id'][$x])) {
-					$fechad = $_POST['fechau'][$x];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechau'][$x], $fechas);
+					$fechad = "$fechas[3]-$fechas[2]-$fechas[1]";
 					$vigusu = $_POST['vigt'][$x];
 				} else {
-					$fechad = $_POST['fecha'];
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fechas);
+					$fechad = "$fechas[3]-$fechas[2]-$fechas[1]";
 					$vigusu = $_POST['ages'];
 				}
-				if ($_POST['nvigencia'][$x] != $vigusu) {
-					$sqlr = "UPDATE dominios SET tipo = '$vigusu' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '" . $_POST['id'][$x] . "'";
-					mysqli_query($linkbd, $sqlr);
-					cargartrazas('adm', 'dominios', 'editar', $_POST['id'][$x], '0', '0', $vigusu, '', $sqlr);
-					$cambios = 1;
+				
+				$cambiaVigencia = ($_POST['nvigencia'][$x] != $vigusu);
+				$cambiaFecha    = ($_POST['nfecha'][$x]  != $fechad);
+
+				$sqlr = '';
+
+				if ($cambiaVigencia && $cambiaFecha) {
+					$sqlr = "UPDATE dominios 
+							SET tipo = '$vigusu', valor_final = '$fechad' 
+							WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' 
+							AND valor_inicial = '{$_POST['id'][$x]}'";
+				} 
+				elseif ($cambiaVigencia) {
+					$sqlr = "UPDATE dominios 
+							SET tipo = '$vigusu' 
+							WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' 
+							AND valor_inicial = '{$_POST['id'][$x]}'";
+				} 
+				elseif ($cambiaFecha) {
+					$sqlr = "UPDATE dominios 
+							SET valor_final = '$fechad' 
+							WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' 
+							AND valor_inicial = '{$_POST['id'][$x]}'";
 				}
-				if ($_POST['nfecha'][$x] != $fechad) {
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fechad, $fechas);
-					$fechad = "$fechas[3]-$fechas[2]-$fechas[1]";
-					$sqlr = "UPDATE dominios SET valor_final = '$fechad' WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '" . $_POST['id'][$x] . "'";
+
+				if ($sqlr !== '') {
 					mysqli_query($linkbd, $sqlr);
 					cargartrazas('adm', 'dominios', 'editar', $_POST['id'][$x], '0', '0', $vigusu, '', $sqlr);
+
+					$infoDetalle[] = "{$_POST['nombres'][$x]}
+						|{$_POST['id'][$x]}
+						|{$_POST['usuarios'][$x]}
+						|{$_POST['perfil'][$x]}
+						|{$fechad}
+						|{$vigusu}";
+
 					$cambios = 1;
 				}
 			}
 			if ($cambios > 0) {
+				$info = [
+						"cabecera"=>[
+							"Observación|"."Cambio en fechas y vigencias de bloqueo reportes",
+							"Concepto|"."PERMISO_MODIFICA_DOC",
+
+						],
+						"detalle"=>[
+							"columnas"=> ["Nombre","ocumento","Usuario","Perfil","Fecha Bloqueo","Vigencia Trabajo Ppto"],
+							"contenido"=>$infoDetalle,
+						]
+					];
+				HelperVarios::auditoria('', 'editar',"Bloqueo vigencia usuarios",$info);
+				
 				echo "
 						<script>
 							Swal.fire({
@@ -232,7 +275,18 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 			</thead>
 			<tbody style="height:53vh !important;">
 				<?php
-				$sqlr = "SELECT T2.valor_inicial, T2.descripcion_valor, T2.valor_final, T1.usu_usu, T3.nom_rol, T2.tipo FROM usuarios AS T1, dominios AS T2, roles AS T3 WHERE T2.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND T2.valor_inicial = T1.cc_usu AND T1.id_rol = T3.id_rol";
+					$sqlr = "SELECT dom.valor_inicial, 
+					dom.descripcion_valor, 
+					dom.valor_final, 
+					usu.usu_usu, 
+					rol.nom_rol, 
+					dom.tipo 
+					FROM usuarios AS usu 
+					INNER JOIN dominios AS dom
+						ON dom.valor_inicial = usu.cc_usu
+					INNER JOIN roles AS rol
+						ON usu.id_rol = rol.id_rol
+					WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$i = 1;
 				$idf = 1198971546;
@@ -248,10 +302,13 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 						$chk = "  ";
 					}
 					echo "
-							<input type='hidden' name='nfecha[]' value='$fechab'>
-							<input type='hidden' name='nvigencia[]' value='$r[5]'>
+							
 							<input type='hidden' name='id[]' value='$r[0]'>
 							<input type='hidden' name='nombres[]' value='$r[1]'>
+							<input type='hidden' name='usuarios[]' value='$r[3]'>
+							<input type='hidden' name='perfil[]' value='$r[4]'>
+							<input type='hidden' name='nvigencia[]' value='$r[5]'>
+							<input type='hidden' name='nfecha[]' value='$fechab'>
 							<tr class='$co'>
 								<td style='width:3%;'>$i</td>
 								<td style='width:20%;'>$r[1]</td>
