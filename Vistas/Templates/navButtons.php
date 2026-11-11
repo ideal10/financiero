@@ -144,7 +144,10 @@
     <?php } ?>
 
     <?php foreach($data['botones']['otros_botones'] as $btn) { ?>
-        <button type="button" class="btn btn-primary " <?=$btn['evento']."=".'"'.$btn['funcion'].'"'?>><?= $btn['titulo']." ".$btn['icono']?></button>
+        <button type="button" class="btn btn-success btn-success-hover d-flex justify-between align-items-center" <?=$btn['evento']."=".'"'.$btn['funcion'].'"'?>>
+            <span><?= $btn['titulo']?></span>
+            <?= $btn['icono'] ?>
+        </button>
     <?php }?>
 
     <!-- ATRÁS -->
