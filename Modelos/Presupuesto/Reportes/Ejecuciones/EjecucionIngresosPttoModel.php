@@ -929,5 +929,22 @@
             }
            return $arrCuentas;
         }
+
+        public function selectVistasEjecucionIngresos($con, $strFechaInicial, $strFechaFinal){
+            $sql = "SELECT tipo_movimiento,
+            fecha_movimiento, 
+            vigencia,
+            cuenta,
+            fuente,
+            seccion_presupuestal,
+            vigencia_gasto,
+            medio_pago,
+            valor,
+            origen
+            FROM vw_ejecucion_ingresos
+            WHERE (tipo_movimiento = 'INICIAL' OR fecha_movimiento BETWEEN '$strFechaInicial' AND '$strFechaFinal')";
+            $request = $con->select_all($sql);
+            return $request;
+        }
     }
 ?>

@@ -137,7 +137,7 @@
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Definitivo </h2>
-                            <h1 class="fs-3" v-if="arrExportData.resumen">{{formatonumero(arrExportData.resumen.definitivo)}}</h1>
+                            <h1 class="fs-3" v-if="arrDatosGraficas.resumen">{{formatonumero(arrDatosGraficas.resumen.definitivo)}}</h1>
                             <p>Total programado para el período.</p>
                         </div>
                     </div>   
@@ -152,7 +152,7 @@
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Recaudo</h2>
-                            <h1 class="fs-3" v-if="arrExportData.resumen">{{formatonumero(arrExportData.resumen.recaudo)}}</h1>
+                            <h1 class="fs-3" v-if="arrDatosGraficas.resumen">{{formatonumero(arrDatosGraficas.resumen.recaudo)}}</h1>
                             <p>Total recaudado para el periodo.</p>
                         </div>
                     </div>   
@@ -168,7 +168,7 @@
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Saldo por recaudar</h2>
-                            <h1 class="fs-3" v-if="arrExportData.resumen">{{formatonumero(arrExportData.resumen.saldo)}}</h1>
+                            <h1 class="fs-3" v-if="arrDatosGraficas.resumen">{{formatonumero(arrDatosGraficas.resumen.saldo)}}</h1>
                             <p>Total saldo por recaudar en el periodo.</p>
                         </div>
                     </div>   
@@ -183,7 +183,7 @@
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">En ejecución %</h2>
-                            <h1 class="fs-3" v-if="arrExportData.resumen">{{arrExportData.resumen.porcentaje_ejecucion}}</h1>
+                            <h1 class="fs-3" v-if="arrDatosGraficas.resumen">{{arrDatosGraficas.resumen.porcentaje_ejecucion}}</h1>
                             <p>Porcentaje ejecutado para el periodo.</p>
                         </div>
                     </div>   
@@ -213,7 +213,7 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart4 :resumen="arrExportData.resumen"></line-chart4>
+                                    <line-chart4 :resumen="arrDatosGraficas.resumen"></line-chart4>
                                     <p style="text-align: center; font-size: 12px; margin-top: 10px;">Nota: Los valores están expresados en millones ($)</p>
                                 </div>
                             </div>
@@ -225,7 +225,7 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart5 :resumen="arrExportData.resumen"></line-chart5>
+                                    <line-chart5 :resumen="arrDatosGraficas.resumen"></line-chart5>
                                 </div>
                             </div>
                         </div>
@@ -239,14 +239,14 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart2 :datos-mensuales="arrDatosMensuales"></line-chart2>
+                                    <line-chart2 :datos-mensuales="arrDatosGraficas.datosMensuales"></line-chart2>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Tendencia Mensual Recaudo</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Recaudo(con info de la consulta para la tabla)</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -264,7 +264,7 @@
                     <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart3 :datos-mensuales="arrDatosMensuales"></line-chart3>
+                                    <line-chart3 :datos-mensuales="arrDatosGraficas.datosMensuales"></line-chart3>
                                 </div>
                             </div>
                         </div>
@@ -278,7 +278,7 @@
                     <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart8 :datos-mensuales="arrDatosMensuales"></line-chart8>
+                                    <line-chart8 :datos-mensuales="arrDatosGraficas.datosMensuales"></line-chart8>
                                 </div>
                             </div>
                         </div>
@@ -290,7 +290,7 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart6 :resumen="arrExportData.resumen"></line-chart6>
+                                    <line-chart6 :resumen="arrDatosGraficas.resumen"></line-chart6>
                                 </div> 
 
                                 

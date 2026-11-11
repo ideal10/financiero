@@ -42,6 +42,9 @@ const app = {
             arrExportData:[],
             arrData:[],
             arrDatosMensuales:[],
+            arrDatosGraficas:{
+            resumen:{},
+            datosMensuales:[]},
             tiempoRespuesta: 0,
             //arrPres:[],
             arrVigencias:[
@@ -112,6 +115,7 @@ const app = {
             this.isLoading = false;
             this.arrExportData = objData.datos;
             this.arrDatosMensuales = objData.datos.datosMensuales;
+            this.arrDatosGraficas = objData.datos.graficas;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
         exportData:function(tipo){
@@ -583,7 +587,7 @@ vueApp.component('line-chart5', {
                     labels: ["Recaudo", "Saldo por recaudar"],
                     datasets: [{
                         data: [totalRecaudado, totalSaldo ],
-                        backgroundColor: ["rgb(74, 144, 194)", "rgb(214, 184, 102)"]
+                        backgroundColor: ["rgb(65, 146, 120)", "rgb(214, 184, 102)"]
                     }]
                 },
                 options: {
@@ -878,7 +882,7 @@ vueApp.component('line-chart2', {
                 },
                 {
                     label: "Recaudo",
-                    data: this.datosMensuales.map(mes => mes.resumen.total_recaudo),
+                    data: this.datosMensuales.map(mes => mes.resumen.recaudo),
                     borderColor: "rgb(65, 146, 120)",
                     backgroundColor: "rgba(65, 146, 120,0.2)",
                     fill: false

@@ -364,5 +364,96 @@
             }
             return $data;
         }
+
+        
+        public function generarResumenGraficasIngresos($arrRegistros, $strFechaInicial, $strFechaFinal){
+
+            $calcularResumen = function($arrDatos){
+
+                $resumen = [
+                    "inicial" => 0,
+                    "adicion" => 0,
+                    "reduccion" => 0,
+                    "definitivo" => 0,
+                    "recaudo" => 0,
+                    "saldo" => 0,
+                    "porcentaje_ejecucion" => "0%"
+                ];
+
+                foreach($arrDatos as $registro){
+
+                    $valor = round((float)$registro['valor'], 2);
+
+                    switch($registro['tipo_movimiento']){
+
+                        case "INICIAL":
+                            $resumen['inicial'] += $valor;
+                            break;
+
+                        case "ADICION":
+                            $resumen['adicion'] += $valor;
+                            break;
+
+                        case "REDUCCION":
+                            $resumen['reduccion'] += $valor;
+                            break;
+
+                        case "RECAUDO":
+                            $resumen['recaudo'] += $valor;
+                            break;
+                    }
+                }
+
+
+                $resumen['definitivo'] = $resumen['inicial'] +$resumen['adicion'] -$resumen['reduccion'];
+
+                $resumen['saldo'] = $resumen['definitivo'] - $resumen['recaudo'];
+
+                $resumen['porcentaje_ejecucion'] = $resumen['definitivo'] > 0 ? (round(($resumen['recaudo'] / $resumen['definitivo']), 2) * 100) . "%": "0%";
+
+                return $resumen;
+            };
+
+
+            $resumenGeneral = $calcularResumen($arrRegistros);
+
+
+            $arrMeses = $this->getMeses($strFechaInicial, $strFechaFinal);
+
+            $datosMensuales = [];
+            $definitivo=0;
+
+            foreach($arrMeses as $mes){
+
+
+                $registrosMes = array_filter($arrRegistros, function($registro) use ($mes){
+
+                    if($registro['tipo_movimiento'] == "INICIAL"){
+                        return true;
+                    }
+
+                    $fecha = $registro['fecha_movimiento'];
+
+                    return $fecha !== null &&
+                        $fecha >= $mes['fecha_inicial'] &&
+                        $fecha <= $mes['fecha_final'];
+                });
+
+                $mes['resumen'] = $calcularResumen($registrosMes);
+
+                if($definitivo == 0){
+                    $definitivo= $mes['resumen']['inicial'];
+                }
+                $definitivo += $mes ['resumen']['adicion'] - $mes ['resumen']['reduccion'];
+                $mes['resumen']['definitivo']=$definitivo;
+
+                $datosMensuales[] = $mes;
+            }
+
+            return [
+                "resumen" => $resumenGeneral,
+                "datosMensuales" => $datosMensuales
+            ];
+        }
     }
 ?>

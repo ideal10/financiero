@@ -107,6 +107,10 @@
             return $arrCuentasFinal;
         }
         
+        public function getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal){
+            return $this->model->selectVistasEjecucionIngresos($con, $strFechaInicial, $strFechaFinal);
+        }
+        
         private function getAuxiliar($rubroAuxiliar,$arrFiltros){
             if($this->tipo=="gastos"){
                 $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";

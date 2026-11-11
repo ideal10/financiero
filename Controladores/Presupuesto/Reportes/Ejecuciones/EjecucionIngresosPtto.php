@@ -107,6 +107,10 @@
             die();
         }
 
+        private function generarGraficas( $con, $strFechaInicial, $strFechaFinal){
+            return $this->cuentas->getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal);
+        }
+
         private function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
             $this->cuentas->setArbolIngresos();
 
@@ -144,8 +148,11 @@
              */
             $arrGeneralBaseResumen = [];
             $arrDatosMensuales = [];
+            $arrRegistrosGraficas=[];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
+                $registrosBase = $this->generarGraficas($con, $strFechaInicial, $strFechaFinal);
+                $arrRegistrosGraficas= array_merge ($arrRegistrosGraficas,$registrosBase);
                 $arrGeneralResumen = [];
                 $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
                 foreach ($arrDependenciasBase as &$dependencia) {
@@ -176,10 +183,13 @@
                 $arrGeneralBaseResumen[] = $base['resumen'];
             }
 
+            $datosGraficas = $this->cuentas->generarResumenGraficasIngresos($arrRegistrosGraficas,$strFechaInicial,$strFechaFinal);
+
             $arrData = [
                 "datos"=>$arrBases,
                 "datosMensuales"=>$this->cuentas->setValoresMensuales($arrDatosMensuales,$arrMeses),
                 "resumen"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
+                "graficas" => $datosGraficas
             ];
             return $arrData;
         }
