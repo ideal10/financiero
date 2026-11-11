@@ -277,21 +277,21 @@
         public function setTotalyPorcentajes($cuenta){
             $saldoPorRecaudar = 0;
             $recaudo = $cuenta['recaudo'];
-            $totalRecaudo = $recaudo+$cuenta['recaudo_anterior'];
+            $totalRecaudo = $recaudo;
             
-            $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
-            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
+            $totalDisponibilidad = $cuenta['disponibilidad'];
+            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados'];
 
-            $totalCompromisos = $cuenta['compromisos']+$cuenta['compromisos_anterior'];
-            $totalCompromisosLiberados = $cuenta['compromisos_liberados']+$cuenta['compromisos_liberados_anterior'];
+            $totalCompromisos = $cuenta['compromisos'];
+            $totalCompromisosLiberados = $cuenta['compromisos_liberados'];
 
-            $totalObligaciones =$cuenta['obligacion']+$cuenta['obligacion_anterior'];
-            $totalPagos = $cuenta['pagos']+$cuenta['pagos_anterior'];
+            $totalObligaciones =$cuenta['obligacion'];
+            $totalPagos = $cuenta['pagos'];
 
-            $totalAdicion = $cuenta['adicion']+$cuenta['adicion_anterior'];
-            $totalReduccion = $cuenta['reduccion']+$cuenta['reduccion_anterior'];
-            $totalCredito = $cuenta['credito']+$cuenta['credito_anterior'];
-            $totalContracredito = $cuenta['contracredito']+$cuenta['contracredito_anterior'];
+            $totalAdicion = $cuenta['adicion'];
+            $totalReduccion = $cuenta['reduccion'];
+            $totalCredito = $cuenta['credito'];
+            $totalContracredito = $cuenta['contracredito'];
 
             $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion+$totalCredito-$totalContracredito;
             
@@ -316,9 +316,7 @@
             $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
             
             $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
-            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+
-            $cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$cuenta['credito_anterior']+$cuenta['contracredito_anterior']+$cuenta['disponibilidad_anterior']+
-            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior']+$recaudo+$cuenta['recaudo_anterior'];
+            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+$recaudo;
 
             $cuenta['recaudo'] = $recaudo;
             $cuenta['saldo'] = $saldoPorRecaudar;
