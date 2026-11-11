@@ -58,6 +58,7 @@
     $router->setRoute("tesoreria/ingresos/otros-recaudos/crear/","Tesoreria/Ingresos/OtrosRecaudos/crear");
     $router->setRoute("tesoreria/ingresos/otros-recaudos/buscar/","Tesoreria/Ingresos/OtrosRecaudos/buscar");
     $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/factura-pdf/","Tesoreria/Ingresos/OtrosRecaudos/facturaPdf");
     $router->setRoute("tesoreria/recaudos/reversion-otros-tributos/crear/", "Tesoreria/Recaudos/ReversionOtrosTributos/crear");
 
     $router->setRoute("tesoreria/recaudo/recaudo-archivo-plano/crear/", "Tesoreria/Recaudo/RecaudoArchivoPlano/crear");
