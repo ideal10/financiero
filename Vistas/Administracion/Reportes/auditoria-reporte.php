@@ -9,7 +9,7 @@
                 <h5 class="modal-title">Detalle de auditoria</h5>
                 <button type="button" @click="isModalAuditoria=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
-            <div class="modal-body overflow-auto max-vh-50 overflow-x-hidden">
+            <div class="modal-body overflow-auto max-vh-50">
                 <div class="d-flex">
                     <table class="table fw-normal">
                         <tbody>
