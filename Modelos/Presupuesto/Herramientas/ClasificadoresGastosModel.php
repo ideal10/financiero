@@ -1,7 +1,10 @@
 <?php
     class ClasificadoresGastosModel extends Mysql{
+        private $rubro;
+
         function __construct(){
             parent::__construct();
+            $this->rubro = new Rubros();
         }
 
         
@@ -158,7 +161,7 @@
             return $arrCuentas;
         }
 
-        public static function selectRubrosGastos($intPaginas,$intPaginaNow, $strBuscar,$filtros=[]){
+        public  function selectRubrosGastos($intPaginas,$intPaginaNow, $strBuscar,$filtros=[]){
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -234,23 +237,24 @@
             $totalRecords = $con->select($sqlTotal)['total'];
 
             foreach ($request as &$pro) {
-                $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$pro['fuente'])['data'][0]['nombre'];
-                $arrPtto = HelperPresupuesto::getEstadoRubro([
-                    "cuenta" => $pro['codigo'],
-                    "dependencia" => $pro['dependencia'],
-                    "vigencia" => $pro['vigencia_cuenta'],
-                    "medio_pago"=>$pro['medio_pago'],
-                    "fuente"=>$pro['fuente'],
-                    "vig_gasto"=>$pro['vigencia'],
-                    "con"=>$con,
-                ]);
+                $pro['tipo_clasificador'] = $filtros["tipo_clasificador"];
 
-                $saldo = 0;
-                if(!empty($arrPtto)){
-                    $saldo = $arrPtto['saldo'];
-                }
-                $pro['saldo'] = $saldo;
-                $pro['saldo_format'] = formatNum($pro['saldo']);
+                $arrRubro= [
+                    "cuenta" => $pro['codigo'],
+                    "fuente" => $pro['fuente'],
+                    "dependencia" => $pro['seccion'],
+                    "vigencia_gasto" => $pro['vigencia'],
+                    "medio_pago" => $pro['pago'],
+                    "bpim" => "",
+                    "indicador" => "",
+                    "meta" => ""
+                ];
+
+                $rubroFormato = $this->rubro->getRubro($arrRubro);
+                
+                $pro['codigo_completo'] = $rubroFormato['rubro'];
+                $pro['codigo_visible'] = $rubroFormato['codigo'];    
+                $pro['nombre'] = $rubroFormato['nombre'];
             }
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
@@ -265,7 +269,7 @@
             return $arrResponse;
         }
 
-        public static function selectRubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
+        public  function selectRubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
             $intVigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -483,54 +487,36 @@
             foreach ($request as &$pro) {
                 $strBpin = $pro['codigo'];
                 $pro['bpin'] = $strBpin;
-                $strDependencia = $pro['dependencia'];
-                $strMedioPago = $pro['pago'];
-                $strFuente = $pro['fuente'];
                 $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
                 $strIndicador = $pro['indicador'];
-                $intVigenciaGasto = $pro['vigencia'];
-                $saldo = 0;
                 $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
                 $strSector = $arrIndicador[0];
                 $strPrograma = $arrIndicador[0].$arrIndicador[1];
                 $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
 
-                $arrPtto = HelperPresupuesto::getEstadoRubro([
-                    "tipo_presupuesto" => 3,
-                    "bpin" => $strBpin,
-                    "dependencia" => $strDependencia,
-                    "indicador"=>$strIndicador,
-                    "vigencia" => $intVigencia,
-                    "medio_pago"=>$strMedioPago,
-                    "fuente"=>$strFuente,
-                    "meta"=>$strMeta,
-                    "vig_gasto"=>$intVigenciaGasto,
-                ]);
+                $pro['tipo_clasificador'] = $filtros["tipo_clasificador"];
 
-                if(!empty($arrPtto)){
-                    $saldo = $arrPtto['saldo'];
-                }
+                $arrRubro= [
+                    "fuente" => $pro['fuente'],
+                    "dependencia" => $pro['seccion'],
+                    "vigencia_gasto" => $pro['vigencia'],
+                    "medio_pago" => $pro['pago'],
+                    "bpim" => $pro['bpin'],
+                    "indicador" => $pro['indicador'],
+                    "meta" => $pro['meta'],
+                ];
+
+                $rubroFormato = $this->rubro->getRubro($arrRubro);
+                
+                $pro['codigo_completo'] = $rubroFormato['rubro'];
+                $pro['codigo_visible'] = $rubroFormato['codigo'];    
+                $pro['nombre'] = $rubroFormato['nombre'];
 
                 $pro['sector'] = $strSector;
                 $pro['programa'] = $strPrograma;
                 $pro['producto'] = $strProducto;
-                $pro['nombre_sector'] = getPaginacionSectores(1,1,$strSector)['data'][0]['nombre'];
-                $pro['nombre_programa'] = getPaginacionProgramas(1,1,$strSector,$strPrograma)['data'][0]['nombre'];
-                $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
-                $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$strIndicador)['data'][0]['nombre'];
-                $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$strFuente)['data'][0]['nombre'];
-                $pro['programa_format'] = formatCodigo($strPrograma,[2,2]);
-                $pro['producto_format'] = formatCodigo($strProducto,[2,2,3]);
-                $pro['codigo'] = formatCodigo($strIndicador,[2,2,3,2]);
-                $pro['saldo'] = $saldo;
-                $pro['saldo_format'] = formatNum($pro['saldo']);
+                
                 $pro['meta'] = $strMeta;
-                $pro['nombre_meta'] = getPlanNombreMeta([
-                    "bpin"=>$strBpin,
-                    "meta"=>$strMeta,
-                    "indicador"=>$strIndicador,
-                    "vigencia"=>$intVigencia
-                ]);
             }
             unset($pro);
 
@@ -551,14 +537,12 @@
                 "total_records" => $totalRecords,
                 "sectores"=>getSectoresBancoProyectos(),
                 "programas"=>getProgramasBancoProyectos(),
-                "productos"=>getProductosBancoProyectos(),
+                "productos"=>getProductosBancoProyectos(),  
             );
             return $arrResponse;
         }
 
-
         public function insertDatos(array $data){
-            $vigencia = getVigenciaActual();
             $user = $_SESSION['nickusu'];
             $fecha = $data['fecha'];
             $nombreClasificador = $data['nombre'];

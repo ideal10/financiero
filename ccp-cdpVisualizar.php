@@ -7,6 +7,11 @@ require 'funciones.inc';
 require "conversor.php";
 require "validaciones.inc";
 
+if (!checkPermisoLegacy("r", "ccp-gestioncdp")) {
+    header("location: index2");
+    die();
+}
+
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 

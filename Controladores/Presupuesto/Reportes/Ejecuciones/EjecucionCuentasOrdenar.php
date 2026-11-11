@@ -82,24 +82,54 @@
         public function setCuentaDatos($strCuentaInicial,$strCuentaFinal,$arrBloqueCuentas,$arrClasificadores,$tipo){
             $arrCuentasUsadas = [];
             $arrCuentas = [];
+            $flagClasificador = !empty($arrClasificadores);
             foreach ($arrBloqueCuentas as $cuentas) { 
                 foreach ($cuentas as $cuenta) { 
                     if(isset($cuenta['indicador'])){
                         $cuenta['formato'] = formatCodigo($cuenta['indicador'],[2,2,3,3]);
                     }
-                    if(!empty($arrClasificadores)){
+                    if($flagClasificador){
+                        
+
                         foreach ($arrClasificadores as $clasificador) {
                             $arrClasificador = explode("-",$clasificador);
-                            if(count($arrClasificador) == 2){
-                                if($cuenta['cuenta'] == $arrClasificador[0] && $cuenta['fuente'] == $arrClasificador[1]){
-                                    array_push($arrCuentas,$cuenta); 
+                            $totalClasificador = count($arrClasificador);
+
+                            if(
+                                $cuenta['cuenta'] == $arrClasificador[0] && 
+                                $cuenta['fuente'] == $arrClasificador[1] &&
+                                $cuenta['seccion_presupuestal'] == $arrClasificador[2] &&
+                                $cuenta['vigencia_gasto'] == $arrClasificador[3] &&
+                                $cuenta['medio_pago'] == $arrClasificador[4] 
+                            ){
+                                array_push($arrCuentas,$cuenta); 
+                            }
+                            
+                            if($totalClasificador == 7){
+                                if(
+                                    $cuenta['indicador'] == $arrClasificador[0] && 
+                                    $cuenta['bpim'] == $arrClasificador[1] && 
+                                    $cuenta['meta'] == $arrClasificador[2] &&
+                                    $cuenta['fuente'] == $arrClasificador[3] && 
+                                    $cuenta['seccion_presupuestal'] == $arrClasificador[4] &&
+                                    $cuenta['vigencia_gasto'] == $arrClasificador[5] &&
+                                    $cuenta['medio_pago'] == $arrClasificador[6]
+                                ){
+                                    array_push($arrCuentas,$cuenta);
                                 }
-                            }else{
-                                if($cuenta['indicador'] == $arrClasificador[0] && $cuenta['bpim'] == $arrClasificador[1]
-                                && $cuenta['fuente'] == $arrClasificador[2]){
+                            }else if($totalClasificador == 6){
+                                if(
+                                    $cuenta['indicador'] == $arrClasificador[0] && 
+                                    $cuenta['bpim'] == $arrClasificador[1] && 
+                                    $cuenta['fuente'] == $arrClasificador[2] && 
+                                    $cuenta['seccion_presupuestal'] == $arrClasificador[3] &&
+                                    $cuenta['vigencia_gasto'] == $arrClasificador[4] &&
+                                    $cuenta['medio_pago'] == $arrClasificador[5]
+                                ){
                                     array_push($arrCuentas,$cuenta);
                                 }
                             }
+                            
                         }
                     }else{
                         array_push($arrCuentas,$cuenta); 
@@ -247,21 +277,21 @@
         public function setTotalyPorcentajes($cuenta){
             $saldoPorRecaudar = 0;
             $recaudo = $cuenta['recaudo'];
-            $totalRecaudo = $recaudo+$cuenta['recaudo_anterior'];
+            $totalRecaudo = $recaudo;
             
-            $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
-            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
+            $totalDisponibilidad = $cuenta['disponibilidad'];
+            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados'];
 
-            $totalCompromisos = $cuenta['compromisos']+$cuenta['compromisos_anterior'];
-            $totalCompromisosLiberados = $cuenta['compromisos_liberados']+$cuenta['compromisos_liberados_anterior'];
+            $totalCompromisos = $cuenta['compromisos'];
+            $totalCompromisosLiberados = $cuenta['compromisos_liberados'];
 
-            $totalObligaciones =$cuenta['obligacion']+$cuenta['obligacion_anterior'];
-            $totalPagos = $cuenta['pagos']+$cuenta['pagos_anterior'];
+            $totalObligaciones =$cuenta['obligacion'];
+            $totalPagos = $cuenta['pagos'];
 
-            $totalAdicion = $cuenta['adicion']+$cuenta['adicion_anterior'];
-            $totalReduccion = $cuenta['reduccion']+$cuenta['reduccion_anterior'];
-            $totalCredito = $cuenta['credito']+$cuenta['credito_anterior'];
-            $totalContracredito = $cuenta['contracredito']+$cuenta['contracredito_anterior'];
+            $totalAdicion = $cuenta['adicion'];
+            $totalReduccion = $cuenta['reduccion'];
+            $totalCredito = $cuenta['credito'];
+            $totalContracredito = $cuenta['contracredito'];
 
             $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion+$totalCredito-$totalContracredito;
             
@@ -286,9 +316,7 @@
             $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
             
             $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
-            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+
-            $cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$cuenta['credito_anterior']+$cuenta['contracredito_anterior']+$cuenta['disponibilidad_anterior']+
-            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior']+$recaudo+$cuenta['recaudo_anterior'];
+            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+$recaudo;
 
             $cuenta['recaudo'] = $recaudo;
             $cuenta['saldo'] = $saldoPorRecaudar;

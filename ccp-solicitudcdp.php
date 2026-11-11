@@ -5,7 +5,14 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 
+
 session_start();
+
+if (!checkPermisoLegacy("r", "ccp-gestioncdp")) {
+    header("location: index2");
+    die();
+}
+
 date_default_timezone_set("America/Bogota");
 
 ?>

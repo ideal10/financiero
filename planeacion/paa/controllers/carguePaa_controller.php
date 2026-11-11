@@ -128,8 +128,9 @@
                     //pasa valor a float y redondea a dos cifras
                     $valorVigencia = (float) $hojaDatos->getCell("H$i")->getValue();
                     $valorVigencia = round($valorVigencia, 2);
-
-                    $requiereVigFuturas = strtoupper(strClean(replaceChar($hojaDatos->getCell("I$i")->getValue())));
+                            
+                    $requiereVigFuturas = $hojaDatos->getCell("I$i")->getValue();
+                    $requiereVigFuturas = $requiereVigFuturas != "" ? strtoupper(strClean(replaceChar($requiereVigFuturas))) : "";
                     
                     if ($requiereVigFuturas != "SI" && $requiereVigFuturas != "NO") {
                         $error = true;
@@ -137,7 +138,8 @@
                         goto salir;
                     }
 
-                    $statusVigenciasFuturas = strtoupper(strClean(replaceChar($hojaDatos->getCell("J$i")->getValue())));
+                    $statusVigenciasFuturas = $hojaDatos->getCell("J$i")->getValue();
+                    $statusVigenciasFuturas = $statusVigenciasFuturas != "" ? strtoupper(strClean(replaceChar($statusVigenciasFuturas))) : "";
 
                     if ($statusVigenciasFuturas != "NA" && $statusVigenciasFuturas != "NO SOLICITADAS" && $statusVigenciasFuturas != "SOLICITADAS" && $statusVigenciasFuturas != "APROBADAS") {
                         $error = true;

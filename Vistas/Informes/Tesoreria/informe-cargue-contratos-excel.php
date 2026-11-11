@@ -81,7 +81,10 @@
     foreach ($infoReporte['info_reporte'] as $item) {
         $fechaTimestamp = strtotime($item['fecha']);
         $fechaExcel = PHPExcel_Shared_Date::PHPToExcel($fechaTimestamp);
-        $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']);
+       /*  $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']); */
+        $valorNumerico = (int) floor(
+            (float) str_replace(['$', ' ', ','], ['', '', '.'], $item['valor'])
+        );
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue("A$row", $item['tercero'])
         ->setCellValue("B$row", $item['tipo_persona'])
@@ -95,10 +98,10 @@
         ->setCellValue("J$row", $item['secop_codigo'])
         ->setCellValue("K$row", $valorNumerico)
         ->setCellValue("L$row", $item['municipo_Entidad'])
-        ->setCellValue("M$row", $item['Clasificacion_Contrato'])
+        ->setCellValue("M$row", substr($item['Clasificacion_Contrato'], 0, 1))
         ->setCellValue("N$row", $item['fecha_inicio'])
         ->setCellValue("O$row", $item['fecha_terminacion'])
-        ->setCellValue("P$row", $item['Tipo_Secop'])
+        ->setCellValue("P$row", substr($item['Tipo_Secop'], 0, 1))
         ->setCellValue("Q$row", $item['objeto']);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$row:Q$row")->applyFromArray($borders);

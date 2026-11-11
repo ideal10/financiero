@@ -723,7 +723,7 @@
 			[
 				"llave"=>"menus.legacy.11",
 				"nombre"=>"Recursos",
-				"estado"=>1,
+				"estado"=>0,
 				"orden"=>1,
 			],
 			[
@@ -824,6 +824,14 @@
 						"orden"=>6,
 						"estado"=>1,
 						"ruta"=>"gestion-humana/reportes/reporte-descuentos-globalizado/reporte",
+					],
+					[
+						"llave"=>"opciones.reporteNomina.1",
+						"nombre"=>"Reporte Por Variables de Pago",
+						"comando"=>"",
+						"orden"=>7,
+						"estado"=>1,
+						"ruta"=>"gestion-humana/reportes/reporte-variables-pago/reporte",
 					],
 				]
 			],
@@ -1745,7 +1753,7 @@
 						"nombre"=>"Historico Predial",
 						"comando"=>"TFI",
 						"orden"=>11,
-						"estado"=>0,
+						"estado"=>1,
 						"ruta"=>"teso-historicoPredial",
 					],
 					[
@@ -4254,14 +4262,14 @@
 								"comando"=>"",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"",
+								"ruta"=>"informes/tesoreria/informe-liquidacion-contratos/reporte",
 							],
 							[
 								"llave"=>"opciones.legacy.403",
 								"nombre"=>"Planillas Cargue Adic",
 								"comando"=>"",
 								"orden"=>2,
-								"estado"=>1,
+								"estado"=>0,
 								"ruta"=>"informes/tesoreria/informe-cargue-adic/reporte",
 							],
 							[
@@ -4271,6 +4279,14 @@
 								"orden"=>3,
 								"estado"=>1,
 								"ruta"=>"informes/tesoreria/informe-cargue-contratos/reporte",
+							],
+							[
+								"llave"=>"opciones.estampillas.1",
+								"nombre"=>"Planillas Cargue Adiciones",
+								"comando"=>"",
+								"orden"=>4,
+								"estado"=>1,
+								"ruta"=>"informes/tesoreria/informe-cargue-adic/reporte",
 							],
 						],
 					],

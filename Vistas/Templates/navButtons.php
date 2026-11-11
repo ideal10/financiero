@@ -143,6 +143,13 @@
     </button>
     <?php } ?>
 
+    <?php foreach($data['botones']['otros_botones'] as $btn) { ?>
+        <button type="button" class="btn btn-success btn-success-hover d-flex justify-between align-items-center" <?=$btn['evento']."=".'"'.$btn['funcion'].'"'?>>
+            <span><?= $btn['titulo']?></span>
+            <?= $btn['icono'] ?>
+        </button>
+    <?php }?>
+
     <!-- ATRÁS -->
     <?php if($data['botones']['atras']['mostrar']) { ?>
     <button type="button" onclick="window.location.href='<?=$data['botones']['atras']['url']?>'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">

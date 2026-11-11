@@ -73,7 +73,6 @@ date_default_timezone_set("America/Bogota");
                             <li onClick="location.href='cont-cuentasnoexistentes.php'" style="cursor:pointer;">Cuentas no existentes en el catalogo.</li>
                             <li onClick="location.href='cont-cabecerarepetida.php'" style="cursor:pointer;">Cabeceras repetidas.</li>
                             <li onClick="location.href='cont-comprobantesnegativos.php'" style="cursor:pointer;">Comprobantes negativos.</li>
-                            <li onClick="location.href='contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte'" style="cursor:pointer;">Liquidaciones predial pagas sin recibo de caja.</li>
                         </ol>
                     </td>
                 </tr>
