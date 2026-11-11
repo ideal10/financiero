@@ -1753,7 +1753,7 @@
 						"nombre"=>"Historico Predial",
 						"comando"=>"TFI",
 						"orden"=>11,
-						"estado"=>0,
+						"estado"=>1,
 						"ruta"=>"teso-historicoPredial",
 					],
 					[
