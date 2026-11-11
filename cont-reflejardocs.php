@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 										<li><a href='cont-industriaver-reflejar.php'>Liquidaci&oacute;n Industria y Comercio</a></li>
 									</td>
 									<td>
-										<li><a href='cont-pagoterceros-reflejar.php'>Pago Recaudo Terceros</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/pago-recaudo-terceros/buscar">Pago Recaudo Terceros</a></li>
 										<li><a href='cont-sinrecaudos-reflejarsp.php'>Liquidaci&oacute;n Ingresos Internos SP</a></li>
 										<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
 										<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>

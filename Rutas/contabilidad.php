@@ -42,5 +42,8 @@
 
     $router->setRoute("contabilidad/herramientas/comprobante-transferencia/buscar/","Tesoreria/Recaudos/Recaudos/buscarTransferenciaReflejar");
     $router->setRoute("contabilidad/herramientas/comprobante-transferencia/ver/","Tesoreria/Recaudos/Recaudos/verTransferenciaReflejar");
+
+    $router->setRoute("contabilidad/herramientas/pago-recaudo-terceros/buscar/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/buscarReflejar");
+    $router->setRoute("contabilidad/herramientas/pago-recaudo-terceros/ver/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/verReflejar");
     
 ?>

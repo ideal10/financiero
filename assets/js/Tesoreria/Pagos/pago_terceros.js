@@ -107,12 +107,43 @@ const app = {
 
                     if (objData.status) {
                         Swal.fire("Guardado", objData.msg, "success");
-                        setTimeout(function () {
-                            window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.id;
-                        }, 1500);
+                        if(objData.id){
+                            setTimeout(function () {
+                                window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.id;
+                            }, 1500);
+                        }
                     } else {
                         vue.errores = objData.errores ? objData.errores : [];
                         Swal.fire("Error", objData.msg, "error");
+                    }
+                }
+            });
+        },
+
+        reflejar:async function(){
+            const vue = this;
+
+            Swal.fire({
+                title:"¿Estás segur@ de reflejar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, reflejar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    vue.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/reflejar",{method:"POST",body: JSON.stringify(vue.objForm)});
+                    const objData = await response.json();
+                    vue.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                    }else{
+                        vue.errores = objData.errores;
+                        Swal.fire("Error",objData.msg,"error");
                     }
                 }
             });
@@ -273,7 +304,7 @@ const app = {
             tabsContent[tab - 1].classList.add("active")
         },
 
-        nextItem: function (type) {
+        nextItem: function (type,tipo="") {
             let id = this.objForm.consecutivo;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
             if (type == "next" && this.arrConsecutivos[++index]) {
@@ -281,15 +312,24 @@ const app = {
             } else if (type == "prev" && this.arrConsecutivos[--index]) {
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
+
+            if(tipo == "contabilidad"){
+                window.location.href = base_url + '/contabilidad/herramientas/pago-recaudo-terceros/ver/' + id;
+            }else{
+                window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
+            }
         },
 
         pdf: function (id) {
             window.open(base_url + "/tesoreria/pagos/terceros/pdf/" + id, '_blank');
         },
 
-        view: function (id) {
-            window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
+        view: function (id,tipo="") {
+            if(tipo == "contabilidad"){
+                window.location.href = base_url + '/contabilidad/herramientas/pago-recaudo-terceros/ver/' + id;
+            }else{
+                window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
+            }
         },
 
         del: function (id) {
