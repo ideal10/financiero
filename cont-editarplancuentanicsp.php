@@ -136,8 +136,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </button>
 HTML;
 			} else {
-				$botonnuevo = <<<'HTML'
-HTML;
+				$botonnuevo = '';
 			}
 			?>
 		<div class="bg-white group-btn p-1">

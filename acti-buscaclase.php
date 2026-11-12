@@ -126,8 +126,7 @@ date_default_timezone_set("America/Bogota");
 </button>
 HTML;
 			} else {
-				$botonnuevo = <<<'HTML'
-HTML;
+				$botonnuevo = '';
 			}
 			?>
 		<div class="bg-white group-btn p-1">
