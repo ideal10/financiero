@@ -287,7 +287,7 @@ if(!empty($datosCab)){
     $pdf->Cell(80, 20, '', 1, 0, 'L', 1);
 
     $pdf->SetXY(110, $yFirmaProveedor + 24);
-    $pdf->Cell(80, 4, 'Nombre: ' . $datosCab['nombre_tercero'], 1, 0, 'L', 1);
+    $pdf->MultiCell(80,4, 'Nombre: ' . $datosCab['nombre_tercero'],"LRBT",'L',0,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetXY(110, $yFirmaProveedor + 28);
     $pdf->Cell(80, 4, 'C.C. o Nit: ' . $datosCab['tercero'], 1, 0, 'L', 1);
