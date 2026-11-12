@@ -1,0 +1,44 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Image with cache
+        run: |
+          docker buildx build -t ghcr.io/ideal10/financiero:staging -f ./docker/deploy/Dockerfile \
+          --cache-from type=registry,ref=ghcr.io/ideal10/financiero:staging-buildcache \
+          --cache-to type=registry,ref=ghcr.io/ideal10/financiero:staging-buildcache,mode=max \
+          --push .
+
+      - name: Notify Deployment Webhook
+        run: |
+          curl --fail --request GET "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=financiero-staging" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
