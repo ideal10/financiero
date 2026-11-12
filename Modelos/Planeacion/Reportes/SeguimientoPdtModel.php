@@ -171,9 +171,9 @@ class SeguimientoPdtModel extends Mysql {
             FROM 
                 plan_inscripcion_proyectos cab
             INNER JOIN 
-                plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+                plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.banco_proyecto_id
             WHERE 
-                cab.id = $bpin AND 
+                cab.banco_proyecto_id = $bpin AND 
                 det.indicador = '$indicador' AND 
                 det.meta = '$meta' AND 
                 det.vigencia = $periodo";
@@ -237,59 +237,61 @@ class SeguimientoPdtModel extends Mysql {
     }
     
     public function selectDefinitivo($data){
-        $inicial = $data['valor'];
-        $bpin=$data['bpin']; 
-        $indicador=$data['indicador'];
-        $meta=$data['meta'];
-        $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $inicial = (float)$data['valor'];
+        $bpin = $data['bpin'];
+        $indicador = $data['indicador'];
+        $meta = $data['meta'];
+        $periodo = $data['periodo'];
+        $fuente = $data['fuente'] ?? "";
+        $filtroMeta = $meta !== "" ? "AND meta = '$meta'" : "";
 
-        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion 
+        $sql_adicion = "SELECT COALESCE(SUM(valor),0) AS valot_total_adicion 
         FROM plan_adiciones 
         WHERE fuente LIKE '$fuente%' 
         AND vigencia LIKE '$periodo%' 
         AND programatico LIKE '$indicador%' 
         AND bpim LIKE '$bpin%' 
-        AND meta LIKE '$meta%' ";
+        $filtroMeta";
 
         $data_adicion = $this->select($sql_adicion);
-        $adicion = $data_adicion["valot_total_adicion"];
+        $adicion = (float)$data_adicion["valot_total_adicion"];
 
-        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion 
+        $sql_reduccion = "SELECT COALESCE(SUM(valor),0) AS valor_total_reduccion 
         FROM plan_reducciones 
         WHERE fuente LIKE '$fuente%' 
         AND vigencia LIKE '$periodo%' 
         AND programatico LIKE '$indicador%' 
         AND bpim LIKE '$bpin%' 
-        AND meta LIKE '$meta%'";
+        $filtroMeta";
 
         $data_reduccion = $this->select($sql_reduccion);
-        $reduccion = $data_reduccion["valor_total_reduccion"];
+        $reduccion = (float)$data_reduccion["valor_total_reduccion"];
 
-        $sql_credito = "SELECT SUM(valor) AS valor_total_credito 
+        $sql_credito = "SELECT COALESCE(SUM(valor),0) AS valor_total_credito 
         FROM plan_traslados 
         WHERE fuente LIKE '$fuente%' 
         AND vigencia LIKE '$periodo%' 
         AND programatico LIKE '$indicador%' 
         AND bpim LIKE '$bpin%' 
-        AND tipo = 'C' AND meta LIKE '$meta%'";
+        AND tipo = 'C' $filtroMeta";
 
         $data_credito = $this->select($sql_credito);
-        $credito = $data_credito["valor_total_credito"];
+        $credito = (float)$data_credito["valor_total_credito"];
 
-        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito 
+        $sql_contracredito = "SELECT COALESCE(SUM(valor),0) AS valor_total_contracredito 
         FROM plan_traslados 
         WHERE fuente LIKE '$fuente%' 
         AND vigencia LIKE '$periodo%' 
         AND programatico LIKE '$indicador%' 
         AND bpim LIKE '$bpin%' 
         AND tipo = 'R' 
-        AND meta LIKE '$meta%' $critCpc ";
+        $filtroMeta";
         
         $data_contracredito = $this->select($sql_contracredito);
-        $contracredito = $data_contracredito["valor_total_contracredito"];
+        $contracredito = (float)$data_contracredito["valor_total_contracredito"];
 
-        $definitivo = $inicial +  ($adicion - $reduccion) + ($credito - $contracredito);
+        $definitivo = $inicial + ($adicion - $reduccion) + ($credito - $contracredito);
+        return $definitivo;
     }
 
     public function calcularEstadoRubro($data){
@@ -313,7 +315,7 @@ class SeguimientoPdtModel extends Mysql {
             "compromisos"=>$compromisos,
             "obligaciones"=>$obligaciones,
             "pagos"=>$pagos,
-            "porcentaje"=>number_format($porcentaje,2),
+            "porcentaje"=>number_format($porcentaje,2,'.',''),
             "msg"=>$data['msg'] ? $this->getMensaje($porcentaje) : "",
         ];
     }
@@ -323,7 +325,7 @@ class SeguimientoPdtModel extends Mysql {
         $indicador=$data['indicador'];
         $meta=$data['meta'];
         $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $fuente = $data['fuente'] ?? "";
         
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor 
         FROM ccpetrp_detalle AS det, ccpetrp cab 
@@ -340,7 +342,7 @@ class SeguimientoPdtModel extends Mysql {
         $indicador=$data['indicador'];
         $meta=$data['meta'];
         $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $fuente = $data['fuente'] ?? "";
 
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM ccpetrp_detalle AS det
@@ -348,7 +350,7 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
         WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201' AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
         AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' 
-        AND (det.meta = '$meta' OR det.meta = ' OR det.meta = 0') AND det.fuente LIKE '$fuente%'";
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
         $valor = $this->select($sql)['valor'];
 
         $sql = "SELECT coalesce(sum(det.valor),0) as valor  
@@ -370,7 +372,7 @@ class SeguimientoPdtModel extends Mysql {
         $indicador=$data['indicador'];
         $meta=$data['meta'];
         $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $fuente = $data['fuente'] ?? "";
 
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM tesoordenpago_det AS det
@@ -387,7 +389,7 @@ class SeguimientoPdtModel extends Mysql {
         $indicador=$data['indicador'];
         $meta=$data['meta'];
         $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $fuente = $data['fuente'] ?? "";
 
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM tesoordenpago_det AS det 
@@ -405,7 +407,7 @@ class SeguimientoPdtModel extends Mysql {
         $indicador=$data['indicador'];
         $meta=$data['meta'];
         $periodo=$data['periodo'];
-        $fuente = $data['fuente'];
+        $fuente = $data['fuente'] ?? "";
 
         $sql = "SELECT COALESCE(sum(det.valordevengado),0) as valor  
         FROM tesoegresosnomina_det AS det
