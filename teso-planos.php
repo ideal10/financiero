@@ -14,7 +14,7 @@ $status = "";
 $sq = "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'TIPO_CUENTA_BANCARIA_CARGA'";
 $result = mysqli_query($linkbd, $sq);
 $rw = ($result ? mysqli_fetch_row($result) : null);
-$_POST['TipoBanco'] = $rw[0];
+$_POST['TipoBanco'] = $rw[0] ?? null;
 if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 {
 	$tamano = $_FILES["archivo"]['size'];
@@ -533,7 +533,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$consec = selconsecutivo('tesoplanos', 'numero');
 				$sqlp = "INSERT INTO tesoplanos (numero,fecha,vigencia,convenio,cuenta,banco,concepto,registros,fecarc,total, modlec,estado) values('" . $_POST['idcomp'] . "','$fechaf','" . $_POST['vigencia'] . "','" . $_POST['convenio'] . "', '" . $_POST['banco'] . "','" . $_POST['nbanco'] . "','" . $_POST['concepto'] . "','" . $_POST['numreg'] . "', '" . $_POST['fecarc'] . "','" . $_POST['valtot'] . "','" . $_POST['modlec'] . "','N')";
 				mysqli_query($linkbd, $sqlp);
-				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
+				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******
 				for ($x = 0; $x < count((array) $_POST['codliq']); $x++) {
 					if ((@$_POST['egresos'][$x] == '') && (@$_POST['valliq'][$x] == @$_POST['valrec'][$x])) {
 						$maxid = selconsecutivo('tesoplanos_det', 'id');
@@ -561,7 +561,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 			} else {
 				echo "<script>despliegamodalm('visible','2','Los Totales NO Coinciden');</script>";
 			}
-		} //**fin del oculto 
+		} //**fin del oculto
 		?>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
