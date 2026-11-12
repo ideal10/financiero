@@ -28,6 +28,7 @@ Note the commit type is `feat`, while the branch prefix is `feature/`.
 
 ## Deployment
 
-Pushes to `main` build and publish the `ghcr.io/ideal10/financiero:main`
-image (`.github/workflows/deploy.yml`). Other branches can be built on demand
-with the workflow's manual dispatch.
+Pushes to `main` build and publish a staging image
+(`.github/workflows/deploy-staging.yml`), which triggers a staging
+deployment. Production deploys (`.github/workflows/deploy.yml`) are disabled
+for automatic runs for now; use the workflow's manual dispatch to trigger one.
