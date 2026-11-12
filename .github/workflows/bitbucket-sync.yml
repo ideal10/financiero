@@ -1,0 +1,56 @@
+name: Bitbucket Sync
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: bitbucket-sync
+
+env:
+  BITBUCKET_REPO: https://bitbucket.org/soportespid/financiero.git
+
+jobs:
+  pull-master:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch master from Bitbucket
+        run: git fetch "$BITBUCKET_REPO" master
+
+      - name: Fast-forward origin/master to Bitbucket HEAD
+        run: |
+          # git push only accepts fast-forward updates for an existing ref
+          # unless --force is passed, so a non-fast-forward update here is
+          # rejected by git itself rather than silently rewriting history.
+          git push origin FETCH_HEAD:refs/heads/master
+
+  push-chore-upgrade-php-8-5:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch main from origin
+        run: git fetch origin main
+
+      - name: Force-push origin/main to Bitbucket chore/upgrade-php-8.5
+        run: |
+          # main is the source of truth for this leg and may get rebased,
+          # so a non-fast-forward update to the Bitbucket branch is expected.
+          git push --force \
+            "https://x-token-auth:${{ secrets.BITBUCKET_TOKEN }}@bitbucket.org/soportespid/financiero.git" \
+            FETCH_HEAD:refs/heads/chore/upgrade-php-8.5
