@@ -24,20 +24,20 @@
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
-        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+        while ($rowBodegas = $resBodegas instanceof \mysqli_result ? mysqli_fetch_row($resBodegas) : null) {
             
             array_push($bodegas, $rowBodegas);
         }
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = $resCentroCosto instanceof \mysqli_result ? mysqli_fetch_row($resCentroCosto) : null) {
             
             array_push($cc, $rowCentroCosto);
         }
 
         $sqlConsecutivo = "SELECT consec FROM almginventario WHERE tipomov = '2' AND tiporeg = '03' ORDER BY consec DESC";
-        $rowConsecutivo = mysqli_fetch_row(mysqli_query($linkbd, $sqlConsecutivo));
+        $rowConsecutivo = ($legacyQueryResult = mysqli_query($linkbd, $sqlConsecutivo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $consecutivo = $rowConsecutivo[0] + 1;
 
@@ -57,13 +57,13 @@
        
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
         $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         if ($row[0] >= 1) 
         {
             $user = $_SESSION['nickusu'];
             $sqlEntidad = "SELECT nit FROM configbasica";
-            $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+            $rowEntidad = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntidad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $nitEntidad = $rowEntidad[0];
 
@@ -91,20 +91,20 @@
                 $codigo = substr($codArticulo, 4);
 
                 $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
-                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                $rowConceptosContables = ($legacyQueryResult = mysqli_query($linkbd, $sqlConceptosContables)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $cuentaDebito = $rowConceptosContables[2];
 
                 $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+                $rowGrupoInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupoInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+                $rowCuentaContableArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaContableArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
                 
                 $cuentaCredito = $rowCuentaContableArticulo[0];
 
                 $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
-                $rowArticulo =  mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
+                $rowArticulo =  ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
                 
                 $unspsc = $rowArticulo[0];
 
