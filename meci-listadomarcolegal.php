@@ -81,7 +81,7 @@
 							<?php
 								$sqlr="select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res)) 
+								while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) 
 								{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
@@ -98,7 +98,7 @@
 							<?php
 								$sqlr="select * from mecivariables WHERE clase='CML' AND estado='S' ORDER BY id ASC";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 								{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
@@ -119,7 +119,7 @@
 					if ($_POST['catenormativa']!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
 					$sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1.$crit2." ORDER BY id DESC";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$con=1;
 					$iter='saludo1';
 					$iter2='saludo2';
@@ -140,12 +140,12 @@
 								<td class='titulos2' style='width:8%'>Documentos</td>
 								<td class='titulos2' style='width:4%'>Estado</td>
 							</tr>";
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 					{
 						$sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-						$rowdoc =mysqli_fetch_row(mysqli_query($linkbd,$sqlrdoc));
+						$rowdoc =($legacyQueryResult = mysqli_query($linkbd,$sqlrdoc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						$sqlrcate="SELECT nombre FROM mecivariables WHERE id='$row[7]'";
-						$rowcate =mysqli_fetch_row(mysqli_query($linkbd,$sqlrcate));
+						$rowcate =($legacyQueryResult = mysqli_query($linkbd,$sqlrcate)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						
 						switch($row[6])
 						{

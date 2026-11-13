@@ -159,7 +159,7 @@ $altura = $_GET['altura'];
     if (!$_POST['oculto'] == "2") {
         $sqlr = "Select *from tipo_comprobante where id_tipo=$_GET[idtipocom]";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_POST['idcomp'] = $row[0];
             $_POST['nombre'] = $row[1];
             $_POST['estado'] = $row[2];
@@ -204,7 +204,7 @@ $altura = $_GET['altura'];
                         <?php
                         $sql = "select * from categoria_compro WHERE estado='S' ORDER BY id";
                         $result = mysqli_query($linkbd, $sql);
-                        while ($row = mysqli_fetch_array($result)) {
+                        while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
                             if ($_POST['categoria'] == $row[0]) {
                                 echo "<option value='$row[0]' selected>$row[1]</option>";
                             } else {

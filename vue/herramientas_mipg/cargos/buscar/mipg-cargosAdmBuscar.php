@@ -31,7 +31,7 @@
 		}
 		public function selectData(){
 			$sql = "SELECT codcargo, codpadre, nombrecargo, dependencia, clasificacion, estado FROM planaccargos ORDER BY codcargo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] == "S"? 1 : 0;
@@ -48,20 +48,20 @@
 			} else {
 				$sql = "SELECT nombrecargo FROM planaccargos WHERE codcargo = '$codigo'";
 				$result = mysqli_query($this->linkbd, $sql);
-				$nompadre = mysqli_fetch_assoc($result);
+				$nompadre = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			}
 			return $nompadre['nombrecargo'];
 		}
 		public function nombreDependencia($codigo){
 			$sql = "SELECT nombrearea FROM planacareas WHERE  codarea = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nomarea = mysqli_fetch_assoc($result);
+			$nomarea = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			return $nomarea['nombrearea'];
 		}
 		public function tipoCargo($codigo){
 			$sql="SELECT nombre FROM humnivelsalarial WHERE id_nivel = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nomtipo = mysqli_fetch_assoc($result);
+			$nomtipo = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			return $nomtipo['nombre'];
 		}
 		public function changeData(){

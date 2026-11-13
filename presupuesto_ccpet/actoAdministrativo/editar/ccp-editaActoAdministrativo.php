@@ -20,7 +20,7 @@
         $actoAdministrativo = [];
         
         $sqlAcuerdo = "SELECT * FROM ccpetacuerdos WHERE id_acuerdo = $actoId";
-        $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));
+        $rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         array_push($actoAdministrativo, $rowAcuerdo);
 

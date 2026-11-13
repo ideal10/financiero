@@ -52,29 +52,29 @@
         $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, CAB.estado, DET.area FROM acticrearact_det AS DET INNER JOIN 
         acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE CAB.estado = 'S' $filtroOrdenes $filtroFechas $filtroPlacas ORDER BY CAST(DET.codigo AS unsigned) DESC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
-        while ($rowActivos = mysqli_fetch_row($resActivos)) {
+        while ($rowActivos = $resActivos instanceof \mysqli_result ? mysqli_fetch_row($resActivos) : null) {
             
             $datos = [];
             
             $fechaRegistro = date("d/m/Y", strtotime($rowActivos[4]));
 
             $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[5]' AND niveluno = '0' AND estado = 'S'";
-            $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+            $rowClase = ($legacyQueryResult = mysqli_query($linkbd, $sqlClase)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $clase = $rowActivos[5] . " - " . $rowClase[0];
 
             $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[6]' AND niveluno='$rowActivos[5]' AND estado = 'S'";
-            $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+            $rowGrupo = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $grupo = $rowActivos[6] . " - " . $rowGrupo[0];
 
             $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[7]' AND niveluno = '$rowActivos[6]' AND niveldos = '$rowActivos[5]' AND estado = 'S'";
-            $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+            $rowTipo = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
             $sqlArea = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[10]'";
-            $rowArea = mysqli_fetch_row(mysqli_query($linkbd, $sqlArea));
+            $rowArea = ($legacyQueryResult = mysqli_query($linkbd, $sqlArea)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $area = $rowActivos[10] . " - " . $rowArea[0];
 

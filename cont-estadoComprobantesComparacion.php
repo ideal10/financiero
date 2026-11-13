@@ -113,7 +113,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$query = "SELECT conta_pago FROM tesoparametros";
 								$resultado = mysqli_query($linkbd, $query);
-								$arreglo = mysqli_fetch_row($resultado);
+								$arreglo = $resultado instanceof \mysqli_result ? mysqli_fetch_row($resultado) : null;
 								$opcion = $arreglo[0];
 
 								if ($opcion == 1) {

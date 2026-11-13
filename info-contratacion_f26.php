@@ -117,7 +117,7 @@ session_start();
         $vact = $vigusu;
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_POST['nitentidad'] = $row[0];
             $_POST['entidad'] = $row[1];
             $_POST['codent'] = $row[8];
@@ -182,19 +182,19 @@ session_start();
                     $con = 1;
                     $co = "zebra1";
                     $co2 = 'zebra2';
-                    while ($row = mysqli_fetch_assoc($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 
                         $sqlSolicitud = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '" . $row['cdp'] . "' AND vigencia = '" . $row['vigencia'] . "'";
-                        $rowSolicitud = mysqli_fetch_row(mysqli_query($linkbd, $sqlSolicitud));
+                        $rowSolicitud = ($legacyQueryResult = mysqli_query($linkbd, $sqlSolicitud)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlPaa = "SELECT id_paa FROM plan_solicitud_cdp WHERE id = '" . $rowSolicitud[0] . "'";
-                        $rowPaa = mysqli_fetch_row(mysqli_query($linkbd, $sqlPaa));
+                        $rowPaa = ($legacyQueryResult = mysqli_query($linkbd, $sqlPaa)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlPlanCompras = "SELECT modalidad FROM contraplancompras_2025 WHERE codplan = '" . $rowPaa[0] . "'";
-                        $rowPlanCompras = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlanCompras));
+                        $rowPlanCompras = ($legacyQueryResult = mysqli_query($linkbd, $sqlPlanCompras)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlModalidad = "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo = '" . $rowPlanCompras[0] . "'";
-                        $rowModalidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidad));
+                        $rowModalidad = ($legacyQueryResult = mysqli_query($linkbd, $sqlModalidad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         if ($rowModalidad[0] == "") {
                             $rowModalidad[0] = 'DIRECTA';
@@ -208,7 +208,7 @@ session_start();
                         }
 
                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%" . $mod . "%' ";
-                        $rowModalidadFut = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidadFut));
+                        $rowModalidadFut = ($legacyQueryResult = mysqli_query($linkbd, $sqlModalidadFut)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
                         /* if($rowModalidadFut[0] == "")
                                     {
                                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%".$modalida[0]."%'";
@@ -248,7 +248,7 @@ session_start();
                         $co2 = $aux;
                         $sumavalor += $row['valor'];
                     }
-                    echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format($sumavalor, 2, ',', '.') . "</td></tr>";
+                    echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format((float) ($sumavalor ?? 0), 2, ',', '.') . "</td></tr>";
                     ?>
                 </table>
             </div>

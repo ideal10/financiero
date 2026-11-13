@@ -26,7 +26,7 @@
 		$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE version=(SELECT MAX(version) FROM ccpetsectores )";
 		$res = mysqli_query($linkbd,$sql);
 		$codigos = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($codigos, $row);
 		}
@@ -37,7 +37,7 @@
 		$sql = "SELECT * FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
 		$res = mysqli_query($linkbd,$sql);
 		$unidadesejecutoras = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($unidadesejecutoras, $row);
 		}
@@ -48,7 +48,7 @@
 		$sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
 		$res = mysqli_query($linkbd,$sql);
 		$unidadesejecutoras = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($unidadesejecutoras, $row);
 		}
@@ -60,7 +60,7 @@
 		$sql = "SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE CONCAT(codigo, nombre) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetsectores )";
 		$res = mysqli_query($linkbd,$sql);
 		$codigos = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($codigos, $row);
 		}
@@ -73,7 +73,7 @@
 		$sql="SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE CONCAT(codigo, nombre) like '%$keyword%' AND LEFT(codigo,2) = '$sectorSearch'";
 		$res=mysqli_query($linkbd,$sql);
 		$programas = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($programas, $row);
 		}
@@ -87,7 +87,7 @@
 		$sql="SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE CONCAT(cod_producto, producto, codigo_indicador) like '%$keywordProduct%' AND LEFT(cod_producto,4) = '$programSearch'";
 		$res=mysqli_query($linkbd,$sql);
 		$productos = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($productos, $row);
 		}
@@ -100,7 +100,7 @@
 		$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$padre%' AND nombre LIKE '%$keyword%' ORDER BY id";
 		$res = mysqli_query($linkbd,$sql);
 		$cuentaspresu = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($cuentaspresu, $row);
 		}
@@ -111,7 +111,7 @@
 		$sqlr = "SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE LEFT(codigo,2) = '$sector'";
 		$res=mysqli_query($linkbd,$sqlr);
 		$programas = [];
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($programas, $row);
 		}
@@ -122,7 +122,7 @@
 		$sqlr = "SELECT cod_producto, producto, descripcion, medio_a_traves, codigo_indicador, indicador_producto, unidad_medida, indicador_principal FROM ccpetproductos WHERE LEFT(cod_producto,4) = '$programa'";
 		$res = mysqli_query($linkbd,$sqlr);
 		$productos = [];
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			array_push($productos, $row);
 		}

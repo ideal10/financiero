@@ -441,7 +441,7 @@ date_default_timezone_set("America/Bogota");
 						// echo "
 						// <td>".number_format($var3[$cont1],2,",",".")."</td>
 						// <td>".number_format($var4[$cont1],2,",",".")."</td>";
-						echo "<td>" . number_format($var3[$cont1], 2, ",", ".") . "</td>";
+						echo "<td>" . number_format((float) ($var3[$cont1] ?? 0), 2, ",", ".") . "</td>";
 						$s1 = $var3[$cont1];
 						$s2 = $var4[$cont1];
 						$_POST['pid'][] = $var3[$cont1];
@@ -460,7 +460,7 @@ date_default_timezone_set("America/Bogota");
 						// echo "
 						// <td>".number_format($row[0],2,",",".")."</td>
 						// <td>".number_format($row[1],2,",",".")."</td>";
-						echo "<td>" . number_format($row[0], 2, ",", ".") . "</td>";
+						echo "<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
 						$s1 = $row[0];
 						$s2 = $row[1];
 						$_POST['pid'][] = $row[0];
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					if ($var1[$x] == $c2[$cont2]) {
 						echo "
-				<td>" . number_format($var5[$cont2], 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($var5[$cont2] ?? 0), 2, ",", ".") . "</td>";
 						$s3 = $var5[$cont2];
 						$_POST['adc'][] = $var5[$cont2];
 						$cont2 += 1;
@@ -480,13 +480,13 @@ date_default_timezone_set("America/Bogota");
 							$row[0] = 0;
 						}
 						echo "
-				<td>" . number_format($row[0], 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
 						$s3 = $row[0];
 						$_POST['adc'][] = $row[0];
 					}
 					if ($var1[$x] == $c3[$cont3]) {
 						echo "
-				<td>" . number_format($var6[$cont3], 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($var6[$cont3] ?? 0), 2, ",", ".") . "</td>";
 						$_POST['red'][] = $var6[$cont3];
 						$s4 = $var6[$cont3];
 						$cont3 += 1;
@@ -498,13 +498,13 @@ date_default_timezone_set("America/Bogota");
 							$row[1] = 0;
 						}
 						echo "
-				<td>" . number_format($row[1], 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($row[1] ?? 0), 2, ",", ".") . "</td>";
 						$_POST['red'][] = $row[1];
 						$s4 == $row[1];
 					}
 					$pptodef = $_POST['pid'][$x] + $_POST['adc'][$x] - $_POST['red'][$x] + $_POST['cred'][$x] - $_POST['contra'][$x];
 					$_POST['ppto'][] = $pptodef;
-					echo "<td>" . number_format($pptodef, 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($pptodef ?? 0), 2, ",", ".") . "</td>";
 
 					$_POST['cxp'][] = $_POST['cxpd'][$x] - $_POST['egd'][$x];
 					$saldo = $_POST['ppto'][$x] - $_POST['cdpd'][$x];
@@ -513,7 +513,7 @@ date_default_timezone_set("America/Bogota");
 					$porcentaje = (($s2 + $s4 + $s6 + $s8 + $s10 + $s12) * 100) / ($s1 + $s3 + $s5 + $s7 + $s9 + $s11);
 					$porcentaje = (int)$porcentaje;
 					echo "
-				<td>" . number_format($saldo, 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>";
 					echo "</tr>";
 					$aux = $iter;
 					$iter = $iter2;
@@ -563,17 +563,17 @@ date_default_timezone_set("America/Bogota");
 			<tr style='font-size:10px;'>
 				<td></td>
 				<td>Totales:</td>
-				<td class='saludo3'>" . number_format($totalpi1, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalad, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalred, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalcred, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalcontra, 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalpi1 ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalad ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalred ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalcred ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalcontra ?? 0), 2, ",", ".") . "</td>
 				<td class='saludo3'>" . number_format(0, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalcdp1, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalrp1, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalob1, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalpag1, 2, ",", ".") . "</td>
-				<td class='saludo3'>" . number_format($totalsaldos, 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalcdp1 ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalrp1 ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalob1 ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalpag1 ?? 0), 2, ",", ".") . "</td>
+				<td class='saludo3'>" . number_format((float) ($totalsaldos ?? 0), 2, ",", ".") . "</td>
 				<td></td>
 			</tr>";
 

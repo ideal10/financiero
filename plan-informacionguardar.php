@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['colorf1'] = $_POST['colorf2'] = '#ffffff';
 			$_POST['fechaini'] = $_POST['fechafin'] = date("d/m/Y");
 			$result = mysqli_query($linkbd, "SHOW TABLES LIKE 'infogeneral'");
-			$_POST['tableExists'] = mysqli_num_rows($result);
+			$_POST['tableExists'] = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 			if ($_POST['tableExists'] > 0) {
 				$_POST['conexion'] = 'L';
 			}
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['tple01'] == $row[0]) {
 								echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['tletra1'] = $row[2];
@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['tple02'] == $row[0]) {
 								echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['tletra2'] = $row[2];
@@ -432,13 +432,13 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['conexion'] == 'G') {
 				$sqlr = "SELECT id, base, usuario FROM infogeneral ORDER BY id ASC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$linkmulti = conectar_Multi($row[1], $row[2]);
 					$linkmulti->set_charset("utf8");
 					if ($row[0] > 1) {
 						$sqlmax = "SELECT MAX(indices) FROM infor_interes ORDER BY id ASC";
 						$resmax = mysqli_query($linkmulti, $sqlmax);
-						$rowmax = mysqli_fetch_row($resmax);
+						$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 						$codigo = $rowmax + 1;
 					}
 					$sqlglobal = "INSERT INTO infor_interes VALUES ('$codigo', '$creadoPor', '$titulo', '$nombreImagen', NULL, '$texnombre', NULL, '$fechai', '$fechaf', '$nombreArchivo', 'S', '$estiloLetratitulo', '$tipoLetratitulo', '$tamanoLetratitulo', '$colorLetratitulo ', '$colorFondotitulo', '$estiloLetratexto', '$tipoLetratexto', '$tamannoLetratexto', '$colorLetratexto', '$colorFondotexto', '$link_con', 'G')";

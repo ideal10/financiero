@@ -100,7 +100,7 @@ titlepag();
 			<?php
 			$sqlr = "select anio from admbloqueoanio ORDER BY anio DESC LIMIT 0,1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = mysqli_fetch_array($resp);
+			$arreglo = $resp instanceof \mysqli_result ? mysqli_fetch_array($resp) : null;
 			echo mb_convert_encoding("
                             <table class='inicio' align='center'>
                                 <tr>

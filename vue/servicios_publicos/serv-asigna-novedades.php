@@ -32,7 +32,7 @@
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
         $resRutas = mysqli_query($linkbd,$sqlRutas);
-        while($rowRutas = mysqli_fetch_row($resRutas))
+        while($rowRutas = $resRutas instanceof \mysqli_result ? mysqli_fetch_row($resRutas) : null)
         {
             array_push($rutas, $rowRutas);
         }
@@ -46,7 +46,7 @@
 
         $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S' ORDER BY codigo_observacion ASC";
         $resNovedades = mysqli_query($linkbd, $sqlNovedades);
-        while ($rowNovedades = mysqli_fetch_row($resNovedades)) {
+        while ($rowNovedades = $resNovedades instanceof \mysqli_result ? mysqli_fetch_row($resNovedades) : null) {
             
             array_push($listadoNovedades,$rowNovedades);
         }
@@ -69,13 +69,13 @@
 
         $sqlUsuarios = "SELECT C.id, C.cod_usuario, DC.direccion, C.id_tercero FROM srvclientes AS C INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente WHERE C.estado = 'S' $filtro01 ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-        while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
+        while ($rowUsuarios = $resUsuarios instanceof \mysqli_result ? mysqli_fetch_assoc($resUsuarios) : null) {
             
             $datos = [];
 
             $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $rowUsuarios[id_tercero]";
             $resTercero = mysqli_query($linkbd,$sqlTercero);
-            $rowTercero = mysqli_fetch_assoc($resTercero);
+            $rowTercero = $resTercero instanceof \mysqli_result ? mysqli_fetch_assoc($resTercero) : null;
 
             if($rowTercero['razonsocial'] == '') {
                 $nombre = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
@@ -87,7 +87,7 @@
 
             //novedad anterior
             $sqlNovedadAnt = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowUsuarios[id]' AND corte = $corteAnt AND estado = 'S'";
-            $rowNovedadAnt = mysqli_fetch_assoc(mysqli_query($linkbd ,$sqlNovedadAnt));
+            $rowNovedadAnt = ($legacyQueryResult = mysqli_query($linkbd ,$sqlNovedadAnt)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowNovedadAnt['codigo_observacion'] == '') {
                 $codigoNovedadAnt = 0;
@@ -96,13 +96,13 @@
             }
 
             $sqlNombreNovedadAnt = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = $codigoNovedadAnt";
-            $rowNombreAnt = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNombreNovedadAnt));
+            $rowNombreAnt = ($legacyQueryResult = mysqli_query($linkbd, $sqlNombreNovedadAnt)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $novedadAnt = $codigoNovedadAnt." - ".$rowNombreAnt['descripcion'];
 
             //novedad actual
             $sqlNovedades = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowUsuarios[id]' AND corte = $corte AND estado = 'S'";
-            $rowNovedades = mysqli_fetch_assoc(mysqli_query($linkbd ,$sqlNovedades));
+            $rowNovedades = ($legacyQueryResult = mysqli_query($linkbd ,$sqlNovedades)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowNovedades['codigo_observacion'] == '') {
                 $codigoNovedad = 0;
@@ -111,7 +111,7 @@
             }
 
             $sqlNombreNovedad = "SELECT descripcion FROM srv_tipo_observacion WHERE codigo_observacion = $codigoNovedad";
-            $rowNombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNombreNovedad));
+            $rowNombre = ($legacyQueryResult = mysqli_query($linkbd, $sqlNombreNovedad)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $novedad = $codigoNovedad." - ".$rowNombre['descripcion'];
 
@@ -142,19 +142,19 @@
             $codigoNovedad = $_POST['codigoNovedad'][$x];
 
             $sqlNovedad = "SELECT afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$codigoNovedad'";
-            $rowNovedad = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedad));
+            $rowNovedad = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             if ($rowNovedad[0] = "S") {
 
                 $sqlNovedadDet = "SELECT cambia_consumo, lectura_consumo, id_servicio FROM srv_observacion_det WHERE codigo_observacion = '$codigoNovedad' AND estado = 'S'";
                 $resNovedadDet = mysqli_query($linkbd, $sqlNovedadDet);
-                while ($rowNovedadDet = mysqli_fetch_row($resNovedadDet)) {
+                while ($rowNovedadDet = $resNovedadDet instanceof \mysqli_result ? mysqli_fetch_row($resNovedadDet) : null) {
 
                     if ($rowNovedadDet[0] == 'S') {
 
                         $sqlValida = "SELECT * FROM srvlectura WHERE corte = '$corte' AND id_cliente = '$cliente' AND id_servicio = '$rowNovedadDet[2]'";
                         $resValida = mysqli_query($linkbd, $sqlValida);
-                        $afecta = mysqli_num_rows($resValida);
+                        $afecta = $resValida instanceof \mysqli_result ? mysqli_num_rows($resValida) : null;
 
                         if ($afecta > 0) {
                         

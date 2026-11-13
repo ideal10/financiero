@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 		<td>$row[7]</td>
 		<td>$row[10]</td>
 		<td>$nter</td>
-		<td>" . number_format($row[5], 2) . "</td>
+		<td>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 		<td style='text-align:center;'><img $imgsem style='width:18px'></td>";
 				if ($row[9] == 'S')
 					echo "<td ><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="cont[]" id="cont[]" value="<?php echo $row[7]; ?>" />
 				<input type="hidden" name="fecha[]" id="fecha[]" value="<?php echo $row[10]; ?>" />
 				<input type="hidden" name="ben[]" id="ben[]" value="<?php echo $nter; ?>" />
-				<input type="hidden" name="num[]" id="num[]" value="<?php echo number_format($row[5], 2); ?>" />
+				<input type="hidden" name="num[]" id="num[]" value="<?php echo number_format((float) ($row[5] ?? 0), 2); ?>" />
 
 			<?php
 			}

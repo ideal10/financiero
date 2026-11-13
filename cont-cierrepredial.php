@@ -174,37 +174,37 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
     //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentaemipre'] = $row[0];
         $_POST['ncuentaemipre'] = buscacuenta($_POST['cuentaemipre']);
     } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentaemiprerural'] = $row[0];
         $_POST['ncuentaemiprerural'] = buscacuenta($_POST['cuentaemiprerural']);
     } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentarecpre'] = $row[0];
         $_POST['ncuentarecpre'] = buscacuenta($_POST['cuentarecpre']);
     } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentarecprerural'] = $row[0];
         $_POST['ncuentarecprerural'] = buscacuenta($_POST['cuentarecprerural']);
     } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentaemibom'] = $row[0];
         $_POST['ncuentaemibom'] = buscacuenta($_POST['cuentaemibom']);
     } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_BOMBERIL'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentarecbom'] = $row[0];
         $_POST['ncuentarecbom'] = buscacuenta($_POST['cuentarecbom']);
     } //**** resultado
@@ -241,7 +241,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                         <?php
                         $sqlr = "select * from centrocosto where estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                             if ($row[0] == $_POST['cc']) {
                                 echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
                             } else {
@@ -398,7 +398,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     $saldo = 0;
                     $i = 1;
                     echo "<tr class='ejemplo'><td>$cuenta</td><td colspan='6'>" . buscacuenta($cuenta) . "</td></tr>";
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
 								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -443,7 +443,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     $saldo = 0;
                     $i = 1;
                     echo "<tr class='ejemplo'><td>$cuenta3</td><td colspan='6'>" . buscacuenta($cuenta3) . "</td></tr>";
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
 								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -490,7 +490,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     $cuentainicial = '';
                     $saldo = 0;
                     echo "<tr class='ejemplo'><td>$cuenta</td><td colspan='6'>" . buscacuenta($cuenta) . "</td></tr>";
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
 								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -535,7 +535,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
 						<table class='inicio'>";
             $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=13 ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $maximo = $r[0];
             }
             $maximo += 1;
@@ -543,7 +543,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
             if (mysqli_query($linkbd, $sqlr)) {
                 $sqlr = "select *from usr_session ";
                 $resc = mysqli_query($linkbd, $sqlr);
-                while ($rowc = mysqli_fetch_row($resc)) {
+                while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','TRASLADO SALDO VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6], '1',$_POST[ages],13,$maximo)";
                     mysqli_query($linkbd, $sqlr);
                 }

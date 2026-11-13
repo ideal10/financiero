@@ -101,7 +101,7 @@ ini_set('max_execution_time', 1800);
 				$crit1 = "AND id_nom like '%$_POST[numero]%'";
 			$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -110,7 +110,7 @@ ini_set('max_execution_time', 1800);
 			}
 			$sqlr = "SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol || ($_POST['numres'] == "-1")) {
@@ -179,21 +179,21 @@ ini_set('max_execution_time', 1800);
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$vcc = "";
 				$con2 = $con + $_POST['numpos'];
 				$sqlr2 = "select count(*) from humnomina_aprobado where estado='S' and id_nom='$row[0]' ";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 				$conc = $row2[0];
 				$sqlrp = "SELECT nombre FROM humperiodos WHERE id_periodo='$row[2]'";
-				$rowp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+				$rowp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$vmes = strtoupper(mesletras($row[3]));
 				$sqlcc1 = "SELECT DISTINCT cc FROM humnomina_det WHERE estado='S' AND id_nom='$row[0]' ";
 				$rescc1 = mysqli_query($linkbd, $sqlcc1);
-				while ($rowcc1 = mysqli_fetch_row($rescc1)) {
+				while ($rowcc1 = $rescc1 instanceof \mysqli_result ? mysqli_fetch_row($rescc1) : null) {
 					$sqlcc2 = "SELECT nombre from centrocosto where id_cc='$rowcc1[0]' ORDER BY id_cc";
-					$rowcc2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlcc2));
+					$rowcc2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlcc2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					if ($vcc == '') {
 						$vcc = "$rowcc1[0] - $rowcc2[0]";
 					} else {

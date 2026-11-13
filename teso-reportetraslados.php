@@ -200,7 +200,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
           $iter = 'zebra1';
           $iter2 = 'zebra2';
           while ($row = mysql_fetch_row($resp)) {
-            echo "<tr class='$iter'><td >$row[0]</td><td >$row[2]</td><td >$row[5]</td><td >" . buscatercero($row[12]) . "</td><td >$row[11]</td><td >" . buscatercero($row[15]) . "</td><td >$row[14]</td><td >" . number_format($row[16], 2) . "</td><td ><img src='imagenes\confirm.png'></td></tr>";
+            echo "<tr class='$iter'><td >$row[0]</td><td >$row[2]</td><td >$row[5]</td><td >" . buscatercero($row[12]) . "</td><td >$row[11]</td><td >" . buscatercero($row[15]) . "</td><td >$row[14]</td><td >" . number_format((float) ($row[16] ?? 0), 2) . "</td><td ><img src='imagenes\confirm.png'></td></tr>";
             fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . $row[5] . ";" . strtoupper(buscatercero($row[12])) . ";" . $row[11] . ";" . strtoupper(buscatercero($row[15])) . ";" . $row[14] . ";" . $row[16] . ";" . $row[4] . "\r\n");
 
             $con += 1;

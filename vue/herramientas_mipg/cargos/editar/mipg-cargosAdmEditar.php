@@ -75,7 +75,7 @@
 		}
         public function selectRequisitos(){
             $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrData = [];
             if(!empty($request)){
                 $total = count($request);
@@ -83,14 +83,14 @@
                     $e = $request[$i];
                     $idFuncion = $e['id'];
                     $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
-                    $arrTipos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlTipos),MYSQLI_ASSOC);
+                    $arrTipos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlTipos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     if(!empty($arrTipos)){
                         $totalTipos = count($arrTipos);
                         for ($j=0; $j < $totalTipos ; $j++) {
 
                             $idTipo = $arrTipos[$j]['id'];
                             $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
-                            $arrRequisitos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlRequisitos),MYSQLI_ASSOC);
+                            $arrRequisitos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlRequisitos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                             $totalRequisitos = count($arrRequisitos);
                             for ($k=0; $k < $totalRequisitos ; $k++) {
                                 $arrRequisitos[$k]['is_checked'] = 0;
@@ -110,7 +110,7 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM planaccargos ORDER BY codcargo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$data = array_first(array_filter($request,fn($e) => $e['codcargo'] == $this->intId));
 
             $sqlReq = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
@@ -120,7 +120,7 @@
             INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
             WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $this->intId";
 
-            $data['requisitos'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlReq),MYSQLI_ASSOC);
+            $data['requisitos'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlReq)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){
@@ -130,17 +130,17 @@
 		}
 		public function selectJefe(){
 			$sql = "SELECT codcargo, nombrecargo FROM planaccargos ORDER BY codcargo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function selectDependencia(){
 			$sql = "SELECT codarea, nombrearea FROM planacareas ORDER BY codarea ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function selectNSalarial(){
 			$sql = "SELECT id_nivel, nombre FROM humnivelsalarial ORDER BY id_nivel ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function save(){
@@ -169,7 +169,7 @@
 		public function updateData(array $data,array $requisitos){
 			$this->arrData = $data;
 			$sql = "SELECT * FROM planaccargos WHERE nombrecargo = '{$this->arrData['nombre']}' AND codcargo!={$this->arrData['codigo']}";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "UPDATE planaccargos SET codpadre = '{$this->arrData['jefe']}', nombrecargo = '{$this->arrData['nombre']}', dependencia = '{$this->arrData['dependencia']}', clasificacion = '{$this->arrData['nivel']}', tipo = '{$this->arrData['tipo']}', grado = '{$this->arrData['grado']}' WHERE codcargo = '{$this->arrData['codigo']}'";
 				$request = intval(mysqli_query($this->linkbd,$sql));

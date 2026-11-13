@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' AND cn1.cuenta LIKE '" . $_POST['inicuenta'] . "%'  GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND cuenta LIKE '" . $_POST['inicuenta'] . "%' ) AS tabla $cond ORDER BY 1 ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$co = 'saludo1a';
 		$co2 = 'saludo2';
 		$i = 1;
@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 					</thead>
 					<tbody>";
-		while ($r = mysqli_fetch_row($resp)) {
+		while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 			$con2 = $i + $_POST['numpos'];
 			echo "<tr class='$co' style='text-transform:uppercase'";
 			if ($r[5] == 'Auxiliar' || $r[5] == 'AUXILIAR') {

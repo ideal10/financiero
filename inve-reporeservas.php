@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
                             <td rowspan='$ntr2'>$tercero</td>
                             <td rowspan='$ntr2'>$dependencia</td>
 							<td>$narticulo</td>
-							<td style='text-align:right;'>" . number_format($row2[4], 0, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row2[4] ?? 0), 0, ',', '.') . "</td>
 							<td rowspan='$ntr2' style='text-align:center;'>$imgsem</td>
                             <td rowspan='$ntr2' style='text-align:center;'>$imgedi</td>
 							<td rowspan='$ntr2' style='text-align:center;'>$imganu</td>
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 						echo "
 									<tr class='$iter' style='text-transform:uppercase'>
 										<td>$narticulo</td>
-										<td style='text-align:right;'>" . number_format($row2[4], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>" . number_format((float) ($row2[4] ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 					}
 				}

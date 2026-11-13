@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 		$vigencia = date('Y');
 		$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM srvtipo_movimiento WHERE tipo_movimiento='$_POST[tipom]' ORDER BY codigo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		$_POST['numero'] = $row[0] + 1;
 		$_POST['numrev'] = $row[0] + 1;
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['numero'] = $row[0] + 1;
 			$_POST['numrev'] = $row[0] + 1;

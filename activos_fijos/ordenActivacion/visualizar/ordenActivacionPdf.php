@@ -49,7 +49,7 @@
                 $pdf->MultiCell(25,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(30,5,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(30,5,"VALOR TOTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(45,5,"$" . number_format($valor, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(45,5,"$" . number_format((float) ($valor ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                
 
@@ -83,7 +83,7 @@
                         $pdf->MultiCell(20,$height,"$det[11]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[12]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[13]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(23,$height,"$".number_format($det[10], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(23,$height,"$".number_format((float) ($det[10] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                         $suma_articulos += $det[10];
 
@@ -96,7 +96,7 @@
 
                     $pdf->SetFont('helvetica','B',8);
                     $pdf->MultiCell(167,5,"TOTAL DE ORDEN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(23,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(23,5,"$".number_format((float) ($suma_articulos ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 }
 
                 $pdf->Output("orden_activacion_bienes_$consecutivo.pdf", 'I');

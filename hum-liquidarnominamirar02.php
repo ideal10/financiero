@@ -334,21 +334,21 @@ date_default_timezone_set("America/Bogota");
 									<td style='font-size:10px;'><input type='checkbox' name='empleados[]' value='$row[12]'  onClick='marcar($row[12],$con);' $chk></td>
 									<td style='font-size:10px;'>$empleado</td>
 									<td style='font-size:10px;'>$rowt[1]</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[2], 0) . " </td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[2] ?? 0), 0) . " </td>
 									<td style='font-size:10px;'>$rowt[3]</td>
 									<td style='font-size:10px;'></td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[4], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[6], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[7], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[8], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[9], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[10], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[12], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[14], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[15], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[16], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[17], 0) . "</td>
-									<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[18], 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[4] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[6] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[7] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[8] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[9] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[10] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[12] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[14] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[15] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[16] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[17] ?? 0), 0) . "</td>
+									<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[18] ?? 0), 0) . "</td>
 								</tr>";
 						$con += 1;
 						$aux = $iter;
@@ -370,18 +370,18 @@ date_default_timezone_set("America/Bogota");
 					echo "
 						<tr class='saludo3'>
 							<td colspan='8'></td>
-							<td style='text-align:right;'>$" . number_format($_POST['totaldevini'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalauxalim'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalauxtra'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalhorex'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totaldevtot'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalsalud'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalpension'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalfondosolida'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalretef'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalotrasreducciones'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totaldeductot'], 2) . "</td>
-							<td style='text-align:right;'>$" . number_format($_POST['totalnetopago'], 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldevini'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalauxalim'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalauxtra'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalhorex'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldevtot'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalsalud'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalpension'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalfondosolida'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalretef'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalotrasreducciones'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldeductot'] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($_POST['totalnetopago'] ?? 0), 2) . "</td>
 						</tr>";
 					echo "</table>";
 					?>
@@ -422,15 +422,15 @@ date_default_timezone_set("America/Bogota");
 									<td class='saludo1'><input name='codpara[]' type='hidden' value='$caja'> $caja </td>
 									<td class='saludo3'><input name='codnpara[]' type='hidden' value='$ncaja'>  $ncaja </td>
 									<td class='saludo3'><input name='porpara[]' type='hidden' value='$pcaja'> $pcaja %</td>
-									<td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format($vcaja, 0) . "</td>";
+									<td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format((float) ($vcaja ?? 0), 0) . "</td>";
 							$co += 1;
 							if ($co == 3) {
 								echo "</tr>";
 								$co = 0;
 							}
 						}
-						echo "<tr><td  class='saludo1'>TOTAL SALUD</td><td class='saludo3'>" . number_format($_POST['totsaludtot'], 2) . "</td></tr>";
-						echo "<tr><td  class='saludo1'>TOTAL PENSION</td><td class='saludo3'>" . number_format($_POST['totpenstot'], 2) . "</td></tr>";
+						echo "<tr><td  class='saludo1'>TOTAL SALUD</td><td class='saludo3'>" . number_format((float) ($_POST['totsaludtot'] ?? 0), 2) . "</td></tr>";
+						echo "<tr><td  class='saludo1'>TOTAL PENSION</td><td class='saludo3'>" . number_format((float) ($_POST['totpenstot'] ?? 0), 2) . "</td></tr>";
 						?>
 					</table>
 				</div>
@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 										<tr class='saludo3'>
 											<td ><input type='hidden' name='rubrosp[]' value='$row2[1]'>$row2[1]</td>
 											<td><input type='hidden' name='nrubrosp[]' value='" . strtoupper($ncta) . "'>" . strtoupper($ncta) . "</td>
-											<td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format($valrubros, 2) . "</td>
+											<td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format((float) ($valrubros ?? 0), 2) . "</td>
 										</tr>";
 								$totalrubro += $valrubros;
 							}
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='saludo3'>
 							<td></td>
 							<td>Total:</td>
-							<td align='right'><?php echo number_format($totalrubro, 2) ?></td>
+							<td align='right'><?php echo number_format((float) ($totalrubro ?? 0), 2) ?></td>
 						</tr>
 					</table>
 				</div>

@@ -169,7 +169,7 @@ titlepag();
 		$sqlr = "SELECT id, codigo_observacion, descripcion, afecta_facturacion, estado FROM srv_tipo_observacion";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT id, codigo_observacion, descripcion, afecta_facturacion, estado FROM srv_tipo_observacion $crit1 ORDER BY id DESC $cond2";
@@ -239,7 +239,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 
 					if ($row['estado'] == 'S') {

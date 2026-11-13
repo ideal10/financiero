@@ -232,7 +232,7 @@ date_default_timezone_set("America/Bogota");
 
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
-					echo "<tr class='$iter'><td>$row[0]</td><td>$row[17]</td><td>$row[2]</td><td>$rowt[0]</td><td>$ntercero</td><td style='text-align:right;'>" . number_format($row[8], 2) . "</td><td >$row[4]</td><td>" . $tipos[$row[10] - 1] . "</td><td>$row[9]</td>";
+					echo "<tr class='$iter'><td>$row[0]</td><td>$row[17]</td><td>$row[2]</td><td>$rowt[0]</td><td>$ntercero</td><td style='text-align:right;'>" . number_format((float) ($row[8] ?? 0), 2) . "</td><td >$row[4]</td><td>" . $tipos[$row[10] - 1] . "</td><td>$row[9]</td>";
 					echo "<td><a href='teso-recibocaja-regrabar.php?idrec=$row[0]&tiporeca=$row[10]'><center><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></center></a></td></tr>";
 
 					$con += 1;

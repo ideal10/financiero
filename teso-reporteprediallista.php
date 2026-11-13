@@ -439,8 +439,8 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							$_POST['ha'] = $row[8];
 							$_POST['mt2'] = $row[9];
 							$_POST['areac'] = $row[10];
-							$_POST['avaluo'] = number_format($row[11], 2);
-							$_POST['avaluo2'] = number_format($row[11], 2);
+							$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+							$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 							$_POST['vavaluo'] = $row[11];
 							$_POST['tipop'] = $row[14];
 							if ($_POST['tipop'] == 'urbano') {
@@ -460,7 +460,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							while ($row2 = mysql_fetch_row($res2)) {
 								$_POST['tasa'] = $row2[5];
 								$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-								$_POST['predial'] = number_format($_POST['predial'], 2);
+								$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 							}
 						}
 						// echo "dc:".$_POST[dcuentas];
@@ -639,7 +639,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							<input type='hidden' name='ddescuentos[]' value='$tdescuentos' size='6' readonly>
 						</td>
 						<td class=''>$totalpagar
-							<input name='davaluos[]' value='" . number_format($totalpagar, 2) . "' type='hidden' size='10' readonly>
+							<input name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' type='hidden' size='10' readonly>
 							<input name='dhavaluos[]' value='" . $totalpagar . "' type='hidden' >
 						</td>
 						<td class=''>$diasd
@@ -660,7 +660,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 								}
 								$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
 								$_POST['totliquida2'] = $_POST['totliquida2'] + $totalpagar;
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								fputs($Descriptor1, $r[0] . ";" . $_POST['tercero'] . ";" . $_POST['ntercero'] . ";Cod: " . $r[1] . ";" . $_POST['direccion'] . ";" . $base . ";" . $predial . ";" . $ipredial . ";" . $valoringreso[0] . ";" . $intereses[0] . ";" . $valoringreso[1] . ";" . $intereses[1] . ";" . $totalpagar . ";" . $pagosnp . "\r\n");
 								//$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 							}

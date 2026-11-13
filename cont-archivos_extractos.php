@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM cont_extractos_conciliacion WHERE cuenta = '" . $_POST['cuenta'] . "' AND fechaini >= '$fecha1' AND fechafin <= '$fecha2' ORDER BY id DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$totalbusqueda = mysqli_num_rows($resp);
+				$totalbusqueda = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				echo "
 						<tr>
 							<th class='titulos'>.: Resultados Busqueda: $totalbusqueda</th>
@@ -235,16 +235,16 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$sqluser = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$row[6]'";
 					$resuser = mysqli_query($linkbd, $sqluser);
-					$rowuser = mysqli_fetch_row($resuser);
+					$rowuser = $resuser instanceof \mysqli_result ? mysqli_fetch_row($resuser) : null;
 					echo "
 							<tr >
 								<td class='$iter' style='width:5.2%;'>$row[0]</td>
 								<td class='$iter' style='width:25.5%;'>$row[2]</td>
 								<td class='$iter' style='width:8.1%;text-align:center;'><a href='informacion/extractos/$row[2]' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a></td>
-								<td class='$iter' style='width:10.5%;text-align:right;'>$" . number_format($row[3], 2, ',', '.') . "</td>
+								<td class='$iter' style='width:10.5%;text-align:right;'>$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>
 								<td class='$iter' style='width:40%;text-align:center;'>$rowuser[0]</td>
 								<td class='$iter' style='text-align:center;'>$row[7]</td>
 								<td class='$iter' style='text-align:center;'><img src='imagenes/anular.png' onClick=\"eliminar('$row[0]','$row[2]')\" class='icoop' title='Anular'/></td>

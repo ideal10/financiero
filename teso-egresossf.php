@@ -353,7 +353,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$_POST['valoregreso'] = $_POST['valor'];
 						$_POST['valorretencion'] = $_POST['totaldes'];
 						$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
-						$_POST['valorcheque'] = number_format($_POST['valorcheque'], 2);
+						$_POST['valorcheque'] = number_format((float) ($_POST['valorcheque'] ?? 0), 2);
 					} else {
 						$_POST['cdp'] = "";
 						$_POST['detallecdp'] = "";
@@ -750,7 +750,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						echo "<tr><td colspan='2'></td><td class='saludo2'>Total</td><td class='saludo2'><input name='totalcf' type='text' value='$_POST[totalcf]' readonly><input name='totalc' type='hidden' value='$_POST[totalc]'></td></tr><tr><td  class='saludo1'>Son:</td> <td colspan='5' class='saludo1'><input name='letras' type='text' value='$_POST[letras]' size='90'></td></tr>";
 						?>
 						<script>

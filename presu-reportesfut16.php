@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 
 					//if(!empty($codigo) && !( $cxps==0 && $pagos==0) && $codigo!='-1' && !empty($idacuerdo))
 					//{
-					echo "<tr class='$iter'><td >$codigo</td><td >$fuente</td><td >DECRETO</td><td >$idacuerdo</td><td >$fechaacuerdo</td><td>" . number_format($valoreserva, 2, ",", ".") . "</td><td>" . number_format($cxps, 2, ",", ".") . "</td><td >" . number_format($pagos, 2, ",", ".") . "</td></tr>";
+					echo "<tr class='$iter'><td >$codigo</td><td >$fuente</td><td >DECRETO</td><td >$idacuerdo</td><td >$fechaacuerdo</td><td>" . number_format((float) ($valoreserva ?? 0), 2, ",", ".") . "</td><td>" . number_format((float) ($cxps ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($pagos ?? 0), 2, ",", ".") . "</td></tr>";
 
 					$aux = $iter;
 					$iter = $iter2;

@@ -90,7 +90,7 @@ titlepag();
 
 			$sqlr = "select valor_inicial from dominios where dominios.nombre_dominio='HORA_ALERTA'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$fila = mysqli_fetch_row($resp);
+			$fila = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			//ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fila[0],$fecha);
 			//$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 			$_POST['horac'] = $fila[0];
@@ -204,7 +204,7 @@ titlepag();
 				$idf = 1198971546;
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$idf += 1;
 					preg_match("#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $r[2], $fecha);
 					$fechab = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
