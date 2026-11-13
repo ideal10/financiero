@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -64,7 +64,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -252,7 +252,7 @@
 
     $sqlDet = "SELECT codigo, nombre, porcentaje, valor FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = '$_POST[idcomp]' AND tipo LIKE 'R%'";
     $resDet = mysqli_query($linkbd, $sqlDet);
-    while ($rowDet = mysqli_fetch_row($resDet)) {
+    while ($rowDet = $resDet instanceof \mysqli_result ? mysqli_fetch_row($resDet) : null) {
         
         $codigos[] = $rowDet[0];
         $nombres[] = $rowDet[1];

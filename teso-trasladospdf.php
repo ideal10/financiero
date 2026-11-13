@@ -9,7 +9,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -59,7 +59,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -86,7 +86,7 @@
 
 			$usuario = $_POST["user"];
             $sql_usuario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$usuario'";
-            $row_usuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_usuario));
+            $row_usuario = ($legacyQueryResult = mysqli_query($linkbd, $sql_usuario)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$this->Cell(50, 10, 'Hecho por: '.$row_usuario["nom_usu"], 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -190,11 +190,11 @@
 	$linkbd->set_charset("utf8");
 
 	$sql_comp = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '10' AND numerotipo = '".$_POST['idcomp']."' GROUP BY cuenta ORDER BY cuenta ASC"; 
-	$row_comp = mysqli_fetch_all(mysqli_query($linkbd, $sql_comp), MYSQLI_ASSOC);
+	$row_comp = ($legacyQueryResult = mysqli_query($linkbd, $sql_comp)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
 	foreach ($row_comp as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_cuenta = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuenta)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $row_comp[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
@@ -247,7 +247,7 @@
 	$pdf->ln(25);
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='11' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}

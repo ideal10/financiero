@@ -59,7 +59,7 @@
             WHERE r.estado !='' AND r.id_recibos LIKE '$search%'
             ORDER BY r.id_recibos DESC LIMIT $startRows, $perPage";
             //dep($sql);exit;
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalData = count($arrData);
             $tipos=['Predial','Industria y Comercio','Otros Recaudos'];
             for ($i=0; $i < $totalData ; $i++) {
@@ -98,7 +98,7 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recibos like '$search%'
             ORDER BY t.id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesosinreciboscaja_banco t
             INNER JOIN usuarios u

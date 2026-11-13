@@ -51,7 +51,7 @@
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesorecaudotransferencia
             WHERE estado !='' $s
             ORDER BY id_recaudo DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             $totalData = count($arrData);
             for ($i=0; $i < $totalData ; $i++) {
@@ -84,7 +84,7 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recaudo like '$search%'
             ORDER BY t.id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorecaudotransferencia_banco t
             INNER JOIN usuarios u

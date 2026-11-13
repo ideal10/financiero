@@ -17,7 +17,7 @@ $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
 $res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  {
   $nit=$row[0];
   $rs=$row[1];

@@ -130,7 +130,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -163,7 +163,7 @@
             INNER JOIN tesoingresos tp
             ON td.ingreso = tp.codigo
             WHERE td.id_recibos = '$id'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {

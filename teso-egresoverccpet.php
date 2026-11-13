@@ -28,7 +28,7 @@ if ($_POST['oculto'] == '2') {
     $isComision = $_POST['comision'] == "S" ? "S" : "N";
     $sql = "UPDATE tesoordenpago SET medio_pago= $_POST[medioDePago] WHERE id_orden=$_POST[idcomp]";
     $sqlRequest = "SELECT * FROM tesoordenpago_comision WHERE orden_id=$_POST[idcomp]";
-    $request = mysqli_fetch_all(mysqli_query($linkbd, $sqlRequest), MYSQLI_ASSOC);
+    $request = ($legacyQueryResult = mysqli_query($linkbd, $sqlRequest)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
     if (empty($request)) {
         $sqlComision = "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES($_POST[idcomp],'$isComision')";
     } else {

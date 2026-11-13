@@ -13,7 +13,7 @@ class MYPDF extends TCPDF
         $linkbd->set_charset("utf8");
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $nit = $row[0];
             $rs = $row[1];
         }
@@ -45,7 +45,7 @@ class MYPDF extends TCPDF
         $user = $_SESSION['nickusu'];
         $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             $direcc = strtoupper($row[0]);
             $telefonos = $row[1];
             $dirweb = strtoupper($row[3]);
@@ -120,7 +120,7 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $sqlr = "select *from configbasica where estado='S'";
 $res = mysqli_query($linkbd, $sqlr);
-while ($row = mysqli_fetch_row($res)) {
+while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
     $nit = $row[0];
     $rs = $row[1];
 }
@@ -150,7 +150,7 @@ $pdf->Cell(150, 4, 'LA SUMA DE: ' . $_POST['letras'], 0, 0, 'L');
 
 $sqlr = "SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='" . $_POST['vigencia'] . "' and  tipo='S'";
 $res = mysqli_query($linkbd, $sqlr);
-while ($row = mysqli_fetch_row($res)) {
+while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
     $cobrorecibo = $row[0];
     $vcobrorecibo = $row[1];
     $tcobrorecibo = $row[2];
@@ -222,7 +222,7 @@ $pdf->Cell(25, 4, number_format(($_POST['saldopagar'] + $vcobrorecibo), 2, ',', 
 
 $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='02'";
 $res = mysqli_query($linkbd, $sqlr);
-$row = mysqli_fetch_row($res);
+$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 $fecdi = explode('-', $_POST['fecha']);
 $codini = $row[1];
 $cod01 = $row[0]; //codigo GS1 Asignado
