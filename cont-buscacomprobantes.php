@@ -901,15 +901,15 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                     unset($_POST['dcheques'][$posi]);
                     unset($_POST['dcreditos'][$posi]);
                     unset($_POST['ddebitos'][$posi]);
-                    $_POST['dcuentas'] = array_values($_POST['dcuentas']);
-                    $_POST['dncuentas'] = array_values($_POST['dncuentas']);
-                    $_POST['dterceros'] = array_values($_POST['dterceros']);
-                    $_POST['dnterceros'] = array_values($_POST['dnterceros']);
-                    $_POST['dccs'] = array_values($_POST['dccs']);
-                    $_POST['ddetalles'] = array_values($_POST['ddetalles']);
-                    $_POST['dcheques'] = array_values($_POST['dcheques']);
-                    $_POST['dcreditos'] = array_values($_POST['dcreditos']);
-                    $_POST['ddebitos'] = array_values($_POST['ddebitos']);
+                    $_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+                    $_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+                    $_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
+                    $_POST['dnterceros'] = is_array($_POST['dnterceros']) ? array_values($_POST['dnterceros']) : null;
+                    $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+                    $_POST['ddetalles'] = is_array($_POST['ddetalles']) ? array_values($_POST['ddetalles']) : null;
+                    $_POST['dcheques'] = is_array($_POST['dcheques']) ? array_values($_POST['dcheques']) : null;
+                    $_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+                    $_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
                 }
                 if ($_POST['agregadet'] == '1') {
                     $cuentacred = 0;
@@ -951,7 +951,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                 $cuentacred = 0;
                 $cuentadeb = 0;
                 $diferencia = 0;
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                     $lectura = "readonly ";
                     if ($_POST['tipocomprobante'] == "16" || $_POST['tipocomprobante'] == "102") {
                         $lectura = "'";
@@ -1025,7 +1025,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         echo "<script>despliegamodalm('visible','3','Se ha modificado el encabezado con Exito');</script>";
                         $sqlr = "delete from comprobante_det where id_comp='" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "'";
                         mysqli_query($linkbd, $sqlr);
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                             $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "',''," . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '$vigusu')";
                             if (!mysqli_query($linkbd, $sqlr)) {
                                 echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -1061,7 +1061,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>Ocurri? el siguiente problema:<br><pre></pre></center></td></tr></table>";
                     } else {
                         echo "<script>despliegamodalm('visible','3','Se ha Duplicado el Comprobante con Exito');</script>";
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                             $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " $nuevocomp', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "', '', " . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '" . $vigusu . "')";
                             if (!mysqli_query($linkbd, $sqlr)) {
                                 echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>";

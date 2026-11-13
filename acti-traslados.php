@@ -266,7 +266,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
@@ -774,7 +774,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								}
 
 								if ($_POST['tipotras'] == '2') {
-									for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 										if ($_POST['tipotrasext'] == '1') {
 											$debito = $_POST['dvalores'][$x];
 											$credito = 0;

@@ -381,7 +381,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 			$linkbd = conectar_bd();
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>

@@ -410,13 +410,13 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dvalores'][$posi]);
 					unset($_POST['arreglotipo'][$posi]);
 					unset($_POST['arreglorango'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dtcuentas'] = array_values($_POST['dtcuentas']);
-					$_POST['dtcuentascod'] = array_values($_POST['dtcuentascod']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
-					$_POST['arreglotipo'] = array_values($_POST['arreglotipo']);
-					$_POST['arreglorango'] = array_values($_POST['arreglorango']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dtcuentas'] = is_array($_POST['dtcuentas']) ? array_values($_POST['dtcuentas']) : null;
+					$_POST['dtcuentascod'] = is_array($_POST['dtcuentascod']) ? array_values($_POST['dtcuentascod']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+					$_POST['arreglotipo'] = is_array($_POST['arreglotipo']) ? array_values($_POST['arreglotipo']) : null;
+					$_POST['arreglorango'] = is_array($_POST['arreglorango']) ? array_values($_POST['arreglorango']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$sqlr = "select nombre,nom_rango from teso_clasificapredios where codigo='" . $_POST['tipop'] . "' AND id_rango='" . $_POST['rangos'] . "' ";

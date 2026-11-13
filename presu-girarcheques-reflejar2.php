@@ -207,7 +207,7 @@ session_start();
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$linkbd = conectar_bd();
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -690,7 +690,7 @@ session_start();
 			$sqlr="UPDATE  pptocuentaspptoinicial SET ingresos=ingresos+".$valdebitodet[$j]." where (vigencia='".$vigusu."' or vigenciaf='$vigusu') and cuenta='$cuentadet[$j]' ";	
 			mysql_query($sqlr,$linkbd);
 		}*/
-					for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$valorp = $valorp - round($_POST['valororden'] * $_POST['dporcentajes'][$x] / 1000, 2);
 						// $sqlr="select *from tesoretenciones_det where codigo=(select id from tesoretenciones where codigo='".$_POST[ddescuentos][$x]."')";
 						$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $_POST['ddescuentos'][$x] . "' and tesoretenciones_det.vigencia='$vigusu'";

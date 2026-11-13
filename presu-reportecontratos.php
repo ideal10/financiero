@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
                         $criterio = " AND fecha <= '$f2'";
                     } else {
                         $criterio = "";
-                        $vigenciaRp = date(Y);
+                        $vigenciaRp = date('Y');
                     }
                     $criterio2 = '';
                     $criterio3 = '';

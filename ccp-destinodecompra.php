@@ -765,7 +765,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 										</td>
 									</tr>";
 						$_POST['cuentagas'] = 0;
-						for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 							echo "
 									<tr class='$co'>
 										<input type='hidden' name='codVigenciag[]' value='" . $_POST['codVigenciag'][$x] . "'>
@@ -870,7 +870,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 									<td style='text-align:center;' ></td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -1177,11 +1177,11 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						unset($_POST['dporcentajes'][$posi]);
 						unset($_POST['ddesvalores'][$posi]);
 						unset($_POST['dmanual'][$posi]);
-						$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-						$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-						$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-						$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
-						$_POST['dmanual'] = array_values($_POST['dmanual']);
+						$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+						$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+						$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+						$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
+						$_POST['dmanual'] = is_array($_POST['dmanual']) ? array_values($_POST['dmanual']) : null;
 					}
 					if ($_POST['agregadetdes'] == '1') {
 						$_POST['ddescuentos'][] = $_POST['retencion'];
@@ -1208,7 +1208,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						<input type='hidden' name='eliminad' id='eliminad'>
 						<?php
 						$totaldes = 0;
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "
 								<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 								<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -1263,7 +1263,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 									<td style='text-align:center;'>Contabiliza</td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -1333,7 +1333,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 			$idCabecera = selconsecutivo('ccpetdc', 'id');
 			$sqlCabecera = "INSERT INTO ccpetdc (id, vigencia, consvigencia, estado, fecha, tercero, valor, saldo, contrato, idcdp, tipo_mov, detalle) VALUE ('$idCabecera', '" . $_POST['vigencia'] . "', '" . $_POST['rp'] . "', '$estado', '" . $_POST['fecha'] . "', '" . $_POST['ntercero'] . "', '" . $_POST['valorrp'] . "', '" . $_POST['saldo'] . "', '" . $_POST['contrato'] . "', '" . $_POST['idcdp'] . "', '" . $_POST['tipomov'] . "', '" . $_POST['objeto'] . "')";
 			mysqli_query($linkbd, $sqlCabecera);
-			for ($x = 0; $x < count($_POST['codCuenta']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['codCuenta']); $x++) {
 				if ($_POST["idswsino$x"] != 'checked') {
 					$vlsino = 'N';
 				} else {
@@ -1359,7 +1359,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 					echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";
 				}
 			}
-			for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 				$idretencion = selconsecutivo('ccpetdc_retenciones', 'id');
 				$sqlRetencion = "INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion','$idCabecera','" . $_POST['ddescuentos'][$x] . "','" . $_POST['dporcentajes'][$x] . "','" . ($_POST['ddesvalores'][$x]) . "','S')";
 				if (!mysqli_query($linkbd, $sqlRetencion)) {

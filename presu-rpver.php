@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['tipomov'] = '201';
 		$sqlr = "select consvigencia from  pptorp where vigencia='$vigusu' and tipo_mov='201' ORDER BY consvigencia DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 	}
 	$_POST['dcuentas'] = [];
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 	$sqlr = "select * from pptorp, pptocdp where pptorp.idcdp=pptocdp.consvigencia  and pptorp.consvigencia=$_POST[ncomp] and  pptorp.vigencia=$vigusu and pptocdp.tipo_mov='201' and pptorp.tipo_mov=$_POST[tipomov] ";
 	$res = mysqli_query($linkbd, $sqlr);
 	$cont = 0;
-	while ($row = mysqli_fetch_row($res)) {
+	while ($res && ($row = mysqli_fetch_row($res))) {
 		switch ($row[3]) {
 			case 'S':
 				$_POST['estadoc'] = 'ACTIVO';
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr1 = "select concepto from pptocomprobante_cab where tipo_comp='7' and vigencia='$vigusu' and numerotipo='$_POST[ncomp]'";
 		$res1 = mysqli_query($linkbd, $sqlr1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = $res1 ? mysqli_fetch_row($res1) : null;
 		$separar = explode(' - ', $row[16]);
 		$_POST['numerocdp'] = $row[2];
 		$_POST['numero'] = $_POST['ncomp'];
@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 						$movimientos["401"]["estado"] = "";
 						$movimientos["402"]["nombre"] = "402-Reversion Parcial";
 						$movimientos["402"]["estado"] = "";
-						while ($row = mysqli_fetch_row($resultMov)) {
+						while ($resultMov && ($row = mysqli_fetch_row($resultMov))) {
 							$mov = $movimientos[$row[0]]["nombre"];
 							$movimientos[$codMovimiento]["estado"] = "selected";
 							$state = $movimientos[$row[0]]["estado"];
@@ -332,7 +332,7 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['oculto'] != '2') {
 							$sq = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
 							$resalma = mysqli_query($linkbd, $sq);
-							$rowalma = mysqli_fetch_row($resalma);
+							$rowalma = $resalma ? mysqli_fetch_row($resalma) : null;
 							$_POST['destcompra'] = '';
 							if ($rowalma[0] != '') {
 								$_POST['destcompra'] = $rowalma[1];
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sql = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 						$result = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($result)) {
+						while ($result && ($row = mysqli_fetch_row($result))) {
 							if ($_POST['destcompra'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['movimiento'] == '401' || $_POST['movimiento'] == '402') {
 					$sqlr = "select detalle from pptorp where consvigencia=$_POST[idcomp] and vigencia=$_POST[vigencia] and tipo_mov like '4%' ";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($resp);
+					$row = $resp ? mysqli_fetch_row($resp) : null;
 					$_POST['detaller'] = $row[0];
 					echo "
 							<td class='saludo1'>Detalle Reversion:</td>
@@ -387,7 +387,7 @@ date_default_timezone_set("America/Bogota");
 				else
 					$sqlr = "Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($resp && ($row = mysqli_fetch_row($resp))) {
 					$_POST['dcuentas'][] = $row[3];
 					$nresul = buscacuentapres($row[3], 2);
 					$_POST['dncuentas'][] = $nresul;
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "zebra1";
 				$co2 = "zebra2";
 				$_POST['cuentagas'] = 0;
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<tr class='$co'>
 								<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' />
@@ -452,7 +452,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqexis = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
 			$resexis = mysqli_query($linkbd, $sqexis);
-			$rowexis = mysqli_fetch_row($resexis);
+			$rowexis = $resexis ? mysqli_fetch_row($resexis) : null;
 			if ($rowexis[0] != '') {
 				//	echo "hola".$_POST[destcompra];
 				$sqlupdate = "UPDATE pptorp_almacen SET destino='$_POST[destcompra]' WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";

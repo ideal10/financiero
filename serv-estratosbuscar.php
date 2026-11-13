@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr1 = "SELECT id,nombre FROM srvusosdesuelo WHERE id = '$row[3]' AND estado = 'S' ORDER BY id; ";
 				$resp1 = mysqli_query($linkbd, $sqlr1);
-				$row1 = mysqli_fetch_row($resp1);
+				$row1 = $resp1 ? mysqli_fetch_row($resp1) : null;
 
 				$sqlr2 = "SELECT nombre FROM srvtipo_uso WHERE id = $row[2]";
 				$resp2 = mysqli_query($linkbd, $sqlr2);

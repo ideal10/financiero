@@ -255,7 +255,7 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
                     <input type="button" name="calcular" value=" Calcular Resultado" onClick="trasladarctas()">
                     <input type="button" name="trasladar" value=" Trasladar Resultado" onClick="trasladarctas2()">
                     <?php
-                    $numctas = count($_POST['dcuentacierre']);
+                    $numctas = count((array) $_POST['dcuentacierre']);
                     for ($x = 0; $x < $numctas; $x++) {
                         echo "
 								<input type='hidden' name='dcuentacerrar[]' value='" . $_POST['dcuentacerrar'][$x] . "'>
@@ -311,7 +311,7 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
                     $totalcreds = 0;
                     $totalsaldos = 0;
                     //*******  MOVIMIENTO cuentas 4 5 6
-                    $numctas = count($_POST['dcuentacierre']);
+                    $numctas = count((array) $_POST['dcuentacierre']);
                     for ($x = 0; $x < $numctas; $x++) {
                         $tam = strlen($_POST['dcuentacerrar'][$x]);
                         $cuenta = $_POST['dcuentacerrar'][$x];
@@ -390,11 +390,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     $co2 = 'zebra2';
                     //*******  MOVIMIENTO cuentas 4 5 6
                     $repeticiones = [];
-                    $numctas = count($_POST['dcuentacierre']);
+                    $numctas = count((array) $_POST['dcuentacierre']);
                     for ($x = 0; $x < $numctas; $x++) {
                         if (!esta_en_array($repeticiones, $_POST['dcuentacierre'][$x])) {
                             $repeticiones[] = $_POST['dcuentacierre'][$x];
-                            $tam = count($_POST['dcuentacerrar'][$x]);
+                            $tam = count((array) $_POST['dcuentacerrar'][$x]);
                             $cuenta = $_POST['dcuentacerrar'][$x];
                             $cuentafin = $_POST['dcuentacerrar'][$x];
                             $ncuenta = buscacuenta($cuenta);

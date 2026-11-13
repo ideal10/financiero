@@ -78,8 +78,8 @@
 	$objWorksheet->fromArray([mb_convert_encoding('Item', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Cuenta', 'UTF-8', 'ISO-8859-1'),'Descripción',mb_convert_encoding('Tipo', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Estado', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Naturaleza', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 	$x=3;
-	if (count($_POST['item'])>0) {
-		for ($i=0; $i < count($_POST['item']); $i++) { 
+	if (count((array) $_POST['item'])>0) {
+		for ($i=0; $i < count((array) $_POST['item']); $i++) { 
 
 			$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValueExplicit ("A$xx", $_POST['item'][$i], DataType :: TYPE_STRING)

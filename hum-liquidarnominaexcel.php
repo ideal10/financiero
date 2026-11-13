@@ -381,7 +381,7 @@
             ->setCellValue('D2', 'VALOR')
 			->setCellValue('E2', 'DESCRIPCION APORTE');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['codpara']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codpara']);$ii++)
 	{
 		if ($_POST['tipopara'][$ii]=="A"){$tipoaporte="APORTES EMPRESA";}
 		else{$tipoaporte="APORTE EMPLEADOS";}
@@ -475,7 +475,7 @@
 			->setCellValue('C2', 'VALOR')
             ->setCellValue('D2', 'SALDO');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['rubrosp']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['rubrosp']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(3)
 		->setCellValueExplicit ("A$i", $_POST['rubrosp'][$ii], DataType :: TYPE_STRING)

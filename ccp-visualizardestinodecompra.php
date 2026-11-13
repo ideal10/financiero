@@ -71,24 +71,24 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "SELECT MIN(id), MAX(id), editable FROM ccpetdc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res ? mysqli_fetch_row($res) : null;
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		$_POST['editable'] = $r[2];
 
 		$sqlediat = "SELECT editable FROM ccpetdc WHERE id = $_POST[numero]-1";
 		$resediat = mysqli_query($linkbd, $sqlediat);
-		$rowediat = mysqli_fetch_row($resediat);
+		$rowediat = $resediat ? mysqli_fetch_row($resediat) : null;
 		$_POST['editableat'] = $rowediat[0];
 
 		$sqlediad = "SELECT editable FROM ccpetdc WHERE id = $_POST[numero]+1";
 		$resediad = mysqli_query($linkbd, $sqlediad);
-		$rowediad = mysqli_fetch_row($resediad);
+		$rowediad = $resediad ? mysqli_fetch_row($resediad) : null;
 		$_POST['editablead'] = $rowediad[0];
 
 		$sqlEdiCab = "SELECT * FROM ccpetdc WHERE id = $_POST[numero]";
 		$resEdiCab = mysqli_query($linkbd, $sqlEdiCab);
-		$rowEdiCab = mysqli_fetch_row($resEdiCab);
+		$rowEdiCab = $resEdiCab ? mysqli_fetch_row($resEdiCab) : null;
 
 		$_POST['rp'] = $rowEdiCab[2];
 		$_POST['fecha'] = $rowEdiCab[4];
@@ -102,13 +102,13 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowEdiCab[9]";
 		$rescdp = mysqli_query($linkbd, $sqlrcdp);
-		$rowcdp = mysqli_fetch_row($rescdp);
+		$rowcdp = $rescdp ? mysqli_fetch_row($rescdp) : null;
 		$_POST['solicita'] = $rowcdp[0];
 		$_POST['objeto'] = $rowcdp[1];
 
 		$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$_POST[ntercero]' ";
 		$rester = mysqli_query($linkbd, $sqlrter);
-		$rowter = mysqli_fetch_row($rester);
+		$rowter = $rester ? mysqli_fetch_row($rester) : null;
 		if ($rowter[4] != "") {
 			$_POST['nomtercero'] = $rowter[4];
 		} else {
@@ -156,11 +156,11 @@ date_default_timezone_set("America/Bogota");
 
 		$d = 0;
 
-		while ($rowEdiDet = mysqli_fetch_row($resEdiDet)) {
+		while ($resEdiDet && ($rowEdiDet = mysqli_fetch_row($resEdiDet))) {
 
 			$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowEdiDet[10]'";
 			$rescodVigenciag = mysqli_query($linkbd, $sqlcodVigenciag);
-			$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+			$rowcodVigenciag = $rescodVigenciag ? mysqli_fetch_row($rescodVigenciag) : null;
 			$_POST['nomVigenciag'][] = $rowcodVigenciag[0];
 			$_POST['codVigenciag'][] = $rowEdiDet[10];
 
@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowEdiDet[9]'";
 			$rescodPoliticap = mysqli_query($linkbd, $sqlcodPoliticap);
-			$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+			$rowcodPoliticap = $rescodPoliticap ? mysqli_fetch_row($rescodPoliticap) : null;
 			$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
 			$_POST['codPoliticap'][] = $rowEdiDet[9];
 
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlDest = "SELECT nombre FROM almdestinocompra WHERE codigo = '$rowEdiDet[16]' ";
 			$resDest = mysqli_query($linkbd, $sqlDest);
-			$rowDest = mysqli_fetch_row($resDest);
+			$rowDest = $resDest ? mysqli_fetch_row($resDest) : null;
 			$_POST['nomDestcompra'][] = $rowDest[0];
 
 			$co = "zebra1";
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 
 				<?php
 				$_POST['cuentagas'] = 0;
-				for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 					echo "
 							<tr class='$co'>
 							
@@ -449,7 +449,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlCabecera = "UPDATE ccpetdc SET editable = '1' WHERE id = '" . $_POST['numero'] . "' ";
 				mysqli_query($linkbd, $sqlCabecera);
 
-				for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 					$sqlDetalle = "UPDATE ccpetdc_detalle SET destino_compra = '" . $_POST["destcompra$x"] . "' WHERE id = '" . $_POST['iddestcompra'][$x] . "' ";
 
 					if (!mysqli_query($linkbd, $sqlDetalle)) {

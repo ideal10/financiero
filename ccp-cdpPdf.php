@@ -240,7 +240,7 @@ $pdf->Cell(254);
 $pdf->Cell(23, 5, 'Valor', 0, 1, 'C', 1);
 $pdf->ln(1);
 $con = 0;
-while ($con < count($_POST['dcuenta'])) {
+while ($con < count((array) $_POST['dcuenta'])) {
 	$v = $pdf->gety();
 	if ($v >= 155) {
 		$pdf->AddPage();
@@ -281,7 +281,7 @@ while ($con < count($_POST['dcuenta'])) {
 	$con = $con + 1;
 
 }
-if(count($_POST['dvigenciafutura']) > 0){
+if(count((array) $_POST['dvigenciafutura']) > 0){
     $pdf->ln(4);
     $pdf->SetFont('helvetica', 'B', 8);
     $pdf->Cell(277, 5, 'VIGENCIAS FUTURAS:', 0, 1, 'L');
@@ -314,7 +314,7 @@ if(count($_POST['dvigenciafutura']) > 0){
     $y = $pdf->GetY();
     
 
-    for ($i = 0; $i < count($_POST['dvigenciafutura']); $i++) {
+    for ($i = 0; $i < count((array) $_POST['dvigenciafutura']); $i++) {
         $v = $pdf->gety();
         if ($v >= 155) {
             $pdf->AddPage();
@@ -346,7 +346,7 @@ $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(30, 5, 'Total:', 'T', 0, 'R');
 $pdf->Cell(24, 5, '$' . number_format($_POST['cuentagas2'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
 //$pdf->ln(6);
-for ($x = 0; $x < count($_POST['ppto']); $x++) {
+for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
 	/* $pdf->ln(6);
 		  $v=$pdf->gety();
 		  if($v>=180){

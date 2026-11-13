@@ -43,7 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends locales \
 
 # install-php-extensions purges its build dependencies and keeps only the
 # runtime libraries the extensions link against.
-RUN install-php-extensions zip gd intl mysqli pdo_mysql
+RUN install-php-extensions calendar zip gd intl mysqli pdo_mysql
 
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/deploy/php.ini /usr/local/etc/php/conf.d/99-financiero.ini

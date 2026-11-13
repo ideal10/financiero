@@ -70,7 +70,7 @@ session_start();
 		}
 		unset($valor);
 
-		$_POST['banderin2'] = count($_POST['dnproductos']);
+		$_POST['banderin2'] = count((array) $_POST['dnproductos']);
 		$sqlr = "select distinct * from pptocdp  where pptocdp.vigencia='$_GET[vig]' and pptocdp.consvigencia=$_GET[is] and pptocdp.tipo_mov='201' ";
 		$res = mysql_query($sqlr, $linkbd);
 		$_POST['agregadet'] = '';
@@ -205,7 +205,7 @@ session_start();
 			<?php
 			$itern = 'saludo1a';
 			$itern2 = 'saludo2';
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				echo "
 						<input type='hidden' name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' >
 				<tr class='$itern'>
@@ -261,7 +261,7 @@ session_start();
 		<span style="visibility:hidden">
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST['sdocumento']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 					echo "
                         <tr>
                             <td><input type='text' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "'></td>
@@ -276,7 +276,7 @@ session_start();
 			</table>
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dproductos']); $x++) {
 					echo "
                             <tr >
                                 <td><input type='text' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "'></td>
@@ -288,7 +288,7 @@ session_start();
 			</table>
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<tr>
 							<td><input type='text' name='dcuentas2[]' value='" . $_POST['dcuentas2'][$x] . "'></td>

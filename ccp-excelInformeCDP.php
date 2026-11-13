@@ -74,7 +74,7 @@
         ->setCellValue('N2', 'Saldo');
 	$i=3;
 
-	for($ii=0;$ii<count ($_POST['vigencia']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['vigencia']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['vigencia'][$ii], DataType :: TYPE_STRING)

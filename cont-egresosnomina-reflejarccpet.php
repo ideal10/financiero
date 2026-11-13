@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
                 mysqli_query($linkbd, $sqlr);
                 $idcomp = mysqli_insert_id($linkbd);
                 $estado_cuentas = 0;
-                for ($y = 0; $y < count($_POST['tedet']); $y++) {
+                for ($y = 0; $y < count((array) $_POST['tedet']); $y++) {
                     switch ($_POST['tedet'][$y]) {
                         case '':
                             break;
@@ -874,7 +874,7 @@ date_default_timezone_set("America/Bogota");
                     $posi = $_POST['elimina'];
                     unset($_POST['dccs'][$posi]);
                     unset($_POST['dvalores'][$posi]);
-                    $_POST['dccs'] = array_values($_POST['dccs']);
+                    $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
                 }
                 if ($_POST['agregadet'] == '1') {
                     $_POST['dccs'][] = $_POST['cc'];

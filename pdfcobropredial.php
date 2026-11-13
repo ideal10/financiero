@@ -114,9 +114,9 @@
 	$pdf->Cell(26,4,'TOTAL AÑO','LBR',0,'C');
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+5);
-	for($x=0;$x<count($_POST['dselvigencias']);$x++){	
+	for($x=0;$x<count((array) $_POST['dselvigencias']);$x++){	
 		$cont=0;
-		while($cont<count($_POST['dvigencias'])){
+		while($cont<count((array) $_POST['dvigencias'])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){	
 				$interes = $_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 				$pdf->Cell(25,4,''.$_POST['dvaloravaluo'][$cont],'LBR',0,'C');
@@ -134,7 +134,7 @@
 		}
 	}
 	$cont=0;
-	while($cont<(6-count($_POST['dselvigencias']))){
+	while($cont<(6-count((array) $_POST['dselvigencias']))){
 		$pdf->Cell(25,4,'','LBR',0,'C');
 		$pdf->Cell(10,4,'','LBR',0,'C');
 		$pdf->Cell(10,4,'','LBR',0,'C');

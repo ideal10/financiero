@@ -229,7 +229,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			echo $sqlr . '<br>';
 			mysql_query($sqlr, $linkbd);
 
-			for ($x = 0; $x < count($_POST['dnvars']); $x++) { //acti_grupo (id_clase,nombre) values ('$_POST[codigo]','".$_POST[dnvars][$x]."') ";
+			for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) { //acti_grupo (id_clase,nombre) values ('$_POST[codigo]','".$_POST[dnvars][$x]."') ";
 				$sqlr = "INSERT into acti_grupo (id_clase,nombre,estado) values ($_POST[codigo],'" . $_POST['dnvars'][$x] . "','" . $_POST['estadosub'][$x] . "')";
 				//echo $sqlr.'<br>';
 				mysql_query($sqlr, $linkbd);
@@ -369,10 +369,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dids'][$posi]);
 					unset($_POST['dnvars'][$posi]);
 					unset($_POST['dadjs'][$posi]);
-					$_POST['estadosub'] = array_values($_POST['estadosub']);
-					$_POST['dids'] = array_values($_POST['dids']);
-					$_POST['dnvars'] = array_values($_POST['dnvars']);
-					$_POST['dadjs'] = array_values($_POST['dadjs']);
+					$_POST['estadosub'] = is_array($_POST['estadosub']) ? array_values($_POST['estadosub']) : null;
+					$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+					$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+					$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 					echo "<script>document.form2.elimina.value='';</script>";
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -394,7 +394,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

@@ -158,7 +158,7 @@ $altura = $_GET['altura'];
 		</div>
 	</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	?>
 	<?php

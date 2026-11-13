@@ -295,9 +295,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dtercero'][$posi]);
 					unset($_POST['dntercero'][$posi]);
 					unset($_POST['destado'][$posi]);
-					$_POST['dtercero'] = array_values($_POST['dtercero']);
-					$_POST['dntercero'] = array_values($_POST['dntercero']);
-					$_POST['destado'] = array_values($_POST['destado']);
+					$_POST['dtercero'] = is_array($_POST['dtercero']) ? array_values($_POST['dtercero']) : null;
+					$_POST['dntercero'] = is_array($_POST['dntercero']) ? array_values($_POST['dntercero']) : null;
+					$_POST['destado'] = is_array($_POST['destado']) ? array_values($_POST['destado']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -313,7 +313,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['dtercero']);
+				$_POST['condeta'] = $cdtll = count((array) $_POST['dtercero']);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='dtercero[]' value='" . $_POST['dtercero'][$x] . "'/>

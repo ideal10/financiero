@@ -253,7 +253,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			?>
 			<?php
 			$linkbd = conectar_bd();
@@ -764,14 +764,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<?php
 				if ($_POST['oculto'] == "2") {
 
-					$totpredial = array_sum($_POST['dpredial']);
-					$totipredial = array_sum($_POST['dipredial']);
-					$totbomb = array_sum($_POST['dimpuesto1']);
-					$totibomb = array_sum($_POST['dinteres1']);
-					$totamb = array_sum($_POST['dimpuesto2']);
-					$totiamb = array_sum($_POST['dinteres2']);
-					$totdesc = array_sum($_POST['ddescuentos']);
-					$totvaltot = array_sum($_POST['davaluos']);
+					$totpredial = is_array($_POST['dpredial']) ? array_sum($_POST['dpredial']) : null;
+					$totipredial = is_array($_POST['dipredial']) ? array_sum($_POST['dipredial']) : null;
+					$totbomb = is_array($_POST['dimpuesto1']) ? array_sum($_POST['dimpuesto1']) : null;
+					$totibomb = is_array($_POST['dinteres1']) ? array_sum($_POST['dinteres1']) : null;
+					$totamb = is_array($_POST['dimpuesto2']) ? array_sum($_POST['dimpuesto2']) : null;
+					$totiamb = is_array($_POST['dinteres2']) ? array_sum($_POST['dinteres2']) : null;
+					$totdesc = is_array($_POST['ddescuentos']) ? array_sum($_POST['ddescuentos']) : null;
+					$totvaltot = is_array($_POST['davaluos']) ? array_sum($_POST['davaluos']) : null;
 					$totintereses = $totipredial + $totibomb + $totiamb;
 					try {
 						$sql = "UPDATE tesoliquidapredial SET totaliquida='$totvaltot',totalpredial='$totpredial',totalbomb='$totbomb',totalmedio='$totamb',totalinteres='$totintereses',intpredial='$totipredial',intbomb='$totibomb',intmedio='$totiamb',totaldescuentos='$totdesc' WHERE codigocatastral='$_POST[codcat]' AND idpredial='$_POST[numpredial]' ";

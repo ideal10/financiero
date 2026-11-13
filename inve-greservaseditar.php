@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['agncue'][] = $row4[0];
 				}
 			}
-			$_POST['conarticulos'] = count($_POST['agcodi']);
+			$_POST['conarticulos'] = count((array) $_POST['agcodi']);
 		}
 		?>
 		<table class="inicio" align="center">
@@ -328,12 +328,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['agnres'][$posi]);
 					unset($_POST['agcuen'][$posi]);
 					unset($_POST['agncue'][$posi]);
-					$_POST['agcodi'] = array_values($_POST['agcodi']);
-					$_POST['agarti'] = array_values($_POST['agarti']);
-					$_POST['agnbod'] = array_values($_POST['agnbod']);
-					$_POST['agnres'] = array_values($_POST['agnres']);
-					$_POST['agcuen'] = array_values($_POST['agcuen']);
-					$_POST['agncue'] = array_values($_POST['agncue']);
+					$_POST['agcodi'] = is_array($_POST['agcodi']) ? array_values($_POST['agcodi']) : null;
+					$_POST['agarti'] = is_array($_POST['agarti']) ? array_values($_POST['agarti']) : null;
+					$_POST['agnbod'] = is_array($_POST['agnbod']) ? array_values($_POST['agnbod']) : null;
+					$_POST['agnres'] = is_array($_POST['agnres']) ? array_values($_POST['agnres']) : null;
+					$_POST['agcuen'] = is_array($_POST['agcuen']) ? array_values($_POST['agcuen']) : null;
+					$_POST['agncue'] = is_array($_POST['agncue']) ? array_values($_POST['agncue']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['agcodi'][] = $_POST['articulo'];
@@ -356,8 +356,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['conarticulos'] = count($_POST['agcodi']);
-				for ($x = 0; $x < count($_POST['agcodi']); $x++) {
+				$_POST['conarticulos'] = count((array) $_POST['agcodi']);
+				for ($x = 0; $x < count((array) $_POST['agcodi']); $x++) {
 					$sql = "SELECT nombre FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' and codigo='" . $_POST['agcuen'][$x] . "' ORDER BY nombre";
 					$re = mysql_query($sql, $linkbd);
 					$r = mysql_fetch_array($re);
@@ -415,7 +415,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$sqlr5 = "DELETE FROM almreservas_det WHERE codreserva='$_POST[codigo]'";
 				mysql_query($sqlr5, $linkbd);
 				$cont = 0;
-				$contx = count($_POST['agcodi']);
+				$contx = count((array) $_POST['agcodi']);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr6 = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad) VALUES ('$_POST[codigo]', '" . $_POST['agcodi'][$x] . "','" . $_POST['agcuen'][$x] . "','" . $_POST['agnbod'][$x] . "','" . $_POST['agnres'][$x] . "')";
 					if (!mysql_query($sqlr6, $linkbd)) {

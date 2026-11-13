@@ -696,7 +696,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										<td style='width:5%;text-align:center;'>Destino de compra</td>
 									</tr>";
 						$_POST['cuentagas'] = 0;
-						for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 							echo "
 									<tr class='$co'>
 										<input type='hidden' name='iddetalle[]' value='" . $_POST['iddetalle'][$x] . "'>
@@ -801,7 +801,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='text-align:center;' ></td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -1108,11 +1108,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						unset($_POST['dndescuentos'][$posi]);
 						unset($_POST['dporcentajes'][$posi]);
 						unset($_POST['ddesvalores'][$posi]);
-						$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-						$_POST['iddescuentos'] = array_values($_POST['iddescuentos']);
-						$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-						$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-						$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+						$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+						$_POST['iddescuentos'] = is_array($_POST['iddescuentos']) ? array_values($_POST['iddescuentos']) : null;
+						$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+						$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+						$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
 					}
 					if ($_POST['agregadetdes'] == '1') {
 						$_POST['iddescuentos'][] = 'N';
@@ -1141,7 +1141,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$totaldes = 0;
 						if (isset($_POST['ddescuentos'])) {
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								echo "
 									<input type='hidden' name='iddescuentos[]' value='" . $_POST['iddescuentos'][$x] . "'>
 									<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
@@ -1198,7 +1198,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='text-align:center;'>Contabiliza</td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomCuenta']); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -1251,7 +1251,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<input type="hidden" id="cuendevcre" name="cuendevcre" value="">
 		<?php echo $_POST['numero'];
 		if ($_POST['oculto'] == '2') {
-			for ($x = 0; $x < count($_POST['codCuenta']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['codCuenta']); $x++) {
 				if ($_POST["idswsino$x"] != 'checked') {
 					$vlsino = 'N';
 				} else {
@@ -1262,7 +1262,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlrDel = "DELETE FROM ccpetdc_retenciones WHERE iddestino='" . $_POST['numero'] . "'";
 			mysqli_query($linkbd, $sqlrDel);
-			for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 				$idretencion = selconsecutivo('ccpetdc_retenciones', 'id');
 				$sqlRetencion = "INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion', '" . $_POST['numero'] . "', '" . $_POST['ddescuentos'][$x] . "', '" . $_POST['dporcentajes'][$x] . "', '" . $_POST['ddesvalores'][$x] . "', 'S')";
 				mysqli_query($linkbd, $sqlRetencion);
@@ -1278,7 +1278,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$vigenciaTT = $_POST['vigencia'];
 			$sqlDel = "DELETE FROM ccpetdc_cuentasadd WHERE consvigencia = '$idradicado'";
 			mysqli_query($linkbd, $sqlDel);
-			for ($x = 0; $x < count($_POST['iddetalle']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['iddetalle']); $x++) {
 				$iddetallev = $_POST['iddetalle'][$x];
 				if (isset($_POST['cuentaDebitoM'][$x]) && is_array($_POST['cuentaDebitoM'][$x]) && isset($_POST['cuentaCreditoM'][$x]) && is_array($_POST['cuentaCreditoM'][$x])) {
 					foreach ($_POST['cuentaDebitoM'][$x] as $y => $valorDebito) {

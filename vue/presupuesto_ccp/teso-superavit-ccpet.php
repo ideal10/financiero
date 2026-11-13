@@ -43,7 +43,7 @@
     if ($action == "guardar")
     {
         //echo "golaa";
-        for($x = 0; $x < count($_POST['cabecera']); $x++){
+        for($x = 0; $x < count((array) $_POST['cabecera']); $x++){
 
             $cabecera = explode(",", $_POST['cabecera'][$x]);
 
@@ -63,7 +63,7 @@
 
         }
 
-        for($x = 0; $x < count($_POST['detalles']); $x++)
+        for($x = 0; $x < count((array) $_POST['detalles']); $x++)
         {
             $detalles = explode(",", $_POST['detalles'][$x]);
 

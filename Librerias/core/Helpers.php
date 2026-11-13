@@ -292,7 +292,7 @@
         $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
     }
-    function searchUser(string $cedula){
+    function searchUser(?string $cedula){
         $con = getConexion();
         $sql = "SELECT * FROM usuarios WHERE cc_usu = '$cedula'";
         $request = $con->select($sql);

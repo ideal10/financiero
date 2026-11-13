@@ -59,7 +59,7 @@
         
         $codigo = '';
 
-        while ($row = mysqli_fetch_row($res)){
+        while ($res && ($row = mysqli_fetch_row($res))){
             $seccion = [];
             $codigo = str_pad($row[0], 2, '0', STR_PAD_LEFT);
             array_push($seccion, $codigo);
@@ -75,7 +75,7 @@
         $res = mysqli_query($linkbd, $sql);
         $vigenciasDelGasto = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($res && ($row = mysqli_fetch_row($res))) {
             array_push($vigenciasDelGasto, $row);
         }
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;
@@ -86,7 +86,7 @@
         $res = mysqli_query($linkbd, $sql);
         $areas = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($res && ($row = mysqli_fetch_row($res))) {
             array_push($areas, $row);
         }
         $out['areas'] = $areas;
@@ -97,7 +97,7 @@
         $res = mysqli_query($linkbd, $sql);
         $areas = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($res && ($row = mysqli_fetch_row($res))) {
             array_push($areas, $row);
         }
         $out['areas'] = $areas;
@@ -109,7 +109,7 @@
         $res = mysqli_query($linkbd, $sql);
         $clasificadores = [];
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($res && ($row = mysqli_fetch_row($res))) {
             array_push($clasificadores, $row);
         }
     
@@ -262,7 +262,7 @@
     
         if($_POST['valorTotal'] > 0){
 
-            for($x = 0; $x < count($_POST['cuentasSubclase']); $x++){
+            for($x = 0; $x < count((array) $_POST['cuentasSubclase']); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclase'][$x]);
 
@@ -294,7 +294,7 @@
         if($_POST['valorTotalServicios'] > 0){
 
             //var_dump($_POST['cuentasCuin']);
-            for($x = 0; $x < count($_POST['cuentasSubclaseServicios']); $x++){
+            for($x = 0; $x < count((array) $_POST['cuentasSubclaseServicios']); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclaseServicios'][$x]);
 

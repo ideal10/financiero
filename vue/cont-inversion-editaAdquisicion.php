@@ -21,7 +21,7 @@
 
         $res = mysqli_query($linkbd, $sqlr);
         
-        while ($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($numeroMax, $row);
         }
@@ -32,7 +32,7 @@
 		
 		$res = mysqli_query($linkbd, $sqlr);
 
-        $row = mysqli_fetch_assoc($res);
+        $row = $res ? mysqli_fetch_assoc($res) : null;
         
         $nombreMostrar = '';
 
@@ -48,12 +48,13 @@
 		
 		$res = mysqli_query($linkbd, $sqlr);
 
-		$row = mysqli_fetch_assoc($res);
+		$row = $res ? mysqli_fetch_assoc($res) : null;
 
 		$fecha = [];
 		$tipoPago1 = [];
 		$tipoPago2 = [];
 		$centroCosto = [];
+		$ids_det = [];
 
 		$fec = explode("-",  $row['fechainicial']);
         $fechaExplode = $fec[2].'/'.$fec[1].'/'.$fec[0];
@@ -77,7 +78,7 @@
 
         $centroCostos = [];
 
-        while($rowS = mysqli_fetch_row($resS))
+        while ($resS && ($rowS = mysqli_fetch_row($resS)))
         {
             array_push($centroCostos, $rowS);
         }
@@ -86,7 +87,7 @@
 
         $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
         $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
-        while($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra))
+        while ($respDestinoCompra && ($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra)))
         {
             array_push($destinoCompras, $rowDestinoCompra);
         }
@@ -110,7 +111,7 @@
         $datosCredito = [];
         $cont = 0;
         
-		while($row = mysqli_fetch_assoc($res))
+		while ($res && ($row = mysqli_fetch_assoc($res)))
         {
             $datosFuncionamiento[$cont][] = $row['fechainicial'];
 			$datosFuncionamiento[$cont][]  = $row['cuenta'];
@@ -119,7 +120,7 @@
             
             $res2 = mysqli_query($linkbd, $sql);
             
-            $row2 = mysqli_fetch_assoc($res2);
+            $row2 = $res2 ? mysqli_fetch_assoc($res2) : null;
 
             $datosFuncionamiento[$cont][] = $row2['nombre'];
             
@@ -150,7 +151,7 @@
 		$datosFuncionamiento2 = [];
         $cont = 0;
         
-		while($row = mysqli_fetch_assoc($res))
+		while ($res && ($row = mysqli_fetch_assoc($res)))
         {
             $datosFuncionamiento2[$cont][] = $row['fechainicial'];
 			$datosFuncionamiento2[$cont][]  = $row['cuenta'];
@@ -159,11 +160,11 @@
             
             $res2 = mysqli_query($linkbd, $sql);
             
-            $row2 = mysqli_fetch_assoc($res2);
+            $row2 = $res2 ? mysqli_fetch_assoc($res2) : null;
 
             $sqlr3 = 'SELECT nombre FROM cuentasnicsp WHERE cuenta = '.$row['asociado_a'].' ';
             $res3 = mysqli_query($linkbd, $sqlr3);
-            $row3 = mysqli_fetch_assoc($res3);
+            $row3 = $res3 ? mysqli_fetch_assoc($res3) : null;
 
             $datosFuncionamiento2[$cont][] = $row2['nombre'];
 
@@ -199,7 +200,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -221,13 +222,13 @@
 
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
-        while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
+        while ($resAlmacen && ($rowAlmacen = mysqli_fetch_assoc($resAlmacen))) {
 
             $sqlr = "SELECT cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado FROM cuentasnicsp WHERE estado = 'S' AND (cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') OR cuenta LIKE '$rowAlmacen[cuenta_final]%' ORDER BY cuenta ASC";
         
             $res = mysqli_query($linkbd, $sqlr);
             
-            while($row = mysqli_fetch_row($res))
+            while ($res && ($row = mysqli_fetch_row($res)))
             {
                 array_push($cuentas, $row);
             }
@@ -245,7 +246,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -262,7 +263,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -279,7 +280,7 @@
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         $out['nombreCuenta'] = $row[0];
         $out['naturalezaCuenta'] = $row[1];
@@ -298,13 +299,13 @@
     
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
-        $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
+        $rowAlmacen = $resAlmacen ? mysqli_fetch_assoc($resAlmacen) : null;
 
         $cuenta = $_GET["cuenta"];
 
         $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE estado = 'S' AND naturaleza = 'DEBITO' AND cuenta = '$cuenta'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         $out['nombreCuenta'] = $row[0];
         $out['naturalezaCuenta'] = $row[1];
@@ -328,7 +329,7 @@
 
                 array_push($out['codigo'], $_POST['detalleEliminar']);
 
-                for($x = 0; $x < count($_POST['detalleEliminar']); $x++){
+                for($x = 0; $x < count((array) $_POST['detalleEliminar']); $x++){
 
                     $detalleEliminar = explode(",", $_POST['detalleEliminar'][$x]);
 
@@ -355,7 +356,7 @@
 
                 array_push($out['codigo'], $_POST['detalleEliminar2']);
 
-                for($x = 0; $x < count($_POST['detalleEliminar2']); $x++){
+                for($x = 0; $x < count((array) $_POST['detalleEliminar2']); $x++){
 
                     $detalleEliminar2 = explode(",", $_POST['detalleEliminar2'][$x]);
                     $cred = '';
@@ -386,7 +387,7 @@
 
                 array_push($out['codigo'], $_POST['detallesAgr']);
 
-                for($x = 0; $x < count($_POST['detallesAgr']); $x++){
+                for($x = 0; $x < count((array) $_POST['detallesAgr']); $x++){
 
                     $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
@@ -412,7 +413,7 @@
 
                 array_push($out['codigo2'], $_POST['detallesAgr2']);
 
-                for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
+                for($x = 0; $x < count((array) $_POST['detallesAgr2']); $x++){
 
                     $conceptos_det = explode(",", $_POST['detallesAgr2'][$x]);
 
