@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="presu-cuentasactivaadd.php">
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		?>
 		<table class="inicio" align="center">

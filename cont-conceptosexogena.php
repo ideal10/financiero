@@ -296,9 +296,9 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dcuentas'][$posi]);
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dtipos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dtipos'] = array_values($_POST['dtipos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dcuentas'][] = $_POST['cuentas'];
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dtipos'][] = $_POST['debcred'];
 					$_POST['agregadet'] = 0;
 				}
-				$numctas = count($_POST['dcuentas']);
+				$numctas = count((array) $_POST['dcuentas']);
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$tipos = ['', 'Debito', 'Credito', 'Saldos'];
@@ -333,7 +333,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "insert into contexogenaconce_cab (codigo, nombre, estado) values ('" . $_POST['codigo'] . "','" . $_POST['nombre'] . "','S')";
 		mysqli_query($linkbd, $sqlr);
 
-		$numctas = count($_POST['dcuentas']);
+		$numctas = count((array) $_POST['dcuentas']);
 		for ($x = 0; $x < $numctas; $x++) {
 			$sqlr = "INSERT INTO contexogenaconce_det (codigo, cuenta, tipo,estado) values ('" . $_POST['codigo'] . "','" . $_POST['dcuentas'][$x] . "','" . $_POST['dtipos'][$x] . "','S') ";
 			if (!mysqli_query($linkbd, $sqlr)) {

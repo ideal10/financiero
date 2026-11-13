@@ -216,7 +216,7 @@ $totalSinIva=0;
 //$totaliva = 0;
 
 		$pdf->SetFont('Arial','',9);
-		for($i=0;$i<count($_POST['dcoding']);$i++)
+		for($i=0;$i<count((array) $_POST['dcoding']);$i++)
 		{
 		 if($_POST['dcoding'][$i]!="" && $_POST['dcoding'][$i] != 'P08')
 		  {

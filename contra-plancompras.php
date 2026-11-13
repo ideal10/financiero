@@ -302,24 +302,24 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['codigoadqisicion'][$posi]);
 			unset($_POST['adqmodalidad2'][$posi]);
 			unset($_POST['adqfuente2'][$posi]);
-			$_POST['adqprodtodos'] = array_values($_POST['adqprodtodos']);
-			$_POST['adqindice'] = array_values($_POST['adqindice']);
-			$_POST['adqdescripcion'] = array_values($_POST['adqdescripcion']);
-			$_POST['adqcontacto'] = array_values($_POST['adqcontacto']);
-			$_POST['adqfecha2'] = array_values($_POST['adqfecha2']);
-			$_POST['adqduracion1'] = array_values($_POST['adqduracion1']);
-			$_POST['adqduracion2'] = array_values($_POST['adqduracion2']);
-			$_POST['adqmodalidad'] = array_values($_POST['adqmodalidad']);
-			$_POST['adqfuente'] = array_values($_POST['adqfuente']);
-			$_POST['adqvlrestimado'] = array_values($_POST['adqvlrestimado']);
-			$_POST['adqvlrvig'] = array_values($_POST['adqvlrvig']);
-			$_POST['adqrequierevig'] = array_values($_POST['adqrequierevig']);
-			$_POST['adqestadovigfut'] = array_values($_POST['adqestadovigfut']);
-			$_POST['adqfecha'] = array_values($_POST['adqfecha']);
-			$_POST['adqprodtodosg'] = array_values($_POST['adqprodtodosg']);
-			$_POST['codigoadqisicion'] = array_values($_POST['codigoadqisicion']);
-			$_POST['adqmodalidad2'] = array_values($_POST['adqmodalidad2']);
-			$_POST['adqfuente2'] = array_values($_POST['adqfuente2']);
+			$_POST['adqprodtodos'] = is_array($_POST['adqprodtodos']) ? array_values($_POST['adqprodtodos']) : null;
+			$_POST['adqindice'] = is_array($_POST['adqindice']) ? array_values($_POST['adqindice']) : null;
+			$_POST['adqdescripcion'] = is_array($_POST['adqdescripcion']) ? array_values($_POST['adqdescripcion']) : null;
+			$_POST['adqcontacto'] = is_array($_POST['adqcontacto']) ? array_values($_POST['adqcontacto']) : null;
+			$_POST['adqfecha2'] = is_array($_POST['adqfecha2']) ? array_values($_POST['adqfecha2']) : null;
+			$_POST['adqduracion1'] = is_array($_POST['adqduracion1']) ? array_values($_POST['adqduracion1']) : null;
+			$_POST['adqduracion2'] = is_array($_POST['adqduracion2']) ? array_values($_POST['adqduracion2']) : null;
+			$_POST['adqmodalidad'] = is_array($_POST['adqmodalidad']) ? array_values($_POST['adqmodalidad']) : null;
+			$_POST['adqfuente'] = is_array($_POST['adqfuente']) ? array_values($_POST['adqfuente']) : null;
+			$_POST['adqvlrestimado'] = is_array($_POST['adqvlrestimado']) ? array_values($_POST['adqvlrestimado']) : null;
+			$_POST['adqvlrvig'] = is_array($_POST['adqvlrvig']) ? array_values($_POST['adqvlrvig']) : null;
+			$_POST['adqrequierevig'] = is_array($_POST['adqrequierevig']) ? array_values($_POST['adqrequierevig']) : null;
+			$_POST['adqestadovigfut'] = is_array($_POST['adqestadovigfut']) ? array_values($_POST['adqestadovigfut']) : null;
+			$_POST['adqfecha'] = is_array($_POST['adqfecha']) ? array_values($_POST['adqfecha']) : null;
+			$_POST['adqprodtodosg'] = is_array($_POST['adqprodtodosg']) ? array_values($_POST['adqprodtodosg']) : null;
+			$_POST['codigoadqisicion'] = is_array($_POST['codigoadqisicion']) ? array_values($_POST['codigoadqisicion']) : null;
+			$_POST['adqmodalidad2'] = is_array($_POST['adqmodalidad2']) ? array_values($_POST['adqmodalidad2']) : null;
+			$_POST['adqfuente2'] = is_array($_POST['adqfuente2']) ? array_values($_POST['adqfuente2']) : null;
 			echo "<script>document.form2.oculto.value='1';</script>";
 		}
 
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['agregadetadq'] == '1') {
 			$indice = 0;
 			if ($_POST['adqindice'] != null) {
-				$indice = count($_POST['adqindice']);
+				$indice = count((array) $_POST['adqindice']);
 			}
 			$_POST['adqindice'][] = $indice;
 			$_POST['adqdescripcion'][] = $_POST['descripcion'];
@@ -379,16 +379,16 @@ date_default_timezone_set("America/Bogota");
 			$_POST['adqrequierevig'][] = $_POST['requierev'];
 			$_POST['adqestadovigfut'][] = $_POST['estadorequierev'];
 			$_POST['adqcontacto'][] = $_POST['contactol'];
-			for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+			for ($x = 0; $_POST['dproductos'] != null && $x < count((array) $_POST['dproductos']); $x++) {
 				$_POST['adqproductos'][$indice][$x] = $_POST['dproductos'][$x];
 				$_POST['adqclasificador'][$indice][$x] = $_POST['dclasificador'][$x];
 			}
-			$codigos = implode("<br>", $_POST['adqproductos'][$indice]);
-			$_POST['adqprodtodosg'][] = implode("-", $_POST['adqproductos'][$indice]);
+			$codigos = is_array($_POST['adqproductos'][$indice]) ? implode("<br>", $_POST['adqproductos'][$indice]) : null;
+			$_POST['adqprodtodosg'][] = is_array($_POST['adqproductos'][$indice]) ? implode("-", $_POST['adqproductos'][$indice]) : null;
 			$_POST['adqprodtodos'][] = $codigos;
-			$clasificadores = implode("<br>", $_POST['adqclasificador'][$indice]);
+			$clasificadores = is_array($_POST['adqclasificador'][$indice]) ? implode("<br>", $_POST['adqclasificador'][$indice]) : null;
 			$_POST['adqclasitodos'][] = $clasificadores;
-			$_POST['adqclasitodosg'][] = implode("-", $_POST['adqclasificador'][$indice]);
+			$_POST['adqclasitodosg'][] = is_array($_POST['adqclasificador'][$indice]) ? implode("-", $_POST['adqclasificador'][$indice]) : null;
 			$_POST['agregadetadq'] = 0;
 			$_POST['codigoadqisicion'][] = "";
 			$sqlr = "SELECT valor_inicial FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='" . $_POST['modalidad'] . "'";
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
 			$_POST['adqfuente2'][] = $row2[0];
 
-			for ($i = 0; $i < count($_POST['dproductos']); $i++) {
+			for ($i = 0; $i < count((array) $_POST['dproductos']); $i++) {
 				unset($_POST['dproductos'][$i]);
 				unset($_POST['dnproductos'][$i]);
 				unset($_POST['dtipos'][$i]);
@@ -616,15 +616,15 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dnproductos'][$posi]);
 					unset($_POST['dtipos'][$posi]);
 					unset($_POST['dclasificador'][$posi]);
-					$_POST['dproductos'] = array_values($_POST['dproductos']);
-					$_POST['dnproductos'] = array_values($_POST['dnproductos']);
-					$_POST['dtipos'] = array_values($_POST['dtipos']);
-					$_POST['dclasificador'] = array_values($_POST['dclasificador']);
+					$_POST['dproductos'] = is_array($_POST['dproductos']) ? array_values($_POST['dproductos']) : null;
+					$_POST['dnproductos'] = is_array($_POST['dnproductos']) ? array_values($_POST['dnproductos']) : null;
+					$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
+					$_POST['dclasificador'] = is_array($_POST['dclasificador']) ? array_values($_POST['dclasificador']) : null;
 					echo "<script>document.form2.oculto.value='1';</script>";
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $_POST['dproductos'] != null && $x < count((array) $_POST['dproductos']); $x++) {
 					echo "
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
@@ -681,7 +681,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				for ($k = 0; $_POST['adqdescripcion'] != null && $k < count($_POST['adqdescripcion']); $k++) {
+				for ($k = 0; $_POST['adqdescripcion'] != null && $k < count((array) $_POST['adqdescripcion']); $k++) {
 					$codigos = $_POST['adqprodtodos'][$k];
 					$codigos2 = str_replace("</br>", ", ", $codigos);
 
@@ -743,7 +743,7 @@ date_default_timezone_set("America/Bogota");
 			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
 			$codplan = $row[0] + 1;
 
-			for ($k = 0; $k < count($_POST['adqdescripcion']); $k++) {
+			for ($k = 0; $k < count((array) $_POST['adqdescripcion']); $k++) {
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['adqfecha'][$k], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 

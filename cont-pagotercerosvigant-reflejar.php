@@ -187,18 +187,6 @@
 			<tr><?php menu_desplegable("cont"); ?></tr>
 		</table>
 			<div class="bg-white group-btn p-1">
-				<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-					<span>Nuevo</span>
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-						<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-					</svg>
-				</button>
-				<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-					<span>Guardar</span>
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-						<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-					</svg>
-				</button>
 				<button type="button" onclick="location.href='cont-buscapagoterceros-refleja.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 					<span>Buscar</span>
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -683,12 +671,12 @@
 							unset($_POST['dndescuentos'][$posi]);
 							unset($_POST['dfvalores'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcontable'] = array_values($_POST['dcontable']);
-							$_POST['dtdescuentos'] = array_values($_POST['dtdescuentos']);
-							$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-							$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-							$_POST['dfvalores'] = array_values($_POST['dfvalores']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcontable'] = is_array($_POST['dcontable']) ? array_values($_POST['dcontable']) : null;
+							$_POST['dtdescuentos'] = is_array($_POST['dtdescuentos']) ? array_values($_POST['dtdescuentos']) : null;
+							$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+							$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+							$_POST['dfvalores'] = is_array($_POST['dfvalores']) ? array_values($_POST['dfvalores']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							$_POST['dtdescuentos'][] = substr($_POST['retencion'], 0, 1);
@@ -716,7 +704,7 @@
 						$totalpagar = 0;
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 							$tm = strlen($_POST['dndescuentos'][$x]);
 							if (str_starts_with($_POST['dndescuentos'][$x], 'R')) {
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
@@ -831,7 +819,7 @@
 							mysqli_query($linkbd, $sqlr);
 
 							$cuentaDebRete = '';
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 								$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
@@ -846,7 +834,7 @@
 
 							//Retenciones
 							$cc = $_POST['cc'];
-							$cantDescuentos = count($_POST['ddescuentosRet']);
+							$cantDescuentos = count((array) $_POST['ddescuentosRet']);
 							for ($x = 0; $x < $cantDescuentos; $x++) {
 								$dd = $_POST['ddescuentosRet'][$x];
 								$sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd' ORDER BY porcentaje DESC";

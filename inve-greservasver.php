@@ -161,12 +161,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="location.href='inve-greservasbuscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -224,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['agncue'][] = $row4[0];
 				}
 			}
-			$_POST['conarticulos'] = count($_POST['agcodi']);
+			$_POST['conarticulos'] = count((array) $_POST['agcodi']);
 		}
 		?>
 		<table class="inicio" align="center">
@@ -269,12 +263,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['agnres'][$posi]);
 					unset($_POST['agcuen'][$posi]);
 					unset($_POST['agncue'][$posi]);
-					$_POST['agcodi'] = array_values($_POST['agcodi']);
-					$_POST['agarti'] = array_values($_POST['agarti']);
-					$_POST['agnbod'] = array_values($_POST['agnbod']);
-					$_POST['agnres'] = array_values($_POST['agnres']);
-					$_POST['agcuen'] = array_values($_POST['agcuen']);
-					$_POST['agncue'] = array_values($_POST['agncue']);
+					$_POST['agcodi'] = is_array($_POST['agcodi']) ? array_values($_POST['agcodi']) : null;
+					$_POST['agarti'] = is_array($_POST['agarti']) ? array_values($_POST['agarti']) : null;
+					$_POST['agnbod'] = is_array($_POST['agnbod']) ? array_values($_POST['agnbod']) : null;
+					$_POST['agnres'] = is_array($_POST['agnres']) ? array_values($_POST['agnres']) : null;
+					$_POST['agcuen'] = is_array($_POST['agcuen']) ? array_values($_POST['agcuen']) : null;
+					$_POST['agncue'] = is_array($_POST['agncue']) ? array_values($_POST['agncue']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['agcodi'][] = $_POST['articulo'];
@@ -297,8 +291,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['conarticulos'] = count($_POST['agcodi']);
-				for ($x = 0; $x < count($_POST['agcodi']); $x++) {
+				$_POST['conarticulos'] = count((array) $_POST['agcodi']);
+				for ($x = 0; $x < count((array) $_POST['agcodi']); $x++) {
 					$sql = "SELECT nombre FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' and codigo='" . $_POST['agcuen'][$x] . "' ORDER BY nombre";
 					$re = mysql_query($sql, $linkbd);
 					$r = mysql_fetch_array($re);
@@ -356,7 +350,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$sqlr5 = "DELETE FROM almreservas_det WHERE codreserva='$_POST[codigo]'";
 				mysql_query($sqlr5, $linkbd);
 				$cont = 0;
-				$contx = count($_POST['agcodi']);
+				$contx = count((array) $_POST['agcodi']);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr6 = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad) VALUES ('$_POST[codigo]', '" . $_POST['agcodi'][$x] . "','" . $_POST['agcuen'][$x] . "','" . $_POST['agnbod'][$x] . "','" . $_POST['agnres'][$x] . "')";
 					if (!mysql_query($sqlr6, $linkbd)) {

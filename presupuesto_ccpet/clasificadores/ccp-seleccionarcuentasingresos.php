@@ -82,7 +82,7 @@
         $sql = "DELETE FROM cuentasingresosccpetseleccionadas";
         $res = mysqli_query($linkbd, $sql);
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';
@@ -109,7 +109,7 @@
         $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubroSel' AND codigo_auxiliar != '' AND dependencia = '$_POST[dependencia]'";
         $res = mysqli_query($linkbd, $sql);
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';

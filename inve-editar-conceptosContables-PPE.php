@@ -395,12 +395,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['fecha'][$posi]);
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['fecha'] = array_values($_POST['fecha']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dccs'][] = $_POST['cc'];
@@ -412,10 +412,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['agregadet'] = 0;
 					echo "<script>document.getElementById('ncuenta').value='';document.getElementById('cuenta').value='';</script>";
 				}
-				$_POST['conarticulos'] = count($_POST['dcuentas']);
+				$_POST['conarticulos'] = count((array) $_POST['dcuentas']);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<input type='hidden' name='fecha[]' value='" . $_POST['fecha'][$x] . "'/>
 							<input type='hidden' name='dccs[]' value='" . $_POST['dccs'][$x] . "'/>
@@ -449,7 +449,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				} else {
 					$sqlr = "delete from conceptoscontables_det where codigo='$_POST[codigo]' and tipo='$vtipo' and modulo ='5'";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++)  //**** crear el detalle del concepto
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++)  //**** crear el detalle del concepto
 					{
 						$pos = strpos($_POST['fecha'][$x], "-");
 						if ($pos === false) {

@@ -225,7 +225,7 @@
         $cuentasCcpetUsadasTrasladoContraCredInv = [];
 
         $x = 0;
-        $tamFuentes = count($_POST["fuentes"]);
+        $tamFuentes = count((array) $_POST["fuentes"]);
         do{
             $critFuente = $tamFuentes>0 ? "AND fuente LIKE '%".$_POST["fuentes"][$x]."%'" : '';
             $critFuenteInv = $tamFuentes>0 ? $_POST["fuentes"][$x] : '';

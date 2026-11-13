@@ -241,7 +241,7 @@
 	//$posy=$pdf->GetY()+$_POST[desplaza];
 	//$pdf->SetY(5+$posy);   
 	$con=0;
-	while ($con<count($_POST['dcuenta']))
+	while ($con<count((array) $_POST['dcuenta']))
 	{	
 		/* $altura=6;
 		$altini=6;
@@ -371,7 +371,7 @@
 	$pdf->RoundedRect(8, $v-1, 282, 8, 1.2,'' );
 	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
     $pdf->ln(8);
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		/* $pdf->ln(6);
 		$v=$pdf->gety();

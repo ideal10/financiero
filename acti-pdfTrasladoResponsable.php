@@ -184,7 +184,7 @@
     $pdf->Cell(350,4,''.$_POST['responsable'],0,1,'C',false,0,0,false,'T','C');
     $pdf->Cell(350,4,''.$_POST['nomResponsable'],0,1,'C',false,0,0,false,'T','C');
 
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

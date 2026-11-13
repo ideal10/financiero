@@ -74,7 +74,7 @@
         $eliminarTarifas = "DELETE FROM srv_tarifa_consumo WHERE id_servicio = $servicioId AND id_clase = $claseId";
         mysqli_query($linkbd, $eliminarTarifas);
 
-        for ($i=0; $i < count($_POST['valor']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['valor']); $i++) { 
             
             $ubicacionId = 0;
             $rangoId = 0;

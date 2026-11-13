@@ -162,12 +162,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Buscar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Agenda</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -194,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$vs = " ";
 	if (!$_POST['oculto']) {
@@ -427,16 +421,16 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dtipo_deterioro'][$posi]);
 			unset($_POST['dsalvamento'][$posi]);
 			unset($_POST['dcc'][$posi]);
-			$_POST['dcodigo'] = array_values($_POST['dcodigo']);
-			$_POST['dfecha'] = array_values($_POST['dfecha']);
-			$_POST['dnombre'] = array_values($_POST['dnombre']);
-			$_POST['dvalor'] = array_values($_POST['dvalor']);
-			$_POST['destado'] = array_values($_POST['destado']);
-			$_POST['dplaca'] = array_values($_POST['dplaca']);
-			$_POST['dvalor_deterioro'] = array_values($_POST['dvalor_deterioro']);
-			$_POST['dtipo_deterioro'] = array_values($_POST['dtipo_deterioro']);
-			$_POST['dsalvamento'] = array_values($_POST['dsalvamento']);
-			$_POST['dcc'] = array_values($_POST['dcc']);
+			$_POST['dcodigo'] = is_array($_POST['dcodigo']) ? array_values($_POST['dcodigo']) : null;
+			$_POST['dfecha'] = is_array($_POST['dfecha']) ? array_values($_POST['dfecha']) : null;
+			$_POST['dnombre'] = is_array($_POST['dnombre']) ? array_values($_POST['dnombre']) : null;
+			$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+			$_POST['destado'] = is_array($_POST['destado']) ? array_values($_POST['destado']) : null;
+			$_POST['dplaca'] = is_array($_POST['dplaca']) ? array_values($_POST['dplaca']) : null;
+			$_POST['dvalor_deterioro'] = is_array($_POST['dvalor_deterioro']) ? array_values($_POST['dvalor_deterioro']) : null;
+			$_POST['dtipo_deterioro'] = is_array($_POST['dtipo_deterioro']) ? array_values($_POST['dtipo_deterioro']) : null;
+			$_POST['dsalvamento'] = is_array($_POST['dsalvamento']) ? array_values($_POST['dsalvamento']) : null;
+			$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
 		}
 		if ($_POST['agregadet'] == '1') {
 			$_POST['dcodigo'][] = $_POST['codigo'];
@@ -479,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -525,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 				} else {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 						//**** Buscar cuentas por placa
 						$subplaca = substr($_POST['dplaca'][$x], 0, -4);
 						$datos_cuentas = view("SELECT * FROM `acti_deterioro_det` WHERE tipo='$subplaca' AND centro_costos='" . $_POST['dcc'][$x] . "'");

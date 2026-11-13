@@ -440,9 +440,9 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agntercerop'][$posi]);
 								unset($_POST['agcargop'][$posi]);
 
-								$_POST['agtercerop']  = array_values($_POST['agtercerop']);
-								$_POST['agntercerop'] = array_values($_POST['agntercerop']);
-								$_POST['agcargop']	  = array_values($_POST['agcargop']);
+								$_POST['agtercerop']  = is_array($_POST['agtercerop']) ? array_values($_POST['agtercerop']) : null;
+								$_POST['agntercerop'] = is_array($_POST['agntercerop']) ? array_values($_POST['agntercerop']) : null;
+								$_POST['agcargop']	  = is_array($_POST['agcargop']) ? array_values($_POST['agcargop']) : null;
 								$_POST['elimina']	  = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -462,7 +462,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter     = 'saludo1a';
 							$iter2    = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count((array) $_POST['agtercerop']);
 
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
@@ -561,10 +561,10 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['dValorDepreciado'][$posi]);
 								unset($_POST['dValorTotal'][$posi]);
 
-								$_POST['dPlaca']			= array_values($_POST['dPlaca']);
-								$_POST['dNombre'] 			= array_values($_POST['dNombre']);
-								$_POST['dValor']			= array_values($_POST['dValor']);
-								$_POST['dvalorDepreciado']	= array_values($_POST['dValorDepreaciado']);
+								$_POST['dPlaca']			= is_array($_POST['dPlaca']) ? array_values($_POST['dPlaca']) : null;
+								$_POST['dNombre'] 			= is_array($_POST['dNombre']) ? array_values($_POST['dNombre']) : null;
+								$_POST['dValor']			= is_array($_POST['dValor']) ? array_values($_POST['dValor']) : null;
+								$_POST['dvalorDepreciado']	= is_array($_POST['dValorDepreaciado']) ? array_values($_POST['dValorDepreaciado']) : null;
 								$_POST['elimina']			= '';
 								$_POST['tipoelimina']		= '';
 							}
@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter  	   = 'saludo1a';
 							$iter2     = 'saludo2';
-							$conparti2 = count($_POST['dValor']);
+							$conparti2 = count((array) $_POST['dValor']);
 
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST['dValor'][$x]);
@@ -662,7 +662,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agtercerop']);
+				$contx = count((array) $_POST['agtercerop']);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('actictoajusteentpartici', 'id');
 					$sqlr = "INSERT INTO actictoajusteentpartici (id,idacto,documento,nombre,cargo,estado,tipo_mov) VALUES ('$consp','$consec','" . $_POST['agtercerop'][$x] . "','" . $_POST['agntercerop'][$x] . "','" . $_POST['agcargop'][$x] . "','S','$_POST[tipoentra]')";
@@ -673,7 +673,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$cont2 = 0;
-				$contx = count($_POST['dValor']);
+				$contx = count((array) $_POST['dValor']);
 
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('actictoajusteentarticu', 'id');

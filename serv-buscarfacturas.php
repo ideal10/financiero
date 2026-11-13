@@ -429,9 +429,9 @@ session_start();
 						$_POST['totalc'] = 0;
 						$iter1 = "zebra1";
 						$iter2 = "zebra2";
-						$tam = count($_POST['dcoding']);
+						$tam = count((array) $_POST['dcoding']);
 						$valorint = round($_POST['intereses'] / $tam, 2);
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							$_POST['dinteres'][] = $valorint;
 							$total = $valorint + $_POST['dvalores'][$x];
 							echo "<tr class='$iter1'><td ><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='2' readonly></td><td><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='40' readonly></td><td><input name='dcargofijos[]' value='" . $_POST['dcargofijos'][$x] . "' type='text' size='12' readonly></td><td><input name='dtarifas[]' value='" . $_POST['dtarifas'][$x] . "' type='text' size='12' readonly></td><td><input name='dsubsidios[]' value='" . $_POST['dsubsidios'][$x] . "' type='text' size='15' readonly></td><td><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='text' size='12' readonly></td><td><input name='dcontribuciones[]' value='" . $_POST['dcontribuciones'][$x] . "' type='text' size='12' readonly></td><td><input name='dsaldos[]' value='" . $_POST['dsaldos'][$x] . "' type='text' size='12' readonly></td><td><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='12' readonly></td><td><input name='dinteres[]' value='" . $_POST['dinteres'][$x] . "' type='text' size='12' readonly></td><td><input name='dtotales[]' value='" . $total . "' type='text' size='12' readonly></td></tr>";
@@ -485,7 +485,7 @@ session_start();
 									$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($concecc,16,'$fechaf	','RECIBO DE CAJA',$_POST[vigencia],0,0,0,1)";
 									mysql_query($sqlr, $linkbd);
 									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from servservicios where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
 										$resi = mysql_query($sqlri, $linkbd);
@@ -572,7 +572,7 @@ session_start();
 										$_POST['ncomp'] = $concecc;
 										//echo "c:  ".count($_POST[dcoding]);
 										//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
-										for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 											$sqlr = "insert into servreciboscaja_det (id_recibos,ingreso,cargofijo,tarifa,subsidio,descuento,contribucion,saldoanterior,intereses,subtotal,valor,estado) values($concecc,'" . $_POST['dcoding'][$x] . "'," . $_POST['dcargofijos'][$x] . ",'" . $_POST['dtarifas'][$x] . "'," . $_POST['dsubsidios'][$x] . ",'" . $_POST['ddescuentos'][$x] . "'," . $_POST['dcontribuciones'][$x] . ",'" . $_POST['dsaldos'][$x] . "'," . $_POST['dinteres'][$x] . ", " . $_POST['dvalores'][$x] . "," . $_POST['dtotales'][$x] . ",'S')";
 											mysql_query($sqlr, $linkbd);
 

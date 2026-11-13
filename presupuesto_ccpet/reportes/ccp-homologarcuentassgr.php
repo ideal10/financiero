@@ -287,7 +287,7 @@
         $user = $_SESSION['nickusu'];
         $fecha_mod = date("Y-m-d");
 
-        $tam = count($_POST["cuentasSGR"]);
+        $tam = count((array) $_POST["cuentasSGR"]);
 
         for($x = 0; $x < $tam; $x++){
             
@@ -322,7 +322,7 @@
         $sqlrD = "DELETE FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador";
         mysqli_query($linkbd, $sqlrD);
         
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';

@@ -20,7 +20,7 @@ $status = "";
 $sq = "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'TIPO_CUENTA_BANCARIA_CARGA'";
 $result = mysqli_query($linkbd, $sq);
 $rw = ($result ? mysqli_fetch_row($result) : null);
-$_POST['TipoBanco'] = $rw[0];
+$_POST['TipoBanco'] = $rw[0] ?? null;
 if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 {
 	$tamano = $_FILES["archivo"]['size'];
@@ -303,12 +303,6 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
 				</svg>
 			</button>
-			<button type="button" onClick="#'" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Buscar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="<?php echo paginasnuevas("teso"); ?>" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nueva ventana</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -539,7 +533,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$consec = selconsecutivo('tesoplanos', 'numero');
 				$sqlp = "INSERT INTO tesoplanos (numero,fecha,vigencia,convenio,cuenta,banco,concepto,registros,fecarc,total, modlec,estado) values('" . $_POST['idcomp'] . "','$fechaf','" . $_POST['vigencia'] . "','" . $_POST['convenio'] . "', '" . $_POST['banco'] . "','" . $_POST['nbanco'] . "','" . $_POST['concepto'] . "','" . $_POST['numreg'] . "', '" . $_POST['fecarc'] . "','" . $_POST['valtot'] . "','" . $_POST['modlec'] . "','N')";
 				mysqli_query($linkbd, $sqlp);
-				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
+				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******
 				for ($x = 0; $x < count((array) $_POST['codliq']); $x++) {
 					if ((@$_POST['egresos'][$x] == '') && (@$_POST['valliq'][$x] == @$_POST['valrec'][$x])) {
 						$maxid = selconsecutivo('tesoplanos_det', 'id');
@@ -567,7 +561,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 			} else {
 				echo "<script>despliegamodalm('visible','2','Los Totales NO Coinciden');</script>";
 			}
-		} //**fin del oculto 
+		} //**fin del oculto
 		?>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

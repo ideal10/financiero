@@ -48,7 +48,7 @@
        
         $user = $_SESSION['nickusu'];
 
-        for($x = 0; $x < count($_POST["detallesC"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesC"]); $x++){
 
             $id_tipo_unidad = '';
             $vigencia = '';

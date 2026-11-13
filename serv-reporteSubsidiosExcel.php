@@ -45,7 +45,7 @@
     $tot = 0;
     $cont = 0;
     $i=1;
-    $encontrados = count($_POST['servicio']);
+    $encontrados = count((array) $_POST['servicio']);
 
     for($ij = 0; $ij < $encontrados; $ij++){
 
@@ -168,7 +168,7 @@
     $tot = 0;
     $cont = 0;
 
-    $encontrados = count($_POST['servicio1']);
+    $encontrados = count((array) $_POST['servicio1']);
 
     for($ij = 0; $ij < $encontrados; $ij++){
         

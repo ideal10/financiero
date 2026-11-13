@@ -497,10 +497,10 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			unset($_POST['descripcion1'][$posi]);
 			unset($_POST['numresolucion1'][$posi]);
 			unset($_POST['codcatastral1'][$posi]);
-			$_POST['cpdigo1'] = array_values($_POST['cpdigo1']);
-			$_POST['descripcion1'] = array_values($_POST['descripcion1']);
-			$_POST['numresolucion1'] = array_values($_POST['numresolucion1']);
-			$_POST['codcatastral1'] = array_values($_POST['codcatastral1']);
+			$_POST['cpdigo1'] = is_array($_POST['cpdigo1']) ? array_values($_POST['cpdigo1']) : null;
+			$_POST['descripcion1'] = is_array($_POST['descripcion1']) ? array_values($_POST['descripcion1']) : null;
+			$_POST['numresolucion1'] = is_array($_POST['numresolucion1']) ? array_values($_POST['numresolucion1']) : null;
+			$_POST['codcatastral1'] = is_array($_POST['codcatastral1']) ? array_values($_POST['codcatastral1']) : null;
 		}
 		?>
 		<div class="tabsmeci" style="height:76.5%; width:99.6%">

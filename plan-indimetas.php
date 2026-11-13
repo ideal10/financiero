@@ -160,7 +160,7 @@ while ($row =mysql_fetch_row($res))
 			?>
 			<?php
 			if ($_POST['oculto'] == 2) {
-				$tam = count($_POST['mmeta']);
+				$tam = count((array) $_POST['mmeta']);
 				for ($i = 0; $i < $tam; $i++) {
 					$sqlu = "update planmetasindicadores set valorejecutado='" . $_POST['mindi'][$i] . "' where id='" . $_POST['valid'][$i] . "'";
 					$resu = mysql_query($sqlu, $linkbd);

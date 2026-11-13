@@ -327,7 +327,7 @@ $id = $_GET['id'];
 		if ($_POST['elimina'] != '') {
 			$posi = $_POST['elimina'];
 			unset($_POST['dobjesp'][$posi]);
-			$_POST['dobjesp'] = array_values($_POST['dobjesp']);
+			$_POST['dobjesp'] = is_array($_POST['dobjesp']) ? array_values($_POST['dobjesp']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['agregadet'] == '1') {
@@ -466,7 +466,7 @@ $id = $_GET['id'];
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['dobjesp']);
+							$tam = count((array) $_POST['dobjesp']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>

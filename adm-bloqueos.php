@@ -167,7 +167,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 				$cambios = 1;
 			}
 			$infoDetalle = [];
-			$tam = count($_POST['id']);
+			$tam = count((array) $_POST['id']);
 			for ($x = 0; $x < $tam; $x++) {
 				$fechad = '';
 				if (!esta_en_array($_POST['bloqueados'], $_POST['id'][$x])) {

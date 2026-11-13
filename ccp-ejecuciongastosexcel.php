@@ -123,7 +123,7 @@
 
 	$vigencia = $fecha[3];
 
-    for($xx=0; $xx<count($_POST['codigo']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['codigo']); $xx++)
     {
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], DataType :: TYPE_STRING)

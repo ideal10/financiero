@@ -210,7 +210,7 @@
 	$texto="Se Expide, a los ".substr($_POST['fecha'],0,2)." dias del Mes de ".$meses[$mm]." de ".substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'L');
 
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count((array) $_POST['ppto']);$x++){
 		$pdf->ln(15);
 		$v=$pdf->gety();
 		$pdf->setFont('helvetica','B',10);

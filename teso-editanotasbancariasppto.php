@@ -311,15 +311,15 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							unset($_POST['dcbs'][$posi]);
 							unset($_POST['dcts'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dccs'] = array_values($_POST['dccs']);
-							$_POST['ddocban'] = array_values($_POST['ddocban']);
-							$_POST['dbancos'] = array_values($_POST['dbancos']);
-							$_POST['dnbancos'] = array_values($_POST['dnbancos']);
-							$_POST['dgbancarios'] = array_values($_POST['dgbancarios']);
-							$_POST['dngbancarios'] = array_values($_POST['dngbancarios']);
-							$_POST['dcbs'] = array_values($_POST['dcbs']);
-							$_POST['dcts'] = array_values($_POST['dcts']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+							$_POST['ddocban'] = is_array($_POST['ddocban']) ? array_values($_POST['ddocban']) : null;
+							$_POST['dbancos'] = is_array($_POST['dbancos']) ? array_values($_POST['dbancos']) : null;
+							$_POST['dnbancos'] = is_array($_POST['dnbancos']) ? array_values($_POST['dnbancos']) : null;
+							$_POST['dgbancarios'] = is_array($_POST['dgbancarios']) ? array_values($_POST['dgbancarios']) : null;
+							$_POST['dngbancarios'] = is_array($_POST['dngbancarios']) ? array_values($_POST['dngbancarios']) : null;
+							$_POST['dcbs'] = is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null;
+							$_POST['dcts'] = is_array($_POST['dcts']) ? array_values($_POST['dcts']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dccs'][] = $_POST['cc'];

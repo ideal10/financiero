@@ -454,7 +454,7 @@ date_default_timezone_set("America/Bogota");
 					$row = ($res ? mysqli_fetch_row($res) : null);
 					$nreg = $row[0];
 					if ($nreg == 0) {
-						$debitos = array_sum($_POST['devalores']);
+						$debitos = is_array($_POST['devalores']) ? array_sum($_POST['devalores']) : null;
 						if ($_POST['tipop'] == 'cheque') {
 							$sqlr = "INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, retenciones, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago) VALUES ('" . $_POST['orden'] . "', '$fechaf', '" . $_POST['vigencia'] . "', '" . $_POST['valorpagar'] . "', 0, '" . $_POST['valorpagar'] . "', '" . $_POST['concepto'] . "', '" . $_POST['banco'] . "', '" . $_POST['ncheque'] . "', '" . $_POST['tercero'] . "', '" . $_POST['cb'] . "', 'S', '" . $_POST['tipop'] . "')";
 						} else {
@@ -883,7 +883,7 @@ date_default_timezone_set("America/Bogota");
 								$posi = $_POST['elimina'];
 								unset($_POST['dccs'][$posi]);
 								unset($_POST['dvalores'][$posi]);
-								$_POST['dccs'] = array_values($_POST['dccs']);
+								$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 							}
 							if ($_POST['agregadet'] == '1') {
 								$_POST['dccs'][] = $_POST['cc'];

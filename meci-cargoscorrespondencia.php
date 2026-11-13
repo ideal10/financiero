@@ -205,8 +205,8 @@ date_default_timezone_set("America/Bogota");
 					$posi = $_POST['elimina'];
 					unset($_POST['dtercero'][$posi]);
 					unset($_POST['dntercero'][$posi]);
-					$_POST['dtercero'] = array_values($_POST['dtercero']);
-					$_POST['dntercero'] = array_values($_POST['dntercero']);
+					$_POST['dtercero'] = is_array($_POST['dtercero']) ? array_values($_POST['dtercero']) : null;
+					$_POST['dntercero'] = is_array($_POST['dntercero']) ? array_values($_POST['dntercero']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['dtercero']);
+				$_POST['condeta'] = $cdtll = count((array) $_POST['dtercero']);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='dtercero[]' value='" . $_POST['dtercero'][$x] . "'/>

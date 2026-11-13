@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$vs = " ";
 	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "INSERT INTO acti_deprecia_inicial (codigo, fecha, mes, vigencia, clasificacion, estado) VALUES ('" . $_POST[$codigo] . "', '" . cambiar_fecha($_POST[$fecha]) . "', '" . $pe . "', " . $_POST[$vigdep] . "', " . $_POST[$clasificacion] . "', 'S')";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dplaca']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dplaca']); $x++) {
 					$sqlr3 = "INSERT INTO acti_deprecia_inicial_det (codigo, placa, fechact, nombre, clasificacion, valor, valdep, valxdep, valdepmen, meses, mesdep, ultdep, estado) VALUES ('" . $_POST[$codigo] . "', '" . $_POST[$dplaca][$x] . "', '" . cambiar_fecha($_POST[$dfecact][$x]) . "', '" . $_POST[$dnombre][$x] . "', '" . $_POST[$dtipo][$x] . "', '" . $_POST[$dvalact][$x] . "', '" . $_POST[$dvaldep][$x] . "', '" . $_POST[$dvalx][$x] . "', " . $_POST[$dvalmen][$x] . ", " . $_POST[$dages][$x] . ", " . $_POST[$dmesdep][$x] . ", '" . cambiar_fecha($_POST[$dfecdep][$x]) . "')";
 					mysql_query($sqlr3, $linkbd);
 					//actualiza activo

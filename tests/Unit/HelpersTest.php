@@ -110,4 +110,28 @@ final class HelpersTest extends TestCase
         $_SERVER['HTTP_AUTHORIZATION'] = 'Basic dXNlcjpwYXNz';
         $this->assertNull(bearer_token());
     }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function assetPaths(): array
+    {
+        return [
+            'missing legacy image' => ['imagenes/reflejar.png', true],
+            'upper-case extension' => ['imagenes/LOGO.PNG', true],
+            'versioned script' => ['assets/js/inicio.js?v=123', true],
+            'stylesheet' => ['css/style.css', true],
+            'font' => ['assets/fonts/roboto.woff2', true],
+            'legacy page' => ['cont-reflejardocsccpet.php', false],
+            'legacy page without extension' => ['cont-reflejardocsccpet', false],
+            'mvc route' => ['contabilidad/herramientas/reflejar/egreso-nomina/ver/7160', false],
+            'empty path' => ['', false],
+        ];
+    }
+
+    #[DataProvider('assetPaths')]
+    public function test_is_static_asset_path_matches_only_file_paths(string $path, bool $expected): void
+    {
+        $this->assertSame($expected, is_static_asset_path($path));
+    }
 }

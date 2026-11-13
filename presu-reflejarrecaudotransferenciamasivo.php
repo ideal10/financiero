@@ -210,12 +210,12 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['diferenciacc']);
 			unset($_POST['vigenciaComp']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
-			$_POST['vigenciaComp'] = array_values($_POST['vigenciaComp']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
+			$_POST['vigenciaComp'] = is_array($_POST['vigenciaComp']) ? array_values($_POST['vigenciaComp']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -322,7 +322,7 @@ date_default_timezone_set("America/Bogota");
 			$recibos = "";
 			$recibosfallidos = "";
 
-			for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+			for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
 				$codrecibo = $_POST['recaudocc'][$n];

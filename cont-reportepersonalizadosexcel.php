@@ -69,7 +69,7 @@
         $objPHPExcel->setActiveSheetIndex(0)->setCellValue("$abecedario[$x]2", $_POST[$nombre][0]);
     }
     $i=3;
-	for($ii=0;$ii<count($_POST['registro_0']);$ii++)
+	for($ii=0;$ii<count((array) $_POST['registro_0']);$ii++)
 	{
         for($x=0; $x<=$letra;$x++)
         {

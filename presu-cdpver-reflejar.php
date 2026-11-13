@@ -164,18 +164,6 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
-			<button type="button" onClick="#" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='presu-rpver-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -414,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 
 			$iter1 = 'saludo1a';
 			$iter2 = 'saludo2';
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				$nfuente = buscafuenteppto($_POST['dcuentas'][$x], $vigusu);
 				$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 				// echo "cc ".$cdfuente;
@@ -514,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "delete from pptocomprobante_det where numerotipo=$_POST[vigencia] and tipo_comp=1 and valcredito=0 and doc_receptor=0 and tipomovimiento=$tm";
 			// echo $sqlr;
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 				$sqlr = "delete from pptocomprobante_det where numerotipo=$_POST[vigencia] and tipo_comp=1 and valdebito=0 and cuenta='" . $_POST['dcuentas'][$x] . "' and doc_receptor=$_POST[numero] and tipomovimiento='201'";
 				// echo $sqlr;

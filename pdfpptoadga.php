@@ -111,7 +111,7 @@ $con=0;
 
 
 //while ($con<$_POST[control])
-while ($con<count($_POST['dcuentas']))
+while ($con<count((array) $_POST['dcuentas']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}

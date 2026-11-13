@@ -101,7 +101,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	$sqlr = "select * from pptosaldoinicialproceso where vigencia='$vigencia' and estado='S'";
 	$resp = mysql_query($sqlr, $linkbd);

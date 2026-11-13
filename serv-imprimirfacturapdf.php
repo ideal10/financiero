@@ -223,7 +223,7 @@
 	$saltoy=1;
 	//otros cobros
 	$totalsubsidios=$totalotros=0;
-	for($con=0;$con<count($_POST['varcodigos']);$con++)
+	for($con=0;$con<count((array) $_POST['varcodigos']);$con++)
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);

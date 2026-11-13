@@ -224,7 +224,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 			$linkbd = conectar_bd();
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
@@ -464,15 +464,15 @@ $_POST[ids]=$_GET[is];
 							unset($_POST['dcbs'][$posi]);
 							unset($_POST['dcts'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dccs'] = array_values($_POST['dccs']);
-							$_POST['ddocban'] = array_values($_POST['ddocban']);
-							$_POST['dbancos'] = array_values($_POST['dbancos']);
-							$_POST['dnbancos'] = array_values($_POST['dnbancos']);
-							$_POST['dgbancarios'] = array_values($_POST['dgbancarios']);
-							$_POST['dngbancarios'] = array_values($_POST['dngbancarios']);
-							$_POST['dcbs'] = array_values($_POST['dcbs']);
-							$_POST['dcts'] = array_values($_POST['dcts']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+							$_POST['ddocban'] = is_array($_POST['ddocban']) ? array_values($_POST['ddocban']) : null;
+							$_POST['dbancos'] = is_array($_POST['dbancos']) ? array_values($_POST['dbancos']) : null;
+							$_POST['dnbancos'] = is_array($_POST['dnbancos']) ? array_values($_POST['dnbancos']) : null;
+							$_POST['dgbancarios'] = is_array($_POST['dgbancarios']) ? array_values($_POST['dgbancarios']) : null;
+							$_POST['dngbancarios'] = is_array($_POST['dngbancarios']) ? array_values($_POST['dngbancarios']) : null;
+							$_POST['dcbs'] = is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null;
+							$_POST['dcts'] = is_array($_POST['dcts']) ? array_values($_POST['dcts']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dccs'][] = $_POST['cc'];
@@ -501,7 +501,7 @@ $_POST[ids]=$_GET[is];
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							echo "
 			<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'/>
 			
@@ -590,7 +590,7 @@ $_POST[ids]=$_GET[is];
 
 						//	echo "$sqlr <br>";
 
-						for ($x = 0; $x < count($_POST['dccs']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dccs']); $x++) {
 							//** Busca  Gastos Bancarios ****
 							$sqlr = "select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='" . $_POST['dgbancarios'][$x] . "' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
 							//	echo "$sqlr";
@@ -648,7 +648,7 @@ $_POST[ids]=$_GET[is];
 						$sqlr = "delete from tesonotasbancarias_det where id_notabancab='$idconsig'";
 						mysql_query($sqlr, $linkbd);
 						//echo "$sqlr <br>";
-						for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							$sqlr = "insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor,estado) values($_POST[idcomp],'$fechaf','" . $_POST['ddocban'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dgbancarios'][$x] . "',''," . $_POST['dvalores'][$x] . ",'S')";
 							///	echo "$sqlr <br>";
 							if (!mysql_query($sqlr, $linkbd)) {

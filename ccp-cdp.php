@@ -905,18 +905,18 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dmetas'][$posi]);
 					unset($_POST['dnmetas'][$posi]);
 					unset($_POST['bpim'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos'] = array_values($_POST['dgastos']);
-					$_POST['dnServProduct'] = array_values($_POST['dnServProduct']);
-					$_POST['dServProduct'] = array_values($_POST['dServProduct']);
-					$_POST['medioDePago'] = array_values($_POST['medioDePago']);
-					$_POST['dindicadorProducto'] = array_values(($_POST['dindicadorProducto']));
-					$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-					$_POST['dnfuentes'] = array_values($_POST['dnfuentes']);
-					$_POST['dmetas'] = array_values($_POST['dmetas']);
-					$_POST['dnmetas'] = array_values($_POST['dnmetas']);
-					$_POST['bpim'] = array_values($_POST['bpim']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dnServProduct'] = is_array($_POST['dnServProduct']) ? array_values($_POST['dnServProduct']) : null;
+					$_POST['dServProduct'] = is_array($_POST['dServProduct']) ? array_values($_POST['dServProduct']) : null;
+					$_POST['medioDePago'] = is_array($_POST['medioDePago']) ? array_values($_POST['medioDePago']) : null;
+					$_POST['dindicadorProducto'] = is_array($_POST['dindicadorProducto']) ? array_values(($_POST['dindicadorProducto'])) : null;
+					$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+					$_POST['dnfuentes'] = is_array($_POST['dnfuentes']) ? array_values($_POST['dnfuentes']) : null;
+					$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+					$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
+					$_POST['bpim'] = is_array($_POST['bpim']) ? array_values($_POST['bpim']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -970,7 +970,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$_POST['cuentagas'] = 0;
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
                         <input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -1041,7 +1041,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: ');</script>";
 						} else {
 
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								$sqlr = "INSERT INTO ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, bpim) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dServProduct'][$x] . "','" . $_POST['dfuentes'][$x] . "','" . $_POST['dgastos'][$x] . "','S','" . $_POST['dgastos'][$x] . "',0,'201','" . $_POST['dindicadorProducto'][$x] . "','" . $_POST['medioDePago'][$x] . "', '" . $_POST['bpim'][$x] . "')";
 								$res = mysqli_query($linkbd_v7, $sqlr);

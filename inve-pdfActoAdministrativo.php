@@ -175,7 +175,7 @@
 	$pdf->Cell(40,5,'Valor unitario',1,0,'C',true,0,0,false,'C','C');
 	$pdf->Cell(40,5,'Valor total',1,1,'C',true,0,0,false,'C','C');
 	$con=0;
-	while ($con<count($_POST['articulo']))
+	while ($con<count((array) $_POST['articulo']))
 	{
 		$altura=4;
 		$altini=4;
@@ -241,7 +241,7 @@
 		$v=$pdf->gety();
 	}
 
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

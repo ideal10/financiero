@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 		</div>
 
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_v7();
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$bienesTransportables = '';
@@ -727,12 +727,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dnconceptos'][$posi]);
 					unset($_POST['dvalores'][$posi]);
 					unset($_POST['cuentaClasificadora'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dconceptos'] = array_values($_POST['dconceptos']);
-					$_POST['dnconceptos'] = array_values($_POST['dnconceptos']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
-					$_POST['cuentaClasificadora'] = array_values($_POST['cuentaClasificadora']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dconceptos'] = is_array($_POST['dconceptos']) ? array_values($_POST['dconceptos']) : null;
+					$_POST['dnconceptos'] = is_array($_POST['dnconceptos']) ? array_values($_POST['dnconceptos']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+					$_POST['cuentaClasificadora'] = is_array($_POST['cuentaClasificadora']) ? array_values($_POST['cuentaClasificadora']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {

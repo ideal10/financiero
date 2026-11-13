@@ -620,12 +620,12 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['ddesvalores'][$posi]);
 								unset($_POST['ddestipo'][$posi]);
 								unset($_POST['dndesiva'][$posi]);
-								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-								$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-								$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
-								$_POST['ddestipo'] = array_values($_POST['ddestipo']);
-								$_POST['dndesiva'] = array_values($_POST['dndesiva']);
+								$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+								$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+								$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+								$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
+								$_POST['ddestipo'] = is_array($_POST['ddestipo']) ? array_values($_POST['ddestipo']) : null;
+								$_POST['dndesiva'] = is_array($_POST['dndesiva']) ? array_values($_POST['dndesiva']) : null;
 							}
 							if ($_POST['agregadetdes'] == '1') {
 								$codrete = '';

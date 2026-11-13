@@ -23,7 +23,7 @@
 
         $sqlr = "SELECT * FROM teso_tipos_unidad";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while ($res && ($row = mysqli_fetch_row($res))){
             array_push($tiposDeUnidad, $row);
         }
 
@@ -32,7 +32,7 @@
 
         $sqlrD = "SELECT id_tipo_unidad, vigencia, valor FROM teso_unidades_predial ";
         $resD = mysqli_query($linkbd, $sqlrD);
-        while($rowD = mysqli_fetch_row($resD)){
+        while ($resD && ($rowD = mysqli_fetch_row($resD))){
             array_push($detalles, $rowD);
         }
 
@@ -44,7 +44,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT COUNT(*) FROM teso_unidades_predial WHERE vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         if($row[0] > 0){
             $existeVig = true;
@@ -62,7 +62,7 @@
         $sqlr = "DELETE FROM teso_unidades_predial";
         mysqli_query($linkbd, $sqlr);
 
-        for($x = 0; $x < count($_POST["detallesC"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesC"]); $x++){
 
             $id_tipo_unidad = '';
             $vigencia = '';

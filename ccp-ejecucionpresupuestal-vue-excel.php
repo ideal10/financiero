@@ -164,7 +164,7 @@
 
 	$i=5;
 
-    $tamTotal = count($_POST['rubroTot']);
+    $tamTotal = count((array) $_POST['rubroTot']);
     if($tamTotal > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -218,7 +218,7 @@
         $i++;
 	}
 
-    $tamTotalFun = count($_POST['rubroFun']);
+    $tamTotalFun = count((array) $_POST['rubroFun']);
     if($tamTotalFun > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -272,7 +272,7 @@
         $i++;
 	}
 
-    $tamTotalInv = count($_POST['rubroInv']);
+    $tamTotalInv = count((array) $_POST['rubroInv']);
     if($tamTotalInv > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -326,7 +326,7 @@
         $i++;
 	}
     
-	for($ii=0;$ii<count ($_POST['rubro']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['rubro']);$ii++)
 	{
         $saldosPorComprometer = round(($_POST['definitivo'][$ii]-$_POST['compromiso'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromiso'][$ii]-$_POST['obligacion'][$ii]), 2);

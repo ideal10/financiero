@@ -1,5 +1,5 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1001 20/12/16 Modificado implementacion de Reversion?>
+<?php //V 1000 12/12/16 ?>
 <?php
 require('comun.inc');
 require_once('tcpdf/tcpdf.php');
@@ -71,7 +71,7 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 
 $pdf->AddPage();						
 $pdf->SetFont('dejavusans','',8);
-for($x=0;$x<count($_POST['cuenta']);$x++)
+for($x=0;$x<count((array) $_POST['cuenta']);$x++)
 {		 		
 	$sumasaldo+=$_POST['saldos'][$x];
 
@@ -92,7 +92,4 @@ $pdf->Cell(20,4,number_format($sumasaldo,2,",","."),0,0,'R',1);
 
 $pdf->Output();
 
-?> 
-
-
-	
+?>

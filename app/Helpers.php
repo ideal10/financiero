@@ -66,3 +66,27 @@ if (! function_exists('bearer_token')) {
         return str_starts_with($header, 'Bearer ') ? substr($header, 7) : null;
     }
 }
+
+if (! function_exists('is_static_asset_path')) {
+    /**
+     * Whether a request path points at a static file (image, stylesheet,
+     * script, font, media or document) rather than at a page.
+     *
+     * The front controller only sees such paths when the file is missing;
+     * they must not be redirected to `principal/inicio`, whose controller
+     * clears the session's current module and empties the menu of every page
+     * open in the user's other requests.
+     */
+    function is_static_asset_path(string $path): bool
+    {
+        $extension = strtolower(pathinfo(parse_url($path, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION));
+
+        return in_array($extension, [
+            'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico', 'bmp', 'avif',
+            'css', 'js', 'mjs', 'map', 'json',
+            'woff', 'woff2', 'ttf', 'otf', 'eot',
+            'mp3', 'mp4', 'webm', 'wav', 'ogg',
+            'pdf', 'txt', 'xml', 'csv', 'xls', 'xlsx', 'doc', 'docx', 'zip',
+        ], true);
+    }
+}

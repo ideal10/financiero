@@ -105,7 +105,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$con=0;
 
 	//while ($con<15)
-	while ($con<count($_POST['dcuentas']))
+	while ($con<count((array) $_POST['dcuentas']))
 	{	
 		if ($con%2==0)
 		{

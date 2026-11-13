@@ -299,14 +299,14 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dvnnorma'][$posi]);
 			unset($_POST['dvfecha'][$posi]);
 			unset($_POST['dvprocentaje'][$posi]);
-			$_POST['vddestiesp'] = array_values($_POST['vddestiesp']);
-			$_POST['dvtipnorma'] = array_values($_POST['dvtipnorma']);
-			$_POST['dvtipnormaxx'] = array_values($_POST['dvtipnormaxx']);
-			$_POST['dvfuentes'] = array_values($_POST['dvfuentes']);
-			$_POST['dvfuentesxx'] = array_values($_POST['dvfuentesxx']);
-			$_POST['dvnnorma'] = array_values($_POST['dvnnorma']);
-			$_POST['dvfecha'] = array_values($_POST['dvfecha']);
-			$_POST['dvprocentaje'] = array_values($_POST['dvprocentaje']);
+			$_POST['vddestiesp'] = is_array($_POST['vddestiesp']) ? array_values($_POST['vddestiesp']) : null;
+			$_POST['dvtipnorma'] = is_array($_POST['dvtipnorma']) ? array_values($_POST['dvtipnorma']) : null;
+			$_POST['dvtipnormaxx'] = is_array($_POST['dvtipnormaxx']) ? array_values($_POST['dvtipnormaxx']) : null;
+			$_POST['dvfuentes'] = is_array($_POST['dvfuentes']) ? array_values($_POST['dvfuentes']) : null;
+			$_POST['dvfuentesxx'] = is_array($_POST['dvfuentesxx']) ? array_values($_POST['dvfuentesxx']) : null;
+			$_POST['dvnnorma'] = is_array($_POST['dvnnorma']) ? array_values($_POST['dvnnorma']) : null;
+			$_POST['dvfecha'] = is_array($_POST['dvfecha']) ? array_values($_POST['dvfecha']) : null;
+			$_POST['dvprocentaje'] = is_array($_POST['dvprocentaje']) ? array_values($_POST['dvprocentaje']) : null;
 			$_POST['elimina'] = '';
 		}
 		if ($_POST['oculto'] == '4') {
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 		$conta = 1;
-		$totalitem = count($_POST['vddestiesp']);
+		$totalitem = count((array) $_POST['vddestiesp']);
 		for ($x = 0; $x < $totalitem; $x++) {
 			echo "
 					<input type='hidden' name='vddestiesp[]' value='" . $_POST['vddestiesp'][$x] . "'/>
@@ -372,7 +372,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['dsectorial'] . "', 'S')";
 				mysqli_query($linkbd, $sqlr);
 
-				$totalitem = count($_POST['vddestiesp']);
+				$totalitem = count((array) $_POST['vddestiesp']);
 				for ($x = 0; $x < $totalitem; $x++) {
 					$sqlr = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['vddestiesp'][$x] . "', '" . $_POST['dvtipnorma'][$x] . "', '" . $_POST['dvnnorma'][$x] . "', '" . $_POST['dvfecha'][$x] . "', 'S', '" . $_POST['dsectorial'] . "', '" . $_POST['dvfuentes'][$x] . "', '" . $_POST['dvprocentaje'][$x] . "')";
 					mysqli_query($linkbd, $sqlr);

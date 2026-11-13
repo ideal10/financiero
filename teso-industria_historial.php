@@ -654,11 +654,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								unset($_POST['dtarifas'][$posi]);
 								unset($_POST['dingresoact'][$posi]);
 								unset($_POST['dvalores'][$posi]);
-								$_POST['dciiu'] = array_values($_POST['dciiu']);
-								$_POST['dnciiu'] = array_values($_POST['dnciiu']);
-								$_POST['dtarifas'] = array_values($_POST['dtarifas']);
-								$_POST['dingresoact'] = array_values($_POST['dingresoact']);
-								$_POST['dvalores'] = array_values($_POST['dvalores']);
+								$_POST['dciiu'] = is_array($_POST['dciiu']) ? array_values($_POST['dciiu']) : null;
+								$_POST['dnciiu'] = is_array($_POST['dnciiu']) ? array_values($_POST['dnciiu']) : null;
+								$_POST['dtarifas'] = is_array($_POST['dtarifas']) ? array_values($_POST['dtarifas']) : null;
+								$_POST['dingresoact'] = is_array($_POST['dingresoact']) ? array_values($_POST['dingresoact']) : null;
+								$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 							}
 							if ($_POST['agregadetdes'] == '1') {
 								$_POST['dciiu'][] = $_POST['ciiu'];
@@ -753,7 +753,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								$iter2 = $aux;
 								$totaldes = $totaldes + ($_POST['dvalores'][$x]);
 							}
-							if ((($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) == array_sum($_POST['dingresoact'])) {
+							if ((($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) == (is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null)) {
 								$colort = "style='background-color:#74FF7B;text-align:right;'";
 								$tituro = "";
 							} else {
@@ -763,7 +763,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							echo "
 										<tr class='titulos2'>
 											<td colspan='2' style='text-align:right;'>TOTAL INGRESO</td>
-											<td $colort $tituro>$ " . number_format(array_sum($_POST['dingresoact']), 0, ',', '.') . "&nbsp;</td>
+											<td $colort $tituro>$ " . number_format(is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null, 0, ',', '.') . "&nbsp;</td>
 											<td style='text-align:right;'>.: TOTAL IMPUESTO:</td>
 											<td style='text-align:right;'>$ " . number_format($totaldes, 0, ',', '.') . "&nbsp;</td>
 										</tr>";

@@ -98,22 +98,10 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("info"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Guardar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Buscar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
 				</svg>
 			</button>
 			<button type="button" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -268,11 +256,11 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dterceros'][$posi]);
 					unset($_POST['dnterceros'][$posi]);
 					unset($_POST['dvalores'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dterceros'] = array_values($_POST['dterceros']);
-					$_POST['dnterceros'] = array_values($_POST['dnterceros']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
+					$_POST['dnterceros'] = is_array($_POST['dnterceros']) ? array_values($_POST['dnterceros']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 					$_POST['elimina'] = '';
 				}
 
@@ -294,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "<tr class='$iter'>
 								<td>
 									<input name='dcuentas[]' id='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width: 100%' readonly class='inpnovisibles'>
@@ -333,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 		$sql = "DELETE FROM cuentasreciprocas WHERE estado='S'";
 		mysqli_query($linkbd_v7, $sql);
 		//**** crear el detalle del concepto
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 			$sqlr = "INSERT INTO cuentasreciprocas (cuenta,tercero, valor, estado) VALUES ('" . $_POST['dcuentas'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dvalores'][$x] . "','S')";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 		}

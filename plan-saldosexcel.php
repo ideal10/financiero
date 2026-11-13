@@ -65,7 +65,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST['cuenta']);$x++)
+for($x=0;$x<count((array) $_POST['cuenta']);$x++)
 {		 		
 	
 	if($_POST['tipo'][$x]=='Mayor'){

@@ -188,7 +188,7 @@ EOD;
     $pdf->Cell(30,5,'Valor gastos',1,1,'C',false,0,0,false,'T','C');
 	$con=0;
 
-	while ($con<count($_POST['tipoCuenta']))
+	while ($con<count((array) $_POST['tipoCuenta']))
 	{
 		$altura=6;
 		$altini=6;
@@ -246,7 +246,7 @@ EOD;
 	}
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
 
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

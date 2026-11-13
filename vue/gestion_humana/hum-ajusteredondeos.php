@@ -44,7 +44,7 @@
 			}break;
 			case 'guardar':{
 				//Almacenar informacion corregida
-				for ($i=0; $i < count($_POST['vid']); $i++){
+				for ($i=0; $i < count((array) $_POST['vid']); $i++){
 					$sql = "UPDATE humnomina_det SET salud = '".$_POST['vsaludfun'][$i]."', saludemp = '".$_POST['vsaludemp'][$i]."', totalsalud = '".$_POST['vsaludtotal'][$i]."', pension = '".$_POST['vpensionfun'][$i]."', pensionemp = '".$_POST['vpensionemp'][$i]."', totalpension = '".$_POST['vpensiontotal'][$i]."', fondosolid = '".$_POST['vfondosoli'][$i]."', arp = '".$_POST['varl'][$i]."', cajacf = '".$_POST['vccf'][$i]."', sena = '".$_POST['vsena'][$i]."', icbf = '".$_POST['vicbf'][$i]."', instecnicos = '".$_POST['vinte'][$i]."', esap = '".$_POST['vesap'][$i]."', totaldeduc = '".$_POST['vtotaldeduc'][$i]."', netopagar = '".$_POST['vnetopagar'][$i]."'  WHERE id = '".$_POST['vid'][$i]."'";
 					mysqli_query($linkbd, $sql);
 				}

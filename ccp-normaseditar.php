@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['validaco'] == "1") {
 			$sqlr = "SELECT codigo FROM ccpenormas WHERE codigo='" . $_POST['codnorma'] . "'";
-			$resultado = mysqli_query($linkbd, $sqlr) or die(mysqli_error());
+			$resultado = mysqli_query($linkbd, $sqlr) or die(mysqli_error($linkbd));
 			if (mysqli_num_rows($resultado) > 0) {
 				echo "<script>despliegamodalm('visible','2','Ya existe Numero de Norma N\u00B0 " . $_POST['codnorma'] . "');</script>";
 				$_POST['validaco'] = "0";

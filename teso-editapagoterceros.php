@@ -579,27 +579,27 @@ date_default_timezone_set("America/Bogota");
 				}
 				$vmil = 0;
 				if ($_POST['ajuste'] == '1') {
-					$vmil = round(array_sum($_POST['mddesvalores']), -3);
+					$vmil = round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, -3);
 				} else {
-					$vmil = array_sum($_POST['mddesvalores']);
+					$vmil = is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null;
 				}
 				$resultado = convertir(round($vmil, 0));
 				$_POST['letras'] = $resultado . " PESOS M/CTE";
 				echo "<tr><td></td><td></td><td>Total:</td>
 							<td>
-								<input type='hidden' name='totalpago2' value='" . round(array_sum($_POST['mddesvalores']), 0) . "' >
+								<input type='hidden' name='totalpago2' value='" . round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' >
 				
-								<input type='text' name='totalpago' value='" . number_format(array_sum($_POST['mddesvalores']), 0) . "' style='width:100%;' readonly>
+								<input type='text' name='totalpago' value='" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' style='width:100%;' readonly>
 							</td>
 							</tr>";
 				echo "<tr>
 		 					<td colspan='3' style='text-align:right;'>Son:		
 								<input name='letras' type='text' value='$_POST[letras]' style='width:97%;' >
 							</td>";
-				$dif = $vmil - array_sum($_POST['mddesvalores']);
+				$dif = $vmil - (is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null);
 				?>
 				<script>
-					document.form2.valorpagar.value = <?php echo round(array_sum($_POST['mddesvalores']), 0); ?>;
+					document.form2.valorpagar.value = <?php echo round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0); ?>;
 					document.form2.valorpagarmil.value = <?php echo $vmil; ?>;
 					document.form2.diferencia.value = <?php echo round($dif, 0); ?>; //calcularpago();
 				</script>

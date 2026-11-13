@@ -842,7 +842,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                     $posi = $_POST['elimina'];
                     unset($_POST['dccs'][$posi]);
                     unset($_POST['dvalores'][$posi]);
-                    $_POST['dccs'] = array_values($_POST['dccs']);
+                    $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
                 }
                 if ($_POST['agregadet'] == '1') {
                     $_POST['dccs'][] = $_POST['cc'];

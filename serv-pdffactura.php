@@ -89,10 +89,10 @@
 	$sumaintereses=0;
 	$sumasubsidios=0;
 	$sumasaldoant=0;
-	$sumafactura=array_sum($_POST['dtarifas']);
-	$sumasubsidios=array_sum($_POST['dsubsidios']);
-	$sumasaldoant=array_sum($_POST['dsaldos']);	
-	$sumaintereses=array_sum($_POST['dinteres']);
+	$sumafactura=is_array($_POST['dtarifas']) ? array_sum($_POST['dtarifas']) : null;
+	$sumasubsidios=is_array($_POST['dsubsidios']) ? array_sum($_POST['dsubsidios']) : null;
+	$sumasaldoant=is_array($_POST['dsaldos']) ? array_sum($_POST['dsaldos']) : null;	
+	$sumaintereses=is_array($_POST['dinteres']) ? array_sum($_POST['dinteres']) : null;
 	$mxcor=0;//margen de correccion horizontal
 	$mycor=1.5;//margen de correccion veritcal
 	$nfactura=substr("0000000000".$_POST['idrecaudo'],-10);//Ingresar Numero de Factura
@@ -126,7 +126,7 @@
 	$fecpagoopt=date("d-m-Y",$fechapagop);//Ingresar Fecha de Pago Oportuno
 
 	$pagorecargo=date("d-m-Y",$fechapagop);//Ingresar Pago con Recargo
-	for($s=0;$s<count($_POST['dcoding']);$s++)
+	for($s=0;$s<count((array) $_POST['dcoding']);$s++)
 	{
 	switch ($_POST['dcoding'][$s])
 	{
@@ -185,7 +185,7 @@
 	}*/
 	//Ingresar Informacion de Otros Cobros
 	$limlsa=5;
-	$cser=count($_POST['dcoding']);
+	$cser=count((array) $_POST['dcoding']);
 	$_POST['occodigo']=[];
 		$_POST['occomcepto']=[];
 		$_POST['ocvalor']=[];
@@ -367,7 +367,7 @@
 	$saltoy=0;
 	//otros cobros
 
-	while ($con<count($_POST['occodigo']))
+	while ($con<count((array) $_POST['occodigo']))
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);
@@ -385,7 +385,7 @@
 		$saltoy=$saltoy+3.5;
 		$con=$con+1;
 	}  
-	$octotal=array_sum($_POST['ocvalorreal']);
+	$octotal=is_array($_POST['ocvalorreal']) ? array_sum($_POST['ocvalorreal']) : null;
 	$oclugar=$pageen;
 	$pdf->SetFont('helvetica', '', 10);
 	$pdf->SetY($y+137+$mycor);

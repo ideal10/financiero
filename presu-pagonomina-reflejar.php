@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 		$sqlr = "select *from cuentapagar where estado='S' ";
@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 			$row = mysql_fetch_row($res);
 			$nreg = $row[0];
 			if ($nreg == 0) {
-				$debitos = array_sum($_POST['devalores']);
+				$debitos = is_array($_POST['devalores']) ? array_sum($_POST['devalores']) : null;
 				if ($_POST['tipop'] == 'cheque') {
 					$sqlr = "insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]','$_POST[concepto]', '$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";
 				} else {
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "insert into tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('$_POST[ncheque]',$ideg,'S','')";
 					mysql_query($sqlr, $linkbd);
-					for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+					for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 						$sqlr = "insert into tesoegresosnomina_det (id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,valor,estado, ndes) values ('$ideg','$_POST[orden]','" . $_POST['tedet'][$y] . "','" . $_POST['decuentas'][$y] . "','" . $_POST['decuentas'][$y] . "','" . $_POST['derecursos'][$y] . "','" . $_POST['deccs'][$y] . "','" . $_POST['devalores'][$y] . "','S','" . $_POST['idedescuento'][$y] . "')";
 						mysql_query($sqlr, $linkbd);
 					}
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
 					mysql_query($sqlr, $linkbd);
-					for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+					for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 						//***incluye 	PR y N --- discriminar auxilios
 						if ($_POST['tedet'][$y] == 'N') {
 							//*** BUSCAR NOMINA
@@ -812,7 +812,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totals'] = 0;
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST['drcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['drcuentas']); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST['drubros'], $_POST['drcuentas'][$x]);
 							if ($ch == '1') {
@@ -883,7 +883,7 @@ date_default_timezone_set("America/Bogota");
 								$posi = $_POST['elimina'];
 								unset($_POST['dccs'][$posi]);
 								unset($_POST['dvalores'][$posi]);
-								$_POST['dccs'] = array_values($_POST['dccs']);
+								$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 							}
 							if ($_POST['agregadet'] == '1') {
 								$_POST['dccs'][] = $_POST['cc'];
@@ -1714,8 +1714,8 @@ date_default_timezone_set("America/Bogota");
 						echo "
         							<script>			
 										//calcularpago();
-       									document.form2.valorpagar.value='" . array_sum($_POST['devalores']) . "';    
-	   									document.form2.valoregreso.value='" . array_sum($_POST['devalores']) . "';    
+       									document.form2.valorpagar.value='" . (is_array($_POST['devalores']) ? array_sum($_POST['devalores']) : null) . "';    
+	   									document.form2.valoregreso.value='" . (is_array($_POST['devalores']) ? array_sum($_POST['devalores']) : null) . "';    
         							</script>";
 						$_POST['letrasegreso'] = convertir($totalpagos);
 						echo "

@@ -76,6 +76,10 @@
                     }
                 }
             }else{
+                if(is_static_asset_path($this->strUrl)){
+                    http_response_code(404);
+                    die();
+                }
                 header("location: ".URL."/principal/inicio");
                 die();
             }

@@ -7,7 +7,7 @@
 	$linkbd=conectar_bd();
    	date_default_timezone_set("America/Bogota");
 	$anos="";
-	for($x=0;$x<count($_POST['dselvigencias']);$x++){$anos=$anos.$_POST['dselvigencias'][$x].", ";}
+	for($x=0;$x<count((array) $_POST['dselvigencias']);$x++){$anos=$anos.$_POST['dselvigencias'][$x].", ";}
 	class PDF extends FPDF
 	{
 		public function Header()//Cabecera de página************************************************************

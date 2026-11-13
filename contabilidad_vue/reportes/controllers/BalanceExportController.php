@@ -346,7 +346,7 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(MOV=="401"){
+            if((defined('MOV') ? constant('MOV') : '') == "401"){
                 $img_file = './assets/img/reversado.png';
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 0);
             }

@@ -15,7 +15,7 @@
     $fields = ['(C) Número De Contrato', '(C) Objeto Del Contrato', '(F) Fecha De Suscripción', '(D) Valor Del Contrato', '(C) Modalidad', '(C) Nit O Cedula Del Contratista', '(C) Nombre Del Contratista', '(C) Afectación Presupuestal'];
     fputcsv($f, $fields, $delimiter,"\t\n\r", escape: '\\');
 
-	$cantidad = count($_POST['contrato']);
+	$cantidad = count((array) $_POST['contrato']);
     for($i=0; $i<$cantidad; $i++){
 
 			$objeto = trim($_POST['objeto'][$i], ",;\t\n\r\x0B\0");

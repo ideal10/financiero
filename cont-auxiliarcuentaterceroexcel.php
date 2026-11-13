@@ -52,7 +52,7 @@
 	$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 	//echo $sqlr;
 	//$res=mysql_query($sqlr,$linkbd);
-	for($x=0;$x<count($_POST['cuentas']);$x++)
+	for($x=0;$x<count((array) $_POST['cuentas']);$x++)
 	{		 	
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;

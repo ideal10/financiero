@@ -395,9 +395,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['idbar'][$posi]);
 					unset($_POST['nbarrio'][$posi]);
 
-					$_POST['idrutbar'] = array_values($_POST['idrutbar']);
-					$_POST['idbar'] = array_values($_POST['idbar']);
-					$_POST['nbarrio'] = array_values($_POST['nbarrio']);
+					$_POST['idrutbar'] = is_array($_POST['idrutbar']) ? array_values($_POST['idrutbar']) : null;
+					$_POST['idbar'] = is_array($_POST['idbar']) ? array_values($_POST['idbar']) : null;
+					$_POST['nbarrio'] = is_array($_POST['nbarrio']) ? array_values($_POST['nbarrio']) : null;
 					$_POST['elimina'] = '';
 				}
 
@@ -421,7 +421,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['idbar']); $x++) {
 					echo "
 							<input type='hidden' name='idrutbar[]' value='" . $_POST['idrutbar'][$x] . "'/>
 							<input type='hidden' name='idbar[]' value='" . $_POST['idbar'][$x] . "'/>
@@ -469,7 +469,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 					mysqli_query($linkbd, $sqln);
 				}
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['idbar']); $x++) {
 					if ($_POST['idrutbar'][$x] == 'N') {
 						$idunion = selconsecutivo('srvrutas_barrios', 'id');
 

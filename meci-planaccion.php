@@ -181,9 +181,9 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['dids'][$posi]);
 						unset($_POST['dnvars'][$posi]);
 						unset($_POST['dadjs'][$posi]);
-						$_POST['dids'] = array_values($_POST['dids']);
-						$_POST['dnvars'] = array_values($_POST['dnvars']);
-						$_POST['dadjs'] = array_values($_POST['dadjs']);
+						$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+						$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+						$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 						$_POST['elimina'] = '';
 					}
 					if ($_POST['agregadet'] == '1') {
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					}
 
-					for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 						echo "<tr><td class='saludo2'><input name='dids[]' value='" . $_POST['dids'][$x] . "' type='text' size='5' readonly></td><td class='saludo2'><input name='dnvars[]' value='" . $_POST['dnvars'][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dadjs[]' value='" . $_POST['dadjs'][$x] . "' type='text' size=3 readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					}
 					?>
@@ -217,7 +217,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$nid = mysql_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 							mysql_query($sqlr, $linkbd);
 						}

@@ -358,11 +358,11 @@ date_default_timezone_set("America/Bogota");
                             unset($_POST['nombre1'][$posi]);
                             unset($_POST['cuenta2'][$posi]);
                             unset($_POST['nombre2'][$posi]);
-                            $_POST['iddetalle'] = array_values($_POST['iddetalle']);
-                            $_POST['cuenta1'] = array_values($_POST['cuenta1']);
-                            $_POST['nombre1'] = array_values($_POST['nombre1']);
-                            $_POST['cuenta2'] = array_values($_POST['cuenta2']);
-                            $_POST['nombre2'] = array_values($_POST['nombre2']);
+                            $_POST['iddetalle'] = is_array($_POST['iddetalle']) ? array_values($_POST['iddetalle']) : null;
+                            $_POST['cuenta1'] = is_array($_POST['cuenta1']) ? array_values($_POST['cuenta1']) : null;
+                            $_POST['nombre1'] = is_array($_POST['nombre1']) ? array_values($_POST['nombre1']) : null;
+                            $_POST['cuenta2'] = is_array($_POST['cuenta2']) ? array_values($_POST['cuenta2']) : null;
+                            $_POST['nombre2'] = is_array($_POST['nombre2']) ? array_values($_POST['nombre2']) : null;
                         }
                         if ($_POST['agregadet'] == '1') {
                             $_POST['iddetalle'][] = '';
@@ -380,7 +380,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
-                        $cdtll = count($_POST['cuenta1']);
+                        $cdtll = count((array) $_POST['cuenta1']);
                         for ($x = 0; $x < $cdtll; $x++) {
                             echo "
 								<input type='hidden' name='iddetalle[]' value='" . $_POST['iddetalle'][$x] . "'/>
@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
             if ($_POST['oculto'] == '2') {
                 $sql = "INSERT INTO almdestinocompra (codigo,nombre,estado) VALUES ('" . $_POST['numero'] . "','" . $_POST['nombre'] . "','S')";
                 mysqli_query($linkbd, $sql);
-                $cdtll = count($_POST['cuenta1']);
+                $cdtll = count((array) $_POST['cuenta1']);
                 for ($x = 0; $x < $cdtll; $x++) {
                     if ($_POST['iddetalle'][$x] == '') {
                         $numid_det = selconsecutivo('almdestinocompra_det', 'id_det');

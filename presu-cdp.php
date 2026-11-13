@@ -622,13 +622,13 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dfuentes'][$posi]);
 					unset($_POST['dmetas'][$posi]);
 					unset($_POST['dnmetas'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos'] = array_values($_POST['dgastos']);
-					$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-					$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-					$_POST['dmetas'] = array_values($_POST['dmetas']);
-					$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+					$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+					$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+					$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -670,7 +670,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$_POST['cuentagas'] = 0;
-				for ($x = 0; $_POST['dcuentas'] != null && $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $_POST['dcuentas'] != null && $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
                         <input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -733,7 +733,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: ');</script>";
 						} else {
 
-							for ($x = 0; $_POST['dcuentas'] != null && $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $_POST['dcuentas'] != null && $x < count((array) $_POST['dcuentas']); $x++) {
 
 								$sqlr = "update pptocuentaspptoinicial set saldos=saldos-" . $_POST['dgastos'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and (vigencia=$vigusu or vigenciaf=$vigusu)";
 								$res = mysqli_query($linkbd, $sqlr);

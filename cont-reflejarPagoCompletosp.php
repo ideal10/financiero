@@ -63,16 +63,15 @@ titlepag();
 			<nav>
 				<table>
 					<tr><?php menu_desplegable("serv"); ?></tr>
-					<tr>
-						<td colspan="3" class="cinta">
-							<img src="imagenes/add2.png" class="mgbt1" title="Nuevo">
-							<img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
-							<img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
-							<img src="imagenes/nv.png" onClick="mypop=window.open('serv-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-							<img src="imagenes/facturasp.png" class="mgbt1" title="Reflejar" v-on:click="">
-						</td>
-					</tr>
 				</table>
+					<div class="bg-white group-btn p-1">
+						<button type="button" onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+							<span>Nueva ventana</span>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+								<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
+							</svg>
+						</button>
+					</div>
 			</nav>
 			<article>
 				<table class="inicio ancho">

@@ -95,7 +95,7 @@
 
 	$i=3;
 
-    $tamRubros = $_POST['rubro'] !== null ? count($_POST['rubro']) : 0;
+    $tamRubros = $_POST['rubro'] !== null ? count((array) $_POST['rubro']) : 0;
     
 	for($ii=0; $ii < $tamRubros; $ii++)
 	{

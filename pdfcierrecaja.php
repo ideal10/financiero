@@ -335,7 +335,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$cont=0;
 	$pdf->ln(5);
 	$suming=0;
- 	for($x=0;$x<count($_POST['codigos']);$x++)
+ 	for($x=0;$x<count((array) $_POST['codigos']);$x++)
 	{
 		if ($con%2==0)
 		{

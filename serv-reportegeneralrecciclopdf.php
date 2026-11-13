@@ -102,7 +102,7 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	for ($x=0;$x<count($_POST['nmvigencia']);$x++) 
+	for ($x=0;$x<count((array) $_POST['nmvigencia']);$x++) 
 	{
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}

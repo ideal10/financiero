@@ -61,7 +61,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('F2', 'Fecha')
             ->setCellValue('G2', 'Estado');
 $i = 3;
-for ($x = 0; $x < count($_POST['vigencia']); $x++) {
+for ($x = 0; $x < count((array) $_POST['vigencia']); $x++) {
     $objPHPExcel->getActiveSheet()->setCellValue([1, $i], $_POST['vigenciaD'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValue([2, $i], $_POST['num'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValue([3, $i], $_POST['valor'][$x]);

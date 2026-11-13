@@ -254,7 +254,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['ddescuentos']);$x++){
+	for($x=0;$x<count((array) $_POST['ddescuentos']);$x++){
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(46,4,''.$_POST['ddescuentos'][$x],'',0,'C',1);
@@ -263,7 +263,7 @@
 		$pdf->Cell(44,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);
 		$con=$con+1;
 	}
-	if(count($_POST['dcuenta'])>0){
+	if(count((array) $_POST['dcuenta'])>0){
 		$pdf->ln(2);
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',7);
@@ -274,7 +274,7 @@
 		$pdf->SetFont('helvetica','',7);
 		$con=0;
 		$ltrb = '';
-		for($i=0;$i<count($_POST['dcuenta']);$i++)
+		for($i=0;$i<count((array) $_POST['dcuenta']);$i++)
 		{
 			$gdcuenta[$_POST['dcuenta'][$i]][0]=$_POST['dcuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][1]=$_POST['ncuenta'][$i];
@@ -352,7 +352,7 @@
 	} */
 
 	$pdf->ln(14);
-	$tamFirmas = count($_POST['ppto']);
+	$tamFirmas = count((array) $_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++){
 		$pdf->ln(6);
 		$pdf->setFont('times','B',8);

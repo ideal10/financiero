@@ -150,7 +150,7 @@
 	$pdf->SetFont('helvetica','',7);
 	$pdf->ln(1);
 	$con=0;
-	while($con<count($_POST['dcuentas'])){
+	while($con<count((array) $_POST['dcuentas'])){
 		if ($con%2==0)
 		{
 			$pdf->SetFillColor(245,245,245);

@@ -371,7 +371,7 @@
         $sqlr = "DELETE FROM ccpet_reducciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
         mysqli_query($linkbd, $sqlr);
 
-        for($x = 0; $x < count($_POST["detalles"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detalles"]); $x++){
 
             $vigencia = '';
             $id_acuerdo = '';

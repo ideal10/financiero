@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == '2') {
 				preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha1);
 				$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-				for ($i = 0; $i < count($_POST['cuentas']); $i++) {
+				for ($i = 0; $i < count((array) $_POST['cuentas']); $i++) {
 					$sqlrdel = "DELETE FROM entidadesing WHERE cuenta='" . $_POST['cuentas'][$i] . "' AND vigencia='$vigusu' AND trimestre='$_POST[trimestre]'";
 					mysql_query($sqlrdel, $linkbd);
 					$sqlr = "INSERT INTO entidadesing(cuenta,inicial,adicion,superavit,reduccion,definitivo,recaudoant,recaudocon,recaudotot,saldoporrecaudar,unidad,vigencia,trimestre,fecha) VALUES('" . $_POST['cuentas'][$i] . "','" . $_POST['inicial'][$i] . "','" . $_POST['adicion'][$i] . "','" . $_POST['superavit'][$i] . "','" . $_POST['reduccion'][$i] . "','" . $_POST['definitivo'][$i] . "','" . $_POST['recaudoant'][$i] . "','" . $_POST['recaudocon'][$i] . "','" . $_POST['totrecaudo'][$i] . "','" . $_POST['saldo'][$i] . "','$_POST[cc]','$vigusu','$_POST[trimestre]','$fechaf')";

@@ -183,7 +183,7 @@
 	$pdf->Cell(254);
 	$pdf->Cell(23,5,'Valor gastos',0,1,'C',1);
 	$con=0;
-	while ($con<count($_POST['tipoCuenta']))
+	while ($con<count((array) $_POST['tipoCuenta']))
 	{
 	
 		if ($con%2==0){
@@ -224,7 +224,7 @@
     $sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
 	$row = mysqli_fetch_row($res);
-    for($x=0;$x<count($_POST['ppto']);$x++)
+    for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

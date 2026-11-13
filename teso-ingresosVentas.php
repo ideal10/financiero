@@ -381,8 +381,8 @@ titlepag();
 		$posi = $_POST['eliminaFuente'];
 		unset($_POST['codigoFuentes'][$posi]);
 		unset($_POST['nombreFuentes'][$posi]);
-		$_POST['codigoFuentes'] = array_values($_POST['codigoFuentes']);
-		$_POST['nombreFuentes'] = array_values($_POST['nombreFuentes']);
+		$_POST['codigoFuentes'] = is_array($_POST['codigoFuentes']) ? array_values($_POST['codigoFuentes']) : null;
+		$_POST['nombreFuentes'] = is_array($_POST['nombreFuentes']) ? array_values($_POST['nombreFuentes']) : null;
 	}
 
 	if ($_POST['bf'] == '1') {

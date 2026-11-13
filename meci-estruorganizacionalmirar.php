@@ -73,12 +73,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='meci-estruorganizacionalbusca.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -126,16 +120,16 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
-				$xx = count($_POST['marcla']);
+				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['marcla'][0]);
 					unset($_POST['marfec'][0]);
 					unset($_POST['mardes'][0]);
 					unset($_POST['maradj'][0]);
-					$_POST['marcla'] = array_values($_POST['marcla']);
-					$_POST['marfec'] = array_values($_POST['marfec']);
-					$_POST['mardes'] = array_values($_POST['mardes']);
-					$_POST['maradj'] = array_values($_POST['maradj']);
+					$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+					$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+					$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+					$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 				}
 			}
 			$_POST['banmlg'] = 0;
@@ -248,10 +242,10 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['marfec'][$posi]);
 			unset($_POST['mardes'][$posi]);
 			unset($_POST['maradj'][$posi]);
-			$_POST['marcla'] = array_values($_POST['marcla']);
-			$_POST['marfec'] = array_values($_POST['marfec']);
-			$_POST['mardes'] = array_values($_POST['mardes']);
-			$_POST['maradj'] = array_values($_POST['maradj']);
+			$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+			$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+			$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+			$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['agregamlg'] == '1') {
@@ -391,7 +385,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['dobjesp']);
+							$tam = count((array) $_POST['dobjesp']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>
@@ -472,7 +466,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['marcla']);
+							$tam = count((array) $_POST['marcla']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>

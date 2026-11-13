@@ -654,14 +654,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$posi = $_POST['eliminarm'];
 						unset($_POST["matmetas$posi"]);
 						unset($_POST["matmetasnom$posi"]);
-						$_POST["matmetas$posi"] = array_values($_POST["matmetas$posi"]);
-						$_POST["matmetasnom$posi"] = array_values($_POST["matmetasnom$posi"]);
+						$_POST["matmetas$posi"] = is_array($_POST["matmetas$posi"]) ? array_values($_POST["matmetas$posi"]) : null;
+						$_POST["matmetasnom$posi"] = is_array($_POST["matmetasnom$posi"]) ? array_values($_POST["matmetasnom$posi"]) : null;
 						$_POST['eliminarm'] = '';
 					}
 					if ($_POST['agregadet7'] == '1') {
 
 						for ($j = 0; $j < $_POST['contador']; $j++) {
-							for ($i = 0; $i < count($_POST['niveles']); $i++) {
+							for ($i = 0; $i < count((array) $_POST['niveles']); $i++) {
 								$_POST["matmetas$j"][] = $_POST['niveles'][$i];
 								$_POST["matmetasnom$j"][] = $_POST['nmetas'][$i];
 							}
@@ -674,7 +674,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					for ($x = 0; $x < $_POST['contador']; $x++) {
 
 						echo "<tr class='$itern'>";
-						for ($y = 0; $y < count($_POST['niveles']); $y++) {
+						for ($y = 0; $y < count((array) $_POST['niveles']); $y++) {
 							echo "<td>";
 							if (!empty($_POST["matmetas$x"][$y])) {
 								echo $_POST["matmetas$x"][$y] . " - " . $_POST["matmetasnom$x"][$y];
@@ -826,12 +826,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							unset($_POST['dgastos'][$posi]);
 							unset($_POST['dcfuentes'][$posi]);
 							unset($_POST['dfuentes'][$posi]);
-							$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-							$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
-							$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-							$_POST['dgastos'] = array_values($_POST['dgastos']);
-							$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-							$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+							$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+							$_POST['dtipogastos'] = is_array($_POST['dtipogastos']) ? array_values($_POST['dtipogastos']) : null;
+							$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+							$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+							$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+							$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 							$_POST['elimina'] = '';
 						}
 						if ($_POST['agregadet2'] == '1') {
@@ -864,7 +864,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							}
 						}
 
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							echo "
                                     <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
                                     <input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -924,12 +924,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							unset($_POST['dgastos'][$posi]);
 							unset($_POST['dcfuentes'][$posi]);
 							unset($_POST['dfuentes'][$posi]);
-							$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-							$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
-							$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-							$_POST['dgastos'] = array_values($_POST['dgastos']);
-							$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-							$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+							$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+							$_POST['dtipogastos'] = is_array($_POST['dtipogastos']) ? array_values($_POST['dtipogastos']) : null;
+							$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+							$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+							$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+							$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 							$_POST['elimina'] = '';
 						}
 
@@ -954,7 +954,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						$itern = 'saludo1a';
 						$iter2n = 'saludo2';
-						for ($x = 0; $x < count($_POST['fuentesfinan']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['fuentesfinan']); $x++) {
 							echo "
                                     <input type='hidden' name='fuentesfinan[]' value='" . $_POST['fuentesfinan'][$x] . "'/>
                                         <tr class='$itern'>
@@ -1055,10 +1055,10 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						unset($_POST['rutarchivos'][$posi]);
 						unset($_POST['tamarchivos'][$posi]);
 						unset($_POST['patharchivos'][$posi]);
-						$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-						$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-						$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-						$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+						$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+						$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+						$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+						$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 						$_POST['eliminarc'] = '';
 					}
 					if ($_POST['agregadet3'] == '1') {
@@ -1081,7 +1081,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
@@ -1163,14 +1163,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								echo "<script>document.getElementById('auto').value=$idauto; </script>";
 								$_POST['auto'] = $idauto;
 								if ($_POST['onoffswitch'] == 1) {
-									for ($i = 0; $i < count($_POST['dcuentas']); $i++) {
+									for ($i = 0; $i < count((array) $_POST['dcuentas']); $i++) {
 										$cuenta = $_POST['dcuentas'][$i];
 										$valor = $_POST['dgastos'][$i];
 										$sqlr = "INSERT INTO planproyectos_pres(codigo,vigencia,cuenta,valor,estado,fuente) VALUES ('$_POST[codigo]','$_POST[vigencia]','$cuenta',$valor,'C','') ";
 										mysql_query($sqlr, $linkbd);
 									}
 								} else {
-									for ($i = 0; $i < count($_POST['fuentesfinan']); $i++) {
+									for ($i = 0; $i < count((array) $_POST['fuentesfinan']); $i++) {
 										$fuente = $_POST['fuentesfinan'][$i];
 										$valor = $_POST['dgastos'][$i];
 										$sqlr = "INSERT INTO planproyectos_pres(codigo,vigencia,cuenta,valor,estado,fuente) VALUES ('$_POST[codigo]','$_POST[vigencia]','',$valor,'F','$fuente') ";
@@ -1178,7 +1178,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 									}
 								}
 
-								for ($i = 0; $i < count($_POST['nomarchivos']); $i++) {
+								for ($i = 0; $i < count((array) $_POST['nomarchivos']); $i++) {
 									$nombre = $_POST['nomarchivos'][$i];
 									$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i];
 									$sqlr = "INSERT INTO planproyectos_adj(codigo,nombre,vigencia,ruta) VALUES ('$_POST[codigo]','$nombre','$_POST[vigencia]','$ruta') ";
@@ -1187,7 +1187,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 								for ($x = 0; $x < $_POST['contador']; $x++) {
 
-									for ($y = 0; $y < count($_POST['niveles']); $y++) {
+									for ($y = 0; $y < count((array) $_POST['niveles']); $y++) {
 										$meta = $_POST["matmetas$x"][$y];
 										$codmeta = $_POST['codmetas'][$y];
 										$nommeta = $_POST["matmetasnom$x"][$y];

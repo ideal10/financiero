@@ -498,13 +498,13 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['fechaInicioDet'][$posi]);
 				unset($_POST['valorActivoDet'][$posi]);
 				unset($_POST['localDet'][$posi]);
-				$_POST['numMatriculaDet'] = array_values($_POST['numMatriculaDet']);
-				$_POST['fechaMatriculaDet'] = array_values($_POST['fechaMatriculaDet']);
-				$_POST['razonSocialDet'] = array_values($_POST['razonSocialDet']);
-				$_POST['direccionEstablecimientoDet'] = array_values($_POST['direccionEstablecimientoDet']);
-				$_POST['fechaInicioDet'] = array_values($_POST['fechaInicioDet']);
-				$_POST['valorActivoDet'] = array_values($_POST['valorActivoDet']);
-				$_POST['localDet'] = array_values($_POST['localDet']);
+				$_POST['numMatriculaDet'] = is_array($_POST['numMatriculaDet']) ? array_values($_POST['numMatriculaDet']) : null;
+				$_POST['fechaMatriculaDet'] = is_array($_POST['fechaMatriculaDet']) ? array_values($_POST['fechaMatriculaDet']) : null;
+				$_POST['razonSocialDet'] = is_array($_POST['razonSocialDet']) ? array_values($_POST['razonSocialDet']) : null;
+				$_POST['direccionEstablecimientoDet'] = is_array($_POST['direccionEstablecimientoDet']) ? array_values($_POST['direccionEstablecimientoDet']) : null;
+				$_POST['fechaInicioDet'] = is_array($_POST['fechaInicioDet']) ? array_values($_POST['fechaInicioDet']) : null;
+				$_POST['valorActivoDet'] = is_array($_POST['valorActivoDet']) ? array_values($_POST['valorActivoDet']) : null;
+				$_POST['localDet'] = is_array($_POST['localDet']) ? array_values($_POST['localDet']) : null;
 				$_POST['elimina'] = '';
 			}
 			if ($_POST['oculto'] == '4') {
@@ -582,9 +582,9 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['fechaInicioDet'][$posi]);
 							unset($_POST['valorActivoDet'][$posi]);
 							unset($_POST['localDet'][$posi]);
-							$_POST['ciiuDet'] = array_values($_POST['ciiuDet']);
-							$_POST['nciiuDet'] = array_values($_POST['nciiuDet']);
-							$_POST['nuMatriculaCiiuDet'] = array_values($_POST['nuMatriculaCiiuDet']);
+							$_POST['ciiuDet'] = is_array($_POST['ciiuDet']) ? array_values($_POST['ciiuDet']) : null;
+							$_POST['nciiuDet'] = is_array($_POST['nciiuDet']) ? array_values($_POST['nciiuDet']) : null;
+							$_POST['nuMatriculaCiiuDet'] = is_array($_POST['nuMatriculaCiiuDet']) ? array_values($_POST['nuMatriculaCiiuDet']) : null;
 							$_POST['eliminaciiu'] = '';
 						}
 						if ($_POST['oculto'] == '5') {

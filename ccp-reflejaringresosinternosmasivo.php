@@ -178,15 +178,15 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['fecha']);
 			unset($_POST['diferencia']);
 
-			$_POST['idrecibo'] = array_values($_POST['idrecibo']);
-			$_POST['idrecaudo'] = array_values($_POST['idrecaudo']);
-			$_POST['vigencia'] = array_values($_POST['vigencia']);
-			$_POST['valorTesoreria'] = array_values($_POST['valorTesoreria']);
+			$_POST['idrecibo'] = is_array($_POST['idrecibo']) ? array_values($_POST['idrecibo']) : null;
+			$_POST['idrecaudo'] = is_array($_POST['idrecaudo']) ? array_values($_POST['idrecaudo']) : null;
+			$_POST['vigencia'] = is_array($_POST['vigencia']) ? array_values($_POST['vigencia']) : null;
+			$_POST['valorTesoreria'] = is_array($_POST['valorTesoreria']) ? array_values($_POST['valorTesoreria']) : null;
 
-			$_POST['valorPresupuesto'] = array_values($_POST['valorPresupuesto']);
-			$_POST['concepto'] = array_values($_POST['concepto']);
-			$_POST['fecha'] = array_values($_POST['fecha']);
-			$_POST['diferencia'] = array_values($_POST['diferencia']);
+			$_POST['valorPresupuesto'] = is_array($_POST['valorPresupuesto']) ? array_values($_POST['valorPresupuesto']) : null;
+			$_POST['concepto'] = is_array($_POST['concepto']) ? array_values($_POST['concepto']) : null;
+			$_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+			$_POST['diferencia'] = is_array($_POST['diferencia']) ? array_values($_POST['diferencia']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-		echo "<tr class='titulos'><td colspan='12'>.:Resultados: " . count($_POST['idrecibo']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='12'>.:Resultados: " . count((array) $_POST['idrecibo']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['idrecibo']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['idrecibo']); $k++) {
 			echo "<input type='hidden' name='idrecibo[]' value='" . $_POST['idrecibo'][$k] . "'/>";
 			echo "<input type='hidden' name='idrecaudo[]' value='" . $_POST['idrecaudo'][$k] . "'/>";
 			echo "<input type='hidden' name='vigencia[]' value='" . $_POST['vigencia'][$k] . "'/>";
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 			$recibos = "";
 			$recibosfallidos = "";
 
-			for ($n = 0; $n < count($_POST['idrecibo']); $n++) {
+			for ($n = 0; $n < count((array) $_POST['idrecibo']); $n++) {
 				/* $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 					$vigencia=$vigusu; */
 				$codrecibo = $_POST['idrecibo'][$n];

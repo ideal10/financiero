@@ -208,7 +208,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$pdf->ln(1);
 	}
-    for($y=0;$y<count($_POST['detalles']);$y++)
+    for($y=0;$y<count((array) $_POST['detalles']);$y++)
 	{
         if($vv>=170)
         { 
@@ -279,7 +279,7 @@
 			$pdf->ln(1);
 		
 		$con = 0;
-		$tam =count($_POST['detalles']);
+		$tam =count((array) $_POST['detalles']);
 		for($yz=0;$yz<$tam;$yz++)
 		{
 			if($vv>=170)

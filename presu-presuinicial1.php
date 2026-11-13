@@ -461,10 +461,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dgastos'][$posi]);
 					unset($_POST['dingresos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos'] = array_values($_POST['dgastos']);
-					$_POST['dingresos'] = array_values($_POST['dingresos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dingresos'] = is_array($_POST['dingresos']) ? array_values($_POST['dingresos']) : null;
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 						$archivo = $_FILES['archivotexto']['name'];
 						$archivoF = "$archivo";
@@ -525,10 +525,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dgastos'][$posi]);
 					unset($_POST['dingresos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos'] = array_values($_POST['dgastos']);
-					$_POST['dingresos'] = array_values($_POST['dingresos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dingresos'] = is_array($_POST['dingresos']) ? array_values($_POST['dingresos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$cuentagas = 0;
@@ -554,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='100' readonly></td><td class='saludo2'><input name='dingresos[]' value='" . $_POST['dingresos'][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' type='text' size='15' onDblClick='llamarventana(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					//		 $cred= $vc[$x]*1;
 					$gas = $_POST['dgastos'][$x];
@@ -619,7 +619,7 @@ date_default_timezone_set("America/Bogota");
 				case 1:
 					$sqlr = "delete from pptocuentaspptoinicial where cuenta='" . $_POST['dcuentas'][$x] . "' and (pptocuentaspptoinicial.vigencia=" . $vigusu . " or pptocuentaspptoinicial.vigenciaf=" . $vigusu . ")";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dingresos'][$x] == '0') {
 							$valores = $_POST['dgastos'][$x];
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST['dcuentas'][$x] . "','','" . $_POST['dfuentes'][$x] . "'," . $valores . ",0,1,'$vigusu',1,'$vigusu')";

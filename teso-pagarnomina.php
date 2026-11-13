@@ -189,7 +189,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$linkbd = conectar_bd();
 			$sqlr = "select *from cuentapagar where estado='S' ";
 			$res = mysql_query($sqlr, $linkbd);
@@ -423,7 +423,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$posi = $_POST['elimina'];
 							unset($_POST['dccs'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dccs'] = array_values($_POST['dccs']);
+							$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dccs'][] = $_POST['cc'];

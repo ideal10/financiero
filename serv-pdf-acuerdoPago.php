@@ -202,7 +202,7 @@ EOD;
         $pdf->Cell(156,6,"El numero de cuotas queda en ".$_POST['numeroCuotas']." con valor de: ",0,0,'L',true,'',1,false,'T','C');
         $pdf->Cell(39,6,$_POST['valorCuota'],'L',1,'R',true,'',1,false,'T','C');
 
-	while ($con<8-count($_POST['codigoServicio']))
+	while ($con<8-count((array) $_POST['codigoServicio']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
     	else{$pdf->SetFillColor(255,255,255);}

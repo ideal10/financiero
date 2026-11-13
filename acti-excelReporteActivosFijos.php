@@ -90,7 +90,7 @@
 
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['placa']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['placa']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['placa'][$ii], DataType :: TYPE_STRING)

@@ -124,12 +124,6 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("hum"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="fguardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Guardar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -427,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "INSERT INTO hum_prenomina (codigo,fecha,mes,vigencia,estado) VALUES ('$consec','$fechap','$_POST[periodo]', '$_POST[vigencia]','S')";
 
 					if (mysql_query($sqlr, $linkbd)) {
-						for ($x = 0; $x < count($_POST['codigofun']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codigofun']); $x++) {
 							$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
 							$sqlr = "INSERT INTO hum_prenomina_det (id_det,codigo,mes,vigencia,codigofun,cargofun,salarifun,documefun, nombrefun,doceps,docarl,docafp,docfdc,ccfun,perliq,diast,diasi,diasv,fondopensionestipo,pcesantias,estado) VALUES ('$consdet','$consec', '$_POST[periodo]','$_POST[vigencia]','" . $_POST['codigofun'][$x] . "','" . $_POST['cargofun'][$x] . "','" . $_POST['salarifun'][$x] . "','" . $_POST['documefun'][$x] . "','" . $_POST['nombrefun'][$x] . "','" . $_POST['doceps'][$x] . "','" . $_POST['docarl'][$x] . "','" . $_POST['docafp'][$x] . "','" . $_POST['docfdc'][$x] . "','" . $_POST['ccfun'][$x] . "','" . $_POST['perliq'][$x] . "','" . $_POST['diast'][$x] . "','" . $_POST['diasi'][$x] . "','" . $_POST['diasv'][$x] . "','" . $_POST['fondopensionestipo'][$x] . "','" . $_POST['pcesantias'][$x] . "','S')";
 							mysql_query($sqlr, $linkbd);

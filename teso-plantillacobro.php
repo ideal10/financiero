@@ -191,7 +191,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				if ($_POST['elimina'] != '') {
 					$posi = $_POST['elimina'];
 					unset($_POST['listavariables'][$posi]);
-					$_POST['listavariables'] = array_values($_POST['listavariables']);
+					$_POST['listavariables'] = is_array($_POST['listavariables']) ? array_values($_POST['listavariables']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {

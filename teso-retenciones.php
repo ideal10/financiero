@@ -461,16 +461,16 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dccs'][$posi]);
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
-					$_POST['tcuentas'] = array_values($_POST['tcuentas']);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dcuentasc'] = array_values($_POST['dcuentasc']);
-					$_POST['dncuentasc'] = array_values($_POST['dncuentasc']);
-					$_POST['dcuentasp'] = array_values($_POST['dcuentasp']);
-					$_POST['dncuentasp'] = array_values($_POST['dncuentasp']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+					$_POST['tcuentas'] = is_array($_POST['tcuentas']) ? array_values($_POST['tcuentas']) : null;
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dcuentasc'] = is_array($_POST['dcuentasc']) ? array_values($_POST['dcuentasc']) : null;
+					$_POST['dncuentasc'] = is_array($_POST['dncuentasc']) ? array_values($_POST['dncuentasc']) : null;
+					$_POST['dcuentasp'] = is_array($_POST['dcuentasp']) ? array_values($_POST['dcuentasp']) : null;
+					$_POST['dncuentasp'] = is_array($_POST['dncuentasp']) ? array_values($_POST['dncuentasp']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$cuentacred = 0;

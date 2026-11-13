@@ -265,7 +265,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			unset($valor);
 
-			$_POST['banderin2'] = count($_POST['dnproductos']);
+			$_POST['banderin2'] = count((array) $_POST['dnproductos']);
 			$_POST['banderin1'] = "0";
 			echo "<script>document.getElementById('oculgen').value='1';</script>";
 		}
@@ -285,10 +285,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			unset($_POST['dnproductos'][$posi]);
 			unset($_POST['dtipos'][$posi]);
 			unset($_POST['dclasificador'][$posi]);
-			$_POST['dproductos'] = array_values($_POST['dproductos']);
-			$_POST['dnproductos'] = array_values($_POST['dnproductos']);
-			$_POST['dtipos'] = array_values($_POST['dtipos']);
-			$_POST['dclasificador'] = array_values($_POST['dclasificador']);
+			$_POST['dproductos'] = is_array($_POST['dproductos']) ? array_values($_POST['dproductos']) : null;
+			$_POST['dnproductos'] = is_array($_POST['dnproductos']) ? array_values($_POST['dnproductos']) : null;
+			$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
+			$_POST['dclasificador'] = is_array($_POST['dclasificador']) ? array_values($_POST['dclasificador']) : null;
 			echo "<script>document.form2.oculto.value='1';</script>";
 		}
 		if ($_POST['agregadet'] == '1') {
@@ -514,7 +514,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<?php
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $_POST['dproductos'] != null && $x < count((array) $_POST['dproductos']); $x++) {
 					echo "
                                 <tr class='$iter'>
                                     <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
@@ -535,8 +535,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 					$linkbd = conectar_v7();
 
-					$codigosunsps = implode("-", $_POST['dproductos']);
-					$clasificadores = implode("-", $_POST['dclasificador']);
+					$codigosunsps = is_array($_POST['dproductos']) ? implode("-", $_POST['dproductos']) : null;
+					$clasificadores = is_array($_POST['dclasificador']) ? implode("-", $_POST['dclasificador']) : null;
 					$duraciontotal = $_POST['duracion1'] . "/" . $_POST['duracion2'];
 
 					$sqlr = "UPDATE contraplancompras SET fecharegistro='$fechaf',codigosunspsc='$codigosunsps', descripcion='$_POST[descripcion]',fechaestinicio='$fechaf1', duracionest='$duraciontotal',modalidad='$_POST[modalidad]', fuente='$_POST[fuente]',valortotalest='$_POST[vlrestimado]',valorestvigactual='$_POST[vlrestimadoact]',requierevigfut='$_POST[requierev]' ,estadovigfut='$_POST[estadorequierev]',contacto_respon='" . $_POST['contacto'] . "-" . $_POST['cargo'] . "', clasificador='$clasificadores' WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";

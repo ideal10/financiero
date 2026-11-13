@@ -3188,7 +3188,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from dominios where nombre_dominio='PLAN_DESARROLLO' and VALOR_INICIAL=$tipo order by VALOR_INICIAL";
 		$resp2 = mysqli_query($linkbd,$sqlr);
-		while ($row=mysqli_fetch_row($resp2)){$variable=$row[1];}
+		while ($resp2 && ($row=mysqli_fetch_row($resp2))){$variable=$row[1];}
 		return $variable;
 	}
 	function buscaestrato_servicios($codigo){
@@ -3922,6 +3922,9 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base";
 		$resp = mysqli_query($linkbd,$sqlr);
+		if (! $resp) {
+			throw new RuntimeException("No se pudo calcular el consecutivo de $base.");
+		}
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
@@ -3931,6 +3934,9 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base WHERE tipo_mov=$campo1";
 		$resp = mysqli_query($linkbd,$sqlr);
+		if (! $resp) {
+			throw new RuntimeException("No se pudo calcular el consecutivo de $base.");
+		}
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
@@ -3940,6 +3946,9 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio='$domi'";
 		$resp = mysqli_query($linkbd,$sqlr);
+		if (! $resp) {
+			throw new RuntimeException("No se pudo calcular el consecutivo del dominio $domi.");
+		}
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
@@ -3949,6 +3958,9 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT(idhistory, SIGNED INTEGER)) FROM planacresponsables WHERE codradicacion='$campo'";
 		$resp = mysqli_query($linkbd,$sqlr);
+		if (! $resp) {
+			throw new RuntimeException("No se pudo calcular el consecutivo del historial de responsables.");
+		}
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
@@ -3958,6 +3970,9 @@
 		$linkmulti -> set_charset("utf8");
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $tabla";
 		$resp = mysqli_query($linkmulti,$sqlr);
+		if (! $resp) {
+			throw new RuntimeException("No se pudo calcular el consecutivo de $tabla.");
+		}
 		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;

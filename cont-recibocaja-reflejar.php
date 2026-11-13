@@ -767,7 +767,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$idcta = $_POST['dcoding'][$x];
 					echo "
 							<tr class='$iter' onDblClick='verUltimaPos($idcta)'>
@@ -860,7 +860,7 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ($concecc,5,'$fechaf','{$_POST['concepto']}',0,{$_POST['totalc']},{$_POST['totalc']},0,'$estado')";
 								mysqli_query($linkbd, $sqlr);
 								//******parte para el recaudo del cobro por recibo de caja
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo = '{$_POST['dcoding'][$x]}' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '{$_POST['dcoding'][$x]}')";
@@ -2030,7 +2030,7 @@ date_default_timezone_set("America/Bogota");
 										$cajas = "";
 										$cbancos = $_POST['banco'];
 									}
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='" . $_POST['idrecaudo'] . "'";
 										$res = mysqli_query($linkbd, $sqlr);
@@ -2384,7 +2384,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 							$idcomp = mysqli_insert_id($linkbd);
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 								$resi = mysqli_query($linkbd, $sqlri);

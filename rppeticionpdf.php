@@ -9,7 +9,7 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $sqlr = "SELECT codnovedad FROM hum_prenomina WHERE num_liq ='" . $_POST['idcomp'] . "'";
 $res = mysqli_query($linkbd, $sqlr);
-$row = mysqli_fetch_row($res);
+$row = $res ? mysqli_fetch_row($res) : null;
 $sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '" . $_POST['idcomp'] . "'";
 $rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
 $descrip = $rowcc[0];
@@ -21,7 +21,7 @@ class MYPDF extends TCPDF
         $linkbd->set_charset("utf8");
         $sqlr = "SELECT * FROM configbasica WHERE estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($res && ($row = mysqli_fetch_row($res))) {
             $nit = $row[0];
             $rs = $row[1];
         }
@@ -75,7 +75,7 @@ class MYPDF extends TCPDF
         $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
         $useri = $_POST['user'];
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($resp && ($row = mysqli_fetch_row($resp))) {
             $direcc = strtoupper($row[0]);
             $telefonos = $row[1];
             $dirweb = strtoupper($row[3]);
@@ -168,7 +168,7 @@ $pdf->ln(1);
 $con = 0;
 //datos tabla
 
-while ($con < count($_POST['rubrosp'])) {
+while ($con < count((array) $_POST['rubrosp'])) {
     if ($con % 2 == 0) {
         $pdf->SetFillColor(245, 245, 245);
     } else {
@@ -183,17 +183,17 @@ while ($con < count($_POST['rubrosp'])) {
 $pdf->ln(2);
 $pdf->Cell(162, 5, 'Total', 'T', 0, 'R');
 $pdf->SetX(172);
-$pdf->Cell(28, 5, '$ ' . number_format(array_sum($_POST['vrubrosp']), 2), 'T', 0, 'R');
+$pdf->Cell(28, 5, '$ ' . number_format(is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null, 2), 'T', 0, 'R');
 $pdf->ln(10);
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 $res = mysqli_query($linkbd, $sqlr);
-while ($row = mysqli_fetch_row($res)) {
+while ($res && ($row = mysqli_fetch_row($res))) {
     $_POST['ppto'][] = $row[0];
     $_POST['nomcargo'][] = $row[1];
 }
-for ($x = 0; $x < count($_POST['ppto']); $x++) {
+for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
     $pdf->ln(14);
     $v = $pdf->gety();
     if ($v >= 251) {

@@ -199,12 +199,6 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<tr><?php menu_desplegable("teso"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Guardar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -239,7 +233,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$linkbd = conectar_bd();
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -694,7 +688,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$totpago += $_POST['dvalores'][$x];
 						}
 					}
-					$totaldes = array_sum($_POST['ddesvalores']);
+					$totaldes = is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null;
 					//  echo "<br>Total desc: ".$totaldes;
 					$sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
 					mysql_query($sqlr, $linkbd);

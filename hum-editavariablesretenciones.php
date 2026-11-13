@@ -437,17 +437,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
 					unset($_POST['fechainicial'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
-					$_POST['fechainicial'] = array_values($_POST['fechainicial']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
+					$_POST['fechainicial'] = is_array($_POST['fechainicial']) ? array_values($_POST['fechainicial']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
 					$bandera1 = 0;
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$bandera2 = 0;
 						if ($_POST['fechainicial'][$x] == $_POST['fecha1']) {
 							$bandera2++;
@@ -499,7 +499,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcuentas']);
+				$cdtll = count((array) $_POST['dcuentas']);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -530,7 +530,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					//****COMPUESTO	
 					$sqlr = "delete from humvariablesretenciones_det where  codigo ='$_POST[codigo]'";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fechainicial'][$x], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sqlr = "insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial) values ('$_POST[codigo]','R','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','2','" . $_POST['fechainicial'][$x] . "')";

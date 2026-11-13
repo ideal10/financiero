@@ -62,7 +62,7 @@
         ->setCellValue('D2', 'Valor de factura contabilidad');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['numeroFactura']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['numeroFactura']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", (float) $_POST['numeroFactura'][$ii], DataType :: TYPE_NUMERIC)

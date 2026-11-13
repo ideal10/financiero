@@ -289,10 +289,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dtcuentas'][$posi]);
 					unset($_POST['dcbs'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dtcuentas'] = array_values($_POST['dtcuentas']);
-					$_POST['dcbs'] = array_values($_POST['dcbs']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dtcuentas'] = is_array($_POST['dtcuentas']) ? array_values($_POST['dtcuentas']) : null;
+					$_POST['dcbs'] = is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dcuentas'][] = $_POST['banco'];

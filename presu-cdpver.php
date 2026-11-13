@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['idcomp'] = $_GET['is'];
 		$sqlr = "SELECT consvigencia FROM  pptocdp WHERE vigencia='$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 	}
 	$_POST['solicita'] = "";
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 	$res = mysqli_query($linkbd, $sqlr);
 	$_POST['agregadet'] = '';
 	$cont = 0;
-	while ($row = mysqli_fetch_row($res)) {
+	while ($res && ($row = mysqli_fetch_row($res))) {
 		$_POST['vigencia'] = $row[1];
 		$_POST['estado'] = $row[5];
 		switch ($row[5]) {
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 	$res = mysqli_query($linkbd, $sqlr);
 	$_POST['agregadet'] = '';
 	$cont = 0;
-	while ($row = mysqli_fetch_row($res)) {
+	while ($res && ($row = mysqli_fetch_row($res))) {
 		$_POST['dcuentas'][$cont] = $row[3];
 		$_POST['dncuentas'][$cont] = existecuentain($row[3], $vigusu);
 		$_POST['dgastos'][$cont] = $row[5];
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 						$movimientos["401"]["estado"] = "";
 						$movimientos["402"]["nombre"] = "402-Reversion Parcial";
 						$movimientos["402"]["estado"] = "";
-						while ($row = mysqli_fetch_row($resultMov)) {
+						while ($resultMov && ($row = mysqli_fetch_row($resultMov))) {
 							$mov = $movimientos[$row[0]]["nombre"];
 							$movimientos[$codMovimiento]["estado"] = "selected";
 							$state = $movimientos[$row[0]]["estado"];
@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter1 = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$nfuente = buscafuenteppto($_POST['dcuentas'][$x], $vigusu);
 					$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 					$_POST['dcfuentes'][] = $cdfuente;

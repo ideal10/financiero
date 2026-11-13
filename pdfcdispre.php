@@ -177,7 +177,7 @@
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$con=0;
-	while ($con<count($_POST['dcuentas']))
+	while ($con<count((array) $_POST['dcuentas']))
 	{
 		$altura=6;
 		$altini=6;
@@ -213,7 +213,7 @@
 	$v=$pdf->gety();
 	$pdf->MultiCell(190,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false);
 
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

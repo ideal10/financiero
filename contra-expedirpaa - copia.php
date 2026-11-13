@@ -677,7 +677,7 @@ date_default_timezone_set("America/Bogota");
 			$rechazar = $_POST['finaliza2'];
 			$solicitud = $_POST['solproyec'];
 			$codigos = "";
-			for ($i = 0; $i < count($_POST['acepta']); $i++) {
+			for ($i = 0; $i < count((array) $_POST['acepta']); $i++) {
 				if (isset($_POST['acepta'][$i])) {
 					$codigos .= ($_POST['dcodigos'][$i] . "-");
 				}

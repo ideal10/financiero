@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlClaseUso = "SELECT nombre FROM srvusosdesuelo WHERE id = $row[3]";
 						$resClaseUso = mysqli_query($linkbd, $sqlClaseUso);
-						$rowClaseUso = mysqli_fetch_row($resClaseUso);
+						$rowClaseUso = $resClaseUso ? mysqli_fetch_row($resClaseUso) : null;
 
 						echo " 
 						<tr class='$co' style='text-transform:uppercase; text-align:center;serv-ventanaEstratos.php' onClick=\"javascript:ponprefijo('$row[0]','$row[1]', '$rowClaseUso[0]')\">

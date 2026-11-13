@@ -181,13 +181,13 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['diferenciacc']);
 			unset($_POST['vigenciaComp']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['recaudocc1'] = array_values($_POST['recaudocc1']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
-			$_POST['vigenciaComp'] = array_values($_POST['vigenciaComp']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['recaudocc1'] = is_array($_POST['recaudocc1']) ? array_values($_POST['recaudocc1']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
+			$_POST['vigenciaComp'] = is_array($_POST['vigenciaComp']) ? array_values($_POST['vigenciaComp']) : null;
 
 			function calcularRetenciones($numCxp)
 			{
@@ -269,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='recaudocc1[]' value='" . $_POST['recaudocc1'][$k] . "'/>";
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 			$recibos = "";
 			$recibosfallidos = "";
 
-			$tam = count($_POST['recaudocc1']);
+			$tam = count((array) $_POST['recaudocc1']);
 			for ($n = 0; $n < $tam; $n++) {
 				$elimina = "DELETE FROM pptoretencionpago WHERE idrecibo='" . $_POST['recaudocc'][$n] . "'";
 				mysqli_query($linkbd, $elimina);

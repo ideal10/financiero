@@ -2028,7 +2028,7 @@
 							$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,$k,$valrubros,'S')";
 							//mysql_query($sqlrp,$linkbd);	
 						}
-						for ($rb = 0; $rb < count($_POST['rubrosp']); $rb++) {
+						for ($rb = 0; $rb < count((array) $_POST['rubrosp']); $rb++) {
 							//$ncta=existecuentain($_POST[rubrosp][$rb]);
 							$valrubros = $_POST['vrubrosp'][$rb];
 							$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,'" . $_POST['rubrosp'][$rb] . "',$valrubros,'S')";

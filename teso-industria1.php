@@ -488,11 +488,11 @@ date_default_timezone_set("America/Bogota");
                         unset($_POST['dtarifas'][$posi]);
                         unset($_POST['dingresoact'][$posi]);
                         unset($_POST['dvalores'][$posi]);
-                        $_POST['dciiu'] = array_values($_POST['dciiu']);
-                        $_POST['dnciiu'] = array_values($_POST['dnciiu']);
-                        $_POST['dtarifas'] = array_values($_POST['dtarifas']);
-                        $_POST['dingresoact'] = array_values($_POST['dingresoact']);
-                        $_POST['dvalores'] = array_values($_POST['dvalores']);
+                        $_POST['dciiu'] = is_array($_POST['dciiu']) ? array_values($_POST['dciiu']) : null;
+                        $_POST['dnciiu'] = is_array($_POST['dnciiu']) ? array_values($_POST['dnciiu']) : null;
+                        $_POST['dtarifas'] = is_array($_POST['dtarifas']) ? array_values($_POST['dtarifas']) : null;
+                        $_POST['dingresoact'] = is_array($_POST['dingresoact']) ? array_values($_POST['dingresoact']) : null;
+                        $_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
                     }
                     if ($_POST['agregadetdes'] == '1') {
                         $_POST['dciiu'][] = $_POST['ciiu'];
@@ -641,10 +641,10 @@ date_default_timezone_set("America/Bogota");
                         unset($_POST['dndescuentos'][$posi]);
                         unset($_POST['dporcentajes'][$posi]);
                         unset($_POST['ddesvalores'][$posi]);
-                        $_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-                        $_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-                        $_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-                        $_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+                        $_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+                        $_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+                        $_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+                        $_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
                     }
                     if ($_POST['agregadetdes2'] == '1') {
                         $_POST['ddescuentos'][] = $_POST['sancion'];
@@ -784,13 +784,13 @@ date_default_timezone_set("America/Bogota");
                 unset($_POST['dcbs'][$posi]);
                 unset($_POST['dcts'][$posi]);
                 unset($_POST['dvalores'][$posi]);
-                $_POST['dccs'] = array_values($_POST['dccs']);
-                $_POST['dconsig'] = array_values($_POST['dconsig']);
-                $_POST['dbancos'] = array_values($_POST['dbancos']);
-                $_POST['dnbancos'] = array_values($_POST['dnbancos']);
-                $_POST['dcbs'] = array_values($_POST['dcbs']);
-                $_POST['dcts'] = array_values($_POST['dcts']);
-                $_POST['dvalores'] = array_values($_POST['dvalores']);
+                $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+                $_POST['dconsig'] = is_array($_POST['dconsig']) ? array_values($_POST['dconsig']) : null;
+                $_POST['dbancos'] = is_array($_POST['dbancos']) ? array_values($_POST['dbancos']) : null;
+                $_POST['dnbancos'] = is_array($_POST['dnbancos']) ? array_values($_POST['dnbancos']) : null;
+                $_POST['dcbs'] = is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null;
+                $_POST['dcts'] = is_array($_POST['dcts']) ? array_values($_POST['dcts']) : null;
+                $_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
             }
             if ($_POST['agregadet'] == '1') {
                 $_POST['dccs'][] = $_POST['cc'];

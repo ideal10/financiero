@@ -203,7 +203,7 @@ titlepag();
 	}
 	$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from almorigenes ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res ? mysqli_fetch_row($res) : null;
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -218,7 +218,7 @@ titlepag();
 			$sqlr = "select * from  almorigenes ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res ? mysqli_fetch_row($res) : null;
 		$_POST['numero'] = $row[0];
 		$_POST['nombre'] = $row[1];
 	}
@@ -227,7 +227,7 @@ titlepag();
 
 		$sqlr = "select *from almorigenes where actiorigenes.codigo='$_POST[numero]'  ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($res && ($row = mysqli_fetch_row($res))) {
 			$_POST['nombre'] = $row[1];
 			$_POST['numero'] = $row[0];
 		}
@@ -244,7 +244,7 @@ titlepag();
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($res && ($row = mysqli_fetch_row($res))) {
 			//$_POST[nombre]=$row[1];
 			//$_POST[numero]=$row[0];
 			$_POST['dcuentas'][$cont] = $row[3];
@@ -258,12 +258,12 @@ titlepag();
 	//NEXT
 	$sqln = "select *from almorigenes WHERE codigo > '$_POST[numero]' ORDER BY codigo ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = $resn ? mysqli_fetch_row($resn) : null;
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from almorigenes WHERE codigo < '$_POST[numero]' ORDER BY codigo DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = $resp ? mysqli_fetch_row($resp) : null;
 	$prev = "'" . $row[0] . "'";
 
 	?>
@@ -339,7 +339,7 @@ titlepag();
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($res && ($row = mysqli_fetch_row($res))) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
@@ -417,11 +417,11 @@ titlepag();
 					unset($_POST['dccs'][$posi]);
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
@@ -450,7 +450,7 @@ titlepag();
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 		 <td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly ></td>
 		 <td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' class='inpnovisibles' readonly ></td>
@@ -487,7 +487,7 @@ titlepag();
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Origen</center></td></tr></table>";
 		}
 		//**** crear el detalle del concepto
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 			$sqlr = "insert into almorigenes_det (codigo,tipocuenta,cuenta,cc,debito,credito,estado) values ('$_POST[numero]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S')";
 			$res = mysqli_query($linkbd, $sqlr);
 		}

@@ -431,7 +431,7 @@ date_default_timezone_set("America/Bogota");
 			$codfun = explode('<->', $listacod);
 			for ($x = 0; $x < count($codfun); $x++) {
 				$idfunenter = $_POST['variablepago'] . ":$codfun[$x]";
-				$valarray = in_array($idfunenter, $_POST['vcftp']);
+				$valarray = is_array($_POST['vcftp']) ? in_array($idfunenter, $_POST['vcftp']) : null;
 				if ($valarray == false) {
 					switch ($_POST['variablepago']) {
 						case '01':
@@ -718,7 +718,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT codigo, nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($resp)) {
-							if (in_array($row[0], $_POST['vtipopago'])) {
+							if (is_array($_POST['vtipopago']) ? in_array($row[0], $_POST['vtipopago']) : null) {
 								$vartip = "background-color:yellowgreen;";
 							} else {
 								$vartip = "";
@@ -928,37 +928,37 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['vpitec'][$posi]);
 					unset($_POST['vpesap'][$posi]);
 					unset($_POST['vestado'][$posi]);
-					$_POST['vcodid'] = array_values($_POST['vcodid']);
-					$_POST['vcftp'] = array_values($_POST['vcftp']);
-					$_POST['vidfun'] = array_values($_POST['vidfun']);
-					$_POST['vfecha'] = array_values($_POST['vfecha']);
-					$_POST['vvigencia'] = array_values($_POST['vvigencia']);
-					$_POST['vmes'] = array_values($_POST['vmes']);
-					$_POST['vdescrip'] = array_values($_POST['vdescrip']);
-					$_POST['vdocum'] = array_values($_POST['vdocum']);
-					$_POST['vnombre'] = array_values($_POST['vnombre']);
-					$_POST['vtipopago'] = array_values($_POST['vtipopago']);
-					$_POST['vvbasico'] = array_values($_POST['vvbasico']);
-					$_POST['vvbasico2'] = array_values($_POST['vvbasico2']);
-					$_POST['vdias'] = array_values($_POST['vdias']);
-					$_POST['vvdias'] = array_values($_POST['vvdias']);
-					$_POST['vvdias2'] = array_values($_POST['vvdias2']);
-					$_POST['vpse'] = array_values($_POST['vpse']);
-					$_POST['vpsr'] = array_values($_POST['vpsr']);
-					$_POST['vppe'] = array_values($_POST['vppe']);
-					$_POST['vppr'] = array_values($_POST['vppr']);
-					$_POST['vparl'] = array_values($_POST['vparl']);
-					$_POST['vpccf'] = array_values($_POST['vpccf']);
-					$_POST['vpicbf'] = array_values($_POST['vpicbf']);
-					$_POST['vpsena'] = array_values($_POST['vpsena']);
-					$_POST['vpitec'] = array_values($_POST['vpitec']);
-					$_POST['vpesap'] = array_values($_POST['vpesap']);
-					$_POST['vestado'] = array_values($_POST['vestado']);
+					$_POST['vcodid'] = is_array($_POST['vcodid']) ? array_values($_POST['vcodid']) : null;
+					$_POST['vcftp'] = is_array($_POST['vcftp']) ? array_values($_POST['vcftp']) : null;
+					$_POST['vidfun'] = is_array($_POST['vidfun']) ? array_values($_POST['vidfun']) : null;
+					$_POST['vfecha'] = is_array($_POST['vfecha']) ? array_values($_POST['vfecha']) : null;
+					$_POST['vvigencia'] = is_array($_POST['vvigencia']) ? array_values($_POST['vvigencia']) : null;
+					$_POST['vmes'] = is_array($_POST['vmes']) ? array_values($_POST['vmes']) : null;
+					$_POST['vdescrip'] = is_array($_POST['vdescrip']) ? array_values($_POST['vdescrip']) : null;
+					$_POST['vdocum'] = is_array($_POST['vdocum']) ? array_values($_POST['vdocum']) : null;
+					$_POST['vnombre'] = is_array($_POST['vnombre']) ? array_values($_POST['vnombre']) : null;
+					$_POST['vtipopago'] = is_array($_POST['vtipopago']) ? array_values($_POST['vtipopago']) : null;
+					$_POST['vvbasico'] = is_array($_POST['vvbasico']) ? array_values($_POST['vvbasico']) : null;
+					$_POST['vvbasico2'] = is_array($_POST['vvbasico2']) ? array_values($_POST['vvbasico2']) : null;
+					$_POST['vdias'] = is_array($_POST['vdias']) ? array_values($_POST['vdias']) : null;
+					$_POST['vvdias'] = is_array($_POST['vvdias']) ? array_values($_POST['vvdias']) : null;
+					$_POST['vvdias2'] = is_array($_POST['vvdias2']) ? array_values($_POST['vvdias2']) : null;
+					$_POST['vpse'] = is_array($_POST['vpse']) ? array_values($_POST['vpse']) : null;
+					$_POST['vpsr'] = is_array($_POST['vpsr']) ? array_values($_POST['vpsr']) : null;
+					$_POST['vppe'] = is_array($_POST['vppe']) ? array_values($_POST['vppe']) : null;
+					$_POST['vppr'] = is_array($_POST['vppr']) ? array_values($_POST['vppr']) : null;
+					$_POST['vparl'] = is_array($_POST['vparl']) ? array_values($_POST['vparl']) : null;
+					$_POST['vpccf'] = is_array($_POST['vpccf']) ? array_values($_POST['vpccf']) : null;
+					$_POST['vpicbf'] = is_array($_POST['vpicbf']) ? array_values($_POST['vpicbf']) : null;
+					$_POST['vpsena'] = is_array($_POST['vpsena']) ? array_values($_POST['vpsena']) : null;
+					$_POST['vpitec'] = is_array($_POST['vpitec']) ? array_values($_POST['vpitec']) : null;
+					$_POST['vpesap'] = is_array($_POST['vpesap']) ? array_values($_POST['vpesap']) : null;
+					$_POST['vestado'] = is_array($_POST['vestado']) ? array_values($_POST['vestado']) : null;
 					$_POST['elimina'] = '';
 				}
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['vidfun']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['vidfun']); $x++) {
 					echo "
 							<input type='hidden' name='vcftp[]' value='" . $_POST['vcftp'][$x] . "'>
 							<input type='hidden' name='vcodid[]' value='" . $_POST['vcodid'][$x] . "'>
@@ -1113,7 +1113,7 @@ date_default_timezone_set("America/Bogota");
 			$fechag = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlr = "INSERT INTO hum_novedadespagos_cab (id, fecha, mes, descripcion, vigencia, estado) VALUES ('" . $_POST['codigo'] . "', '$fechag', '" . $_POST['periodo'] . "', '" . $_POST['descripcion'] . "', '" . $_POST['vigencia'] . "','S')";
 			mysqli_query($linkbd, $sqlr);
-			for ($x = 0; $x < count($_POST['vidfun']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['vidfun']); $x++) {
 				$conid = selconsecutivo('hum_novedadespagos', 'id');
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['vfecha'][$x], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";

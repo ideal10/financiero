@@ -66,7 +66,7 @@
 		</tr>";
 	$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 	//echo $sqlr;
-	for($x=0;$x<count($_POST['com']);$x++)
+	for($x=0;$x<count((array) $_POST['com']);$x++)
 	{		 	
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;

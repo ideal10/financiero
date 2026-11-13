@@ -37,7 +37,7 @@
 	$sqlr="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_RADICACION_AC' AND valor_inicial ='$tiporadicado[0]'  ";
 	$resp=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_row($resp)){$tprd=$row[0];}
-	$tam=count($_POST['docres']);   
+	$tam=count((array) $_POST['docres']);   
     for($x=0;$x<$tam;$x++){if($_POST['lecesc'][$x] == "E"){$nomresponsable=$_POST['nomdes'][$x];}}
 	if ($_POST['trescrito'] == 1){$marca1="checked";}
 	else {$marca1="";}

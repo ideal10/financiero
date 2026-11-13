@@ -130,7 +130,7 @@ $total=0;
 
 $cant=0;
 $cont=1;
-for ($i=0; $i < count($_POST['placa']); $i++) { 
+for ($i=0; $i < count((array) $_POST['placa']); $i++) { 
 
 	$v=$pdf->gety();
     if($v>=160){

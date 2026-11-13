@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlrt);
 						$sqlrdl = "DELETE FROM comprobante_det WHERE tipo_comp='22' AND numerotipo='$cod'";
 						mysqli_query($linkbd, $sqlrdl);
-						for ($x = 0; $x < count($_POST['dplaca']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dplaca']); $x++) {
 							$tipo = substr($_POST['dplaca'][$x], 0, 6);
 							$sqlr = "SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
 							$res = mysqli_query($linkbd, $sqlr);

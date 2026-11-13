@@ -66,7 +66,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST['codigo']);$x++)
+for($x=0;$x<count((array) $_POST['codigo']);$x++)
 {               
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['codigo'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombre'][$x]));

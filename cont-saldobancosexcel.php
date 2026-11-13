@@ -85,7 +85,7 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 $i=3;
-for($ii=0;$ii<=count ($_POST['nitercero']);$ii++)
+for($ii=0;$ii<=count ((array) $_POST['nitercero']);$ii++)
 {
     $objPHPExcel->getActiveSheet()->setCellValue([1, $i], $_POST['nitercero'][$ii]);
     $objPHPExcel->getActiveSheet()->setCellValue([2, $i], $_POST['razonsocial'][$ii]);

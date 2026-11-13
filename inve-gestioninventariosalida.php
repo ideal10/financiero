@@ -683,23 +683,59 @@ date_default_timezone_set("America/Bogota");
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("inve"); ?></tr>
-		<tr>
-			<td colspan="3" class="cinta">
-				<img src="imagenes/add.png" class="mgbt" onClick="location.href='inve-gestioninventariosalida.php'" title="Nuevo">
-				<img src="imagenes/guarda.png" class="mgbt" onClick="guardar()" title="Guardar">
-				<img src="imagenes/busca.png" class="mgbt" onClick="visualizar()" title="Buscar">
-				<img src="imagenes/nv.png" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" title="Nueva Ventana">
-				<img src="imagenes/agenda1.png" class="mgbt" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" title="Agenda">
-				<img src="imagenes/duplicar_pantalla.png" class="mgbt" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" title="Duplicar pesta&ntilde;a">
-				<?php
-				if ($_POST['numero'] != "") {
-					echo '<img src="imagenes/print.png" onClick="pdf()" class="mgbt" title="Imprimir">';
-				}
-				?>
-				<img src="imagenes/iratras.png" class="mgbt" onClick="location.href='inve-menuinventario.php'" title="Atr&aacute;s">
-			</td>
-		</tr>
 	</table>
+		<div class="bg-white group-btn p-1">
+			<button type="button" onclick="location.href='inve-gestioninventariosalida.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Nuevo</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Guardar</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="visualizar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Buscar</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="mypop=window.open('plan-agenda.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Agenda</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Nueva ventana</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Duplicar pantalla</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
+				</svg>
+			</button>
+			<?php if ($_POST['numero'] != "") { ?>
+			<button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+				<span>Exportar PDF</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+					<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
+				</svg>
+			</button>
+			<?php } ?>
+			<button type="button" onclick="location.href='inve-menuinventario.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+				<span>Atrás</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
+				</svg>
+			</button>
+		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
 			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
@@ -936,16 +972,16 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['unidadd'][$posi]);
 							unset($_POST['codbodd'][$posi]);
 							unset($_POST['bodegad'][$posi]);
-							$_POST['codunsd'] = array_values($_POST['codunsd']);
-							$_POST['codinard'] = array_values($_POST['codinard']);
-							$_POST['nomartd'] = array_values($_POST['nomartd']);
-							$_POST['devolved'] = array_values($_POST['devolved']);
-							$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-							$_POST['unidadd'] = array_values($_POST['unidadd']);
-							$_POST['codbodd'] = array_values($_POST['codbodd']);
-							$_POST['bodegad'] = array_values($_POST['bodegad']);
+							$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+							$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+							$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+							$_POST['devolved'] = is_array($_POST['devolved']) ? array_values($_POST['devolved']) : null;
+							$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+							$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+							$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+							$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
 							echo "<script>
-										document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+										document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 									</script>";
 						}
 						if ($_POST['agregadet'] == '1') {
@@ -973,7 +1009,7 @@ date_default_timezone_set("America/Bogota");
 								$rowa = mysqli_fetch_array($resa);
 								$totbod = $rowa[0];
 								$numbod = $cantmp * $rowa[1];
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 										$sqla = "SELECT factor FROM almarticulos_det WHERE articulo = '" . $_POST['codart'] . "' AND unidad = '" . $_POST['umedida'] . "'";
 										$resa = mysqli_query($linkbd, $sqla);
@@ -989,7 +1025,7 @@ date_default_timezone_set("America/Bogota");
 								//FIN DISPONIBILIDAD
 								if ($supbod < 1) {
 									//VALIDA1: QUE NO PASE DE LA CANTIDAD DE ENTRADA
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										if ($_POST['codart'] == $_POST['codinard'][$x]) {
 											$posicion = $x;
 											$numart += $_POST['cantidadd'][$x];
@@ -1027,12 +1063,12 @@ date_default_timezone_set("America/Bogota");
 							}
 							echo "<script>
 										document.getElementById('agregadet').value='0';
-										document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+										document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 									</script>";
 						}
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 							echo "
 										<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
 										<input type='hidden' name='codinard[]' value='" . $_POST['codinard'][$x] . "'/>
@@ -1245,17 +1281,17 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST['undadd'][$posi]);
 									unset($_POST['codbodd'][$posi]);
 									unset($_POST['bodegad'][$posi]);
-									$_POST['codunsd'] = array_values($_POST['codunsd']);
-									$_POST['codinard'] = array_values($_POST['codinard']);
-									$_POST['nomartd'] = array_values($_POST['nomartd']);
-									$_POST['reservad'] = array_values($_POST['reservad']);
-									$_POST['unidadd'] = array_values($_POST['unidadd']);
-									$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-									$_POST['undadd'] = array_values($_POST['undadd']);
-									$_POST['codbodd'] = array_values($_POST['codbodd']);
-									$_POST['bodegad'] = array_values($_POST['bodegad']);
+									$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+									$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+									$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+									$_POST['reservad'] = is_array($_POST['reservad']) ? array_values($_POST['reservad']) : null;
+									$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+									$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+									$_POST['undadd'] = is_array($_POST['undadd']) ? array_values($_POST['undadd']) : null;
+									$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+									$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
 									echo "<script>
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 								}
 								if ($_POST['agregadet'] == '1') {
@@ -1289,7 +1325,7 @@ date_default_timezone_set("America/Bogota");
 												//FIN DISPONIBILIDAD
 												if ($supbod < 1) {
 													//VALIDA1: QUE NO SUPERE LAS CANTIDAD REGISTRADAS EN LA ENTRADA
-													for ($x = 0; $x < count($_POST['codinard']); $x++) {
+													for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 														if ($_POST['codart'] == $_POST['codinard'][$x]) {
 															$f = almconsulta_factorarticulo($_POST['codartr'][$i], $_POST['undadd'][$x]);
 															$numart += ($_POST['cantidadd'][$x] / $f);
@@ -1297,7 +1333,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													$numart += ($_POST['saler'][$i] / $fact);
 													//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-													for ($x = 0; $x < count($_POST['codinard']); $x++) {
+													for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 														if (($_POST['codartr'][$i] == $_POST['codinard'][$x]) && ($_POST['bodega'][$i] == $_POST['codbodd'][$x])) {
 															$posicion = $x;
 															$totalart = $_POST['cantidadd'][$x];
@@ -1329,7 +1365,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													echo "<script>
 																document.getElementById('agregadet').value='0';
-																document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+																document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 															</script>";
 												} else {
 													echo "<script>
@@ -1346,7 +1382,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$iter = 'saludo1';
 								$iter2 = 'saludo2';
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									echo "<tr class='$iter'>
 												<td style='width:10%'>
 													<input class='inpnovisibles' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "' type='text' style='width:100%' readonly>
@@ -1513,16 +1549,16 @@ date_default_timezone_set("America/Bogota");
 										unset($_POST['unidadd'][$posi]);
 										unset($_POST['codbodd'][$posi]);
 										unset($_POST['bodegad'][$posi]);
-										$_POST['codunsd'] = array_values($_POST['codunsd']);
-										$_POST['codinard'] = array_values($_POST['codinard']);
-										$_POST['nomartd'] = array_values($_POST['nomartd']);
-										$_POST['devolved'] = array_values($_POST['devolved']);
-										$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-										$_POST['unidadd'] = array_values($_POST['unidadd']);
-										$_POST['codbodd'] = array_values($_POST['codbodd']);
-										$_POST['bodegad'] = array_values($_POST['bodegad']);
+										$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+										$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+										$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+										$_POST['devolved'] = is_array($_POST['devolved']) ? array_values($_POST['devolved']) : null;
+										$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+										$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+										$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+										$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
 										echo "<script>
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 									}
 									if ($_POST['agregadet'] == '1') {
@@ -1550,7 +1586,7 @@ date_default_timezone_set("America/Bogota");
 											$rowa = mysqli_fetch_array($resa);
 											$totbod = $rowa[0];
 											$numbod = $cantmp * $rowa[1];
-											for ($x = 0; $x < count($_POST['codinard']); $x++) {
+											for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 												if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 													$sqla = "SELECT factor FROM almarticulos_det WHERE articulo = '" . $_POST['codart'] . "' AND unidad = '" . $_POST['umedida'] . "'";
 													$resa = mysqli_query($linkbd, $sqla);
@@ -1566,7 +1602,7 @@ date_default_timezone_set("America/Bogota");
 											//FIN DISPONIBILIDAD
 											if ($supbod < 1) {
 												//VALIDA1: QUE NO PASE DE LA CANTIDAD DE ENTRADA
-												for ($x = 0; $x < count($_POST['codinard']); $x++) {
+												for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 													if ($_POST['codart'] == $_POST['codinard'][$x]) {
 														$posicion = $x;
 														$numart += $_POST['cantidadd'][$x];
@@ -1604,12 +1640,12 @@ date_default_timezone_set("America/Bogota");
 										}
 										echo "<script>
 												document.getElementById('agregadet').value='0';
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 									}
 									$iter = 'saludo1';
 									$iter2 = 'saludo2';
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										echo "
 											<tr class='$iter'>
 												<td style='width:10%'>
@@ -1807,20 +1843,20 @@ date_default_timezone_set("America/Bogota");
 										unset($_POST['valore'][$posi]);
 										unset($_POST['valortotal1'][$posi]);
 										unset($_POST['dccbod'][$posi]);
-										$_POST['codunsd'] = array_values($_POST['codunsd']);
-										$_POST['codinard'] = array_values($_POST['codinard']);
-										$_POST['nomartd'] = array_values($_POST['nomartd']);
-										$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-										$_POST['unidadd'] = array_values($_POST['unidadd']);
-										$_POST['codbodd'] = array_values($_POST['codbodd']);
-										$_POST['bodegad'] = array_values($_POST['bodegad']);
-										$_POST['codbodd2'] = array_values($_POST['codbodd2']);
-										$_POST['bodegad2'] = array_values($_POST['bodegad2']);
-										$_POST['valore'] = array_values($_POST['valore']);
-										$_POST['valortotal1'] = array_values($_POST['valortotal1']);
-										$_POST['dccbod'] = array_values($_POST['dccbod']);
+										$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+										$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+										$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+										$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+										$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+										$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+										$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
+										$_POST['codbodd2'] = is_array($_POST['codbodd2']) ? array_values($_POST['codbodd2']) : null;
+										$_POST['bodegad2'] = is_array($_POST['bodegad2']) ? array_values($_POST['bodegad2']) : null;
+										$_POST['valore'] = is_array($_POST['valore']) ? array_values($_POST['valore']) : null;
+										$_POST['valortotal1'] = is_array($_POST['valortotal1']) ? array_values($_POST['valortotal1']) : null;
+										$_POST['dccbod'] = is_array($_POST['dccbod']) ? array_values($_POST['dccbod']) : null;
 										echo "<script>
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 									}
 									if ($_POST['agregadet'] == '1') {
@@ -1828,7 +1864,7 @@ date_default_timezone_set("America/Bogota");
 										$numart = 0;
 										$posicion = -1;
 										//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-										for ($x = 0; $x < count($_POST['codinard']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 											if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod2'] == $_POST['codbodd2'][$x])) {
 												$posicion = $x;
 											}
@@ -1850,14 +1886,14 @@ date_default_timezone_set("America/Bogota");
 										}
 										echo "<script>
 												document.getElementById('agregadet').value='0';
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 									}
 									$iter = 'saludo1a';
 									$iter2 = 'saludo2';
 									$total = 0;
 									$saldobod = 0;
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										if ($_POST['codart'] == $_POST['codinard'][$x] && $_POST['codbod'] == $_POST['codbodd'][$x]) {
 											$saldobod += ($_POST['cantidadd'][$x]);
 										}
@@ -1971,22 +2007,22 @@ date_default_timezone_set("America/Bogota");
 										unset($_POST['codboddcc'][$posi]);
 										unset($_POST['cuentacon'][$posi]);
 										unset($_POST['cuentacre'][$posi]);
-										$_POST['codunsd2'] = array_values($_POST['codunsd2']);
-										$_POST['codinard2'] = array_values($_POST['codinard2']);
-										$_POST['nomartd2'] = array_values($_POST['nomartd2']);
-										$_POST['cantidadd2'] = array_values($_POST['cantidadd2']);
-										$_POST['unidadd2'] = array_values($_POST['unidadd2']);
-										$_POST['codcc'] = array_values($_POST['codcc']);
-										$_POST['ccd'] = array_values($_POST['ccd']);
-										$_POST['codcc2'] = array_values($_POST['codcc2']);
-										$_POST['ccd2'] = array_values($_POST['ccd2']);
-										$_POST['valore2'] = array_values($_POST['valore2']);
-										$_POST['valortotal2'] = array_values($_POST['valortotal2']);
-										$_POST['codboddcc'] = array_values($_POST['codboddcc']);
-										$_POST['cuentacon'] = array_values($_POST['cuentacon']);
-										$_POST['cuentacre'] = array_values($_POST['cuentacre']);
+										$_POST['codunsd2'] = is_array($_POST['codunsd2']) ? array_values($_POST['codunsd2']) : null;
+										$_POST['codinard2'] = is_array($_POST['codinard2']) ? array_values($_POST['codinard2']) : null;
+										$_POST['nomartd2'] = is_array($_POST['nomartd2']) ? array_values($_POST['nomartd2']) : null;
+										$_POST['cantidadd2'] = is_array($_POST['cantidadd2']) ? array_values($_POST['cantidadd2']) : null;
+										$_POST['unidadd2'] = is_array($_POST['unidadd2']) ? array_values($_POST['unidadd2']) : null;
+										$_POST['codcc'] = is_array($_POST['codcc']) ? array_values($_POST['codcc']) : null;
+										$_POST['ccd'] = is_array($_POST['ccd']) ? array_values($_POST['ccd']) : null;
+										$_POST['codcc2'] = is_array($_POST['codcc2']) ? array_values($_POST['codcc2']) : null;
+										$_POST['ccd2'] = is_array($_POST['ccd2']) ? array_values($_POST['ccd2']) : null;
+										$_POST['valore2'] = is_array($_POST['valore2']) ? array_values($_POST['valore2']) : null;
+										$_POST['valortotal2'] = is_array($_POST['valortotal2']) ? array_values($_POST['valortotal2']) : null;
+										$_POST['codboddcc'] = is_array($_POST['codboddcc']) ? array_values($_POST['codboddcc']) : null;
+										$_POST['cuentacon'] = is_array($_POST['cuentacon']) ? array_values($_POST['cuentacon']) : null;
+										$_POST['cuentacre'] = is_array($_POST['cuentacre']) ? array_values($_POST['cuentacre']) : null;
 										echo "<script>
-												document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+												document.getElementById('contadcc').value=" . count((array) $_POST['codinard2']) . ";
 											</script>";
 									}
 									if ($_POST['agregadet2'] == '1') {
@@ -1994,7 +2030,7 @@ date_default_timezone_set("America/Bogota");
 										$numart = 0;
 										$posicion = -1;
 										//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-										for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['codinard2']); $x++) {
 											if (($_POST['articulo'] == $_POST['codinard2'][$x]) && ($_POST['centrocostonu'] == $_POST['codcc2'][$x])) {
 												$posicion = $x;
 											}
@@ -2025,14 +2061,14 @@ date_default_timezone_set("America/Bogota");
 										}
 										echo "<script>
 												document.getElementById('agregadet2').value='0';
-												document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+												document.getElementById('contadcc').value=" . count((array) $_POST['codinard2']) . ";
 											</script>";
 									}
 									$iter = 'saludo1a';
 									$iter2 = 'saludo2';
 									$total2 = 0;
 									$saldocc = 0;
-									for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard2']); $x++) {
 										if ($_POST['articulo'] == $_POST['codinard2'][$x] && $_POST['centrocosto'] == $_POST['codcc'][$x]) {
 											$saldocc += ($_POST['cantidadd2'][$x]);
 										}
@@ -2188,16 +2224,16 @@ date_default_timezone_set("America/Bogota");
 										unset($_POST['unidadd'][$posi]);
 										unset($_POST['codbodd'][$posi]);
 										unset($_POST['bodegad'][$posi]);
-										$_POST['codunsd'] = array_values($_POST['codunsd']);
-										$_POST['codinard'] = array_values($_POST['codinard']);
-										$_POST['nomartd'] = array_values($_POST['nomartd']);
-										$_POST['bajad'] = array_values($_POST['bajad']);
-										$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-										$_POST['unidadd'] = array_values($_POST['unidadd']);
-										$_POST['codbodd'] = array_values($_POST['codbodd']);
-										$_POST['bodegad'] = array_values($_POST['bodegad']);
+										$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+										$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+										$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+										$_POST['bajad'] = is_array($_POST['bajad']) ? array_values($_POST['bajad']) : null;
+										$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+										$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+										$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+										$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
 										echo "<script>
-											document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+											document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 										</script>";
 									}
 									if ($_POST['agregadet'] == '1') {
@@ -2210,7 +2246,7 @@ date_default_timezone_set("America/Bogota");
 										$resa = mysqli_query($linkbd, $sqla);
 										$rowa = mysqli_fetch_array($resa);
 										$numbod = $cantmp * $rowa[1];
-										for ($x = 0; $x < count($_POST['codinard']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 											if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 												$sqla = "SELECT factor FROM almarticulos_det WHERE articulo='" . $_POST['codart'] . "' AND unidad = '" . $_POST['umedida'] . "'";
 												$resa = mysqli_query($linkbd, $sqla);
@@ -2219,7 +2255,7 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 										//VALIDA1: SUMA ARTICULOS
-										for ($x = 0; $x < count($_POST['codinard']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 											if ($_POST['codart'] == $_POST['codinard'][$x]) {
 												$posicion = $x;
 												$numart += $_POST['cantidadd'][$x];
@@ -2248,12 +2284,12 @@ date_default_timezone_set("America/Bogota");
 										}
 										echo "<script>
 											document.getElementById('agregadet').value='0';
-											document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+											document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 										</script>";
 									}
 									$iter = 'saludo1';
 									$iter2 = 'saludo2';
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										echo "<tr class='$iter'>
 											<td style='width:10%'>
 												<input class='inpnovisibles' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "' type='text' style='width:100%' readonly>
@@ -2346,12 +2382,12 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST['numarti']);
 									unset($_POST['saldo']);
 									unset($_POST['valorunitario']);
-									$_POST['articulo'] = array_values($_POST['articulo']);
-									$_POST['narticulo'] = array_values($_POST['narticulo']);
-									$_POST['unimed'] = array_values($_POST['unimed']);
-									$_POST['numarti'] = array_values($_POST['numarti']);
-									$_POST['saldo'] = array_values($_POST['saldo']);
-									$_POST['valorunitario'] = array_values($_POST['valorunitario']);
+									$_POST['articulo'] = is_array($_POST['articulo']) ? array_values($_POST['articulo']) : null;
+									$_POST['narticulo'] = is_array($_POST['narticulo']) ? array_values($_POST['narticulo']) : null;
+									$_POST['unimed'] = is_array($_POST['unimed']) ? array_values($_POST['unimed']) : null;
+									$_POST['numarti'] = is_array($_POST['numarti']) ? array_values($_POST['numarti']) : null;
+									$_POST['saldo'] = is_array($_POST['saldo']) ? array_values($_POST['saldo']) : null;
+									$_POST['valorunitario'] = is_array($_POST['valorunitario']) ? array_values($_POST['valorunitario']) : null;
 									$sql = "SELECT codigo,descripcion,unumedida,cantidad,valor,saldo FROM almactoajustesalarticu WHERE idacto = '" . $_POST['docum'] . "' AND estado = 'S' ";
 									$res = mysqli_query($linkbd, $sql);
 									while ($row = mysqli_fetch_row($res)) {
@@ -2364,7 +2400,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								$readonly = "";
-								for ($x = 0; $x < count($_POST['articulo']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['articulo']); $x++) {
 									echo "
 										<tr>
 											<td class='saludo1' style='width:5%;'>.: Art&iacute;culo</td>
@@ -2458,18 +2494,18 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST['dcuentas'][$posi]);
 									unset($_POST['dcc'][$posi]);
 									unset($_POST['cuentacon'][$posi]);
-									$_POST['codunsd'] = array_values($_POST['codunsd']);
-									$_POST['codinard'] = array_values($_POST['codinard']);
-									$_POST['nomartd'] = array_values($_POST['nomartd']);
-									$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-									$_POST['unidadd'] = array_values($_POST['unidadd']);
-									$_POST['codbodd'] = array_values($_POST['codbodd']);
-									$_POST['bodegad'] = array_values($_POST['bodegad']);
-									$_POST['valortotal1'] = array_values($_POST['valortotal1']);
-									$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-									$_POST['dcc'] = array_values($_POST['dcc']);
-									$_POST['cuentacon'] = array_values($_POST['cuentacon']);
-									echo "<script> document.getElementById('contad').value=" . count($_POST['codinard']) . "; </script>";
+									$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+									$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+									$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+									$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+									$_POST['unidadd'] = is_array($_POST['unidadd']) ? array_values($_POST['unidadd']) : null;
+									$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+									$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
+									$_POST['valortotal1'] = is_array($_POST['valortotal1']) ? array_values($_POST['valortotal1']) : null;
+									$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+									$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+									$_POST['cuentacon'] = is_array($_POST['cuentacon']) ? array_values($_POST['cuentacon']) : null;
+									echo "<script> document.getElementById('contad').value=" . count((array) $_POST['codinard']) . "; </script>";
 								}
 								$valorto = 0;
 								if ($_POST['agregadet'] == '1') {
@@ -2484,7 +2520,7 @@ date_default_timezone_set("America/Bogota");
 										$numart = 0;
 										$posicion = -1;
 										//VALIDA1: SUMA ARTICULOS
-										for ($x = 0; $x < count($_POST['codinard']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 											if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['centrocosto'][$x] == $_POST['dcc'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 												$posicion = $x;
 												$numart += $_POST['cantidadd'][$x];
@@ -2521,13 +2557,13 @@ date_default_timezone_set("America/Bogota");
 										echo "<script>
 												document.getElementById('posAjuste').value='';
 												document.getElementById('agregadet').value='0';
-												document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+												document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 											</script>";
 									}
 								}
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									echo "
 										<tr class='$iter'>
 											<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
@@ -2557,7 +2593,7 @@ date_default_timezone_set("America/Bogota");
 									$iter = $iter2;
 									$iter2 = $aux;
 								}
-								$sumvalortotal = array_sum($_POST['valortotal1']);
+								$sumvalortotal = is_array($_POST['valortotal1']) ? array_sum($_POST['valortotal1']) : null;
 								echo "
 										<tr>
 											<td colspan='5'></td>
@@ -2712,19 +2748,19 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['agcuen'][$posi]);
 							unset($_POST['agncue'][$posi]);
 							unset($_POST['ccd'][$posi]);
-							$_POST['codunsd'] = array_values($_POST['codunsd']);
-							$_POST['codinard'] = array_values($_POST['codinard']);
-							$_POST['nomartd'] = array_values($_POST['nomartd']);
-							$_POST['reservad'] = array_values($_POST['reservad']);
-							$_POST['cantidadd'] = array_values($_POST['cantidadd']);
-							$_POST['undadd'] = array_values($_POST['undadd']);
-							$_POST['codbodd'] = array_values($_POST['codbodd']);
-							$_POST['bodegad'] = array_values($_POST['bodegad']);
-							$_POST['agcuen'] = array_values($_POST['agcuen']);
-							$_POST['agncue'] = array_values($_POST['agncue']);
-							$_POST['ccd'] = array_values($_POST['ccd']);
+							$_POST['codunsd'] = is_array($_POST['codunsd']) ? array_values($_POST['codunsd']) : null;
+							$_POST['codinard'] = is_array($_POST['codinard']) ? array_values($_POST['codinard']) : null;
+							$_POST['nomartd'] = is_array($_POST['nomartd']) ? array_values($_POST['nomartd']) : null;
+							$_POST['reservad'] = is_array($_POST['reservad']) ? array_values($_POST['reservad']) : null;
+							$_POST['cantidadd'] = is_array($_POST['cantidadd']) ? array_values($_POST['cantidadd']) : null;
+							$_POST['undadd'] = is_array($_POST['undadd']) ? array_values($_POST['undadd']) : null;
+							$_POST['codbodd'] = is_array($_POST['codbodd']) ? array_values($_POST['codbodd']) : null;
+							$_POST['bodegad'] = is_array($_POST['bodegad']) ? array_values($_POST['bodegad']) : null;
+							$_POST['agcuen'] = is_array($_POST['agcuen']) ? array_values($_POST['agcuen']) : null;
+							$_POST['agncue'] = is_array($_POST['agncue']) ? array_values($_POST['agncue']) : null;
+							$_POST['ccd'] = is_array($_POST['ccd']) ? array_values($_POST['ccd']) : null;
 							echo "<script>
-								document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+								document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 							</script>";
 						}
 						if ($_POST['agregadet'] == '1') {
@@ -2754,7 +2790,7 @@ date_default_timezone_set("America/Bogota");
 								//FIN DISPONIBILIDAD
 								if ($supbod < 1) {
 									//VALIDA1: QUE NO SUPERE LAS CANTIDAD REGISTRADAS EN LA ENTRADA
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										if ($_POST['codart'] == $_POST['codinard'][$x]) {
 											$f = almconsulta_factorarticulo($_POST['codigoarticulo'], $_POST['undadd'][$x]);
 											$numart += ($_POST['cantidadd'][$x] / $f);
@@ -2762,7 +2798,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									$numart += ($_POST['cbodegasalida'] / $fact);
 									//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										if (($_POST['codigoarticulo'] == $_POST['codinard'][$x]) && ($_POST['bodega'] == $_POST['codbodd'][$x])) {
 											$posicion = $x;
 											$totalart = $_POST['cantidadd'][$x];
@@ -2796,7 +2832,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									echo "<script>
 										document.getElementById('agregadet').value='0';
-										document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+										document.getElementById('contad').value=" . count((array) $_POST['codinard']) . ";
 										document.getElementById('cbodegasalida').value='0';
 										document.getElementById('cuentaContable').value='';
 										document.getElementById('docum').value='';
@@ -2825,7 +2861,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$valtotf = 0;
 						$totalcab = 0;
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 							$valtotf = str_replace('.', '', $_POST['cantidadd'][$x]);
 							$totalcab += $valtotf;
 							//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
@@ -2985,7 +3021,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 								echo "
 										<tr class='$iter'>
 											<td style='width:10%'>
@@ -3114,7 +3150,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$total =  0;
 						$saldobod = 0;
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 							if ($_POST['codart'] == $_POST['codinard'][$x] && $_POST['codbod'] == $_POST['codbodd'][$x]) {
 								$saldobod += ($_POST['cantidadd'][$x]);
 							}
@@ -3216,23 +3252,23 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['codboddcc'][$posi]);
 							unset($_POST['cuentacon'][$posi]);
 							unset($_POST['cuentacre'][$posi]);
-							$_POST['codunsd2'] = array_values($_POST['codunsd2']);
-							$_POST['codinard2'] = array_values($_POST['codinard2']);
-							$_POST['nomartd2'] = array_values($_POST['nomartd2']);
-							$_POST['cantidadd2'] = array_values($_POST['cantidadd2']);
-							$_POST['unidadd2'] = array_values($_POST['unidadd2']);
-							$_POST['codcc'] = array_values($_POST['codcc']);
-							$_POST['ccd'] = array_values($_POST['ccd']);
-							$_POST['codcc2'] = array_values($_POST['codcc2']);
-							$_POST['ccd2'] = array_values($_POST['ccd2']);
-							$_POST['valore2'] = array_values($_POST['valore2']);
-							$_POST['valortotal2'] = array_values($_POST['valortotal2']);
-							$_POST['codboddcc'] = array_values($_POST['codboddcc']);
-							$_POST['cuentacon'] = array_values($_POST['cuentacon']);
-							$_POST['cuentacre'] = array_values($_POST['cuentacre']);
+							$_POST['codunsd2'] = is_array($_POST['codunsd2']) ? array_values($_POST['codunsd2']) : null;
+							$_POST['codinard2'] = is_array($_POST['codinard2']) ? array_values($_POST['codinard2']) : null;
+							$_POST['nomartd2'] = is_array($_POST['nomartd2']) ? array_values($_POST['nomartd2']) : null;
+							$_POST['cantidadd2'] = is_array($_POST['cantidadd2']) ? array_values($_POST['cantidadd2']) : null;
+							$_POST['unidadd2'] = is_array($_POST['unidadd2']) ? array_values($_POST['unidadd2']) : null;
+							$_POST['codcc'] = is_array($_POST['codcc']) ? array_values($_POST['codcc']) : null;
+							$_POST['ccd'] = is_array($_POST['ccd']) ? array_values($_POST['ccd']) : null;
+							$_POST['codcc2'] = is_array($_POST['codcc2']) ? array_values($_POST['codcc2']) : null;
+							$_POST['ccd2'] = is_array($_POST['ccd2']) ? array_values($_POST['ccd2']) : null;
+							$_POST['valore2'] = is_array($_POST['valore2']) ? array_values($_POST['valore2']) : null;
+							$_POST['valortotal2'] = is_array($_POST['valortotal2']) ? array_values($_POST['valortotal2']) : null;
+							$_POST['codboddcc'] = is_array($_POST['codboddcc']) ? array_values($_POST['codboddcc']) : null;
+							$_POST['cuentacon'] = is_array($_POST['cuentacon']) ? array_values($_POST['cuentacon']) : null;
+							$_POST['cuentacre'] = is_array($_POST['cuentacre']) ? array_values($_POST['cuentacre']) : null;
 							echo "
 								<script>
-									document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+									document.getElementById('contadcc').value=" . count((array) $_POST['codinard2']) . ";
 								</script>";
 						}
 						if ($_POST['agregadet2'] == '1') {
@@ -3240,7 +3276,7 @@ date_default_timezone_set("America/Bogota");
 							$numart = 0;
 							$posicion = -1;
 							//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-							for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codinard2']); $x++) {
 								if (($_POST['articulo'] == $_POST['codinard2'][$x]) && ($_POST['centrocostonu'] == $_POST['codcc2'][$x])) {
 									$posicion = $x;
 								}
@@ -3273,14 +3309,14 @@ date_default_timezone_set("America/Bogota");
 							}
 							echo "<script>
 									document.getElementById('agregadet2').value='0';
-									document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+									document.getElementById('contadcc').value=" . count((array) $_POST['codinard2']) . ";
 								</script>";
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$total2 = 0;
 						$saldocc = 0;
-						for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard2']); $x++) {
 							if ($_POST['articulo'] == $_POST['codinard2'][$x] && $_POST['centrocosto'] == $_POST['codcc'][$x]) {
 								$saldocc += ($_POST['cantidadd2'][$x]);
 							}
@@ -3413,7 +3449,7 @@ date_default_timezone_set("America/Bogota");
 							case 1: {
 									$valtotf = 0;
 									$totalcab = 0;
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										$valtotf = str_replace('.', '', $_POST['cantidadd'][$x]);
 										$totalcab += $valtotf;
 										//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
@@ -3532,7 +3568,7 @@ date_default_timezone_set("America/Bogota");
 								break;
 							case 5: {
 									$totalcab = $varcontable1 = $varcontable2 = $varcontable3 = $varinventario1 = 0;
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo = '" . $_POST['dcuentas'][$x] . "' and conceptoscontables_det.modulo = 3 and conceptoscontables_det.tipo = 'C' AND conceptoscontables_det.cuenta != '' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial = (SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['dcc'][$x] . "' AND T3.modulo = '3' AND T3.debito = 'S' AND T3.estado = 'S' AND T3.fechainicial <= '$fechaf') LIMIT 1";
 										$res = mysqli_query($linkbd, $sql);
 										$conceptoscont = mysqli_fetch_row($res);
@@ -3568,7 +3604,7 @@ date_default_timezone_set("America/Bogota");
 								{
 									$valtotf = 0;
 									$totalcab = 0;
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 										$valtotf = str_replace('.', '', $_POST['cantidadd'][$x]);
 										$totalcab += $valtotf;
 										//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
@@ -3672,7 +3708,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//**** crear el detalle del concepto para salida devoluciones
-					if (count($_POST['devolved']) > 0) {
+					if (count((array) $_POST['devolved']) > 0) {
 						for ($x = 0; $x < $_POST['contad']; $x++) {
 							$sqlr = "insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '" . $_POST['codunsd'][$x] . "', '" . $_POST['codinard'][$x] . "', '" . $_POST['cantidadd'][$x] . "', '" . $_POST['unidadd'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['codbodd'][$x] . "')";
 							$res = mysqli_query($linkbd, $sqlr);
@@ -3695,7 +3731,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//**** crear el detalle del concepto para salida traslados
-					if (count($_POST['traslad']) > 0) {
+					if (count((array) $_POST['traslad']) > 0) {
 						for ($x = 0; $x < $_POST['contad']; $x++) {
 							$sqlr = "insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '" . $_POST['codunsd'][$x] . "', '" . $_POST['codinard'][$x] . "', '" . $_POST['cantidadd'][$x] . "', '" . $_POST['unidadd'][$x] . "', '" . $_POST['tipomov'] . "','" . $_POST['codbodd'][$x] . "')";
 							$res = mysqli_query($linkbd, $sqlr);
@@ -3718,7 +3754,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//**** crear el detalle del concepto para salida deterioro o baja
-					if (count($_POST['bajad']) > 0) {
+					if (count((array) $_POST['bajad']) > 0) {
 						for ($x = 0; $x < $_POST['contad']; $x++) {
 							$sqlr = "insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '" . $_POST['codunsd'][$x] . "', '" . $_POST['codinard'][$x] . "', '" . $_POST['cantidadd'][$x] . "', '" . $_POST['unidadd'][$x] . "', '" . $_POST['tipomov'] . "', '" . $_POST['codbodd'][$x] . "')";
 							$res = mysql_query($linkbd, $sqlr);

@@ -168,7 +168,7 @@
     $con=0;
     $yy = $pdf -> GetY();
     $pdf->SetY($yy-3);
-    for($y=0;$y<count($_POST['valores']);$y++)
+    for($y=0;$y<count((array) $_POST['valores']);$y++)
 	{
         if ($con%2==0){
             $pdf->SetFillColor(255,255,255);

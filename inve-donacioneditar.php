@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agcodi']);
+				$contx = count((array) $_POST['agcodi']);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr = "INSERT INTO almdonaciones_det (codigodonacion,codarticulo,unidad,cantidad) VALUES ('$_POST[codigo]', '" . $_POST['agcodi'][$x] . "','" . $_POST['aguni'][$x] . "','" . $_POST['agnbod'][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {

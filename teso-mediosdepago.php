@@ -133,7 +133,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			if (!$_POST['oculto']) {
 				$fec = date("d/m/Y");
 				$_POST['fecha'] = $fec;

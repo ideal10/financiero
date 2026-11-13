@@ -79,7 +79,7 @@
         ->setCellValue('X2', 'CESANTÍAS ANUAL')
         ->setCellValue('Y2', 'INTERESES SOBRE CESANTÍAS ANUAL');
     
-    $totallista = count($_POST['nom01']);
+    $totallista = count((array) $_POST['nom01']);
     $i=3;
     for($x=0; $x < $totallista;$x++){
 		$objPHPExcel->setActiveSheetIndex(0)

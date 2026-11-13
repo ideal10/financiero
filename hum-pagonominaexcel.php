@@ -44,7 +44,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 $objPHPExcel->getActiveSheet()->getStyle("A2:E2")->applyFromArray($borders);
 $i=3;
 $sumauno=$sumados=0;
-for ($x=0;$x<count($_POST['drcuentas']);$x++)
+for ($x=0;$x<count((array) $_POST['drcuentas']);$x++)
 {		
 	$filbor="A".$i.":E".$i;
 	$objPHPExcel-> getActiveSheet ()
@@ -101,7 +101,7 @@ $objPHPExcel->getActiveSheet()
 	
 $objPHPExcel->getActiveSheet()->getStyle("A2:H2")->applyFromArray($borders);
 $i=3;
-for ($x=0;$x<count($_POST['tdet']);$x++)
+for ($x=0;$x<count((array) $_POST['tdet']);$x++)
 {		
 	if($_POST['pagodetalle'][$x]=="P"){$estapago="PAGO";}
 	else{$estapago="ACTIVO";}

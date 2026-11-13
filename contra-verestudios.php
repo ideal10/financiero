@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
-		for ($x = 0; $x < count($_POST['nomarchivosest']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['nomarchivosest']); $x++) {
 			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivosest'][$x];
 			echo "
 					<input type='hidden' name='nomarchivosest[]' value='" . $_POST['nomarchivosest'][$x] . "'/>
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
                                             </tr>";
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
-		for ($x = 0; $x < count($_POST['nomarchivossec']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['nomarchivossec']); $x++) {
 			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivossec'][$x];
 			echo "
                                     <input type='hidden' name='nomarchivossec[]' value='" . $_POST['nomarchivossec'][$x] . "'/>

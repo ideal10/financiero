@@ -231,7 +231,7 @@ ini_set('max_execution_time', 3600);
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables, No se pudo ejecutar la petici�n');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 						$niddet = selconsecutivo('contexoformatos_det', 'iddet');
 						$sqlr = "INSERT INTO contexoformatos_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "','S')";
 						if (!mysqli_query($linkbd, $sqlr)) {
@@ -240,7 +240,7 @@ ini_set('max_execution_time', 3600);
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 						}
 					} //***** fin del for	
-					if (count($_POST['dcodigo']) == 0) {
+					if (count((array) $_POST['dcodigo']) == 0) {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 					}
 				}

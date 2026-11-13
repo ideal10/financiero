@@ -177,7 +177,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	?>
 	<?php
@@ -454,16 +454,16 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					unset($_POST['dcuentasact'][$posi]);
 					unset($_POST['dncuentasact'][$posi]);
 					unset($_POST['dccs'][$posi]);
-					$_POST['dcuentasdeb'] = array_values($_POST['dcuentasdeb']);
-					$_POST['dncuentasdeb'] = array_values($_POST['dncuentasdeb']);
-					$_POST['dcuentascred'] = array_values($_POST['dcuentascred']);
-					$_POST['dncuentascred'] = array_values($_POST['dncuentascred']);
-					$_POST['dcuentasper'] = array_values($_POST['dcuentasper']);
-					$_POST['dncuentasper'] = array_values($_POST['dncuentasper']);
-					$_POST['dcuentasact'] = array_values($_POST['dcuentasact']);
-					$_POST['dncuentasact'] = array_values($_POST['dncuentasact']);
+					$_POST['dcuentasdeb'] = is_array($_POST['dcuentasdeb']) ? array_values($_POST['dcuentasdeb']) : null;
+					$_POST['dncuentasdeb'] = is_array($_POST['dncuentasdeb']) ? array_values($_POST['dncuentasdeb']) : null;
+					$_POST['dcuentascred'] = is_array($_POST['dcuentascred']) ? array_values($_POST['dcuentascred']) : null;
+					$_POST['dncuentascred'] = is_array($_POST['dncuentascred']) ? array_values($_POST['dncuentascred']) : null;
+					$_POST['dcuentasper'] = is_array($_POST['dcuentasper']) ? array_values($_POST['dcuentasper']) : null;
+					$_POST['dncuentasper'] = is_array($_POST['dncuentasper']) ? array_values($_POST['dncuentasper']) : null;
+					$_POST['dcuentasact'] = is_array($_POST['dcuentasact']) ? array_values($_POST['dcuentasact']) : null;
+					$_POST['dncuentasact'] = is_array($_POST['dncuentasact']) ? array_values($_POST['dncuentasact']) : null;
 
-					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
@@ -488,7 +488,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentasdeb']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentasdeb']); $x++) {
 					echo "<tr><td class='saludo2'  ><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='1'></td><td class='saludo2'><input name='dcuentasdeb[]' value='" . $_POST['dcuentasdeb'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasdeb[]' value='" . $_POST['dncuentasdeb'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentascred[]' value='" . $_POST['dcuentascred'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentascred[]' value='" . $_POST['dncuentascred'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasact[]' value='" . $_POST['dcuentasact'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasact[]' value='" . $_POST['dncuentasact'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasper[]' value='" . $_POST['dcuentasper'][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasper[]' value='" . $_POST['dncuentasper'][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 				}
 				?>
@@ -511,7 +511,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito La Clasificacion <img src='imagenes\confirm.png' ></center></td></tr></table>";
 			$sqlr = "delete from acticlasificacion_det where codigo='$_POST[numero]'";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST['dccs']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dccs']); $x++) {
 				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST['dcuentasdeb'][$x] . "','" . $_POST['dcuentascred'][$x] . "', '" . $_POST['dcuentasact'][$x] . "', '" . $_POST['dcuentasper'][$x] . "','" . $_POST['dccs'][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);
 			}

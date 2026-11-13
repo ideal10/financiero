@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 				FROM contrasolicitudproyecto 
 				WHERE codigo = $_POST[autoincre]";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res ? mysqli_fetch_row($res) : null;
 
 			$sqlCab = "SELECT nombre, descripcion, id FROM ccpproyectospresupuesto WHERE codigo = '$row[0]' AND vigencia = '$row[1]'";
 			$rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlProyectoProductos = "SELECT sector, programa, subprograma, producto, indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $rowCab[2]";
 			$resProyectoProductos = mysqli_query($linkbd, $sqlProyectoProductos);
-			while ($rowProyectosProductos = mysqli_fetch_row($resProyectoProductos)) {
+			while ($resProyectoProductos && ($rowProyectosProductos = mysqli_fetch_row($resProyectoProductos))) {
 
 				$_POST['fuentes'][] = $rowProyectosProductos[0];
 				$_POST['ccs'][] = $rowProyectosProductos[1];
@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sql = "SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($res && ($row = mysqli_fetch_row($res))) {
 										if ($_POST['solproyecod'] == $row[0]) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - " . substr($row[3], 0, 90) . "...</option>";
 											$_POST['codigo'] = $row[2];
@@ -469,7 +469,7 @@ date_default_timezone_set("America/Bogota");
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
 
-					for ($x = 0; $x < count($_POST['sectores']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['sectores']); $x++) {
 
 						$sector = $_POST['sectores'][$x];
 						$programa = $_POST['programas'][$x];
@@ -556,10 +556,10 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['rutarchivos'][$posi]);
 						unset($_POST['tamarchivos'][$posi]);
 						unset($_POST['patharchivos'][$posi]);
-						$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-						$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-						$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-						$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+						$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+						$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+						$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+						$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 						$_POST['eliminarc'] = '';
 					}
 					if ($_POST['agregadet3'] == '1') {
@@ -582,7 +582,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $_POST['nomarchivos'] != null && $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $_POST['nomarchivos'] != null && $x < count((array) $_POST['nomarchivos']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
@@ -651,7 +651,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sql = "SELECT codsolicitud FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res ? mysqli_fetch_row($res) : null;
 			$soli = $row[0];
 			$aporconvenio = limpiarnum($_POST['aporconv']);
 			$apormunicipio = limpiarnum($_POST['apormuni']);

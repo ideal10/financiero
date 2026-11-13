@@ -553,18 +553,18 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dnper'][$posi]);
 			unset($_POST['dret'][$posi]);
 			unset($_POST['dnret'][$posi]);
-			$_POST['dfecha'] = array_values($_POST['dfecha']);
-			$_POST['dcc'] = array_values($_POST['dcc']);
-			$_POST['dtipo'] = array_values($_POST['dtipo']);
-			$_POST['dactivos'] = array_values($_POST['dactivos']);
-			$_POST['dactiva'] = array_values($_POST['dactiva']);
-			$_POST['dnactiva'] = array_values($_POST['dnactiva']);
-			$_POST['drecup'] = array_values($_POST['drecup']);
-			$_POST['dnrecup'] = array_values($_POST['dnrecup']);
-			$_POST['dper'] = array_values($_POST['dper']);
-			$_POST['dnper'] = array_values($_POST['dnper']);
-			$_POST['dret'] = array_values($_POST['dret']);
-			$_POST['dnret'] = array_values($_POST['dnret']);
+			$_POST['dfecha'] = is_array($_POST['dfecha']) ? array_values($_POST['dfecha']) : null;
+			$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+			$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+			$_POST['dactivos'] = is_array($_POST['dactivos']) ? array_values($_POST['dactivos']) : null;
+			$_POST['dactiva'] = is_array($_POST['dactiva']) ? array_values($_POST['dactiva']) : null;
+			$_POST['dnactiva'] = is_array($_POST['dnactiva']) ? array_values($_POST['dnactiva']) : null;
+			$_POST['drecup'] = is_array($_POST['drecup']) ? array_values($_POST['drecup']) : null;
+			$_POST['dnrecup'] = is_array($_POST['dnrecup']) ? array_values($_POST['dnrecup']) : null;
+			$_POST['dper'] = is_array($_POST['dper']) ? array_values($_POST['dper']) : null;
+			$_POST['dnper'] = is_array($_POST['dnper']) ? array_values($_POST['dnper']) : null;
+			$_POST['dret'] = is_array($_POST['dret']) ? array_values($_POST['dret']) : null;
+			$_POST['dnret'] = is_array($_POST['dnret']) ? array_values($_POST['dnret']) : null;
 		}
 		if ($_POST['agregadet'] == '1') {
 			$_POST['dfecha'][] = $_POST['fecha1'];
@@ -617,7 +617,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcc']); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -668,7 +668,7 @@ date_default_timezone_set("America/Bogota");
 						$veccc = explode("|@@@|", $_POST[veccc]);
 						$vecfecha1 = explode("|@@@|", $_POST[vecfecha1]);
 						$vecfecha2 = explode("|@@@|", $_POST[vecfecha2]);*/
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcc']); $x++) {
 					$nfecha = cambiar_fecha($_POST['dfecha'][$x]);
 					$sqlr11 = "INSERT INTO acti_activos_det (id_cab,fechainicial,cuenta_activo,cuenta_perdida,cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos,estado,tipo) VALUES ('" . $_POST['codigo'] . "','" . $nfecha . "','" . $_POST['dactiva'][$x] . "','" . $_POST['dper'][$x] . "','" . $_POST['drecup'][$x] . "','" . $_POST['dret'][$x] . "','" . $_POST['dactivos'][$x] . "','" . $_POST['dcc'][$x] . "','S','" . $_POST['dtipo'][$x] . "')";
 					/*

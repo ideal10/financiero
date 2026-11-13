@@ -611,8 +611,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$posi = $_POST['elimina'];
 						unset($_POST['dcuentas'][$posi]);
 						unset($_POST['dncuentas'][$posi]);
-						$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+						$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+						$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
 					}
 
 					if ($_POST['agregadet'] == '1') {
