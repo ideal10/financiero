@@ -23,7 +23,7 @@
 				$rs  = $row[1];
 			}
 			//Parte Izquierda
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image(App\Storage\Branding::logoPath(),  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -120,7 +120,7 @@
                     $this->SetFont('helvetica','',6);
                     $this->SetFillColor(255,255,255);
                     $this->cell(70,15,'','LRTB',0,'C',1);
-                    $this->Image('imagenes/Firma_Fabian.png', 70, 255, 70, 10, 'PNG');
+                    $this->Image(App\Storage\Branding::path('imagenes/Firma_Fabian.png'), 70, 255, 70, 10, 'PNG');
 
                 /* }else{
                     $this->setY(240);

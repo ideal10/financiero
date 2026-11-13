@@ -686,10 +686,10 @@ date_default_timezone_set("America/Bogota");
 				//echo $_POST[import];
 				if ($_POST['import'] == 1) {
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
-						$archivo = $_FILES['archivotexto']['name'];
-						$archivoF = "$archivo";
+						$archivo = App\Storage::temporaryCopy(fopen($_FILES['archivotexto']['tmp_name'], 'rb'), $_FILES['archivotexto']['name']);
+						$archivoF = $archivo;
 
-						if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
+						if (is_file($archivoF)) {
 							$subio = 1;
 						}
 					}

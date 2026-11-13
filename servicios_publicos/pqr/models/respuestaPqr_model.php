@@ -67,9 +67,7 @@
         public function insertImages(string $tmp, string $type, int $consecutivo) {
             $id = searchConsec("srv_respuesta_pqr_anexos", "id");
             $name = "anexoRespuesta".$id.".".$type;
-            $url_temp = $tmp;
-            $destino = '../../../informacion/proyectos/temp/'.$name;
-            $request = move_uploaded_file($url_temp, $destino);
+            $request = App\Storage::attempt(fn () => App\Storage::uploads()->storeUpload(['name' => $name, 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK], 'informacion/proyectos/temp', $name, overwrite: true));
 
             if ($request) {
                 $sql = "INSERT INTO srv_respuesta_pqr_anexos (respuesta_id, name) VALUES (?, ?)";
@@ -116,7 +114,7 @@
             $data = $this->select_all($sql);
 
             foreach ($data as $i => $d) {
-                $data[$i]["url"] = "informacion/proyectos/temp/".$d["nameImage"];
+                $data[$i]["url"] = App\Storage::uploads()->url("informacion/proyectos/temp/".basename((string) $d["nameImage"]));
             }
             
             return $data;

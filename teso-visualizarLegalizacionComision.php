@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
                                     <tr tr v-for="(item,index) in listadoAnexos" :key="index">
                                         <td class="text-center">{{item.nombre_documento}}</td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-primary btn-sm m-0" @click="descargarAnexo(item.anexo)">Descargar</button>
+                                            <button type="button" class="btn btn-primary btn-sm m-0" @click="descargarAnexo(item.anexo_url)">Descargar</button>
                                         </td>
                                     </tr>
                                 </tbody>

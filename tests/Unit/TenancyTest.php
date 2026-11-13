@@ -8,6 +8,7 @@ use App\Tenancy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use RuntimeException;
 
 /**
@@ -59,6 +60,84 @@ final class TenancyTest extends TestCase
         $this->expectExceptionMessage('TENANCY_ENABLED must be true or false, got: enabled');
 
         Tenancy::isEnabled();
+    }
+
+    #[RunInSeparateProcess]
+    public function test_an_unbound_session_is_bound_to_the_current_tenant(): void
+    {
+        self::startTenantRequest('01JBCD2V8Q4R7S9T1W3X5Y7Z9A');
+        $_SESSION['idusuario'] = '7';
+
+        Tenancy::guardSession();
+
+        $this->assertSame(['idusuario' => '7', 'tenant_id' => '01JBCD2V8Q4R7S9T1W3X5Y7Z9A'], $_SESSION);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_session_of_the_same_tenant_is_kept(): void
+    {
+        self::startTenantRequest('01JBCD2V8Q4R7S9T1W3X5Y7Z9A');
+        $_SESSION = ['tenant_id' => '01JBCD2V8Q4R7S9T1W3X5Y7Z9A', 'idusuario' => '7'];
+        $id = session_id();
+
+        Tenancy::guardSession();
+
+        $this->assertSame('7', $_SESSION['idusuario']);
+        $this->assertSame($id, session_id());
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_session_from_another_tenant_is_emptied_and_renewed(): void
+    {
+        self::startTenantRequest('01JBCD2V8Q4R7S9T1W3X5Y7Z9A');
+        $_SESSION = ['tenant_id' => '01JBCD2V8Q4R7S9T1W3X5Y7Z9B', 'idusuario' => '7', 'login' => true];
+        $id = session_id();
+
+        Tenancy::guardSession();
+
+        $this->assertSame(['tenant_id' => '01JBCD2V8Q4R7S9T1W3X5Y7Z9A'], $_SESSION);
+        $this->assertNotSame($id, session_id());
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_session_is_left_alone_with_tenancy_off(): void
+    {
+        self::unsetTenancyEnabled();
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        self::startSession();
+        $_SESSION = ['tenant_id' => 'other', 'idusuario' => '7'];
+
+        Tenancy::guardSession();
+
+        $this->assertSame(['tenant_id' => 'other', 'idusuario' => '7'], $_SESSION);
+    }
+
+    /**
+     * Tenancy on, a request host, an active session, and $tenantId as the
+     * already-resolved current tenant (no central DB needed).
+     */
+    private static function startTenantRequest(string $tenantId): void
+    {
+        putenv('TENANCY_ENABLED=true');
+        $_SERVER['HTTP_HOST'] = 'demo.example.com';
+        (new ReflectionProperty(Tenancy::class, 'current'))->setValue(null, [
+            'id' => $tenantId,
+            'legacy_domain_code' => null,
+            'base' => 'demo',
+            'host' => 'localhost',
+            'port' => '3306',
+            'user' => 'demo',
+            'password' => '',
+        ]);
+        self::startSession();
+    }
+
+    private static function startSession(): void
+    {
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        session_save_path(sys_get_temp_dir());
+        session_start();
     }
 
     /**

@@ -16,7 +16,7 @@
 				$rs  = $row[1];
 			}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');

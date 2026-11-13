@@ -21,7 +21,7 @@
 				$this->Image('imagenes/anulado.jpg',60,75,100,100);
 			}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',12,12,46,27);
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),12,12,46,27);
 			$this->SetFont('Times','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );

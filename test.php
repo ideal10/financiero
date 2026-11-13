@@ -2,6 +2,7 @@
 <!doctype html>
 <?php
 session_start();
+require __DIR__.'/vendor/autoload.php';
 ?>
 <html>
 <head>
@@ -15,14 +16,19 @@ if($_GET['cc']!="")
 		$_SESSION['otro']=$_GET['cc'];
 	}
 $nombref=$_SESSION['otro'];
-			  $filename = "fotos/$nombref.jpg";
-  			  $filename2 = "equivida-hc/fotos/$nombref.jpg";
+			  $filename = "fotos/$nombref.jpg"; // @storage-path
+  			  $filename2 = "equivida-hc/fotos/" . basename((string) $nombref) . ".jpg"; // @storage-path not-storage: another app's folder (equivida-hc), not this tenant's files
+			  try {
+				  $fotoUrl = App\Storage::uploads()->url($filename);
+			  } catch (App\Storage\StorageException) {
+				  $fotoUrl = '';
+			  }
 		 ?>
  //variablejs=document.getElementById('nfoto').value;
  	  webcam.upload();
 	<?php 
 	  $jpeg_data = file_get_contents('php://input');
-	  $result = file_put_contents($filename,$jpeg_data );
+	  $result = App\Storage::attempt(fn () => App\Storage::uploads()->put($filename, $jpeg_data));
 	  $result2 = file_put_contents($filename2,$jpeg_data );	  
 	?>
 	  document.getElementById('btnGrabar').style.display = '';
@@ -33,7 +39,7 @@ $nombref=$_SESSION['otro'];
 			    }
 				function retardo()
 				{
-					opener.document.fotosn.src ='<?php echo $filename; ?>'
+					opener.document.fotosn.src = <?php echo json_encode($fotoUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
 						      window.close() ;
 					}
 

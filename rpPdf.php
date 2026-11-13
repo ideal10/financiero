@@ -5,16 +5,8 @@
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	session_start();
-    $codigo_dominio = $_SESSION['codigo_dominio'];
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-        $firma_digital = "imagenes/";
-	}
+    $logo1 = App\Storage\Branding::logoPath();
     $GLOBALS['logo1'] = $logo1;
-    $GLOBALS['firmas'] = $firma_digital;
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 

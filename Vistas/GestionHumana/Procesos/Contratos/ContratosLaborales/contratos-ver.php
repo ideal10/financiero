@@ -507,7 +507,7 @@
             <button type="button" @click="exportData()" class="btn btn-primary text-center">Descargar contrato</button>
             <div class="form-control w-50">
                 <label class="form-label">Contrato firmado:</label>
-                <a target="_blank" :href="txtRutaAnexo != ''? 'informacion/proyectos/temp/'+txtRutaAnexo : '#'" class="mb-3 fw-bolder" :class="[txtRutaAnexo !='' ? 'text-success' : 'text-danger']" >
+                <a target="_blank" :href="txtRutaAnexo != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+txtRutaAnexo) : '#'" class="mb-3 fw-bolder" :class="[txtRutaAnexo !='' ? 'text-success' : 'text-danger']" >
                     {{ txtRutaAnexo != "" ? "Ver archivo actual" : "No hay archivo"}}
                 </a>
                 <input type="file" @change="uploadFile(this)" accept="application/pdf">

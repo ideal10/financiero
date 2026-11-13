@@ -39,6 +39,7 @@ var app = new Vue({
         }
     },
     methods: {
+        storageUrl: (...args) => window.storageUrl(...args),
         save: async function(){
             let strFile = this.strFile;
             let file ="";

@@ -310,9 +310,8 @@ date_default_timezone_set("America/Bogota");
 									if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 										$archivo = $_FILES['archivotexto']['name'];
 										echo "<div>ARCHIVO:   " . $archivo . "</div>";
-										$archivoF = "./archivos/$archivo";
-										if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
-											$plantilla = file_get_contents($archivoF);
+										$plantilla = file_get_contents($_FILES['archivotexto']['tmp_name']);
+										if ($plantilla !== false) {
 											// Agregamos los escapes necesarios  
 											$plantilla = addslashes($plantilla);
 											$plantilla = str_replace('\r', '\\r', $plantilla);
@@ -325,13 +324,8 @@ date_default_timezone_set("America/Bogota");
 											}
 											$nombre_def = "nuevo.DOC";
 											$nomnuevo = "nuevoplantilla";
-											//eval('$rtf = <<<EOF_RTF'.$plantilla.'EOF_RTF;');
-											eval('$rtf = <<<EOF_RTF
-' . $plantilla . '
-EOF_RTF;
-');
 											echo "<div>Se copiO ARCHIVO:   " . $nombre_def . "</div>";
-											file_put_contents("$nomnuevo.rtf", $plantilla);
+											App\Storage::attempt(fn () => App\Storage::uploads()->put("archivos/$nomnuevo.rtf", $plantilla));
 										} else {
 											echo "<div>NO se copio ARCHIVO:   " . $_FILES['archivotexto']['name'] . "</div>";
 										}

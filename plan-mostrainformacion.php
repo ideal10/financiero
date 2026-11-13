@@ -158,8 +158,7 @@
             $res = mysqli_query($linkbd,$sqlr);
             $rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
             $titulos = strtoupper($rowEmp['titulos']);
-            $imagenes = $rowEmp['imgnombre'] ? "informacion/imagenes/".$rowEmp['imgnombre'] : "";
-            $txtarchivo = "informacion/archivos/".$rowEmp['texnombre'];
+            $imagenes = $rowEmp['imgnombre'] ? htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $rowEmp['imgnombre']))) : "";
             $arcadjunto = $rowEmp['adjunto'] ?: "";
             $nombreLink = $rowEmp['link'];
 
@@ -178,17 +177,9 @@
             $sicaptura = 0;
 
             try {
-                $ar = fopen($txtarchivo, "r");
-                if (!$ar) {
-                    throw new Exception("");
-                }
-
-                while (!feof($ar)) {
-                    $linea = fgets($ar);
-                    $_POST['gradescr'] .= str_replace('<br />', '', nl2br($linea));
-                }
-                fclose($ar);
-            } catch (Exception) {
+                $texto = App\Storage::uploads()->get("informacion/archivos/".basename((string) $rowEmp['texnombre']));
+                $_POST['gradescr'] .= str_replace('<br />', '', nl2br($texto));
+            } catch (App\Storage\StorageException) {
                 $_POST['gradescr'] = "No se pudo abrir el archivo";
             }
         ?>
@@ -215,7 +206,7 @@
                         <p>Link: <a href="<?php echo $nombreLink; ?>" target="_blank">Revisar aquí</a></p>
                     <?php endif; ?>
                     <?php if($arcadjunto): ?>
-                        <p>Archivo Adjunto: <a href="informacion/adjuntos/<?php echo $arcadjunto; ?>" download><?php echo $arcadjunto; ?> <img src="imagenes/descargar.png"></a></p>
+                        <p>Archivo Adjunto: <a href="<?php echo htmlspecialchars(App\Storage::uploads()->url("informacion/adjuntos/" . basename($arcadjunto), download: true)); ?>" download><?php echo $arcadjunto; ?> <img src="imagenes/descargar.png"></a></p>
                     <?php endif; ?>
                 </div>
             </div>

@@ -110,19 +110,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 
 	?>
 </head>
@@ -175,14 +162,8 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == "") {
 			$_POST['estado'] = 1;
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			$usersave = basename((string) $_SESSION['cedulausu']);
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 			echo "<script>document.getElementById('dirimag').value='imagenes/usuario_on.png';</script>";
 		}
 		?>
@@ -488,18 +469,19 @@ date_default_timezone_set("America/Bogota");
 			echo "<script>document.getElementById('treliminar').checked=true;</script>";
 		}
 		if (is_uploaded_file($_FILES['adnimagen']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen']['name'];
 			$tipo = $_FILES['adnimagen']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen']['tmp_name'], $destino)) {
+			try {
+				$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen'], "informacion/temp/us$usersave/", overwrite: true);
+				$archivo = basename($destino);
+				$destino = App\Storage::uploads()->url($destino);
 				echo "
 						<script>
-							document.getElementById('nimagen').value='" . $_FILES['adnimagen']['name'] . "';
+							document.getElementById('nimagen').value='$archivo';
 							document.getElementById('dirimag').value='$destino';
 							document.getElementById('dirimag').scr='$destino';
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -512,8 +494,8 @@ date_default_timezone_set("America/Bogota");
 				$extci = explode('.', $_POST['nimagen']);
 				$adnombre = "foto$codigo." . $extci[1];
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/$_POST[nimagen]";
-				copy($temarchivo, "informacion/fotos_usuarios/$adnombre");
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']); // @storage-path
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy($temarchivo, "informacion/fotos_usuarios/$adnombre"));
 			}
 			$sqlr = "INSERT INTO usuarios (id_usu,nom_usu,cc_usu,usu_usu,pass_usu,est_usu,id_rol,foto_usu) values('$codigo', '$_POST[nombre]','$_POST[cc]','$_POST[usuario]','$_POST[contras]',1,$_POST[rol],'$adnombre')";
 			if (!mysqli_query($linkbd, $sqlr)) {

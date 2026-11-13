@@ -136,6 +136,7 @@ var app = new Vue({
         }
     },
     methods: {
+        storageUrl: (...args) => window.storageUrl(...args),
         getData: async function(){
             this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Contratos/ContratosLaborales/ContratosLaborales/initialData");

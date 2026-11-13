@@ -15,7 +15,7 @@ if (@$_POST['oculto'] == "") {
 	$sqlarc = "SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='D' AND idayuda='" . $_POST['codid'] . "'";
 	$resarc = mysqli_query($linkbd, $sqlarc);
 	$rowarc = $resarc instanceof \mysqli_result ? mysqli_fetch_row($resarc) : null;
-	$_POST['archidoc'] = "informacion/ayudas/fijo/" . $rowarc[0];
+	$_POST['archidoc'] = App\Storage::uploads()->url("informacion/ayudas/fijo/" . basename((string) $rowarc[0]));
 }
 ?>
 <!DOCTYPE>
@@ -30,9 +30,9 @@ if (@$_POST['oculto'] == "") {
 
 <body>
 	<input type="hidden" name="codid" id="codid" value="<?php echo $_POST['codid']; ?>" />
-	<input type="hidden" name="archidoc" id="archidoc" value="<?php echo $_POST['archidoc']; ?>" />
+	<input type="hidden" name="archidoc" id="archidoc" value="<?php echo htmlspecialchars($_POST['archidoc']); ?>" />
 	<input type="hidden" name="oculto" id="oculto" value="1" />
-	<embed src="<?php echo $_POST['archidoc']; ?>" type="application/pdf" width="100%" height="100%" />
+	<embed src="<?php echo htmlspecialchars($_POST['archidoc']); ?>" type="application/pdf" width="100%" height="100%" />
 	<script type='text/javascript'>
 		document.oncontextmenu = function() {
 			return false

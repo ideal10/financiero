@@ -214,18 +214,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/protocolos_eticos/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -361,13 +349,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		//*****************************************************************
 		if ($_POST['ocumlg'] == "") {
-			$rutaad = "informacion/protocolos_eticos/temp/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/protocolos_eticos/temp"));
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
 				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {
@@ -928,11 +910,15 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		//archivos
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			$rutaad = "informacion/protocolos_eticos/temp/";
+			$rutaad = "informacion/protocolos_eticos/temp/"; // @storage-path
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
 		?><script>
-				document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+				document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 			</script><?php
-						copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 					}
 					//********guardar
 					if ($_POST['oculto'] == "1") {
@@ -978,7 +964,7 @@ date_default_timezone_set("America/Bogota");
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciprotocoloseticos(id,idclase,fechaprotocolo,descripcion,adjunto,estado) VALUES ('$numidml','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S')";
 									mysqli_query($linkbd, $sqlmlg);
-									copy("informacion/protocolos_eticos/temp/" . $_POST['maradj'][$x], ("informacion/protocolos_eticos/" . $_POST['maradj'][$x]));
+									App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/protocolos_eticos/temp/" . basename($_POST['maradj'][$x]), "informacion/protocolos_eticos/" . basename($_POST['maradj'][$x])));
 									$clamensaje = "Se Guardo con exito los Documentos para Protocolos Eticos";
 								}
 								break;

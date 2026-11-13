@@ -365,7 +365,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			<!-- <td colspan="3" class="cinta">
 					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo2022.php'" class="mgbt">
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('info-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
-					<img src="imagenes/csv.png" title="cs" onclick="cargarcsv('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
+					<img src="imagenes/csv.png" title="cs" onclick="cargarcsv('<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv", download: true)); ?>')">
 
 					<img src="imagenes/contraloria.png" onclick="cargararchivo()" title="Archivo Contraloria" class="mgbt1">
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
@@ -386,7 +386,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
 			</svg>
 		</button>
-		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="cargarcsv('<?php echo  "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>')">
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onclick="cargarcsv('<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv", download: true)); ?>')">
 			<span>Exportar csv</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z" />
@@ -504,16 +504,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				//PROGRAMACION DE INGRESOS
 				case 1: {
 						$numid = $c = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
-						$Descriptor1 = fopen($namearch, "w+");
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
-						$Descriptor2 = fopen($namearch2, "w+");
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
-						$Descriptor3 = fopen($namearch3, "w+");
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
-						$Descriptor4 = fopen($namearch4, "w+");
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
-						$Descriptor5 = fopen($namearch5, "w+");
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
+						$Descriptor1 = fopen('php://temp', 'w+');
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
+						$Descriptor2 = fopen('php://temp', 'w+');
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
+						$Descriptor3 = fopen('php://temp', 'w+');
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
+						$Descriptor4 = fopen('php://temp', 'w+');
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
+						$Descriptor5 = fopen('php://temp', 'w+');
 
 						unset($nomsector);
 
@@ -891,10 +891,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						echo "
 								</table>
 							";
+						App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 						fclose($Descriptor1);
+						App\Storage::uploads()->writeStream($namearch2, $Descriptor2);
 						fclose($Descriptor2);
+						App\Storage::uploads()->writeStream($namearch3, $Descriptor3);
 						fclose($Descriptor3);
+						App\Storage::uploads()->writeStream($namearch4, $Descriptor4);
 						fclose($Descriptor4);
+						App\Storage::uploads()->writeStream($namearch5, $Descriptor5);
 						fclose($Descriptor5);
 						echo "<script>document.getElementById('progreso').style.display='none';</script>";
 					}
@@ -903,16 +908,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				case 2: {
 						unset($numerocuenta, $nombrecuenta, $varcpc, $varnorma1, $varnorma2, $varnorma3, $varnorma4, $valdestiesp, $varfuentes, $vartercerochip, $varpolpublicas, $valrecactualscf, $valrecactualccf, $valrecanteriorscf, $valrecanteriorccf, $valtotalcuenta, $tablasinfo, $varfuentes2, $detsectorial, $sec_presupuestal);
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
-						$Descriptor1 = fopen($namearch, "w+");
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
-						$Descriptor2 = fopen($namearch2, "w+");
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
-						$Descriptor3 = fopen($namearch3, "w+");
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
-						$Descriptor4 = fopen($namearch4, "w+");
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
-						$Descriptor5 = fopen($namearch5, "w+");
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
+						$Descriptor1 = fopen('php://temp', 'w+');
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
+						$Descriptor2 = fopen('php://temp', 'w+');
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
+						$Descriptor3 = fopen('php://temp', 'w+');
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
+						$Descriptor4 = fopen('php://temp', 'w+');
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
+						$Descriptor5 = fopen('php://temp', 'w+');
 
 						if ($_POST['tipoentidad'] == 'RS') {
 
@@ -3242,10 +3247,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						echo "
 								</table>
 							";
+						App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 						fclose($Descriptor1);
+						App\Storage::uploads()->writeStream($namearch2, $Descriptor2);
 						fclose($Descriptor2);
+						App\Storage::uploads()->writeStream($namearch3, $Descriptor3);
 						fclose($Descriptor3);
+						App\Storage::uploads()->writeStream($namearch4, $Descriptor4);
 						fclose($Descriptor4);
+						App\Storage::uploads()->writeStream($namearch5, $Descriptor5);
 						fclose($Descriptor5);
 						echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
@@ -3255,16 +3265,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				case 3: {
 						unset($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $sector, $programatico, $bpin, $apropiaini, $apropiadef, $registroinfo, $numerocuentaaux, $sectorial);
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
-						$Descriptor1 = fopen($namearch, "w+");
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
-						$Descriptor2 = fopen($namearch2, "w+");
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
-						$Descriptor3 = fopen($namearch3, "w+");
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
-						$Descriptor4 = fopen($namearch4, "w+");
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
-						$Descriptor5 = fopen($namearch5, "w+");
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
+						$Descriptor1 = fopen('php://temp', 'w+');
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
+						$Descriptor2 = fopen('php://temp', 'w+');
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
+						$Descriptor3 = fopen('php://temp', 'w+');
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
+						$Descriptor4 = fopen('php://temp', 'w+');
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
+						$Descriptor5 = fopen('php://temp', 'w+');
 						if ($_POST['tipoentidad'] == 'RS') {
 							echo "
 									<table class='inicio' align='center'>
@@ -4317,10 +4327,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						echo "
 								</table>
 							";
+						App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 						fclose($Descriptor1);
+						App\Storage::uploads()->writeStream($namearch2, $Descriptor2);
 						fclose($Descriptor2);
+						App\Storage::uploads()->writeStream($namearch3, $Descriptor3);
 						fclose($Descriptor3);
+						App\Storage::uploads()->writeStream($namearch4, $Descriptor4);
 						fclose($Descriptor4);
+						App\Storage::uploads()->writeStream($namearch5, $Descriptor5);
 						fclose($Descriptor5);
 						echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
@@ -4331,16 +4346,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						unset($detsectorial);
 						$numerocuenta = $nombrecuenta = $secpresupuestal = $vigenciagasto = $programatico = $varbpin = $varcpc = $varfuentes = $situaciondondos = $politicapublica = $terceroschip = $compromisos = $obligaciones = $pagos = $tablasinfo = $varfuentes2 = $varcpc2 = $programatico2 = $numero_rp = '';
 						$numid = $c = $idtemporal = 0;
-						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
-						$Descriptor1 = fopen($namearch, "w+");
-						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt";
-						$Descriptor2 = fopen($namearch2, "w+");
-						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt";
-						$Descriptor3 = fopen($namearch3, "w+");
-						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt";
-						$Descriptor4 = fopen($namearch4, "w+");
-						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt";
-						$Descriptor5 = fopen($namearch5, "w+");
+						$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; // @storage-path
+						$Descriptor1 = fopen('php://temp', 'w+');
+						$namearch2 = "archivos/" . $informes[$_POST['reporte']] . ".txt"; // @storage-path
+						$Descriptor2 = fopen('php://temp', 'w+');
+						$namearch3 = "archivos/" . $informes[$_POST['reporte']] . "b.txt"; // @storage-path
+						$Descriptor3 = fopen('php://temp', 'w+');
+						$namearch4 = "archivos/" . $informes[$_POST['reporte']] . "_AESGPRI.txt"; // @storage-path
+						$Descriptor4 = fopen('php://temp', 'w+');
+						$namearch5 = "archivos/" . $informes[$_POST['reporte']] . "c.txt"; // @storage-path
+						$Descriptor5 = fopen('php://temp', 'w+');
 						if ($_POST['tipoentidad'] == 'RS') {
 							echo "
 									<table class='inicio' align='center'>
@@ -5629,10 +5644,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						echo "
 								</table>
 							";
+						App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 						fclose($Descriptor1);
+						App\Storage::uploads()->writeStream($namearch2, $Descriptor2);
 						fclose($Descriptor2);
+						App\Storage::uploads()->writeStream($namearch3, $Descriptor3);
 						fclose($Descriptor3);
+						App\Storage::uploads()->writeStream($namearch4, $Descriptor4);
 						fclose($Descriptor4);
+						App\Storage::uploads()->writeStream($namearch5, $Descriptor5);
 						fclose($Descriptor5);
 						echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";

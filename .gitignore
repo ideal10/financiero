@@ -34,3 +34,6 @@ zzz.php
 logs/
 .phpunit.cache/
 .fixture.lock
+
+# Tenant file storage (App\Storage)
+/storage/
