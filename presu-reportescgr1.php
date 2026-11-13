@@ -250,12 +250,12 @@ date_default_timezone_set("America/Bogota");
 						$numeroCuenta = $cuentas[$key]['numCuenta'];
 						$nombreCuenta = $cuentas[$key]['nomCuenta'];
 						$fuenteCuenta = $cuentas[$key]['fuenCuenta'];
-						$presupuestoInicial = number_format($cuentas[$key]['presuInicial'], 2, ",", ".");
-						$adicion = number_format($cuentas[$key]['adicion'], 2, ",", ".");
-						$reduccion = number_format($cuentas[$key]['reduccion'], 2, ",", ".");
-						$presupuestoDefinitivo = number_format($cuentas[$key]['presuDefinitivo'], 2, ",", ".");
-						$ingresos = number_format($cuentas[$key]['ingreso'], 2, ",", ".");
-						$superavit = number_format($cuentas[$key]['superavit'], 2, ",", ".");
+						$presupuestoInicial = number_format((float) ($cuentas[$key]['presuInicial'] ?? 0), 2, ",", ".");
+						$adicion = number_format((float) ($cuentas[$key]['adicion'] ?? 0), 2, ",", ".");
+						$reduccion = number_format((float) ($cuentas[$key]['reduccion'] ?? 0), 2, ",", ".");
+						$presupuestoDefinitivo = number_format((float) ($cuentas[$key]['presuDefinitivo'] ?? 0), 2, ",", ".");
+						$ingresos = number_format((float) ($cuentas[$key]['ingreso'] ?? 0), 2, ",", ".");
+						$superavit = number_format((float) ($cuentas[$key]['superavit'] ?? 0), 2, ",", ".");
 
 						$tipo = $cuentas[$key]['tipo'];
 						$tasa = $cuentas[$key]['tasa'];
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 				</div>";
 					echo "<div class='subpantallac5' style='height:20%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>";
 					echo "<table class='inicio' align='center' id='valores' >
-							<tr><td style='width: 6%'><img src='imagenes/sumatoria.png' style='width: 20px; height: 20px' /></td><td>Presupueso Inicial</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuInicial) . "</td><td>Adiciones</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totAdiciones) . "</td><td>Superavit</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totSuperavit) . "</td><td>Reducciones</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totReducciones) . "</td><td>Presupuesto Definitivo</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuDefinitivo) . "</td><td>Ingresos</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totIngresos) . "</td></tr>
+							<tr><td style='width: 6%'><img src='imagenes/sumatoria.png' style='width: 20px; height: 20px' /></td><td>Presupueso Inicial</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuInicial ?? 0)) . "</td><td>Adiciones</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totAdiciones ?? 0)) . "</td><td>Superavit</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totSuperavit ?? 0)) . "</td><td>Reducciones</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totReducciones ?? 0)) . "</td><td>Presupuesto Definitivo</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuDefinitivo ?? 0)) . "</td><td>Ingresos</td><td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totIngresos ?? 0)) . "</td></tr>
 							</table>";
 					echo "</div>";
 

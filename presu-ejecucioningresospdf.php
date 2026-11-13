@@ -125,11 +125,11 @@ EOD;
 		$pdf->cell(25,$altura,$_POST['codcuenta'][$x],0,0,'L',1);
 		$pdf->MultiCell(105,$altura,$nombrett,0,'L',true,0,'','',true,0,false,true,0,'T',false);
 		$pdf->cell(5,$altura,$_POST['fuente'][$x],0,0,'C',1);
-		$pdf->cell(25,$altura,number_format($ptoinic,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['padcuenta'][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['predcuenta'][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($ptopdef,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['vtotcuenta'][$x],2,',','.'),0,0,'R',1);
+		$pdf->cell(25,$altura,number_format((float) ($ptoinic ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['padcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['predcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($ptopdef ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['vtotcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
 		$pdf->Cell(10,$altura,number_format(ROUND(($_POST['vtotcuenta'][$x]/$_POST['pdefcuenta'][$x])*100,2),2),0,1,'R',1);
 		$con=$con+1;
 	}

@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 			$vsal = generaSaldo($_POST['cuenta'], $vigenciai, $vigusu);
 			//echo '------------->'.$vsal.'<br>';
 			$_POST['saldo'] = round($vsal, 2);
-			$_POST['calculado'] = "$" . number_format(generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
+			$_POST['calculado'] = "$" . number_format((float) generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
 			$ind = substr($_POST['cuenta'], 0, 1);
 			//$reg=substr($_POST[cuenta],0,1);					  	
 			$criterio = "and (pptocuentas.vigencia=" . $vigusu . " or  pptocuentas.vigenciaf=$vigusu) ";
@@ -684,7 +684,7 @@ date_default_timezone_set("America/Bogota");
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
                             <td>" . $_POST['dnmetas'][$x] . "</td>
-						<td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+						<td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 					$aux = $co;
@@ -701,7 +701,7 @@ date_default_timezone_set("America/Bogota");
 					<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
                     <tr class='$iter' style='text-align:right;'>
                         <td colspan='4'>Total:</td>
-                        <td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                        <td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                     </tr>
                     <tr class='titulos2'>
 						<td>Son:</td>

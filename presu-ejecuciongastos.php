@@ -602,17 +602,17 @@ date_default_timezone_set("America/Bogota");
 									<td id='1' style='width: 5%'>$numeroCuenta</td>
 									<td id='2' style='width: 20%'>$nombreCuenta</td>
 									<td id='3' style='width: 20%'>$fuenteCuenta</td>
-									<td id='4' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-									<td id='5' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-									<td id='6' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-									<td id='7' style='width: 4.5%'>" . number_format($credito, 2, ",", ".") . "</td>
-									<td id='8' style='width: 4.5%'>" . number_format($contracredito, 2, ",", ".") . "</td>
-									<td id='9' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-									<td id='10' style='width: 4.5%'>" . number_format($cdp, 2, ",", ".") . "</td>
-									<td id='11' style='width: 4.5%'>" . number_format($rp, 2, ",", ".") . "</td>
-									<td id='12' style='width: 4.5%'>" . number_format($cxp, 2, ",", ".") . "</td>
-									<td id='13' style='width: 4.5%'>" . number_format($egreso, 2, ",", ".") . "</td>
-									<td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>
+									<td id='4' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+									<td id='5' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+									<td id='6' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+									<td id='7' style='width: 4.5%'>" . number_format((float) ($credito ?? 0), 2, ",", ".") . "</td>
+									<td id='8' style='width: 4.5%'>" . number_format((float) ($contracredito ?? 0), 2, ",", ".") . "</td>
+									<td id='9' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+									<td id='10' style='width: 4.5%'>" . number_format((float) ($cdp ?? 0), 2, ",", ".") . "</td>
+									<td id='11' style='width: 4.5%'>" . number_format((float) ($rp ?? 0), 2, ",", ".") . "</td>
+									<td id='12' style='width: 4.5%'>" . number_format((float) ($cxp ?? 0), 2, ",", ".") . "</td>
+									<td id='13' style='width: 4.5%'>" . number_format((float) ($egreso ?? 0), 2, ",", ".") . "</td>
+									<td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>
 								</tr>";
 					} else {
 						echo "
@@ -620,17 +620,17 @@ date_default_timezone_set("America/Bogota");
 									<td id='1' style='width: 5%'>$numeroCuenta</td>
 									<td id='2' style='width: 20%'>$nombreCuenta</td>
 									<td id='3' style='width: 20%'>$fuenteCuenta</td>
-									<td id='4' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-									<td id='5' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-									<td id='6' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-									<td id='7' style='width: 4.5%'>" . number_format($credito, 2, ",", ".") . "</td>
-									<td id='8' style='width: 4.5%'>" . number_format($contracredito, 2, ",", ".") . "</td>
-									<td id='9' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-									<td id='10' style='width: 4.5%'>" . number_format($cdp, 2, ",", ".") . "</td>
-									<td id='11' style='width: 4.5%'>" . number_format($rp, 2, ",", ".") . "</td>
-									<td id='12' style='width: 4.5%'>" . number_format($cxp, 2, ",", ".") . "</td>
-									<td id='13' style='width: 4.5%'>" . number_format($egreso, 2, ",", ".") . "</td>
-									<td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>
+									<td id='4' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+									<td id='5' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+									<td id='6' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+									<td id='7' style='width: 4.5%'>" . number_format((float) ($credito ?? 0), 2, ",", ".") . "</td>
+									<td id='8' style='width: 4.5%'>" . number_format((float) ($contracredito ?? 0), 2, ",", ".") . "</td>
+									<td id='9' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+									<td id='10' style='width: 4.5%'>" . number_format((float) ($cdp ?? 0), 2, ",", ".") . "</td>
+									<td id='11' style='width: 4.5%'>" . number_format((float) ($rp ?? 0), 2, ",", ".") . "</td>
+									<td id='12' style='width: 4.5%'>" . number_format((float) ($cxp ?? 0), 2, ",", ".") . "</td>
+									<td id='13' style='width: 4.5%'>" . number_format((float) ($egreso ?? 0), 2, ",", ".") . "</td>
+									<td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>
 								</tr>";
 					}
 					$inserta = "INSERT INTO pptoejecucionpresu_gastos(cuenta,nombre,pptoinicial,adicion,reduccion,credito, contracredito, pptodefinitivo,cdp,rp,cxp,egreso,saldo_dispo,unidad,vigencia) VALUES ('$numeroCuenta','$nombreCuenta','$presupuestoInicial', '$adicion','$reduccion','$credito','$contracredito','$presupuestoDefinitivo','$cdp','$rp','$cxp','$egreso', '$saldo','central','$_POST[vigencia]')";
@@ -668,29 +668,29 @@ date_default_timezone_set("America/Bogota");
 						<table class='inicio' align='center' id='valores' >
 							<tr>
 								<td class='saludo1'>Presupueso Inicial</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuInicial) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuInicial ?? 0)) . "</td>
 								<td class='saludo1'>Adiciones</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totAdiciones) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totAdiciones ?? 0)) . "</td>
 								<td class='saludo1'>Reducciones</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totReducciones) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totReducciones ?? 0)) . "</td>
 								<td class='saludo1'>Creditos</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCreditos) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCreditos ?? 0)) . "</td>
 								<td class='saludo1' colspan='4'>Contracreditos</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totContraCreditos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totContraCreditos ?? 0)) . "</td>
 							</tr>
 							<tr>
 								<td class='saludo1'>Presupueso Definitivo</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuDefinitivo) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuDefinitivo ?? 0)) . "</td>
 								<td class='saludo1'>CDP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCdp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCdp ?? 0)) . "</td>
 								<td class='saludo1'>RP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totRp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totRp ?? 0)) . "</td>
 								<td class='saludo1'>CXP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCxp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCxp ?? 0)) . "</td>
 								<td class='saludo1'>Egresos</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totEgresos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totEgresos ?? 0)) . "</td>
 								<td class='saludo1' colspan='2'>Saldo</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totSaldos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totSaldos ?? 0)) . "</td>
 							</tr>
 						</table>
 					</div>

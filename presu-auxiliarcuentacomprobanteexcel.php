@@ -78,11 +78,11 @@
 		$sumarp+=$row2[1];
 		$sumaop+=$row3[1];
 		$sumap+=$row4[1];	
-		printf($ft,''.$_POST['fecrec'][$x], $_POST['tiporec'][$x], $_POST['com'][$x], $_POST['mov'][$x], $_POST['rec'][$x], $_POST['detalle'][$x], '$'.number_format($_POST['debito'][$x],2), '$'.number_format($_POST['credito'][$x],2));	
+		printf($ft,''.$_POST['fecrec'][$x], $_POST['tiporec'][$x], $_POST['com'][$x], $_POST['mov'][$x], $_POST['rec'][$x], $_POST['detalle'][$x], '$'.number_format((float) ($_POST['debito'][$x] ?? 0),2), '$'.number_format((float) ($_POST['credito'][$x] ?? 0),2));	
 	}
 	echo "<tr>
 			<td colspan='6' style='color:#000000; font-weight:bold;background-color:#9DF'>TOTAL</td>
-			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST['totaldebito'][0],2)."</td>
-			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format($_POST['totalcredito'][0],2)."</td>
+			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format((float) ($_POST['totaldebito'][0] ?? 0),2)."</td>
+			<td style='color:#000000; font-weight:bold;background-color:#9DF;'>$".number_format((float) ($_POST['totalcredito'][0] ?? 0),2)."</td>
 		</tr>";  
 ?>

@@ -583,10 +583,10 @@ date_default_timezone_set("America/Bogota");
 											<td style='width:6%;text-align:center;'>" . $_POST['recaudocc'][$k] . "</td>
 											<td style='width:6%;text-align:center;'>" . $_POST['fechacc'][$k] . "</td>
 											<td style='width:51%;'>" . $_POST['conceptocc'][$k] . "</td>
-											<td style='text-align:right;width:10%;'>$" . number_format($_POST['valtotaltescc'][$k], 2, ',', '.') . "</td>
+											<td style='text-align:right;width:10%;'>$" . number_format((float) ($_POST['valtotaltescc'][$k] ?? 0), 2, ',', '.') . "</td>
 											<td style='width:4%;text-align:center;'>" . $_POST['estado2cc'][$k] . "</td>
-											<td style='text-align:right;width:10%;'>$" . number_format($_POST['valtotalcontcc'][$k], 2, ',', '.') . "</td>
-											<td  style='text-align:right;' >$" . number_format($_POST['diferenciacc'][$k], 2, ',', '.') . "</td>
+											<td style='text-align:right;width:10%;'>$" . number_format((float) ($_POST['valtotalcontcc'][$k] ?? 0), 2, ',', '.') . "</td>
+											<td  style='text-align:right;' >$" . number_format((float) ($_POST['diferenciacc'][$k] ?? 0), 2, ',', '.') . "</td>
 										</tr>";
 						$aux = $iter;
 						$iter = $iter2;

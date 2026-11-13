@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 				<td>$row[17]</td>
 				<td>$row[2]</td>
 				<td>$row[15] $ntercero</td>
-				<td>" . number_format($row[8], 2) . "</td>
+				<td>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 				<td >$row[4]</td><td >" . $tipos[$row[10] - 1] . "</td>
 				<td style='text-align:center;'>$estadosemaforo</td>";
 				echo "<td style='text-align:center;'>

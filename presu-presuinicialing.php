@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['vigencia'] = $row[4];
 								$_POST['valorac'] = $row[$tv];
 								$_POST['valorac2'] = $row[$tv];
-								$_POST['valorac'] = number_format($_POST['valorac'], 2, '.', ',');
+								$_POST['valorac'] = number_format((float) ($_POST['valorac'] ?? 0), 2, '.', ',');
 								//******subrutina para cargar el detalle del acuerdo de adiciones
 								if ($_POST['chacuerdo'] == '2') {
 									$sqlr2 = "select *from pptoadiciones where id_acuerdo='$i'";
@@ -423,10 +423,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuentagas2'] = $cuentagas;
 					$_POST['cuentaing2'] = $cuentaing;
 					$diferencia = $cuentaing - $cuentagas;
-					$total = number_format($total, 2, ",", "");
-					$_POST['diferencia'] = number_format($diferencia, 2, ".", ",");
-					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
-					$_POST['cuentaing'] = number_format($cuentaing, 2, ".", ",");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
+					$_POST['diferencia'] = number_format((float) ($diferencia ?? 0), 2, ".", ",");
+					$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
+					$_POST['cuentaing'] = number_format((float) ($cuentaing ?? 0), 2, ".", ",");
 				}
 				echo "<tr><td >Diferencia:</td><td colspan='1'><input id='diferencia' name='diferencia' value='$_POST[diferencia]' readonly></td><td class='saludo1'><input name='cuentaing' id='cuentaing' value='$_POST[cuentaing]' readonly><input name='cuentaing2' id='cuentaing2' value='$_POST[cuentaing2]' type='hidden'></td><td class='saludo1'><input id='cuentagas' name='cuentagas' value='$_POST[cuentagas]' readonly><input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'></td></tr>";
 				?>

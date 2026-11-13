@@ -363,7 +363,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$totrec = $vitot + $vsitu;
 					if (!empty($codigo) && !($presuini == 0 && $predef == 0 && $vitot == 0) && $codigo != '-1') {
-						echo "<tr class='$iter'><td >$codigo</td><td >" . number_format($presuini, 2, ",", ".") . "</td><td >" . number_format($predef, 2, ",", ".") . "</td><td >" . number_format($vitot, 2, ",", ".") . "</td><td>" . number_format($vsitu, 2, ",", ".") . "</td><td >" . number_format($totrec, 2, ",", ".") . "</td><td >" . strtolower($destino) . "</td><td >$ndoc</td><td >0</td><td >$valdest</td></tr>";
+						echo "<tr class='$iter'><td >$codigo</td><td >" . number_format((float) ($presuini ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($predef ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($vitot ?? 0), 2, ",", ".") . "</td><td>" . number_format((float) ($vsitu ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($totrec ?? 0), 2, ",", ".") . "</td><td >" . strtolower($destino) . "</td><td >$ndoc</td><td >0</td><td >$valdest</td></tr>";
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;

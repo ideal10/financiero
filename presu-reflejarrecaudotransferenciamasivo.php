@@ -301,9 +301,9 @@ date_default_timezone_set("America/Bogota");
 			echo "<tr class='$iter' style='text-transform:uppercase;background-color:yellow; ' >
 						<td style='width:7%;' id='1'>" . $_POST['recaudocc'][$k] . "</td>
 						<td style='width:32%;' id='2'>" . $_POST['conceptocc'][$k] . "</td>
-						<td style='text-align:right;width:3%;' id='3'>$" . number_format($_POST['valtotaltescc'][$k], 2, ',', '.') . "</td>
-						<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format($_POST['valtotalcontcc'][$k], 2, ',', '.') . "</td>
-						<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format($_POST['diferenciacc'][$k], 2, ',', '.') . "</td></tr>";
+						<td style='text-align:right;width:3%;' id='3'>$" . number_format((float) ($_POST['valtotaltescc'][$k] ?? 0), 2, ',', '.') . "</td>
+						<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format((float) ($_POST['valtotalcontcc'][$k] ?? 0), 2, ',', '.') . "</td>
+						<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format((float) ($_POST['diferenciacc'][$k] ?? 0), 2, ',', '.') . "</td></tr>";
 			$aux = $iter;
 			$iter = $iter2;
 			$iter2 = $aux;

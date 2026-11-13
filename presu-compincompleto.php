@@ -177,10 +177,10 @@ date_default_timezone_set("America/Bogota");
 									<td style='width: 3%;' align='center'>$row[1]</td>
 									<td style='width: 6%;' align='center'>$row[2]</td>
 									<td >$row[3]</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row[4], 2) . "</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row[5], 2) . "</td>
-									<td style='width: 10%;$enRojo' align='right'>$" . number_format($row3[0], 2) . "</td>
-									<td style='width: 10%;$enRojo' align='right'>$" . number_format($row3[1], 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td style='width: 10%;$enRojo' align='right'>$" . number_format((float) ($row3[0] ?? 0), 2) . "</td>
+									<td style='width: 10%;$enRojo' align='right'>$" . number_format((float) ($row3[1] ?? 0), 2) . "</td>
 								</tr>";
 						$aux = $co;
 						$co = $co2;
@@ -194,10 +194,10 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr>
 								<td class='titulos2' colspan='4' align='center'>TOTAL</td>
-								<td class='titulos2' align='right'>$" . number_format($total_debito_det, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_credito_det, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_debito_cab, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_credito_cab, 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_debito_det ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_credito_det ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_debito_cab ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_credito_cab ?? 0), 2) . "</td>
 							</tr>";
 				echo "
 						</table>";
