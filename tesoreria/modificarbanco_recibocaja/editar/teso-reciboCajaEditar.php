@@ -106,7 +106,7 @@
                     "nombre"=>$this->selectTercero($tercero)
                 ];
                 $request['tipo_texto'] = $tipos[$request['tipo']-1];
-                $request['valor'] = '$'.number_format($request['valor'],0,",",".");
+                $request['valor'] = '$'.number_format((float) ($request['valor'] ?? 0),0,",",".");
                 $request['detalle'] = $this->selectReciboDetalle(
                     [
                         "tipo"=>$request['tipo'],
@@ -194,7 +194,7 @@
                 for ($i=0; $i < $total; $i++) {
                     $valor = $request[$i]['valor'];
                     $valor = $tipo == 2 ? $valor/$request[$i]['cuotas'] : $valor;
-                    $request[$i]['valor'] = "$".number_format($valor,0,",",".");
+                    $request[$i]['valor'] = "$".number_format((float) ($valor ?? 0),0,",",".");
                 }
             }
             return $request;

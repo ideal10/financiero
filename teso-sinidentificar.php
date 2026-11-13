@@ -519,7 +519,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 								<td style='width:2%;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;

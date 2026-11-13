@@ -332,7 +332,7 @@
                 $pdf->MultiCell(20,$alturas,$rep['correo'],"LR",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,$alturas,$rep['telefono'],"LR",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->cell(20,$alturas,$rep['empleados'],'LR',0,'L',1);
-                $pdf->cell(20,$alturas,"$".number_format($rep['activos'],0),'LR',0,'L',1);
+                $pdf->cell(20,$alturas,"$".number_format((float) ($rep['activos'] ?? 0),0),'LR',0,'L',1);
                 $pdf->cell(20,$alturas,$rep['fecha_apertura'],'LR',0,'L',1);
                 $pdf->ln();
             }

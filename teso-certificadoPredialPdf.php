@@ -176,7 +176,7 @@
         $descripcion.= " En consecuencia, el predio ubicado en la zona ".$tipo_predio." denominado ".$request['direccion'].";";
         $descripcion.=" código catastral ".$request['cedulacatastral']."; nombre de propietario ".$request['nombrepropietario'];
         $descripcion.=" con número de documento ".$request['documento']."; extensión de ".$request['ha']."ha, ".$request['met2']."m² y";
-        $descripcion.=" ".$request['areacon']."m²; avalúo catastrál de $".number_format($request['avaluo'],0,",",".").",";
+        $descripcion.=" ".$request['areacon']."m²; avalúo catastrál de $".number_format((float) ($request['avaluo'] ?? 0),0,",",".").",";
         $descripcion.= " no ha sido sujeto a pago de IMPUESTO DE VALORIZACIÓN en razón a que dicho impuesto no aplica en el municipio.";
 
         $arrMeses = [

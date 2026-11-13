@@ -197,7 +197,7 @@
 		$pdf->MultiCell(36,4,''.$row['docban'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(41,4,$row['ncuentaban'],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(64,4,$rowgb[1]."-".$row['gastoban']."-".$rowgb[0],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(28,4,'$'.number_format($row['valor'],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(28,4,'$'.number_format((float) ($row['valor'] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);

@@ -672,9 +672,9 @@ if ($_POST['oculto'] == '2') {
 									<input type='hidden' name='ddesvalores[]' value='$row[3]'/>
 									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td>$row2[2]</td>
-                                        <td style='text-align:right;'>$ " . number_format($row[7], 2) . "</td>
+                                        <td style='text-align:right;'>$ " . number_format((float) ($row[7] ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$row[2] %</td>
-										<td style='text-align:right;'>$ " . number_format($row[3], 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), 2) . "</td>
 									</tr>";
                             //echo "<td class='saludo2'><input name='ddesvalores[]' value='".$_POST[ddesvalores][$x]."' type='text' size='15'></td><td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
                             $totaldes = $totaldes + $row[3];
@@ -768,13 +768,13 @@ if ($_POST['oculto'] == '2') {
 													<input name='ncuenta[]' value='$nresult' type='text' size='55' readonly>
 												</td>
 												<td >
-													<input name='rvalor[]' value='" . number_format($rowd[3], 2) . "' type='text' size='10' readonly>
+													<input name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "' type='text' size='10' readonly>
 												</td>
 												</tr>";
                             $var1 = $rowd[3];
                             $var1 = $var1;
                             $cuentavar1 = $cuentavar1 + $var1;
-                            $_POST['varto'] = number_format($cuentavar1, 2, ".", ",");
+                            $_POST['varto'] = number_format((float) ($cuentavar1 ?? 0), 2, ".", ",");
                         }
                         echo "<tr class=$iter><td> </td></tr>";
                         echo "<tr >
@@ -908,10 +908,10 @@ if ($_POST['oculto'] == '2') {
 
 		 						<td >" . $_POST['drecursos'][$x] . "</td>
 								 <td>" . $_POST['dCPC'][$x] . "</td>
-		 						<td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$x], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+		 						<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 		 					</tr>";
                     $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                    $_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+                    $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                     $aux = $iter;
                     $iter = $iter2;
                     $iter2 = $aux;

@@ -193,7 +193,7 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valorecaudo'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float) ($_POST['valorecaudo'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
@@ -267,7 +267,7 @@
 		$pdf->Cell(46,4,''.$codigos[$x],'',0,'C',1);
 		$pdf->Cell(141,4,''.$nombres[$x],'',0,'L',1);
 		$pdf->Cell(46,4,''.$porcentajes[$x].'%','',0,'R',1);
-		$pdf->Cell(44,4,'$'.number_format($valores[$x],2),'',1,'R',1);
+		$pdf->Cell(44,4,'$'.number_format((float) ($valores[$x] ?? 0),2),'',1,'R',1);
 		$con=$con+1;
 	}
 

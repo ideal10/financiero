@@ -1268,7 +1268,7 @@ ini_set('max_execution_time', 100000);
 									$_POST['dimpuesto2'][] = $valoringreso[1];
 									$_POST['dinteres2'][] = $intereses[1];
 									$_POST['ddescuentos'][] = $tdescuentos;
-									$_POST['davaluos'][] = number_format($totalpagar, 2);
+									$_POST['davaluos'][] = number_format((float) ($totalpagar ?? 0), 2);
 									$_POST['dhavaluos'][] = $totalpagar;
 									$_POST['dias'][] = $diasd;
 									$_POST['dselvigencias'][] = $r[0];
@@ -1313,13 +1313,13 @@ ini_set('max_execution_time', 100000);
 									 <tr class='$iter'>
 										<td >" . $_POST['dvigencias'][$xx] . "</td>
 										<td >" . $_POST['dcodcatas'][$xx] . "</td>
-										<td >$ " . number_format($_POST['dpredial'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['dipredial'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['dimpuesto1'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['dinteres1'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['dimpuesto2'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['dinteres2'][$xx], 2) . "</td>
-										<td >$ " . number_format($_POST['ddescuentos'][$xx], 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dpredial'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dipredial'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dimpuesto1'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dinteres1'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dimpuesto2'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['dinteres2'][$xx] ?? 0), 2) . "</td>
+										<td >$ " . number_format((float) ($_POST['ddescuentos'][$xx] ?? 0), 2) . "</td>
 										<td >$ " . $_POST['davaluos'][$xx] . "</td>
 										<td >" . $_POST['dias'][$xx] . "</td>
 									</tr>";

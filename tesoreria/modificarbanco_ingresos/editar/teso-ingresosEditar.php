@@ -117,7 +117,7 @@
                     "nombre"=>$this->selectTercero($tercero)
                 ];
                 $request['tipo_texto'] = $tipos[$request['tipo']-1];
-                $request['valor'] = '$'.number_format($request['valor'],0,",",".");
+                $request['valor'] = '$'.number_format((float) ($request['valor'] ?? 0),0,",",".");
                 $request['detalle'] = $this->selectReciboDetalle($request['id_recibos']);
             }
             return $request;
@@ -167,7 +167,7 @@
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
-                    $request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
+                    $request[$i]['valor'] = "$".number_format((float) ($request[$i]['valor'] ?? 0),0,",",".");
                 }
             }
             return $request;

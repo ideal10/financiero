@@ -167,7 +167,7 @@
 		}	
 		$pdf->MultiCell(151,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->MultiCell(39,4,'$'.number_format($_POST['dvalores'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(39,4,'$'.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
 	$pdf->ln(2);

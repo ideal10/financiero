@@ -344,8 +344,8 @@ titlepag();
                         $_POST['ha'] = $row[8];
                         $_POST['mt2'] = $row[9];
                         $_POST['areac'] = $row[10];
-                        $_POST['avaluo'] = number_format($row[11], 2);
-                        $_POST['avaluo2'] = number_format($row[11], 2);
+                        $_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+                        $_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
                         $_POST['vavaluo'] = $row[11];
                         $_POST['tipop'] = $row[14];
                         if ($_POST['tipop'] == 'urbano') {
@@ -365,7 +365,7 @@ titlepag();
                         while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
                             $_POST['tasa'] = $row2[5];
                             $_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-                            $_POST['predial'] = number_format($_POST['predial'], 2);
+                            $_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
                         }
                     }
                     // echo "dc:".$_POST[dcuentas];
@@ -702,14 +702,14 @@ titlepag();
 			 <td class='saludo1'  style='width:12%;'>
 					<input type='text' name='ddescuentos[]' value='$tdescuentos'  style='width:100%;' readonly></td>
 			 <td class='saludo1'  style='width:12%;'>
-					<input name='davaluos[]' value='" . number_format($totalpagar, 2) . "' type='text'  readonly>
+					<input name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' type='text'  readonly>
 					<input name='dhavaluos[]' value='" . $totalpagar . "' type='hidden' ></td>
 			<td class='saludo1'  style='width:15%;'>
 					<input type='text' name='dias[]' value='$diasd' readonly></td>
 			<td class='saludo1'>
 					<input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
                             $_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
-                            $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                            $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                             //$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
                         }
 

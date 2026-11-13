@@ -165,7 +165,7 @@
 		$pdf->MultiCell(36,4,''.$_POST['dconsig'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(41,4,$_POST['dcbs'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(69,4,$_POST['dnbancos'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(28,4,'$'.number_format($_POST['dvalores'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(28,4,'$'.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
 	$pdf->ln(2);

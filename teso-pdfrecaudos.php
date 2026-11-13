@@ -191,7 +191,7 @@ while ($con<10){
     else {$pdf->SetFillColor(255,255,255); }
 	if ($_POST['dcoding'][$con]!='') {
         $pdf->Cell(156,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
-        $pdf->Cell(39,4,''.number_format($_POST['dvalores'][$con],2),0,0,'R',1);
+        $pdf->Cell(39,4,''.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),0,0,'R',1);
 	}else {
 		$pdf->Cell(156,4,'',0,0,'L',1);//descrip
 	    $pdf->Cell(39,4,'',0,0,'L',1);

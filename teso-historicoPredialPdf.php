@@ -212,16 +212,16 @@
                 $this->MultiCell($w[3],$alturas,$row['estado'] == "P" ? $row['recibo']['fecha'] : "-",0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[4],$alturas,$row['estado'] == "P" ? $row['recibo']['cuenta'] : "-",0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[5],$alturas,$row['vigliquidada'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[6],$alturas,'$'.number_format($row['avaluo'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[6],$alturas,'$'.number_format((float) ($row['avaluo'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[7],$alturas,$row['tasav'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[8],$alturas,'$'.number_format($row['predial'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[9],$alturas,'$'.number_format($row['intpredial'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[10],$alturas,'$'.number_format($row['bomberil'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[11],$alturas,'$'.number_format($row['intbomb'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[12],$alturas,'$'.number_format($row['medioambiente'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[13],$alturas,'$'.number_format($row['intmedioambiente'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[14],$alturas,'$'.number_format($row['descuentos'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[15],$alturas,'$'.number_format($row['totaliquidavig'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[8],$alturas,'$'.number_format((float) ($row['predial'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[9],$alturas,'$'.number_format((float) ($row['intpredial'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[10],$alturas,'$'.number_format((float) ($row['bomberil'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[11],$alturas,'$'.number_format((float) ($row['intbomb'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[12],$alturas,'$'.number_format((float) ($row['medioambiente'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[13],$alturas,'$'.number_format((float) ($row['intmedioambiente'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[14],$alturas,'$'.number_format((float) ($row['descuentos'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[15],$alturas,'$'.number_format((float) ($row['totaliquidavig'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[16],$alturas,$arrEstado[$row['estado']],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['total'];
                 $this->Ln();
@@ -347,7 +347,7 @@
 
         $pdf->MultiCell(40,4,$cabecera['tot'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(50,4,$cabecera['ord'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(50,4,"$".number_format($cabecera['avaluo'],0,",","."),"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,"$".number_format((float) ($cabecera['avaluo'] ?? 0),0,",","."),"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(50,4,$cabecera['vigencia'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,4,$cabecera['tipopredio'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(47,4,$cabecera['destino'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);

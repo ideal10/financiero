@@ -187,7 +187,7 @@ EOD;
 		if ($_POST['dcoding'][$con]!='')
 		{
 			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".$_POST['dncoding'][$con],0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(39,6,''.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 		}
 		else
 		{

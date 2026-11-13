@@ -75,7 +75,7 @@
 			
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0,'R');
 		}
 		public function Footer() 
 		{
@@ -204,11 +204,11 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float) ($_POST['valororden'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(141,4,'$'.number_format($_POST['retenciones'],2),'R',1,'L',1);
+	$pdf->cell(141,4,'$'.number_format((float) ($_POST['retenciones'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	
 	$pdf->SetFillColor(245,245,245);
@@ -216,7 +216,7 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(254,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -260,7 +260,7 @@
 		$pdf->Cell(31,4,''.$_POST['decuentas'][$x],'',0,'C',1);
         $pdf->Cell(165,4,''.$_POST['dencuentas'][$x],'',0,'L',1);
         $pdf->Cell(36,4,$_POST['deccs'][$x],'',0,'C',1);
-		$pdf->Cell(45,4,'$'.number_format($_POST['devalores'][$x],2),'0',1,'R',1);
+		$pdf->Cell(45,4,'$'.number_format((float) ($_POST['devalores'][$x] ?? 0),2),'0',1,'R',1);
 		$con=$con+1;
 	}
 

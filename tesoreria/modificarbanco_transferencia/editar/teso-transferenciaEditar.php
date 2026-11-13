@@ -102,7 +102,7 @@
                     "nombre"=>$this->selectTercero($request['tercero'])
                 ];
                 $request['detalle'] = $this->selectDatosDetalle($id);
-                $request['valor'] = '$'.number_format($request['valortotal'],0,",",".");
+                $request['valor'] = '$'.number_format((float) ($request['valortotal'] ?? 0),0,",",".");
             }
             return $request;
         }
@@ -151,7 +151,7 @@
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
-                    $request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
+                    $request[$i]['valor'] = "$".number_format((float) ($request[$i]['valor'] ?? 0),0,",",".");
                 }
             }
             return $request;

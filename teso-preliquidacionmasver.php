@@ -166,22 +166,22 @@
 		$interes=0;
 		$pdf->Cell(10,4,$row2[3],0,0,'C');
 		$pdf->Cell(15,4,mb_convert_encoding('PREDIAL', 'UTF-8', 'ISO-8859-1'),0,0,'L');
-		$pdf->Cell(23,4,number_format($row2[11],2,',','.'),0,0,'R');
+		$pdf->Cell(23,4,number_format((float) ($row2[11] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(2,4,'',0,0,'R');
 		$pdf->Cell(10,4,''.$row2[10].' xmil',0,0,'C');
-		$pdf->Cell(23,4,''.number_format($row2[12],2,',','.'),0,0,'R');
+		$pdf->Cell(23,4,''.number_format((float) ($row2[12] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(2,4,'',0,0,'R');
-		$pdf->Cell(15,4,''.number_format($interes,2,',','.'),0,0,'R');
+		$pdf->Cell(15,4,''.number_format((float) ($interes ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(1,4,'',0,0,'R');
-		$pdf->Cell(15,4,''.number_format($row2[14],2,',','.'),0,0,'R');
+		$pdf->Cell(15,4,''.number_format((float) ($row2[14] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(1,4,'',0,0,'R');
 		$pdf->Cell(15,4,''.number_format(0,2,',','.'),0,0,'R');
 		$pdf->Cell(1,4,'',0,0,'R');
-		$pdf->Cell(15,4,''.number_format($row2[13],2,',','.'),0,0,'R');
+		$pdf->Cell(15,4,''.number_format((float) ($row2[13] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(1,4,'',0,0,'R');
-		$pdf->Cell(15,4,''.number_format($row2[15],2,',','.'),0,0,'R');
+		$pdf->Cell(15,4,''.number_format((float) ($row2[15] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(1,4,'',0,0,'R');
-		$pdf->Cell(23,4,''.number_format($row2[17],2,',','.'),0,0,'R');
+		$pdf->Cell(23,4,''.number_format((float) ($row2[17] ?? 0),2,',','.'),0,0,'R');
 		$pdf->Cell(2,4,'',0,1,'R');
 		$pdf->RoundedRect(130, 129, 70, 15, 1.2, '1111', '');
 		$pdf->SetY(129.5);
@@ -197,7 +197,7 @@
 		$pdf->SetX(160);
 		$pdf->SetFont('dejavusans','',7);
 		$pdf->Cell(15,4,date('d-m-Y',strtotime($row1[3])),0,0,'C');
-		$pdf->Cell(25,4,number_format($row2[17],2,',','.'),0,0,'R');
+		$pdf->Cell(25,4,number_format((float) ($row2[17] ?? 0),2,',','.'),0,0,'R');
 		$pdf->SetY(132);
 		$pdf->SetX(135);
 		$pdf->SetFont('dejavusans','B',10);
@@ -245,7 +245,7 @@
 		$pdf->SetX(81);
 		$pdf->Cell(40,4,'HASTA',0,0,'C');
 		$pdf->Cell(40,4,date('d-m-Y',strtotime($row1[3])),0,0,'C');
-		$pdf->Cell(40,4,number_format($row2[17],2,',','.'),0,0,'C');
+		$pdf->Cell(40,4,number_format((float) ($row2[17] ?? 0),2,',','.'),0,0,'C');
 		//*****************************************************************************************************************************
 		$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 		$pdf->ln(4);
@@ -290,7 +290,7 @@
 		$pdf->SetX(81);
 		$pdf->Cell(40,4,'HASTA',0,0,'C');
 		$pdf->Cell(40,4,date('d-m-Y',strtotime($row1[3])),0,0,'C');
-		$pdf->Cell(40,4,number_format($row2[17],2,',','.'),0,0,'C');
+		$pdf->Cell(40,4,number_format((float) ($row2[17] ?? 0),2,',','.'),0,0,'C');
 		//*****************************************************************************************************************************
 		$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 		$pdf->Line(10,215,200,215);

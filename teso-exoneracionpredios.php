@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['ha'] = $row[8];
 						$_POST['mt2'] = $row[9];
 						$_POST['areac'] = $row[10];
-						$_POST['avaluo'] = number_format($row[11], 2);
+						$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
 						$_POST['tipop'] = $row[14];
 						if ($_POST['tipop'] == 'urbano')
 							$_POST['estrato'] = $row[15];
@@ -463,7 +463,7 @@ date_default_timezone_set("America/Bogota");
 								<input name='vigencias[]' type='text' value='$r[0]' size='4' readonly>
 							</td>
 							<td class='saludo1'>
-								<input name='avaluos[]' type='text' value='" . number_format($r[2], 0) . "' readonly>
+								<input name='avaluos[]' type='text' value='" . number_format((float) ($r[2] ?? 0), 0) . "' readonly>
 								<input name='avaluosh[]' type='hidden' value='" . $r[2] . "' >	
 							</td>
 							<td class='saludo1'>
