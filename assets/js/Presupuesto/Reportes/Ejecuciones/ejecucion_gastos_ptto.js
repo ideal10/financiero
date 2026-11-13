@@ -146,8 +146,8 @@ const app = {
                 ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
             );
             this.isLoading = false;
-            this.arrDatosMensuales = objData.datos.datosMensuales;
-            this.arrGastos = objData.datos.gastos;
+            this.arrDatosMensuales = objData.datos.graficas.datosMensuales;
+            this.arrGastos = objData.datos.graficas.gastos;
             this.arrSectores = objData.datos.datos[0].sectores;
             this.$refs.tablaDatos.innerHTML = objData.html;
             

@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
                                 <div class="d-flex w-100 justify-center">
                                     <div class="w-100 h-100">
                                         <div class="w-100">
-                                            <line-chart2 :fuentes="arrData"></line-chart2>
+                                            <line-chart2 :fuentes="arrDatosGraficas"></line-chart2>
                                         </div>
                                     </div>
                                 </div>
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
                             <div class="d-flex w-100 justify-center">
                                 <div class="w-100 h-100">
                                     <div class="w-100">
-                                        <line-chart3 :fuentes="arrData"></line-chart3>
+                                        <line-chart3 :fuentes="arrDatosGraficas"></line-chart3>
                                     </div>
                                 </div>
                             </div>
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
                             <div class="d-flex w-100 justify-center">
                                 <div class="w-100 h-100">
                                     <div class="w-100">
-                                        <line-chart4 :fuentes="arrData"></line-chart4>
+                                        <line-chart4 :fuentes="arrDatosGraficas"></line-chart4>
                                     </div>
                                 </div>
                             </div>

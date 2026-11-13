@@ -246,11 +246,11 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Tendencia Mensual Recaudo(con info de la consulta para la tabla)</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Recaudo</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart7 :datos-mensuales="arrDatosMensuales"></line-chart7>
+                                    <line-chart7 :datos-mensuales="arrDatosGraficas.datosMensuales"></line-chart7>
                                 </div>
                             </div>
                         </div>

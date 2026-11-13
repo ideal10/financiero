@@ -110,6 +110,9 @@
         public function getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal){
             return $this->model->selectVistasEjecucionIngresos($con, $strFechaInicial, $strFechaFinal);
         }
+        public function getDatosVistaGastos($con, $arrFiltros){
+            return $this->model->selectVistasEjecucionGastos($con, $arrFiltros);
+        }
         
         private function getAuxiliar($rubroAuxiliar,$arrFiltros){
             if($this->tipo=="gastos"){

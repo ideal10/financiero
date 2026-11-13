@@ -127,6 +127,10 @@
             die();
         }
 
+        private function generarGraficas( $con, $arrFiltros){
+            return $this->cuentas->getDatosVistaGastos($con, $arrFiltros);
+        }
+
         public function getReporte($arrFiltros){
             $this->cuentas->setArbolGastos();
             $this->cuentas->setArbolInversion();
@@ -156,9 +160,11 @@
             $arrDependenciasLoop = $basesPreparadas["dependencias"];
 
             $arrDatosMensuales = [];
-
+            $arrRegistrosGraficas=[];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
+                $registrosBase = $this->generarGraficas($con, $arrFiltros);
+                $arrRegistrosGraficas= array_merge ($arrRegistrosGraficas,$registrosBase);
                 $arrGeneralDependenciaFuncionamiento = [];
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
@@ -230,12 +236,14 @@
                 $arrGeneralBaseGastos[] = $base['gastos'];
             }
 
+           $datosGraficas = $this->cuentas->generarResumenGraficasGastos($arrRegistrosGraficas,$arrFiltros['fecha_inicial'], $arrFiltros['fecha_final']);
+
             return [
                 "datos"=>$arrBases,
                 "gastos"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
                 "funcionamiento"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
                 "inversion"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseInversion,"general"),
-                "datosMensuales"=>$this->cuentas->setValoresMensuales($arrDatosMensuales,$arrMeses,"gastos"),
+                "graficas"=>$datosGraficas 
             ];
         }
 

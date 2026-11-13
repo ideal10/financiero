@@ -66,11 +66,11 @@ const app = {
                 ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
             );
             this.isLoading = false;
-            this.arrData = objData;
-            this.arrTotalMensuales = this.agruparTotalesPorMes(objData);
+            this.arrData = objData.datos;
+            this.arrTotalMensuales = objData.graficas;
             this.totalRecaudo = this.arrTotalMensuales.reduce((total, mes) => total + mes.recaudo, 0);
             this.totalPagos = this.arrTotalMensuales.reduce((total, mes) => total + mes.pago, 0);
-            this.arrDataIngresos = await this.agruparPorMesFuentes(objData);
+            this.arrDataIngresos = await this.agruparPorMesFuentes(this.arrData);
             this.sumatorias = this.sumarTotales(this.arrDataIngresos);
             console.log(this.arrDataIngresos);
         },
@@ -177,29 +177,6 @@ const app = {
             }
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
-        },
-
-        agruparTotalesPorMes: function(datos) {
-            const resultado = {};
-
-            datos.forEach(({ mes, recaudo, pago }) => {
-
-                if (!resultado[mes]) {
-                    resultado[mes] = {
-                        mes: mes,
-                        recaudo: 0,
-                        pago: 0
-                    };
-                }
-
-                resultado[mes].recaudo += Number(recaudo) || 0;
-                resultado[mes].pago += Number(pago) || 0;
-
-            });
-
-            return Object.values(resultado).sort((a, b) =>
-                a.mes.localeCompare(b.mes)
-            );
         },
     },
 };

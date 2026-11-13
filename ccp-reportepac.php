@@ -132,7 +132,7 @@ date_default_timezone_set("America/Bogota");
                             <div class="table-responsive" style="height:60vh">
                                 <h2 class="title">Resumen de Recaudos y Pagos</h2>
                                 <!-- Tabla de Recaudos -->
-                                <h2 class="section-title">📊 Recaudos</h2>
+                                <h2 class="section-title"> Recaudos</h2>
                                 <table class="table fw-normal">
                                     <thead>
                                         <tr class="text-center">
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
                                 </table>
 
                                 <!-- Tabla de Pagos -->
-                                <h2 class="section-title">💰 Pagos</h2>
+                                <h2 class="section-title"> Pagos</h2>
                                 <table class="table fw-normal">
                                     <thead>
                                         <tr class="text-center">
@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
                                 </table>
 
                                 <!-- Tabla de Diferencias -->
-                                <h2 class="section-title">🔴 Diferencias (Recaudo - Pago)</h2>
+                                <h2 class="section-title"> Diferencias (Recaudo - Pago)</h2>
                                 <table class="table fw-normal">
                                     <thead>
                                         <tr class="text-center">

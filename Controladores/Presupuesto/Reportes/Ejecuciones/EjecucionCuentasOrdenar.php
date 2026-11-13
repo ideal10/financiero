@@ -483,5 +483,172 @@
                 "datosMensuales" => $datosMensuales
             ];
         }
+
+        
+        public function generarResumenGraficasGastos($arrRegistros, $strFechaInicial, $strFechaFinal){
+
+            $calcularResumen = function($arrDatos){
+
+                $resumen = [
+                    "inicial" => 0,
+                    "adicion" => 0,
+                    "reduccion" => 0,
+                    "credito" => 0,
+                    "contracredito" => 0,
+                    "definitivo" => 0,
+                    "disponibilidad" => 0,
+                    "disponibilidad_liberada" => 0,
+                    "disponibilidad_actual" => 0,
+                    "compromisos" => 0,
+                    "compromisos_liberados" => 0,
+                    "compromisos_actual" => 0,
+                    "obligacion" => 0,
+                    "pagos" => 0,
+                    "saldo_por_apropiar" => 0,
+                    "saldo_por_comprometer" => 0,
+                    "saldo_por_obligar" => 0,
+                    "saldo_por_pagar" => 0,
+                    "porcentaje_ejecucion" => "0%",
+                    "porcentaje_pagos" => "0%"
+                ];
+
+                foreach($arrDatos as $registro){
+
+                    $valor = round((float)$registro['valor'], 2);
+
+                    switch($registro['movimiento']){
+
+                        case "INICIAL":
+                            $resumen['inicial'] += $valor;
+                            break;
+
+                        case "ADICION":
+                            $resumen['adicion'] += $valor;
+                            break;
+
+                        case "REDUCCION":
+                            $resumen['reduccion'] += $valor;
+                            break;
+
+                        case "CREDITO":
+                            $resumen['credito'] += $valor;
+                            break;
+
+                        case "CONTRACREDITO":
+                            $resumen['contracredito'] += $valor;
+                            break;
+
+                        case "DISPONIBILIDAD":
+                            $resumen['disponibilidad'] += $valor;
+                            break;
+
+                        case "DISPONIBILIDAD_LIBERADA":
+                            $resumen['disponibilidad_liberada'] += $valor;
+                            break;
+
+                        case "COMPROMISO":
+                            $resumen['compromisos'] += $valor;
+                            break;
+
+                        case "COMPROMISO_LIBERADO":
+                            $resumen['compromisos_liberados'] += $valor;
+                            break;
+
+                        case "OBLIGACION":
+                            $resumen['obligacion'] += $valor;
+                            break;
+
+                        case "EGRESO":
+                        case "EGRESO_NOMINA":
+                            $resumen['pagos'] += $valor;
+                            break;
+                    }
+                }
+
+                $resumen['definitivo'] =
+                    $resumen['inicial']
+                    + $resumen['adicion']
+                    - $resumen['reduccion']
+                    + $resumen['credito']
+                    - $resumen['contracredito'];
+
+                $resumen['disponibilidad_actual'] =
+                    $resumen['disponibilidad'] - $resumen['disponibilidad_liberada'];
+
+                $resumen['compromisos_actual'] =
+                    $resumen['compromisos'] - $resumen['compromisos_liberados'];
+
+                $resumen['saldo_por_apropiar'] =
+                    $resumen['definitivo'] - $resumen['disponibilidad_actual'];
+
+                $resumen['saldo_por_comprometer'] =
+                    $resumen['definitivo'] - $resumen['compromisos_actual'];
+
+                $resumen['saldo_por_obligar'] =
+                    $resumen['compromisos_actual'] - $resumen['obligacion'];
+
+                $resumen['saldo_por_pagar'] =
+                    $resumen['obligacion'] - $resumen['pagos'];
+
+                $resumen['porcentaje_ejecucion'] =
+                    $resumen['definitivo'] > 0
+                    ? (round($resumen['compromisos_actual'] / $resumen['definitivo'], 2) * 100) . "%"
+                    : "0%";
+
+                $resumen['porcentaje_pagos'] =
+                    $resumen['definitivo'] > 0
+                    ? (round($resumen['pagos'] / $resumen['definitivo'], 2) * 100) . "%"
+                    : "0%";
+
+                return $resumen;
+            };
+
+            
+            $resumenGeneral = $calcularResumen($arrRegistros);
+
+         
+            $arrMeses = $this->getMeses($strFechaInicial, $strFechaFinal);
+
+            $datosMensuales = [];
+            $definitivoAcumulado = 0;
+
+            foreach($arrMeses as $mes){
+
+                $registrosMes = array_filter($arrRegistros, function($registro) use ($mes){
+
+                    if($registro['movimiento'] == "INICIAL"){
+                        return true;
+                    }
+
+                    $fecha = $registro['fecha'];
+
+                    return $fecha !== null
+                        && $fecha >= $mes['fecha_inicial']
+                        && $fecha <= $mes['fecha_final'];
+                });
+
+                $mes['gastos'] = $calcularResumen($registrosMes);
+
+                if($definitivoAcumulado == 0){
+                    $definitivoAcumulado = $mes['gastos']['inicial'];
+                }
+
+                $definitivoAcumulado +=
+                    $mes['gastos']['adicion']
+                    - $mes['gastos']['reduccion']
+                    + $mes['gastos']['credito']
+                    - $mes['gastos']['contracredito'];
+
+                $mes['gastos']['definitivo'] = $definitivoAcumulado;
+
+                $datosMensuales[] = $mes;
+            }
+
+            return [
+                "gastos" => $resumenGeneral,
+                "datosMensuales" => $datosMensuales
+            ];
+        }
+
     }
 ?>

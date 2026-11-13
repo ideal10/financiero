@@ -24,7 +24,7 @@ const app = {
             arrDatosCDP:[],
             totalCDP:0,
             valorTotalCDP:0,
-            arrTendenciaCDP:[],
+            arrDatosGraficas:[],
             tiempoRespuesta:0,
             arrVigencias:[
                 {id:"",nombre:"Todas"},
@@ -75,12 +75,9 @@ const app = {
             this.isLoading = false;
             this.arrInfo = objData.datos;
             this.arrTotal = objData.totales;
-            this.arrTendenciaCDP = objData.tendencia_cdp;
-            this.totalCDP = new Set(
-                this.arrInfo.map(cdp => cdp.cdp)
-            ).size;
-
-            this.valorTotalCDP = Number(this.arrTotal.total_cdp || 0);
+            this.arrDatosGraficas= objData.tendencia_cdp;
+            this.totalCDP = objData.total_cdp_grafica;
+            this.valorTotalCDP = Number(objData.monto_cdp_grafica);
         },
 
         exportData:function(type=""){

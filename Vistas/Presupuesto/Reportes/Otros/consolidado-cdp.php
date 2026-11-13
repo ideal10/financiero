@@ -141,7 +141,7 @@
                 <div class="d-flex w-100 justify-center">
                     <div class="w-100 h-100">
                         <div class="w-100">
-                            <line-chart2 :datos-mensuales="arrTendenciaCDP"></line-chart2>
+                            <line-chart2 :datos-mensuales="arrDatosGraficas"></line-chart2>
                         </div>
                     </div>
                 </div>
@@ -152,7 +152,7 @@
                 <div class="d-flex w-100 justify-center">
                     <div class="w-100 h-100">
                         <div class="w-100">
-                            <line-chart3 :datos-mensuales="arrTendenciaCDP"></line-chart3>
+                            <line-chart3 :datos-mensuales="arrDatosGraficas"></line-chart3>
                         </div>
                     </div>
                 </div>

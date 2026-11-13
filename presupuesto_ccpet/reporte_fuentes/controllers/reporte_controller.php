@@ -28,7 +28,10 @@
                     $arrData = $this->selectPagos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
                     $arrData = $this->orderData($arrData,intval($intVigenciaGasto));
                 }
-                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+
+                $arrDatosGraficas = $this->selectDatosGraficas( $strFechaInicial, $strFechaFinal, $intVigenciaGasto, $arrFuentes);
+            
+                echo json_encode(["datos"=>$arrData, "graficas" =>$arrDatosGraficas], JSON_UNESCAPED_UNICODE);
             }
             die();
         }

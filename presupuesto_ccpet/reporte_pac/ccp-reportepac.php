@@ -26,11 +26,41 @@
                     $arrData = $this->selectTraslados($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData); */
                     $arrData = $this->selectRecaudos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
                     $arrData = $this->selectPagos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
-                    $arrData = $this->orderData($arrData);
-
-                    
+                    $arrData = $this->orderData($arrData);  
                 }
-                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+                $requestGraficas= $this->selectDatosGraficas($strFechaInicial, $strFechaFinal,$intVigenciaGasto );
+
+                $arrMeses=[];
+                foreach($requestGraficas as $det){
+
+                    $mes = $det['mes'];
+
+                    if(!isset($arrMeses[$mes])){
+                        $arrMeses[$mes] = [
+                            "mes" => $mes,
+                            "recaudo" => 0,
+                            "pago" => 0
+                        ];
+                    }
+
+                    if($det['tipo_movimiento'] == "RECAUDO"){
+                        $arrMeses[$mes]["recaudo"] += (float) $det['total'];
+                    }
+
+                    if($det['tipo_movimiento'] == "PAGO"){
+                        $arrMeses[$mes]["pago"] += (float) $det['total'];
+                    }
+                }
+
+                $arrDatosGraficas = array_values($arrMeses);
+
+                $arrResponse=[
+                    "datos" => $arrData,
+                    "graficas" => $arrDatosGraficas
+                ];
+
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

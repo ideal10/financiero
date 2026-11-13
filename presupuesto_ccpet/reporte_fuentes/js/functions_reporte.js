@@ -14,7 +14,8 @@ const app = {
             txtFechaFinal:new Date().toISOString().split("T")[0],
             selectGasto:"1",
             tiempoRespuesta:0,
-            arrData: []
+            arrData: [],
+            arrDatosGraficas:[]
         }
     },
     mounted() {
@@ -57,7 +58,8 @@ const app = {
                 ((tiempoFin - tiempoInicio) / 1000).toFixed(2)
             );
             this.isLoading = false;
-            this.arrData = objData;
+            this.arrData = objData.datos;
+            this.arrDatosGraficas= objData.graficas;
         },
         changeStatus:function(codigo){
             const index = this.arrFuentes.findIndex(e=>e.codigo == codigo);
@@ -115,13 +117,13 @@ const app = {
 
     computed: {
         totalRecaudado() {
-            return this.arrData.reduce((total, fuente) => {
+            return this.arrDatosGraficas.reduce((total, fuente) => {
                 return total + Number(fuente.recaudo || 0);
             }, 0);
         },
 
         totalPagado() {
-            return this.arrData.reduce((total, fuente) => {
+            return this.arrDatosGraficas.reduce((total, fuente) => {
                 return total + Number(fuente.pago || 0);
             }, 0);
         }

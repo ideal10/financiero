@@ -601,5 +601,77 @@
 
             return $arrBloqueCuentas;
         }
+
+        
+        public function selectVistasEjecucionGastos($con, $arrFiltros){
+
+            $fechaInicial = $arrFiltros['fecha_inicial'];
+            $fechaFinal = $arrFiltros['fecha_final'];
+
+            $vigenciaInicial = explode("-", $fechaInicial)[0];
+            $vigenciaFinal = explode("-", $fechaFinal)[0];
+
+            $sql = "SELECT
+                movimiento,
+                fecha,
+                vigencia,
+                cuenta,
+                bpim,
+                indicador,
+                fuente,
+                seccion_presupuestal,
+                vigencia_gasto,
+                medio_pago,
+                area,
+                meta,
+                SUM(valor) AS valor
+            FROM vw_ejecucion_gastos
+            WHERE (
+                (movimiento = 'INICIAL'
+                    AND vigencia IN ('$vigenciaInicial', '$vigenciaFinal'))
+                OR
+                (movimiento != 'INICIAL'
+                    AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal')
+            )";
+
+
+            if (!empty($arrFiltros['vigencias'])) {
+
+                $vigencias = array_map(function($valor){
+                    return "'" . preg_replace('/[^0-9]/', '', (string)$valor) . "'";
+                }, $arrFiltros['vigencias']);
+
+                $sql .= " AND vigencia_gasto IN (" . implode(",", $vigencias) . ")";
+            }
+
+        
+            if (!empty($arrFiltros['dependencias'])) {
+
+                $dependencias = array_map(function($valor){
+                    return "'" . preg_replace('/[^0-9]/', '', (string)$valor) . "'";
+                }, $arrFiltros['dependencias']);
+
+                $sql .= " AND seccion_presupuestal IN (" . implode(",", $dependencias) . ")";
+            }
+
+            $sql .= "
+            GROUP BY
+                movimiento,
+                fecha,
+                vigencia,
+                cuenta,
+                bpim,
+                indicador,
+                fuente,
+                seccion_presupuestal,
+                vigencia_gasto,
+                medio_pago,
+                area,
+                meta";
+
+            return $con->select_all($sql);
+        }
+        
+        
     }
 ?>

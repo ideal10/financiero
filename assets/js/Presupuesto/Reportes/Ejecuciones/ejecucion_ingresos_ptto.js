@@ -41,7 +41,6 @@ const app = {
             arrAreas:[],
             arrExportData:[],
             arrData:[],
-            arrDatosMensuales:[],
             arrDatosGraficas:{
             resumen:{},
             datosMensuales:[]},
@@ -114,7 +113,6 @@ const app = {
             );
             this.isLoading = false;
             this.arrExportData = objData.datos;
-            this.arrDatosMensuales = objData.datos.datosMensuales;
             this.arrDatosGraficas = objData.datos.graficas;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },

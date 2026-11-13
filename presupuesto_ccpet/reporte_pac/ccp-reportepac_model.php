@@ -830,5 +830,24 @@
             }
             return $request;
         }
+
+        public function selectDatosGraficas($strFechaInicial, $strFechaFinal, $strGasto){
+            $sql = "SELECT tipo_movimiento,
+            mes, 
+            vigencia,
+            fuente,
+            SUM(valor) as total
+            FROM vw_reporte_pac
+            WHERE mes BETWEEN DATE_FORMAT('$strFechaInicial', '%Y-%m')
+            AND DATE_FORMAT('$strFechaFinal', '%Y-%m')
+            AND vigencia LIKE '$strGasto%'
+            AND fuente IS NOT NULL
+            AND TRIM(fuente) <> ''
+            GROUP BY mes, tipo_movimiento
+            ORDER BY mes";
+            return $this->select_all($sql);
+        }
+
+
     }
 ?>

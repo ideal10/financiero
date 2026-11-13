@@ -187,7 +187,6 @@
 
             $arrData = [
                 "datos"=>$arrBases,
-                "datosMensuales"=>$this->cuentas->setValoresMensuales($arrDatosMensuales,$arrMeses),
                 "resumen"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
                 "graficas" => $datosGraficas
             ];

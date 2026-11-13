@@ -409,7 +409,8 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
-                                    <line-chart14 :datos-mensuales="arrDatosMensuales"></line-chart4>
+                                    <line-chart14 :datos-mensuales="arrDatosMensuales"></line-chart14>
+                                    
                                 </div>
                             </div>
                         </div>

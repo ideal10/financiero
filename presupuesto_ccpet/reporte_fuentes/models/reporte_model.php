@@ -662,5 +662,101 @@
             }
             return $request;
         }
+
+        public function selectDatosGraficas($strFechaInicial, $strFechaFinal, $strGasto, $arrFuentes){
+
+            $arrData = [];
+            $arrBases = getBases();
+
+
+            $condicionesFuente = [];
+
+            foreach ($arrFuentes as $fuente) {
+                $partsFuente = explode("_", $fuente['codigo']);
+                $codigo = $partsFuente[0];
+
+                $codigo = addslashes($codigo);
+                $condicionesFuente[] = "fuente LIKE '$codigo%'";
+            }
+
+            if (empty($condicionesFuente)) {
+                return $arrData;
+            }
+
+            $filtroFuentes = implode(" OR ", $condicionesFuente);
+
+            foreach ($arrBases as $base) {
+
+                $con = connectBase($base['base'], $base['usuario']);
+
+                $sql = "SELECT
+                            SUBSTRING_INDEX(fuente, '_', 1) AS codigo,
+
+                            SUM(
+                                CASE
+                                    WHEN tipo_movimiento = 'RECAUDO' THEN valor
+                                    ELSE 0
+                                END
+                            ) AS recaudo,
+
+                            SUM(
+                                CASE
+                                    WHEN tipo_movimiento = 'PAGO' THEN valor
+                                    ELSE 0
+                                END
+                            ) AS pago
+
+                        FROM vw_reporte_fuentes
+
+                        WHERE fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                        AND vigencia LIKE '$strGasto%'
+                        AND ($filtroFuentes)
+
+                        GROUP BY SUBSTRING_INDEX(fuente, '_', 1)
+                        ORDER BY codigo ASC";
+
+                $request = $con->select_all($sql);
+
+                foreach ($request as $data) {
+
+                    $codigo = $data['codigo'];
+                    
+                    $nombre = '';
+
+                    foreach ($arrFuentes as $fuente) {
+                        $partsFuente = explode("_", $fuente['codigo']);
+
+                        if ($partsFuente[0] == $codigo) {
+                            $nombre = $fuente['nombre'];
+                            break;
+                        }
+                    }
+
+                    if (!isset($arrData[$codigo])) {
+                        $arrData[$codigo] = [
+                            "codigo" => $codigo,
+                            "nombre" => $nombre,
+                            "recaudo" => 0,
+                            "pago" => 0,
+                            "diferencia" => 0
+                        ];
+                    }
+
+                    $arrData[$codigo]['recaudo'] += (float)$data['recaudo'];
+                    $arrData[$codigo]['pago'] += (float)$data['pago'];
+
+                }
+            }
+
+            
+            foreach ($arrData as &$data) {
+                $data['diferencia'] = $data['recaudo'] - $data['pago'];
+            }
+
+            unset($data);
+
+            return array_values($arrData);
+        }
+
     }
 ?>

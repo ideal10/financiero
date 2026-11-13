@@ -433,5 +433,29 @@
             $req["meta"];
             return $key;
         }
+
+        public function selectDatosGraficas($filtros){
+            $this->strFechaInicial = $filtros["fecha_inicial"];
+            $this->strFechaFinal = $filtros["fecha_final"];
+            $this->strDependencia = $filtros["dependencia"];
+            $this->strTipo = $filtros["tipo"];
+            $this->strVigencia = $filtros["vigencia"];
+
+            $sql = "SELECT
+            cdp,
+            fecha,
+            dependencia,
+            tipo,
+            vigencia_gasto,
+            valor
+            FROM vw_reporte_disponibilidades
+            WHERE fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' 
+            AND dependencia LIKE '$this->strDependencia%' 
+            AND vigencia_gasto LIKE '$this->strVigencia%'
+            AND tipo LIKE '$this->strTipo%'  ";
+
+            $request = $this-> select_all($sql);
+            return $request;
+        }
     }
 ?>

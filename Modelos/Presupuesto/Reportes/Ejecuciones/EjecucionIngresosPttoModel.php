@@ -942,7 +942,8 @@
             valor,
             origen
             FROM vw_ejecucion_ingresos
-            WHERE (tipo_movimiento = 'INICIAL' OR fecha_movimiento BETWEEN '$strFechaInicial' AND '$strFechaFinal')";
+            WHERE (tipo_movimiento = 'INICIAL' OR fecha_movimiento BETWEEN '$strFechaInicial' AND '$strFechaFinal') AND( tipo_movimiento <> 'RECAUDO' OR ( fuente IS NOT NULL AND TRIM(fuente) <> '')) 
+            AND seccion_presupuestal='01' ";
             $request = $con->select_all($sql);
             return $request;
         }
