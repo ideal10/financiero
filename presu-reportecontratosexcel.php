@@ -66,7 +66,7 @@
 	->setCellValue('O2', 'CLASIFICACION');
 	
 	$i=3;
-    for($xx=0; $xx<count($_POST['contrato']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['contrato']); $xx++)
     {
 		$estadoContrato='';
 		$terceroB = '';

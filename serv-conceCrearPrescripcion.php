@@ -373,15 +373,15 @@ date_default_timezone_set("America/Bogota");
                     unset($_POST['dcreditos'][$posi]);
                     unset($_POST['ddebitos'][$posi]);
                     unset($_POST['fecha'][$posi]);
-                    $_POST['tcuentas'] = array_values($_POST['tcuentas']);
-                    $_POST['dcuentas'] = array_values($_POST['dcuentas']);
-                    $_POST['dncuentas'] = array_values($_POST['dncuentas']);
-                    $_POST['dcuentasp'] = array_values($_POST['dcuentasp']);
-                    $_POST['dncuentasp'] = array_values($_POST['dncuentasp']);
-                    $_POST['dccs'] = array_values($_POST['dccs']);
-                    $_POST['fecha'] = array_values($_POST['fecha']);
-                    $_POST['dcreditos'] = array_values($_POST['dcreditos']);
-                    $_POST['ddebitos'] = array_values($_POST['ddebitos']);
+                    $_POST['tcuentas'] = is_array($_POST['tcuentas']) ? array_values($_POST['tcuentas']) : null;
+                    $_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+                    $_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+                    $_POST['dcuentasp'] = is_array($_POST['dcuentasp']) ? array_values($_POST['dcuentasp']) : null;
+                    $_POST['dncuentasp'] = is_array($_POST['dncuentasp']) ? array_values($_POST['dncuentasp']) : null;
+                    $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+                    $_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+                    $_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+                    $_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
                 }
 
                 if ($_POST['agregadet'] == '1') {
@@ -413,7 +413,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                     echo "
                         <tr class='$iter'>
                             <td><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' readonly class='inpnovisibles'></td>
@@ -443,7 +443,7 @@ date_default_timezone_set("America/Bogota");
         } else {
             echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
             //**** crear el detalle del concepto
-            for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+            for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                 preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x], $fecha);
                 $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
                 $sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','" . $_POST['tcuentas'][$x] . "','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','10','$fechaf')";

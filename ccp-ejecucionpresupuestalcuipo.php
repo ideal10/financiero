@@ -981,8 +981,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlReduccion = "SELECT valor, id_reduccion, indicadorproducto, cuenta_clasificadora, fuente, modopago FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 						$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
-						$totalcx = mysqli_num_rows($resReduccion);
-						while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
+						$totalcx = $resReduccion ? mysqli_num_rows($resReduccion) : null;
+						while ($resReduccion && ($rowReduccion = mysqli_fetch_row($resReduccion))) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1084,8 +1084,8 @@ ini_set('max_execution_time', 1800);
 								ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
 								WHERE T1.rubro = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";
 						$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
-						$totalcx = mysqli_num_rows($resReduccion);
-						while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
+						$totalcx = $resReduccion ? mysqli_num_rows($resReduccion) : null;
+						while ($resReduccion && ($rowReduccion = mysqli_fetch_row($resReduccion))) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];

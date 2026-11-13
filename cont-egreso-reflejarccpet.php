@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
                         $_POST['totalc'] = 0;
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                             /* $chs='';
                                                                   $ck = esta_en_array($_POST['dcuentasCheck'],$_POST['inicios'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoservicio'][$x].''.$_POST['indicador_producto'][$x]]);
                                                                   if($ck=='1')
@@ -938,7 +938,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                             $sqlrCuentaCont = "SELECT DCD.cuenta_debito, DCD.cuenta_credito, DCD.contabiliza FROM ccpetdc_detalle AS DCD, ccpetdc AS DC WHERE DC.vigencia = '$_POST[vigencia]' AND DC.consvigencia = '$_POST[rp]' AND DC.id = DCD.consvigencia AND DCD.cuenta = '" . $_POST['dcuentas'][$x] . "' AND DCD.productoservicio = '" . $_POST['productoServicio'][$x] . "' AND DCD.fuente = '" . $_POST['drecursos'][$x] . "' AND DCD.indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND DCD.cod_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND DCD.medio_pago = '" . $_POST['medio_pago'][$x] . "' AND DCD.seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND DCD.bpim = '" . $_POST['bpim'][$x] . "'"; //echo $sqlrCuentaCont."<br>";
                             $resCuentaCont = mysqli_query($linkbd_V7, $sqlrCuentaCont);
                             $rowCuentaCont = mysqli_fetch_row($resCuentaCont);
@@ -1015,9 +1015,9 @@ date_default_timezone_set("America/Bogota");
                     $idcomp = $_POST['idcomp'];
                     //******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
                     $arreglocuenta = [];
-                    for ($j = 0; $j < count($_POST['dcuentas']); $j++) {
+                    for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
                         if ($opcion == "1") {
-                            $cantDescuentos = count($_POST['dndescuentos']);
+                            $cantDescuentos = count((array) $_POST['dndescuentos']);
                             for ($x = 0; $x < $cantDescuentos; $x++) {
                                 $dd = $_POST['ddescuentos'][$x];
 
@@ -1168,7 +1168,7 @@ date_default_timezone_set("America/Bogota");
                             }
                         }
                     }
-                    $cantCuentas = count($_POST['dcuentas']);
+                    $cantCuentas = count((array) $_POST['dcuentas']);
                     $cuentaResta = 0;
                     $vigusu = $_POST['vigencia'];
                     $sqlrSelect = "DELETE FROM tesoordenpago_cuenta WHERE id_orden='$consec'";
@@ -1187,7 +1187,7 @@ date_default_timezone_set("America/Bogota");
 									});
 								</script>";
                     }
-                    $cantCuentas = count($_POST['dcuentas']);
+                    $cantCuentas = count((array) $_POST['dcuentas']);
                     $valorDesc = 0;
                     $valorDeb = 0;
 

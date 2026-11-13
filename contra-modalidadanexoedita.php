@@ -191,7 +191,7 @@ $altura = $_GET['altura'];
 		}
 		$sqlr = "SELECT * FROM contramodalidadanexos ORDER BY idanexo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 		if ($_POST['oculto'] == "") {
 			if ($_POST['codrec'] != "" || $_GET['idproceso'] != "") {
@@ -204,7 +204,7 @@ $altura = $_GET['altura'];
 				$sqlr = "SELECT * FROM contramodalidadanexos ORDER BY idanexo DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res ? mysqli_fetch_row($res) : null;
 			$_POST['modalidadcod'] = $row[0];
 			$_POST['submodalidadcod'] = $row[1];
 		}
@@ -212,10 +212,10 @@ $altura = $_GET['altura'];
 			$_POST['contdet'] = 0;
 			$sqlr = "SELECT * FROM contramodalidadanexos WHERE idmodalidad=" . $_POST['modalidadcod'] . " AND idpadremod=" . $_POST['submodalidadcod'] . " ORDER BY idanexo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($resp && ($row = mysqli_fetch_row($resp))) {
 				$sqlf = "SELECT Fijo FROM contraanexos WHERE id='$row[2]'";
 				$resf = mysqli_query($linkbd, $sqlf);
-				$rowf = mysqli_fetch_row($resf);
+				$rowf = $resf ? mysqli_fetch_row($resf) : null;
 				$_POST['estado'] = $row[5];
 				$_POST['obligatorio'] = $row[4];
 				$_POST['manex'][] = $row[2];
@@ -227,11 +227,11 @@ $altura = $_GET['altura'];
 		}
 		$sqlr = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) AND valor_inicial=" . $_POST['modalidadcod'];
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp ? mysqli_fetch_row($resp) : null;
 		$_POST['modalidad'] = strtoupper($row[0]);
 		$sqlr = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND valor_final=" . $_POST['modalidadcod'] . " AND valor_inicial=" . $_POST['submodalidadcod'];
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp ? mysqli_fetch_row($resp) : null;
 		$_POST['submodalidad'] = strtoupper($row[0]);
 		if ($_POST['agregadet'] == '1') {
 			if ($_POST['contdet'] == 1) {
@@ -243,7 +243,7 @@ $altura = $_GET['altura'];
 				unset($_POST['mbloqueo']);
 				$sqlr = "SELECT id FROM contraanexos WHERE Fijo='S' ORDER BY id";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($resp && ($row = mysqli_fetch_row($resp))) {
 					$_POST['manex'][] = 1;
 					$_POST['mestad'][] = "S";
 					$_POST['mobliga'][] = "S";
@@ -269,12 +269,12 @@ $altura = $_GET['altura'];
 		//NEXT
 		$sqln = "SELECT * FROM contramodalidadanexos WHERE idmodalidad > " . $_POST['modalidadcod'] . " ORDER BY idanexo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn ? mysqli_fetch_row($resn) : null;
 		$next = $row[0];
 		//PREV
 		$sqlp = "SELECT * FROM contramodalidadanexos WHERE idmodalidad < " . $_POST['modalidadcod'] . " ORDER BY idanexo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp ? mysqli_fetch_row($resp) : null;
 		$prev = $row[0];
 		?>
 		<table class="inicio">
@@ -312,11 +312,11 @@ $altura = $_GET['altura'];
 						<?php
 						$sqlr = "SELECT * FROM contraanexos WHERE Fijo='N' AND estado='S' ORDER BY id ASC  ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_assoc($res)) {
-							if (!in_array($rowEmp['id'], $_POST['manex'])) {
+						while ($res && ($rowEmp = mysqli_fetch_assoc($res))) {
+							if (!(is_array($_POST['manex']) ? in_array($rowEmp['id'], $_POST['manex']) : null)) {
 								$sqlr2 = "SELECT * FROM contramodalidadanexos WHERE idmodalidad=" . $_POST['modalidad'] . " AND idpadremod=" . $_POST['submodalidad'] . " AND idanexo=" . $rowEmp['id'];
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								if (mysqli_num_rows($res2) == 0) {
+								if (($res2 ? mysqli_num_rows($res2) : null) == 0) {
 									echo "<option value= " . $rowEmp['id'];
 									$i = $rowEmp['id'];
 									if ($i == $_POST['anexos']) {
@@ -387,20 +387,20 @@ $altura = $_GET['altura'];
 					unset($_POST['mobliga'][$posi]);
 					unset($_POST['esfijo'][$posi]);
 					unset($_POST['mbloqueo'][$posi]);
-					$_POST['manex'] = array_values($_POST['manex']);
-					$_POST['mestad'] = array_values($_POST['mestad']);
-					$_POST['mobliga'] = array_values($_POST['mobliga']);
-					$_POST['esfijo'] = array_values($_POST['esfijo']);
-					$_POST['mbloqueo'] = array_values($_POST['mbloqueo']);
+					$_POST['manex'] = is_array($_POST['manex']) ? array_values($_POST['manex']) : null;
+					$_POST['mestad'] = is_array($_POST['mestad']) ? array_values($_POST['mestad']) : null;
+					$_POST['mobliga'] = is_array($_POST['mobliga']) ? array_values($_POST['mobliga']) : null;
+					$_POST['esfijo'] = is_array($_POST['esfijo']) ? array_values($_POST['esfijo']) : null;
+					$_POST['mbloqueo'] = is_array($_POST['mbloqueo']) ? array_values($_POST['mbloqueo']) : null;
 					$_POST['elimina'] = '';
 					$_POST['oculto'] = '1';
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['mestad']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['mestad']); $x++) {
 					$sqlr = "SELECT nombre,fase FROM contraanexos WHERE id=" . $_POST['manex'][$x];
 					$resp = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($resp);
+					$row = $resp ? mysqli_fetch_row($resp) : null;
 					$nomanex = $row[0];
 					if ($row[1] == 1) {
 						$fase = "Precontractual";
@@ -436,11 +436,11 @@ $altura = $_GET['altura'];
 		{
 			$sqlr = "DELETE * FROM contramodalidadanexos WHERE idmodalidad=" . $_POST['modalidadcod'] . " AND idpadremod=" . $_POST['submodalidadcod'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
-			for ($x = 0; $x < count($_POST['mestad']); $x++) {
+			$row = $resp ? mysqli_fetch_row($resp) : null;
+			for ($x = 0; $x < count((array) $_POST['mestad']); $x++) {
 				$sqlr2 = "SELECT fase FROM contraanexos WHERE id=" . $_POST['manex'][$x];
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 ? mysqli_fetch_row($res2) : null;
 				$sqlr = "insert into contramodalidadanexos (idmodalidad,idpadremod,idanexo,obligatorio,estado,fase) values ('$_POST[modalidadcod]','$_POST[submodalidadcod]','" . $_POST['manex'][$x] . "','" . $_POST['mobliga'][$x] . "','" . $_POST['mestad'][$x] . "','" . $row2[0] . "') ";
 				mysqli_query($linkbd, $sqlr);
 			}

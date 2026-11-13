@@ -239,7 +239,7 @@
         $user = $_SESSION['nickusu'];
         $fecha_mod = date("Y-m-d");
 
-        $tam = count($_POST["cuentasSGR"]);
+        $tam = count((array) $_POST["cuentasSGR"]);
 
         for($x = 0; $x < $tam; $x++){
             

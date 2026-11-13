@@ -675,15 +675,15 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					unset($_POST['dsupervi'][$posi]);
 					unset($_POST['dvalor'][$posi]);
 					unset($_POST['dcc'][$posi]);
-					$_POST['ddescrip'] = array_values($_POST['ddescrip']);
-					$_POST['dclase'] = array_values($_POST['dclase']);
-					$_POST['dgrupo'] = array_values($_POST['dgrupo']);
-					$_POST['dtipo'] = array_values($_POST['dtipo']);
-					$_POST['ddispo'] = array_values($_POST['ddispo']);
-					$_POST['dsecrerespon'] = array_values($_POST['dsecrerespon']);
-					$_POST['dsupervi'] = array_values($_POST['dsupervi']);
-					$_POST['dvalor'] = array_values($_POST['dvalor']);
-					$_POST['dcc'] = array_values($_POST['dcc']);
+					$_POST['ddescrip'] = is_array($_POST['ddescrip']) ? array_values($_POST['ddescrip']) : null;
+					$_POST['dclase'] = is_array($_POST['dclase']) ? array_values($_POST['dclase']) : null;
+					$_POST['dgrupo'] = is_array($_POST['dgrupo']) ? array_values($_POST['dgrupo']) : null;
+					$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+					$_POST['ddispo'] = is_array($_POST['ddispo']) ? array_values($_POST['ddispo']) : null;
+					$_POST['dsecrerespon'] = is_array($_POST['dsecrerespon']) ? array_values($_POST['dsecrerespon']) : null;
+					$_POST['dsupervi'] = is_array($_POST['dsupervi']) ? array_values($_POST['dsupervi']) : null;
+					$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+					$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
 					$_POST['con'] = $_POST['con'] - 1;
 				}
 
@@ -714,7 +714,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
 				$gtotal = 0;
-				for ($x = 0; $x < count($_POST['dfecha']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dfecha']); $x++) {
 					$chk = '';
 					$ch = esta_en_array($_POST['pagosselec'], $_POST['id'][$x]);
 					if ($ch == 1 || $_POST['actcheck'] == 1) {

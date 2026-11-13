@@ -152,8 +152,8 @@
 					$posi=$_POST['eliminaml'];
 					unset($_POST['docres'][$posi]);
 					unset($_POST['nomdes'][$posi]);
-					$_POST['docres']= array_values($_POST['docres']); 
-					$_POST['nomdes']= array_values($_POST['nomdes']); 
+					$_POST['docres']= is_array($_POST['docres']) ? array_values($_POST['docres']) : null; 
+					$_POST['nomdes']= is_array($_POST['nomdes']) ? array_values($_POST['nomdes']) : null; 
 				}
 				//*****************************************************************
 		?>
@@ -292,7 +292,7 @@
                      <?php
 						$iter="saludo1";
 						$iter2="saludo2";
-						$tam=count($_POST['docres']);   
+						$tam=count((array) $_POST['docres']);   
 						for($x=0;$x<$tam;$x++)
 						{
 							echo "

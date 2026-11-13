@@ -209,7 +209,7 @@ session_start();
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$linkbd = conectar_bd();
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -676,7 +676,7 @@ session_start();
 					mysql_query($sqlr, $linkbd);
 
 					if ($_POST['medio_pago'] != '2') {
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$valorp = $valorp - round($_POST['valororden'] * $_POST['dporcentajes'][$x] / 1000, 2);
 
 							$sqlr = "select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='" . $_POST['ddescuentos'][$x] . "'";

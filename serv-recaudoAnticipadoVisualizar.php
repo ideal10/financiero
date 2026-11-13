@@ -407,7 +407,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				</tr>
 
 				<?php
-				for ($x = 0; $x < count($_POST['codigo']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codigo']); $x++) {
 					echo "
 								<tr class='saludo1a'>
 									<td style='text-align:center; width:7%;'>" . $_POST['codigo'][$x] . "</td>

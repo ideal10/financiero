@@ -602,9 +602,9 @@ date_default_timezone_set("America/Bogota");
 								<td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format($_POST['totaldevini'], 2) . "</td>
 								<td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format($_POST['totalauxalim'], 2) . "</td>
 								<td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format($_POST['totalauxtra'], 2) . "</td>
-								<td><input type='hidden' name='totaldoceavaps' value='" . array_sum($_POST['doceavaps']) . "'>" . array_sum($_POST['doceavaps']) . "</td>
-								<td><input type='hidden' name='totaldoceavapn' value='" . array_sum($_POST['doceavapv']) . "'>" . array_sum($_POST['doceavapv']) . "</td>
-								<td><input type='hidden' name='totalnetopago' value='" . array_sum($_POST['totaldev']) . "'>" . array_sum($_POST['totaldev']) . "</td>
+								<td><input type='hidden' name='totaldoceavaps' value='" . (is_array($_POST['doceavaps']) ? array_sum($_POST['doceavaps']) : null) . "'>" . (is_array($_POST['doceavaps']) ? array_sum($_POST['doceavaps']) : null) . "</td>
+								<td><input type='hidden' name='totaldoceavapn' value='" . (is_array($_POST['doceavapv']) ? array_sum($_POST['doceavapv']) : null) . "'>" . (is_array($_POST['doceavapv']) ? array_sum($_POST['doceavapv']) : null) . "</td>
+								<td><input type='hidden' name='totalnetopago' value='" . (is_array($_POST['totaldev']) ? array_sum($_POST['totaldev']) : null) . "'>" . (is_array($_POST['totaldev']) ? array_sum($_POST['totaldev']) : null) . "</td>
 							</tr>";
 					echo "</table>";
 					?>
@@ -869,7 +869,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					//echo "<br>sq:  $sqlr";
 
-					for ($x = 0; $x < count($_POST['salbas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['salbas']); $x++) {
 						//*****  datos nomina del empleado *****	 
 						$sqlr = "Select *from terceros_nomina where cedulanit='" . $_POST['ccemp'][$x] . "'";
 						//echo "<br>$sqlr";
@@ -1005,7 +1005,7 @@ date_default_timezone_set("America/Bogota");
 						//mysql_query($sqlrp,$linkbd);	
 					}
 
-					for ($rb = 0; $rb < count($_POST['rubrosp']); $rb++) {
+					for ($rb = 0; $rb < count((array) $_POST['rubrosp']); $rb++) {
 						//$ncta=existecuentain($_POST[rubrosp][$rb]);
 						$valrubros = $_POST['vrubrosp'][$rb];
 						$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,'" . $_POST['rubrosp'][$rb] . "',$valrubros,'S')";

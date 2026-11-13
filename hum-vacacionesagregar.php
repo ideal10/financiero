@@ -373,11 +373,11 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['diasinca'][$posi]);
 					unset($_POST['valordiainca'][$posi]);
 					unset($_POST['valorinca'][$posi]);
-					$_POST['viginca'] = array_values($_POST['viginca']);
-					$_POST['mesinca'] = array_values($_POST['mesinca']);
-					$_POST['diasinca'] = array_values($_POST['diasinca']);
-					$_POST['valordiainca'] = array_values($_POST['valordiainca']);
-					$_POST['valorinca'] = array_values($_POST['valorinca']);
+					$_POST['viginca'] = is_array($_POST['viginca']) ? array_values($_POST['viginca']) : null;
+					$_POST['mesinca'] = is_array($_POST['mesinca']) ? array_values($_POST['mesinca']) : null;
+					$_POST['diasinca'] = is_array($_POST['diasinca']) ? array_values($_POST['diasinca']) : null;
+					$_POST['valordiainca'] = is_array($_POST['valordiainca']) ? array_values($_POST['valordiainca']) : null;
+					$_POST['valorinca'] = is_array($_POST['valorinca']) ? array_values($_POST['valorinca']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['oculto'] == '4') {
@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$sumtotal = 0;
-				$_POST['totalinca'] = count($_POST['valorinca']);
+				$_POST['totalinca'] = count((array) $_POST['valorinca']);
 				$_POST['mestemp'] = "";
 				$_POST['mesletras'] = "";
 				$_POST['totaldiasinca'] = 0;

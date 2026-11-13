@@ -97,7 +97,7 @@ if($action=='guardarBienes'){
         $sql="INSERT INTO  ccpetinicialgastos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
-            for($x = 0; $x < count($_POST['cuentasSubclase']); $x++){
+            for($x = 0; $x < count((array) $_POST['cuentasSubclase']); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclase'][$x]);
                 //var_dump($cuentas_separadas);
@@ -135,7 +135,7 @@ if($action=='guardarServicios'){
         $sql="INSERT INTO  ccpetinicialgastos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotalServicios']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
-            for($x = 0; $x < count($_POST['cuentasSubclaseServicios']); $x++){
+            for($x = 0; $x < count((array) $_POST['cuentasSubclaseServicios']); $x++){
 
                 $cuentas_separadas = explode(",", $_POST['cuentasSubclaseServicios'][$x]);
                 //var_dump($cuentas_separadas);

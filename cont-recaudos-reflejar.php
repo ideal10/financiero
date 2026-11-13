@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" 	onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td>
 										<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
@@ -420,7 +420,7 @@ date_default_timezone_set("America/Bogota");
 
 					$anioact = explode("/", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
-					for ($x = 0; $x < count($_POST['anio']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {
 							if ($_POST['bloqueo'][$x] == 'S') {
 								$bloquear = "S";
@@ -460,7 +460,7 @@ date_default_timezone_set("America/Bogota");
 								//***cabecera comprobante
 								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									$sqlrGravado = "SELECT gravado FROM tesoingresos WHERE codigo='" . $_POST['dcoding'][$x] . "'";
 									$resGravado = mysqli_query($linkbd, $sqlrGravado);
 									$rowGravado = mysqli_fetch_row($resGravado);

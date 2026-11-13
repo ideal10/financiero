@@ -233,11 +233,11 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			unset($_POST['valtotalcontcc']);
 			unset($_POST['diferenciacc']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -309,7 +309,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -325,7 +325,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -385,7 +385,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 			$recibos = "";
 			$recibosfallidos = "";
-			for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+			for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
 				$codrecibo = $_POST['recaudocc'][$n];
@@ -676,7 +676,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 						}
 					}
 
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						echo "
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
@@ -734,7 +734,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 									//******parte para el recaudo del cobro por recibo de caja
 
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1803,7 +1803,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 											$cbancos = $_POST['banco'];
 										}
 										//******parte para el recaudo del cobro por recibo de caja
-										for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 											if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 												//***** BUSQUEDA INGRESO ********
 												$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1855,7 +1855,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 											}
 										}
 										//*************** fin de cobro de recibo
-										for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+										for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='$_POST[idrecaudo]'";
 											$res = mysql_query($sqlr, $linkbd);
@@ -2323,7 +2323,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 								mysql_query($sqlr, $linkbd);
 								$idcomp = mysql_insert_id();
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 									$resi = mysql_query($sqlri, $linkbd);

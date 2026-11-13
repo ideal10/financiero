@@ -205,9 +205,9 @@ date_default_timezone_set("America/Bogota");
           unset($_POST['dids'][$posi]);
           unset($_POST['dnvars'][$posi]);
           unset($_POST['dadjs'][$posi]);
-          $_POST['dids'] = array_values($_POST['dids']);
-          $_POST['dnvars'] = array_values($_POST['dnvars']);
-          $_POST['dadjs'] = array_values($_POST['dadjs']);
+          $_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+          $_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+          $_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
           echo "<script>document.form2.elimina.value='';</script>";
         }
         if ($_POST['agregadet'] == '1') {
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
         }
         $iter = 'saludo1';
         $iter2 = 'saludo2';
-        for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+        for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
           $sqlr = "SELECT MAX(id) FROM acti_grupo WHERE id_clase='$_POST[codigo]'";
           $resp = mysql_query($sqlr, $linkbd);
           $row = mysql_fetch_row($resp);
@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
     //********guardar
     if ($_POST['oculto'] == "2") {
       //echo "Guarda";
-      for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+      for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
         $sqlr = "SELECT MAX(id) FROM acti_grupo WHERE id_clase='$_POST[codigo]'";
         $resp = mysql_query($sqlr, $linkbd);
         $row = mysql_fetch_row($resp);

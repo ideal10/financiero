@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	?>
 	<?php
@@ -435,16 +435,16 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dcuentasact'][$posi]);
 					unset($_POST['dncuentasact'][$posi]);
 					unset($_POST['dccs'][$posi]);
-					$_POST['dcuentasdeb'] = array_values($_POST['dcuentasdeb']);
-					$_POST['dncuentasdeb'] = array_values($_POST['dncuentasdeb']);
-					$_POST['dcuentascred'] = array_values($_POST['dcuentascred']);
-					$_POST['dncuentascred'] = array_values($_POST['dncuentascred']);
-					$_POST['dcuentasper'] = array_values($_POST['dcuentasper']);
-					$_POST['dncuentasper'] = array_values($_POST['dncuentasper']);
-					$_POST['dcuentasact'] = array_values($_POST['dcuentasact']);
-					$_POST['dncuentasact'] = array_values($_POST['dncuentasact']);
+					$_POST['dcuentasdeb'] = is_array($_POST['dcuentasdeb']) ? array_values($_POST['dcuentasdeb']) : null;
+					$_POST['dncuentasdeb'] = is_array($_POST['dncuentasdeb']) ? array_values($_POST['dncuentasdeb']) : null;
+					$_POST['dcuentascred'] = is_array($_POST['dcuentascred']) ? array_values($_POST['dcuentascred']) : null;
+					$_POST['dncuentascred'] = is_array($_POST['dncuentascred']) ? array_values($_POST['dncuentascred']) : null;
+					$_POST['dcuentasper'] = is_array($_POST['dcuentasper']) ? array_values($_POST['dcuentasper']) : null;
+					$_POST['dncuentasper'] = is_array($_POST['dncuentasper']) ? array_values($_POST['dncuentasper']) : null;
+					$_POST['dcuentasact'] = is_array($_POST['dcuentasact']) ? array_values($_POST['dcuentasact']) : null;
+					$_POST['dncuentasact'] = is_array($_POST['dncuentasact']) ? array_values($_POST['dncuentasact']) : null;
 
-					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
@@ -471,7 +471,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentasdeb']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentasdeb']); $x++) {
 					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
 		 	<td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='1' class='inpnovisibles' readonly></td>
@@ -504,7 +504,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado la Clasificacion, Error:" . mysql_error() . "</center></td></tr></table>";
 		} else {
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito La Clasificacion</center></td></tr></table>";
-			for ($x = 0; $x < count($_POST['dccs']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dccs']); $x++) {
 				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST['dcuentasdeb'][$x] . "','" . $_POST['dcuentascred'][$x] . "', '" . $_POST['dcuentasact'][$x] . "', '" . $_POST['dcuentasper'][$x] . "','" . $_POST['dccs'][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);
 			}

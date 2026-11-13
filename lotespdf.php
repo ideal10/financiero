@@ -116,7 +116,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(54);   
 $p=0;
 
-for($z=0;$z<count($_POST['tipoexa']);$z++)
+for($z=0;$z<count((array) $_POST['tipoexa']);$z++)
 {
 $ve=$_POST['tipoexa'][$z];
 switch($ve)

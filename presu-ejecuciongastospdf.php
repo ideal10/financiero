@@ -107,7 +107,7 @@ EOD;
 	$pdf->AddPage();
 	$sumacdp=$sumarp=$sumaop=$sumap=$sumai=$sumapi=$sumapad=$sumapred=$sumapcr=$sumapccr=$cont=0;
 	$pdf->SetFont('dejavusans','',6);
-	for($x=0;$_POST['cuenta'] != null && $x<count($_POST['cuenta']);$x++)
+	for($x=0;$_POST['cuenta'] != null && $x<count((array) $_POST['cuenta']);$x++)
 	{		 		
 		$sumapcr+=$_POST['cred'][$x];
 		$sumapccr+=$_POST['contra'][$x];
