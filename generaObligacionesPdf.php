@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -81,7 +81,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -111,7 +111,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
 
 			$this->Cell(50, 10, 'Hecho por: '. $this->hechoPor, 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -154,7 +154,7 @@
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
         $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         return $row["nombre"];
     }
 
@@ -184,54 +184,54 @@
         $nomBeneficiario = $d["nombre"];
         $estado = $d["estado"];
         $sql_hecho = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$d[usuario]' LIMIT 1";
-        $row_hecho = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_hecho));
+        $row_hecho = ($legacyQueryResult = mysqli_query($linkbd, $sql_hecho)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $pdf->hechoPor  = $row_hecho["nom_usu"];
 
         $arrRetenciones = $d["retenciones"];
 
         $sql_rp_cab = "SELECT idcdp AS cdp FROM ccpetrp WHERE consvigencia = '$codRp' AND vigencia = '$vigencia'";
-        $row_rp_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp_cab));
+        $row_rp_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_rp_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $codCdp = $row_rp_cab["cdp"];
 
         $sql_relacion_solicitud = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '$codCdp' AND vigencia = '$vigencia'";
-        $row_relacion_solicitud = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_relacion_solicitud));
+        $row_relacion_solicitud = ($legacyQueryResult = mysqli_query($linkbd, $sql_relacion_solicitud)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $sql_solicitud_cdp = "SELECT consecutivo, id_paa, tipo_presupuesto, tipo_gasto, sector, tipo_contrato_o_acto, tipo_contrato, numero_acto, fecha_acto FROM plan_solicitud_cdp WHERE id = $row_relacion_solicitud[id_solicitud_cdp]";
-        $row_solicitud_cdp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_solicitud_cdp));
+        $row_solicitud_cdp = ($legacyQueryResult = mysqli_query($linkbd, $sql_solicitud_cdp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $paaId = $row_solicitud_cdp["id_paa"];
         $tipoPresupuesto = $row_solicitud_cdp["tipo_presupuesto"];
         $tipoDocumento = $row_solicitud_cdp["tipo_contrato_o_acto"];
 
         $sql_plan_compras = "SELECT p.codplan AS codigo, m.nombre AS nombre_modalidad FROM contraplancompras AS p INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo WHERE p.id = $paaId AND p.estado = 'S'";
-        $row_plan_compras = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_plan_compras));
+        $row_plan_compras = ($legacyQueryResult = mysqli_query($linkbd, $sql_plan_compras)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $paaCod = $row_plan_compras["codigo"];
         $modalidad = strtoupper($row_plan_compras["nombre_modalidad"]);
 
         $sql_cuentas_fun = "SELECT cuentap AS cuenta, productoservicio AS cpc, fuente, valor FROM tesoordenpago_det WHERE id_orden = $consecutivo AND bpim = ''";
-        $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
+        $row_cuentas_fun = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_fun)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
         $cuentasFun = $row_cuentas_fun;
 
         $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuentap AS cuenta, valor FROM tesoordenpago_det WHERE id_orden = $consecutivo AND bpim != ''";
-        $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+        $row_cuentas_inv = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_inv)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
         $cuentasInv = $row_cuentas_inv;
 
         if ($tipoPresupuesto == 1) {
             $fun = "X";
             $sql_version = "SELECT MAX(version) AS version FROM cuentasccpet";
-            $row_version = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version));
+            $row_version = ($legacyQueryResult = mysqli_query($linkbd, $sql_version)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $version = $row_version["version"];
 
             $tipoGasto = $row_solicitud_cdp["tipo_gasto"];
             $sql_tipo_gasto = "SELECT nombre FROM cuentasccpet WHERE codigo = '$tipoGasto' AND nivel = 3 AND version = $version";
-            $row_tipo_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tipo_gasto));
+            $row_tipo_gasto = ($legacyQueryResult = mysqli_query($linkbd, $sql_tipo_gasto)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);
         } else if ($tipoPresupuesto == 2) {
             $inv = "X";
             $codSector = $row_solicitud_cdp["sector"];
             $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codSector'";
-            $row_sector = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sector));
+            $row_sector = ($legacyQueryResult = mysqli_query($linkbd, $sql_sector)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $nomSector = strtoupper($row_sector["nombre"]);
         } else {
             $fun_inv = "X";
@@ -261,11 +261,11 @@
         GROUP BY cuenta, detalle
         ORDER BY cuenta ASC";
 
-        $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+        $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
         foreach ($row_comprobantes as $key => $comprobante) {
             $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-            $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+            $row_cuenta = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuenta)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
         }
 
@@ -404,7 +404,7 @@
 
         if (!empty($cuentasFun)) {
             $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
-            $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
+            $row_version_cuentas = ($legacyQueryResult = mysqli_query($linkbd, $sql_version_cuentas)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $versionCuentas = $row_version_cuentas["version"];
 
             $pdf->SetFont('helvetica','B',8);
@@ -436,7 +436,7 @@
                 $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
                 $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
                 $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
-                $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
+                $row_fuentes = ($legacyQueryResult = mysqli_query($linkbd, $sql_fuentes)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomFuente = $row_fuentes["nombre"];
 
                 $pdf->SetFont('helvetica','',8);
@@ -484,27 +484,27 @@
                 $bpin = $inv["bpin"];
                 $codSector = substr($codIndicador, 0, 2);
                 $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codSector'";
-                $row_sector = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sector));
+                $row_sector = ($legacyQueryResult = mysqli_query($linkbd, $sql_sector)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomSector = $row_sector["nombre"];
                 $codPrograma = substr($codIndicador, 0, 4);
                 $sql_programa = "SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-                $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+                $row_programa = ($legacyQueryResult = mysqli_query($linkbd, $sql_programa)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomPrograma = $row_programa["nombre"];
                 $codSubPrograma = $codPrograma.$row_programa["codigo_subprograma"];
                 $nomSubPrograma = $row_programa["nombre_subprograma"];
                 $codProducto = substr($codIndicador, 0, 7);
                 $sql_producto = "SELECT DISTINCT producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE '$codProducto'";
-                $row_producto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_producto));
+                $row_producto = ($legacyQueryResult = mysqli_query($linkbd, $sql_producto)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomProducto = $row_producto["nombre"];
                 $sql_indicador = "SELECT indicador_producto AS nombre FROM ccpetproductos WHERE codigo_indicador LIKE '$codIndicador'";
-                $row_indicador = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_indicador));
+                $row_indicador = ($legacyQueryResult = mysqli_query($linkbd, $sql_indicador)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomIndicador = $row_indicador["nombre"];
                 $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
-                $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
+                $row_bpin = ($legacyQueryResult = mysqli_query($linkbd, $sql_bpin)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomBpin = $row_bpin["nombre"];
 
                 $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
-                $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
+                $row_fuentes = ($legacyQueryResult = mysqli_query($linkbd, $sql_fuentes)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $nomFuente = $row_fuentes["nombre"];
                 $pdf->SetFont('helvetica','',8);
 
@@ -576,7 +576,7 @@
 
         $firmas = [];
         $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$vigencia'";
-        $row_firmas = mysqli_fetch_all(mysqli_query($linkbd, $sql_firmas), MYSQLI_ASSOC);
+        $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
         foreach ($row_firmas as $firma) {
             if ($firma["id_cargo"] == 0) {
@@ -588,7 +588,7 @@
                 array_push($firmas, $data);
             } else {
                 $sql_funcionario ="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo = '$firma[id_cargo]') AS cargo FROM planestructura_terceros where codcargo = '$firma[id_cargo]' AND estado = 'S'";
-                $row_funcionario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcionario));
+                $row_funcionario = ($legacyQueryResult = mysqli_query($linkbd, $sql_funcionario)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $data = [
                     "nombre" => buscar_empleado($row_funcionario["cedulanit"]),
                     "cargo" => $row_funcionario["cargo"]

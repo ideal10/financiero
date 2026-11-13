@@ -117,7 +117,7 @@ session_start();
         $vact = $vigusu;
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_POST['nitentidad'] = $row[0];
             $_POST['entidad'] = $row[1];
             $_POST['codent'] = $row[8];
@@ -196,7 +196,7 @@ session_start();
                     $sqlrFuentesFut = "SELECT fuenteCuipo FROM ccpet_homologarfuentesf05 WHERE fuentef05 = 'RECURSOS PROPIOS'";
                     $resFuentesFut = mysqli_query($linkbd, $sqlrFuentesFut);
                     $fuentesFutPropios = [];
-                    while ($rowFuentesFut = mysqli_fetch_row($resFuentesFut)) {
+                    while ($rowFuentesFut = $resFuentesFut instanceof \mysqli_result ? mysqli_fetch_row($resFuentesFut) : null) {
                         array_push($fuentesFutPropios, $rowFuentesFut[0]);
                     }
 
@@ -205,7 +205,7 @@ session_start();
                     $con = 1;
                     $co = "zebra1";
                     $co2 = 'zebra2';
-                    while ($row = mysqli_fetch_assoc($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 
                         $valorTotal = 0;
 
@@ -213,7 +213,7 @@ session_start();
                         $resRp = mysqli_query($linkbd, $sqlrRp);
                         $valorRecursosPropios = 0;
                         $valorOtrosRecursos = 0;
-                        while ($rowRp = mysqli_fetch_row($resRp)) {
+                        while ($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null) {
                             if (in_array($rowRp[0], $fuentesFutPropios)) {
                                 $valorRecursosPropios += $rowRp[1];
                             } else {
@@ -222,7 +222,7 @@ session_start();
                         }
 
                         $sqlAd = "SELECT DISTINCT id, contrato, objeto, fecha, fecha_inicio, sum(valor) as valor, tercero, cdp, vigencia, fecha_terminacion FROM ccp_registro_contrato WHERE contrato = '" . $row['contrato'] . "' and id != '" . $row['id'] . "' AND fecha_inicio BETWEEN '" . cambiavf($_POST['fechaInicial']) . "' AND '" . cambiavf($_POST['fechaFinal']) . "' GROUP BY contrato, tercero ORDER BY id ASC";
-                        $rowAd = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAd));
+                        $rowAd = ($legacyQueryResult = mysqli_query($linkbd, $sqlAd)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                         if ($rowAd['fecha_terminacion'] != "") {
                             $row['fecha_terminacion'] = $rowAd['fecha_terminacion'];
@@ -232,7 +232,7 @@ session_start();
                         $resAdRp = mysqli_query($linkbd, $sqlrAdRp);
                         $valorAdRecursosPropios = 0;
                         $valorAdOtrosRecursos = 0;
-                        while ($rowAdRp = mysqli_fetch_row($resAdRp)) {
+                        while ($rowAdRp = $resAdRp instanceof \mysqli_result ? mysqli_fetch_row($resAdRp) : null) {
                             if (in_array($rowAdRp[0], $fuentesFutPropios)) {
                                 $valorAdRecursosPropios += $rowAdRp[1];
                             } else {
@@ -244,16 +244,16 @@ session_start();
 
 
                         $sqlSolicitud = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '" . $row['cdp'] . "' AND vigencia = '" . $row['vigencia'] . "'";
-                        $rowSolicitud = mysqli_fetch_row(mysqli_query($linkbd, $sqlSolicitud));
+                        $rowSolicitud = ($legacyQueryResult = mysqli_query($linkbd, $sqlSolicitud)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlPaa = "SELECT id_paa, tipo_contrato FROM plan_solicitud_cdp WHERE id = '" . $rowSolicitud[0] . "'";
-                        $rowPaa = mysqli_fetch_row(mysqli_query($linkbd, $sqlPaa));
+                        $rowPaa = ($legacyQueryResult = mysqli_query($linkbd, $sqlPaa)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlPlanCompras = "SELECT modalidad FROM contraplancompras_2025 WHERE codplan = '" . $rowPaa[0] . "'";
-                        $rowPlanCompras = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlanCompras));
+                        $rowPlanCompras = ($legacyQueryResult = mysqli_query($linkbd, $sqlPlanCompras)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlModalidad = "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo = '" . $rowPlanCompras[0] . "'";
-                        $rowModalidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidad));
+                        $rowModalidad = ($legacyQueryResult = mysqli_query($linkbd, $sqlModalidad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         if ($rowModalidad[0] == "") {
                             $rowModalidad[0] = 'DIRECTA';
@@ -267,7 +267,7 @@ session_start();
                         }
 
                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%" . $mod . "%' ";
-                        $rowModalidadFut = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidadFut));
+                        $rowModalidadFut = ($legacyQueryResult = mysqli_query($linkbd, $sqlModalidadFut)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
                         /* if($rowModalidadFut[0] == "")
                                     {
                                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%".$modalida[0]."%'";

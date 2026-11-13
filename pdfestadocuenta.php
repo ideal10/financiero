@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -22,7 +22,7 @@
 			$sqlr="select *from interfaz01 ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  			{
 				$lemas=$row[0];
 				$escentidad=$row[12];
@@ -382,7 +382,7 @@ while($cont<(6-count((array) $_POST['dselvigencias'])))
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$nit=$row[0];
 		$rs=$row[1];

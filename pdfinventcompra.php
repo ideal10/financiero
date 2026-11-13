@@ -12,7 +12,7 @@
 			$linkbd_v7 -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd_v7, $sqlr);
-			while($row = mysqli_fetch_row($res))
+			while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit = $row[0];
 				$rs = $row[1];
@@ -71,11 +71,11 @@
 					$fec = explode("/", $_POST['fecha']);
 					$sqlr = "SELECT tercero FROM ccpetrp WHERE consvigencia = '".$_POST['docum']."' AND vigencia = $fec[2] ";
 					$res = mysqli_query($linkbd_v7, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$nresul = buscatercero($row[0]);
 					$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$row[0]'";
 					$resTer = mysqli_query($linkbd_v7, $sqlrTer);
-					$rowTer = mysqli_fetch_row($resTer);
+					$rowTer = $resTer instanceof \mysqli_result ? mysqli_fetch_row($resTer) : null;
 					$this->SetFont('helvetica','B',10);
 					$this->Cell(30,34,'Proveedor: ',0,0,'L');
 					$this->SetFont('helvetica','',10);
@@ -92,7 +92,7 @@
 					$this->Cell(125,46,$rowTer[0],0,0,'L');
 					$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
 					$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
-					$rowCiudad = mysqli_fetch_row($resCiudad);
+					$rowCiudad = $resCiudad instanceof \mysqli_result ? mysqli_fetch_row($resCiudad) : null;
 					$this->ln(2);
 					$this->SetFont('helvetica','B',10);
 					$this->Cell(30,52,'Ciudad: ',0,0,'L');
@@ -108,7 +108,7 @@
 					$nresul = buscatercero($_POST['doctercero']);
 					$sqlrTer = "SELECT direccion, depto, mnpio FROM terceros  WHERE cedulanit = '$_POST[doctercero]'";
 					$resTer = mysqli_query($linkbd_v7, $sqlrTer);
-					$rowTer = mysqli_fetch_row($resTer);
+					$rowTer = $resTer instanceof \mysqli_result ? mysqli_fetch_row($resTer) : null;
 					$this->SetFont('helvetica','B',10);
 					$this->Cell(30,34,'Proveedor: ',0,0,'L');
 					$this->SetFont('helvetica','',10);
@@ -125,7 +125,7 @@
 					$this->Cell(125,46,$rowTer[0],0,0,'L');
 					$sqlrCiudad = "SELECT nom_mnpio FROM danemnpio WHERE danedpto = '$rowTer[1]' AND danemnpio = '$rowTer[2]'";
 					$resCiudad = mysqli_query($linkbd_v7, $sqlrCiudad);
-					$rowCiudad = mysqli_fetch_row($resCiudad);
+					$rowCiudad = $resCiudad instanceof \mysqli_result ? mysqli_fetch_row($resCiudad) : null;
 					$this->ln(2);
 					$this->SetFont('helvetica','B',10);
 					$this->Cell(30,52,'Ciudad: ',0,0,'L');
@@ -159,7 +159,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc = strtoupper($row[0]);
 				$telefonos = $row[1];
@@ -260,11 +260,11 @@ EOD;
 		$fec = explode("/", $_POST['fecha']);
 		$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='26' and vigencia='".$fec[2]."'";
 		$res=mysqli_query($linkbd_v7, $sqlr);
-		while($row = mysqli_fetch_assoc($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd_v7, $sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$nombreAlmacenista = buscatercero($row1[0]);
 			$cedulaAlmacenista = $row1[0];
 			$nomcargo = $row1[1];

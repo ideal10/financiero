@@ -24,7 +24,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$logo1 = $GLOBALS['logo1'];
 			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -74,7 +74,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 				$direcc = $row[0];
 				$telefonos = $row[1];
 				$dirweb = $row[3];
@@ -312,12 +312,12 @@
 	)
 	ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		if($row[2] == 'FEP'){
 			$useri = $_POST['user'];
 			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
 			$resdocu = mysqli_query($linkbd, $sqldocu);
-			$rowdocu = mysqli_fetch_row($resdocu);
+			$rowdocu = $resdocu instanceof \mysqli_result ? mysqli_fetch_row($resdocu) : null;
 			$docelabora = $rowdocu[0];
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $row[1];

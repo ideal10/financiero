@@ -31,7 +31,7 @@
         FROM tesoordenpago ord
         INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
         WHERE co.comision = 'S' AND ord.tercero = '$strDocumento' AND ord.tipo_mov = '201' AND ord.estado != 'R'";
-        $arrObligaciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
+        $arrObligaciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
 
         if(!empty($arrObligaciones)){
 
@@ -51,7 +51,7 @@
             INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE l.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrLegalizacion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
+            $arrLegalizacion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
 
             //Devoluciones
             $sql = "SELECT
@@ -68,7 +68,7 @@
             INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE devolucion.id != 0  AND devolucion.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrDevolucion = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
+            $arrDevolucion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
 
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
@@ -107,7 +107,7 @@
 		$linkbd -> set_charset("utf8");
 		$query = "SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
 		$result = mysqli_query($linkbd,$query);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		return $row[0];
 	}
 	function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado = ''){
@@ -117,7 +117,7 @@
 		$valCDP = $presuSalida = $presuDefinitivo = 0;
 		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 		$result = mysqli_query($linkbd,$queryPresupuesto);
-		while($row=mysqli_fetch_array($result)){
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 			$presuDefinitivo+= $row[0];
 		}
 		$ejecucionxcuenta[0] = $presuDefinitivo;
@@ -125,8 +125,8 @@
 		$result = mysqli_query($linkbd,$queryAdiciones);
 		$totentAdicion = 0.0;
 		$totsalAdicion = 0.0;
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$presuDefinitivo+= $row[0];
 				$totentAdicion+= $row[0];
 				$totsalAdicion+= 0.0;
@@ -137,8 +137,8 @@
 		$result = mysqli_query($linkbd,$queryReducciones);
 		$totentReduccion = 0.0;
 		$totsalReduccion = 0.0;
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$presuDefinitivo-= $row[0];
 				$totentReduccion+= $row[0];
 				$totsalReduccion+= 0.0;
@@ -147,8 +147,8 @@
 		$queryDispo="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento='S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 		$result = mysqli_query($linkbd,$queryDispo);
 		$totentDisponibilidad = 0.0;
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$presuDefinitivo+= $row[0];
 				$totentDisponibilidad+= $row[0];
 			}
@@ -178,57 +178,57 @@
 		//////////////////////////////// YA!!
 		$queryreccaja = "SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prc.cuenta";
 		$result = mysqli_query($linkbd,$queryreccaja);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totreccaja = $row[0];
 		////////////////////////////////// YA!!
 		$queryregalias = "SELECT SUM(prd.valor) FROM pptoregalias_cab prc ,pptoregalias_det prd WHERE prc.codigo=prd.codigo AND prc.estado='S' AND prc.fecha between '$fechaf' AND '$fechaf2' AND prc.vigencia='$vigencia' AND prc.tipo_mov='101' AND prd.rubro='$cuenta' GROUP BY prd.rubro ";
 		$result = mysqli_query($linkbd,$queryregalias);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totregalias = $row[0];
 		////////////////////////////////// YA!!
 		$querysinreccaja = "SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$cuenta' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY psrc.cuenta";
 		$result = mysqli_query($linkbd,$querysinreccaja);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsinreccaja = $row[0];
 		/////////////////////////////// YA!!
 		$queryingssf = "SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta='$cuenta' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2' GROUP BY pissf.cuenta";
 		$result = mysqli_query($linkbd,$queryingssf);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totingssf = $row[0];
 		/////////////////////// YA!!
 		$querynotasban = "SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$cuenta' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pnb.cuenta";
 		$result = mysqli_query($linkbd,$querynotasban);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totnotasban = $row[0];
 		/////////////////////// YA!!
 		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
 		$result = mysqli_query($linkbd,$queryrecatrans);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrecatrans = $row[0];
 		/////////////////////// YA!!
 		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
 		$result = mysqli_query($linkbd,$queryrecatrans);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrecatransgr = $row[0];
 		////////////////////// YA!!
 		$queryretencionE = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
 		$result = mysqli_query($linkbd,$queryretencionE);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totretencionEgre = $row[0];
 		///////////////////// YA!!
 		$queryretencionO = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.cuenta";
 		$result = mysqli_query($linkbd,$queryretencionO);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totretencionOrden=$row[0];
 		//////////////////// YA!!
 		$querysuperavit="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
 		$result = mysqli_query($linkbd,$querysuperavit);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsuperavit = $row[0];
 		/////////////////////// YA!
 		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
 		$result=mysqli_query($linkbd,$querysuperavit);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totreservas = $row[0];
 		/////////////////////// YA!
 		/* $querysuperavit = "SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
@@ -238,12 +238,12 @@
 		//////////////////////// YA!
 		$querysp = "select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta='$cuenta' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2'  GROUP BY TB2.cuenta";
 		$result = mysqli_query($linkbd,$querysp);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsp = $row[0];
 		//////////////////// YA!
 		$queryrsp = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja.vigencia =  $vigencia AND servreciboscaja_det.cuentapres =  '$cuenta' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
 		$result = mysqli_query($linkbd,$queryrsp);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrsp = $row[0];
 		$arreglo = generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 		$valorRecaudadoEntidadExterna = $arreglo[3];
@@ -257,22 +257,22 @@
 		//////////////////////////////// YA!!
 		$queryreccaja = "SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
 		$result = mysqli_query($linkbd, $queryreccaja);
-		$row=mysqli_fetch_row($result);
+		$row=$result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totreccaja=$row[0];
 		////////////////////////////////// YA!!
 		$querysinreccaja = "SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta LIKE '$cuenta%' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' AND psrc.fuente LIKE '$fuente' AND psrc.productoservicio LIKE '$productoServicio'";
 		$result = mysqli_query($linkbd, $querysinreccaja);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsinreccaja=$row[0];
 		/////////////////////////////// YA!!
 		$queryingssf = "SELECT SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta LIKE '$cuenta%' AND pissf.vigencia=$vigencia AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$vigencia AND tissf.fecha between '$fechaf' AND '$fechaf2'";
 		$result = mysqli_query($linkbd, $queryingssf);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totingssf = $row[0];
 		/////////////////////// YA!!
 		$querynotasban = "SELECT SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta LIKE '$cuenta%' AND pnb.vigencia=$vigencia AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$vigencia AND tnp.fecha between '$fechaf' AND '$fechaf2' ";
 		$result = mysqli_query($linkbd, $querynotasban);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totnotasban = $row[0];
 		/////////////////////// YA!!
 		$critMedio = '';
@@ -290,32 +290,32 @@
 		}
 		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio' $critMedio";
 		$result = mysqli_query($linkbd, $queryrecatrans);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrecatrans = $row[0];
 		/////////////////////// YA!!
 		$queryrecatrans = "SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' ";
 		$result = mysqli_query($linkbd, $queryrecatrans);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrecatransgr = $row[0];
 		////////////////////// YA!!
 		$queryretencionE = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
 		$result = mysqli_query($linkbd, $queryretencionE);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totretencionEgre = $row[0];
 		///////////////////// YA!!
 		$queryretencionO = "SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') AND prc.fuente LIKE '$fuente' AND prc.productoservicio LIKE '$productoServicio'";
 		$result = mysqli_query($linkbd, $queryretencionO);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totretencionOrden = $row[0];
 		//////////////////// YA!!
 		$querysuperavit = "SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
 		$result = mysqli_query($linkbd, $querysuperavit);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsuperavit = $row[0];
 		/////////////////////// YA!
 		$querysuperavit = "SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' ";
 		$result = mysqli_query($linkbd, $querysuperavit);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totreservas = $row[0];
 		/////////////////////// YA!
 		/* $querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
@@ -329,29 +329,29 @@
 		}
 		$querysp = "select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta LIKE '$cuenta%' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2' $crit_Medio";
 		$result = mysqli_query($linkbd, $querysp);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totsp = $row[0];
 		//////////////////// YA!  fuente
 		$queryrsp = "SELECT SUM( servreciboscaja_det.valor ) FROM servreciboscaja_det, servreciboscaja WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres LIKE  '$cuenta%' AND servreciboscaja_det.fuente LIKE '$fuente' AND servreciboscaja_det.seccion_presupuestal LIKE '$seccion_presupuestal' AND servreciboscaja.fecha BETWEEN  '$fechaf' AND  '$fechaf2' ";
 		$result = mysqli_query($linkbd, $queryrsp);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totrsp = $row[0];
 		/////////////////////////// YA!
 		$queryavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
 		$result = mysqli_query($linkbd, $queryavit);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totavit = $row[0];
 		///////////////////////////yaaaa!
 		$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
 		$result = mysqli_query($linkbd, $queryReservas);
-		$row = mysqli_fetch_row($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$totReser = $row[0];
 
 		/////////////////////////////////////////
 
 		$querySrv = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srv_recaudo_factura trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.codigo_recaudo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
 		$resultSrv = mysqli_query($linkbd, $querySrv);
-		$rowSrv = mysqli_fetch_row($resultSrv);
+		$rowSrv = $resultSrv instanceof \mysqli_result ? mysqli_fetch_row($resultSrv) : null;
 		$totRecaudoSrv = $rowSrv[0];
 
 		/////////////////////////////////////////
@@ -360,7 +360,7 @@
 
 		$querySrv12 = "SELECT SUM(prc.valor) FROM srv_recaudo_factura_ppto prc,srvrecibo_caja trc WHERE prc.cuenta LIKE '$cuenta%' AND prc.vigencia=$vigencia AND trc.consecutivo=prc.codigo_recaudo AND NOT(trc.estado='REVERSADO') AND trc.fecha between '$fechaf' AND '$fechaf2' AND prc.fuente LIKE '$fuente' AND prc.producto_servicio LIKE '$productoServicio' AND prc.seccion_presupuestal LIKE '$seccion_presupuestal' AND prc.medio_pago LIKE '$medioPagoTranferencia'";
 		$resultSrv12 = mysqli_query($linkbd, $querySrv12);
-		$rowSrv12 = mysqli_fetch_row($resultSrv12);
+		$rowSrv12 = $resultSrv12 instanceof \mysqli_result ? mysqli_fetch_row($resultSrv12) : null;
 		$totRecaudoSrv12 = $rowSrv12[0];
 
 		/////////////////////////////////////////
@@ -376,7 +376,7 @@
 		$ejecucionxcuenta = [];
 		$sql = "SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
 		$res = mysqli_query($linkbd,$sql);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ejecucionxcuenta[0]=$row[2];  //Inicial
 			$ejecucionxcuenta[1]=$row[3];  //Adicion
 			$ejecucionxcuenta[2]=$row[4];  //Reduccion
@@ -401,7 +401,7 @@
 		$ejecucionxcuenta = [];
 		$sqlr = "SELECT * FROM entidadesing WHERE  vigencia='$vigencia' AND cuenta='$cuenta' AND trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND fecha between '$f1' AND '$f2'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ejecucionxcuenta[0]=$row[1];  //Inicial
 			$ejecucionxcuenta[1]=$row[2];  //Adicion
 			$ejecucionxcuenta[2]=$row[4];  //Reduccion
@@ -416,7 +416,7 @@
 		$presuDefinitivo = 0;
 		$queryPresupuesto = "SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 		$result = mysqli_query($linkbd,$queryPresupuesto);
-		while($row = mysqli_fetch_array($result)){
+		while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 			$presuDefinitivo+= $row[0];
 		}
 		$ejecucionxcuenta[0] = $presuDefinitivo;
@@ -433,8 +433,8 @@
 		}
 		$valCDP = 0.0;
 		$result = mysqli_query($linkbd,$querySalidaPresuDefi);
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$valCDP=$row[0];
 			}
 		}
@@ -452,8 +452,8 @@
 		$result = mysqli_query($linkbd,$queryAdiciones);
 		$totentAdicion = 0.0;
 		$totsalAdicion = 0.0;
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$presuDefinitivo+= $row[0];
 				$totentAdicion+= $row[0];
 				$totsalAdicion+= 0.0;
@@ -474,8 +474,8 @@
 		$result = mysqli_query($linkbd,$queryReducciones);
 		$totentReduccion = 0.0;
 		$totsalReduccion = 0.0;
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$presuDefinitivo-= $row[0];
 				$totentReduccion+= $row[0];
 				$totsalReduccion+= 0.0;
@@ -497,8 +497,8 @@
 		$totentTraslado = 0.0;
 		$totsalTraslado = 0.0;
 		$result = mysqli_query($linkbd,$queryTraslados);
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				if($row[1] == 'R'){
 					$presuSalida+= $row[2];
 					$totsalTraslado+= $row[2];
@@ -538,8 +538,8 @@
 			$pos1 = 5;
 		}
 		$result = mysqli_query($linkbd,$queryTraslados);
-		if(mysqli_num_rows($result) != 0){
-			while($row=mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				if($row[$pos1] == '201'){
 					$totalCDPEnt+= round($row[$pos],2);
 				}else if(($row[$pos1]=='401') || ($row[$pos1]=='402')){
@@ -572,8 +572,8 @@
 			$pos1 = 4;
 		}
 		$result = mysqli_query($linkbd,$queryTraslados);
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				if( $row[$pos1] == '201'){
 					$totalRPEnt+= $row[$pos];
 					$arregloRP[] = $row[0];
@@ -600,9 +600,9 @@
 			$queryTraslados = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
 		}
 		$result = mysqli_query($linkbd,$queryTraslados);
-		if(mysqli_num_rows($result) != 0){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
 			$salida = 0.0;
-			while($row=mysqli_fetch_array($result)){
+			while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				if($row[5] == '201'){
 					$totalCxPEnt+= $row[3];
 				} else if($row[5] == '401'){
@@ -613,18 +613,18 @@
 		$totalEgresoEnt=0.0;
 		$queryssf = "SELECT E.id_orden,SUM(ED.valor) FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND E.vigencia=$vigencia AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
 		$result = mysqli_query($linkbd,$queryssf);
-		if(mysqli_num_rows($result) != 0){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
 			$salida = 0.0;
-			while($row = mysqli_fetch_array($result)){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$totalCxPEnt+= $row[1];
 				$totalEgresoEnt+= $row[1];
 			}
 		}
 		$queryEgresoCAjaMenor = "SELECT EC.id, SUM(ECD.valor) FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id = ECD.id_egreso AND EC.vigencia=$vigencia AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' 	AND EC.estado='S' GROUP BY EC.id";
 		$result = mysqli_query($linkbd,$queryEgresoCAjaMenor);
-		if(mysqli_num_rows($result) != 0){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
 			$salida = 0.0;
-			while($row = mysqli_fetch_array($result)){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				$totalCxPEnt+= $row[1];
 				$totalEgresoEnt+= $row[1];
 			}
@@ -632,14 +632,14 @@
 		for ($i=0; $i <sizeof($arregloRP); $i++){
 			$queryTraslados = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
 			$result = mysqli_query($linkbd,$queryTraslados);
-			if(mysqli_num_rows($result) == 0)
+			if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0)
 			{
 				echo "";
 			} else {
-				while($row = mysqli_fetch_array($result)){
+				while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 					$queryegreso = "SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap='$numCuenta' ";
 					$resultegre = mysqli_query($linkbd,$queryegreso);
-					$rowegre = mysqli_fetch_array($resultegre);
+					$rowegre = $resultegre instanceof \mysqli_result ? mysqli_fetch_array($resultegre) : null;
 					$totalCxPEnt+= $row[2];
 					$totalEgresoEnt+= $rowegre[0];
 				}
@@ -648,9 +648,9 @@
 		for ($i=0; $i <sizeof($arregloRP); $i++) {
 			$queryTraslados = "SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valordevengado) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') GROUP BY TEN.id_egreso";
 			$result = mysqli_query($linkbd,$queryTraslados);
-			if(mysqli_num_rows($result) == 0){echo "";}
+			if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0){echo "";}
 			else{
-				while($row = mysqli_fetch_array($result)){
+				while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 					$arregloEgresosNom[]=["id" => "$row[2]",
 					"concepto" => "Egreso de nomina",
 					"valor" => "$row[4]",
@@ -675,8 +675,8 @@
 			$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia=$vigencia AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia=$vigencia AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
 		}
 		$result = mysqli_query($linkbd,$queryTraslados);
-		if(mysqli_num_rows($result) != 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 				if($row[2]=='201'){
 					$totalEgresoEnt+= $row[3];
 				}else if($row[2]=='401'){
@@ -692,7 +692,7 @@
 		$ejecucionxcuenta[11] = $numCuenta;
 		$sql="SELECT 1 FROM pptocuentashomologacion WHERE cuentacentral='$numCuenta' ";
 		$res = mysqli_query($linkbd,$sql);
-		$num = mysqli_num_rows($res);
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if($agregado=="S" && $num>0){
 			$arreglo = generaReporteExterno($numCuenta,$vigencia,$fechaf,$fechaf2);
 			$ejecucionxcuenta[0] = $arreglo[0];  //INICIAL
@@ -716,22 +716,22 @@
 		$_POST['var2'] = 0;
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIAL' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$_POST['basepredial'] = $row[0];
 		}
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='BASE_PREDIALAMB' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$_POST['basepredialamb'] = $row[0];
 		}
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$_POST['aplicapredial'] = $row[0];
 		}
 		$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESC_INTERESES' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$_POST['vigmaxdescint'] = $row[0];
 			$_POST['porcdescint'] = $row[1];
 			$_POST['aplicadescint'] = $row[2];
@@ -743,7 +743,7 @@
 		$_POST['vigencia'] = $vigusu;
 		$sqlr = "select *from tesotasainteres where vigencia=".$vigusu;
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
@@ -773,7 +773,7 @@
 		$fechaactual = "$fecha[3]-$fecha[2]-$fecha[1]";
 		$sqlr = "select * from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			if($r[7]<=$fechaactual && $fechaactual <= $r[8]){
 				$_POST['descuento'] = $r[2];
 				$condes = 1;
@@ -805,7 +805,7 @@
 		//**FINALIZA
 		$sqlr = "select * from tesotasainteres where vigencia='$vigusu'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
@@ -827,7 +827,7 @@
 		$condes = 0;
 		$sqlr = "select * from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			if($r[7] <= $fechaactual && $fechaactual <= $r[8]){
 				$_POST['descuento'] = $r[2];
 				$condes = 1;
@@ -857,12 +857,12 @@
 		}
 		if($codcatastral != ''){
 			$sqlr = "SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral' AND vigencia='$vigusu1'";
-			$rowot = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$rowot = ($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$ord = $rowot[0];
 			$tot = $rowot[1];
 			$sqlr = "select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$_POST['catastral'] = $row[0];
 				$_POST['ntercero'] = $row[6];
 				$_POST['tercero'] = $row[5];
@@ -881,7 +881,7 @@
 				$_POST['buscav'] = "";
 				$sqlr2 = "select tasa from tesoprediosavaluos where vigencia='$vigusu' AND codigocatastral='$row[0]' ";
 				$res2 = mysqli_query($linkbd,$sqlr2);
-				while($row2 = mysqli_fetch_row($res2)){
+				while($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null){
 					$_POST['tasa'] = $row2[0];
 					$_POST['predial'] = ($row2[0]/1000)*$_POST['vavaluo'];
 					$_POST['predial'] = number_format($_POST['predial'],2);
@@ -912,7 +912,7 @@
 		AND TB1.pago = 'N'
 		ORDER BY TB1.vigencia ASC";
 		$resxx = mysqli_query($linkbd,$sqlrxx);
-		$cuentavigencias = mysqli_num_rows($resxx);
+		$cuentavigencias = $resxx instanceof \mysqli_result ? mysqli_num_rows($resxx) : null;
 		$sqlr="
 		SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon, TB1.tasa_bomberil
 		FROM tesoprediosavaluos TB1
@@ -925,21 +925,21 @@
 		$xpm = 0;
         $sq="select interespredial, cobro_ambiental, cobro_bomberil  from tesoparametros ";
         $result=mysqli_query($linkbd,$sq);
-        $rw=mysqli_fetch_row($result);
+        $rw=$result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
         $interespredial=$rw[0];
         $_POST['cobro_ambiental'] = $rw[1];
         $_POST['cobro_bomberil'] = $rw[2];
 		$sq = "select interespredial from tesoparametros ";
 		$result = mysqli_query($linkbd,$sq);
-		$rw = mysqli_fetch_row($result);
+		$rw = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 		$interespredial = $rw[0];
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$banderapre++;
 			$otros = 0;
 			$totalintereses=0;
 			$sqlr2 = "select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
 			$res2 = mysqli_query($linkbd,$sqlr2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 			$base = $r[2];
 			$valorperiodo = $base*($row2[0]/1000);
 			$tasav = $row2[0];
@@ -948,7 +948,7 @@
 			if($_POST['aplicapredial'] == 'S'){
 				$sqlrp="select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$r[1]' and vigencia=".($r[0]-1)." ";
 				$respr = mysqli_query($linkbd,$sqlrp);
-				$rowpr = mysqli_fetch_row($respr);
+				$rowpr = $respr instanceof \mysqli_result ? mysqli_fetch_row($respr) : null;
 				$baseant = 0;
 				$estant = $rowpr[3];
 				$baseant = $rowpr[2]+0;
@@ -957,7 +957,7 @@
 				if($estant == 'S'){
 					$sqlrav="select distinct tesoliquidapredial_det.predial,tesoliquidapredial_det.avaluo from tesoliquidapredial_det,tesoliquidapredial where tesoliquidapredial_det.idpredial=tesoliquidapredial.idpredial and tesoliquidapredial.codigocatastral='$_POST[codcat]' and tesoliquidapredial.estado='P' AND tesoliquidapredial_det.vigliquidada='".($r[0]-1)."'";
 					$resav = mysqli_query($linkbd,$sqlrav);
-					while($rowav = mysqli_fetch_row($resav)){
+					while($rowav = $resav instanceof \mysqli_result ? mysqli_fetch_row($resav) : null){
 						if($predialant < ($rowav[0]*2)){
 							$baseant = $rowav[1] + 0;
 							$predialant = $rowav[0] + 0;
@@ -1005,7 +1005,7 @@
 					//Si se cuentan los dias desde el principio del año
 					$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 					$resfd = mysqli_query($linkbd,$sqlrfd);
-					$rowfd = mysqli_fetch_row($resfd);
+					$rowfd = $resfd instanceof \mysqli_result ? mysqli_fetch_row($resfd) : null;
 					if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
 					elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
 					elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
@@ -1054,7 +1054,7 @@
 					 //Si se cuentan los dias desde el principio del año
 					$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 					$resfd = mysqli_query($linkbd,$sqlrfd);
-					$rowfd=mysqli_fetch_row($resfd);
+					$rowfd=$resfd instanceof \mysqli_result ? mysqli_fetch_row($resfd) : null;
 					if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
 					elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
 					elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
@@ -1094,7 +1094,7 @@
 			$diascobro1=$diascobro;
 			$sqlr2="select *from tesoingresos_predial_det where codigo='01' and modulo='4' and  estado='S' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '01' and modulo='4' and  estado='S')";
 			$res3 = mysqli_query($linkbd,$sqlr2);
-			while($r3 = mysqli_fetch_row($res3)){
+			while($r3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null){
 				if($r3[5] > 0 && $r3[5] < 100){
 					if($r3[2] == '26'){
                         if($r[0] >= $_POST['cobro_bomberil']){
@@ -1121,13 +1121,13 @@
                                 //Se consultan los interes de la vigencia por mes
                                 $sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
                                 $resinteres = mysqli_query($linkbd,$sqlintereses);
-                                $rowinteres = mysqli_fetch_row($resinteres);
+                                $rowinteres = $resinteres instanceof \mysqli_result ? mysqli_fetch_row($resinteres) : null;
                                 $x1 = 3;
                                 for($i = 1; $i <= $y1 ; $i++){
                                     if($interespredial!='inicioanio'){
                                         $sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
                                         $resfd = mysqli_query($linkbd,$sqlrfd);
-                                        $rowfd = mysqli_fetch_row($resfd);
+                                        $rowfd = $resfd instanceof \mysqli_result ? mysqli_fetch_row($resfd) : null;
                                         /* if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
                                         elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
                                         elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
@@ -1161,7 +1161,7 @@
                                     if($interespredial != 'inicioanio'){
                                         $sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
                                         $resfd = mysqli_query($linkbd,$sqlrfd);
-                                        $rowfd = mysqli_fetch_assoc($resfd);
+                                        $rowfd = $resfd instanceof \mysqli_result ? mysqli_fetch_assoc($resfd) : null;
                                         if($rowfd['fechafin4'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin4'];}
                                         elseif($rowfd['fechafin5'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin5'];}
                                         elseif($rowfd['fechafin6'] != "0000-00-00"){$ulfedes01 = $rowfd['fechafin6'];}
@@ -1234,13 +1234,13 @@
 						for($j=0; $j <= $vig; $j++){
 							$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
 							$resinteres = mysqli_query($linkbd,$sqlintereses);
-							$rowinteres = mysqli_fetch_row($resinteres);
+							$rowinteres = $resinteres instanceof \mysqli_result ? mysqli_fetch_row($resinteres) : null;
 							$x1 = 3;
 							for($i = 1; $i <= $y1 ; $i++){
 								if($interespredial != 'inicioanio'){
 									$sqlrfd = "SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd = mysqli_query($linkbd,$sqlrfd);
-									$rowfd = mysqli_fetch_row($resfd);
+									$rowfd = $resfd instanceof \mysqli_result ? mysqli_fetch_row($resfd) : null;
 									/* if($rowfd[24] != "0000-00-00"){$ulfedes01 = $rowfd[24];}
 									elseif($rowfd[22] != "0000-00-00"){$ulfedes01 = $rowfd[22];}
 									elseif($rowfd[20] != "0000-00-00"){$ulfedes01 = $rowfd[20];}
@@ -1272,7 +1272,7 @@
 								{
 									$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 									$resfd=mysqli_query($linkbd, $sqlrfd);
-									$rowfd=mysqli_fetch_assoc($resfd);
+									$rowfd=$resfd instanceof \mysqli_result ? mysqli_fetch_assoc($resfd) : null;
 									if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
 									elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
 									elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
@@ -1361,13 +1361,13 @@
 			for($j=0; $j <= $vig; $j++){
 				$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
 				$resinteres = mysqli_query($linkbd,$sqlintereses);
-				$rowinteres = mysqli_fetch_row($resinteres);
+				$rowinteres = $resinteres instanceof \mysqli_result ? mysqli_fetch_row($resinteres) : null;
 				$x1 = 3;
 				for($i = 1; $i <= $y1 ; $i++){
 					if($interespredial!='inicioanio'){
 						$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 						$resfd=mysqli_query($linkbd,$sqlrfd);
-						$rowfd=mysqli_fetch_row($resfd);
+						$rowfd=$resfd instanceof \mysqli_result ? mysqli_fetch_row($resfd) : null;
 						/* if($rowfd[24]!="0000-00-00"){$ulfedes01=$rowfd[24];}
 						elseif($rowfd[22]!="0000-00-00"){$ulfedes01=$rowfd[22];}
 						elseif($rowfd[20]!="0000-00-00"){$ulfedes01=$rowfd[20];}
@@ -1423,7 +1423,7 @@
 					{
 						$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
 						$resfd=mysqli_query($linkbd,$sqlrfd);
-						$rowfd=mysqli_fetch_assoc($resfd);
+						$rowfd=$resfd instanceof \mysqli_result ? mysqli_fetch_assoc($resfd) : null;
 						if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
 						elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
 						elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
@@ -1483,7 +1483,7 @@
 			$totalpredial = round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
 			$totalpagar = round($totalpredial- round($tdescuentos,0),0);
 			$sqlrat = "SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
-			$resat = mysqli_fetch_row(mysqli_query($linkbd,$sqlrat));
+			$resat = ($legacyQueryResult = mysqli_query($linkbd,$sqlrat)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			if($resat[0] != ""){
 				$varcol = 'resaltar01';
 				$clihis = "onDblClick='hisliquidacion(\"$resat[0]\");'";
@@ -1491,7 +1491,7 @@
 				$_POST['var1'] = $resat[0];
 			}else{
 				$sqlrat2 = "SELECT TB1.id_auto FROM tesoautorizapredial_det TB1, tesoautorizapredial TB2 WHERE TB1.id_auto=TB2.id_auto AND TB2.codcatastral='$r[1]' AND TB1.vigencia='$r[0]' AND TB2.estado='S'";
-				$resat2 = mysqli_fetch_row(mysqli_query($linkbd,$sqlrat2));
+				$resat2 = ($legacyQueryResult = mysqli_query($linkbd,$sqlrat2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				if($resat2[0] != "")
 				{
 					$varcol = 'resaltar01';
@@ -1526,7 +1526,7 @@
 		$linkbd = conectar_v7();
 		$sqlr = "Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 		}
 		return $valor;
@@ -1535,7 +1535,7 @@
 		$conexion = conectar_v7();
 		$sqlr = "Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '$usuario'";
 		$res = mysqli_query($conexion,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 		}
 		return $valor;
@@ -1547,7 +1547,7 @@
 		$co = 0;
 		$sqlr = "select * from cuentas where cuenta='$cuenta' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1565,7 +1565,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1578,7 +1578,7 @@
 		if($nombre==''){
 			$sqlr = "select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor = $r[0];
 				$valor2 = $r[1];
 				$co+= 1;
@@ -1597,7 +1597,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1615,7 +1615,7 @@
 		$co = 0;
 		$sqlr = "select porcentaje from tesogastos_det where codigo='$gasto'";
 		$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor = $r[0];
 			}
 		return $valor;
@@ -1626,7 +1626,7 @@
 		$co = 0;
 		$sqlr = "select count(id_orden) from tesoordenpago where tesoordenpago.id_rp=$rp and vigencia='$vigencia' and estado<>'N'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];$co+=1;}
 		return $valor;
 	}
@@ -1636,7 +1636,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$cuenta'";
 		$result = mysqli_query($linkbd, $sql);
-		$nomarea = mysqli_fetch_assoc($result);
+		$nomarea = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 		$nombreArray = array_filter([
 			$nomarea['nombre1'],
 			$nomarea['nombre2'],
@@ -1689,7 +1689,7 @@
 		$sqlr = "select * from admcon where  id=1 ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$fec = date("d/m/Y");
-		while ($row = mysqli_fetch_row($res)){
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$f1 = $row[1];
 			$f2 = $row[2];
 			$cadena2 = $row[3];
@@ -1724,7 +1724,7 @@
 		$co = 0;
 		$sqlr = "select * from centrocosto where id_cc='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ncc = $r[1];
 			$valor = $r[0];
 			$valor2 = $ncc;
@@ -1744,7 +1744,7 @@
 		$criterio = " and (vigencia=$vigencia or vigenciaf=$vigencia)";
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1760,7 +1760,7 @@
 		$criterio = " and (vigencia=$vigusu or vigenciaf=$vigusu)";
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+=1;
@@ -1773,7 +1773,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select titulo from ccpetservicios where grupo='$cuenta'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2 = $r[0];
 		}
 		$nombre = $valor2;
@@ -1784,7 +1784,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select titulo from ccpetbienestransportables where grupo='$cuenta'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2 = $r[0];
 		}
 		$nombre = $valor2;
@@ -1796,7 +1796,7 @@
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version like '$maxVersion'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2 = $r[0];
 		}
 		$nombre = $valor2;
@@ -1813,13 +1813,13 @@
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select fuente_financiacion from ccpet_fuentes where id_fuente='$fuente'";
 		$res  =mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2=$r[0];
 		}
 		if($valor2 == ''){
 			$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente='$fuente'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 		}
@@ -1832,7 +1832,7 @@
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select nombre from pptoseccion_presupuestal where id_seccion_presupuestal = '$seccion'";
 		$res  =mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2=$r[0];
 		}
 		$nombre = $valor2;
@@ -1844,7 +1844,7 @@
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador='$codigoIndicador'";
 		$res = mysqli_query($linkbd ,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2 = $r[0];
 		}
 		$nombre = $valor2;
@@ -1857,14 +1857,14 @@
 			$maxVersion = ultimaVersionIngresosCCPET();
 			$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2=$r[0];
 			}
 		}else{
 			$maxVersion = ultimaVersionGastosCCPET();
 			$sqlr = "SELECT nombre FROM cuentasccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 		}
@@ -1878,7 +1878,7 @@
         $nombre = '';
 		$sqlr = "SELECT nombre FROM cuentasingresosccpetseleccionadas WHERE codigo='$codigo'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         if(!empty($row[0])){
             $nombre = $row[0];
         }
@@ -1889,13 +1889,13 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$codigo' ";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor2 = $r[0];
 		}
 		if($valor2 == ''){
 			$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente = '$codigo'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 		}
@@ -1908,7 +1908,7 @@
 		if($numero == '1'){
 			$sqlr = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 			$nombre = $valor2;
@@ -1916,7 +1916,7 @@
 		if($numero == '2'){
 			$sqlr = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$codigo' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 			$nombre = $valor2;
@@ -1924,7 +1924,7 @@
 		if($numero == '3'){
 			$sqlr = "SELECT titulo FROM ccpetservicios WHERE grupo = '$codigo' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($r = mysqli_fetch_row($res)){
+			while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$valor2 = $r[0];
 			}
 			$nombre = $valor2;
@@ -1939,7 +1939,7 @@
 		$criterio = " and (vigencia=$vigencia or vigenciaf=$vigencia)";
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1954,7 +1954,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select * from cuentas where cuenta='$cuenta'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1973,7 +1973,7 @@
 		$co = 0;
 		$sqlr = "select * from cuentasnicsp where cuenta='$cuenta'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -1996,7 +1996,7 @@
 		$co = 0;
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -2014,7 +2014,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;}
@@ -2033,7 +2033,7 @@
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select * from pptocuentas where cuenta='$cuenta'and vigencia=".$vigusu;
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[2];
 			$co+= 1;
@@ -2052,7 +2052,7 @@
 		$co = 0;
 		$sqlr = "select * from pptorp where consvigencia='$cuenta' and vigencia='$vigencia'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[1];
 			$valor2 = $r[2];
 			$co+= 1;
@@ -2072,7 +2072,7 @@
 		$co = 0;
 		$sqlr="select * from ccpetrp where consvigencia='$cuenta' and vigencia='$vigencia'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor=$r[1];
 			$valor2=$r[2];
 			$co+=1;
@@ -2090,7 +2090,7 @@
 		$nombre = '';
 		$sqlr = "SELECT nombre FROM tesoingresos WHERE codigo = '$codigo' AND estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$nombre = $row[0];
 
 		return $nombre;
@@ -2103,14 +2103,14 @@
 		$validacion = true;
 		$sqlr = "SELECT * FROM tesoingresos WHERE codigo='$cuenta' AND estado = 'S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 
 			if ($r[4] == "") {
 				//Debe validar que tiene cuenta presupuestal
 
 				if ($r[2] == 'S') {
 					$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$r[0]'";
-					$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
+					$rowDetalle = ($legacyQueryResult = mysqli_query($linkbd, $sqlDetalle)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					if ($rowDetalle[0] == "") {
 						$validacion = false;
@@ -2125,7 +2125,7 @@
 
 					$sqlDetalle = "SELECT cuentapres FROM tesoingresos_det WHERE codigo = '$r[0]'";
 					$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-					while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+					while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_row($resDetalle) : null) {
 
 						if ($rowDetalle[0] != "") {
 							$cont++;
@@ -2165,7 +2165,7 @@
 		$co = 0;
 		$sqlr = "SELECT * FROM tesomediodepago WHERE id='$id'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor=$r[0];
 			$valor2=$r[1];
 			$co+=1;
@@ -2183,7 +2183,7 @@
 		$co = 0;
 		$sqlr = "select * from presuingresoconpes where codigo='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -2202,7 +2202,7 @@
 		$co = 0;
 		$sqlr = "select * from tesoingresossf_cab where codigo='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -2220,7 +2220,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "Select *  From dominios dom where dom.nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$fecha2 = $r[0];
 		}
 		//$fechafin = mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
@@ -2236,7 +2236,7 @@
 		$co = 0;
 		$sqlr = "select *from codigosciiu where codigosciiu.nombre<>='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -2253,7 +2253,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select nombre from codigosciiu where codigo='$codigo'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function buscaretencion($cuenta){
@@ -2262,7 +2262,7 @@
 		$co = 0;
 		$sqlr = "select * from tesoretenciones where id='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[2];
 			$co+= 1;
@@ -2277,7 +2277,7 @@
 		$co = 0;
 		$sqlr = "select * from tesoretenciones where codigo='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[2];
 			$co+= 1;
@@ -2292,7 +2292,7 @@
 		$co = 0;
 		$sqlr = "select * from tesoretenciones where codigo='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[0];
 			$valor2 = $r[1];
 			$co+= 1;
@@ -2307,7 +2307,7 @@
 		$co = 0;
 		$sqlr="select * from tesoretenciones where id='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor=$r[0];
 			$valor2=$r[7];
 			$co+=1;}
@@ -2322,7 +2322,7 @@
 		$co=0;
 		$sqlr = "select * from terceros where cedulanit='$cuenta' and estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($r = mysqli_fetch_row($res)){
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor = $r[12];
 			$valor2 = $r[17];
 			$co+= 1;
@@ -2341,7 +2341,7 @@
 		$co = 0;
 		$sqlr = "select * from conceptoscontables where codigo='$cuenta' and modulo='$modulo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor=$r[0];
 			$valor2=$r[1];
 			$co+=1;
@@ -2358,7 +2358,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT nombre FROM conceptoscontables WHERE codigo='$cuenta' AND modulo='$modulo' AND tipo='$tipo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		$row=mysqli_fetch_row($res);
+		$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function buscaccnomina($tercero){
@@ -2371,7 +2371,7 @@
 		GROUP BY T1.codfun
 		ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscaparafiscal($codigo,$cc,$sector){
@@ -2382,7 +2382,7 @@
 		if($sector=='PR'){$sector="privado";}
 		$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[6];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[6];}
 		return $valor;
 	}
 	function buscasectorpension($nomina,$tipo,$cc,$empresa){
@@ -2390,7 +2390,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT sector FROM humnomina_saludpension WHERE id_nom='$nomina' AND tipo='$tipo' AND tercero='$empresa'";
 		$res=mysqli_query($linkbd,$sqlr);
-		$r=mysqli_fetch_row($res);
+		$r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$valor=$r[0];
 		return $valor;
 	}
@@ -2402,7 +2402,7 @@
 		if($sector=='PR'){$sector="privado";}
 		$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S' AND vigencia='$vigencia'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[6];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[6];}
 		return $valor;
 	}
 	function buscanominaparafiscal_estado($nomina,$codigo,$tercero,$cc,$sector)
@@ -2416,7 +2416,7 @@
 		$sector="privado";*/
 		$sqlr="select estado from humnomina_saludpension where id_nom=$nomina and tipo='$codigo' and tercero='$tercero' and cc='$cc' and sector like '%$sector%' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscavariablepago($codigo,$cc){
@@ -2425,7 +2425,7 @@
 		$co=0;
 		$sqlr="select * from  humvariables_det where codigo='$codigo' and cc='$cc'  and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[7];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[7];}
 		return $valor;
 	}
 	function buscabanco($cuenta){
@@ -2434,7 +2434,7 @@
 		$co=0;
 		$sqlr="select * from  tesobancosctas where cuenta='$cuenta' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[1];}
 		return $valor;
 	}
 	function buscaCuentaBancaria($cuenta){
@@ -2443,7 +2443,7 @@
 		$co=0;
 		$sqlr="select * from  tesobancosctas where cuenta='$cuenta' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[2];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[2];}
 		return $valor;
 	}
 	function buscabanco_ter($cuenta){
@@ -2452,7 +2452,7 @@
 		$co=0;
 		$sqlr="select * from  tesobancosctas where ncuentaban='$cuenta' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[1];}
 		return $valor;
 	}
 	function buscabancocn($cuentab,$nit){
@@ -2461,7 +2461,7 @@
 		$co=0;
 		$sqlr="select * from  tesobancosctas where ncuentaban='$cuentab' and tercero='$nit' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscabancocn2($cuentab,$nit){
@@ -2470,7 +2470,7 @@
 		$co=0;
 		$sqlr="select * from  tesobancosctas where cuenta='$cuentab' and tercero='$nit' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[2];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[2];}
 		return $valor;
 	}
 	function buscagastoban($ngasto){
@@ -2479,7 +2479,7 @@
 		$co=0;
 		$sqlr="select * from  tesogastosbancarios where codigo='$ngasto' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[1];}
 		return $valor;
 	}
 	function validarcuentas($cuenta){
@@ -2488,7 +2488,7 @@
 		$co=0;
 		$sqlrchip="select count(*) from cuentas where cuenta='$cuenta'";
 		$reschip=mysqli_query($linkbd,$sqlrchip);
-		$rowchip=mysqli_fetch_row($reschip);
+		$rowchip=$reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 		return $rowchip[0];
 	}
 	function buscadominio($dominio,$valorinicial){
@@ -2497,7 +2497,7 @@
 		$co=0;
 		$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and VALOR_INICIAL='$valorinicial'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ncc=$r[2];
 			$valor=$r[0];
 			$valor2=$ncc;
@@ -2513,7 +2513,7 @@
 		$co=0;
 		$sqlr="select * from dominios where  NOMBRE_DOMINIO='$dominio' and tipo='$tipo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ncc=$r[1];
 			$valor=$r[0];
 			$valor2=$ncc;
@@ -2529,7 +2529,7 @@
 		$co=0;
 		$sqlr="select * from acti_clase where id='$tipo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$ncc=$r[1];
 			$valor=$r[0];
 			$valor2=$ncc;
@@ -2545,7 +2545,7 @@
 		$co=0;
 		$sqlr="select nom_rol from  roles where id_rol='$idrol' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//****BUSCA CONCILIACION ***
@@ -2556,7 +2556,7 @@
 		//	$valor=0;
 		$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];	}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];	}
 		return $valor;
 	}
 	function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin,$cuenta){
@@ -2565,7 +2565,7 @@
 		$co=0;
 		$sqlr="select periodo2 from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//***ultimo dia de un mes
@@ -2603,7 +2603,7 @@
 		$co=0;
 		$sqlrchip="select nombre from tipo_comprobante where codigo='$tipocomp'";
 		$reschip=mysqli_query($linkbd,$sqlrchip);
-		$rowchip=mysqli_fetch_row($reschip);
+		$rowchip=$reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 		return $rowchip[0];
 	}
 	function digitosnivelesctas($nivel){
@@ -2612,7 +2612,7 @@
 		$co=0;
 		$sqlrchip="select posiciones from nivelesctas where id_nivel=$nivel";
 		$reschip=mysqli_query($linkbd,$sqlrchip);
-		$rowchip=mysqli_fetch_row($reschip);
+		$rowchip=$reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 		return $rowchip[0];
 	}
 	function pptovalor($cuentap,$mes,$vigencia){
@@ -2623,17 +2623,17 @@
 		echo "<br>re:".$sqlr;
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor=0;
-		while ($row =mysqli_fetch_row($res)){$valor+=$row[0];}
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor+=$row[0];}
 		//RETENCIONES
 		$sqlr="select pptoretencionpago.valor,pptoretencionpago.idrecibo from pptoretencionpago, tesoegresos where pptoretencionpago.cuenta='$_POST[cuenta]' AND tesoegresos.id_egreso=pptoretencionpago.idrecibo and pptoretencionpago.vigencia='".$vigencia."' and MONTH(tesoegresos.fecha)='$mes' and tesoegresos.estado<>'N' ORDER BY pptoretencionpago.idrecibo";
 		echo "v:$valor<br>ret:".$sqlr;
 		$res=mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($res)){$valor+=$row[0];}
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor+=$row[0];}
 		//****INGRESOS TRANSFERENCIAS
 		$sqlr="select pptoingtranppto.valor,pptoingtranppto.idrecibo from pptoingtranppto, tesorecaudotransferencia where pptoingtranppto.cuenta='$_POST[cuenta]' AND tesorecaudotransferencia.id_recaudo=pptoingtranppto.idrecibo and pptoingtranppto.vigencia='".$vigencia."' and MONTH(tesorecaudotransferencia.fecha) ='$mes' and tesorecaudotransferencia.estado<>'N'   ORDER BY pptoingtranppto.idrecibo";
 		echo "v:$valor<br>ing:".$sqlr;
 		$res=mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($res)){$valor+=$row[0];}
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor+=$row[0];}
 		return $valor;
 	}
 	//*****BUSCA PRODUCTOS COMPRAS
@@ -2643,7 +2643,7 @@
 		$co=0;
 		$sqlr="select nombre from  productospaa where codigo='$codigo' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscaproductotipo($codigo){
@@ -2652,7 +2652,7 @@
 		$co=0;
 		$sqlr="select tipo from  productospaa where codigo='$codigo' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscacodssf($rubro,$vigencia){
@@ -2660,7 +2660,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select codigo from  tesoingresossf_det where cuentapresgas='$rubro' and vigencia=$vigencia";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscacodssfnom($codigo){
@@ -2668,7 +2668,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select nombre from  tesoingresossf_cab where codigo='$codigo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//***activos ****
@@ -2731,7 +2731,7 @@
 		$ind=substr($rubro,0,1);
 		$sqlr="SELECT clasificacion FROM pptocuentas WHERE cuenta='$rubro' AND (vigencia='$vigencia' OR vigenciaf='$vigencia')";
 		$res=mysqli_query($linkbd,$sqlr);
-		$row=mysqli_fetch_row($res);
+		$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$ind=$row[0];
 		//****clasificacion
 		$criterio="AND (T1.vigencia='$vigencia' OR T1.vigenciaf='$vigencia')";
@@ -2744,7 +2744,7 @@
 			$sqlr="SELECT DISTINCT T1.futfuenteinv,T2.nombre FROM pptocuentas AS T1,pptofutfuenteinv AS T2 WHERE T1.cuenta='$rubro' AND T2.codigo=T1.futfuenteinv $criterio";
 		}
 		$res=mysqli_query($linkbd,$sqlr);
-		$row=mysqli_fetch_row($res);
+		$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$recurso="";
 		if($row[1]!='' || $row[1]!=0)
 		{
@@ -2754,7 +2754,7 @@
 		{
 			$sql="SELECT pf.nombre FROM pptocuentas_fuen_regalias AS pr,pptofutfuentesgr AS pf WHERE pr.cuenta='$rubro' AND (pr.vigenciai='$vigencia' OR pr.vigenciaf='$vigencia' ) AND pf.codigo=pr.fuente ";
 			$res=mysqli_query($linkbd,$sql);
-			$row=mysqli_fetch_row($res);
+			$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$recurso=$row[0];
 		}
 		return $recurso;
@@ -2764,7 +2764,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT fondopensionestipo FROM hum_prenomina_det WHERE documefun='$cedulausu' AND codigo=$prenom";
 		$res=mysqli_query($linkbd,$sqlr);
-		$row=mysqli_fetch_row($res);
+		$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$sector=$row[0];
 		return $sector;
 	}
@@ -2782,7 +2782,7 @@
 			$sqlr="SELECT DISTINCT T1.concepto FROM humparafiscales_det T1 ,humparafiscales T2 WHERE T1.codigo='$codigo' AND T1.codigo=T2.codigo AND T1.estado='S' AND T1.vigencia='$vigencia'";
 		}
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//****
@@ -2799,7 +2799,7 @@
 			$sqlr="select distinct humparafiscales_det.cuentapres from humparafiscales_det,humparafiscales where humparafiscales_det.codigo='$codigo' and humparafiscales_det.codigo=humparafiscales.codigo and humparafiscales_det.cc='$cc' and humparafiscales.estado='S' AND humparafiscales_det.vigencia=$vigencia";
 		}
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		if($valor=="")
 		{
 		//echo $sqlr;
@@ -2814,7 +2814,7 @@
 		$co=0;
 		$sqlr="select ".$parametro." from humparametrosliquida ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//**** busca responsable
@@ -2825,7 +2825,7 @@
 		$co=0;
 		$sqlr="SELECT t.*, pt.* FROM terceros t, planestructura_terceros pt WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pt.cedulanit='".$cuenta."'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if ($r[16]=='1'){$ntercero=$r[5];}
 			else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
@@ -2844,7 +2844,7 @@
 		$co=0;
 		$sqlr="select * from terceros where cedulanit='$cuenta' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if ($r[16]=='1'){$ntercero=$r[5];}
 			else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
@@ -2872,7 +2872,7 @@
 		$nombre='';
 		$sqlr="select * from terceros_cuentasban where cedulanit='$tercero' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$nombre=$r[1];
 		}
@@ -2993,26 +2993,26 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT razonsocial,nit FROM configbasica";
-		$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$row =($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		$ttentidad=$row[0];
 		$nit=$row[1];
 		$sqlr="SELECT * FROM interfaz01 ";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$ntr = mysqli_num_rows($resp);
-		$row =mysqli_fetch_row($resp);
+		$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
+		$row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		if($ntr==0)
 		{
 			$ttlema="Ingresar Lema de la Entidad";
 			$ttcolor1="#000000";
 			$ttcolor2="#ffffff";
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='1'";
-			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
+			$row1 =($legacyQueryResult = mysqli_query($linkbd,$sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$ttletra1= $row1[0];
 			$ttflle01="normal";
 			$ttle01="100%";
 			$ttcolorl1="#000000";
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='1'";
-			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
+			$row1 =($legacyQueryResult = mysqli_query($linkbd,$sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$ttletra2= $row1[0];
 			$ttflle02="normal";
 			$ttle02="100%";
@@ -3024,13 +3024,13 @@
 			$ttcolor1=$row[1];
 			$ttcolor2=$row[2];
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[3]'";
-			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
+			$row1 =($legacyQueryResult = mysqli_query($linkbd,$sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$ttletra1= $row1[0];
 			$ttflle01=$row[4];
 			$ttle01="$row[5]%";
 			$ttcolorl1=$row[6];
 			$sqlr1="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' AND valor_inicial='$row[7]'";
-			$row1 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr1));
+			$row1 =($legacyQueryResult = mysqli_query($linkbd,$sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$ttletra2= $row1[0];
 			$ttflle02=$row[8];
 			$ttle02="$row[9]%";
@@ -3122,7 +3122,7 @@
 		//echo "<tr class=$color><td>$padre</td><td>$row[1]</td><td ><a href='plan-editaplandesarrollo.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
 		$sqlr="Select distinct *from presuplandesarrollo where padre like '$padre'";
 		$resp2 = mysqli_query($linkbd,$sqlr);
-		while ($row=mysqli_fetch_row($resp2))
+		while ($row=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null)
 		{
 			/*$sqlr="Select distinct *from presuplandesarrollo where codigo=$padre";
 			$resp3 = mysqli_query($linkbd,$sqlr);
@@ -3150,7 +3150,7 @@
 		$sqlr="Select distinct *from presuplandesarrollo where padre like '$padre'";
 		$resp2 = mysqli_query($linkbd,$sqlr);
 		//echo "<br>$sqlr";
-		while ($row=mysqli_fetch_row($resp2))
+		while ($row=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null)
 		{
 			/*$sqlr="Select distinct *from presuplandesarrollo where codigo=$padre";
 			$resp3 = mysqli_query($linkbd,$sqlr);
@@ -3174,7 +3174,7 @@
 		$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
 		$resp2 = mysqli_query($linkbd,$sqlr);
 		$variable=[];
-		while ($row=mysqli_fetch_row($resp2))
+		while ($row=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null)
 		{
 			$variable[0]=$row[0];
 			$variable[1]=$row[1];
@@ -3197,7 +3197,7 @@
 		$co=0;
 		$sqlr="select * from servestratos where id='$codigo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor2=$r[0]." - ".$r[2]." - ".$r[1];$co+=1;}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor2=$r[0]." - ".$r[2]." - ".$r[1];$co+=1;}
 		if ($co>0){$nombre=$valor2;}
 		else {$nombre="";}
 		return $nombre;
@@ -3207,7 +3207,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select terceros_servicios.cedulanit from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.consecutivo='$documento'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$nombre=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$nombre=$r[0];}
 		return $nombre;
 	}
 	function buscaclienteserv2($codigo){
@@ -3215,7 +3215,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select terceros_servicios.consecutivo from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.cedulanit='$codigo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$nombre=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$nombre=$r[0];}
 		return $nombre;
 	}
 	function buscaclienteserv3($codigo){
@@ -3223,14 +3223,14 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select t.razonsocial,t.apellido1,t.apellido2,t.nombre1,t.nombre2 from terceros t, servclientes sc where sc.terceroactual=t.cedulanit and sc.codigo='$codigo'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if($r[0]==""){$nombre[0]=$r[1].' '.$r[2].' '.$r[3].' '.$r[4];}
 			else{$nombre[0]=$r[0];}
 		}
 		$sqlr2="select codigo from servmedidores where cliente=".$codigo;
 		$resp2=mysqli_query($linkbd,$sqlr2);
-		$row2=mysqli_fetch_row($resp2);
+		$row2=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 		if($row2[0]==""){$nombre[1]="MEDIDOR NO ASIGNADO";}
 		else{$nombre[1]=$row2[0];}
 		return $nombre;
@@ -3244,7 +3244,7 @@
 		$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and '$valormed' between servsubsidios_det.rango2 and servsubsidios_det.rango2 and  servsubsidios_det.estado='S' ";
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor=0;
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscadescuento_valor($servicio,$estrato,$tipoliquida, $valormed){
@@ -3256,7 +3256,7 @@
 			$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servsubsidios.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and '$valormed' between servdescuentos_det.rango2 and servdescuentos_det.rango2 and  servdescuentos_det.estado='S' ";
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor=0;
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscatarifa_valor($servicio,$estrato,$tipoliquida, $valormed){
@@ -3267,7 +3267,7 @@
 		if($tipoliquida==2)
 			$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and '$valormed' between servtarifas_det.rango2 and servtarifas_det.rango2 and  servtarifas_det.estado='S' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor[0]=$r[0];$valor[1]=$r[1];}
 		return $valor;
 	}
 	function buscacontribucion_valor($servicio,$estrato,$tipoliquida,$valormed){
@@ -3279,7 +3279,7 @@
 			$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigoservcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and '$valormed' between servcontribuciones_det.rango2 and servcontribuciones_det.rango2 and  servcontribuciones_det.estado='S' ";
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor=0;
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function mostrarservicios($cliente){
@@ -3288,7 +3288,7 @@
 		$valor='';
 		$sqlr="select servicio from  terceros_servicios where  terceros_servicios.estado='S' and terceros_servicios.consecutivo='$cliente' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor.=" ".$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor.=" ".$r[0];}
 		return $valor;
 	}
 	function buscaservicio_liquida($servicio){
@@ -3296,7 +3296,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select tipo_liqui from  servservicios where  servservicios.codigo='$servicio' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscaservicio_cc($servicio){
@@ -3304,7 +3304,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select cc from  servservicios where  servservicios.codigo='$servicio' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscamedicion($servicio,$medidor,$cliente){
@@ -3322,7 +3322,7 @@
 							and  sn.factura=fac.id_factura
 							ORDER BY sn.id_liquidacion DESC)SUB	";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if($r[4]=='S'){$valor=$r[0];}
 			else{$c+=1;exit;}
@@ -3332,7 +3332,7 @@
 			$sqlr="SELECT saldo FROM terceros_servicios where consecutivo='".$cliente."' AND ESTADO='S' and servicio='$servicio' order by servicio";
 			//echo "<br>sw: ".$sqlr;
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($rowEmp =mysqli_fetch_row($resp)){$valor=	$rowEmp[0];}
+			while($rowEmp =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$valor=	$rowEmp[0];}
 			//echo "suma: ".$valor;
 		}
 		return $valor;
@@ -3342,7 +3342,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select codigo from  servmedidores where  servmedidores.estado='S' and servmedidores.cliente='$cliente' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscarmedidor_servicios($cliente){
@@ -3351,7 +3351,7 @@
 		$sqlr="select servicio from  servmedidores_servicios where  servmedidores_servicios.estado='S' and servmedidores_servicios.codigo='$cliente' ";
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor=' ';
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{$valor.=$r[0]." ";}
 		return $valor;
 	}
@@ -3370,7 +3370,7 @@
 				$sqlr="select concecont from servdescuentos where codservicio='$servicio' and estado='S' ";break;
 		}
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//conceptos contables en general
@@ -3379,7 +3379,7 @@
 		$linkbd -> set_charset("utf8");
 		$sq="select fechainicial from conceptoscontables_det where codigo='$concepto' and modulo='$modulo' and cc='$centrocosto' and tipo='$tipo' and fechainicial<'$fecha' and cuenta!='' order by fechainicial asc";
 		$re=mysqli_query($linkbd,$sq);
-		while($ro=mysqli_fetch_assoc($re))
+		while($ro=$re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null)
 		{
 			$_POST['fechacausa']=$ro["fechainicial"];
 		}
@@ -3388,7 +3388,7 @@
 		//echo "<br>".$sqlr;
 		$valor[]=[];
 		$con=0;
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 		$valor[$con][0]=$r[0]; //cuenta
 		$valor[$con][1]=$r[1]; //tipo cuenta
@@ -3404,7 +3404,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select nombrearea from  planacareas where   planacareas.codarea='$idarea' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	//**** buscar datos de cualquier dominio
@@ -3419,7 +3419,7 @@
 		else{$cond3=" and  tipo like '%$tipo%'";}
 		$sqlr="select $varsalida from  dominios where nombre_dominio='$dominio' $cond1 $cond2 $cond3 ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function buscar_empleado($documento,$campo=''){
@@ -3431,7 +3431,7 @@
 		$crit2=" and t.cedulanit like '%$documento%' ";
 		$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[$campo];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[$campo];}
 		return $valor;
 	}
 	//***** genera semaforo
@@ -3452,15 +3452,15 @@
 		$valor=[];
 		$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$proceso=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$proceso=$r[0];}
 		//echo $sqlr;
 		$sqlr="select contrato from contraprocesos where idproceso=$proceso";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$contrato=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$contrato=$r[0];}
 		//echo $sqlr;
 		$sqlr="select numcontrato,contratista from contracontrato where vigencia='$vigencia'  and numcontrato=$contrato";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 		$valor[0]=$r[0];
 		$valor[1]=$r[1];
@@ -3554,7 +3554,7 @@
 		$valor=0;
 		$sqlr="select precio from tesoingresos_precios where ingreso='$cuenta' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	// funcion para saber si el codigo de ingreso es gravado con iva o no
@@ -3564,7 +3564,7 @@
 		$gravado = '';
 		$sqlr="select gravado from tesoingresos where codigo='$iva' and estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$gravado=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$gravado=$r[0];}
 		return $gravado;
 	}
 	function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2){
@@ -3572,7 +3572,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="Select distinct *from productospaa where padre like '$padre'";
 		$resp2 = mysqli_query($linkbd,$sqlr);
-		while ($row=mysqli_fetch_row($resp2))
+		while ($row=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null)
 		{
 			switch($row[2])
 			{
@@ -3599,7 +3599,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="Select distinct *from productospaa where padre like '$padre'";
 		$resp2 = mysqli_query($linkbd,$sqlr);
-		while ($row=mysqli_fetch_row($resp2))
+		while ($row=$resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null)
 		{
 			if($minimaprioridad==$row[3]){$clase="file";$vinculo="plan-indicadores.php";}
 			else{$clase="folder";$vinculo="plan-indicadores.php";}
@@ -3624,7 +3624,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select codigosunspsc, descripcion, codplan from contraplancompras where codplan='$codigo' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor[0]=$r[0];
 			$valor[1]=$r[1];
 			$valor[2]=$r[2];
@@ -3637,7 +3637,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select codproductos, objeto, codsolicitud, numproductos, valortotal, valunitariop from contrasoladquisiciones where codsolicitud='$codigo' and estado='S' and activo='1'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor[0]=$r[0];
 			$valor[1]=$r[1];
 			$valor[2]=$r[2];
@@ -3653,7 +3653,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' AND (almreservas.estado='S' OR almreservas.estado='PND')";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor[0]=$r[0];
 			$valor[1]=$r[1];
 			$valor[2]=$r[2];
@@ -3666,7 +3666,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' ";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor[0]=$r[0];
 			$valor[1]=$r[1];
 			$valor[2]=$r[2];
@@ -3680,7 +3680,7 @@
 		$tipomov=$movimiento-2;
 		$sqlr="SELECT codigo, nombre FROM almginventario WHERE codigo='$codigo' AND tipomov='$tipomov' AND tiporeg='$tipoentra'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$valor[0]=$r[0];
 			$valor[1]=$r[1];
 		}
@@ -3693,7 +3693,7 @@
 		$co=0;
 		$sqlr="SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND t.cedulanit='$cuenta' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if ($r[11]=='31'){$ntercero=$r[5];}
 			else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
@@ -3715,7 +3715,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select ingreso, valor from tesoreciboscaja_det where id_recibos=$recibo and ingreso='$ingreso'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor[0]=$r[0];$valor[1]=$r[1];}
 		return $valor;
 	}
 	function buscaing_cobrorecibo($vigencia){
@@ -3723,7 +3723,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select valor_inicial,valor_final from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigencia' and  tipo='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($res)){$valor[0]=$row[0];$valor[1]=$row[1];}
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor[0]=$row[0];$valor[1]=$row[1];}
 		return $valor;
 	}
 	function buscacomprobanteppto($tipocomp){
@@ -3732,7 +3732,7 @@
 		$co=0;
 		$sqlrchip="select nombre from pptotipo_comprobante where codigo='$tipocomp'";
 		$reschip=mysqli_query($linkbd,$sqlrchip);
-		$rowchip=mysqli_fetch_row($reschip);
+		$rowchip=$reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 		return $rowchip[0];
 	}
 	//*****BUSCA PROYECTOS
@@ -3740,7 +3740,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT nombre, consecutivo, archivo, valor, descripcion FROM planproyectos WHERE codigo='$codigo'  ";
-		$r=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$r=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		//$res=mysqli_query($linkbd,$sqlr);
 		//while($r=mysqli_fetch_row($res))
 		{$valor[0]=$r[0];$valor[1]=$r[1];$valor[2]=$r[2];$valor[3]=$r[3];$valor[4]=$r[4];}
@@ -3752,9 +3752,9 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlr="select padre from presuplandesarrollo where codigo='".$codigo."' ";
-		$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$row =($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		$sqlr2="select codigo, nombre from presuplandesarrollo where codigo='".$row[0]."' ";
-		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+		$row2 =($legacyQueryResult = mysqli_query($linkbd,$sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		{$valor[0]=$row2[0];$valor[1]=$row2[1];}
 		return $valor;
 	}
@@ -3769,7 +3769,7 @@
 		and MONTH(tesopagoterceros.fecha)='$mes'
 		and YEAR(tesopagoterceros.fecha)='$vigencia' and tesopagoterceros.estado='S'";
 		//echo "ssss   ".$sqlr;
-		$r=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$r=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		//$res=mysqli_query($linkbd,$sqlr);
 		//while($r=mysqli_fetch_row($res))
 		{$valor[0]=$r[0];$valor[1]=$r[1];}
@@ -3784,12 +3784,12 @@
 			$linkbd -> set_charset("utf8");
 			$cod=strtoupper($cod);
 			$sqlr="SELECT id_opcion,ruta_opcion FROM opciones WHERE comando='".$cod."'";
-			$r=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$r=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$opsi=$r[0];
 			if ($opsi!="")
 			{
 				$sqln="SELECT id_opcion FROM rol_priv WHERE id_rol='".$nivel."' AND id_opcion='".$opsi."'";
-				$niv=mysqli_fetch_row(mysqli_query($linkbd,$sqln));
+				$niv=($legacyQueryResult = mysqli_query($linkbd,$sqln)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$supnivel=$niv[0];
 				if($supnivel!="")
 				{
@@ -3861,7 +3861,7 @@
 		$_SESSION[$marcalink]=[];
 		$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
 		$resw=mysqli_query($linkbd,$sqlrw);
-		while($roww=mysqli_fetch_row($resw))
+		while($roww=$resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 		{
 			$_SESSION[$marcalink][$roww[2]].='<li> <a href="'.$roww[1].'">'.$roww[0].' <span style="float:right">'.$roww[3].'</span></a></li>';
 		}
@@ -3872,7 +3872,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select objeto from pptocdp where vigencia=$vigencia and consvigencia=$numero";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res)){$valor=$row[0];}
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$row[0];}
 		return $valor;
 	}
 	function buscacdp_rp($numero,$vigencia){
@@ -3880,7 +3880,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="select idcdp from pptorp where vigencia=$vigencia and consvigencia=$numero";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res)){$valor=$row[0];}
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$row[0];}
 		return $valor;
 	}
 	function buscaescalas($numero){
@@ -3888,7 +3888,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT * FROM humnivelsalarial WHERE id_nivel='$numero'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{$valor[0]=$row[1];$valor[1]=$row[2];}
 		return $valor;
 	}
@@ -3914,7 +3914,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo)='$codigo'";
-		$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+		$row=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		return $row[0];
 	}
 	function selconsecutivo($base,$campo){
@@ -3925,7 +3925,7 @@
 		if (! $resp) {
 			throw new RuntimeException("No se pudo calcular el consecutivo de $base.");
 		}
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
 	}
@@ -3937,7 +3937,7 @@
 		if (! $resp) {
 			throw new RuntimeException("No se pudo calcular el consecutivo de $base.");
 		}
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
 	}
@@ -3949,7 +3949,7 @@
 		if (! $resp) {
 			throw new RuntimeException("No se pudo calcular el consecutivo del dominio $domi.");
 		}
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
 	}
@@ -3961,7 +3961,7 @@
 		if (! $resp) {
 			throw new RuntimeException("No se pudo calcular el consecutivo del historial de responsables.");
 		}
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
 	}
@@ -3973,7 +3973,7 @@
 		if (! $resp) {
 			throw new RuntimeException("No se pudo calcular el consecutivo de $tabla.");
 		}
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx;
 	}
@@ -3982,7 +3982,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT * FROM $ntabla WHERE $ncampo='$datocp'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if($row[0]!=''){$valor='SI';}
 			else {$valor='NO';}
@@ -4068,7 +4068,7 @@
 			{
 				$sqlrw="select id_recaudo,tipo from tesoreciboscaja where id_recibos=$recibo";
 				$resw = mysqli_query($linkbd,$sqlrw);
-				while($roww = mysqli_fetch_row($resw))
+				while($roww = $resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 				{
 					$liquidacion[0]=$roww[0];
 					if($roww[1]==1){
@@ -4087,7 +4087,7 @@
 			{
 				$sqlrw="select id_orden from tesoordenpago_retenciones where id_orden=$recibo";
 				$resw=mysqli_query($linkbd,$sqlrw);
-				while($roww=mysqli_fetch_row($resw))
+				while($roww=$resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 				{
 					$liquidacion[0]=$roww[0];
 					$liquidacion[1]=$roww[1];
@@ -4098,7 +4098,7 @@
 			{
 				$sqlrw="select id_recaudo,tipo from tesosinreciboscaja where id_recibos=$recibo";
 				$resw=mysqli_query($linkbd,$sqlrw);
-				while($roww=mysqli_fetch_row($resw))
+				while($roww=$resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 				{
 					$liquidacion[0]=$roww[0];
 					$liquidacion[1]=$roww[1];
@@ -4108,7 +4108,7 @@
 			{
 				$sqlrw="select idcomp from tesorecaudotransferencia where id_recaudo=$recibo";
 				$resw=mysqli_query($linkbd,$sqlrw);
-				while($roww=mysqli_fetch_row($resw))
+				while($roww=$resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 				{
 					$liquidacion[0]=$roww[0];
 					$liquidacion[1]=$roww[1];
@@ -4118,7 +4118,7 @@
 			{
 				$sqlrw="select id_recaudo from  tesossfingreso_cab where id_recaudo=$recibo";
 				$resw=mysqli_query($linkbd,$sqlrw);
-				while($roww=mysqli_fetch_row($resw))
+				while($roww=$resw instanceof \mysqli_result ? mysqli_fetch_row($resw) : null)
 				{
 					$liquidacion[0]=$roww[0];
 					$liquidacion[1]=$roww[1];
@@ -4200,7 +4200,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT COUNT( * ) AS concepto FROM tesoingresos_det WHERE codigo='$codigo' AND vigencia='$vigencia' AND concepto='$concepto'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		return $row[0];
 	}
 	function estadotipoprenimina($prenomina,$codigo){
@@ -4208,7 +4208,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT estado_tipo FROM hum_prenomina_tipos WHERE num_nomi='$prenomina' AND tipo_prenom='$codigo'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row =mysqli_fetch_row($resp);
+		$row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		return $row[0];
 	}
 	function array_null($valor) {
@@ -4242,7 +4242,7 @@
 
 		$valor = '';
 		if ($res && mysqli_num_rows($res) > 0) {
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$valor = $r[0] ?? '';
 		}
 		
@@ -4253,7 +4253,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$empresa' AND estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		$r=mysqli_fetch_row($res);
+		$r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if($tipo=='1'){$valor=$r[0];}
 		else
 		{
@@ -4272,7 +4272,7 @@
 		$res=mysqli_query($linkbd,$sqlr);
 		$valor[]=[];
 		$con=0;
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$valor[$con][0]=$r[0]; //cuenta
 			$valor[$con][1]=$r[1]; //tipo cuenta
@@ -4282,7 +4282,7 @@
 		}
 		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$valor[$con][0]=$r[0]; //cuenta
 			$valor[$con][1]=$r[1]; //tipo cuenta
@@ -4301,7 +4301,7 @@
 		$res = mysqli_query($linkbd,$sqlr);
 		$valor[] = [];
 		$con = 0;
-		while($r = mysqli_fetch_row($res))
+		while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$valor[$con][0]=$r[0]; //cuenta
 			$valor[$con][1]=$r[1]; //tipo cuenta
@@ -4312,7 +4312,7 @@
 		$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
 
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res))
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$valor[$con][0]=$r[0]; //cuenta
 			$valor[$con][1]=$r[1]; //tipo cuenta
@@ -4328,7 +4328,7 @@
 		$co=0;
 		$sqlr="SELECT cuentapres FROM  humvariables_det WHERE codigo='$codigo' AND cc='$cc' AND vigencia='$vigencia' AND estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 		return $valor;
 	}
 	function totalinventario($codpro,$bodega='',$cc=''){
@@ -4342,7 +4342,7 @@
 		$sumentradas=$sumsalidas=$sumreserva=0;
 		$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
 		$res=mysqli_query($linkbd,$sqls);
-		while ($row =mysqli_fetch_row($res))
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[1]);
 			$canti=$row[0]/$factor;
@@ -4351,7 +4351,7 @@
 		//SALIDAS
 		$sqls="SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
 		$res=mysqli_query($linkbd,$sqls);
-		while ($row =mysqli_fetch_row($res))
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[1]);
 			$canti=$row[0]/$factor;
@@ -4360,7 +4360,7 @@
 		//RESERVAS
 		$sqls="SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' $crit1";
 		$res=mysqli_query($linkbd,$sqls);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[1]);
 			$canti=$row[0]/$factor;
@@ -4374,7 +4374,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
 		$result = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_array($result);
+		$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 		return $row[0];
 	}
 	function totalinventario1($codpro,$bodega='',$cc=''){
@@ -4388,7 +4388,7 @@
 		$sumentradas=$sumsalidas=$sumreserva=0;
 		$sqls = "SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
 		$res = mysqli_query($linkbd,$sqls);
-		while ($row =mysqli_fetch_row($res))
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[1]);
 			$canti = $row[0]/$factor;
@@ -4398,7 +4398,7 @@
 		$sqls = "SELECT T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit1 $crit2";
 		$res = mysqli_query($linkbd,$sqls);
 
-		while ($row = mysqli_fetch_row($res))
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor = almconsulta_factorarticulo($codpro,$row[1]);
 			$canti = $row[0]/$factor;
@@ -4408,7 +4408,7 @@
 		$sqls = "SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' ";
 		$res = mysqli_query($linkbd,$sqls);
 
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor = almconsulta_factorarticulo($codpro,$row[1]);
 			$canti = $row[0]/$factor;
@@ -4423,7 +4423,7 @@
 		$sumentradas = 0;
 		$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
 		$res=mysqli_query($linkbd,$sqlkar);
-		while ($row =mysqli_fetch_row($res))
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[6]);
 			$canti=$row[0]/$factor;
@@ -4441,7 +4441,7 @@
 		$sumentradas=0;
 		$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T4.fecha<'$fecha' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
 		$res=mysqli_query($linkbd,$sqlkar);
-		while ($row =mysqli_fetch_row($res))
+		while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$factor=almconsulta_factorarticulo($codpro,$row[6]);
 			$canti=$row[0]/$factor;
@@ -4455,7 +4455,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT * from actiorigenes where estado='S'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp))
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 		{
 			$vector_origen[$row[0]] = $row[1];
 		}
@@ -4466,7 +4466,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo' AND principal = '1'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		return $row[0];
 	}
 	function almconsulta_factorarticulo($articulo,$unidad){
@@ -4474,7 +4474,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT factor FROM almarticulos_det WHERE articulo = '$articulo' AND unidad = '$unidad'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row =mysqli_fetch_row($resp);
+		$row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		return $row[0];
 	}
 	function parse_number($number, $dec_point=null){
@@ -4522,7 +4522,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT $tipo FROM ccpethumvariables WHERE codigo = '$codigo'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function obtenerNombreZona($codigo,$tipo){
@@ -4530,7 +4530,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if($tipo==0){
 			return $row[0];
 		}else{
@@ -4542,7 +4542,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NOMTERCERO' AND estado='S'";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function ccfuncionario($codigo,$tipo){
@@ -4552,11 +4552,11 @@
 		{
 			case 1:	$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NUMCC' AND estado='S'";
 					$res=mysqli_query($linkbd,$sql);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$ccfun = $row[0];break;
 			case 2:	$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 					$res=mysqli_query($linkbd,$sql);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$ccfun = $row[0];
 		}
 		return $ccfun;
@@ -4566,7 +4566,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT empleado FROM humretenempleados WHERE id='$codigo'";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ccfuncionario($row[0],'2');
 	}
 	function cargofuncionario($codigo){
@@ -4574,7 +4574,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NOMCARGO') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.codfun='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='NOMCARGO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
 	}
 	function cargofuncionarioid($codigo){
@@ -4582,7 +4582,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT nombrecargo FROM planaccargos WHERE codcargo='$codigo' ";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function nombrecentrocosto($codigo){
@@ -4590,7 +4590,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT nombre FROM centrocosto WHERE id_cc='$codigo'";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function calculavalordevengado($codigo){
@@ -4598,7 +4598,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo' and (tipo='01' or tipo='N')";
 		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if($row[0] < 1687297)
 			$row[0]=$row[0]+60170;
 		return $row[0];
@@ -4633,7 +4633,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = '$tipo,' AND estado = 'S' AND fecha < '$fecha' ORDER BY orden";
 		$res = mysqli_query($linkbd,$sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			if ($row[0] == 'BENEFICIARIO')
 			{
@@ -4704,7 +4704,7 @@
 
 		$sqlr = "SELECT MAX(version) FROM cuentasingresosccpet";
 		$res = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		return $row[0];
 	}
@@ -4714,7 +4714,7 @@
 
 		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
 		$res = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		return $row[0];
 	}
@@ -4722,14 +4722,14 @@
 		$linkmulti = conectar_Multi($base,$usuario);
 		$sqlr = "SELECT MAX(version) FROM cuentasingresosccpet";
 		$res = mysqli_query($linkmulti, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function ultimaVersionGastosCCPETmulti($base,$usuario){
 		$linkmulti = conectar_Multi($base,$usuario);
 		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
 		$res = mysqli_query($linkmulti, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	function buscaNombreSector($codigo){
@@ -4738,7 +4738,7 @@
 
 		$sqlr = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codigo'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		return $row[0];
 	}
@@ -4775,14 +4775,14 @@
 
 		$sqlrBienesTransportables = "SELECT SUM(valor), fuente FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resBienesTransportables = mysqli_query($linkbd, $sqlrBienesTransportables);
-		$rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+		$rowBienesTransportables = $resBienesTransportables instanceof \mysqli_result ? mysqli_fetch_row($resBienesTransportables) : null;
 
 		$inicial = $rowBienesTransportables[0];
 		$fuenteGasto = $rowBienesTransportables[1];
 
 		$sqlrServicios = "SELECT SUM(valor), fuente FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resServicios = mysqli_query($linkbd, $sqlrServicios);
-		$rowServicios = mysqli_fetch_row($resServicios);
+		$rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null;
 
 		$inicial += $rowServicios[0];
 
@@ -4792,7 +4792,7 @@
 
 		$sqlrValorGastos = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resValorGastos = mysqli_query($linkbd, $sqlrValorGastos);
-		$rowValorGastos = mysqli_fetch_row($resValorGastos);
+		$rowValorGastos = $resValorGastos instanceof \mysqli_result ? mysqli_fetch_row($resValorGastos) : null;
 
 		$inicial += $rowValorGastos[0];
 
@@ -4805,7 +4805,7 @@
 			$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-			$rowProyectos = mysqli_fetch_row($resProyectos);
+			$rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null;
 
 			$inicial += $rowProyectos[0];
 
@@ -4818,7 +4818,7 @@
 			$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-			$rowProyectos = mysqli_fetch_row($resProyectos);
+			$rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null;
 
 			$inicial += $rowProyectos[0];
 
@@ -4831,7 +4831,7 @@
 			$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-			$rowProyectos = mysqli_fetch_row($resProyectos);
+			$rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null;
 
 			$inicial += $rowProyectos[0];
 			if($fuenteGasto == ''){
@@ -4841,7 +4841,7 @@
 			$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-			$rowProyectos = mysqli_fetch_row($resProyectos);
+			$rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null;
 
 			$inicial += $rowProyectos[0];
 			if($fuenteGasto == ''){
@@ -4855,14 +4855,14 @@
 
 		$sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1";
 		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
-		$rowAdicion = mysqli_fetch_row($resAdicion);
+		$rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null;
 
 		$adicion = $rowAdicion[0];
 
 		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' ";
 		//echo $sqlrAdicionInversion."<br>";
 		$resAdicionInversion = mysqli_query($linkbd, $sqlrAdicionInversion);
-		$rowAdicionInversion = mysqli_fetch_row($resAdicionInversion);
+		$rowAdicionInversion = $resAdicionInversion instanceof \mysqli_result ? mysqli_fetch_row($resAdicionInversion) : null;
 		$adicion += $rowAdicionInversion[0];
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
@@ -4871,13 +4871,13 @@
 
 		$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		$rowReduccion = mysqli_fetch_row($resReduccion);
+		$rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null;
 
 		$reduccion = $rowReduccion[0];
 
 		$sqlrReduccion = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro LIKE '$rubro' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' $critMedioPago2";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		$rowReduccion = mysqli_fetch_row($resReduccion);
+		$rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null;
 
 		$reduccion += $rowReduccion[0];
 
@@ -4888,7 +4888,7 @@
 
 		$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='C'";
 		$resCredito = mysqli_query($linkbd, $sqlrCredito);
-		$rowCredito = mysqli_fetch_row($resCredito);
+		$rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null;
 
 		$credito = $rowCredito[0];
 
@@ -4898,7 +4898,7 @@
 
 		$sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='R'";
 		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
-		$rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+		$rowContracreditoCredito = $resContracreditoCredito instanceof \mysqli_result ? mysqli_fetch_row($resContracreditoCredito) : null;
 
 		$contracredito = $rowContracreditoCredito[0];
 
@@ -4916,9 +4916,9 @@
 		$sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago2 GROUP BY C.consvigencia,C.tipo_mov UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') $critMedioPago2 AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') GROUP BY C.consvigencia,C.tipo_mov";
 
 		$resCdp = mysqli_query($linkbd, $sqlrCdp);
-		if(mysqli_num_rows($resCdp)!=0)
+		if(($resCdp instanceof \mysqli_result ? mysqli_num_rows($resCdp) : null)!=0)
 		{
-			while($rowCdp = mysqli_fetch_row($resCdp))
+			while($rowCdp = $resCdp instanceof \mysqli_result ? mysqli_fetch_row($resCdp) : null)
 			{
 				if($rowCdp[3]=='201')
 				{
@@ -4945,9 +4945,9 @@
 		$sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov";
 		//echo $sqlrRp."<br>";
 		$resRp = mysqli_query($linkbd, $sqlrRp);
-		if(mysqli_num_rows($resRp)!=0)
+		if(($resRp instanceof \mysqli_result ? mysqli_num_rows($resRp) : null)!=0)
 		{
-			while($rowRp = mysqli_fetch_row($resRp))
+			while($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null)
 			{
 				if( $rowRp[4]=='201')
 				{
@@ -4975,9 +4975,9 @@
 		$sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4";
 
 		$resCxp = mysqli_query($linkbd, $sqlrCxp);
-		if(mysqli_num_rows($resCxp)!=0)
+		if(($resCxp instanceof \mysqli_result ? mysqli_num_rows($resCxp) : null)!=0)
 		{
-			while($rowCxp = mysqli_fetch_row($resCxp))
+			while($rowCxp = $resCxp instanceof \mysqli_result ? mysqli_fetch_row($resCxp) : null)
 			{
 				if($rowCxp[5]=='201')
 				{
@@ -5003,16 +5003,16 @@
 			//echo $sqlrCxpNomina."<br>";
 			$resCxpNomina = mysqli_query($linkbd, $sqlrCxpNomina);
 
-			if(mysqli_num_rows($resCxpNomina)==0)
+			if(($resCxpNomina instanceof \mysqli_result ? mysqli_num_rows($resCxpNomina) : null)==0)
 				echo "";
 			else
 			{
-				while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+				while($rowCxpNomina = $resCxpNomina instanceof \mysqli_result ? mysqli_fetch_row($resCxpNomina) : null)
 				{
 					$sqlrEgresoNomina = "SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$rubro%' ";
 
 					$resEgresoNomina = mysqli_query($linkbd, $sqlrEgresoNomina);
-					$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+					$rowEgresoNomina = $resEgresoNomina instanceof \mysqli_result ? mysqli_fetch_row($resEgresoNomina) : null;
 					$totalCxPEnt+=$rowCxpNomina[2];
 					$totalEgresoEnt+=$rowEgresoNomina[0];
 				}
@@ -5027,9 +5027,9 @@
 		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4";
 
 		$resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-		if(mysqli_num_rows($resEgreso)!=0)
+		if(($resEgreso instanceof \mysqli_result ? mysqli_num_rows($resEgreso) : null)!=0)
 		{
-			while($rowEgreso = mysqli_fetch_row($resEgreso))
+			while($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null)
 			{
 				if($rowEgreso[2]=='201')
 				{
@@ -5106,7 +5106,7 @@
 
 		$sqlrBienesTransportables = "SELECT SUM(valor), fuente FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resBienesTransportables = mysqli_query($linkbd, $sqlrBienesTransportables);
-		while($rowBienesTransportables = mysqli_fetch_row($resBienesTransportables)){
+		while($rowBienesTransportables = $resBienesTransportables instanceof \mysqli_result ? mysqli_fetch_row($resBienesTransportables) : null){
 			$inicialArray[$rowBienesTransportables[1]] += $rowBienesTransportables[0];
 			//$fuenteGasto = $rowBienesTransportables[1];
 		}
@@ -5114,28 +5114,28 @@
 		$sqlrServicios = "SELECT SUM(valor), fuente FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resServicios = mysqli_query($linkbd, $sqlrServicios);
 
-		while($rowServicios = mysqli_fetch_row($resServicios)){
+		while($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null){
 			$inicialArray[$rowServicios[1]] += $rowServicios[0];
 		}
 
 		$sqlrValorGastos = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resValorGastos = mysqli_query($linkbd, $sqlrValorGastos);
 
-		while($rowValorGastos = mysqli_fetch_row($resValorGastos)){
+		while($rowValorGastos = $resValorGastos instanceof \mysqli_result ? mysqli_fetch_row($resValorGastos) : null){
 			$inicialArray[$rowValorGastos[1]] += $rowValorGastos[0];
 		}
 
 		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-		while($rowProyectos = mysqli_fetch_row($resProyectos)){
+		while($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null){
 			$inicialArray[$rowProyectos[1]] += $rowProyectos[0];
 		}
 
 		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-		while($rowProyectos = mysqli_fetch_row($resProyectos)){
+		while($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null){
 			$inicialArray[$rowProyectos[1]] += $rowProyectos[0];
 		}
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
@@ -5144,14 +5144,14 @@
 
 		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' GROUP BY cuenta, fuente";
 		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
-		while($rowAdicion = mysqli_fetch_row($resAdicion)){
+		while($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null){
 			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
 		}
 
 		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente ";
 		//echo $sqlrAdicionInversion."<br>";
 		$resAdicionInversion = mysqli_query($linkbd, $sqlrAdicionInversion);
-		while($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion)){
+		while($rowAdicionInversion = $resAdicionInversion instanceof \mysqli_result ? mysqli_fetch_row($resAdicionInversion) : null){
 			$adicionArray[$rowAdicionInversion[1]] += $rowAdicionInversion[0];
 		}
 
@@ -5161,13 +5161,13 @@
 
 		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 GROUP BY cuenta, fuente";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+		while($rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
 		}
 
 		$sqlrReduccion = "SELECT SUM(CR.valor), CR.fuente FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro LIKE '$rubro' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' $critMedioPago2 GROUP BY CR.rubro, CR.fuente";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+		while($rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
 		}
 
@@ -5177,7 +5177,7 @@
 
 		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='C' GROUP BY cuenta, fuente";
 		$resCredito = mysqli_query($linkbd, $sqlrCredito);
-		while($rowCredito = mysqli_fetch_row($resCredito)){
+		while($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null){
 			$creditoArray[$rowCredito[1]] += $rowCredito[0];
 		}
 
@@ -5187,7 +5187,7 @@
 
 		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='R' GROUP BY cuenta, fuente";
 		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
-		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
+		while($rowContracreditoCredito = $resContracreditoCredito instanceof \mysqli_result ? mysqli_fetch_row($resContracreditoCredito) : null){
 			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
 		}
 
@@ -5205,9 +5205,9 @@
 		$sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago2 GROUP BY C.consvigencia,C.tipo_mov, D.fuente  UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') $critMedioPago2 AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') GROUP BY C.consvigencia,C.tipo_mov, D.fuente";
 
 		$resCdp = mysqli_query($linkbd, $sqlrCdp);
-		if(mysqli_num_rows($resCdp)!=0)
+		if(($resCdp instanceof \mysqli_result ? mysqli_num_rows($resCdp) : null)!=0)
 		{
-			while($rowCdp = mysqli_fetch_row($resCdp))
+			while($rowCdp = $resCdp instanceof \mysqli_result ? mysqli_fetch_row($resCdp) : null)
 			{
 				if($rowCdp[3]=='201')
 				{
@@ -5236,9 +5236,9 @@
 		$sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente";
 		//echo $sqlrRp."<br>";
 		$resRp = mysqli_query($linkbd, $sqlrRp);
-		if(mysqli_num_rows($resRp)!=0)
+		if(($resRp instanceof \mysqli_result ? mysqli_num_rows($resRp) : null)!=0)
 		{
-			while($rowRp = mysqli_fetch_row($resRp))
+			while($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null)
 			{
 				if( $rowRp[4]=='201')
 				{
@@ -5268,9 +5268,9 @@
 		$sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,SUM(TD.valor),T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resCxp = mysqli_query($linkbd, $sqlrCxp);
-		if(mysqli_num_rows($resCxp)!=0)
+		if(($resCxp instanceof \mysqli_result ? mysqli_num_rows($resCxp) : null)!=0)
 		{
-			while($rowCxp = mysqli_fetch_row($resCxp))
+			while($rowCxp = $resCxp instanceof \mysqli_result ? mysqli_fetch_row($resCxp) : null)
 			{
 				if($rowCxp[5]=='201')
 				{
@@ -5298,16 +5298,16 @@
 			//echo $sqlrCxpNomina."<br>";
 			$resCxpNomina = mysqli_query($linkbd, $sqlrCxpNomina);
 
-			if(mysqli_num_rows($resCxpNomina)==0)
+			if(($resCxpNomina instanceof \mysqli_result ? mysqli_num_rows($resCxpNomina) : null)==0)
 				echo "";
 			else
 			{
-				while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+				while($rowCxpNomina = $resCxpNomina instanceof \mysqli_result ? mysqli_fetch_row($resCxpNomina) : null)
 				{
 					$sqlrEgresoNomina = "SELECT SUM(TEND.valordevengado), TEND.fuente FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$rubro%' GROUP BY TEND.fuente";
 
 					$resEgresoNomina = mysqli_query($linkbd, $sqlrEgresoNomina);
-					$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+					$rowEgresoNomina = $resEgresoNomina instanceof \mysqli_result ? mysqli_fetch_row($resEgresoNomina) : null;
 					//$totalCxPEnt+=$rowCxpNomina[2];
 					$totalCxPEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
 					$totalEgresoEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
@@ -5323,9 +5323,9 @@
 		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor), TD.fuente FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor, , TD.fuente FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-		if(mysqli_num_rows($resEgreso)!=0)
+		if(($resEgreso instanceof \mysqli_result ? mysqli_num_rows($resEgreso) : null)!=0)
 		{
-			while($rowEgreso = mysqli_fetch_row($resEgreso))
+			while($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null)
 			{
 				if($rowEgreso[2]=='201')
 				{
@@ -5401,7 +5401,7 @@
 
 		$sqlrInicialGastosFun = "SELECT SUM(valor), fuente FROM ccpetinicialgastosfun WHERE cuenta LIKE '$rubro' AND seccion_presupuestal like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resInicialGastosFun = mysqli_query($linkbd, $sqlrInicialGastosFun);
-		while($rowInicialGastosFun = mysqli_fetch_row($resInicialGastosFun)){
+		while($rowInicialGastosFun = $resInicialGastosFun instanceof \mysqli_result ? mysqli_fetch_row($resInicialGastosFun) : null){
 			$inicialArray[$rowInicialGastosFun[1]] += $rowInicialGastosFun[0];
 			//$fuenteGasto = $rowBienesTransportables[1];
 		}
@@ -5417,7 +5417,7 @@
 
 		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' $critMedioPago AND estado!='N' GROUP BY cuenta, fuente";
 		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
-		while($rowAdicion = mysqli_fetch_row($resAdicion)){
+		while($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null){
 			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
 		}
 
@@ -5427,7 +5427,7 @@
 
 		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago GROUP BY cuenta, fuente";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+		while($rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
 		}
 
@@ -5437,7 +5437,7 @@
 
 		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='C' GROUP BY cuenta, fuente";
 		$resCredito = mysqli_query($linkbd, $sqlrCredito);
-		while($rowCredito = mysqli_fetch_row($resCredito)){
+		while($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null){
 			$creditoArray[$rowCredito[1]] += $rowCredito[0];
 		}
 
@@ -5447,7 +5447,7 @@
 
 		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='R' GROUP BY cuenta, fuente";
 		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
-		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
+		while($rowContracreditoCredito = $resContracreditoCredito instanceof \mysqli_result ? mysqli_fetch_row($resContracreditoCredito) : null){
 			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
 		}
 
@@ -5456,9 +5456,9 @@
 		$sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago2 GROUP BY C.consvigencia,C.tipo_mov, D.fuente  UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') $critMedioPago2 AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') GROUP BY C.consvigencia,C.tipo_mov, D.fuente";
 
 		$resCdp = mysqli_query($linkbd, $sqlrCdp);
-		if(mysqli_num_rows($resCdp)!=0)
+		if(($resCdp instanceof \mysqli_result ? mysqli_num_rows($resCdp) : null)!=0)
 		{
-			while($rowCdp = mysqli_fetch_row($resCdp))
+			while($rowCdp = $resCdp instanceof \mysqli_result ? mysqli_fetch_row($resCdp) : null)
 			{
 				if($rowCdp[3]=='201')
 				{
@@ -5486,9 +5486,9 @@
 
 		$sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente";
 		$resRp = mysqli_query($linkbd, $sqlrRp);
-		if(mysqli_num_rows($resRp)!=0)
+		if(($resRp instanceof \mysqli_result ? mysqli_num_rows($resRp) : null)!=0)
 		{
-			while($rowRp = mysqli_fetch_row($resRp))
+			while($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null)
 			{
 				if( $rowRp[4]=='201')
 				{
@@ -5518,9 +5518,9 @@
 		$sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,SUM(TD.valor),T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resCxp = mysqli_query($linkbd, $sqlrCxp);
-		if(mysqli_num_rows($resCxp)!=0)
+		if(($resCxp instanceof \mysqli_result ? mysqli_num_rows($resCxp) : null)!=0)
 		{
-			while($rowCxp = mysqli_fetch_row($resCxp))
+			while($rowCxp = $resCxp instanceof \mysqli_result ? mysqli_fetch_row($resCxp) : null)
 			{
 				if($rowCxp[5]=='201')
 				{
@@ -5547,16 +5547,16 @@
 			$sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta LIKE '$rubro' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago5 GROUP BY HNP.id_nom";
 			$resCxpNomina = mysqli_query($linkbd, $sqlrCxpNomina);
 
-			if(mysqli_num_rows($resCxpNomina)==0)
+			if(($resCxpNomina instanceof \mysqli_result ? mysqli_num_rows($resCxpNomina) : null)==0)
 				echo "";
 			else
 			{
-				while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+				while($rowCxpNomina = $resCxpNomina instanceof \mysqli_result ? mysqli_fetch_row($resCxpNomina) : null)
 				{
 					$sqlrEgresoNomina = "SELECT SUM(TEND.valordevengado), TEND.fuente FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$rubro%' GROUP BY TEND.fuente";
 
 					$resEgresoNomina = mysqli_query($linkbd, $sqlrEgresoNomina);
-					$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+					$rowEgresoNomina = $resEgresoNomina instanceof \mysqli_result ? mysqli_fetch_row($resEgresoNomina) : null;
 					//$totalCxPEnt+=$rowCxpNomina[2];
 					$totalCxPEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
 					$totalEgresoEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
@@ -5573,9 +5573,9 @@
 		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor), TD.fuente FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor, TD.fuente FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-		if(mysqli_num_rows($resEgreso)!=0)
+		if(($resEgreso instanceof \mysqli_result ? mysqli_num_rows($resEgreso) : null)!=0)
 		{
-			while($rowEgreso = mysqli_fetch_row($resEgreso))
+			while($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null)
 			{
 				if($rowEgreso[2]=='201')
 				{
@@ -5652,7 +5652,7 @@
 		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND P.codigo LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY P.codigo, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-		while($rowProyectos = mysqli_fetch_row($resProyectos)){
+		while($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null){
 			$inicialArray[$rowProyectos[1]] += $rowProyectos[0];
 		}
 
@@ -5660,7 +5660,7 @@
 		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND P.codigo LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY P.codigo, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-		while($rowProyectos = mysqli_fetch_row($resProyectos)){
+		while($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null){
 			$inicialArray[$rowProyectos[1]] += $rowProyectos[0];
 		}
 
@@ -5672,7 +5672,7 @@
 
 		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpet_adiciones WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' $critMedioPago AND estado!='N' GROUP BY bpim, fuente";
 		$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
-		while($rowAdicion = mysqli_fetch_row($resAdicion)){
+		while($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null){
 			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
 		}
 
@@ -5682,7 +5682,7 @@
 
 		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpet_reducciones WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago GROUP BY bpim, fuente";
 		$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
-		while($rowReduccion = mysqli_fetch_row($resReduccion)){
+		while($rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
 		}
 
@@ -5692,7 +5692,7 @@
 
 		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='C' GROUP BY bpim, fuente";
 		$resCredito = mysqli_query($linkbd, $sqlrCredito);
-		while($rowCredito = mysqli_fetch_row($resCredito)){
+		while($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null){
 			$creditoArray[$rowCredito[1]] += $rowCredito[0];
 		}
 
@@ -5702,7 +5702,7 @@
 
 		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpet_traslados WHERE bpim LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago AND tipo='R' GROUP BY bpim, fuente";
 		$resContracreditoCredito = mysqli_query($linkbd, $sqlrContracreditoCredito);
-		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
+		while($rowContracreditoCredito = $resContracreditoCredito instanceof \mysqli_result ? mysqli_fetch_row($resContracreditoCredito) : null){
 			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
 		}
 
@@ -5774,9 +5774,9 @@
 		$sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.bpim LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago2 GROUP BY C.consvigencia,C.tipo_mov, D.fuente  UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov, D.fuente FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.bpim LIKE '$rubro' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') $critMedioPago2 AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') GROUP BY C.consvigencia,C.tipo_mov, D.fuente";
 
 		$resCdp = mysqli_query($linkbd, $sqlrCdp);
-		if(mysqli_num_rows($resCdp)!=0)
+		if(($resCdp instanceof \mysqli_result ? mysqli_num_rows($resCdp) : null)!=0)
 		{
-			while($rowCdp = mysqli_fetch_row($resCdp))
+			while($rowCdp = $resCdp instanceof \mysqli_result ? mysqli_fetch_row($resCdp) : null)
 			{
 				if($rowCdp[3]=='201')
 				{
@@ -5805,9 +5805,9 @@
 		$sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.bpim LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov, RD.fuente FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.bpim LIKE '$rubro' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago3 GROUP BY R.consvigencia,R.tipo_mov, RD.fuente";
 		//echo $sqlrRp."<br>";
 		$resRp = mysqli_query($linkbd, $sqlrRp);
-		if(mysqli_num_rows($resRp)!=0)
+		if(($resRp instanceof \mysqli_result ? mysqli_num_rows($resRp) : null)!=0)
 		{
-			while($rowRp = mysqli_fetch_row($resRp))
+			while($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null)
 			{
 				if( $rowRp[4]=='201')
 				{
@@ -5837,9 +5837,9 @@
 		$sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,SUM(TD.valor),T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.bpim LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov, TD.fuente FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.bpim LIKE '$rubro' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resCxp = mysqli_query($linkbd, $sqlrCxp);
-		if(mysqli_num_rows($resCxp)!=0)
+		if(($resCxp instanceof \mysqli_result ? mysqli_num_rows($resCxp) : null)!=0)
 		{
-			while($rowCxp = mysqli_fetch_row($resCxp))
+			while($rowCxp = $resCxp instanceof \mysqli_result ? mysqli_fetch_row($resCxp) : null)
 			{
 				if($rowCxp[5]=='201')
 				{
@@ -5867,16 +5867,16 @@
 			//echo $sqlrCxpNomina."<br>";
 			$resCxpNomina = mysqli_query($linkbd, $sqlrCxpNomina);
 
-			if(mysqli_num_rows($resCxpNomina)==0)
+			if(($resCxpNomina instanceof \mysqli_result ? mysqli_num_rows($resCxpNomina) : null)==0)
 				echo "";
 			else
 			{
-				while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+				while($rowCxpNomina = $resCxpNomina instanceof \mysqli_result ? mysqli_fetch_row($resCxpNomina) : null)
 				{
 					$sqlrEgresoNomina = "SELECT SUM(TEND.valordevengado), TEND.fuente FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.bpim LIKE '$rubro%' GROUP BY TEND.fuente";
 
 					$resEgresoNomina = mysqli_query($linkbd, $sqlrEgresoNomina);
-					$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+					$rowEgresoNomina = $resEgresoNomina instanceof \mysqli_result ? mysqli_fetch_row($resEgresoNomina) : null;
 					//$totalCxPEnt+=$rowCxpNomina[2];
 					$totalCxPEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
 					$totalEgresoEntArray[$rowEgresoNomina[1]] += round($rowEgresoNomina[0],2);
@@ -5892,9 +5892,9 @@
 		$sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor), TD.fuente FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.bpim LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' $critMedioPago4 GROUP BY TD.fuente UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor, , TD.fuente FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.bpim LIKE '$rubro' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') $critMedioPago4 GROUP BY TD.fuente";
 
 		$resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-		if(mysqli_num_rows($resEgreso)!=0)
+		if(($resEgreso instanceof \mysqli_result ? mysqli_num_rows($resEgreso) : null)!=0)
 		{
-			while($rowEgreso = mysqli_fetch_row($resEgreso))
+			while($rowEgreso = $resEgreso instanceof \mysqli_result ? mysqli_fetch_row($resEgreso) : null)
 			{
 				if($rowEgreso[2]=='201')
 				{
@@ -5945,19 +5945,19 @@
 
 		$sqlrValorIng = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal LIKE '$unidad' AND vigencia_gasto LIKE '$vigencia_gasto' $critMedioPagoIng AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
 		$resValorIng = mysqli_query($linkbd, $sqlrValorIng);
-		$rowValorIng = mysqli_fetch_row($resValorIng);
+		$rowValorIng = $resValorIng instanceof \mysqli_result ? mysqli_fetch_row($resValorIng) : null;
 
 		$inicial += $rowValorIng[0];
 
 		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
 		$resAdicionIng = mysqli_query($linkbd, $sqlrAdicionIng);
-		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+		$rowAdicionIng = $resAdicionIng instanceof \mysqli_result ? mysqli_fetch_row($resAdicionIng) : null;
 
 		$adicion += $rowAdicionIng[0];
 
 		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
 		$resReduccionIng = mysqli_query($linkbd, $sqlrReduccionIng);
-		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
+		$rowReduccionIng = $resReduccionIng instanceof \mysqli_result ? mysqli_fetch_row($resReduccionIng) : null;
 
 		$reduccion += $rowReduccionIng[0];
 
@@ -6046,19 +6046,19 @@
 
 		$sqlrValorIng = "SELECT SUM(valor), fuente, seccion_presupuestal, vigencia_gasto, medio_pago FROM ccpetinicialing WHERE cuenta LIKE '$rubro' AND seccion_presupuestal LIKE '$unidad' AND vigencia_gasto LIKE '$vigencia_gasto' AND medio_pago LIKE '$medio_pago' AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
 		$resValorIng = mysqli_query($linkbd, $sqlrValorIng);
-		$rowValorIng = mysqli_fetch_row($resValorIng);
+		$rowValorIng = $resValorIng instanceof \mysqli_result ? mysqli_fetch_row($resValorIng) : null;
 
 		$inicial += $rowValorIng[0];
 
 		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
 		$resAdicionIng = mysqli_query($linkbd, $sqlrAdicionIng);
-		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
+		$rowAdicionIng = $resAdicionIng instanceof \mysqli_result ? mysqli_fetch_row($resAdicionIng) : null;
 
 		$adicion += $rowAdicionIng[0];
 
 		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND seccion_presupuestal LIKE '$unidad' AND codigo_vigenciag LIKE '$vigencia_gasto' AND estado!='N' AND tipo_cuenta='I' AND fuente LIKE '$fuente' $critMedioPagoIng";
 		$resReduccionIng = mysqli_query($linkbd, $sqlrReduccionIng);
-		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
+		$rowReduccionIng = $resReduccionIng instanceof \mysqli_result ? mysqli_fetch_row($resReduccionIng) : null;
 
 		$reduccion += $rowReduccionIng[0];
 
@@ -6068,7 +6068,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT fuente FROM ccpetinicialing WHERE cuenta = '$cuenta' AND vigencia = '$fuente'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		return $row[0];
 	}
@@ -6077,7 +6077,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT codigo, nombre FROM tesoretenciones WHERE id = '$idRetencion' AND estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		$nombreConCodigo = "$row[0] - $row[1]";
 
@@ -6088,7 +6088,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT cuenta_patrimonio FROM centrocosto WHERE id_cc = '$cc'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 	//****** cuentas contables ***
@@ -6098,7 +6098,7 @@
 		$co = 0;
 		$sqlr="select * from codigoscun where id_entidad='$entidad' ";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[3];$co+=1;}
+		while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];$valor2=$r[3];$co+=1;}
 		if ($co>0){$nombre=$valor2;}
 		else {$nombre="";}
 		return $nombre;
@@ -6128,35 +6128,35 @@
         $saldoCdp = 0;
         $sqlrDet = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov = '201'";
         $resDet = mysqli_query($linkbd, $sqlrDet);
-        $numDet = mysqli_num_rows($resDet);
-        $rowDet = mysqli_fetch_row($resDet);
+        $numDet = $resDet instanceof \mysqli_result ? mysqli_num_rows($resDet) : null;
+        $rowDet = $resDet instanceof \mysqli_result ? mysqli_fetch_row($resDet) : null;
         if($numDet > 0){
             $valorCdp = $rowDet[0];
         }
 
         $sqlrDetRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE consvigencia = '$consvigencia' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
         $resDetRev = mysqli_query($linkbd, $sqlrDetRev);
-        $numDetRev = mysqli_num_rows($resDetRev);
-        $rowDetRev = mysqli_fetch_row($resDetRev);
+        $numDetRev = $resDetRev instanceof \mysqli_result ? mysqli_num_rows($resDetRev) : null;
+        $rowDetRev = $resDetRev instanceof \mysqli_result ? mysqli_fetch_row($resDetRev) : null;
         if($numDetRev > 0){
             $valorCdp -= $rowDetRev[0];
         }
 
         $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$vigencia' AND idcdp = '$consvigencia' AND tipo_mov = '201'";
         $resRp = mysqli_query($linkbd, $sqlrRp);
-        while($rowRp = mysqli_fetch_row($resRp)){
+        while($rowRp = $resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null){
             $sqlrRpDet = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE consvigencia = '$rowRp[0]' AND vigencia = '$vigencia' AND tipo_mov = '201'";
             $resRpDet = mysqli_query($linkbd, $sqlrRpDet);
-            $numRpDet = mysqli_num_rows($resRpDet);
-            $rowRpDet = mysqli_fetch_row($resRpDet);
+            $numRpDet = $resRpDet instanceof \mysqli_result ? mysqli_num_rows($resRpDet) : null;
+            $rowRpDet = $resRpDet instanceof \mysqli_result ? mysqli_fetch_row($resRpDet) : null;
             if($numRpDet > 0){
                 $valorRpDet += $rowRpDet[0];
             }
 
             $sqlrRpDetRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE consvigencia = '$rowRp[0]' AND vigencia = '$vigencia' AND tipo_mov LIKE '4%'";
             $resRpDetRev = mysqli_query($linkbd, $sqlrRpDetRev);
-            $numRpDetRev = mysqli_num_rows($resRpDetRev);
-            $rowRpDetRev = mysqli_fetch_row($resRpDetRev);
+            $numRpDetRev = $resRpDetRev instanceof \mysqli_result ? mysqli_num_rows($resRpDetRev) : null;
+            $rowRpDetRev = $resRpDetRev instanceof \mysqli_result ? mysqli_fetch_row($resRpDetRev) : null;
             if($numRpDetRev > 0){
                 $valorRpDet -= $rowRpDetRev[0];
             }
@@ -6189,7 +6189,7 @@
         }
 		$sqlr = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpim' AND vigencia = '$vigencia'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 
@@ -6198,7 +6198,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$codigo'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $row[0];
 	}
 
@@ -6211,7 +6211,7 @@
             $linkbd->set_charset("utf8");
 
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
-            $arrModulos = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);;
+            $arrModulos = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
             $arrSesionOpciones = [];
             $arrOpcionesPermisos = [];
             $arrUrlPermisos=[];
@@ -6236,7 +6236,7 @@
                 }
                 
                 $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
-                $arrNiveles = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+                $arrNiveles = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
                 foreach ($arrNiveles as &$nivel) {
                     $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
@@ -6264,7 +6264,7 @@
                     FROM opciones 
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
                     
-                    $arrSecciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+                    $arrSecciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
                     foreach ($arrSecciones as &$seccion) {
                         $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
@@ -6291,7 +6291,7 @@
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
-                        $arrOpciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+                        $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
@@ -6334,7 +6334,7 @@
                     WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
                     AND orden_sub_menu = 0 AND tipo = 1 
                     ORDER BY orden";
-                    $arrOpciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+                    $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";

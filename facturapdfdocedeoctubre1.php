@@ -42,7 +42,7 @@
 	$facturas = json_decode($_POST['facturas'],true);
 	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
-	$rowcorte = mysqli_fetch_row($rescorte);
+	$rowcorte = $rescorte instanceof \mysqli_result ? mysqli_fetch_row($rescorte) : null;
 	
 	$fechaimpresion = date('d/m/Y',strtotime($rowcorte[0]));
 	$fechainicial = date('d/m/Y',strtotime($rowcorte[1]));
@@ -60,12 +60,12 @@
 		//CARGAR INFORMACIÓN
 		{
 			$sqlCorteDet = "SELECT id_cliente FROM srvcortes_detalle WHERE numero_facturacion = '$numfac'";
-			$rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCorteDet));
+			$rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd,$sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 	
 			$idCliente = $rowCorteDet['id_cliente'];
 
 			$sqlCliente = "SELECT  id_estrato, id_tercero, id_barrio, cod_catastral, estado, cod_usuario, id_ruta FROM srvclientes WHERE id = '$idCliente'";
-			$rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+			$rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$idbarrio = $rowCliente['id_barrio'];
 			$codcatastral =  $rowCliente['cod_catastral'];
@@ -78,30 +78,30 @@
 
 			$sqlbarrio = "SELECT nombre FROM srvbarrios WHERE id = '$idbarrio'";
 			$resbarrio = mysqli_query($linkbd,$sqlbarrio);
-			$rowbarrio = mysqli_fetch_row($resbarrio);
+			$rowbarrio = $resbarrio instanceof \mysqli_result ? mysqli_fetch_row($resbarrio) : null;
 			$nombarrio = $rowbarrio[0];
 
 			$sqldireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id = '$idCliente'";
 			$resdireccion = mysqli_query($linkbd,$sqldireccion);
-			$rowdireccion = mysqli_fetch_row($resdireccion);
+			$rowdireccion = $resdireccion instanceof \mysqli_result ? mysqli_fetch_row($resdireccion) : null;
 			$direccionpredio = $rowdireccion[0];
 			$direccionenvio = $rowdireccion[0];
 
 			$sqlestrato = "SELECT descripcion, tipo, sub_contri FROM srvestratos WHERE id = '$idestrato'";
 			$resestrato = mysqli_query($linkbd,$sqlestrato);
-			$rowestrato = mysqli_fetch_row($resestrato);
+			$rowestrato = $resestrato instanceof \mysqli_result ? mysqli_fetch_row($resestrato) : null;
 			$estrato = $rowestrato[0];
 			$tipoestrato = $rowestrato[1];
 			$porcentaje_sub_des = 0;
 
 			$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id = '$tipoestrato'";
 			$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
-			$rowusosuelo = mysqli_fetch_row($resusosuelo);
+			$rowusosuelo = $resusosuelo instanceof \mysqli_result ? mysqli_fetch_row($resusosuelo) : null;
 			$usosuelo = $rowusosuelo[0];
 
 			$sqlmedidorid1 = "SELECT id_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$idCliente' AND id_servicio = '1'";
 			$resmedidorid1 = mysqli_query($linkbd,$sqlmedidorid1);
-			$rowmedidorid1 = mysqli_fetch_row($resmedidorid1);
+			$rowmedidorid1 = $resmedidorid1 instanceof \mysqli_result ? mysqli_fetch_row($resmedidorid1) : null;
 			$idmedidor1 = $rowmedidorid1[0];
 			$idestrato = $rowmedidorid1[1];
 
@@ -125,17 +125,17 @@
 			$saldo_ap = 0;
 
 			$sqlAcuerdoPago = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = '$numfac' AND id_tipo_cobro = 9 AND tipo_movimiento = 101";
-			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
+			$rowAcuerdoPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoPago)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$valor_ap = $rowAcuerdoPago[0];
 
 			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_pagado) FROM srvacuerdos_pago WHERE id_cliente = '$idCliente' AND estado = 'S'";
-			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
+			$rowAcuerdoSaldo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoSaldo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
 
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '8' AND tipo_movimiento = 101";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			$rowotrostipo = $resotrostipo instanceof \mysqli_result ? mysqli_fetch_row($resotrostipo) : null;
 
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "DEUDA DE ACUEDUCTO: ";
@@ -146,7 +146,7 @@
 
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '10' AND tipo_movimiento = 101";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			$rowotrostipo = $resotrostipo instanceof \mysqli_result ? mysqli_fetch_row($resotrostipo) : null;
 			
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "INTERES ACUEDUCTO: ";
@@ -157,7 +157,7 @@
 
 			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '4'";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			$rowotrostipo = $resotrostipo instanceof \mysqli_result ? mysqli_fetch_row($resotrostipo) : null;
 			
 			if($rowotrostipo[0]!= 0){
 				$concepto_otros[$zyx] = "OTROS COBROS ACUEDUCTO: ";
@@ -168,7 +168,7 @@
 
 			$sqlotrostipo = "SELECT SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='1' AND id_tipo_cobro = '1' AND tipo_movimiento = 204";
 			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
+			$rowotrostipo = $resotrostipo instanceof \mysqli_result ? mysqli_fetch_row($resotrostipo) : null;
 			
 			$saldoAFavor = $rowotrostipo[0] * -1;
 			if($rowotrostipo[0]!= 0){
@@ -181,7 +181,7 @@
 			$FacturasVencidas = 0;
 			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idCliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
 			$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
-			while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)){
+			while ($rowFacturasVencidas = $resFacturasVencidas instanceof \mysqli_result ? mysqli_fetch_row($resFacturasVencidas) : null){
 
 				if ($rowFacturasVencidas[0] == 'V') {
 					$FacturasVencidas += 1;
@@ -195,13 +195,13 @@
 
 			$sqllecturas1 = "SELECT consumo, lectura_medidor FROM srvlectura WHERE corte = '$numcorte' AND id_cliente = '$idCliente' AND id_servicio = '1'";
 			$reslecturas1 = mysqli_query($linkbd,$sqllecturas1);
-			$rowlecturas1 = mysqli_fetch_row($reslecturas1);
+			$rowlecturas1 = $reslecturas1 instanceof \mysqli_result ? mysqli_fetch_row($reslecturas1) : null;
 			$valconsumo1 = 16;
 			$lectura1 = 16;
 			$contari = 16;
 
 			$sqlservicio1 = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numfac' AND id_servicio = '1' GROUP BY id_tipo_cobro";
-			$rowservicio1 = mysqli_fetch_all(mysqli_query($linkbd, $sqlservicio1), MYSQLI_ASSOC);
+			$rowservicio1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlservicio1)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			
 			$cargoFijo = reset(array_filter($rowservicio1, fn($item) => $item['id_tipo_cobro'] == 1));
 
@@ -253,7 +253,7 @@
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 16;
 			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$idCliente' AND corte <= '$numcorte'";
 			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
-			$rowconsumo = mysqli_fetch_row($resconsumo);
+			$rowconsumo = $resconsumo instanceof \mysqli_result ? mysqli_fetch_row($resconsumo) : null;
 
 			$resultadoPromedio = 16;
 		}

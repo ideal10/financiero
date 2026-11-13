@@ -20,7 +20,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -71,7 +71,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -296,7 +296,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -307,7 +307,7 @@
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}

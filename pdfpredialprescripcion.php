@@ -16,7 +16,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -263,11 +263,11 @@
 
  	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='26' AND vigencia='$fecha[1]'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
 		$res1 = mysqli_query($linkbd,$sqlr1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 		$persona = buscatercero($row1[0]);
 		$cargo = $row1[1];
 	}

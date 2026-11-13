@@ -73,7 +73,7 @@
 					WHERE pt.estado = 'S'
 					$crit1"; 
 					$resp = mysqli_query($linkbd,$sqlr);
-					$con = mysqli_num_rows($resp);
+					$con = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -87,7 +87,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$conta=1;
-					while ($row = mysqli_fetch_row($resp)) 
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 					{
 						$nombre = '';
 						if($row[2] != ''){

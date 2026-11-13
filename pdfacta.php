@@ -17,7 +17,7 @@ class PDF extends TCPDF{
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res)){
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -144,7 +144,7 @@ $sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.
 $res=mysqli_query($linkbd, $sql);
 $cant=0;
 $cont=1;
-while($row=mysqli_fetch_array($res)){
+while($row=$res instanceof \mysqli_result ? mysqli_fetch_array($res) : null){
 
 	$v=$pdf->gety();
     if($v>=160){

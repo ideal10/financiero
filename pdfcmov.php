@@ -12,7 +12,7 @@
 
 			$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit = $row[0];
 				$rs = $row[1];
 				$nalca = $row[6];
@@ -45,7 +45,7 @@
 
 			$sql = "SELECT nombre FROM tipo_comprobante WHERE codigo='".$_POST['tipocomprobante']."' AND estado='S' ";
 			$res = mysqli_query($linkbd, $sql);
-			$fila = mysqli_fetch_row($res);
+			$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$this->SetFont('Times','B',10);
 			

@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -55,7 +55,7 @@
         	$this->SetFont('helvetica','B',12);
             $sql = "SELECT nombre FROM tipo_comprobante WHERE codigo='".$_POST['tipocomprobante']."' AND estado='S' ";
 			$res = mysqli_query($linkbd, $sql);
-			$fila = mysqli_fetch_row($res);
+			$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             $this->Cell(127,14,$fila[0],'T',1,'C'); 
             $this->SetFont('helvetica','B',10);
 			$lineas = $this->getNumLines($_POST['concepto'],160);
@@ -76,7 +76,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];

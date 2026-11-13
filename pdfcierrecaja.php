@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -391,7 +391,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='S' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
 	$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 	{
 		/* $num='0';
 		$sq="SELECT *FROM tesoabono WHERE cierre='$row[4]'";
@@ -462,7 +462,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='N' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
 	$tipos=['Predial','Industria y Comercio','Otros Recaudos'];
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 	{
 		if ($con%2==0)
 		{

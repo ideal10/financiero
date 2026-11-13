@@ -64,7 +64,7 @@ date_default_timezone_set("America/Bogota");
 					ON T1.id_fuente = T2.codigo_fuente
 					WHERE T1.codproyecto = '" . $_POST['idproyecto'] . "' AND T1.indicador_producto = '" . $_POST['idprogramatico'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "
 					SELECT T1.id_fuente, T2.nombre
@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
 				$con2 = $con + $_POST['numpos'];
 				echo " 

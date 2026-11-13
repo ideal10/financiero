@@ -11,7 +11,7 @@
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$row=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$nit=$row[0];$rs=$row[1];
 			$detalles="LIQUIDACION No. ".$_POST['nnomina']."  VIGENCIA ".$_POST['vigencias'];
 			$this->Image('imagenes/escudo.jpg', 30, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
@@ -50,7 +50,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -164,7 +164,7 @@ EOD;
 	$x=$pdf->getx();
 	$sqlr="SELECT * FROM dominios WHERE nombre_dominio='APRUEBA_NOMINA' and tipo='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$cargo=$row[5];
 		$responsable=$row[2];
@@ -173,7 +173,7 @@ EOD;
 	$linkbd=conectar_v7();
 	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='4' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];

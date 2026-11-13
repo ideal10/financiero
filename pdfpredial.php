@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -51,7 +51,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -87,7 +87,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 		$nit=$row[0];
 		$rs=$row[1];
 	}
@@ -102,7 +102,7 @@
 		$vigencia = $_POST['vigencia'];
 
 		$sqlFecha = "SELECT fechafin1, fechafin2, fechafin3 FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
-		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
+		$rowFecha = ($legacyQueryResult = mysqli_query($linkbd, $sqlFecha)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 		$a = $_POST['fechaprueba'];
 		$b = $rowFecha[0];
@@ -170,7 +170,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$fecdi=explode('/', $fecha);
 	$codini = $row[1];
 	//$cod01="7709998803862";	//codigo GS1 Asignado
@@ -375,7 +375,7 @@
 
 	$sqlr = "SELECT cuenta, nombre FROM bancopredial";
 	$res = mysqli_query($linkbd, $sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	if($row[0] != '')
 	{
 		$pdf->SetTextColor(0,0,0);
@@ -664,7 +664,7 @@
 
 		$sqlr = "SELECT cuenta, nombre FROM bancopredial";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if($row[0] != '')
 		{
 			$pdf->SetTextColor(0,0,0);

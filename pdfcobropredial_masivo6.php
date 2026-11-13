@@ -19,7 +19,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -138,10 +138,10 @@
 			
 			$sql="SELECT web,direccion,telefono,email FROM configbasica";
 			$res=mysqli_query($linkbd, $sql);
-			$datBasicos=mysqli_fetch_row($res);
+			$datBasicos=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$sql2="SELECT lema FROM interfaz01";
 			$res2=mysqli_query($linkbd, $sql2);
-			$lema=mysqli_fetch_row($res2);
+			$lema=$res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 			
 			$this->SetY(-35);
 			$this->SetFont('Arial','BI',14);
@@ -192,7 +192,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$result = mysqli_query($linkbd, $sql);
 	$i=0;
 
-	while($row=mysqli_fetch_array($result)){
+	while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 		$dvigencias[$i]=$row[2];
 		$dcodcatas[$i]=$row[3];
 		$dpredial[$i]=$row[4];
@@ -214,7 +214,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	//$disc=0;
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$nit=$row[0];
 		$rs=$row[1];
@@ -245,13 +245,13 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			if(strlen($cedulaCatastralBuscar) == 15){
 				$sqlr_cod = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '".$dcodcatas[$v]."'";
 				$res_cod=mysqli_query($linkbd,$sqlr_cod);
-				$row_cod=mysqli_fetch_row($res_cod);
+				$row_cod=$res_cod instanceof \mysqli_result ? mysqli_fetch_row($res_cod) : null;
 				$cedulaCatastralBuscar = $row_cod[0];
 				/* $sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcat']."' AND ord = '001'"; */
 			}
 			$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$cedulaCatastralBuscar."' and tl.codcatastral='".$dcodcatas[$v]."' and tp.estado='S' $crit3 ";
 			$res2=mysqli_query($linkbd, $sqlr2);
-			while($row2=mysqli_fetch_row($res2))
+			while($row2=$res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null)
 			{
 				$fecha=$row2[0];
 				$direccion=$row2[8];
@@ -414,7 +414,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
 
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				//$ppto=$row[0];
 				$teso=$row[4];

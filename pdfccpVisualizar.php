@@ -10,7 +10,7 @@
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."' ORDER BY id_cargo DESC";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"] == '0')
 		{
@@ -21,7 +21,7 @@
 		{
 			$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][] = buscatercero($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
 		}
@@ -35,7 +35,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=$row[1];}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=$row[1];}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
 			$this->Image('imagenes/escudo.jpg', 15, 14, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -117,7 +117,7 @@
 
             $sqlrLema = "SELECT lema FROM interfaz01";
             $respLema = mysqli_query($linkbd,$sqlrLema);
-            $rowLema = mysqli_fetch_row($respLema);
+            $rowLema = $respLema instanceof \mysqli_result ? mysqli_fetch_row($respLema) : null;
 
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
@@ -125,7 +125,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -347,7 +347,7 @@
     //-------------------  Nombre/ Cargo / Valor total ----------------
 	$sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->Cell(250,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
 	$pdf->Cell(30,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');

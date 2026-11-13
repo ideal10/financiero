@@ -41,7 +41,7 @@
 	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico2 = '$programatico' AND cpc2 = '$cpc' AND fuente2 = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 	{
 		$tabla.="<tr class='cssdeta'>
 			<td>$rowver[1]</td>

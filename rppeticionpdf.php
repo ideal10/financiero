@@ -11,7 +11,7 @@ $sqlr = "SELECT codnovedad FROM hum_prenomina WHERE num_liq ='" . $_POST['idcomp
 $res = mysqli_query($linkbd, $sqlr);
 $row = $res ? mysqli_fetch_row($res) : null;
 $sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '" . $_POST['idcomp'] . "'";
-$rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
+$rowcc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 $descrip = $rowcc[0];
 class MYPDF extends TCPDF
 {

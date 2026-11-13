@@ -10,7 +10,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit = $row[0];
 				$rs = $row[1];
 				$nalca = $row[6];

@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -81,7 +81,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -99,7 +99,7 @@
 
             if ($this->last_page_flag) {
 				$sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
-				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+				$row_firma = ($legacyQueryResult = mysqli_query($linkbd, $sql_firma)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$nombre = strtoupper($row_firma["funcionario"]);
 				$cargo = strtoupper($row_firma["nomcargo"]);
@@ -181,7 +181,7 @@
 	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
-	$row_paa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_paa));
+	$row_paa = ($legacyQueryResult = mysqli_query($linkbd, $sql_paa)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 	$nombreModalidad = $row_paa["nombre_modalidad"];
 	$nombreFuente = $row_paa["nombre_fuente"];
 	$codMes = $año = date("m", strtotime($row_paa["fechaestinicio"]));
@@ -191,10 +191,10 @@
 	$valorEstimado = $row_paa["valor_estimado"];
 	$descripcion = $row_paa["descripcion"];
 	$sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
-	$row_mes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_mes));
+	$row_mes = ($legacyQueryResult = mysqli_query($linkbd, $sql_mes)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 	$sql_codigos = "SELECT codigosaprob FROM contrasolicitudpaa WHERE codigo = $consecutivo";
-	$row_codigos = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_codigos));
+	$row_codigos = ($legacyQueryResult = mysqli_query($linkbd, $sql_codigos)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 	$arr_codigos = explode("-", $row_codigos["codigosaprob"]);
 
@@ -253,7 +253,7 @@
 		}
 
 		$sql_unspsc = "SELECT  nombre FROM productospaa WHERE codigo = $codigo";
-		$row_unspsc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_unspsc));
+		$row_unspsc = ($legacyQueryResult = mysqli_query($linkbd, $sql_unspsc)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $strNombre = $row_unspsc['nombre'];
         $strNombre = $strNombre != "" ? strtoupper(replaceChar($row_unspsc["nombre"])) :$strNombre;
 		$height = $pdf->getNumLines($strNombre)*5;

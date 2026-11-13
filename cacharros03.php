@@ -73,7 +73,7 @@ ini_set('display_errors', '1');
 		}
 		$sqlr = "SELECT cuentapres FROM humparafiscales_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia' $adic";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function traercuentapresu2($tipo, $cc, $vigencia)
@@ -81,7 +81,7 @@ ini_set('display_errors', '1');
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT cuentapres FROM humvariables_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	?>
@@ -140,13 +140,13 @@ ini_set('display_errors', '1');
 							$pfcp = [];
 							$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 							$respg = mysqli_query($linkbd, $sqlrg);
-							$rowg = mysqli_fetch_row($respg);
+							$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 							$fecha = $rowg[1];
 							$vigencia = $rowg[7];
 							$cont = 0;
 							$sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='" . $_POST['varini'] . "'";
 							$respt = mysqli_query($linkbd, $sqlrt);
-							while ($rowt = mysqli_fetch_row($respt)) {
+							while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 								$cont++;
 								@$pfcp[traercuentapresu2($rowt[36], $rowt[34], $vigencia)] += $rowt[9]; //neto apagar
 								@$pfcp[traercuentapresu('07', $rowt[34], $vigencia)] += $rowt[11]; //salud empresa
@@ -211,7 +211,7 @@ ini_set('display_errors', '1');
 							if (@$_POST['varfin'] == 'SI') {
 								$sql = "SELECT cdp,rp FROM hum_nom_cdp_rp WHERE nomina='" . $_POST['varini'] . "'";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 								$ncdp = $row[0];
 								$nrp = $row[1];
 								//******Borrar Presupupuesto nomina
@@ -263,14 +263,14 @@ ini_set('display_errors', '1');
 							}
 							$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 							$respg = mysqli_query($linkbd, $sqlrg);
-							$rowg = mysqli_fetch_row($respg);
+							$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 							$fecha = $rowg[1];
 							$vigencia = $rowg[7];
 							$cont = 0;
 							$sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='" . $_POST['varini'] . "'";
 							$respt = mysqli_query($linkbd, $sqlrt);
 							$sumaarl = $sumaccf = $sumasena = $sumaicbf = $sumaintec = $sumaesap = $sumasaludfu = $sumasaludem = $sumapensionfu = $sumapensionem = $sumafondosol = 0;
-							while ($rowt = mysqli_fetch_row($respt)) {
+							while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 								$cont++;
 								@$pf['06'][$rowt[34]] += $rowt[30]; //arl
 								@$pf['01'][$rowt[34]] += $rowt[22]; //ccf
@@ -295,7 +295,7 @@ ini_set('display_errors', '1');
 										$idsalud = selconsecutivo('humnomina_saludpension', 'id');
 										$sqli = "SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
 										$resi = mysqli_query($linkbd, $sqli);
-										$rowi = mysqli_fetch_row($resi);
+										$rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
 										$sqlrins = "INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('" . $_POST['varini'] . "','SE','$rowt[1]','$rowi[0]','$rowt[34]','$rowt[10]','S','','$idsalud')";
 										mysqli_query($linkbd, $sqlrins);
 									}
@@ -304,7 +304,7 @@ ini_set('display_errors', '1');
 										$idsalud = selconsecutivo('humnomina_saludpension', 'id');
 										$sqli = "SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
 										$resi = mysqli_query($linkbd, $sqli);
-										$rowi = mysqli_fetch_row($resi);
+										$rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
 										$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('" . $_POST['varini'] . "','PE','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[12]','S','PR','$idsalud')";
 										mysqli_query($linkbd, $sqlrins);
 									}
@@ -313,7 +313,7 @@ ini_set('display_errors', '1');
 										$idsalud = selconsecutivo('humnomina_saludpension', 'id');
 										$sqli = "SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
 										$resi = mysqli_query($linkbd, $sqli);
-										$rowi = mysqli_fetch_row($resi);
+										$rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
 										$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('" . $_POST['varini'] . "','FS','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[14]','S','PR','$idsalud')";
 										mysqli_query($linkbd, $sqlrins);
 									}
@@ -322,7 +322,7 @@ ini_set('display_errors', '1');
 										$idsalud = selconsecutivo('humnomina_saludpension', 'id');
 										$sqli = "SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
 										$resi = mysqli_query($linkbd, $sqli);
-										$rowi = mysqli_fetch_row($resi);
+										$rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
 										$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('" . $_POST['varini'] . "','SR','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[11]','S','','$idsalud')";
 										mysqli_query($linkbd, $sqlrins);
 									}
@@ -331,7 +331,7 @@ ini_set('display_errors', '1');
 										$idsalud = selconsecutivo('humnomina_saludpension', 'id');
 										$sqli = "SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
 										$resi = mysqli_query($linkbd, $sqli);
-										$rowi = mysqli_fetch_row($resi);
+										$rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
 										$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('" . $_POST['varini'] . "','PR','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[13]','S','PR','$idsalud')";
 										mysqli_query($linkbd, $sqlrins);
 									}
@@ -340,7 +340,7 @@ ini_set('display_errors', '1');
 							if (@$_POST['varfin'] == 'SI') {
 								$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 								$rescc = mysqli_query($linkbd, $sqlr);
-								while ($rowcc = mysqli_fetch_row($rescc)) {
+								while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 									if (@$pf['01'][$rowcc[0]] > 0) //CAJAS DE COMPENSACION
 									{
 										$sqlr = "INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('" . $_POST['varini'] . "','01','4.00000','" . @$pf['01'][$rowcc[0]] . "','$rowcc[0]','S')";
@@ -476,7 +476,7 @@ ini_set('display_errors', '1');
 						if ($_POST['varini'] == 'SI') {
 							$sqlr = "SELECT cuentap, id_det FROM tesoegresosnomina_det ORDER BY id_det";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								$cuentadiv = explode('<_>', $row[0]);
 								if (count($cuentadiv) > 1) {
 									$nuevacuenta = $cuentadiv[0];

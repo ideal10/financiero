@@ -22,7 +22,7 @@
 			$nit = '';
 			$rs = '';
 			$res = mysqli_query($linkbd, "SELECT * FROM configbasica WHERE estado='S'");
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -84,7 +84,7 @@
 			$web = '';
 			$email = '';
 			$res = mysqli_query($linkbd, "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'");
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$direccion = strtoupper($row[0]);
 				$telefonos = $row[1];
 				$web = strtoupper($row[2]);

@@ -132,7 +132,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] != '') {
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
 								$resptp = mysqli_query($linkbd, $sqlrtp);
-								$rowtp = mysqli_fetch_row($resptp);
+								$rowtp = $resptp instanceof \mysqli_result ? mysqli_fetch_row($resptp) : null;
 								$tsaludemr = $rowtp[23];
 								$tsaludemp = $rowtp[24];
 								$tpensionemr = $rowtp[25];
@@ -143,14 +143,14 @@ date_default_timezone_set("America/Bogota");
 								}
 								$sqlrg = "SELECT * FROM humnomina WHERE id_nom = '" . $_POST['varini'] . "'";
 								$respg = mysqli_query($linkbd, $sqlrg);
-								$rowg = mysqli_fetch_row($respg);
+								$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 								$fecha = $rowg[1];
 								$vigencia = $rowg[7];
 								$cont = 0;
 								$sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='" . $_POST['varini'] . "'";
 								$respt = mysqli_query($linkbd, $sqlrt);
 								$sumasaludfu = $sumasaludem = $sumapensionfu = $sumapensionem = $sumafondosol = 0;
-								while ($rowt = mysqli_fetch_row($respt)) {
+								while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 									$cont++;
 									$sumasaludfu += $rowt[10];
 									$sumasaludem += $rowt[11];
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = '';
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$sqlrins = "INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('" . $_POST['varini'] . "', 'SE', '$rowt[1]', '$doceps', '$rowt[34]', '$rowt[10]', 'S', '', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = '';
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$sqlrins = "INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('" . $_POST['varini'] . "', 'PE', '$rowt[1]', '$docfp', '$rowt[34]', '$rowt[12]', 'S', 'PR', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = '';
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id,cod_fun,cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('" . $_POST['varini'] . "','FS','$rowt[1]','$docfp','$rowt[34]','$rowt[14]','S','PR','$idsalud','$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = '';
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$sqlrins = "INSERT INTO  humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('" . $_POST['varini'] . "', 'SR','$rowt[1]', '$doceps', '$rowt[34]', '$rowt[11]', 'S', '', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = '';
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 
@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 								//**** carga parametros de nomina
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
 								$resptp = mysqli_query($linkbd, $sqlrtp);
-								$rowtp = mysqli_fetch_row($resptp);
+								$rowtp = $resptp instanceof \mysqli_result ? mysqli_fetch_row($resptp) : null;
 								$tcajacomp = $rowtp[17];
 								$ticbf = $rowtp[18];
 								$tsena = $rowtp[19];
@@ -328,13 +328,13 @@ date_default_timezone_set("America/Bogota");
 								}
 								$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 								$respg = mysqli_query($linkbd, $sqlrg);
-								$rowg = mysqli_fetch_row($respg);
+								$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 								$fecha = $rowg[1];
 								$vigencia = $rowg[7];
 								$sumaarl = $sumaccf = $sumasena = $sumaicbf = $sumaintec = $sumaesap  = 0;
 								$sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='" . $_POST['varini'] . "'";
 								$respt = mysqli_query($linkbd, $sqlrt);
-								while ($rowt = mysqli_fetch_row($respt)) {
+								while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 									$tipopresupuesto = buscartipovinculacion($rowt[0], $rowt[36], $rowt[38]);
 									$sumaarl += $rowt[30];
 									$sumaccf += $rowt[22];
@@ -363,7 +363,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -378,7 +378,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -424,7 +424,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
 												$fuentepara = 0;
 												$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												$fuentepara = $row[0];
 											}
 											$nuevoid = selconsecutivo('humnomina_parafiscales', 'id');
@@ -530,7 +530,7 @@ date_default_timezone_set("America/Bogota");
 								$numnomina = $_POST['varini'];
 								$sql = "SELECT id, idfuncionario, tipopago FROM humnomina_det WHERE id_nom='$numnomina'";
 								$resp = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									$nombrefun = itemfuncionarios($row[1], '7');
 									$nomtipopago = nombrevariblespagonomina($row[2]);
 									$tipopresupuesto = buscartipovinculacion($numnomina, $row[2], $row[1]);
@@ -546,10 +546,10 @@ date_default_timezone_set("America/Bogota");
 										$bpim = $programatico = $proyecto = $fuente = '';
 										$sqlvg = "SELECT vigencia FROM humnomina WHERE id_nom='$numnomina'";
 										$resvg = mysqli_query($linkbd, $sqlvg);
-										$rowvg = mysqli_fetch_row($resvg);
+										$rowvg = $resvg instanceof \mysqli_result ? mysqli_fetch_row($resvg) : null;
 										$sqlfu = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$rowvg[0]'";
 										$resfu = mysqli_query($linkbd, $sqlfu);
-										$rowfu = mysqli_fetch_row($resfu);
+										$rowfu = $resfu instanceof \mysqli_result ? mysqli_fetch_row($resfu) : null;
 										$fuente = $rowfu[0];
 									}
 									echo "
@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 								//**** carga parametros de nomina
 								$sqlrtp = "SELECT * FROM humparametrosliquida";
 								$resptp = mysqli_query($linkbd, $sqlrtp);
-								$rowtp = mysqli_fetch_row($resptp);
+								$rowtp = $resptp instanceof \mysqli_result ? mysqli_fetch_row($resptp) : null;
 								$tcajacomp = $rowtp[17];
 								$ticbf = $rowtp[18];
 								$tsena = $rowtp[19];
@@ -591,13 +591,13 @@ date_default_timezone_set("America/Bogota");
 								$pfcp = [];
 								$sqlrg = "SELECT * FROM humnomina WHERE id_nom='" . $_POST['varini'] . "'";
 								$respg = mysqli_query($linkbd, $sqlrg);
-								$rowg = mysqli_fetch_row($respg);
+								$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 								$fecha = $rowg[1];
 								$vigencia = $rowg[7];
 								$cont = 0;
 								$sqlrt = "SELECT idfuncionario, tipopago, totaldev, saludemp, pensionemp, tipofondopension, arp, cajacf, sena, icbf, instecnicos, esap FROM humnomina_det WHERE id_nom='" . $_POST['varini'] . "'";
 								$respt = mysqli_query($linkbd, $sqlrt);
-								while ($rowt = mysqli_fetch_row($respt)) {
+								while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 									$cont++;
 									$tipopresupuesto = buscartipovinculacion($_POST['varini'], $rowt[1], $rowt[0]);
 									$secpresu = itemfuncionarios($rowt[0], '42');
@@ -789,14 +789,14 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] != '') {
 								$sql1 = "SELECT id_des, tipopago, cod_fun FROM humnominaretenemp WHERE id_nom = '" . $_POST['varini'] . "'";
 								$res1 = mysqli_query($linkbd, $sql1);
-								while ($row1 = mysqli_fetch_row($res1)) {
+								while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 									$sql2 = "SELECT fuente, indicador_producto, bpin, proyecto, seccion_presupuestal, cuenta_presu FROM humnomina_det WHERE id_nom = '" . $_POST['varini'] . "' AND tipopago = '$row1[1]' AND idfuncionario = '$row1[2]'";
 									$res2 = mysqli_query($linkbd, $sql2);
-									$row2 = mysqli_fetch_row($res2);
+									$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 									$sql3 = "UPDATE humnominaretenemp SET fuente ='$row2[0]', indicador_producto = '$row2[1]', bpin = '$row2[2]', codigo_politicap = '1', tipo_mov = '201', proyecto = '$row2[3]', seccion_presupuestal = '$row2[4]', cuenta_presu = '$row2[5]' WHERE id_des = '$row1[0]'";
 									$res3 = mysqli_query($linkbd, $sql3);
-									$row3 = mysqli_fetch_row($res3);
+									$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 								}
 							}
 						}
@@ -806,14 +806,14 @@ date_default_timezone_set("America/Bogota");
 								for ($x = $_POST['varini']; $x <= $_POST['varfin']; $x++) {
 									$sql1 = "SELECT id, id_des FROM humnominaretenemp WHERE id_nom = '$x'";
 									$res1 = mysqli_query($linkbd, $sql1);
-									while ($row1 = mysqli_fetch_row($res1)) {
+									while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 										$sql2 = "SELECT tipopago, idfuncionario, id_retencion FROM humretenempleados WHERE id = '$row1[0]'";
 										$res2 = mysqli_query($linkbd, $sql2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 										$sql3 = "UPDATE humnominaretenemp SET tipopago = '$row2[0]', cod_fun = '$row2[1]', idtercero = '$row2[2]' WHERE id_des = '$row1[1]'";
 										$res3 = mysqli_query($linkbd, $sql3);
-										$row3 = mysqli_fetch_row($res3);
+										$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 									}
 								}
 							}
@@ -823,10 +823,10 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] != '' && $_POST['varfin'] != '') {
 								$sqlr = "SELECT id_orden,cuentap,id_det FROM tesoegresosnomina_det WHERE id_egreso BETWEEN '" . $_POST['varini'] . "' AND '" . $_POST['varfin'] . "'";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									$sqlr1 = "SELECT fuente FROM humnom_presupuestal WHERE id_nom = '$row[0]' AND cuenta = '$row[1]'";
 									$res1 = mysqli_query($linkbd, $sqlr1);
-									$row1 = mysqli_fetch_row($res1);
+									$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 									$sqlr2 = "UPDATE tesoegresosnomina_det SET fuente = '$row1[0]' WHERE id_det = '$row[2]'";
 									$res2 = mysqli_query($linkbd, $sqlr2);
 								}
@@ -838,10 +838,10 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] == 'SI') {
 								$sqlr = "SELECT id,cuenta,proyecto FROM humnom_presupuestal WHERE proyecto <> ''";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									$sqlr1 = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row[2]' AND rubro = '$row[1]'";
 									$res1 = mysqli_query($linkbd, $sqlr1);
-									$row1 = mysqli_fetch_row($res1);
+									$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 									$producto = substr($row1[0], 0, 7);
 									$sqlr2 = "UPDATE humnom_presupuestal SET producto = '$producto',indicador = '$row1[0]' WHERE id = '$row[0]'";
 									$res2 = mysqli_query($linkbd, $sqlr2);
@@ -854,7 +854,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] != '') {
 								$sql = "SELECT cdp, rp, vigencia, nomina FROM hum_nom_cdp_rp WHERE nomina >= '" . $_POST['varini'] . "'";
 								$res = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									if ($row[0] != 0 && $row[1] != 0) {
 										//cdp
 										$sqlup = "UPDATE ccpetcdp_detalle SET codigo_politicap = '' WHERE vigencia = '$row[2]' and consvigencia = '$row[0]';";
@@ -874,14 +874,14 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['varini'] != '') {
 								$sql = "SELECT cdp, rp, vigencia, nomina FROM hum_nom_cdp_rp WHERE nomina = '" . $_POST['varini'] . "'";
 								$res = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									if ($row[0] != 0) {
 										$sumtotalcdp = 0;
 										$sqld = "DELETE FROM ccpetcdp_detalle WHERE vigencia = '$row[2]' AND consvigencia = '$row[0]'";
 										mysqli_query($linkbd, $sqld);
 										$sqlh = "SELECT cuenta, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
 										$resh = mysqli_query($linkbd, $sqlh);
-										while ($rowh = mysqli_fetch_row($resh)) {
+										while ($rowh = $resh instanceof \mysqli_result ? mysqli_fetch_row($resh) : null) {
 											$sqlupcdp = "INSERT INTO ccpetcdp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip) VALUES (null, '$row[2]', '$row[0]', '$rowh[0]', '$rowh[1]', '$rowh[2]', '$rowh[3]', 'S', '$rowh[3]', '0', '201', '$rowh[4]', '$rowh[5]', '$rowh[6]', '$rowh[7]', '', '$rowh[8]', '$rowh[9]', '$rowh[10]','','')";
 											mysqli_query($linkbd, $sqlupcdp);
 											$sumtotalcdp += $rowh[3];
@@ -895,7 +895,7 @@ date_default_timezone_set("America/Bogota");
 										mysqli_query($linkbd, $sqld);
 										$sqlh = "SELECT cuenta, producto, fuente, valor, indicador, medio_pago, proyecto, vigencia_gasto, bpin, seccion_presupuestal, tipo_gasto FROM humnom_presupuestal WHERE id_nom = '$row[3]'";
 										$resh = mysqli_query($linkbd, $sqlh);
-										while ($rowh = mysqli_fetch_row($resh)) {
+										while ($rowh = $resh instanceof \mysqli_result ? mysqli_fetch_row($resh) : null) {
 											$sqluprp = "INSERT INTO ccpetrp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, 	medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, 	divipola, chip) VALUES (null, '$row[2]', '$row[1]', '$rowh[0]', '$rowh[1]', '$rowh[2]', '$rowh[3]', 'S', '$rowh[3]', '0', '201', '$rowh[4]', '$rowh[5]', '$rowh[6]', '$rowh[7]', '', '$rowh[8]', '$rowh[9]', '$rowh[10]', '', '')";
 											mysqli_query($linkbd, $sqluprp);
 											$sumtotalrp += $rowh[3];

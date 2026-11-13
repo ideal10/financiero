@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -67,7 +67,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -84,15 +84,15 @@
 			else{$varpagiw="";}
 
 			$sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-			$row_teso_funciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_teso_funciones));
+			$row_teso_funciones = ($legacyQueryResult = mysqli_query($linkbd, $sql_teso_funciones)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 			$idFunAuditoria = $row_teso_funciones["id"];
 		
 			$sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = $this->consecutivo";
-			$row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+			$row_auditoria = ($legacyQueryResult = mysqli_query($linkbd, $sql_auditoria)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 		
 			$documento = $row_auditoria["cedula"];
 			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+			$row_nombre = ($legacyQueryResult = mysqli_query($linkbd, $sql_nombre)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 			$nombre = strtoupper($row_nombre["nom_usu"]);
 
 			$this->setY(240);
@@ -254,15 +254,15 @@
         }
 
             $sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-			$row_teso_funciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_teso_funciones));
+			$row_teso_funciones = ($legacyQueryResult = mysqli_query($linkbd, $sql_teso_funciones)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 			$idFunAuditoria = $row_teso_funciones["id"];
 		
 			$sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = $consecutivo";
-			$row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+			$row_auditoria = ($legacyQueryResult = mysqli_query($linkbd, $sql_auditoria)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 		
 			$documento = $row_auditoria["cedula"];
 			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+			$row_nombre = ($legacyQueryResult = mysqli_query($linkbd, $sql_nombre)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 			$nombre = strtoupper($row_nombre["nom_usu"]);
 
 			$pdf->setY(240);

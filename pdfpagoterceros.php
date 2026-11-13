@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select * from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -131,7 +131,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=$row[0];
 				$telefonos=$row[1];
@@ -274,7 +274,7 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='25' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -285,7 +285,7 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][]=buscatercero($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}

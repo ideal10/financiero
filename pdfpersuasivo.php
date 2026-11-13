@@ -17,7 +17,7 @@ class PDF extends TCPDF
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 		  $nit=$row[0];
 		  $rs=$row[1];
@@ -132,7 +132,7 @@ $numresolucion=[];
 $fecha="";
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 	  $rs=$row[1];
 	}
@@ -153,7 +153,7 @@ $fecha="";
 	$i=0;
 	$vigMin = 0;
 	$vigMax = 0;
-	while($row=mysqli_fetch_array($result)){
+	while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 		$dcodcatas[$i]=$row[0];
 		$fecha=$row[1];
 		$total=$row[2];
@@ -193,7 +193,7 @@ for($v=0;$v<$disc;$v++)
 
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$direccion=$row[7];
 			$tercero=$row[5];
@@ -241,7 +241,7 @@ for($v=0;$v<$disc;$v++)
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];

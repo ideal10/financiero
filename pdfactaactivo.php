@@ -15,7 +15,7 @@ class PDF extends TCPDF{
 		$linkbd=conectar_v7();
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res)){
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -62,7 +62,7 @@ class PDF extends TCPDF{
         $linkbd=conectar_v7();
         $sqlrRp = "SELECT detalle FROM pptorp WHERE vigencia='$_POST[vigencia]' AND consvigencia='$_POST[docgen]'";
         $resRp=mysqli_query($linkbd,$sqlrRp);
-		$rowRp=mysqli_fetch_row($resRp);
+		$rowRp=$resRp instanceof \mysqli_result ? mysqli_fetch_row($resRp) : null;
 		$this->SetY(27);
 		$this->Cell(50.2);
 		$this->multiCell(209.5,4,'LA SUSCRITA JEFE DEL ALMACEN MUNICIPAL DE ALCALDIA SE PERMITE DAR ACTA DE INGRESO '.$rowRp[0],'T','L');
@@ -136,7 +136,7 @@ for($x=0; $x<count((array) $_POST['dplaca']); $x++)
 {
     $sql = "SELECT nombre, valor  FROM acticrearact_det WHERE placa='".$_POST['dplaca'][$x]."' AND codigo='$_POST[orden]'";
     $res=mysqli_query($linkbd,$sql);
-    $row=mysqli_fetch_array($res); 
+    $row=$res instanceof \mysqli_result ? mysqli_fetch_array($res) : null; 
 
     $v=$pdf->gety();
     if($v>=160){
@@ -187,7 +187,7 @@ if($_POST['tipomov']==101)
 
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$funcionario = $rowCargo[0];
 
     $x=$pdf->getx();
@@ -285,7 +285,7 @@ else
 {
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$funcionario = $rowCargo[0];
 
     $v=$pdf->gety();

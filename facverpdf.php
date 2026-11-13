@@ -16,7 +16,7 @@
 
 	$sqlr="Select * from configbasica";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)){
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 		$nit = $row[0];
 		$razon = $row[1];
 		$direccion = $row[2];
@@ -34,7 +34,7 @@
 	}
 	$sqlr = "Select codver,direccion,telefono,celular,email,depto,mnpio from terceros where cedulanit='$_POST[tercero]'";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($r = mysqli_fetch_row($resp)){
+	while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 		$_POST['codver']=$r[0];
 		$_POST['dircli']=$r[1];
 		$_POST['telcli']=$r[2];
