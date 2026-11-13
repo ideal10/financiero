@@ -6,7 +6,9 @@
         "guzzlehttp/guzzle": "^8.3",
         "phpoffice/phpword": "^1.4",
         "tecnickcom/tcpdf": "^6.11",
-        "mitoteam/jpgraph": "^10.5"
+        "mitoteam/jpgraph": "^10.5",
+        "league/flysystem": "^3.36",
+        "symfony/uid": "^8.1"
     },
     "config": {
         "policy": {

@@ -91,18 +91,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/ayudas/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -139,13 +127,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if (@$_POST['oculto'] == "") {
 			$_POST['idayuda'] = $_GET['doc'];
-			$rutaad = "informacion/ayudas/temp/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/ayudas/temp"));
 			$sqlr = "SELECT idmodulo,descripcion FROM adm_ayuda WHERE idayuda= '" . $_POST['idayuda'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
@@ -236,9 +218,9 @@ date_default_timezone_set("America/Bogota");
 					$trozos = explode(".", $_POST['nomarchdoc']);
 					$extension = end($trozos);
 					$nomar = "archivodoc$idayudadet.$extension";
-					$dirdoc1 = "informacion/ayudas/temp/" . $_POST['nomarchdoc'];
-					$dirdoc2 = "informacion/ayudas/fijo/$nomar";
-					copy($dirdoc1, $dirdoc2);
+					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchdoc']); // @storage-path
+					$dirdoc2 = "informacion/ayudas/fijo/$nomar"; // @storage-path
+					App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirdoc1, $dirdoc2));
 					$sqlr2 = "INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '" . $_POST['idayuda'] . "','D','$nomar','S')";
 					mysqli_query($linkbd, $sqlr2);
 					$sqlr = "UPDATE adm_ayuda_det SET estado='N' WHERE iddet = '" . $_POST['iddoc1'] . "'";
@@ -255,9 +237,9 @@ date_default_timezone_set("America/Bogota");
 					$trozos = explode(".", $_POST['nomarchvid']);
 					$extension = end($trozos);
 					$nomar = "archivovid$idayudadet.$extension";
-					$dirdoc1 = "informacion/ayudas/temp/" . $_POST['nomarchvid'];
-					$dirdoc2 = "informacion/ayudas/fijo/$nomar";
-					copy($dirdoc1, $dirdoc2);
+					$dirdoc1 = "informacion/ayudas/temp/" . basename($_POST['nomarchvid']); // @storage-path
+					$dirdoc2 = "informacion/ayudas/fijo/$nomar"; // @storage-path
+					App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirdoc1, $dirdoc2));
 					$sqlr2 = "INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '" . $_POST['idayuda'] . "','V','$nomar','S')";
 					mysqli_query($linkbd, $sqlr2);
 					$sqlr = "UPDATE adm_ayuda_det SET estado='N' WHERE iddet = '" . $_POST['idvid1'] . "'";
@@ -274,15 +256,23 @@ date_default_timezone_set("America/Bogota");
 		}
 		if (is_uploaded_file($_FILES['archivodoc']['tmp_name'])) //archivos
 		{
-			$rutaad = "informacion/ayudas/temp/";
-			echo "<script>document.getElementById('nomarchdoc').value='" . $_FILES['archivodoc']['name'] . "';</script>";
-			copy($_FILES['archivodoc']['tmp_name'], $rutaad . $_FILES['archivodoc']['name']);
+			$rutaad = "informacion/ayudas/temp/"; // @storage-path
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['archivodoc'], $rutaad, overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarchdoc').value='$archivoSubido';</script>";
 		}
 		if (is_uploaded_file($_FILES['archivovid']['tmp_name'])) //archivos
 		{
-			$rutaad = "informacion/ayudas/temp/";
-			echo "<script>document.getElementById('nomarchvid').value='" . $_FILES['archivovid']['name'] . "';</script>";
-			copy($_FILES['archivovid']['tmp_name'], $rutaad . $_FILES['archivovid']['name']);
+			$rutaad = "informacion/ayudas/temp/"; // @storage-path
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['archivovid'], $rutaad, overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarchvid').value='$archivoSubido';</script>";
 		}
 		?>
 		<div id="bgventanamodal2">

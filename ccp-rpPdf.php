@@ -6,14 +6,7 @@
     date_default_timezone_set("America/Bogota");
     $linkbd = conectar_v7();
     $linkbd->set_charset("utf8");
-    $codigo_dominio = $_SESSION['codigo_dominio'];
-
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-		
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-	}
+    $logo1 = App\Storage\Branding::logoPath();
     class MYPDF extends TCPDF{
         public function Header() {
             global $logo1;
@@ -269,10 +262,10 @@ for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
 
             if($_POST['ppto'][$x] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
                 
-                $pdf->Image('imagenes/Firma_Fabian.png', 50, $v-10, 80, 12, 'PNG');
+                $pdf->Image(App\Storage\Branding::path('imagenes/Firma_Fabian.png'), 50, $v-10, 80, 12, 'PNG');
             }
             if($_POST['ppto'][$x + 1] == 'YIMY RONEY HEREDIA ACHAGUA'){
-                $pdf->Image('imagenes/firma_yimy.png', 180, $v - 10, 60, 20, 'PNG');
+                $pdf->Image(App\Storage\Branding::path('imagenes/firma_yimy.png'), 180, $v - 10, 60, 20, 'PNG');
             }
 
             $pdf->Cell(25, 4, '', 0, 0, 'C', false, 0, 0, false, 'T', 'C');
