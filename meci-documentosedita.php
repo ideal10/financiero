@@ -174,7 +174,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "select MIN(id), MAX(id) from caldocumentos ORDER BY id";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -188,13 +188,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "select * from  caldocumentos ORDER BY id DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['codigo'] = $row[0];
 		}
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select * from caldocumentos where id=$_POST[codigo] ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['prefijo'] = $row[2];
@@ -204,12 +204,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "select *from caldocumentos WHERE id > '$_POST[codigo]' ORDER BY id ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from caldocumentos WHERE id < '$_POST[codigo]' ORDER BY id DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$prev = "'" . $row[0] . "'";
 		?>
 		<table class="inicio ancho">
