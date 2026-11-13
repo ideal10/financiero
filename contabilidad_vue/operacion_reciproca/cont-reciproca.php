@@ -263,7 +263,7 @@
         }
         public function selectPeriodos(){
             $sql = "SELECT * FROM chip_periodos WHERE estado='S' ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectBases(){
@@ -271,7 +271,7 @@
         }
         public function selectNiveles(){
             $sql = "SELECT * FROM nivelesctas  WHERE estado='S' ORDER BY id_nivel";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectReciprocas(){
@@ -283,7 +283,7 @@
                         ON
                         tercero = cc.codigo
                     WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
             for ($i=0; $i < count($arrData['sin_valor']); $i++) { $arrData['sin_valor'][$i]['reciproca'] = 0;}
@@ -294,7 +294,7 @@
             $arrCriterio = [];
             $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($request as $r) {
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);

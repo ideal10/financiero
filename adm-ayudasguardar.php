@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id_modulo,nombre FROM modulos ORDER BY id_modulo ASC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if (@$_POST['idmodulo'] == $row[0]) {
 								echo "<option style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['nomodulo'] = $row[1];

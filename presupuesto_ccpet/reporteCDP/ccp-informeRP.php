@@ -79,7 +79,7 @@
         FROM ccpetrp WHERE fecha BETWEEN '$fechaIni' AND '$fechaFin' AND tipo_mov = '201' ORDER BY fecha ASC";
 
         $resRpCab = mysqli_query($linkbd, $sqlRpCab);
-        while ($rowRpCab = mysqli_fetch_row($resRpCab)) {
+        while ($rowRpCab = $resRpCab instanceof \mysqli_result ? mysqli_fetch_row($resRpCab) : null) {
 
             $cont = 0;
 
@@ -87,25 +87,25 @@
             FROM ccpetrp_detalle WHERE vigencia = '$rowRpCab[0]' AND consvigencia = '$rowRpCab[1]' AND tipo_mov = '201' $filtroCondicion";
 
             $resRpDet = mysqli_query($linkbd, $sqlRpDet);
-            $cantidadRegistros = mysqli_num_rows($resRpDet);
-            while ($rowRpDet = mysqli_fetch_row($resRpDet)) {
+            $cantidadRegistros = $resRpDet instanceof \mysqli_result ? mysqli_num_rows($resRpDet) : null;
+            while ($rowRpDet = $resRpDet instanceof \mysqli_result ? mysqli_fetch_row($resRpDet) : null) {
 
                 $detalles = [];
 
                 $sqlrIng = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$rowRpDet[0]' ORDER BY id ASC";
                 $resIng = mysqli_query($linkbd, $sqlrIng);
-                $rowIng = mysqli_fetch_row($resIng);
+                $rowIng = $resIng instanceof \mysqli_result ? mysqli_fetch_row($resIng) : null;
 
                 $cuenta = $rowRpDet[0] . " - " . $rowIng[0];
 
                 $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowRpDet[2]'";
-                $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+                $rowFuente = ($legacyQueryResult = mysqli_query($linkbd, $sqlFuente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $fuente = $rowRpDet[2] . " - " . $rowFuente[0];
 
                 $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$rowRpDet[3]'";
                 $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
-                $rowProyecto = mysqli_fetch_row($resProyecto);
+                $rowProyecto = $resProyecto instanceof \mysqli_result ? mysqli_fetch_row($resProyecto) : null;
 
                 $proyecto = $rowRpDet[3] . " - " . $rowProyecto[0];
 
@@ -119,13 +119,13 @@
 
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowRpDet[6]";
-                $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+                $rowVigenciaGasto = ($legacyQueryResult = mysqli_query($linkbd, $sqlVigenciaGasto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $vigenciaGasto = $rowVigenciaGasto[0];
 
                 $sqlRpReversado = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE vigencia = '$rowRpCab[0]' AND consvigencia = '$rowRpCab[1]' AND tipo_mov LIKE '4%' AND cuenta = '$rowRpDet[0]' AND fuente = '$rowRpDet[2]' AND bpim = '$rowRpDet[3]' AND indicador_producto = '$rowRpDet[4]' AND medio_pago = '$rowRpDet[5]' AND codigo_vigenciag = '$rowRpDet[6]' AND productoservicio = '$rowRpDet[1]' AND seccion_presupuestal = '$rowRpDet[8]'";
                 $resRpReversado = mysqli_query($linkbd, $sqlRpReversado);
-                $rowRpReversado = mysqli_fetch_row($resRpReversado);
+                $rowRpReversado = $resRpReversado instanceof \mysqli_result ? mysqli_fetch_row($resRpReversado) : null;
 
                 $idRp= $rowRpCab[1];
                 $valorRp = round($rowRpDet[7]-$rowRpReversado[0], 2);

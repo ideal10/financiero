@@ -501,8 +501,8 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11], 2);
-				$_POST['avaluo2'] = number_format($row[11], 2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+				$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 				$_POST['vavaluo'] = $row[11];
 				$_POST['tipop'] = $row[14];
 				$_POST['rangos'] = $row[16];
@@ -517,7 +517,7 @@ date_default_timezone_set("America/Bogota");
 				while ($row2 = mysql_fetch_row($res2)) {
 					$_POST['tasa'] = $row2[0];
 					$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
-					$_POST['predial'] = number_format($_POST['predial'], 2);
+					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
 		}
@@ -1276,12 +1276,12 @@ date_default_timezone_set("America/Bogota");
 								echo "
                                     <td style='text-align:right;'><input type='text' name='ddescuentos[]' value='$tdescuentos'/></td>
                                     <td style='text-align:right;'><input type='text' name='davaluos[]' value='" . ($totalpagar) . "'/></td>
-                                    <td style='text-align:right;'>" . number_format($diasd, 0) . "</td>
+                                    <td style='text-align:right;'>" . number_format((float) ($diasd ?? 0), 0) . "</td>
                                     <td><input type='checkbox' name='dselvigencias[]' value='$r[0]' $chk></td>
                                 </tr>";
 
 								$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								$aux = $co;
 								$co = $co2;
 								$co2 = $aux;

@@ -23,7 +23,7 @@ $tabla='<table width="70%">
 			<td class="cssdeta">'.$row[1].'</td>
 			<td class="cssdeta">'.$row[2].'</td>
 			<td class="cssdeta">'.$row[0].'</td>
-			<td class="cssdeta" align="right">'.number_format($row[3],2,',','.').'</td>
+			<td class="cssdeta" align="right">'.number_format((float) ($row[3] ?? 0),2,',','.').'</td>
 		</tr>';
 	}
 $tabla.='</table>';

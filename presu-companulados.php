@@ -156,8 +156,8 @@ date_default_timezone_set("America/Bogota");
 									<td>$row[1]</td>
 									<td>" . buscatercero($row[2]) . "</td>
 									<td>$row[3]</td>
-									<td align='right'>$" . number_format($row[4], 2) . "</td>
-									<td align='right'>$" . number_format($row[5], 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 								</tr>";
 						$aux = $co;
 						$co = $co2;
@@ -168,8 +168,8 @@ date_default_timezone_set("America/Bogota");
 
 					echo "<tr>
 						<td class='titulos2' align='center' colspan='6' >TOTAL</td>
-						<td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
-						<td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 						</tr>";
 					?>
 

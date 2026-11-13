@@ -37,7 +37,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sqlfactura = "SELECT nombre FROM srvarchivospdf WHERE id='1' ";
 		$resfactura = mysqli_query($linkbd, $sqlfactura);
-		$rowfactura = mysqli_fetch_row($resfactura);
+		$rowfactura = $resfactura instanceof \mysqli_result ? mysqli_fetch_row($resfactura) : null;
 		echo "
 				function pdf()
 				{
@@ -159,13 +159,13 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sql);
 						$sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 						$respCorte = mysqli_query($linkbd, $sqlCorte);
-						while ($rowCorte = mysqli_fetch_row($respCorte)) {
+						while ($rowCorte = $respCorte instanceof \mysqli_result ? mysqli_fetch_row($respCorte) : null) {
 							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowCorte[5]' ";
 							$respServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($respServicio);
+							$rowServicio = $respServicio instanceof \mysqli_result ? mysqli_fetch_row($respServicio) : null;
 							$sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' AND estado_pago <> 'N'";
 							$respCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-							$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
+							$rowCorteDetalles = $respCorteDetalles instanceof \mysqli_result ? mysqli_fetch_row($respCorteDetalles) : null;
 							if ($rowServicio[0] == 0) {
 								$rowServicio[0] = 'TODOS';
 							}
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 				$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa FROM srvcortes WHERE numero_corte = '$_POST[idCorte]'";
 				$rescorte = mysqli_query($linkbd, $sqlcorte);
-				$rowcorte = mysqli_fetch_row($rescorte);
+				$rowcorte = $rescorte instanceof \mysqli_result ? mysqli_fetch_row($rescorte) : null;
 				echo "
 					<input type='hidden' name='fechaimpresion' id='fechaimpresion' value='$rowcorte[0]'/>
 					<input type='hidden' name='fechainicial' id='fechainicial' value='$rowcorte[1]'/>
@@ -235,40 +235,40 @@ date_default_timezone_set("America/Bogota");
 					$c += 1;
 					$sqlser = "SELECT id FROM srvservicios ORDER BY id";
 					$respser = mysqli_query($linkbd, $sqlser);
-					while ($rowser = mysqli_fetch_row($respser)) {
+					while ($rowser = $respser instanceof \mysqli_result ? mysqli_fetch_row($respser) : null) {
 						$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente,tipo_movimiento FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND corte = '$_POST[idCorte]' AND id_servicio='$rowser[0]' AND tipo_movimiento = '101' ORDER BY id ASC";
 						$resdet = mysqli_query($linkbd, $sqldet);
-						while ($rowdet = mysqli_fetch_row($resdet)) {
+						while ($rowdet = $resdet instanceof \mysqli_result ? mysqli_fetch_row($resdet) : null) {
 							$dettotal = $rowdet[1] - $rowdet[2];
 							echo "<input type='hidden' name='servicio" . $x . "[" . $rowser[0] . "][" . $rowdet[0] . "_" . $rowdet[4] . "]' value='$dettotal'/>";
 							if ($bancliente != $rowdet[3]) {
 								$bancliente = $rowdet[3];
 								$sqlmedidor = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '1' AND estado = 'S'";
 								$resmedidor = mysqli_query($linkbd, $sqlmedidor);
-								$rowmedidor = mysqli_fetch_row($resmedidor);
+								$rowmedidor = $resmedidor instanceof \mysqli_result ? mysqli_fetch_row($resmedidor) : null;
 								echo "<input type='hidden' name='medidorfactura[$x]' id='medidorfactura[$x]' value='$rowmedidor[0]'/>";
 
 								$sqlusoacueducto = "SELECT cargo_fijo, consumo, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '1' AND estado = 'S'";
 								$resusoacueducto = mysqli_query($linkbd, $sqlusoacueducto);
-								$rowusoacueducto = mysqli_fetch_row($resusoacueducto);
+								$rowusoacueducto = $resusoacueducto instanceof \mysqli_result ? mysqli_fetch_row($resusoacueducto) : null;
 								echo "<input type='hidden' name='usoacueductocf[$x]' id='usoacueductocf[$x]' value='$rowusoacueducto[0]'/>";
 								echo "<input type='hidden' name='usoacueductocs[$x]' id='usoacueductocs[$x]' value='$rowusoacueducto[1]'/>";
 
 								$sqlusoalcantarillado = "SELECT cargo_fijo, consumo, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '2' AND estado = 'S'";
 								$resusoalcantarillado = mysqli_query($linkbd, $sqlusoalcantarillado);
-								$rowusoalcantarillado = mysqli_fetch_row($resusoalcantarillado);
+								$rowusoalcantarillado = $resusoalcantarillado instanceof \mysqli_result ? mysqli_fetch_row($resusoalcantarillado) : null;
 								echo "<input type='hidden' name='usoalcantarilladocf[$x]' id='usoalcantarilladocf[$x]' value='$rowusoalcantarillado[0]'/>";
 								echo "<input type='hidden' name='usoalcantarilladocs[$x]' id='usoalcantarilladocs[$x]' value='$rowusoalcantarillado[1]'/>";
 
 								$sqlusaseo = "SELECT cargo_fijo, consumo, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$rowdet[3]' AND id_servicio = '3' AND estado = 'S'";
 								$resusoaseo = mysqli_query($linkbd, $sqlusaseo);
-								$rowusoaseo = mysqli_fetch_row($resusoaseo);
+								$rowusoaseo = $resusoaseo instanceof \mysqli_result ? mysqli_fetch_row($resusoaseo) : null;
 								echo "<input type='hidden' name='usoaseocf[$x]' id='usoaseocf[$x]' value='$rowusoaseo[0]'/>";
 								echo "<input type='hidden' name='usoaseocs[$x]' id='usoaseocs[$x]' value='$rowusoaseo[1]'/>";
 
 								$sqlcliente = "SELECT cod_usuario, id_estrato, id_tercero, id_barrio, cod_catastral, estado, id_ruta FROM srvclientes WHERE id='$rowdet[3]'";
 								$rescliente = mysqli_query($linkbd, $sqlcliente);
-								$rowcliente = mysqli_fetch_row($rescliente);
+								$rowcliente = $rescliente instanceof \mysqli_result ? mysqli_fetch_row($rescliente) : null;
 								echo "<input type='hidden' name='codigocliente[$x]' id='codigocliente[$x]' value='$rowcliente[0]'/>";
 
 								echo "<input type='hidden' name='codigocatastral[$x]' id='codigocatastral[$x]' value='$rowcliente[4]'/>";
@@ -279,19 +279,19 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlestrato = "SELECT descripcion,tipo FROM srvestratos WHERE id='$rowcliente[1]'";
 								$resestrato = mysqli_query($linkbd, $sqlestrato);
-								$rowestrato = mysqli_fetch_row($resestrato);
+								$rowestrato = $resestrato instanceof \mysqli_result ? mysqli_fetch_row($resestrato) : null;
 								echo "<input type='hidden' name='estratocliente[$x]' id='estratocliente[$x]' value='$rowestrato[0]'/>";
 
 								echo "<input type='hidden' name='estratoclientenum[$x]' id='estratoclientenum[$x]' value='$rowcliente[1]'/>";
 
 								$sqlusosuelo = "SELECT nombre FROM srvtipo_uso WHERE id='$rowestrato[1]'";
 								$resusosuelo = mysqli_query($linkbd, $sqlusosuelo);
-								$rowusosuelo = mysqli_fetch_row($resusosuelo);
+								$rowusosuelo = $resusosuelo instanceof \mysqli_result ? mysqli_fetch_row($resusosuelo) : null;
 								echo "<input type='hidden' name='usosuelocliente[$x]' id='usosuelocliente[$x]' value='$rowusosuelo[0]'/>";
 
 								$sqltercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial FROM terceros WHERE id_tercero='$rowcliente[2]'";
 								$restercero = mysqli_query($linkbd, $sqltercero);
-								$rowtercero = mysqli_fetch_row($restercero);
+								$rowtercero = $restercero instanceof \mysqli_result ? mysqli_fetch_row($restercero) : null;
 								if ($rowtercero[4] != '') {
 									echo "<input type='hidden' name='tercerocliente[$x]' id='tercerocliente[$x]' value='$rowtercero[4]'/>";
 								} else {
@@ -300,51 +300,51 @@ date_default_timezone_set("America/Bogota");
 
 								$sqldireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id='$rowdet[3]'";
 								$resdireccion = mysqli_query($linkbd, $sqldireccion);
-								$rowdireccion = mysqli_fetch_row($resdireccion);
+								$rowdireccion = $resdireccion instanceof \mysqli_result ? mysqli_fetch_row($resdireccion) : null;
 								echo "<input type='hidden' name='direccioncliente[$x]' id='direccioncliente[$x]' value='$rowdireccion[0]'/>";
 
 								$sqlbarrio = "SELECT nombre FROM srvbarrios WHERE id='$rowcliente[3]'";
 								$resbarrio = mysqli_query($linkbd, $sqlbarrio);
-								$rowbarrio = mysqli_fetch_row($resbarrio);
+								$rowbarrio = $resbarrio instanceof \mysqli_result ? mysqli_fetch_row($resbarrio) : null;
 								echo "<input type='hidden' name='barriocliente[$x]' id='barriocliente[$x]' value='$rowbarrio[0]'/>";
 
 								$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= " . $_POST['idCorte'];
 								$resconsumo = mysqli_query($linkbd, $sqlconsumo);
-								$rowconsumo = mysqli_fetch_row($resconsumo);
+								$rowconsumo = $resconsumo instanceof \mysqli_result ? mysqli_fetch_row($resconsumo) : null;
 								echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
 
 								if ($rowconsumo[0] == 0) {
 									$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '2' AND id_cliente = '$rowdet[3]' AND corte <= " . $_POST['idCorte'];
 									$resconsumo = mysqli_query($linkbd, $sqlconsumo);
-									$rowconsumo = mysqli_fetch_row($resconsumo);
+									$rowconsumo = $resconsumo instanceof \mysqli_result ? mysqli_fetch_row($resconsumo) : null;
 									echo "<input type='hidden' name='consumocliente[$x]' id='consumocliente[$x]' value='$rowconsumo[0]'/>";
 								}
 
 								$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$rowdet[3]' AND corte = '$_POST[idCorte]' AND estado = 'S' ";
 								$resobservacion = mysqli_query($linkbd, $sqlobservacion);
-								$rowobservacion = mysqli_fetch_row($resobservacion);
+								$rowobservacion = $resobservacion instanceof \mysqli_result ? mysqli_fetch_row($resobservacion) : null;
 
 								$sqlNovedadCab = "SELECT descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowobservacion[0]'";
-								$rowNovedadCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadCab));
+								$rowNovedadCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								echo "<input type='hidden' name='observacion[$x]' id='observacion[$x]' value='$rowNovedadCab[0]'/>";
 
 								if ($rowNovedadCab[1] == 'S') {
 
 									$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 1 AND estado = 'S' ";
-									$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+									$rowNovedadDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 									echo "<input type='hidden' name='novedadAcueductoCF[$x]' id='novedadAcueductoCF[$x]' value='$rowNovedadDet[0]'/>";
 									echo "<input type='hidden' name='novedadAcueductoCS[$x]' id='novedadAcueductoCS[$x]' value='$rowNovedadDet[1]'/>";
 
 									$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 2 AND estado = 'S' ";
-									$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+									$rowNovedadDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 									echo "<input type='hidden' name='novedadAlcantarilladoCF[$x]' id='novedadAlcantarilladoCF[$x]' value='$rowNovedadDet[0]'/>";
 									echo "<input type='hidden' name='novedadAlcantarilladoCS[$x]' id='novedadAlcantarilladoCS[$x]' value='$rowNovedadDet[1]'/>";
 
 									$sqlNovedadDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowobservacion[0]' AND id_servicio = 3 AND estado = 'S' ";
-									$rowNovedadDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadDet));
+									$rowNovedadDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 									echo "<input type='hidden' name='novedadAseoCF[$x]' id='novedadAseoCF[$x]' value='$rowNovedadDet[0]'/>";
 									echo "<input type='hidden' name='novedadAseoCS[$x]' id='novedadAseoCS[$x]' value='$rowNovedadDet[1]'/>";
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlAcuerdoPago = "SELECT valor_cuota, valor_acuerdo, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$rowdet[3]' AND estado_acuerdo = 'Activo'";
 								$resAcuerdoPago = mysqli_query($linkbd, $sqlAcuerdoPago);
-								$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+								$rowAcuerdoPago = $resAcuerdoPago instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdoPago) : null;
 
 								if ($rowAcuerdoPago[0] != '') {
 									$saldoPendiente = $rowAcuerdoPago[1] - $rowAcuerdoPago[2];
@@ -373,42 +373,42 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlLectura = "SELECT GROUP_CONCAT(lectura_medidor ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = '1' AND id_cliente = '$rowdet[3]' AND corte <= " . $_POST['idCorte'];
 								$resLectura = mysqli_query($linkbd, $sqlLectura);
-								$rowLectura = mysqli_fetch_row($resLectura);
+								$rowLectura = $resLectura instanceof \mysqli_result ? mysqli_fetch_row($resLectura) : null;
 								echo "<input type='hidden' name='lecturaMedidor[$x]' id='lecturaMedidor[$x]' value='$rowLectura[0]'/>";
 
 								$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND version = $rowcorte[4]";
 								$respordescf = mysqli_query($linkbd, $sqlpordescf);
-								$rowpordescf = mysqli_fetch_row($respordescf);
+								$rowpordescf = $respordescf instanceof \mysqli_result ? mysqli_fetch_row($respordescf) : null;
 								echo "<input type='hidden' name='porsubacueductofijo[$x]' id='porsubacueductofijo[$x]' value='$rowpordescf[0]'/>";
 
 								$sqlpordescc = "SELECT subsidio, costo_unidad FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '1' AND version = $rowcorte[4]";
 								$respordescc = mysqli_query($linkbd, $sqlpordescc);
-								$rowpordescc = mysqli_fetch_row($respordescc);
+								$rowpordescc = $respordescc instanceof \mysqli_result ? mysqli_fetch_row($respordescc) : null;
 								echo "<input type='hidden' name='porsubacueducto[$x]' id='porsubacueducto[$x]' value='$rowpordescc[0]'/>";
 								echo "<input type='hidden' name='costosubacueducto[$x]' id='costosubacueducto[$x]' value='$rowpordescc[1]'/>";
 
 								$sqlpordescf = "SELECT subsidio FROM srvcargo_fijo WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND version = $rowcorte[4]";
 								$respordescf = mysqli_query($linkbd, $sqlpordescf);
-								$rowpordescf = mysqli_fetch_row($respordescf);
+								$rowpordescf = $respordescf instanceof \mysqli_result ? mysqli_fetch_row($respordescf) : null;
 								echo "<input type='hidden' name='porsubalcantarilladofijo[$x]' id='porsubalcantarilladofijo[$x]' value='$rowpordescf[0]'/>";
 
 								$sqlpordescc = "SELECT subsidio, costo_unidad, contribucion FROM srvtarifas WHERE id_estrato = '$rowusoacueducto[2]' AND id_servicio = '2' AND version = $rowcorte[4]";
 								$respordescc = mysqli_query($linkbd, $sqlpordescc);
-								$rowpordescc = mysqli_fetch_row($respordescc);
+								$rowpordescc = $respordescc instanceof \mysqli_result ? mysqli_fetch_row($respordescc) : null;
 								echo "<input type='hidden' name='porsubalcantarillado[$x]' id='porsubalcantarillado[$x]' value='$rowpordescc[0]'/>";
 								echo "<input type='hidden' name='costosubalcantarillado[$x]' id='costosubalcantarillado[$x]' value='$rowpordescc[1]'/>";
 								echo "<input type='hidden' name='contribucionalcantarillado[$x]' id='contribucionalcantarillado[$x]' value='$rowpordescc[2]'/>";
 
 								$sqlpordesaseo = "SELECT subsidio, costo_unidad FROM srvcostos_estandar WHERE id_estrato = '$rowusoaseo[2]' AND id_servicio = '3' AND version = $rowcorte[4]";
 								$respordesaseo = mysqli_query($linkbd, $sqlpordesaseo);
-								$rowpordesaseo = mysqli_fetch_row($respordesaseo);
+								$rowpordesaseo = $respordesaseo instanceof \mysqli_result ? mysqli_fetch_row($respordesaseo) : null;
 								echo "<input type='hidden' name='porsubaseo[$x]' id='porsubaseo[$x]' value='$rowpordesaseo[0]'/>";
 								echo "<input type='hidden' name='costosubaseo[$x]' id='costosubaseo[$x]' value='$rowpordesaseo[1]'/>";
 
 								$contadorFacturasVencidas = 0;
 								$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowdet[3] AND id_corte < '$_POST[idCorte]' ORDER BY id_corte DESC ";
 								$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
-								while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)) {
+								while ($rowFacturasVencidas = $resFacturasVencidas instanceof \mysqli_result ? mysqli_fetch_row($resFacturasVencidas) : null) {
 
 									if ($rowFacturasVencidas[0] == 'V') {
 										$contadorFacturasVencidas += 1;

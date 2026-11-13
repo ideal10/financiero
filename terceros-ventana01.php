@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 
 		$resp = mysqli_query($linkbd, $queryString);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 
-		while ($row = mysqli_fetch_assoc($resp)) {
+		while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 			echo '
 						<tr class="' . $iter . '" ondblclick="parent.respuestaModalBusqueda2(\'' . $row['id_tercero'] . '\', \'' . $row['razonsocial'] . '\',\'' . $row['nombre1'] . '\',\'' . $row['nombre2'] . '\',\'' . $row['apellido1'] . '\', \'' . $row['apellido2'] . '\',  \'' . $row['cedulanit'] . '\' );">
 							<td>' . $row['id_tercero'] . '</td>

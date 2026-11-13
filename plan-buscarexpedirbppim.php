@@ -206,7 +206,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM contrasolicitudproyecto WHERE codigo>0 AND estado<>'S' " . $crit1 . $crit2 . $crit3 . " ORDER BY CAST(codigo AS UNSIGNED)";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$_POST['numtop'] = $ntr;
 			$con = 1;
 			echo "
@@ -240,14 +240,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$imagen = "b_edit.png";
 				$estilo = "";
 				$url = "";
 				$click = "onDblClick='entra($row[0])' ";
 				$sql = "SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$row[1]' ";
 				$res = mysqli_query($linkbd, $sql);
-				$fila = mysqli_fetch_row($res);
+				$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				if ($fila[0] == '1') {
 					$imagen = "candado.png";
 					$estilo = "style='width: 20px;height: 20px'";

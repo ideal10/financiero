@@ -862,18 +862,18 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
 										<input type='hidden' name='ncuenta[]' value='$nresult'/>
-										<input type='hidden' name='rvalor[]' value='" . number_format($rowd[3], 2) . "'/>
+										<input type='hidden' name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "'/>
 										<tr class=$iter>
 											<td class='icoop'>$rowd[1]</td>
 											<td class='icoop'>$nresult</td>
 											<td class='icoop'>$rowd[7] - $nombreFuente</td>
 											<td class='icoop'>$rowd[9] - $nombreSeccion</td>
-											<td class='icoop' style='text-align:right;'>" . number_format($rowd[3], 2) . "</td>
+											<td class='icoop' style='text-align:right;'>" . number_format((float) ($rowd[3] ?? 0), 2) . "</td>
 										</tr>";
 								$var1 = $rowd[3];
 								//$var1 = $var1;
 								$cuentavar1 = $cuentavar1 + $var1;
-								$_POST['varto'] = number_format($cuentavar1, 2, ".", ",");
+								$_POST['varto'] = number_format((float) ($cuentavar1 ?? 0), 2, ".", ",");
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
@@ -1060,11 +1060,11 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							<tr class='$iter' ondblclick=\"dirigetipoingreso('" . $_POST['tiporec'] . "','" . $_POST['dcoding'][$x] . "')\">
 								<td class='icoop' style='width:10%;'>" . $_POST['dcoding'][$x] . "</td>
 								<td class='icoop'>" . $_POST['dncoding'][$x] . "</td>
-								<td class='icoop' style='width:20%;text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>
+								<td class='icoop' style='width:20%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
-					$totalg = number_format($_POST['totalc'], 2, '.', '');
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
+					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
@@ -1081,7 +1081,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 						<input type='hidden' name='letras' value='" . $_POST['letras'] . "'>
 						<tr class='$iter' >
 							<td style='text-align:right;' colspan='2'>Total:</td>
-							<td style='text-align:right;'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "</td>
 						</tr>
 						<tr class='titulos2'>
 							<td>Son:</td>

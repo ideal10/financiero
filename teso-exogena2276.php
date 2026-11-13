@@ -439,9 +439,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
-								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
-								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format((float) calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[13]) . "</td>
 								</tr>";
@@ -449,7 +449,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format(calculavalordevengado($row2[0]), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format($row2[7], 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
+						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format((float) calculavalordevengado($row2[0]), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format((float) ($row2[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
 					} else {
 						$ntr = buscatercero($row2[11]);
 						echo "
@@ -461,9 +461,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
-								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
-								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format((float) calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[13]) . "</td>
 								</tr>";
@@ -471,7 +471,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format($row2[5], 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format($row2[7], 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
+						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format((float) ($row2[5] ?? 0), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format((float) ($row2[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
 					}
 				}
 				fclose($Descriptor1);

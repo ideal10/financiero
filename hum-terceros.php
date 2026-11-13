@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 								<script>
 									document.getElementById('nivsal').value='$nresul[0]';
 									document.getElementById('asigbas').value='$nresul[1]';
-									document.getElementById('asigbas2').value='$ " . number_format($nresul[1], 0, ',', '.') . "';
+									document.getElementById('asigbas2').value='$ " . number_format((float) ($nresul[1] ?? 0), 0, ',', '.') . "';
 									document.getElementById('cc').focus();
 								</script>";
 					} else {

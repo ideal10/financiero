@@ -20,7 +20,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -63,7 +63,7 @@
 
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagarmil'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) ($_POST['valorpagarmil'] ?? 0),2),0,0,'R');
 			}
 		public function Footer()
 		{
@@ -71,7 +71,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -193,18 +193,18 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Ajuste Miles: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(141,4,'$'.number_format($_POST['diferencia'],2),'R',1,'L',1);
+	$pdf->cell(141,4,'$'.number_format((float) ($_POST['diferencia'] ?? 0),2),'R',1,'L',1);
 
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(254,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -241,7 +241,7 @@
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(187,4,''.$_POST['mddescuentos'][$x].' '.$_POST['mdndescuentos'][$x],'',0,'L',1);
-		$pdf->Cell(90,4,'$'.number_format($_POST['mddesvalores2'][$x],2),'0',1,'R',1);
+		$pdf->Cell(90,4,'$'.number_format((float) ($_POST['mddesvalores2'][$x] ?? 0),2),'0',1,'R',1);
 		$con=$con+1;
 	}
 	if(count((array) $_POST['dcuenta'])>0)
@@ -279,7 +279,7 @@
 			$pdf->Cell(1);
 			$pdf->Cell(160,4,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(1);
-			$pdf->Cell(55,4,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(55,4,'$'.number_format((float) ($val[2] ?? 0),2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}
@@ -296,7 +296,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -307,7 +307,7 @@
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}

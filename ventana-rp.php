@@ -112,7 +112,7 @@
 						}
 					}
 					$resp = mysqli_query($linkbd,$sqlr);
-					$tresultados = mysqli_num_rows($resp);
+					$tresultados = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$con=1;
 					echo "
 					<table class='inicio' align='center' width='99%'>
@@ -135,7 +135,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$c=0;
-					while ($row =mysqli_fetch_row($resp))
+					while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 					{
 						$c++;
 						$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
@@ -146,7 +146,7 @@
 
 						$sqlBusq2 = "SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '$row[0]' AND vigencia = '".$_POST['vigenciatem']."'";
 						$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
-						$rowBusq2 = mysqli_fetch_row($resBusq2);
+						$rowBusq2 = $resBusq2 instanceof \mysqli_result ? mysqli_fetch_row($resBusq2) : null;
 
 						$encontroSI = ($rowBusq2 && $rowBusq2[0] == 'SI');
 

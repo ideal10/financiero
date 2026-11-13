@@ -170,7 +170,7 @@ $linkbd->set_charset("utf8");
 				        WHEN valor_inicial<>'$_POST[idinicial]' AND valor_final<>'$_POST[idfinal]' and nombre_dominio='VIGENCIA_RG' THEN 'N'
 				    END
 					WHERE nombre_dominio='VIGENCIA_RG'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -212,7 +212,7 @@ $linkbd->set_charset("utf8");
 			{
 				$sqlr = "select * from dominios where nombre_dominio='VIGENCIA_RG'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -286,7 +286,7 @@ $linkbd->set_charset("utf8");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($gidcta != "") {
 						if ($gidcta == $row[0]) {
 							$estilo = 'background-color:#FF9';

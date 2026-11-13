@@ -25,12 +25,12 @@
         $gastos = [];
         $valorPorCuenta = [];
 
-        while($row=mysqli_fetch_row($res)){
+        while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 
             $sql_cuenta = "SELECT sum(valor) FROM ccpetinicialgastosfun WHERE cuenta LIKE '$row[0]%' AND vigencia = '$vigencia' AND  seccion_presupuestal = '$seccionPresupuestal' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago'";
             //echo $sql_cuenta;
             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-            $row_cuneta = mysqli_fetch_row($res_cuenta);
+            $row_cuneta = $res_cuenta instanceof \mysqli_result ? mysqli_fetch_row($res_cuenta) : null;
             $valorPorCuenta[$row[0]] = $row_cuneta[0];
 
             array_push($gastos, $row);
@@ -123,7 +123,7 @@
         $res=mysqli_query($linkbd,$sql);
         $codigos = [];
     
-        while($row=mysqli_fetch_row($res))
+        while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             array_push($codigos, $row);
         }
@@ -142,7 +142,7 @@
         
         $sql = "SELECT SUM(valor), fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente";
         $res = mysqli_query($linkbd,$sql);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valor[$row[1]] = $row[0];
         }
     
@@ -159,7 +159,7 @@
         
         $sql = "SELECT valor FROM ccpetinicialgastosfun WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND fuente='$fuente' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' AND producto_servicio = '' "; 
         $res = mysqli_query($linkbd,$sql);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $out['valor'] = $row[0];
     }
 
@@ -202,11 +202,11 @@
         $codigosEliminar = [];
         $valorTotal = 0;
     
-        while($row = mysqli_fetch_row($res))
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             $sql_bienes = "SELECT grupo, titulo, ud FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
             $res_bienes = mysqli_query($linkbd, $sql_bienes);
-            $row_bienes = mysqli_fetch_row($res_bienes);
+            $row_bienes = $res_bienes instanceof \mysqli_result ? mysqli_fetch_row($res_bienes) : null;
     
             //array_push($codigosEliminar, $row_bienes);
     
@@ -235,11 +235,11 @@
         $codigosEliminar = [];
         $valorTotalServicios = 0;
     
-        while($row = mysqli_fetch_row($res))
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             $sql_bienes = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE grupo = '$row[0]'";
             $res_bienes = mysqli_query($linkbd, $sql_bienes);
-            $row_bienes = mysqli_fetch_row($res_bienes);
+            $row_bienes = $res_bienes instanceof \mysqli_result ? mysqli_fetch_row($res_bienes) : null;
 
             //array_push($codigosEliminar, $row_bienes);
 

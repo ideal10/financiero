@@ -21,7 +21,7 @@ $tabla='<table width="70%">
 		$tabla.='<tr>
 			<td class="cssdeta">'.$row[0].'</td>
 			<td class="cssdeta">'.$nomcta.'</td>
-			<td class="cssdeta" align="right">'.number_format($saldo[3],2,',','.').'</td>
+			<td class="cssdeta" align="right">'.number_format((float) ($saldo[3] ?? 0),2,',','.').'</td>
 		</tr>';
 	}
 $tabla.='</table>';

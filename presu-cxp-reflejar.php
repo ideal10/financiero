@@ -568,10 +568,10 @@ $linkbd = conectar_bd();
 		 						<td>" . $_POST['dcuentas'][$x] . "</td>
 		 						<td >" . $_POST['dncuentas'][$x] . "</td>
 		 						<td >" . $_POST['drecursos'][$x] . "</td>
-		 						<td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$x], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+		 						<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 		 					</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;

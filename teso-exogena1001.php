@@ -447,9 +447,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row[6]'>$row[6]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
-								<td ><input type='hidden' name='valoresb[]' value='$row[10]'>" . number_format($row[10], 2) . "</td>
-								<td ><input type='hidden' name='valores[]' value='$valret'>" . number_format($valret, 2) . "</td>
-								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td ><input type='hidden' name='valoresb[]' value='$row[10]'>" . number_format((float) ($row[10] ?? 0), 2) . "</td>
+								<td ><input type='hidden' name='valores[]' value='$valret'>" . number_format((float) ($valret ?? 0), 2) . "</td>
+								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[7]'>" . strtoupper("CXP " . $row[7]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EG'>" . strtoupper($row[13]) . "</td>
 							</tr>";
@@ -457,7 +457,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, "0;" . $row[0] . ";" . $row[6] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format($row[5], 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format($row[7], 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+						fputs($Descriptor1, "0;" . $row[0] . ";" . $row[6] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format((float) ($row[5] ?? 0), 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format((float) ($row[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					} else {
 
 						$ntr = buscatercero($row[11]);
@@ -481,9 +481,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
-								<td ><input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format($row[5], 2) . "</td>
-								<td ><input type='hidden' name='valores[]' value='$valret'>" . number_format($valret, 2) . "</td>
-								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td ><input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+								<td ><input type='hidden' name='valores[]' value='$valret'>" . number_format((float) ($valret ?? 0), 2) . "</td>
+								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>" . strtoupper("EGRESOS " . $row[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EG'>" . strtoupper($row[13]) . "</td>
 							</tr>";
@@ -491,7 +491,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format($row[5], 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format($row[7], 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+						fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format((float) ($row[5] ?? 0), 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format((float) ($row[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					}
 				}
 				/* while ($row2 =mysql_fetch_row($resp2))
@@ -584,9 +584,9 @@ ini_set('max_execution_time', 3600);
 							<td ><input type='hidden' name='terceros[]' value='$row4[1]'>$row4[1]</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row4[10]'>$row4[10]</td>
-							<td ><input type='hidden' name='valoresb[]' value='$row4[5]'>" . number_format($row4[5], 2) . "</td>
+							<td ><input type='hidden' name='valoresb[]' value='$row4[5]'>" . number_format((float) ($row4[5] ?? 0), 2) . "</td>
 							<td ><input type='hidden' name='valores[]' value='0'>" . number_format(0, 2) . "</td>
-							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 							<td ><input type='hidden' name='conceptos[]' value='PAGO VIG ANTERIOR $row4[7]'>" . strtoupper("PAGO VIG ANTERIOR" . $row4[7]) . "</td>
 							<td ><input type='hidden' name='estados[]' value='PV'>" . strtoupper($row4[9]) . "</td>
 						</tr>";
@@ -594,7 +594,7 @@ ini_set('max_execution_time', 3600);
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					fputs($Descriptor1, $row4[0] . ";" . $row4[0] . ";" . $row4[1] . ";" . $ntr . ";" . $row4[10] . ";" . $row4[3] . ";" . number_format($row4[5], 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format($row4[5], 2, ".", "") . ";" . strtoupper("PAGO VIG ANTERIOR" . $row4[7]) . ";" . strtoupper($row4[9]) . "\r\n");
+					fputs($Descriptor1, $row4[0] . ";" . $row4[0] . ";" . $row4[1] . ";" . $ntr . ";" . $row4[10] . ";" . $row4[3] . ";" . number_format((float) ($row4[5] ?? 0), 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format((float) ($row4[5] ?? 0), 2, ".", "") . ";" . strtoupper("PAGO VIG ANTERIOR" . $row4[7]) . ";" . strtoupper($row4[9]) . "\r\n");
 				}
 				fclose($Descriptor1);
 				echo "</table>";

@@ -521,9 +521,9 @@ date_default_timezone_set("America/Bogota");
 											<td>' . $ni . '</td>
 											<td>' . $nom_cc . '</td>
 											<td>' . $fuente . '</td>
-											<td style="text-align:right;">$' . number_format($valor, 2, ".", ",") . '</td>
-											<td style="text-align:right;">$' . number_format($valiva, 2, ".", ",") . '</td>
-											<td style="text-align:right;">$' . number_format($totalgr, 2, ".", ",") . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($valor ?? 0), 2, ".", ",") . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($valiva ?? 0), 2, ".", ",") . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($totalgr ?? 0), 2, ".", ",") . '</td>
 										</tr>';
 
 								$aux = $iter;
@@ -533,7 +533,7 @@ date_default_timezone_set("America/Bogota");
 								$x++;
 							}
 							$resultado = convertir($_POST['totalc']);
-							$totalf = number_format($total, 2, ".", ",");
+							$totalf = number_format((float) ($total ?? 0), 2, ".", ",");
 							$letras = $resultado . " Pesos";
 							echo "
 										<input type='hidden' name='totalcf' value='$total' readonly >

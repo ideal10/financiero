@@ -73,7 +73,7 @@ $linkbd_V7->set_charset("utf8");
 			$sqlr = "SELECT tesoordenpago.vigencia, tesoordenpago.id_orden, tesoordenpago.conceptorden, tesoordenpago.estado, tesoordenpago.id_rp, tesoordenpago.valorpagar, tesoordenpago.saldo FROM tesoordenpago WHERE (tesoordenpago.estado='S' OR tesoordenpago.estado='P') AND NOT EXISTS(SELECT id_orden FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden AND estado = 'S') and tesoordenpago.tipo_mov='201' $crit1";
 
 			$resp = mysqli_query($linkbd_V7, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -146,7 +146,7 @@ $linkbd_V7->set_charset("utf8");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$detalle = $row[2];
 				$con2 = $con + $_POST['numpos'];
 				echo "

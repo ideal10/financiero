@@ -178,10 +178,10 @@ titlepag();
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE planestructura_terceros SET estado = 'S' WHERE codestter = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE planestructura_terceros SET estado = 'N' WHERE codestter = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		if ($_POST['nocambioestado'] != "") {
@@ -228,7 +228,7 @@ titlepag();
 					INNER JOIN planacareas AS pa ON pa.codarea = pl.dependencia
 					$crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -242,7 +242,7 @@ titlepag();
 					$crit1
 					ORDER BY pt.cedulanit ASC " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
@@ -306,7 +306,7 @@ titlepag();
 							<td class='titulos2' width='6%'>Estado</td>
 						</tr>";
 			$filas = 1;
-			while ($rowEmp = mysqli_fetch_row($resp)) {
+			while ($rowEmp = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($rowEmp[31] == 'S') {
 					$coloracti = "#0F0";
 					$_POST['lswitch1'][$rowEmp[28]] = 0;

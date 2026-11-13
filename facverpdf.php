@@ -16,7 +16,7 @@
 
 	$sqlr="Select * from configbasica";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)){
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 		$nit = $row[0];
 		$razon = $row[1];
 		$direccion = $row[2];
@@ -34,7 +34,7 @@
 	}
 	$sqlr = "Select codver,direccion,telefono,celular,email,depto,mnpio from terceros where cedulanit='$_POST[tercero]'";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($r = mysqli_fetch_row($resp)){
+	while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 		$_POST['codver']=$r[0];
 		$_POST['dircli']=$r[1];
 		$_POST['telcli']=$r[2];
@@ -231,10 +231,10 @@ $totalSinIva=0;
 			$pdf->Cell(15,10,$_POST['dcan'][$i],0,1,'C');//cant
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(145);
-			$pdf->Cell(25,10,number_format($_POST['dvalores'][$i],2,",","."),0,1,'R');//v/u
+			$pdf->Cell(25,10,number_format((float) ($_POST['dvalores'][$i] ?? 0),2,",","."),0,1,'R');//v/u
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(170);
-			$pdf->Cell(25,10,number_format($_POST['dvalores'][$i],2,",","."),0,1,'R');//v/tot
+			$pdf->Cell(25,10,number_format((float) ($_POST['dvalores'][$i] ?? 0),2,",","."),0,1,'R');//v/tot
 			$totalSinIva += $_POST['dvalores'][$i];
 		  }
 		 else
@@ -264,10 +264,10 @@ $totalSinIva=0;
 		$pdf->SetFont('Arial','B',11);
 	$pdf->SetY(205); //****SUBTOTAL
 	$pdf->Cell(165);
-	$pdf->Cell(30,6,'$ '.number_format($totalSinIva,1,",","."),1,0,'R');
+	$pdf->Cell(30,6,'$ '.number_format((float) ($totalSinIva ?? 0),1,",","."),1,0,'R');
 	$pdf->SetY(211); //****IVA
 	$pdf->Cell(165);
-	$pdf->Cell(30,6,'$ '.number_format($totaliva,1,",","."),1,0,'R');
+	$pdf->Cell(30,6,'$ '.number_format((float) ($totaliva ?? 0),1,",","."),1,0,'R');
 	$pdf->SetFont('Arial','B',12);
 	$pdf->SetY(217); //***TOTAL
 	$pdf->Cell(165);

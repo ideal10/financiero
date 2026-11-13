@@ -23,7 +23,7 @@
 
         $sqlSearch = "SELECT codigo, codsolicitud, fecha, descripcion FROM contrasolicitudpaa WHERE estado = 'A'";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($rowSearch = $resSearch instanceof \mysqli_result ? mysqli_fetch_row($resSearch) : null) {
             
             $datosTemp = [];
 

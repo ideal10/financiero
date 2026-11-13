@@ -24,7 +24,7 @@
 
         $sqlSearch = "SELECT cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE id = $id";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        $rowSearch = mysqli_fetch_row($resSearch);
+        $rowSearch = $resSearch instanceof \mysqli_result ? mysqli_fetch_row($resSearch) : null;
 
         $codArticulo = $rowSearch[0];
         $grupo = substr($codArticulo, 0, -5);
@@ -32,13 +32,13 @@
 
         $sqlArticulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
         $resArticulo = mysqli_query($linkbd, $sqlArticulo);
-        $rowArticulo = mysqli_fetch_row($resArticulo);
+        $rowArticulo = $resArticulo instanceof \mysqli_result ? mysqli_fetch_row($resArticulo) : null;
 
         $nomArticulo = $rowArticulo[0];
 
         $sqlUnidad = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
         $resUnidad = mysqli_query($linkbd, $sqlUnidad);
-        $rowUnidad = mysqli_fetch_row($resUnidad);
+        $rowUnidad = $resUnidad instanceof \mysqli_result ? mysqli_fetch_row($resUnidad) : null;
 
         $unidad = $rowUnidad[0];
 
@@ -71,7 +71,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null) {
             
             $temporal = [];
 
@@ -91,7 +91,7 @@
 
         $sqlArticulos = "SELECT codigo, grupoinven, nombre FROM almarticulos WHERE estado = 'S'";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
+        while ($rowArticulos = $resArticulos instanceof \mysqli_result ? mysqli_fetch_row($resArticulos) : null) {
             
             $datosTemp = [];
             $codArticulo = $nombre = $unidad = "";
@@ -101,7 +101,7 @@
 
             $sqlUnidad = "SELECT unidad FROM almarticulos_det WHERE articulo = $codArticulo";
             $resUnidad = mysqli_query($linkbd, $sqlUnidad);
-            $rowUnidad = mysqli_fetch_row($resUnidad);
+            $rowUnidad = $resUnidad instanceof \mysqli_result ? mysqli_fetch_row($resUnidad) : null;
 
             if ($rowUnidad[0] != null && $rowUnidad != "") {
                 $unidad = $rowUnidad[0];
@@ -118,7 +118,7 @@
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = $resDependencia instanceof \mysqli_result ? mysqli_fetch_row($resDependencia) : null) {
             
             array_push($dependencias, $rowDependencia);
         }

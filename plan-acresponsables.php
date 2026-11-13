@@ -67,7 +67,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo $crit1 $crit2  order by t.apellido1, t.apellido2, t.nombre1, t.nombre2";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[11] == '31') {
 					$ntercero = $row[5];
 				} else {

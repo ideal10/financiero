@@ -172,7 +172,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $sql = "SELECT id, nombre FROM srvservicios";
                             $res = mysqli_query($linkbd, $sql);
-                            while ($row = mysqli_fetch_assoc($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
                                 if (@$_POST['id_servicio'] == $row['id']) {
                                     echo "<option class='aumentarTamaño' value='$row[id]' selected>$row[nombre]</option>";
                                 } else {
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
         if (@$_POST['generarLista'] == '2') {
             $sqlLecturas = "SELECT * FROM srvlectura WHERE corte = $_POST[corte] LIMIT 1";
             $resLecturas = mysqli_query($linkbd, $sqlLecturas);
-            $rowLecturas = mysqli_fetch_row($resLecturas);
+            $rowLecturas = $resLecturas instanceof \mysqli_result ? mysqli_fetch_row($resLecturas) : null;
 
             $crear_editar = 0;
 
@@ -214,10 +214,10 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlLecturasGuardadas = "SELECT * FROM srvlectura WHERE corte = $_POST[corte]";
                 $resLecturasGuardadas = mysqli_query($linkbd, $sqlLecturasGuardadas);
-                while ($rowLecturasGuardadas = mysqli_fetch_row($resLecturasGuardadas)) {
+                while ($rowLecturasGuardadas = $resLecturasGuardadas instanceof \mysqli_result ? mysqli_fetch_row($resLecturasGuardadas) : null) {
                     $sqlClientes = "SELECT cod_usuario FROM srvclientes WHERE id = $rowLecturasGuardadas[2]";
                     $resClientes = mysqli_query($linkbd, $sqlClientes);
-                    $rowClientes = mysqli_fetch_row($resClientes);
+                    $rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_row($resClientes) : null;
 
                     $_POST["lectura$x"] = $rowLecturasGuardadas[5];
                     $_POST['id_cliente'][] = $rowLecturasGuardadas[2];
@@ -233,10 +233,10 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlServicio = "SELECT id_clientes FROM srvasignacion_servicio WHERE id_servicio = '$_POST[id_servicio]' AND tarifa_medidor = 'N'";
                 $resServicio = mysqli_query($linkbd, $sqlServicio);
-                while ($rowServicio = mysqli_fetch_row($resServicio)) {
+                while ($rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null) {
                     $sqlClientes = "SELECT cod_usuario FROM srvclientes WHERE id = $rowServicio[0]";
                     $resClientes = mysqli_query($linkbd, $sqlClientes);
-                    $rowClientes = mysqli_fetch_row($resClientes);
+                    $rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_row($resClientes) : null;
 
                     $_POST['id_cliente'][] = $rowServicio[0];
                     $_POST['cod_usuario'][] = $rowClientes[0];

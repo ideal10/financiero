@@ -529,8 +529,8 @@ date_default_timezone_set("America/Bogota");
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
 							<td $negrilla align='right'>" . number_format(round($miles, 2, \RoundingMode::HalfAwayFromZero), 2, ",", ".") . "</td>
-							<td $negrilla align='right'>" . number_format($rowc[2], 2, ",", ".") . "</td>
-							<td $negrilla align='right'>" . number_format($dif, 2, ",", ".") . "</td>";
+							<td $negrilla align='right'>" . number_format((float) ($rowc[2] ?? 0), 2, ",", ".") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($dif ?? 0), 2, ",", ".") . "</td>";
 					echo "
 								<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'>
 								<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>
@@ -566,7 +566,7 @@ date_default_timezone_set("America/Bogota");
 					<tr></tr>
 					<tr class='$co' style='background-color:#33FFC4;'>
 							<td colspan='2'></td>
-							<td class='$co' style='background-color:#33FFC4;' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "
+							<td class='$co' style='background-color:#33FFC4;' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "
 								<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 							</td>
 							<td class='$co' style='background-color:#33FFC4;' align='right'>

@@ -269,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['nvigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
 			$sqlr = "SELECT max(numeror) FROM planacradicacion WHERE tipot='TR' AND YEAR(FECHAR) = '" . $_POST['nvigencia'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			if ($mx == Null || $mx == 0) {
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['actescritura'] = "si";
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = $resfun instanceof \mysqli_result ? mysqli_num_rows($resfun) : null;
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			} else {
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='TA' ORDER BY nombre ASC  ";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if (@$_POST['tradicacion'] == "$row[0]") {
 											echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
 										} else {

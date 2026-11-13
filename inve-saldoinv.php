@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 										<td>$row[1]</td>
 										<td>$unprinart</td>
 										<td>ALMACEN GENERAL</td>
-										<td style='text-align:right;'>" . number_format($disponible, 2, '.', ',') . "</td>
+										<td style='text-align:right;'>" . number_format((float) ($disponible ?? 0), 2, '.', ',') . "</td>
 									</tr>";
 						$aux = $co;
 						$co = $co2;
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 											<td>$row[1]</td>
 											<td>$unprinart</td>
 											<td>ALMACEN GENERAL</td>
-											<td style='text-align:right;'>" . number_format($disponible, 2, '.', ',') . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($disponible ?? 0), 2, '.', ',') . "</td>
 										</tr>";
 							$aux = $co;
 							$co = $co2;

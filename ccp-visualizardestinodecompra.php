@@ -397,7 +397,7 @@ date_default_timezone_set("America/Bogota");
                                 <td style='width=10%'>" . $_POST['codPoliticap'][$x] . " - " . $_POST['nomPoliticap'][$x] . "</td>
 								<td style='width=10%'>" . $_POST['medioPago'][$x] . "</td>
 																
-								<td style='text-align:right;'>$ " . number_format($_POST['valor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valor'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 								<td style='width=10%'>" . $_POST['nomDestcompra'][$x] . "</td>
 							</tr>";
 
@@ -417,7 +417,7 @@ date_default_timezone_set("America/Bogota");
 						<input type='hidden'  name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class='$co' style='text-align:right;'>
 							<td colspan='8'>Total:</td>
-							<td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+							<td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 						</tr>
 						<tr>
 							<td class='saludo1'>Son:</td>

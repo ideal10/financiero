@@ -58,13 +58,13 @@
 			
 			//carga la infoermacion el archivo general
 			$sql = "SELECT * FROM planacradicacion WHERE tipot = 'RA' AND numeror = '$id'";
-			$request['planacradicacion'] = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request['planacradicacion'] = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			if (!empty($request['planacradicacion'])) {
 				$registro = $request['planacradicacion'][0]; 
 				if (!empty($registro['idtercero'])) {
 					$tercerosSql = "SELECT CONCAT(razonsocial, ' ', nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = {$registro['idtercero']}";
 					$tercerosResult = mysqli_query($this->linkbd, $tercerosSql);
-					$nombreTerceros = mysqli_fetch_assoc($tercerosResult)['nombre'];
+					$nombreTerceros = ($tercerosResult instanceof \mysqli_result ? mysqli_fetch_assoc($tercerosResult) : null)['nombre'];
 					$registro['nombreTerceros'] = $nombreTerceros;
 				} else {
 					$registro['nombreTerceros'] = '';
@@ -74,11 +74,11 @@
 			
 			//carga la informacion del tercero sin documento
 			$sql = "SELECT * FROM planradicacionsindoc WHERE numeror = '$id'";
-			$request['planradicacionsindoc'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request['planradicacionsindoc'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
 			//cargar informacion responsables 
 			$sql = "SELECT * FROM planacresponsables WHERE tipot = 'RA' AND codradicacion = '$id' ORDER BY codradicacion ASC"; 
-			$request['planacresponsables'] = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
+			$request['planacresponsables'] = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null; 
 			$total = count($request['planacresponsables']);
 			for ($i=0; $i < $total; $i++) {
 				$registro = $request['planacresponsables'][$i];
@@ -87,10 +87,10 @@
 				if (!empty($registro['usuariocon'])) { 
 					$funcionarioSql = "SELECT CONCAT(razonsocial, ' ', nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = {$registro['usuariocon']}"; 
 					$funcionarioResult = mysqli_query($this->linkbd, $funcionarioSql); 
-					$registro['nombreFuncionario'] = mysqli_fetch_assoc($funcionarioResult)['nombre']; 
+					$registro['nombreFuncionario'] = ($funcionarioResult instanceof \mysqli_result ? mysqli_fetch_assoc($funcionarioResult) : null)['nombre']; 
 
 					$usuarioSql = "SELECT id_usu FROM usuarios WHERE cc_usu = {$registro['usuariocon']} AND est_usu = '1'"; 
-					$usuarios = mysqli_fetch_all(mysqli_query($this->linkbd, $usuarioSql), MYSQLI_ASSOC); 
+					$usuarios = ($legacyQueryResult = mysqli_query($this->linkbd, $usuarioSql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null; 
 					$totalUsuarios = count($usuarios); 
 					$registro['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
 				} else { 
@@ -100,7 +100,7 @@
 				if (!empty($registro['usuarioasig'])) { 
 					$funcionarioSql = "SELECT CONCAT(razonsocial, ' ', nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = {$registro['usuarioasig']}"; 
 					$funcionarioResult = mysqli_query($this->linkbd, $funcionarioSql); 
-					$registro['nombreAsigna'] = mysqli_fetch_assoc($funcionarioResult)['nombre']; 
+					$registro['nombreAsigna'] = ($funcionarioResult instanceof \mysqli_result ? mysqli_fetch_assoc($funcionarioResult) : null)['nombre']; 
 				} else {
 					$registro['nombreAsigna'] = '';
 				}
@@ -109,7 +109,7 @@
 				if (!empty($registro['codcargo'])) { 
 					$cargoSql = "SELECT nombrecargo FROM planaccargos WHERE codcargo = {$registro['codcargo']}"; 
 					$cargoResult = mysqli_query($this->linkbd, $cargoSql); 
-					$registro['nombreCargo'] = mysqli_fetch_assoc($cargoResult)['nombrecargo']; 
+					$registro['nombreCargo'] = ($cargoResult instanceof \mysqli_result ? mysqli_fetch_assoc($cargoResult) : null)['nombrecargo']; 
 				} else { 
 					$registro['nombreCargo'] = ''; 
 				}
@@ -118,7 +118,7 @@
 				if (!empty($registro['dependencia'])) { 
 					$dependenciaSql = "SELECT nombrearea FROM planacareas WHERE codarea = {$registro['dependencia']}"; 
 					$dependenciaResult = mysqli_query($this->linkbd, $dependenciaSql); 
-					$registro['nombreDependencia'] = mysqli_fetch_assoc($dependenciaResult)['nombrearea']; 
+					$registro['nombreDependencia'] = ($dependenciaResult instanceof \mysqli_result ? mysqli_fetch_assoc($dependenciaResult) : null)['nombrearea']; 
 				} else { 
 					$registro['nombreDependencia'] = ''; 
 				}
@@ -127,7 +127,7 @@
 			}
 
 			$sql = "SELECT * FROM planacarchivosad WHERE tipot = 'RA' AND idradicacion = '$id'";
-			$request['planacarchivosad'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request['planacarchivosad'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			
 
 			return ["consecutivos"=>$request];
@@ -140,7 +140,7 @@
 		}
 		public function selectTipoRadica(){
 			$sql = "SELECT codigo, nombre, dias, tdias, slectura, adjunto, clasificacion  FROM plantiporadicacion WHERE estado = 'S' AND radotar = 'RA' ORDER BY nombre ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			$tiposPQR = [ 
 				"N" => "N - Ninguno",
@@ -217,11 +217,11 @@
 			INNER JOIN terceros t ON pt.cedulanit = t.cedulanit 
 			INNER JOIN planaccargos pl ON pt.codcargo = pl.codcargo 
 			INNER JOIN planacareas pa ON pa.codarea = pl.dependencia WHERE pt.estado = 'S';";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$sql = "SELECT id_usu FROM usuarios WHERE cc_usu = '".$request[$i]['documento']."' AND est_usu = '1'";
-				$usuarios = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+				$usuarios = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 				$totalUsuarios = count($usuarios);
 				$request[$i]['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
 			}

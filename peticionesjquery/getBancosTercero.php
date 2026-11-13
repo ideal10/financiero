@@ -19,7 +19,7 @@ if (!$res) {
     echo '<div>Error en la consulta.</div>';
     exit;
 }
-$rows = mysqli_fetch_all($res, MYSQLI_ASSOC);
+$rows = $res instanceof \mysqli_result ? mysqli_fetch_all($res, MYSQLI_ASSOC) : null;
 if (!$rows) {
     echo '<div>No se encontraron cuentas bancarias para este tercero.</div>';
     exit;

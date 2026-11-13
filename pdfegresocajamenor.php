@@ -236,7 +236,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(28,4,''.$row[0],'',0,'C',1);
 		$pdf->Cell(130,4,$nombreCc[$row[0]],'',0,'C',1);		
-		$pdf->Cell(39,4,'$'.number_format($row[1],2,".",","),'',1,'R',1);
+		$pdf->Cell(39,4,'$'.number_format((float) ($row[1] ?? 0),2,".",","),'',1,'R',1);
 		$con=$con+1;
 	 }
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='37' and vigencia='".$_POST['vigencia']."'";

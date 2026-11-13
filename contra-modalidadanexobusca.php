@@ -192,7 +192,7 @@ if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
                 }
                 $sqlr = "SELECT DISTINCT idmodalidad, idpadremod FROM  contramodalidadanexos $crit1 $crit2";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $_POST['numtop'] = mysqli_num_rows($resp);
+                $_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                 $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
                 $cond2 = "";
@@ -274,21 +274,21 @@ if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
                 $iteru = 'saludo1a';
                 $iteru2 = 'saludo2';
                 $filas = 1;
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                     $con2 = $con + $_POST['numpos'];
                     $sqlr2 = "SELECT idanexo,obligatorio,estado,fase FROM contramodalidadanexos WHERE idmodalidad='$row[0]' AND idpadremod='$row[1]' ORDER BY idanexo";
                     $resp2 = mysqli_query($linkbd, $sqlr2);
-                    $row2 = mysqli_fetch_row($resp2);
-                    $ntr2 = mysqli_num_rows($resp2);
+                    $row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
+                    $ntr2 = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
                     $sqlr3 = "SELECT descripcion_valor FROM dominios WHERE valor_inicial='$row[0]' AND (valor_final IS NULL OR valor_final='' ) AND nombre_dominio='MODALIDAD_SELECCION'";
                     $resp3 = mysqli_query($linkbd, $sqlr3);
-                    $row3 = mysqli_fetch_row($resp3);
+                    $row3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
                     $sqlr4 = "SELECT descripcion_valor,descripcion_dominio FROM dominios WHERE valor_inicial='$row[1]' AND valor_final='$row[0]' AND nombre_dominio='MODALIDAD_SELECCION'";
                     $resp4 = mysqli_query($linkbd, $sqlr4);
-                    $row4 = mysqli_fetch_row($resp4);
+                    $row4 = $resp4 instanceof \mysqli_result ? mysqli_fetch_row($resp4) : null;
                     $sqlr5 = "SELECT nombre FROM contraanexos WHERE id='$row2[0]'";
                     $resp5 = mysqli_query($linkbd, $sqlr5);
-                    $row5 = mysqli_fetch_row($resp5);
+                    $row5 = $resp5 instanceof \mysqli_result ? mysqli_fetch_row($resp5) : null;
                     if ($row2[1] == "S") {
                         $sino1 = "SI";
                     } else {
@@ -334,10 +334,10 @@ if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
                     echo "<td align=\"middle\" rowspan='$ntr2'><a href='#' onClick='eliminar_inf($row[0]);'><img src='imagenes/del.png'></a></td>
                                 </tr>";
                     if ($ntr2 != 1) {
-                        while ($row2 = mysqli_fetch_row($resp2)) {
+                        while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
                             $sqlr5 = "SELECT nombre FROM contraanexos WHERE id='$row2[0]'";
                             $resp5 = mysqli_query($linkbd, $sqlr5);
-                            $row5 = mysqli_fetch_row($resp5);
+                            $row5 = $resp5 instanceof \mysqli_result ? mysqli_fetch_row($resp5) : null;
                             $auxu = $iteru;
                             $iteru = $iteru2;
                             $iteru2 = $auxu;

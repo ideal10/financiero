@@ -106,7 +106,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[3] == $_POST['tipocomprobante']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED>$row[1]</option>";
@@ -159,11 +159,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr);
 				$co = "zebra1";
 				$co2 = "zebra2";
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					if ((round($row[5], 2) != round($row[6], 2)) || $row[7] == '' || strlen($row[7]) != 2) {
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 						$res2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 						switch ($row[1]) {
 							case '5':
 								$linkreflejar = "cont-recibocaja-reflejar.php";
@@ -216,8 +216,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td>$row[3]</td>
 									<td>$row[4]</td>
 									<td>$row[7]</td>
-									<td  align='right'>$" . number_format($row[5], 2) . "</td>
-									<td  align='right'>$" . number_format($row[6], 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[2]');\"/></td>
 								</tr>";
 						$sumad += $row[5];
@@ -229,10 +229,10 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				}
 				$sqlr = "SELECT DISTINCT comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,comprobante_det.valdebito, comprobante_det.valcredito,comprobante_det.cuenta FROM comprobante_cab,comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' AND comprobante_det.CUENTA='' $crit1 GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -240,8 +240,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								<td align='center'>$row[2]</td>
 								<td>$row[3]</td>
 								<td>$row[4] - CUENTA NO EXISTE '$row[7]' </td>
-								<td align='right'>$" . number_format($row[5], 2) . "</td>
-								<td align='right'>$" . number_format($row[6], 2) . "</td>
+								<td align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+								<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 							</tr>";
 					$sumad += $row[5];
 					$sumac += $row[6];
@@ -251,7 +251,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				}
 				$sqlr = "SELECT comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,count(comprobante_det.CUENTA),comprobante_cab.estado FROM comprobante_cab left join comprobante_det  on comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_cab.estado='1' $crit1 GROUP BY  comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					if ($row[4] <= 0) {
 						$tipoc = buscacomprobante($row[0]);
 						if ($row[5] == 1) {
@@ -266,8 +266,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td  align='center'>$row[1]</td>
 									<td>$row[2]</td>
 									<td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td>
-									<td align='right'>$" . number_format($row[6], 2) . "</td>
-									<td align='right'>$" . number_format($row[6], 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 								</tr>";
 						$aux = $co;
 						$co = $co2;
@@ -276,8 +276,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				}
 				echo "<tr>
 						<td class='titulos2' align='center' colspan='5' >TOTAL</td>
-						<td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
-						<td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 						</tr>";
 				/*
 						echo "

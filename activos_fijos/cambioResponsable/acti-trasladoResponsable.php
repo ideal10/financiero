@@ -22,7 +22,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null) {
 
             $temporal = [];
 
@@ -46,7 +46,7 @@
 
         $sqlActivos = "SELECT placa, nombre FROM acticrearact_det WHERE estado = 'S'";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
-        while ($rowActivos = mysqli_fetch_row($resActivos)) {
+        while ($rowActivos = $resActivos instanceof \mysqli_result ? mysqli_fetch_row($resActivos) : null) {
 
             array_push($activos, $rowActivos);
         }
@@ -61,7 +61,7 @@
 
         $sqlTerceroPlaca = "SELECT tercero, estado, fecha_cambio, motivo FROM acticrearact_det_responsable WHERE placa = '$placa' ORDER BY id DESC";
         $resTerceroPlaca = mysqli_query($linkbd, $sqlTerceroPlaca);
-        while ($rowTerceroPlaca = mysqli_fetch_row($resTerceroPlaca)) {
+        while ($rowTerceroPlaca = $resTerceroPlaca instanceof \mysqli_result ? mysqli_fetch_row($resTerceroPlaca) : null) {
 
             $datosTemp = [];
 

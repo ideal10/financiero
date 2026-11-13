@@ -499,8 +499,8 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11], 2);
-				$_POST['avaluo2'] = number_format($row[11], 2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+				$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 				$_POST['vavaluo'] = $row[11];
 				$_POST['tipop'] = $row[14];
 				if ($_POST['tipop'] == 'urbano') {
@@ -519,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 				while ($row2 = mysql_fetch_row($res2)) {
 					$_POST['tasa'] = $row2[5];
 					$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-					$_POST['predial'] = number_format($_POST['predial'], 2);
+					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
 		}
@@ -984,29 +984,29 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dimpuesto2[]' value='" . ($valoringreso[1] + 0) . "'/>
 							<input type='hidden' name='dinteres2[]' value='" . ($intereses[1] + 0) . "'/>
 							<input type='hidden' name='ddescuentos[]' value='$tdescuentos'/>
-							<input type='hidden' name='davaluos[]' value='" . number_format($totalpagar, 2) . "'/>
+							<input type='hidden' name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "'/>
 							<input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
 							<input type='hidden' name='dias[]' value='$diasd'/>
 							<tr class='$varcol' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" $clihis $titvig>
 								<td>$r[0]</td>
 								<td>$r[1]</td>
-								<td style='text-align:right;'>$ " . number_format($predial, 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format($ipredial, 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format($descipred, 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($predial ?? 0), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($ipredial ?? 0), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($descipred ?? 0), 2) . "</td>
 								<td style='text-align:right;'>$ " . number_format(($ipredial - $descipred), 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format(($valoringreso[0] + 0), 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format(($intereses[0] + 0), 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format(($valoringreso[1] + 0), 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format(($intereses[1] + 0), 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format($tdescuentos, 2) . "</td>
-								<td style='text-align:right;'>$ " . number_format($totalpagar, 2) . "</td>
-								<td style='text-align:right;'>" . number_format($diasd, 0) . "</td>
+								<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[0] + 0)), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format(((float) ($intereses[0] + 0)), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[1] + 0)), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format(((float) ($intereses[1] + 0)), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($tdescuentos ?? 0), 2) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalpagar ?? 0), 2) . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($diasd ?? 0), 0) . "</td>
 								<td><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this,$xpm)' $chk></td>
 							</tr>";
 
 						$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
-						$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						$aux = $co;
 						$co = $co2;
 						$co2 = $aux;
@@ -1022,7 +1022,7 @@ date_default_timezone_set("America/Bogota");
 		<table class="inicio">
 			<tr>
 				<td class="saludo1">Total Liquidacion:</td>
-				<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
+				<td><input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida2'] ?? 0), 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
 				<td class="saludo1">Total Predial:</td>
 				<td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial'] ?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial'] ?>" size="9" readonly></td>
 				<td class="saludo1">Total Sobret Bomberil:</td>

@@ -110,7 +110,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {
@@ -217,15 +217,15 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC";
 					$resUsuariosCorte = mysqli_query($linkbd, $sqlUsuariosCorte);
-					$encontrados = mysqli_num_rows($resUsuariosCorte);
-					while ($rowUsuariosCorte = mysqli_fetch_row($resUsuariosCorte)) {
+					$encontrados = $resUsuariosCorte instanceof \mysqli_result ? mysqli_num_rows($resUsuariosCorte) : null;
+					while ($rowUsuariosCorte = $resUsuariosCorte instanceof \mysqli_result ? mysqli_fetch_row($resUsuariosCorte) : null) {
 						$sqlInformacionUsuario = "SELECT cod_usuario, id_barrio, id_estrato, id_ruta, codigo_ruta FROM srvclientes WHERE id = '$rowUsuariosCorte[0]'";
 						$resInformacionUsuario = mysqli_query($linkbd, $sqlInformacionUsuario);
-						$rowInformacionUsuario = mysqli_fetch_row($resInformacionUsuario);
+						$rowInformacionUsuario = $resInformacionUsuario instanceof \mysqli_result ? mysqli_fetch_row($resInformacionUsuario) : null;
 
 						$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]'";
 						$resVisualizarFactura = mysqli_query($linkbd, $sqlVisualizarFactura);
-						$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
+						$rowVisualizarFactura = $resVisualizarFactura instanceof \mysqli_result ? mysqli_fetch_row($resVisualizarFactura) : null;
 
 						$numeroFactura = $rowVisualizarFactura[0];
 						$codigoUsuario = $rowInformacionUsuario[0];
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 						$nombreBarrio = 'Barrio no encontrado';
 
 						$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowInformacionUsuario[1]";
-						$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+						$rowBarrio = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						if ($rowBarrio[0] != '') {
 							$nombreBarrio = $rowBarrio[0];
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowUsuariosCorte[0]'";
 						$resDireccion = mysqli_query($linkbd, $sqlDireccion);
-						$rowDireccion = mysqli_fetch_assoc($resDireccion);
+						$rowDireccion = $resDireccion instanceof \mysqli_result ? mysqli_fetch_assoc($resDireccion) : null;
 
 						$direccion = $rowDireccion['direccion'];
 
@@ -278,13 +278,13 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlServicios = "SELECT id, nombre FROM srvservicios ORDER BY id ASC";
 							$resServicios = mysqli_query($linkbd, $sqlServicios);
-							while ($rowServicios = mysqli_fetch_row($resServicios)) {
+							while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 								$sqlAsignacionServicio = "SELECT id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignacionServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$query = "SELECT descripcion FROM srvestratos WHERE id = $rowAsignacionServicio[0]";
 								$resp = mysqli_query($linkbd, $query);
-								$row = mysqli_fetch_row($resp);
+								$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 								if ($row[0] != '' && isset($row[0])) {
 									$resultado = $row[0];
@@ -296,14 +296,14 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]' AND id_servicio = '$rowServicios[0]'";
 								$resVisualizarFactura = mysqli_query($linkbd, $sqlVisualizarFactura);
-								$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
+								$rowVisualizarFactura = $resVisualizarFactura instanceof \mysqli_result ? mysqli_fetch_row($resVisualizarFactura) : null;
 
 								$servicio = $rowServicios[1];
 
 								$estado = 'No';
 
 								$sqlAsignacionServicio = "SELECT cargo_fijo FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignacionServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								if ($rowAsignacionServicio[0] == 'S') {
 									$estado = 'Si';
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
 								$estado = 'No';
 
 								$sqlAsignacionServicio = "SELECT consumo FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignacionServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								if ($rowAsignacionServicio[0] == 'S') {
 									$estado = 'Si';
@@ -327,7 +327,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sql = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 								if ($row[0] != '') {
 									$medidor = $row[0];
@@ -338,7 +338,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlLecturaAnt = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corteAnt AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resLecturaAnt = mysqli_query($linkbd, $sqlLecturaAnt);
-								$rowLecturaAnt = mysqli_fetch_row($resLecturaAnt);
+								$rowLecturaAnt = $resLecturaAnt instanceof \mysqli_result ? mysqli_fetch_row($resLecturaAnt) : null;
 
 								if ($rowLecturaAnt[0] != '') {
 									$lecturaAnt = $rowLecturaAnt[0];
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlLecturaAct = "SELECT lectura_medidor FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resLecturaAct = mysqli_query($linkbd, $sqlLecturaAct);
-								$rowLecturaAct = mysqli_fetch_row($resLecturaAct);
+								$rowLecturaAct = $resLecturaAct instanceof \mysqli_result ? mysqli_fetch_row($resLecturaAct) : null;
 
 								if ($rowLecturaAct[0] != '') {
 									$lecturaAct = $rowLecturaAct[0];
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlConsumo = "SELECT consumo FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resConsumo = mysqli_query($linkbd, $sqlConsumo);
-								$rowConsumo = mysqli_fetch_row($resConsumo);
+								$rowConsumo = $resConsumo instanceof \mysqli_result ? mysqli_fetch_row($resConsumo) : null;
 
 								if ($rowConsumo[0] != '') {
 									$consumo = $rowConsumo[0];
@@ -366,7 +366,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado FROM srvfacturas WHERE cliente = $rowUsuariosCorte[0] AND corte = $_POST[corte] AND id_servicio = $rowServicios[0]";
 								$resFacturas = mysqli_query($linkbd, $sqlFacturas);
-								$rowFacturas = mysqli_fetch_row($resFacturas);
+								$rowFacturas = $resFacturas instanceof \mysqli_result ? mysqli_fetch_row($resFacturas) : null;
 
 								$cf = 0;
 								$cb = 0;
@@ -389,44 +389,44 @@ date_default_timezone_set("America/Bogota");
 
 								if ($rowServicios[0] == 1) {
 									$cf = 0;
-									$cb = number_format($rowFacturas[1], 2, '.', '');
-									$cc = number_format($rowFacturas[2], 2, '.', '');
-									$cs = number_format($rowFacturas[3], 2, '.', '');
+									$cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+									$cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+									$cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
 									$sb_cf = 0;
-									$sb_cb = number_format($rowFacturas[5], 2, '.', '');
-									$sb_cc = number_format($rowFacturas[6], 2, '.', '');
+									$sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
+									$sb_cc = number_format((float) ($rowFacturas[6] ?? 0), 2, '.', '');
 									$sb_cs = 0;
 									$cb_cf = 0;
 									$cb_cb = 0;
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
-									$venta_m = number_format($rowFacturas[15], 2, '.', '');
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
-									$alumbrado = number_format($rowFacturas[17], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+									$venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
+									$alumbrado = number_format((float) ($rowFacturas[17] ?? 0), 2, '.', '');
 								}
 
 								if ($rowServicios[0] == 2) {
-									$cf = number_format($rowFacturas[0], 2, '.', '');
-									$cb = number_format($rowFacturas[1], 2, '.', '');
-									$cc = number_format($rowFacturas[2], 2, '.', '');
-									$cs = number_format($rowFacturas[3], 2, '.', '');
-									$sb_cf = number_format($rowFacturas[4], 2, '.', '');
-									$sb_cb = number_format($rowFacturas[5], 2, '.', '');
+									$cf = number_format((float) ($rowFacturas[0] ?? 0), 2, '.', '');
+									$cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+									$cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+									$cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
+									$sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
+									$sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
 									$sb_cc = 0;
 									$sb_cs = 0;
-									$cb_cf = number_format($rowFacturas[8], 2, '.', '');
+									$cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
 									$cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
-									$cb_cb = number_format($cb_cb, 2, '.', '');
+									$cb_cb = number_format((float) ($cb_cb ?? 0), 2, '.', '');
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
-									$venta_m = number_format($rowFacturas[15], 2, '.', '');
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+									$venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
 									$alumbrado = 0;
 								}
 
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlcomponentesTarifarios = "SELECT TBL, TRT, TDT, TFR FROM srvcomponentes_tarifarios_aseo";
 									$rescomponentesTarifarios = mysqli_query($linkbd, $sqlcomponentesTarifarios);
-									$rowcomponentesTarifarios = mysqli_fetch_row($rescomponentesTarifarios);
+									$rowcomponentesTarifarios = $rescomponentesTarifarios instanceof \mysqli_result ? mysqli_fetch_row($rescomponentesTarifarios) : null;
 
 									$TBL = $rowcomponentesTarifarios[0] / 100;
 									$TRT = $rowcomponentesTarifarios[1] / 100;
@@ -448,24 +448,24 @@ date_default_timezone_set("America/Bogota");
 									$cc = $valor * $TDT;
 									$cs = $valor * $TFR;
 
-									$cf = number_format($cf, 2, '.', '');
-									$cb = number_format($cb, 2, '.', '');
-									$cc = number_format($cc, 2, '.', '');
-									$cs = number_format($cs, 2, '.', '');
+									$cf = number_format((float) ($cf ?? 0), 2, '.', '');
+									$cb = number_format((float) ($cb ?? 0), 2, '.', '');
+									$cc = number_format((float) ($cc ?? 0), 2, '.', '');
+									$cs = number_format((float) ($cs ?? 0), 2, '.', '');
 
-									$sb_cf = number_format($rowFacturas[4], 2, '.', '');
+									$sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
 									$sb_cb = 0;
 									$sb_cc = 0;
 									$sb_cs = 0;
-									$cb_cf = number_format($rowFacturas[8], 2, '.', '');
+									$cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
 									$cb_cb = 0;
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
 									$venta_m = 0;
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
 									$alumbrado = 0;
 								}
 
@@ -576,7 +576,7 @@ date_default_timezone_set("America/Bogota");
 							$total = ($total / 100);
 							$total = ceil($total);
 							$total = $total * 100;
-							$total = number_format($total, 2, '.', '');
+							$total = number_format((float) ($total ?? 0), 2, '.', '');
 
 							echo "
 									<input type='hidden' name='total[]' value='$total'>

@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarOption' value='$row[0]' SELECTED>$row[0]:  $row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {
@@ -165,31 +165,31 @@ date_default_timezone_set("America/Bogota");
 
 					$queryPeriodo = "SELECT id_cliente, numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corte AND estado_pago = 'P' ORDER BY numero_facturacion ASC";
 					$respPeriodo = mysqli_query($linkbd, $queryPeriodo);
-					while ($rowPeriodo = mysqli_fetch_row($respPeriodo)) {
+					while ($rowPeriodo = $respPeriodo instanceof \mysqli_result ? mysqli_fetch_row($respPeriodo) : null) {
 
 						$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowPeriodo[0] AND estado_pago = 'P' AND id_corte < $corte ORDER BY id DESC LIMIT 1";
 						$resUltPago = mysqli_query($linkbd, $sqlUltPago);
-						$rowUltPago = mysqli_fetch_row($resUltPago);
+						$rowUltPago = $resUltPago instanceof \mysqli_result ? mysqli_fetch_row($resUltPago) : null;
 
 						if ($rowUltPago[0] <> "") {
 
 							$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowPeriodo[0] AND (estado_pago = 'V' OR estado_pago = 'S') AND id > $rowUltPago[0] AND id_corte <= $corte";
 							$resMora = mysqli_query($linkbd, $sqlMora);
-							$mesesVencidos = mysqli_num_rows($resMora);
+							$mesesVencidos = $resMora instanceof \mysqli_result ? mysqli_num_rows($resMora) : null;
 						} else {
 							$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowPeriodo[0] AND (estado_pago = 'V' OR estado_pago = 'S') ";
 							$resMora = mysqli_query($linkbd, $sqlMora);
-							$mesesVencidos = mysqli_num_rows($resMora);
+							$mesesVencidos = $resMora instanceof \mysqli_result ? mysqli_num_rows($resMora) : null;
 						}
 
 						if ($mesesVencidos >= 1) {
 
 							$queryCliente = "SELECT id_tercero, cod_usuario FROM srvclientes WHERE id = $rowPeriodo[0]";
-							$rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $queryCliente));
+							$rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $queryCliente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 							$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = $rowCliente[0]";
 							$resTercero = mysqli_query($linkbd, $sqlTercero);
-							$rowTercero = mysqli_fetch_assoc($resTercero);
+							$rowTercero = $resTercero instanceof \mysqli_result ? mysqli_fetch_assoc($resTercero) : null;
 
 							if ($rowTercero['razonsocial'] == '') {
 								$nombre = $rowTercero['nombre1'] . ' ' . $rowTercero['nombre2'] . ' ' . $rowTercero['apellido1'] . ' ' . $rowTercero['apellido2'];
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 							$documento = $rowTercero['cedulanit'];
 
 							$queryRecaudo = "SELECT valor_pago FROM srv_recaudo_factura WHERE numero_factura = $rowPeriodo[1]";
-							$rowRecaudo = mysqli_fetch_row(mysqli_query($linkbd, $queryRecaudo));
+							$rowRecaudo = ($legacyQueryResult = mysqli_query($linkbd, $queryRecaudo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 							echo "
 										<input type='hidden' name='codUsuario[]' value='$rowCliente[1]'>

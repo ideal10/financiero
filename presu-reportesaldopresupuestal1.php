@@ -612,15 +612,15 @@ date_default_timezone_set("America/Bogota");
 				}
 				$pptodef = $_POST['pid'][$x] + $_POST['adc'][$x] - $_POST['red'][$x] + $_POST['cred'][$x] - $_POST['contra'][$x];
 				$_POST['ppto'][] = $pptodef;
-				echo "<td>" . number_format($pptodef, 2, ",", ".") . "</td>";
+				echo "<td>" . number_format((float) ($pptodef ?? 0), 2, ",", ".") . "</td>";
 
 				//-------------------------------------------------------------------------------------------
 				if ($var1[$x] == $c8[$cont8]) {
 					// echo "
 					// <td>".number_format($var13[$cont7],2,",",".")."</td>
 					// <td>".number_format($var14[$cont7],2,",",".")."</td>";
-					echo "<td>" . number_format($var18[$cont8], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($var19[$cont8], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var18[$cont8] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var19[$cont8] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['cdpd'][] = $var18[$cont8];
 					$_POST['cdpc'][] = $var19[$cont8];
 					//$s11=$var13[$cont7]; 
@@ -639,8 +639,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($row[0],2,",",".")."</td>
 					// <td>".number_format($row[1],2,",",".")."</td>";
-					echo "<td>" . number_format($row[0], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($row[1], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[1] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['cdpd'][] = $row[0];
 					$_POST['cdpc'][] = $row[1];
 					//$s11=$row[0];
@@ -651,8 +651,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($var13[$cont7],2,",",".")."</td>
 					// <td>".number_format($var14[$cont7],2,",",".")."</td>";
-					echo "<td>" . number_format($var20[$cont10], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($var21[$cont10], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var20[$cont10] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var21[$cont10] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['rpd'][] = $var20[$cont10];
 					$_POST['rpc'][] = $var21[$cont10];
 					//$s11=$var13[$cont7]; 
@@ -671,8 +671,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($row[0],2,",",".")."</td>
 					// <td>".number_format($row[1],2,",",".")."</td>";
-					echo "<td>" . number_format($row[0], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($row[1], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[1] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['rpd'][] = $row[0];
 					$_POST['rpc'][] = $row[1];
 					//$s11=$row[0];
@@ -683,8 +683,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($var13[$cont7],2,",",".")."</td>
 					// <td>".number_format($var14[$cont7],2,",",".")."</td>";
-					echo "<td>" . number_format($var22[$cont11], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($var23[$cont11], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var22[$cont11] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var23[$cont11] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['cxpd'][] = $var22[$cont11];
 					$_POST['cxpc'][] = $var23[$cont11];
 					//$s11=$var13[$cont7]; 
@@ -703,8 +703,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($row[0],2,",",".")."</td>
 					// <td>".number_format($row[1],2,",",".")."</td>";
-					echo "<td>" . number_format($row[0], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($row[1], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[1] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['cxpd'][] = $row[0];
 					$_POST['cxpc'][] = $row[1];
 					//$s11=$row[0];
@@ -715,8 +715,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($var13[$cont7],2,",",".")."</td>
 					// <td>".number_format($var14[$cont7],2,",",".")."</td>";
-					echo "<td>" . number_format($var24[$cont12], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($var25[$cont12], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var24[$cont12] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($var25[$cont12] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['egd'][] = $var24[$cont12];
 					$_POST['egc'][] = $var25[$cont12];
 					//$s11=$var13[$cont7]; 
@@ -735,8 +735,8 @@ date_default_timezone_set("America/Bogota");
 					// echo "
 					// <td>".number_format($row[0],2,",",".")."</td>
 					// <td>".number_format($row[1],2,",",".")."</td>";
-					echo "<td>" . number_format($row[0], 2, ",", ".") . "</td>";
-					echo "<td>" . number_format($row[1], 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[0] ?? 0), 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($row[1] ?? 0), 2, ",", ".") . "</td>";
 					$_POST['egd'][] = $row[0];
 					$_POST['egc'][] = $row[1];
 					//$s11=$row[0];
@@ -754,7 +754,7 @@ date_default_timezone_set("America/Bogota");
 				$porcentaje = (($s2 + $s4 + $s6 + $s8 + $s10 + $s12) * 100) / ($s1 + $s3 + $s5 + $s7 + $s9 + $s11);
 				$porcentaje = (int)$porcentaje;
 				echo "
-				<td>" . number_format($sal, 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($sal ?? 0), 2, ",", ".") . "</td>";
 				echo "</tr>";
 				$aux = $iter;
 				$iter = $iter2;

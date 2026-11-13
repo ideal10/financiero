@@ -13,7 +13,7 @@
 			case 'id_inicial':{
 				$sql = "SELECT MAX(id_aprob) FROM humnomina_aprobado";
 				$res = mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$id_aprobado = (INT)$row[0] + 1;
 				$out['inicialaprobado'] = $id_aprobado;
 			}break;
@@ -21,23 +21,23 @@
 				$datosnomina = [];
 				$sql = "SELECT T1.id_nom, T2.cdp, T2.rp, T2.vigencia FROM humnomina AS T1 INNER JOIN hum_nom_cdp_rp AS T2 ON T2.nomina = T1.id_nom WHERE T1.estado = 'S' AND T2.estado = 'S' ORDER BY T1.id_nom DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$sqldes = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T2.codigo = T1.prenomina WHERE T2.num_liq = '$row[0]'";
 					$resdes = mysqli_query($linkbd,$sqldes);
-					$rowdes = mysqli_fetch_row($resdes);
+					$rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null;
 					if($row[2] != 0){
 						$sqlrp = "SELECT detalle,valor FROM ccpetrp WHERE vigencia = '$row[3]' AND consvigencia = '$row[2]' AND idcdp = '$row[1]'";
 						$resrp = mysqli_query($linkbd,$sqlrp);
-						$rowrp = mysqli_fetch_row($resrp);
+						$rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null;
 						$desrp = $rowrp[0];
 						$valrp = $rowrp[1];
 						$sqlcdp = "SELECT valor FROM ccpetcdp WHERE vigencia = '$row[3]' AND consvigencia = '$row[1]'";
 						$rescdp = mysqli_query($linkbd,$sqlcdp);
-						$rowcdp = mysqli_fetch_row($rescdp);
+						$rowcdp = $rescdp instanceof \mysqli_result ? mysqli_fetch_row($rescdp) : null;
 						$valcdp = $rowcdp[0];
 						$sqlnom = "SELECT SUM(valor) FROM humnom_presupuestal WHERE id_nom = '$row[0]'";
 						$resnom = mysqli_query($linkbd,$sqlnom);
-						$rownom = mysqli_fetch_row($resnom);
+						$rownom = $resnom instanceof \mysqli_result ? mysqli_fetch_row($resnom) : null;
 						$valnom = $rownom[0];
 					}else{
 						$desrp = 'No posee un RP asignado';
@@ -66,7 +66,7 @@
 				$fechamax = "$fecha[3]$fecha[2]$fecha[1]";
 				$sqlblfecha = "SELECT fecha FROM humnomina_aprobado WHERE tipo_mov = '201' AND estado = 'S' ORDER BY id_aprob DESC LIMIT 1";
 				$resblfecha = mysqli_query($linkbd,$sqlblfecha);
-				$rowblfecha = mysqli_fetch_row($resblfecha);
+				$rowblfecha = $resblfecha instanceof \mysqli_result ? mysqli_fetch_row($resblfecha) : null;
 				$fechamin = date('Ymd',strtotime($rowblfecha[0]));
 				if ((int)$fechamax >= (int)$fechamin){
 					$bloq = bloqueos($_SESSION['cedulausu'],$fechaf);
@@ -81,7 +81,7 @@
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$sqlnom = "SELECT mes, vigencia FROM humnomina WHERE id_nom ='".$_POST['idliq']."'";
 				$resnom = mysqli_query($linkbd,$sqlnom);
-				$rownom = mysqli_fetch_row($resnom);
+				$rownom = $resnom instanceof \mysqli_result ? mysqli_fetch_row($resnom) : null;
 				$vigenomina = $rownom[1];
 				$mesnnomina = $rownom[0];
 				$meslnomina = mesletras($mesnnomina);
@@ -103,7 +103,7 @@
 					mysqli_query($linkbd,$sqlr);
 					$sqlr="SELECT cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia =  (SELECT MAX(vigencia) FROM admfiscales)";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row = mysqli_fetch_row($resp))
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 					{
 						$cajacomp = $row[0];
 						$icbf = $row[1];
@@ -113,7 +113,7 @@
 					}
 					$sqlr="SELECT cajacompensacion, icbf, sena, iti, esap, arp, salud_empleador, salud_empleado, pension_empleador, pension_empleado FROM humparametrosliquida";
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row = mysqli_fetch_row($resp)){
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 						$pcajacomp = $row[0];
 						$picbf = $row[1];
 						$psena = $row[2];
@@ -143,7 +143,7 @@
 					$listatipo[] = [];
 					$sqlr="SELECT cedulanit, SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(otrasdeduc), SUM(arp), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap), tipofondopension, prima_navi, cc, tipopago, SUM(retefte), idfuncionario FROM humnomina_det WHERE id_nom = '$id' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row = mysqli_fetch_row($resp)){
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 						$ccosto = $row[18];
 						$empleado = buscatercero($row[0]);
 						//tipo de pago (Salarios, Subsidios, primas .....)
@@ -276,14 +276,14 @@
 						ON T1.id = T2.id 
 						WHERE T1.id_nom='$id' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T1.tipopago='".$row[19]."' AND T2.T2.idfuncionario='$row[21]'";
 							$respd1=mysqli_query($linkbd,$sqlrd1);
-							while ($rowd1=mysqli_fetch_row($respd1)){
+							while ($rowd1=$respd1 instanceof \mysqli_result ? mysqli_fetch_row($respd1) : null){
 								//debito
 								$ctaconcepto = $ctacont = '';
 								$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $fechaf, '0', '',  $id, $row[19]);
 								$nresul = buscacuenta($ctacont);
 								$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 								$resdes = mysqli_query($linkbd,$sqlrdes);
-								$rowdes = mysqli_fetch_row($resdes);
+								$rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null;
 								$nomceunta = ucwords(strtolower($rowdes[0]));
 								$listacuentas[] = $ctacont;
 								$listanombrecuentas[] = $nresul;
@@ -302,7 +302,7 @@
 								ON T1.codigo = T2.codigo
 								WHERE T1.codigo = '$rowd1[1]' AND T2.credito = 'S' AND fechainicial = (SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='$fechaf')";
 								$respcu = mysqli_query($linkbd,$sqlrcu);
-								while ($rowcu = mysqli_fetch_row($respcu)){
+								while ($rowcu = $respcu instanceof \mysqli_result ? mysqli_fetch_row($respcu) : null){
 									$ctaconcepto = $rowcu[2];
 									$docbenefi = $rowcu[1];
 									$nomdescu = ucwords(strtolower($rowcu[0]));
@@ -581,14 +581,14 @@
 							$ctaconcepto = $ctacont = '';
 							$sqlrd1 = "SELECT valorretencion, tiporetencion FROM hum_retencionesfun WHERE id_nom = '$id' AND docfuncionario = '$row[0]'";
 							$respd1 = mysqli_query($linkbd,$sqlrd1);
-							while ($rowd1=mysqli_fetch_row($respd1)){
+							while ($rowd1=$respd1 instanceof \mysqli_result ? mysqli_fetch_row($respd1) : null){
 								$sqlcodi = "SELECT T2.conceptoingreso, T1.nombre FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.id = T2.codigo AND T1.id = '$rowd1[1]'";
 								$rescodi = mysqli_query($linkbd,$sqlcodi);
-								$rowcodi = mysqli_fetch_row($rescodi);
+								$rowcodi = $rescodi instanceof \mysqli_result ? mysqli_fetch_row($rescodi) : null;
 								$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'RI' AND cc = '$row[18]' AND tipocuenta = 'N' AND codigo = '$rowcodi[0]' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo = '4' AND tipo = 'RI' AND cc = '$row[18]' AND tipocuenta = 'N' AND codigo = '$rowcodi[0]')  ORDER BY credito";
 								
 								$respcu = mysqli_query($linkbd,$sqlrcu);
-								while ($rowcu =mysqli_fetch_row($respcu)){
+								while ($rowcu =$respcu instanceof \mysqli_result ? mysqli_fetch_row($respcu) : null){
 									$ctaconcepto = $rowcu[0];
 								}
 								//Cuenta debito otras deducciones
@@ -633,37 +633,37 @@
 				//tabla aprobación nomina
 				$sqlmm = "SELECT MIN(id_aprob), MAX(id_aprob) FROM humnomina_aprobado";
 				$resmm = mysqli_query($linkbd,$sqlmm);
-				$rowmm = mysqli_fetch_row($resmm);
+				$rowmm = $resmm instanceof \mysqli_result ? mysqli_fetch_row($resmm) : null;
 				$apmin = $rowmm[0];
 				$apmax = $rowmm[1];
 				//tabla aprobación nomina
 				$sql = "SELECT * FROM humnomina_aprobado WHERE id_aprob = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[2],$fecha);
 				$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
 				$vigencia = $row[10];
 				//tabla rp
 				$sqlrp = "SELECT detalle, idcdp, valor  FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$row[3]'";
 				$resrp = mysqli_query($linkbd,$sqlrp);
-				$rowrp = mysqli_fetch_row($resrp);
+				$rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null;
 				$desrp = $rowrp[0];
 				$idcdp = $rowrp[1];
 				$valorrp = $rowrp[2];
 				//tablas de union novedades y nomina
 				$sqldes = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T2.codigo = T1.prenomina WHERE T2.num_liq = '$row[1]'";
 				$resdes = mysqli_query($linkbd,$sqldes);
-				$rowdes = mysqli_fetch_row($resdes);
+				$rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null;
 				$desnomi = $rowdes[0];
 				//total nomina
 				$sqlnom = "SELECT SUM(valor) FROM humnom_presupuestal WHERE id_nom = '$row[1]'";
 				$resnom = mysqli_query($linkbd,$sqlnom);
-				$rownom = mysqli_fetch_row($resnom);
+				$rownom = $resnom instanceof \mysqli_result ? mysqli_fetch_row($resnom) : null;
 				$valnom = $rownom[0];
 				//total cdp
 				$sqlcdp = "SELECT valor FROM ccpetcdp WHERE vigencia = '$vigencia' AND consvigencia = '$row[7]'";
 				$rescdp = mysqli_query($linkbd,$sqlcdp);
-				$rowcdp = mysqli_fetch_row($rescdp);
+				$rowcdp = $rescdp instanceof \mysqli_result ? mysqli_fetch_row($rescdp) : null;
 				$valcdp = $rowcdp[0];
 
 				//cargar datos
@@ -696,22 +696,22 @@
 				$fechafin = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$sql = "SELECT * FROM humnomina_aprobado WHERE fecha BETWEEN '$fechaini' AND '$fechafin' ORDER BY id_aprob DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					$vigencia = date('Y',strtotime($row[2]));
 					//tablas de union novedades y nomina
 					$sqldes = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T2.codigo = T1.prenomina WHERE T2.num_liq = '$row[1]'";
 					$resdes = mysqli_query($linkbd,$sqldes);
-					$rowdes = mysqli_fetch_row($resdes);
+					$rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null;
 					$desnomi = $rowdes[0];
 					//tablas de valor RP
 					$sqlrp = "SELECT idcdp, valor FROM ccpetrp WHERE consvigencia = '$row[3]' AND vigencia = '$vigencia'";
 					$resrp = mysqli_query($linkbd,$sqlrp);
-					$rowrp = mysqli_fetch_row($resrp);
+					$rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null;
 					//verifica si tiene egresos la nomina
 					$sqlreg = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden = '$row[1]' AND estado='S'";
 					$respeg = mysqli_query($linkbd,$sqlreg);
-					$numegr = mysqli_num_rows($respeg);
+					$numegr = $respeg instanceof \mysqli_result ? mysqli_num_rows($respeg) : null;
 					if ($numegr == 0 ){ 
 						if($band1 == 0){
 							$fundes = $row[0];

@@ -276,13 +276,13 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<input type='hidden' name='cheques[]' value='$row2[10]'>$row2[10]
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='valoresb[]' value='$row2[5]'>" . number_format($row2[5], 2) . "
+		<input type='hidden' name='valoresb[]' value='$row2[5]'>" . number_format((float) ($row2[5] ?? 0), 2) . "
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='valores[]' value='$row2[7]'>" . number_format($row2[7], 2) . "
+		<input type='hidden' name='valores[]' value='$row2[7]'>" . number_format((float) ($row2[7] ?? 0), 2) . "
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='retenciones[]' value='$row2[6]'>" . number_format($row2[6], 2) . "
+		<input type='hidden' name='retenciones[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0), 2) . "
 	  </td>
 	  <td >
 		<input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "

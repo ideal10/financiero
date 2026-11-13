@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
 				$con2 = $con + $_POST['numpos'];
 				echo " 
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 					ON T2.bpim = T3.codigo 
 					WHERE T3.id = '" . $_POST['idproyecto'] . "' AND T2.programatico = '" . $_POST['idprogramatico'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
 				$con2 = $con + $_POST['numpos'];
 				echo " 

@@ -183,7 +183,7 @@ $pdf->MultiCell(40,6,"Valor de Pago:","LR",'L',true,0,'','',true,0,false,true,0,
 
 $pdf->SetFont('Helvetica','',9);
 $pdf->SetFillColor(255,255,255);
-$pdf->MultiCell(150,6,"$ " . number_format($dataAnticipo['total_abono'], 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+$pdf->MultiCell(150,6,"$ " . number_format((float) ($dataAnticipo['total_abono'] ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 
 $pdf->ln();

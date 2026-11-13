@@ -14,10 +14,10 @@
 		$fields = ['Fecha Adquisición O Baja', 'Concepto', 'Codigo Contable', 'Detalle', 'Valor'];
 		fputcsv($f, $fields, $delimiter,"\t\n\r", escape: '\\');
 		
-		while($row=mysqli_fetch_row($res)){
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 			$rest = substr($row[1],0,-4);
 			$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
-			$rowDebito = mysqli_fetch_row(mysqli_query($linkbd, $sqlDebito));
+			$rowDebito = ($legacyQueryResult = mysqli_query($linkbd, $sqlDebito)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			
 			$detalle = $row[2];
 			$detalle = trim($detalle, ",;\t\n\r\x0B\0");

@@ -51,7 +51,7 @@
 		}
 		public function selectEntidades(){
 			$sql = "SELECT id, entidad, base, usuario FROM infogeneral ORDER BY id ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function modulo1Inicio(){
@@ -68,12 +68,12 @@
 		}
 		public function selectModulo1(){
 			$sql = "SELECT id_modulo, nombre, libre FROM modulos ORDER BY id_modulo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function selectModulo2(){
 			$sql = "SELECT id_modulo, nombre, libre FROM modulos ORDER BY id_modulo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function getModuleDetails() {
@@ -85,7 +85,7 @@
 		}
 		public function selectModulosDet($id_modulo) {
 			$sql = "SELECT id_item, id_detalle, id_modulo, nombre FROM modulos_det WHERE id_modulo = '$id_modulo' ORDER BY id_detalle ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function getOpciones() {
@@ -98,7 +98,7 @@
 		}
 		public function selectOpciones($id_modulo, $niv_opcion) {
 			$sql = "SELECT id_opcion, nom_opcion, ruta_opcion, orden, comando FROM opciones WHERE modulo = '$id_modulo' AND niv_opcion = '$niv_opcion' ORDER BY orden ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function updateOption() {
