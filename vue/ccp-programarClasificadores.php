@@ -26,7 +26,7 @@ if($action=='buscarCuenta'){
     $res=mysqli_query($linkbd,$sql);
     $cuentas = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($cuentas, $row);
     }
@@ -35,7 +35,7 @@ if($action=='buscarCuenta'){
     $res_C = mysqli_query($linkbd,$sql_C);
     $clasificadores = [];
 
-    while($row_C=mysqli_fetch_row($res_C))
+    while($row_C=$res_C instanceof \mysqli_result ? mysqli_fetch_row($res_C) : null)
     {
         array_push($clasificadores, $row_C);
     }
@@ -49,7 +49,7 @@ if($action=='buscarClasificadores'){
     $cuenta=$_GET['cuentaC'];
     $sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
     $res=mysqli_query($linkbd,$sql);
-    $row=mysqli_fetch_row($res);
+    $row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     $flag = false;
     $clasificadores_separados = explode(",", $row[0]);
     $nomClasi = [];
@@ -60,7 +60,7 @@ if($action=='buscarClasificadores'){
         if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
-        $row_c = mysqli_fetch_row($res_c);
+        $row_c = $res_c instanceof \mysqli_result ? mysqli_fetch_row($res_c) : null;
         if(!empty($row_c)){$nomClasi[] = $row_c[0];}
     }
     $cadena = implode(" - ", $nomClasi);
@@ -72,11 +72,11 @@ if($codigo != ""){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
     $nomClasi = [];
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_cP = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$row[1]'";
         $res_cP = mysqli_query($linkbd,$sql_cP);
-        $row_cP = mysqli_fetch_row($res_cP);
+        $row_cP = $res_cP instanceof \mysqli_result ? mysqli_fetch_row($res_cP) : null;
         $flag = false;
         $clasificadores_separados = explode(",", $row_cP[0]);
 
@@ -88,7 +88,7 @@ if($codigo != ""){
             if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
             $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
             $res_c = mysqli_query($linkbd, $sql_c);
-            $row_c = mysqli_fetch_row($res_c);
+            $row_c = $res_c instanceof \mysqli_result ? mysqli_fetch_row($res_c) : null;
             if(!empty($row_c)){$nomClasi_concat[] = $row_c[0];}
         }
         $cadena = implode(" - ", $nomClasi_concat);
@@ -131,7 +131,7 @@ if($action=='buscarNombreClasificadores'){
         if($clasificadores_separados[$i]== 5)array_push($nomClasi,"Clasificador superavit");
         $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
         $res_c = mysqli_query($linkbd, $sql_c);
-        $row_c = mysqli_fetch_row($res_c);
+        $row_c = $res_c instanceof \mysqli_result ? mysqli_fetch_row($res_c) : null;
         $nomClasi[] = $row_c[0];
 
     }
@@ -145,7 +145,7 @@ if($action=='list_clasi'){
     $res = mysqli_query($linkbd, $sql);
     $list_clasi = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($list_clasi, $row);
     }
@@ -160,7 +160,7 @@ if($action == "traeDatosCodigo"){
     $res=mysqli_query($linkbd,$sql);
     $codes = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codes, $row);
     }
@@ -174,7 +174,7 @@ if($action == "traeDatosCodigoPadre"){
     $res=mysqli_query($linkbd,$sql);
     $codespadre = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codespadre, $row);
     }
@@ -187,7 +187,7 @@ if($action == "buscarClasificador"){
     $sql="SELECT clasificadores, cuenta FROM ccpetprogramarclasificadores ";
     $res=mysqli_query($linkbd,$sql);
     $cadena = [];
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $flag = false;
         $clasificadores_separados = explode(",", $row[0]);
@@ -199,7 +199,7 @@ if($action == "buscarClasificador"){
             if($clasificadores_separados[$i]== 5)$nomClasi_concat[] ="Clasificador superavit";
             $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
             $res_c = mysqli_query($linkbd, $sql_c);
-            $row_c = mysqli_fetch_row($res_c);
+            $row_c = $res_c instanceof \mysqli_result ? mysqli_fetch_row($res_c) : null;
             if(!empty($row_c)){$nomClasi[] = $row_c[0];}
         }
         $cadena[$row[1]] = implode(" - ", $nomClasi);

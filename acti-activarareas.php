@@ -96,10 +96,10 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_v7();
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE admareas SET estado='S' WHERE id_cc='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE admareas SET estado='N' WHERE id_cc='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -149,13 +149,13 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select * from admareas " . $crit1 . $crit2 . " order by id_cc";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			echo "<table class='inicio' align='center' width='80%'><tr><td colspan='7' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='5'>Ubicaciones Encontrados: $ntr</td></tr><tr><td width='5%' class='titulos2'>Codigo</td><td class='titulos2'>Nombre</td><td class='titulos2' colspan='2' style='width:6%;'>Estado</td></tr>";
 			//echo "nr:".$nr;
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[2] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

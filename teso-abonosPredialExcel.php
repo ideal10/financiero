@@ -31,7 +31,7 @@
             cierre,recibo,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,tipomovimiento
             FROM tesoabono WHERE estado = 'S' ORDER BY id_abono DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count(is_array($arrData ?? null) ? $arrData : []);
             if($total>0){
                 for ($i=0; $i < $total ; $i++) {

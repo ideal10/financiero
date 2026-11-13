@@ -496,8 +496,8 @@ date_default_timezone_set("America/Bogota");
   								<td>" . substr($nt, 0, 50) . "<input type='hidden' name='dterceros[]' value='$nt'></td>
   								<td>" . substr($row[15], 0, 50) . "</td>
   								<td>$row[16]</td>
-  								<td style='text-align:right;'>" . number_format($row[17], 2) . " <input type='hidden' name='debitos[]' value='$row[17]'></td>
-  								<td style='text-align:right;'>" . number_format($row[18], 2) . " <input type='hidden' name='creditos[]' value='$row[18]'></td>
+  								<td style='text-align:right;'>" . number_format((float) ($row[17] ?? 0), 2) . " <input type='hidden' name='debitos[]' value='$row[17]'></td>
+  								<td style='text-align:right;'>" . number_format((float) ($row[18] ?? 0), 2) . " <input type='hidden' name='creditos[]' value='$row[18]'></td>
  								<td><input type='hidden' name='detalles[]' value='$row[10]'><input type='checkbox' name='conciliados[]' value='$row[10]' $chk onClick='marcar($row[10],$i);' class='defaultcheckbox'> ";
 						if ($chk != '') {
 							echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon";
@@ -519,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 						//}
 					}
 				}
-				echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format($sumad, 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format($sumac, 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
+				echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format((float) ($sumad ?? 0), 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format((float) ($sumac ?? 0), 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
 				echo "</table>";
 				echo "<script> sumarconc();</script>";
 			}

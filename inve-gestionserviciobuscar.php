@@ -217,7 +217,7 @@ date_default_timezone_set("America/Bogota");
 						<td>" . strtoupper($row[0]) . "</td>
 						<td>" . strtoupper($row[1]) . "</td>
 						<td>" . strtoupper($row[9]) . "</td>
-						<td> $ " . number_format($row[4], 2, ',', '.') . "</td>
+						<td> $ " . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>
 						<td>" . strtoupper($row[7]) . "</td>
 						<td>" . strtoupper($row[11]) . "</td>
 						<td><a href='inve-gestionservicioeditar.php?id=$row[0]'>

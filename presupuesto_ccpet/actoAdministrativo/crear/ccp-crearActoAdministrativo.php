@@ -27,7 +27,7 @@
 
        $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia' AND estado != 'N'";
        $resValidacion = mysqli_query($linkbd, $sqlValidacion);
-       $valida = mysqli_num_rows($resValidacion);
+       $valida = $resValidacion instanceof \mysqli_result ? mysqli_num_rows($resValidacion) : null;
 
         if ($valida == 0) {
             $out['validaCod'] = false;

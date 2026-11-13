@@ -218,7 +218,7 @@ titlepag();
 			$_POST['id_cliente'] = $_GET['id'];
 
 			$sqlCliente = "SELECT id, cod_catastral, id_tercero, fecha_creacion, id_estrato, id_barrio, id_ruta, codigo_ruta, id_zona, id_lado, cod_usuario FROM srvclientes WHERE id = '$_POST[id_cliente]'";
-			$rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $sqlCliente));
+			$rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$_POST['codUsuario'] = $rowCliente[10];
 			$_POST['cod_usuario_act'] = $rowCliente[10];
@@ -255,10 +255,10 @@ titlepag();
 			$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' ORDER BY id ASC";
 			$resServicios = mysqli_query($linkbd, $sqlServicios);
 
-			while ($rowServicios = mysqli_fetch_row($resServicios)) {
+			while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 				$sqlAsignacion = "SELECT cargo_fijo, consumo, id_medidor, tarifa_medidor, id_servicio, aforo, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
 				$resAsignacion = mysqli_query($linkbd, $sqlAsignacion);
-				$rowAsignacion = mysqli_fetch_row($resAsignacion);
+				$rowAsignacion = $resAsignacion instanceof \mysqli_result ? mysqli_fetch_row($resAsignacion) : null;
 
 				if ($rowAsignacion[0] == 'S') {
 					$_POST['cargoFijo'][$x] = $rowAsignacion[0];
@@ -298,7 +298,7 @@ titlepag();
 
 				$sqlEstratos = "SELECT nombre_clase FROM srv_clases WHERE id_clase = '" . $_POST['id_estrato2'][$x] . "' ";
 				$resEstratos = mysqli_query($linkbd, $sqlEstratos);
-				$rowEstratos = mysqli_fetch_row($resEstratos);
+				$rowEstratos = $resEstratos instanceof \mysqli_result ? mysqli_fetch_row($resEstratos) : null;
 
 				if ($rowEstratos[0] != '') {
 					$_POST['estrato2'][$x] = $rowEstratos[0];
@@ -345,10 +345,10 @@ titlepag();
 			$sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
 			$resServicios = mysqli_query($linkbd, $sqlServicios);
 
-			while ($rowServicios = mysqli_fetch_row($resServicios)) {
+			while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 				$sqlCorteAct = "SELECT lectura_medidor, consumo FROM srvlectura WHERE corte = $corteActual AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
 				$resCorteAct = mysqli_query($linkbd, $sqlCorteAct);
-				$rowCorteAct = mysqli_fetch_row($resCorteAct);
+				$rowCorteAct = $resCorteAct instanceof \mysqli_result ? mysqli_fetch_row($resCorteAct) : null;
 
 				if ($rowCorteAct[0] != '') {
 					$_POST['lecturaAct'][$x] = $rowCorteAct[0];
@@ -365,7 +365,7 @@ titlepag();
 
 				$sqlCorteAnt = "SELECT lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente = '$_POST[id_cliente]' AND id_servicio = '$rowServicios[0]'";
 				$resCorteAnt = mysqli_query($linkbd, $sqlCorteAnt);
-				$rowCorteAnt = mysqli_fetch_row($resCorteAnt);
+				$rowCorteAnt = $resCorteAnt instanceof \mysqli_result ? mysqli_fetch_row($resCorteAnt) : null;
 
 				if ($rowCorteAnt[0] != '') {
 					$_POST['lecturaAnt'][$x] = $rowCorteAnt[0];
@@ -550,7 +550,7 @@ titlepag();
 			} else {
 				$query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$_POST[codUsuario]'";
 				$resp = mysqli_query($linkbd, $query);
-				$row = mysqli_num_rows($resp);
+				$row = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 				if ($row == 0) {
 					$sqlCliente = "UPDATE srvclientes SET cod_catastral = '$_POST[codCastastral]', id_tercero = '$_POST[id_tercero]', id_estrato = '$_POST[id_estrato]', id_barrio = '$_POST[id_barrio]', id_ruta = '$_POST[id_ruta]', codigo_ruta = '$_POST[codigoRuta]', id_zona = '$_POST[id_zona]', id_lado = '$_POST[id_lado]', cod_usuario = '$_POST[codUsuario]' WHERE id = '$_POST[id_cliente]'";

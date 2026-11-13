@@ -116,7 +116,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[3] == $_POST['tipocomprobante']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED> $row[1]</option>";
@@ -185,11 +185,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$total_credito_det = 0;
 				$total_debito_cab = 0;
 				$total_credito_cab = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
 
 					$res2 = mysqli_query($linkbd, $sqlr1);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 					$sqlr3 = "SELECT SUM(det.valdebito),
 								SUM(det.valcredito)
@@ -198,7 +198,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 								AND det.numerotipo='$row[1]'";
 					//echo $sqlr3.' ---<br>';
 					$res3 = mysqli_query($linkbd, $sqlr3);
-					$row3 = mysqli_fetch_row($res3);
+					$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 
 					if (($row[4] != $row3[0] || $row[5] != $row3[1]) && $row3[1] != null) {
 						$enRojo = "";
@@ -262,10 +262,10 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 									<td style='width: 3%;' align='center'>$row[1]</td>
 									<td style='width: 6%;' align='center'>$row[2]</td>
 									<td >$row[3]</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row[4], 2) . "</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row[5], 2) . "</td>
-									<td style='width: 10%;$enRojo' align='right'>$" . number_format($row3[0], 2) . "</td>
-									<td style='width: 10%;$enRojo' align='right'>$" . number_format($row3[1], 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td style='width: 10%;$enRojo' align='right'>$" . number_format((float) ($row3[0] ?? 0), 2) . "</td>
+									<td style='width: 10%;$enRojo' align='right'>$" . number_format((float) ($row3[1] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[1]');\"/></td>
 								</tr>";
 						$aux = $co;
@@ -280,10 +280,10 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				echo "
 							<tr>
 								<td class='titulos2' colspan='4' align='center'>TOTAL</td>
-								<td class='titulos2' align='right'>$" . number_format($total_debito_det, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_credito_det, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_debito_cab, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_credito_cab, 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_debito_det ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_credito_det ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_debito_cab ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_credito_cab ?? 0), 2) . "</td>
 							</tr>";
 				echo "
 						</table>";

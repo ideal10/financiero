@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 								<td >1</td>
 								<td >$tercero</td>
 								<td >1</td>
-								<td >" . number_format($vitot, "2", ",", ".") . "</td>
+								<td >" . number_format((float) ($vitot ?? 0), (int) "2", ",", ".") . "</td>
 								<td >0</td>
 								<td >0</td>
 								<td>0</td>

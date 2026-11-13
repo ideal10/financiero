@@ -117,7 +117,7 @@
                     "nombre"=>$this->selectTercero($tercero)
                 ];
                 $request['tipo_texto'] = $tipos[$request['tipo']-1];
-                $request['valor'] = '$'.number_format($request['valor'],0,",",".");
+                $request['valor'] = '$'.number_format((float) ($request['valor'] ?? 0),0,",",".");
                 $request['detalle'] = $this->selectReciboDetalle($request['id_recibos']);
             }
             return $request;
@@ -130,7 +130,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -163,11 +163,11 @@
             INNER JOIN tesoingresos tp
             ON td.ingreso = tp.codigo
             WHERE td.id_recibos = '$id'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total; $i++) {
-                    $request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
+                    $request[$i]['valor'] = "$".number_format((float) ($request[$i]['valor'] ?? 0),0,",",".");
                 }
             }
             return $request;

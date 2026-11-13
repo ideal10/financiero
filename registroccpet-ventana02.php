@@ -120,7 +120,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$saldoRP = generaSaldoRPccpet($row[1], $row[0]);
 				if ($saldoRP != 0) {
 					$detalle = $row[3];

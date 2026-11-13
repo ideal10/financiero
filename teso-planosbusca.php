@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[3]</td>
 							<td>$row[4]</td>
 							<td>$row[5]</td>
-							<td style='text-align:right'>$ " . number_format($row[8], 2, ',', '.') . "</td>";
+							<td style='text-align:right'>$ " . number_format((float) ($row[8] ?? 0), 2, ',', '.') . "</td>";
 				if ($row[7] == 'S') {
 					echo "<td ><center><img src='imagenes/confirm.png'></center></td>";
 				}

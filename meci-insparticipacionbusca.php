@@ -117,14 +117,14 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlr = "UPDATE meciprotocoloseticos SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
 				}
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				if ($_POST['proceso'] != "CPE") {
 					$sqlr = "UPDATE mecinsparticipacion SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
 				} else {
 					$sqlr = "UPDATE meciprotocoloseticos SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
 				}
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['proceso'] != "CPE") {
 								$sqlr = "SELECT * FROM mecinsparticipacion WHERE clase='" . $_POST['proceso'] . "'  ORDER BY id ASC";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$ntr = mysqli_num_rows($resp);
+								$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 								$con = 1;
 								$iter = 'saludo1';
 								$iter2 = 'saludo2';
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos' style='width:6%;' colspan='2'>Estado</td>
 										<td class='titulos' style='width:4%;'>Editar</td>
 									</tr>";
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									if ($row[6] == 'S') {
 										$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 										$coloracti = "#0F0";
@@ -246,7 +246,7 @@ date_default_timezone_set("America/Bogota");
 									$fechar = date("d-m-Y", strtotime($row[5]));
 									$imgedi = "<a href='meci-insparticipacioneditar.php?id=" . $row[0] . "&clase=" . $_POST['proceso'] . "'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a>";
 									$sqlrcg = "SELECT nombre FROM mecivariables WHERE id='" . $row[3] . "'";
-									$rowcg = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcg));
+									$rowcg = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcg)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									echo "
 									<tr class='$iter'>	
 										<td>$con</td>
@@ -269,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								$sqlr = "SELECT * FROM meciprotocoloseticos ORDER BY id ASC";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$ntr = mysqli_num_rows($resp);
+								$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 								$contad = 0;
 								$con = 1;
 								$iter = 'saludo1';
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:6%' colspan='2'>Estado</td>
 										<td class='titulos2' style='width:4%'>Editar</td>
 									</tr>";
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									if ($row[5] == 'S') {
 										$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 										$coloracti = "#0F0";

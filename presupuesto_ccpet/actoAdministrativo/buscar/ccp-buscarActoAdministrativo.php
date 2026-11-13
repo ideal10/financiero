@@ -52,7 +52,7 @@
         
         $sqlActos = "SELECT * FROM ccpetacuerdos $cond ORDER BY id_acuerdo DESC";
         $resActos = mysqli_query($linkbd, $sqlActos);
-        while ($rowActos = mysqli_fetch_row($resActos)) {
+        while ($rowActos = $resActos instanceof \mysqli_result ? mysqli_fetch_row($resActos) : null) {
 
             array_push($actos, $rowActos);
         }

@@ -891,7 +891,7 @@ date_default_timezone_set("America/Bogota");
                                     </td>
                                     <td class='saludo2' style='width:30px;'>
                                         <input name='mddesvalores[]' value='" . $bancos[$bacosUnicos[$x]] . "'  type='hidden'>
-                                        <input name='mddesvalores2[]' value='" . number_format($bancos[$bacosUnicos[$x]], 0) . "' type='text' style='width:100%' readonly>
+                                        <input name='mddesvalores2[]' value='" . number_format((float) ($bancos[$bacosUnicos[$x]] ?? 0), 0) . "' type='text' style='width:100%' readonly>
                                     </td>
                                     <td></td>
                                 </tr>";
@@ -929,7 +929,7 @@ date_default_timezone_set("America/Bogota");
 						} */
 						$resultado = convertir($totalpagar);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+						echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "' size='15' readonly></td></tr>";
 						echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 						?>
 						<script>

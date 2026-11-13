@@ -530,7 +530,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$resultado = convertir($_POST['totalc']);
 				$_POST['letras'] = $resultado . " PESOS M/CTE";
-				$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+				$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 				echo "<tr>
 	    		<td colspan='3'></td>
 	    		<td class='saludo2'>Total</td>

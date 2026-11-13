@@ -70,7 +70,7 @@
             AND ((cab.tipo_mov = '201' AND det.tipo_mov = '201') OR (cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%'))
             AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             ORDER BY DATE(cab.fecha) DESC;";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $dataMov2 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == "201"));
             $dataMov4 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] != "201"));
             $arrData = $this->filtrarDatos($dataMov2,$dataMov4);

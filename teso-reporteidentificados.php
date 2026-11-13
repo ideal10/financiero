@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
                     <td>" . $row[$con]['tercero'] . " - " . $tercero . "</td>
                     <td style='width:8%'>" . $row[$con]['ncuentaban'] . "</td>
                     <td style='width:8%'>" . $row[$con]['fecha'] . "</td>
-                    <td style='width:10%'> $ " . number_format($row[$con]['valortotal'], 2) . "</td>
+                    <td style='width:10%'> $ " . number_format((float) ($row[$con]['valortotal'] ?? 0), 2) . "</td>
                     <td style='width:10%; $estiloC'>" . $estadoComp . "</td></tr>";
                         echo "
                         <input type='hidden' name='id_recaudo[]' id='id_recaudo[]' value='" . $row[$con]['id_recaudo'] . "'>

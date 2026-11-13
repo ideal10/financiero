@@ -325,7 +325,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						<?php
 						$sqlr = "SELECT tipo,valor_final FROM dominios WHERE  nombre_dominio='UNSPSC'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['secrea']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -348,7 +348,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='1'  and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = "$row[0]-$row[2]";
 							if ($i == $_POST['grupo']) {
 								echo "<option value=$i SELECTED>$row[0] - $row[1]</option>";
@@ -375,7 +375,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						$ngrupo = explode("-", $_POST['grupo']);
 						$sqlr = "Select * from productospaa  where tipo='2' and padre='$ngrupo[0]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = "$row[0]-$row[2]";
 							if ($i == $_POST['segmento']) {
 								echo "<option value=$i SELECTED>$row[0] - $row[1]</option>";
@@ -402,7 +402,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						$nsegnento = explode("-", $_POST['segmento']);
 						$sqlr = "Select * from productospaa  where tipo='3' and padre='$nsegnento[0]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = "$row[0]-$row[2]";
 							if ($i == $_POST['familia']) {
 								echo "<option value=$i SELECTED>$row[0] - $row[1]</option>";
@@ -429,7 +429,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						$nfamilia = explode("-", $_POST['familia']);
 						$sqlr = "Select * from productospaa  where tipo='4' and padre='$nfamilia[0]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = "$row[0]-$row[2]";
 							if ($i == $_POST['clases']) {
 								echo "<option value=$i SELECTED>$row[0] - $row[1]</option>";
@@ -456,7 +456,7 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 						$nclases = explode("-", $_POST['clases']);
 						$sqlr = "Select * from productospaa  where tipo='5' and padre='$nclases[0]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = "$row[0]-$row[2]";
 							if ($i == $_POST['productos']) {
 								echo "<option value=$i SELECTED>$row[0] - $row[1]</option>";
@@ -497,12 +497,12 @@ if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
 				$numcodigo = $_POST['codgrupo'];
 				$sqlr = "SELECT nombre FROM productospaa WHERE codigo='$_POST[codgrupo]'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			} else {
 				$numcodigo = $_POST['codsegmento'] . $_POST['codfamilia'] . $_POST['codclases'] . $_POST['codproductos'];
 				$sqlr = "SELECT nombre FROM productospaa WHERE codigo='$numcodigo'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			}
 			if ($ntr == 0) {
 				switch ($_POST['secrea']) {

@@ -109,7 +109,7 @@ $linkbd = conectar_bd();
 					echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$vigusu','$row[0]','$row[5]','$row[6]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 						 <td>$vigusu</td>
 						 <td>$row[0]</td>
-						 <td style='text-align:right;'>" . number_format($saldoCDP, 2) . "</td>
+						 <td style='text-align:right;'>" . number_format((float) ($saldoCDP ?? 0), 2) . "</td>
 						 <td>$row[5]</td>
 						 <td>$row[6]</td>
 						 <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[2])) . "</td>

@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['conarticulos'] = 0;
 			$sqlr = "select MAX(CONVERT(codigo, SIGNED INTEGER)) from conceptoscontables where modulo=5 and tipo='$vtipo' order by codigo Desc";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['codigo'] = $row[0] + 1;
 			if (strlen($_POST['codigo']) == 1) {
 				$_POST['codigo'] = "0$_POST[codigo]";
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>";
 							} else {

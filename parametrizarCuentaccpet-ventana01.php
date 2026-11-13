@@ -70,11 +70,11 @@ date_default_timezone_set("America/Bogota");
 			$crit2 = "";
 			$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='" . $_POST['sector'] . "'";
 			$resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-			$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+			$rowCuentaSector = $resCuentaSector instanceof \mysqli_result ? mysqli_fetch_row($resCuentaSector) : null;
 
 			$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='" . $_POST['cuenta'] . "' AND estado='S'";
 			$resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
-			$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
+			$rowconceptoContable = $resconceptoContable instanceof \mysqli_result ? mysqli_fetch_row($resconceptoContable) : null;
 
 			if (str_starts_with($_POST['cuenta'], '2.1.1')) {
 				$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 				$cuentasDebito = [];
 				$cuentasCredito = [];
 				$cc = [];
-				while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+				while ($rowCuentaContable = $resCuentaContable instanceof \mysqli_result ? mysqli_fetch_row($resCuentaContable) : null) {
 					if ($rowCuentaContable[1] == 'S') {
 						$cuentasDebito[] = $rowCuentaContable[0];
 					} else {
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 				$cuentasDebito = [];
 				$cuentasCredito = [];
 				$cc = [];
-				while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+				while ($rowCuentaContable = $resCuentaContable instanceof \mysqli_result ? mysqli_fetch_row($resCuentaContable) : null) {
 					if ($rowCuentaContable[1] == 'S') {
 						$cuentasDebito[] = $rowCuentaContable[0];
 					} else {
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+				while ($rowCuentaContable = $resCuentaContable instanceof \mysqli_result ? mysqli_fetch_row($resCuentaContable) : null) {
 					if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || !str_starts_with($_POST['cuenta'], '2.3')) {
 						$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 

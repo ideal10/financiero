@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 					<td >$row[0]</td>
 					<td >$ntr</td>
 					<td>$row[2]</td>
-					<td >" . number_format($row[9], 2) . "</td>
+					<td >" . number_format((float) ($row[9] ?? 0), 2) . "</td>
 					<td>" . strtoupper($row[6]) . "</td>
 	 				<td style='text-align:center;'>
 						<a href='presu-recaudotransferencia-reflejar.php?idr=$row[0]'>

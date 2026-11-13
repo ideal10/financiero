@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['retenciones'] = $row[12];
 				$_POST['cc'] = $row[5];
 				$_POST['vigenciaop'] = $row[3];
-				$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+				$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 				$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
 				$_POST['base'] = $row[14];
 				$_POST['iva'] = $row[15];
@@ -637,10 +637,10 @@ date_default_timezone_set("America/Bogota");
 											<td >$row2[2]</td>
 											<td >$nombre</td>
 											<td>$nfuente</td>
-											<td style='text-align:right;' onDblClick='llamarventanaegre(this,$x);'>" . number_format($row2[4], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+											<td style='text-align:right;' onDblClick='llamarventanaegre(this,$x);'>" . number_format((float) ($row2[4] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 										</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $row2[4];
-									$_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 											<td>$rowd2[1] - $rowd2[2]</td>
 											<td style='width:10%;'>$rowd[2]</td>
-											<td style='text-align:right;width:15%;'>$ " . number_format(round($rowd[3], 0), $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+											<td style='text-align:right;width:15%;'>$ " . number_format(round($rowd[3], 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 										</tr>";
 									$totaldes = $totaldes + ($rowd[3]);
 									$aux = $iter;
@@ -807,7 +807,7 @@ date_default_timezone_set("America/Bogota");
 											<td style='width:10%;'>" . $_POST['sinConta'][$x] . "</td>
 											<td style='width:50%;'>" . $_POST['dncuentas'][$x] . "</td>
 											<td style='text-align:right;width:10%;' ";
-									echo " >$ " . number_format($_POST['dvalores'][$x], 2, '.', ',') . "</td>
+									echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 											<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"direccionaCuentaGastos('" . $_POST['sinConta'][$x] . "')\" /></center></td>
 											</tr>";
 									$aux = $iter;
@@ -816,7 +816,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$resultado = convertir($_POST['totalc']);
 								$_POST['letras'] = $resultado . " PESOS M/CTE";
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								echo "
 									<tr class='titulos2'>
 										<td>Nota:</td> 

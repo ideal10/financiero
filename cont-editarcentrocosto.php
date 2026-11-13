@@ -197,7 +197,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
         $indicc = '';
         $sqlx = "SELECT id_cc FROM centrocosto ORDER BY id_cc ASC";
         $resx = mysqli_query($linkbd, $sqlx);
-        while ($rowx = mysqli_fetch_row($resx)) {
+        while ($rowx = $resx instanceof \mysqli_result ? mysqli_fetch_row($resx) : null) {
             $numcc[] = $rowx[0];
             if ($rowx[0] == $_GET['idtipocom']) {
                 $indicc = $concc;
@@ -218,7 +218,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
         if (!$_POST['oculto']) {
             $sqlr = "Select * from centrocosto where id_cc='" . $_GET['idtipocom'] . "'";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $_POST['idcomp'] = $row[0];
                 $_POST['nombre'] = $row[1];
                 $_POST['estado'] = $row[2];
@@ -235,12 +235,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
         //NEXT
         $sqln = "select * from centrocosto where id_cc > '" . $_POST['idcomp'] . "' ORDER BY id_cc ASC LIMIT 1";
         $resn = mysqli_query($linkbd, $sqln);
-        $row = mysqli_fetch_row($resn);
+        $row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
         $next = $row[0];
         //PREV
         $sqlp = "select *from centrocosto where id_cc < '" . $_POST['idcomp'] . "' ORDER BY id_cc DESC LIMIT 1";
         $resp = mysqli_query($linkbd, $sqlp);
-        $row = mysqli_fetch_row($resp);
+        $row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
         $prev = $row[0];
         ?>
         <table class="inicio ancho" align="center">

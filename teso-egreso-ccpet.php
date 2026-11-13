@@ -960,7 +960,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['valoregreso'] = $_POST['valor'];
 						$_POST['valorretencion'] = $_POST['totaldes'];
 						$_POST['valorcheque'] = doubleVal($_POST['valoregreso']) - doubleVal($_POST['valorretencion']);
-						$_POST['valorcheque'] = number_format($_POST['valorcheque'], 2);
+						$_POST['valorcheque'] = number_format((float) ($_POST['valorcheque'] ?? 0), 2);
 					} else {
 						$_POST['cdp'] = "";
 						$_POST['detallecdp'] = "";
@@ -1432,7 +1432,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										if ($ch == '1') {
 											echo "onDblClick='llamarventanaegre(this,$x);'";
 										}
-										echo " >$ " . number_format($_POST['dvalores'][$x], 2, '.', ',') . "</td>
+										echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 											<td style='width:3%;'><input type='hidden' name='rubros[]' value='" . $_POST['dcuentas'][$x] . "' onClick='resumar()' $chk></td>
 										</tr>";
 										$aux = $iter;
@@ -1442,7 +1442,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								}
 								$resultado = convertir($_POST['totalc']);
 								$_POST['letras'] = $resultado . " PESOS M/CTE";
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								echo "
 								<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
 								<input type='hidden' name='totalc' value='$_POST[totalc]'/>
@@ -1561,7 +1561,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											echo "<tr class='$co'>";
 											echo "<td>$i</td>";
 											echo "<td>$row[0] <input type='hidden' name='posicion[]' value='" . $row[2] . "' />   </td>";
-											echo "<td><input name='valauto[]' type='hidden' value='$row[1]' /> $ " . number_format($row[1], 2, ',', '.') . "</td>";
+											echo "<td><input name='valauto[]' type='hidden' value='$row[1]' /> $ " . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 											echo "<td><input name='salauto[]' type='hidden' value='0' /> $ " . number_format(0, 2, ',', '.') . "<input type='hidden' name='bloqueos[]' value='" . $_POST['bloqueos'][$pos] . "' /> </td>";
 											echo "<td><input type='checkbox' name='agrega[]' onChange='sumatotal($pos)' $check $habilita/> <input type='hidden' name='poscheck[]' value='" . $_POST['poscheck'][$pos] . "' /></td>";
 											echo "</tr>";
@@ -1578,11 +1578,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<td class='saludo1' align='right' colspan='2'>Total Pago:</td>
 									<td align='right'>
 										<input id='sumarauto' name='sumarauto' type='hidden' value='" . $_POST['sumarauto'] . "' >
-										<input id='sumarauto2' name='sumarauto2' type='text' value=' $ " . number_format($_POST['sumarauto'], 2, ',', '.') . "' readonly style='text-align:right; width: 100%'>
+										<input id='sumarauto2' name='sumarauto2' type='text' value=' $ " . number_format((float) ($_POST['sumarauto'] ?? 0), 2, ',', '.') . "' readonly style='text-align:right; width: 100%'>
 									</td>
 									<td align='right'>
 										<input id='saldoauto' name='saldoauto' type='hidden' value='" . $_POST['saldoauto'] . "'>
-										<input id='saldoauto2' name='saldoauto2' type='text' value=' $ " . number_format($_POST['saldoauto'], 2, ',', '.') . "' readonly style='text-align:right;width: 100%'>
+										<input id='saldoauto2' name='saldoauto2' type='text' value=' $ " . number_format((float) ($_POST['saldoauto'] ?? 0), 2, ',', '.') . "' readonly style='text-align:right;width: 100%'>
 									</td>
 								</tr>";
 									}
@@ -1706,7 +1706,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<td class='saludo1' align='right' colspan='4'>Suma Base:</td>
 									<td align='right'>
 										<input id='sumarbase' name='sumarbase' type='hidden' value='$sumabase' readonly style='text-align:right'>
-										<input id='sumarbase2' name='sumarbase2' type='text' value='" . number_format($sumabase, 2) . "' readonly style='text-align:right'>
+										<input id='sumarbase2' name='sumarbase2' type='text' value='" . number_format((float) ($sumabase ?? 0), 2) . "' readonly style='text-align:right'>
 									</td>
 								</tr>";
 							}
@@ -1915,8 +1915,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									$valorRetencion = $_POST['redondeo_miles'] ? round($valorRetencion, -3) : round($valorRetencion, 0);
 
 									// Formateo de valores
-									$baseFormateada = number_format($base, 2, ',', '.');
-									$valorFormateado = number_format($valorRetencion, 2, ',', '.');
+									$baseFormateada = number_format((float) ($base ?? 0), 2, ',', '.');
+									$valorFormateado = number_format((float) ($valorRetencion ?? 0), 2, ',', '.');
 
 									echo "
                                     <input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
@@ -1956,7 +1956,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 							echo "<tr>
                                 <td colspan='3' style='font-size:18px; text-align: center; color:gray !important;' class='saludo1'>TOTAL:</td>
-                                <td class='saludo1' id='total_retencion'>" . number_format($totaldes, 2, ',', '.') . "</td>
+                                <td class='saludo1' id='total_retencion'>" . number_format((float) ($totaldes ?? 0), 2, ',', '.') . "</td>
                                 <td></td>
                             </tr>";
 							$_POST['valorcheque'] = doubleVal($_POST['valoregreso']) - doubleVal($_POST['valorretencion']);
@@ -2063,7 +2063,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<td style='width:15%;'>" . $_POST['productoServicio'][$x] . " - " . $_POST['nombreProductoServicio'][$x] . "</td>
 										<td style='width:8%;'>" . $_POST['indicador_producto'][$x] . "</td>
 										<td style='width:4%;'>" . $_POST['medio_pago'][$x] . "</td>
-										<td style='width:10%;'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>
+										<td style='width:10%;'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' class='colordobleclik' value='" . $_POST['cuentaDebito'][$x] . "' $activaAdd readonly></td>
 										<td style='width:10%;'>
 											<input name='cuentaCredito[]' class='colordobleclik' value='" . $_POST['cuentaCredito'][$x] . "' $activaAdd readonly>
@@ -2344,7 +2344,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								<td style='width:15%;'>" . $_POST['dproductosServicios'][$x] . " - " . $_POST['dnproductosServicios'][$x] . "</td>
 								<td style='width:10%;'>" . $_POST['dindicadorProducto'][$x] . "</td>
 								<td style='width:10%;'>" . $_POST['dbpim'][$x] . "</td>
-								<td style='width:15%; text-align:right;'>" . number_format($_POST['dvalores'][$x], 2, ".", ",") . "</td>
+								<td style='width:15%; text-align:right;'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ".", ",") . "</td>
 
 							</tr>";
 							$_POST['totalc'] += doubleVal($_POST['dvalores'][$x]);
@@ -2356,7 +2356,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					if (isset($_POST['totalc'])) {
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						echo "
 						<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
 						<input type='hidden' name='totalc' value='$_POST[totalc]'/>

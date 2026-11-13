@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 			if (!empty($_POST['cuenta'])) {
 				$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuenta'] . "%' order by cuenta";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['ncuenta'] = $row[0];
 			} else {
 				$_POST['ncuenta'] = "";
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 			if (!empty($_POST['tercero'])) {
 				$sqlr = "SELECT distinct nombre from codigoscun where  id_entidad like'%" . $_POST['tercero'] . "%' order by id_entidad";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['ntercero'] = $row[0];
 			} else {
 				$_POST['ntercero'] = "";
@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT cuenta, tercero, valor FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 			$cont = 0;
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 				$_POST['dcuentas'][$cont] = $row["cuenta"];
 				$_POST['dncuentas'][$cont] = existecuentanicsp($row["cuenta"]);
 				$_POST['dterceros'][$cont] = $row["tercero"];

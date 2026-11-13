@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $sql = "SELECT id, nombre FROM srvservicios";
                             $res = mysqli_query($linkbd, $sql);
-                            while ($row = mysqli_fetch_assoc($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
                                 if (@$_POST['id_servicio'] == $row['id']) {
                                     echo "<option class='aumentarTamaño' value='$row[id]' selected>$row[nombre]</option>";
                                 } else {

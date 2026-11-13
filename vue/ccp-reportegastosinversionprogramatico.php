@@ -15,11 +15,11 @@ function buscarNombreSector($proyecto){
     $linkbd = conectar_v7();
     $sql = "SELECT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     $sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo='$row[0]'";
     $resSector = mysqli_query($linkbd, $sqlSector);
-    $rowSector = mysqli_fetch_row($resSector);
+    $rowSector = $resSector instanceof \mysqli_result ? mysqli_fetch_row($resSector) : null;
 
     return $row[0]." - ".$rowSector[0];
 
@@ -29,11 +29,11 @@ function buscarNombrePrograma($proyecto){
     $linkbd = conectar_v7();
     $sql = "SELECT programa FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     $sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo='$row[0]'";
     $resPrograma = mysqli_query($linkbd, $sqlPrograma);
-    $rowPrograma = mysqli_fetch_row($resPrograma);
+    $rowPrograma = $resPrograma instanceof \mysqli_result ? mysqli_fetch_row($resPrograma) : null;
 
     return $row[0]." - ".$rowPrograma[0];
 
@@ -43,11 +43,11 @@ function buscarNombreSubPrograma($proyecto){
     $linkbd = conectar_v7();
     $sql = "SELECT subprograma FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     $sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma='$row[0]'";
     $resSubPrograma = mysqli_query($linkbd, $sqlSubPrograma);
-    $rowSubPrograma = mysqli_fetch_row($resSubPrograma);
+    $rowSubPrograma = $resSubPrograma instanceof \mysqli_result ? mysqli_fetch_row($resSubPrograma) : null;
 
     return $row[0]." - ".$rowSubPrograma[0];
 
@@ -59,7 +59,7 @@ function buscarNombreProducto($indicadorProducto){
 
     $sql = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$indicadorProducto'";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     return $row[0];
 
@@ -71,7 +71,7 @@ function buscarNombreMeta($meta){
 
     $sql = "SELECT meta_pdm FROM ccpet_metapdm WHERE id_meta = '$meta'";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     return $row[0];
 
@@ -215,7 +215,7 @@ if($action=='show'){
     $res = mysqli_query($linkbd, $sql);
     $proyectos = [];
     
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $nombreSector = buscarNombreSector($row[0]);
         $nombrePrograma = buscarNombrePrograma($row[0]);
@@ -245,7 +245,7 @@ if($action == 'proyectoProgramatico'){
         $res = mysqli_query($linkbd, $sql);
         $proyectos_det = [];
 
-        while($row=mysqli_fetch_row($res))
+        while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             $producto = substr($row[8], 0, 7);
 
@@ -316,7 +316,7 @@ if($action=='buscarSector'){
     
     $sql = "SELECT nombre FROM ccpetsectores WHERE codigo='$rest'";
     $res = mysqli_query($linkbd, $sql);
-    $row=mysqli_fetch_row($res);
+    $row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 	$out['nombre_sector'] = $row[0];
 

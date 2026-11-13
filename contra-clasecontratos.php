@@ -141,7 +141,7 @@ if (!checkPermisoLegacy("w", "contra-clasecontratosbusca.php")) {
 		if ($_POST['oculto'] == "") {
 			$sqlr = "Select max(id) from contraclasecontratos  ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			$_POST['codigo'] = $mx + 1;
@@ -195,7 +195,7 @@ if (!checkPermisoLegacy("w", "contra-clasecontratosbusca.php")) {
 		{
 			$sqlr = "SELECT adjunto FROM contraclasecontratos";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$archad[] = $row[0];
 			}
 			if (in_array($_FILES['plantillaad']['name'], $archad)) {

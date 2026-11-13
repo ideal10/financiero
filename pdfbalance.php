@@ -14,7 +14,7 @@
 			$res = mysqli_query($linkbd, $sqlr);
 			$nit = '';
 			$rs = '';
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs = $row[1];
 			}

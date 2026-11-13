@@ -164,7 +164,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(id_nivel), MAX(id_nivel) from humnivelsalarial ORDER BY id_nivel";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -178,14 +178,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  humnivelsalarial ORDER BY id_nivel DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['codigo'] = $row[0];
 	}
 
 	if ($_POST['oculto'] != "2") {
 		$sqlr = "select * from humnivelsalarial where id_nivel=$_POST[codigo] ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['codigo'] = $r[0];
 			$_POST['nombre'] = $r[1];
 			$_POST['valor'] = $r[2];
@@ -195,12 +195,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from humnivelsalarial where id_nivel > '$_POST[codigo]' ORDER BY id_nivel ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from humnivelsalarial where id_nivel < '$_POST[codigo]' ORDER BY id_nivel DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 	$prev = "'" . $row[0] . "'";
 	?>
 	<form name="form2" method="post" action="">

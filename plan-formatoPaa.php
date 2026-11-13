@@ -24,13 +24,13 @@
         }
         public function modalidades() {
             $sql = "SELECT codigo, nombre FROM plan_modalidad_seleccion ORDER BY codigo";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
         public function fuentes() {
             $sql = "SELECT codigo, nombre FROM plan_fuentes_paa ORDER BY codigo";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
     }

@@ -24,7 +24,7 @@
 
         $sqlr = "SELECT nombre FROM teso_clasificacion WHERE id = $consecutivo ";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $nomClasificacion = $row[0];
     
 

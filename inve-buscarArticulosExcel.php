@@ -96,7 +96,7 @@
             FROM almarticulos 
             WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo ASC";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+	$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
     $total = count($request);   
     for ($i=0; $i < $total ; $i++) { 
         $strCodigoGrupo = $request[$i]['grupoinven'];

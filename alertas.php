@@ -31,7 +31,7 @@
 			function revisagenda($usuario){
 				$linkbd = conectar_v7();
 				$sqlrbp = "SELECT valor_inicial,descripcion_valor FROM dominios WHERE nombre_dominio = 'ESTADO_BACKUP'";
-				$rowbp = mysqli_fetch_row( mysqli_query($linkbd,$sqlrbp));
+				$rowbp = ($legacyQueryResult = mysqli_query($linkbd,$sqlrbp)) instanceof \mysqli_result ? mysqli_fetch_row( $legacyQueryResult) : null;
 				if($rowbp[0] != 'N'){
 					if($usuario != $rowbp[1]){
 						$retorno= "0m0mBACKUP";
@@ -51,7 +51,7 @@
 					$resp = mysqli_query($linkbd,$sqlr); 
 					$banmen1 = 0;
 					//Mensajes
-					while ($row = mysqli_fetch_row($resp)){
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 						$difmeses = diferenciamesesfechas($hoy,$row[0]);
 						$mesesalerta = explode(":",$row[1]);
 						$fechaevento = explode("-",$row[0]);

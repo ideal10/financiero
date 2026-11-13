@@ -252,7 +252,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='fechaE[]' value='" . $row[2] . "'>
 								<input type='hidden' name='conceptoTrasladoE[]' value='" . $row[5] . "'>
 								<input type='hidden' name='destino[]' value='$destino'>
-								<input type='hidden' name='valorE[]' value='" . number_format($row2[0], 2, ',', '.') . "'>
+								<input type='hidden' name='valorE[]' value='" . number_format((float) ($row2[0] ?? 0), 2, ',', '.') . "'>
 								";
                     if ($row[4] == 'S') {
                         echo "<input type='hidden' name='estadoE[]' value='ACTIVO'>";
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 									<td style='text-align:center; width:10%'>$row[2]</td>
 									<td style='width:50%'>$row[5]</td>
 									<td style='text-align:center; width:8%'>$destino</td>
-									<td style='text-align:right;width:16%'>" . number_format($valor, 2, ",", ".") . "</td>
+									<td style='text-align:right;width:16%'>" . number_format((float) ($valor ?? 0), 2, ",", ".") . "</td>
 									<td style='font: 110% sans-serif; display: flex; justify-content: center;' onclick=\"anular('" . $row[0] . "')\"><div class='$clase' title='$titulo'></td>
 								</tr>";
                     $con += 1;

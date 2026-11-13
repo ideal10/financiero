@@ -44,7 +44,7 @@
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='07' AND codigo = $idConsec ORDER BY id_det DESC";
-            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
+            $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlAr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalArt = count($articulos);
             for ($j=0; $j < $totalArt ; $j++) { 
                 $idBodega = $articulos[$j]['bodega'];

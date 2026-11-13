@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT id, id_cliente, id_exoneracion, estado FROM srvasignacion_exoneracion $crit1 ORDER BY id DESC $cond2";
 
 			$resp1 = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp1);
+			$_POST['numtop'] = $resp1 instanceof \mysqli_result ? mysqli_num_rows($resp1) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp1)) {
+			while ($row = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null) {
 				if ($row[3] == 'S') {
 					$imgsem = "src = 'imagenes/sema_verdeON.jpg' title = 'Activo'";
 					$coloracti = "#0F0";
@@ -289,19 +289,19 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlExoneracion = "SELECT nombre FROM srvexoneraciones WHERE id = '$row[2]' ";
 				$respExoneracion = mysqli_query($linkbd, $sqlExoneracion);
-				$rowExoneracion = mysqli_fetch_row($respExoneracion);
+				$rowExoneracion = $respExoneracion instanceof \mysqli_result ? mysqli_fetch_row($respExoneracion) : null;
 
 				$nombreCompleto = '';
 
 				$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$row[1]' ";
 				$respCliente = mysqli_query($linkbd, $sqlCliente);
 
-				while ($rowCliente = mysqli_fetch_row($respCliente)) {
+				while ($rowCliente = $respCliente instanceof \mysqli_result ? mysqli_fetch_row($respCliente) : null) {
 					$sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 
 					$respTercero = mysqli_query($linkbd, $sqlTercero);
 
-					while ($rowTercero = mysqli_fetch_assoc($respTercero)) {
+					while ($rowTercero = $respTercero instanceof \mysqli_result ? mysqli_fetch_assoc($respTercero) : null) {
 						$nombreCompleto = $rowTercero['nombre1'] . ' ' . $rowTercero['nombre2'] . ' ' . $rowTercero['apellido1'] . ' ' . $rowTercero['apellido2'];
 						if ($rowTercero['razonsocial'] != '') {
 							$nombreCompleto = $rowTercero['razonsocial'];

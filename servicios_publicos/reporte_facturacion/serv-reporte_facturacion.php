@@ -31,7 +31,7 @@
         $sqlPeriodos = "SELECT numero_corte FROM srvcortes WHERE numero_corte >= $periodoInicial AND numero_corte <= $periodoFinal";
         //echo $sqlPeriodos;
         $resPeriodos = mysqli_query($linkbd, $sqlPeriodos);
-        while ($rowPeriodos = mysqli_fetch_row($resPeriodos)) {
+        while ($rowPeriodos = $resPeriodos instanceof \mysqli_result ? mysqli_fetch_row($resPeriodos) : null) {
 
             $total2 = 0;
             $datos2 = [];
@@ -39,13 +39,13 @@
 
             $sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
             $resServicios = mysqli_query($linkbd, $sqlServicios);
-            while ($rowServicios = mysqli_fetch_row($resServicios)) {
+            while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 
                 $datos = [];
 
                 $sqlDetalles = "SELECT SUM(cargo_f), SUM(subsidio_cf), SUM(consumo_b+consumo_c+consumo_s), SUM(subsidio_cb+subsidio_cc+subsidio_cs), SUM(contribucion_cf+contribucion_cb+contribucion_cc+contribucion_cc+contribucion_cs) FROM srvfacturas WHERE corte = $rowPeriodos[0] AND id_servicio = $rowServicios[0]";
                 $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-                $rowDetalles = mysqli_fetch_row($resDetalles);
+                $rowDetalles = $resDetalles instanceof \mysqli_result ? mysqli_fetch_row($resDetalles) : null;
 
                 $total = 0;
                 $total = $rowDetalles[0] - $rowDetalles[1] + $rowDetalles[2] - $rowDetalles[3] + $rowDetalles[4];

@@ -202,7 +202,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					$res2 = mysql_query($sqlr, $linkbd);
 					$row2 = mysql_fetch_row($res2);
 					$si = $row2[1];
-					mysqli_free_result($res2);
+					$res2 instanceof \mysqli_result ? mysqli_free_result($res2) : null;
 					//****periodo anterior
 					$sqlr = "select distinct left(comprobante_det.cuenta,$tam),(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where left(comprobante_det.cuenta,$tam)=left($row[0],$tam) and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.id_comp=CONCAT(comprobante_cab.tipo_comp,' ',comprobante_cab.numerotipo) and  comprobante_det.vigencia='" . $_SESSION['vigencia'] . "' and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' group by left(comprobante_det.cuenta,$tam) ";
 					$res4 = mysql_query($sqlr, $linkbd);
@@ -210,7 +210,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					while ($row4 = mysql_fetch_row($res4)) {
 						$saldoperant = $row4[1];
 					}
-					mysqli_free_result($res4);
+					$res4 instanceof \mysqli_result ? mysqli_free_result($res4) : null;
 					$si += $saldoperant;
 					//*************
 					$nomc = buscacuenta($row[0]);
@@ -251,7 +251,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$debs = 0;
 						$creds = 0;
 						$saldos = 0;
-						mysqli_free_result($res);
+						$res instanceof \mysqli_result ? mysqli_free_result($res) : null;
 					}
 				}
 				//   fputs($Descriptor1,$row[0].";".$row[3].";".$row[1].";".$row[2]."\r\n");
@@ -299,18 +299,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$_POST['tcredito'] += $row[5];
 						$_POST['tsaldofinal'] += $row[6];
 					}
-					echo "<tr class='$co'><td $negrilla>$row[1]</td><td $negrilla>$row[2]</td><td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "</td></tr>";
+					echo "<tr class='$co'><td $negrilla>$row[1]</td><td $negrilla>$row[2]</td><td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "</td></tr>";
 					echo "<input type='hidden' name='dcuentas[]' value= '$row[1]'> <input type='hidden' name='dncuentas[]' value= '$row[2]'><input type='hidden' name='dsaldoant[]' value= '$row[3]'> <input type='hidden' name='ddebitos[]' value= '$row[4]'> <input type='hidden' name='dcreditos[]' value= '$row[5]'><input type='hidden' name='dsaldo[]' value= '$row[6]'></tr>";
 
-					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 2, ",", "") . ";" . number_format($row[4], 2, ",", "") . ";" . number_format($row[5], 2, ",", "") . ";" . number_format($row[6], 2, ",", "") . "\r\n");
+					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 2, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 2, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 2, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 2, ",", "") . "\r\n");
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
 					$i = 1 + $i;
 				}
-				mysqli_free_result($rescta);
+				$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 				//  $_POST[tsaldofinal]= $_POST[tsaldoant]+$_POST[tdebito]-$_POST[tcredito];
-				echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
+				echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
 			}
 			?>
 		</div>

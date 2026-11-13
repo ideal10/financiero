@@ -385,7 +385,7 @@ date_default_timezone_set("America/Bogota");
 							$tambiental += $ambiental;
 						}
 					}
-					echo "<tr class='saludo3'><td colspan='6'></td><td>" . number_format($tpredial, 2) . "</td><td>" . number_format($tbomberil, 2) . "</td><td>" . number_format($tambiental, 2) . "</td></tr>";
+					echo "<tr class='saludo3'><td colspan='6'></td><td>" . number_format((float) ($tpredial ?? 0), 2) . "</td><td>" . number_format((float) ($tbomberil ?? 0), 2) . "</td><td>" . number_format((float) ($tambiental ?? 0), 2) . "</td></tr>";
 				}
 				?>
 			</table>

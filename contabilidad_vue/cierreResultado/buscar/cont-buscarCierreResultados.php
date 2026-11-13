@@ -32,7 +32,7 @@
 
         $sqlr = "SELECT numerotipo, fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 13 $critFecha ORDER BY numerotipo DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cierreResultados, $row);
         }
         $out['cierreResultados'] = $cierreResultados;

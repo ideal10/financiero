@@ -23,16 +23,16 @@
                 $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
             }
             $arrData = [];
-            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,
+            $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
-                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
+                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(count($articulos)>0){
                 $total = count($articulos);
                 for ($i=0; $i < $total ; $i++) {
                     $cantidad = 0;
                     $valorTotal = 0;
                     $idArt = $articulos[$i]['codigo'];
-                    $movimientos = mysqli_fetch_all(mysqli_query(
+                    $movimientos = ($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT DATE_FORMAT(i.fecha,'%d/%m/%Y') as fecha,
                         DATE(i.fecha) as fechaorden ,
@@ -52,8 +52,8 @@
                         INNER JOIN centrocosto c ON c.id_cc = d.cc
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
-                        ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
-                    );
+                        ORDER BY fechaorden ASC;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
+                    ) : null;
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
                         $arrComprobantes = [
@@ -114,7 +114,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -228,17 +228,17 @@
                     $this->Cell($wh[0], $alturas, $arrMov[$j]['movimiento'], 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[0],$alturas,$arrMov[$j]['centro'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                     $this->MultiCell($wh[1],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, "$".number_format((float) ($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[1], $alturas, $arrMov[$j]['entrada'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['total_entrada']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, "$".number_format((float) ($arrMov[$j]['total_entrada'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[2],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, "$".number_format((float) ($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[2], $alturas, $arrMov[$j]['salida'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['total_salida']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, "$".number_format((float) ($arrMov[$j]['total_salida'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[3],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, "$".number_format((float) ($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[3], $alturas, $arrMov[$j]['cantidad_saldo'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['total_saldo']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, "$".number_format((float) ($arrMov[$j]['total_saldo'] ?? 0)), 'LRTB', 0, 'C', $fill);
 
                     $this->Ln();
                     //$fill=!$fill;
@@ -251,7 +251,7 @@
                     $this->SetFont('helvetica','',7);
                 }
                 $this->Cell(257.5, $alturas, "En bodega: ".$data[$i]['cantidad_total'], 'LBT', 0, 'R', 1);
-                $this->Cell(19.8, $alturas, "Total: "."$".number_format($data[$i]['valor_total']), 'BRT', 0, 'R', 1);
+                $this->Cell(19.8, $alturas, "Total: "."$".number_format((float) ($data[$i]['valor_total'] ?? 0)), 'BRT', 0, 'R', 1);
                 $this->Ln();
                 if($this->GetY()>177){
                     $this->AddPage();
@@ -276,7 +276,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -305,7 +305,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$_SESSION[cedulausu]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');

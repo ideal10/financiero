@@ -59,9 +59,9 @@ date_default_timezone_set("America/Bogota");
 			$_POST['ncuenta'] = $_GET['cuenta'];
 			$sql = "SELECT detalle_sectorial FROM ccpecuentasdsectorial WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 			$res = mysqli_query($linkbd, $sql);
-			$_POST['nuevodoc'] = mysqli_num_rows($res);
+			$_POST['nuevodoc'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 			if ($_POST['nuevodoc'] > 0) {
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['dsectorial'] = $row[0];
 			}
 		}
@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo, concepto, grupo, sector FROM ppto_codigos_sectoriales";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['dsectorial']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {

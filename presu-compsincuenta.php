@@ -149,8 +149,8 @@ date_default_timezone_set("America/Bogota");
 									<td>$row[2]</td>
 									<td>" . buscatercero($row[2]) . "</td>
 									<td>$row[17]</td>
-									<td>" . number_format($row[4], 2) . "</td>
-									<td>" . number_format($row[5], 2) . "</td>
+									<td>" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+									<td>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 								</tr>";
 					$aux = $co;
 					$co = $co2;

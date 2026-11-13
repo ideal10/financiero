@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 	if (!$_POST['oculto']) {
 		$sqlr = "SELECT MAX(id_dep),MIN(id_dep) FROM actidepactivo_cab";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['valmax'] = $row[0];
 		$_POST['valmin'] = $row[1];
 		if ($_GET['iddepre'] != "") {
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT mes,vigencia,fecha,tipo_mov FROM actidepactivo_cab WHERE id_dep='$_POST[codigo]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['fecha'] = date('d-m-Y', strtotime($row[2]));
 		$_POST['periodo'] = $row[0];
 		$_POST['vigencia'] = $row[1];
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							}
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$sqlr = "SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			echo "
 					<table class='inicio' id='tabact'>
 						<tr><td class='titulos' colspan='11'>Listado de Activos - Depreciar</td></tr>
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'zebra2';
 			$cont = 1;
 			$sumatotdep = $sumvalxdep = $sumvalordep = $sumvaloract = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 						<tr class='$iter'>
 							<td>$cont</td>
@@ -264,10 +264,10 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[3]</td>
 							<td>$row[4]</td>
 							<td>$row[5]</td>
-							<td style='text-align:right;'>" . number_format($row[6], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[7], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[8], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[9], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[6] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[7] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[8] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[9] ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 				$sumvaloract += $row[6];
 				$sumvalordep += $row[7];
@@ -281,10 +281,10 @@ date_default_timezone_set("America/Bogota");
 			echo "
 						<tr class='$iter'>
 							<td colspan='7' style='text-align:right;'>Totales:</td>
-							<td style='text-align:right;'>" . number_format($sumvaloract, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalordep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalxdep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvaloract ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalordep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalxdep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2, ',', '.') . "</td>
 						</tr>
 					</table>";
 			?>

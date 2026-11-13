@@ -219,9 +219,9 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					echo "<tr class='$iter' style='$stilo; $stado;' >
 	                                <td style='width:7%;'>$row[0]</td>
 	                                <td>$row[1]</td>
-									<td style='width:7%;' style='text-align:right;'>" . number_format($row[2]) . "</td>
-									<td style='width:7%;' style='text-align:right;'>" . number_format($row1[0]) . "</td>
-									<td style='width:7%;' style='text-align:right;'>" . number_format($row1[1]) . "</td>
+									<td style='width:7%;' style='text-align:right;'>" . number_format((float) ($row[2] ?? 0)) . "</td>
+									<td style='width:7%;' style='text-align:right;'>" . number_format((float) ($row1[0] ?? 0)) . "</td>
+									<td style='width:7%;' style='text-align:right;'>" . number_format((float) ($row1[1] ?? 0)) . "</td>
 								
 								</tr>";
 

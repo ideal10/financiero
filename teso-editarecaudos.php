@@ -309,11 +309,11 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
                                 <td>" . $_POST['dcoding'][$x] . "</td>
                                 <td>" . $_POST['dncoding'][$x] . "</td>
 								<td>" . $_POST['dfuente'][$x] . "</td>
-                                <td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 2) . "</td>
+                                <td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
                             </tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
-					$totalg = number_format($_POST['totalc'], 2, '.', '');
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
+					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;

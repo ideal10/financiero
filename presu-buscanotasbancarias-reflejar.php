@@ -299,7 +299,7 @@ session_start();
 					<td>$row[0]</td>
 					<td>$row[2]</td>
 					<td>$row[5]</td>
-					<td>" . number_format($rn[0], 0) . "</td>
+					<td>" . number_format((float) ($rn[0] ?? 0), 0) . "</td>
 					<td style='text-align:center;'>$estadosemaforo</td>";
 					if ($row[4] == 'S')
 						echo "<td>

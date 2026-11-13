@@ -163,7 +163,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 							$res2 = mysql_query($sqlr);
 							$row2 = mysql_fetch_row($res2);
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$row2[1]</td><td >$row[2]</td><td >$row[3]</td><td >$row[4] - CUENTA NO EXISTE '$row[7]' </td><td align='right'>" . number_format($row[5], 2) . "</td><td align='right'>" . number_format($row[6], 2) . "</td></tr>";
+onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$row2[1]</td><td >$row[2]</td><td >$row[3]</td><td >$row[4] - CUENTA NO EXISTE '$row[7]' </td><td align='right'>" . number_format((float) ($row[5] ?? 0), 2) . "</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td></tr>";
 							$sumad += $row[5];
 							$sumac += $row[6];
 							$aux = $co;
@@ -186,7 +186,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								else
 									$estado = "PASIVO";
 								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$tipoc</td><td >$row[1]</td><td >$row[2]</td><td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td><td align='right'>" . number_format($row[6], 2) . "</td><td align='right'>" . number_format($row[6], 2) . "</td></tr>";
+onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$tipoc</td><td >$row[1]</td><td >$row[2]</td><td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td></tr>";
 								$aux = $co;
 								$co = $co2;
 								$co2 = $aux;
@@ -195,8 +195,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 
 						echo "<tr>
  <td class='titulos2' align='center' colspan='4'>TOTALES:</td>
- <td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
- <td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+ <td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+ <td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
  </tr>
  </table>";
 					}

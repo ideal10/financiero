@@ -15,7 +15,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -150,7 +150,7 @@
 		$_POST['codcatastral'] = buscarCodigoCatastralAbono($_POST['compcont']);
 	}
 	$pdf->Cell(156,4,'ACUERDO DE PAGO NUMERO '.$_POST['compcont']." - CODIGO CATASTRAL, ".$_POST['codcatastral'],0,0,'L',1);//descrip
-	$pdf->Cell(39,4,''.number_format($_POST['valorecaudo'],2),0,0,'R',1);
+	$pdf->Cell(39,4,''.number_format((float) ($_POST['valorecaudo'] ?? 0),2),0,0,'R',1);
 		
 	$pdf->ln(8);  
 	$niy=$pdf->Gety();

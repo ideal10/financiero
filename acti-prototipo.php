@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT id FROM acti_prototipo";
 					$res = mysqli_query($linkbd, $sqlr);
-					$numId = mysqli_num_rows($res);
+					$numId = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 					$numId++;
 					?>
 					<input type="text" name="codigo" id="codigo" value="<?php echo $numId ?>" style="width:100%;" readonly />

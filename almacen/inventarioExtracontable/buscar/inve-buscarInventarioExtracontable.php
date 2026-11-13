@@ -22,7 +22,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null) {
             
             $temporal = [];
 
@@ -42,7 +42,7 @@
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = $resDependencia instanceof \mysqli_result ? mysqli_fetch_row($resDependencia) : null) {
             
             array_push($dependencias, $rowDependencia);
         }
@@ -76,7 +76,7 @@
 
         $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE valor_unitario != 0 $filtro01 $filtro02 $filtro03 ORDER BY id ASC";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($rowSearch = $resSearch instanceof \mysqli_result ? mysqli_fetch_row($resSearch) : null) {
             
             $datosTemp = [];
 
@@ -92,19 +92,19 @@
             $valorTotal = $rowSearch[7];
 
             $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+            $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $nomArticulo = $rowArticulos[0];
 
             $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
-            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+            $rowArticulosDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulosDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $unidad = $rowArticulosDet[0];
             $nomResponsable = buscatercero($responsable);
             
             $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = $dependencia";
             $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-            $rowDependencia = mysqli_fetch_row($resDependencia);
+            $rowDependencia = $resDependencia instanceof \mysqli_result ? mysqli_fetch_row($resDependencia) : null;
             
             $nomDependencia = $rowDependencia[0];
 

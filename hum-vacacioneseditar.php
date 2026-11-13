@@ -239,7 +239,7 @@ $scrtop = 20 * $totreg;
 			$_POST['idcomp'] = $_GET['idvaca'];
 			$sqlr = "SELECT * FROM hum_vacaciones WHERE num_vaca = '" . $_POST['idcomp'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['fecha'] = $row[1];
 			$_POST['vigenciat'] = $row[2];
 			$_POST['tercero'] = $row[3];
@@ -253,7 +253,7 @@ $scrtop = 20 * $totreg;
 			$_POST['swparafiscal'] = $row[12];
 			$sqlr = "SELECT * FROM hum_vacaciones_det WHERE num_vaca = '" . $_POST['idcomp'] . "' AND estado != 'D'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['idinca'][] = $row[0];
 				$_POST['viginca'][] = $row[3];
 				$_POST['mesinca'][] = $row[4];
@@ -263,7 +263,7 @@ $scrtop = 20 * $totreg;
 			}
 			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '" . $_POST['vigenciat'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['salmin'] = $row[0];
 			}
 			$_POST['ideliminar'] = "";
@@ -277,7 +277,7 @@ $scrtop = 20 * $totreg;
 		}
 		$sqlb = "SELECT MIN(num_vaca),MAX(num_vaca) FROM hum_vacaciones";
 		$resb = mysqli_query($linkbd, $sqlb);
-		$rowb = mysqli_fetch_array($resb);
+		$rowb = $resb instanceof \mysqli_result ? mysqli_fetch_array($resb) : null;
 		$_POST['maximo'] = $rowb[1];
 		$_POST['minimo'] = $rowb[0];
 		?>
@@ -318,7 +318,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -448,8 +448,8 @@ $scrtop = 20 * $totreg;
 								<td style='text-align:right;'><input type='text' name='viginca[]' value='" . $_POST['viginca'][$x] . "' style='text-align:right; width:100%' class='inpnovisibles'/></td>
 								<td style='text-align:right;'>" . $_POST['mesinca'][$x] . "&nbsp;</td>
 								<td style='text-align:right;'>" . $_POST['diasinca'][$x] . "&nbsp;</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valordiainca'][$x], 0) . "&nbsp;</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valorinca'][$x], 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valordiainca'][$x] ?? 0), 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
 					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
@@ -472,7 +472,7 @@ $scrtop = 20 * $totreg;
 				echo "
 							<tr class='$iter' style='text-align:right;'>
 								<td colspan='5'>Total:</td>
-								<td>$ " . number_format($sumtotal, 0) . "</td>
+								<td>$ " . number_format((float) ($sumtotal ?? 0), 0) . "</td>
 							 </tr>
 							<tr class='titulos2'>
 								<td>Son:</td>

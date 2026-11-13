@@ -172,7 +172,7 @@ date_default_timezone_set("America/Bogota");
         while ($row = mysql_fetch_row($resp)) {
           $ntr = buscatercero($row[11]);
           $banco = buscatercero(buscabanco($row[9]));
-          echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$ntr</td><td>$row[3]</td><td>$banco</td><td>$row[12]</td><td>" . number_format($row[7], 2) . "</td><td>" . strtoupper($row[8]) . "</td><td>" . strtoupper($row[13]) . "</td><td style='text-align:center;'><a href='teso-pagonominaver-regrabar.php?idegre=$row[0]'><img src='imagenes/anular.png'></a></td><td style='text-align:center;'><a href='teso-pagonominaver-regrabar.php?idegre=$row[0]'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a></td></tr>";
+          echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$ntr</td><td>$row[3]</td><td>$banco</td><td>$row[12]</td><td>" . number_format((float) ($row[7] ?? 0), 2) . "</td><td>" . strtoupper($row[8]) . "</td><td>" . strtoupper($row[13]) . "</td><td style='text-align:center;'><a href='teso-pagonominaver-regrabar.php?idegre=$row[0]'><img src='imagenes/anular.png'></a></td><td style='text-align:center;'><a href='teso-pagonominaver-regrabar.php?idegre=$row[0]'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a></td></tr>";
           $con += 1;
           $aux = $iter;
           $iter = $iter2;

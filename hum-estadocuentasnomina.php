@@ -76,8 +76,8 @@ AND T2.estado =  'S' AND T2.vigencia='2018' GROUP BY T1.cuentap";
 							<td>$ncta</td>
 							<td>$row[1]</td>
 							<td>$row[2]</td>
-							<td style='text-align:right;'>$" . number_format($row[3], 0, ',', '.') . "</td>
-							<td style='text-align:right;'>$" . number_format($vsal, 0, ',', '.') . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($row[3] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($vsal ?? 0), 0, ',', '.') . "</td>
 						</tr>";
 					$aux = $iter;
 					$iter = $iter2;

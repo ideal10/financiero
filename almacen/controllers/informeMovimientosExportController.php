@@ -72,7 +72,7 @@
                         $pdf->MultiCell(20,$height,"$det[nombre_movimiento]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(22,$height,"$det[consecutivo]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(78,$height,"$det[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,$height,"$". number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,$height,"$". number_format((float) ($det["valor_total"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                        

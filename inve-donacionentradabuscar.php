@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[1]</td>
 							<td>" . iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[2]) . "</td>
 							<td>" . iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[3]) . "</td>
-							<td style='text-align:right;'>$" . number_format($row[4], 0, ',', '.') . "&nbsp;</td>
+							<td style='text-align:right;'>$" . number_format((float) ($row[4] ?? 0), 0, ',', '.') . "&nbsp;</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 						</tr>";
 				$aux = $iter;

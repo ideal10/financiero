@@ -45,7 +45,7 @@
 
         $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -55,16 +55,16 @@
 
             $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkbd, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev);
+            $rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_assoc($resRev) : null;
 
             $sqlrCxp = "SELECT SUM(T2.valor) FROM tesoordenpago AS T1, tesoordenpago_det AS T2 WHERE (T1.estado = 'S' OR T1.estado = 'P') AND T1.id_orden = T2.id_orden AND T1.id_rp = '".$row['consvigencia']."' AND T1.vigencia = '".$row['vigencia']."' AND T2.cuentap = '".$row['cuenta']."' AND T2.indicador_producto = '".$row['indicador_producto']."' AND T2.bpim = '".$row['bpim']."' AND T2.fuente = '".$row['fuente']."'";
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
-            $rowCxp = mysqli_fetch_row($resCxp);
+            $rowCxp = $resCxp instanceof \mysqli_result ? mysqli_fetch_row($resCxp) : null;
 
             $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row['cuenta']."' AND TB2.fuente = '".$row['fuente']."' AND TB2.indicador = '".$row['indicador_producto']."' AND TB2.bpin = '".$row['bpim']."'";
 
             $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
-            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+            $row_cxp_nom = $res_cxp_nom instanceof \mysqli_result ? mysqli_fetch_row($res_cxp_nom) : null;
 
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
@@ -107,7 +107,7 @@
         $res = mysqli_query($linkbd, $sql);
         $vigenciasDelGasto = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($vigenciasDelGasto, $row);
         }
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;

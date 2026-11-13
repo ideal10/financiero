@@ -385,7 +385,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallac5" style="height:5%; width:99.6%; overflow:hidden;">
 			<table class="inicio" width="99%;" height="100%">
 				<tr>
-					<td class="titulos2" style="text-align:right; padding-right: 8%; font-size: 15px">$ <?php echo number_format($_POST['total'], 2, ",", "."); ?> (<?php echo convertir($_POST['total']); ?> PESOS MCTE)</td>
+					<td class="titulos2" style="text-align:right; padding-right: 8%; font-size: 15px">$ <?php echo number_format((float) ($_POST['total'] ?? 0), 2, ",", "."); ?> (<?php echo convertir($_POST['total']); ?> PESOS MCTE)</td>
 				</tr>
 			</table>
 		</div>

@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -58,7 +58,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -125,11 +125,11 @@ EOD;
 		$pdf->cell(25,$altura,$_POST['codcuenta'][$x],0,0,'L',1);
 		$pdf->MultiCell(105,$altura,$nombrett,0,'L',true,0,'','',true,0,false,true,0,'T',false);
 		$pdf->cell(5,$altura,$_POST['fuente'][$x],0,0,'C',1);
-		$pdf->cell(25,$altura,number_format($ptoinic,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['padcuenta'][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['predcuenta'][$x],2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($ptopdef,2,',','.'),0,0,'R',1);
-		$pdf->Cell(25,$altura,number_format($_POST['vtotcuenta'][$x],2,',','.'),0,0,'R',1);
+		$pdf->cell(25,$altura,number_format((float) ($ptoinic ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['padcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['predcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($ptopdef ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->Cell(25,$altura,number_format((float) ($_POST['vtotcuenta'][$x] ?? 0),2,',','.'),0,0,'R',1);
 		$pdf->Cell(10,$altura,number_format(ROUND(($_POST['vtotcuenta'][$x]/$_POST['pdefcuenta'][$x])*100,2),2),0,1,'R',1);
 		$con=$con+1;
 	}
@@ -142,14 +142,14 @@ EOD;
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$rs=$row[1];
 		$nalca=$row[6];
 	}
 	$sqlr="select *from  tesoparametros where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
 	$pdf->ln(20);
 	$yy1=$pdf->gety();
 	$pdf->Cell(40);

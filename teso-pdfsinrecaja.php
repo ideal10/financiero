@@ -16,7 +16,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			if($_POST['nomdep']!='')
 			{
 				if($_POST['nompro']!=''){$titulo1="Listado: ".$_POST['nomdep'].", Proceso: ".$_POST['nompro'];}
@@ -34,7 +34,7 @@
 				if($_POST['tipo']=="1"){
 					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo='$_POST[idrecaudo]'";
 					$res=mysqli_query($linkbd, $sql);
-					$fila=mysqli_fetch_row($res);
+					$fila=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
@@ -89,7 +89,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -187,7 +187,7 @@ EOD;
 		if ($_POST['dcoding'][$con]!='')
 		{
 			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".$_POST['dncoding'][$con],0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(39,6,''.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 		}
 		else
 		{

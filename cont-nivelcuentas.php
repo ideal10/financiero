@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 							$co = 'saludo1';
 							$co2 = 'saludo2';
 							$i = 1;
-							while ($r = mysqli_fetch_row($resp)) {
+							while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								$negrilla = "style='font-weight:bold'";
 								$tipo = $r[2];
 						?><tr class="<?php echo $co ?>">

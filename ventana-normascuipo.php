@@ -105,13 +105,13 @@ date_default_timezone_set("America/Bogota");
 			$_POST['ncuenta'] = $_GET['cuenta'];
 			$sql = "SELECT cuenta, detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 			$res = mysqli_query($linkbd, $sql);
-			$_POST['nuevodoc'] = mysqli_num_rows($res);
+			$_POST['nuevodoc'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 			if ($_POST['nuevodoc'] > 0) {
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['dsectorial'] = $row[1];
 				$sqld = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, fuentes, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 				$resd = mysqli_query($linkbd, $sqld);
-				while ($rowd = mysqli_fetch_row($resd)) {
+				while ($rowd = $resd instanceof \mysqli_result ? mysqli_fetch_row($resd) : null) {
 					$_POST['vddestiesp'][] = $rowd[0];
 					$_POST['dvtipnorma'][] = $rowd[1];
 					$_POST['dvfuentes'][] = $rowd[5];

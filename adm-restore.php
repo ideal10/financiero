@@ -125,10 +125,10 @@ titlepag();
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE dominios SET valor_inicial='N', descripcion_valor='" . $_SESSION['cedulausu'] . "' WHERE  nombre_dominio='ESTADO_BACKUP'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE dominios SET valor_inicial='S', descripcion_valor='" . $_SESSION['cedulausu'] . "' WHERE  nombre_dominio='ESTADO_BACKUP'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			$_POST['cambioestado'] = "";
 		}
@@ -151,7 +151,7 @@ titlepag();
 				<td class="saludo1" style='width:16%'>::Estado del Servidor:</td>
 				<?php
 				$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='ESTADO_BACKUP'";
-				$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				if ($row[0] == 'N') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";
@@ -211,14 +211,14 @@ titlepag();
 				$command = "$mysqldumppath --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 				$sql = "show tables from " . $dbname . "";
 				$resc = mysqli_query($linkbd, $sql);
-				$rowc = mysqli_num_rows($resc);
+				$rowc = $resc instanceof \mysqli_result ? mysqli_num_rows($resc) : null;
 				$valortotal = $rowc;
 				$i = 0;
 				echo "<script> document.getElementById('titulog1').style.display='block'; document.getElementById('imagenc1').style.display='block';</script>";
 				flush();
 				ob_flush();
 				usleep(500);
-				while ($rowc = mysqli_fetch_row($resc)) {
+				while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 					$i += 1;
 					$porcentaje = $i * 100 / $valortotal;
 				}

@@ -5,7 +5,7 @@ function cuenta_colocar_signo($cuenta){
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select naturaleza from cuentasnicsp where cuenta='$cuenta'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($r=mysqli_fetch_row($res)){
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 		$inicial=substr($cuenta,0,1);	
 		$nat=$r[0];
 		//**** reglas de validaciones
@@ -32,7 +32,7 @@ function saldoTabla($numCuenta,$vigenciai,$vigenciaf){
 	$linkbd -> set_charset("utf8");
 	$queryPresupuesto="SELECT saldos FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND (vigencia=$vigenciai OR vigenciaf=$vigenciaf)";
 	$result=mysqli_query($linkbd,$queryPresupuesto);
-	$row = mysqli_fetch_array($result);
+	$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	return $row[0];
 
 }
@@ -44,17 +44,17 @@ function generaSaldoCDPxcuenta($id_compro,$cuenta,$vigencia){
 
 	$query1="SELECT C.consvigencia,SUM(D.valor),(SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201'  AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.cuenta='$cuenta' AND RD.vigencia=$vigencia AND R.fecha BETWEEN '$fechaf' AND '$fechaf2') FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia";
 	$result=mysqli_query($linkbd,$query1);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$entact=$row[1];
 	$entsig=$row[2];
 	$query2="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402')  AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia AND RD.cuenta='$cuenta' AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$query2);
-	$valorReversado=mysqli_fetch_array($result);
+	$valorReversado=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$querySaldo="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.vigencia=$vigencia AND ( D.tipo_mov='401' OR D.tipo_mov='402') AND D.consvigencia=C.consvigencia AND (C.tipo_mov='401' OR C.tipo_mov='402') AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.cuenta='$cuenta' AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$valorReversadoAct=mysqli_fetch_array($result);
+	$valorReversadoAct=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$saldo=$entact-$entsig+$valorReversado[0]-$valorReversadoAct[0];
 	return $saldo;
@@ -67,16 +67,16 @@ function generaSaldoCDP($id_compro,$vigencia){
 
 	$query1="SELECT C.consvigencia,SUM(D.valor),(SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201'  AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND R.fecha BETWEEN '$fechaf' AND '$fechaf2') FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia";
 	$result=mysqli_query($linkbd,$query1);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	$entact=$row[1];
 	$entsig=$row[2];
 	$query2="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402')  AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$query2);
-	$valorReversado=mysqli_fetch_array($result);
+	$valorReversado=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$querySaldo="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.vigencia=$vigencia AND ( D.tipo_mov='401' OR D.tipo_mov='402') AND D.consvigencia=C.consvigencia AND (C.tipo_mov='401' OR C.tipo_mov='402') AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$valorReversadoAct=mysqli_fetch_array($result);
+	$valorReversadoAct=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$saldo=$entact-$entsig+$valorReversado[0]-$valorReversadoAct[0];
 	return $saldo;
@@ -86,7 +86,7 @@ function generaSaldoCDP1($id_compro,$vigencia,$fecha,$cuenta='%'){
 	$linkbd -> set_charset("utf8");
 	$sqlr = "select fx_ppt_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha')";
 	$result=mysqli_query($linkbd,$sqlr);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	return $row[0];
 }
 function generaSaldoCDPccpet($id_compro,$vigencia,$fecha,$cuenta='%', $fuente='%', $productoservicio='%', $indicador_producto='%', $bpim='%')
@@ -104,7 +104,7 @@ function generaSaldoCDPccpetBasico($id_compro,$vigencia,$fecha,$cuenta='%', $fue
 	$linkbd -> set_charset("utf8");
 	$sqlr = "select fx_ccpet_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha','$fuente', '$productoservicio', '$indicador_producto', '$bpim', '$xseccion_presupuestal', '$xmedio_pago', '$xvig_gasto', '$xdetSectorial')";
 	$result=mysqli_query($linkbd, $sqlr);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	return $row[0];
     
 }
@@ -117,7 +117,7 @@ function generaSaldoRP($id_compro,$vigencia){
 	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM pptorp R,pptorp_detalle RD where R.consvigencia=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
 	
 	$result=mysqli_query($linkbd,$query1);
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$entact=$row[1];
 	$entsig=$row[2];
@@ -125,11 +125,11 @@ function generaSaldoRP($id_compro,$vigencia){
 
 	$query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysqli_query($linkbd,$query2);
-	$valorReversado=mysqli_fetch_array($result);
+	$valorReversado=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$querySaldo="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$valorReversado3=mysqli_fetch_array($result);
+	$valorReversado3=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$saldo=$entact-($entsig+$entsig1)+$valorReversado[0]-$valorReversado3[0];
 	return round($saldo,2);
@@ -147,7 +147,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
 	WHERE R.consvigencia = '$id_compro' AND R.vigencia = '$vigencia' AND R.tipo_mov = '201' AND NOT(R.estado = 'N') AND RD.valor > 0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$query1);
-	$row = mysqli_fetch_array($result);
+	$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	if($row[0]!= null){$entact = $row[0];}
 	else {$entact = 0;}
 	
@@ -157,7 +157,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	ON T.id_orden = TD.id_orden AND TD.tipo_mov = T.tipo_mov 
 	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.estado != 'R' AND T.estado != 'N' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$query1);
-	$row = mysqli_fetch_array($result);
+	$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	if($row[0] != null){$entsig = $row[0];}
 	else {$entsig = 0;}
 	
@@ -167,7 +167,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	ON  HNR.nomina = HNP.id_nom
 	WHERE HNR.rp = '$id_compro' AND HNR.vigencia = '$vigencia' AND NOT(HNR.estado = 'N' OR HNR.estado = 'R')";
 	$result = mysqli_query($linkbd,$query1);
-	$row = mysqli_fetch_array($result);
+	$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	if($row[0] != null){$entsig1 = $row[0];}
 	else {$entsig1 = 0;}
 	
@@ -177,7 +177,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	ON TD.id_orden = T.id_orden AND TD.tipo_mov = T.tipo_mov
 	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND (T.tipo_mov = '401' OR T.tipo_mov = '402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$query2);
-	$row = mysqli_fetch_array($result);
+	$row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	if($row[0] != null){$valorReversado = $row[0];}
 	else {$valorReversado = 0;}
 
@@ -187,7 +187,7 @@ function generaSaldoRPccpet($id_compro,$vigencia)
 	ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
 	WHERE  R.consvigencia = '$id_compro' AND R.vigencia = '$vigencia' AND (R.tipo_mov = '401' OR R.tipo_mov = '402') AND NOT(R.estado = 'N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result = mysqli_query($linkbd,$querySaldo);
-	$row  = mysqli_fetch_array($result);
+	$row  = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	if($row[0] != null){$valorReversado3 = $row[0];}
 	else {$valorReversado3 = 0;}
 	
@@ -204,7 +204,7 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND TD.cuentap='$cuenta' AND  T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM pptorp R,pptorp_detalle RD where R.consvigencia=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
  	//echo $query1."<BR>";
 	$result=mysqli_query($linkbd,$query1);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$entact=$row[1];
 	$entsig=$row[2];
@@ -212,11 +212,11 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 
     $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysqli_query($linkbd,$query2);
-	$valorReversado=mysqli_fetch_array($result);
+	$valorReversado=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$querySaldo="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$valorReversado3=mysqli_fetch_array($result);
+	$valorReversado3=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$saldo=$entact-($entsig+$entsig1)+$valorReversado[0]-$valorReversado3[0];
 	return $saldo;						
@@ -280,7 +280,7 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 						GROUP BY R.consvigencia";
  	//echo $query1."<BR> <br>";
 	$result=mysqli_query($linkbd,$query1);			
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$entact=$row[1];
 	$entsig=$row[2];
@@ -288,11 +288,11 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$product
 
     $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND TD.bpim='$bpim' AND TD.codigo_vigenciag='$codigo_vigenciag' AND TD.seccion_presupuestal='$seccion_presupuestal' AND TD.tipo_gasto='$tipo_gasto' AND (TD.detalle_sectorial='$detalle_sectorial' OR TD.detalle_sectorial=0) AND (TD.meta='$meta' OR TD.meta=0) AND T.id_orden=TD.id_orden AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysqli_query($linkbd,$query2);
-	$valorReversado=mysqli_fetch_array($result);
+	$valorReversado=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.indicador_producto='$indicador_producto' AND RD.bpim='$bpim' AND RD.codigo_vigenciag='$codigo_vigenciag' AND RD.seccion_presupuestal='$seccion_presupuestal' AND RD.tipo_gasto='$tipo_gasto' AND (RD.detalle_sectorial='$detalle_sectorial' OR RD.detalle_sectorial=0) AND (RD.meta='$meta' OR RD.meta=0) AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$valorReversado3=mysqli_fetch_array($result);
+	$valorReversado3=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 	$saldo=$entact-($entsig+$entsig1)+$valorReversado[0]-$valorReversado3[0];
 	return $saldo;
@@ -309,7 +309,7 @@ function generaSaldoCXP($id_compro,$vigencia){
 	$query1="SELECT T.id_orden,SUM(TD.valor),T.estado FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY T.id_orden";
 	$result=mysqli_query($linkbd,$query1);	
 	//echo $query1;		
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	$entact=$row[1];
 	$entsig=0.0;
 	if($row[2]=='P'){
@@ -318,11 +318,11 @@ function generaSaldoCXP($id_compro,$vigencia){
 	
 	$query2="SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where TE.id_orden=$id_compro AND TE.vigencia=$vigencia AND (TE.tipo_mov='401' OR TE.tipo_mov='402')  AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$query2);
-	$numRegistros=mysqli_num_rows($result);
+	$numRegistros=$result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 	
 	$querySaldo="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.vigencia=$vigencia AND T.tipo_mov='401' AND TD.id_orden=T.id_orden AND TD.tipo_mov='401' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	$valorReversado=$row[0];
 	
 	if($numRegistros>0){
@@ -333,13 +333,13 @@ function generaSaldoCXP($id_compro,$vigencia){
 	
 	$queryTraslados="SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN WHERE TEN.id_orden=$id_compro AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR TEN.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TEN.id_orden";	
 	$result=mysqli_query($linkbd,$queryTraslados);
-	$row=mysqli_fetch_array($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 	$valorReversado2=$row[0];
 
 	$querySaldo="SELECT 1 FROM tesoegresosnomina TE WHERE TE.id_orden=$id_compro AND TE.estado='R' AND TE.vigencia=$vigencia";
 	$result=mysqli_query($linkbd,$querySaldo);
-	$row=mysqli_fetch_array($result);
-	$numRegistros=mysqli_num_rows($result);
+	$row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
+	$numRegistros=$result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 	
 	if($numRegistros>0){
 		$saldo+=$valorReversado2[0];
@@ -360,29 +360,29 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	$presuDefinitivo=0;
 	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND (vigencia=$vigenciai OR vigencia=$vigenciaf)";
 	$result=mysqli_query($linkbd,$queryPresupuesto);
-	while($row=mysqli_fetch_array($result)){$presuDefinitivo+=$row[0];}
+	while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){$presuDefinitivo+=$row[0];}
 	$ejecucionxcuenta[0]=$presuDefinitivo;
 	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 	$valCDP=0.0;
 	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
-	if(mysqli_num_rows($result)!=0)
+	if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($result)){$valCDP=$row[0];}
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){$valCDP=$row[0];}
 	}
 	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 	$valCDPRevers=0.0;
 	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
-	if(mysqli_num_rows($result)!=0)
+	if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($result)){$valCDPRevers=$row[0];}
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){$valCDPRevers=$row[0];}
 	}
 	$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciai OR pad.vigencia=$vigenciaf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 	$result=mysqli_query($linkbd,$queryAdiciones);
 	$totentAdicion=0.0;
 	$totsalAdicion=0.0;
-	if(mysqli_num_rows($result)!=0)
+	if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($result))
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null)
 		{
 			$presuDefinitivo+=$row[0];
 			$totentAdicion+=$row[0];
@@ -395,9 +395,9 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	$result=mysqli_query($linkbd,$queryReducciones);
 	$totentReduccion=0.0;
 	$totsalReduccion=0.0;
-	if(mysqli_num_rows($result)!=0)
+	if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($result))
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null)
 		{
 			$presuDefinitivo-=$row[0];
 			$totentReduccion-=$row[0];
@@ -410,9 +410,9 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	$totentTraslado=0.0;
 	$totsalTraslado=0.0;
 	$result=mysqli_query($linkbd,$queryTraslados);
-	if(mysqli_num_rows($result)!=0)
+	if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($result))
+		while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null)
 		{
 			if($row[1]=='R')
 			{
@@ -460,7 +460,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	}
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
-	while($row = mysqli_fetch_row($res))
+	while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$result = $row[0];
 	}
@@ -477,14 +477,14 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente'  AND medioPago='$medioPago' $condServicio";
 	$res = mysqli_query($linkbd, $sqlr);
-	while($row = mysqli_fetch_row($res))
+	while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$result += $row[0];
 	}
 
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago'";
 	$res = mysqli_query($linkbd, $sqlr);
-	while($row = mysqli_fetch_row($res))
+	while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$result += $row[0];
 	}
@@ -493,14 +493,14 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	{
 		$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$result += $row[0];
 		}
 
 		$sqlr = "SELECT SUM(valorcsf) FROM ccpetadicion_inversion_detalles WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$result += $row[0];
 		}
@@ -509,21 +509,21 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	{
 		$sqlr = "SELECT SUM(valorssf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$result += $row[0];
 		}
 
 		$sqlr = "SELECT SUM(valorcsf) FROM ccpetadicion_inversion_detalles WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$result += $row[0];
 		}
 
 		$sqlr = "SELECT SUM(valorssf) FROM ccpetadicion_inversion_detalles WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$result += $row[0];
 		}
@@ -539,9 +539,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
 
-	if(mysqli_num_rows($resAdicion) != 0)
+	if(($resAdicion instanceof \mysqli_result ? mysqli_num_rows($resAdicion) : null) != 0)
 	{
-		while($row=mysqli_fetch_array($resAdicion))
+		while($row=$resAdicion instanceof \mysqli_result ? mysqli_fetch_array($resAdicion) : null)
 		{
 			$result += $row[0];
 		}
@@ -555,9 +555,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
 
-	if(mysqli_num_rows($resReduccion) != 0)
+	if(($resReduccion instanceof \mysqli_result ? mysqli_num_rows($resReduccion) : null) != 0)
 	{
-		while($row=mysqli_fetch_array($resReduccion))
+		while($row=$resReduccion instanceof \mysqli_result ? mysqli_fetch_array($resReduccion) : null)
 		{
 			$result -= $row[0];
 		}
@@ -567,9 +567,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
 
-	if(mysqli_num_rows($resReduccion) != 0)
+	if(($resReduccion instanceof \mysqli_result ? mysqli_num_rows($resReduccion) : null) != 0)
 	{
-		while($row=mysqli_fetch_array($resReduccion))
+		while($row=$resReduccion instanceof \mysqli_result ? mysqli_fetch_array($resReduccion) : null)
 		{
 			$result -= $row[0];
 		}
@@ -583,9 +583,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$resCredito = mysqli_query($linkbd, $sqlrCredito);
 
-	if(mysqli_num_rows($resCredito) != 0)
+	if(($resCredito instanceof \mysqli_result ? mysqli_num_rows($resCredito) : null) != 0)
 	{
-		while($row=mysqli_fetch_array($resCredito))
+		while($row=$resCredito instanceof \mysqli_result ? mysqli_fetch_array($resCredito) : null)
 		{
 			$result += $row[0];
 		}
@@ -599,9 +599,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$resContraCredito = mysqli_query($linkbd, $sqlrContraCredito);
 
-	if(mysqli_num_rows($resContraCredito) != 0)
+	if(($resContraCredito instanceof \mysqli_result ? mysqli_num_rows($resContraCredito) : null) != 0)
 	{
-		while($row=mysqli_fetch_array($resContraCredito))
+		while($row=$resContraCredito instanceof \mysqli_result ? mysqli_fetch_array($resContraCredito) : null)
 		{
 			$result -= $row[0];
 		}
@@ -616,9 +616,9 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 
 	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
 
-	if(mysqli_num_rows($res)!=0)
+	if(($res instanceof \mysqli_result ? mysqli_num_rows($res) : null)!=0)
 	{
-		while($row=mysqli_fetch_array($res)){$valCDP=$row[0];}
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_array($res) : null){$valCDP=$row[0];}
 	}
 	$valCDPRevers=0.0;
 	/*$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia OR D.vigencia=$vigencia AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia=$vigencia AND D.indicador_producto = '$codigoProgramatico'  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";echo $querySalidaPresuDefi.'<br>';
@@ -669,10 +669,10 @@ function consultasaldo($cuenta,$vigenciai,$vigenciaf)
 	//echo "<br>".$sqlr3;
 	$res=mysqli_query($linkbd,$sqlr3);
 	$valorini=0;
-	while($row =mysqli_fetch_row($res)){
+	while($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 		$sqlrr="select sum(valdebito) from pptocomprobante_det where numerotipo=$row[4] and tipo_comp=$row[3] and cuenta=$row[0] and tipomovimiento=3 ";
 		$resr=mysqli_query($linkbd,$sqlrr);
-		$rr=mysqli_fetch_row($resr);
+		$rr=$resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 		$valorini+=($row[1]-($row[2]-$rr[0]));
 	}	
 	$sqlr3="SELECT DISTINCT
@@ -697,7 +697,7 @@ function consultasaldo($cuenta,$vigenciai,$vigenciaf)
  	//echo "<br>".$sqlr3;
 	$res=mysqli_query($linkbd,$sqlr3);
 	$valoradi=0;
-	while($row =mysqli_fetch_row($res)){$valoradi+=$row[1];}
+	while($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valoradi+=$row[1];}
 	$sqlr3="SELECT DISTINCT
 			pptocomprobante_det.cuenta,
 			pptocomprobante_det.valdebito,
@@ -720,7 +720,7 @@ function consultasaldo($cuenta,$vigenciai,$vigenciaf)
 	//echo "<br>".$sqlr3;
 	$res=mysqli_query($linkbd,$sqlr3);
 	$valorred=0;
-	while($row =mysqli_fetch_row($res)){$valorred+=$row[1];} 
+	while($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valorred+=$row[1];} 
 	$sqlr3="SELECT DISTINCT
 			pptocomprobante_det.cuenta,
 			pptocomprobante_det.valdebito,
@@ -743,7 +743,7 @@ function consultasaldo($cuenta,$vigenciai,$vigenciaf)
   	//echo "<br>".$sqlr3;
 	$res=mysqli_query($linkbd,$sqlr3);
 	$valorcred=$valorconcred=0;
-	while($row =mysqli_fetch_row($res)){$valorcred+=$row[1];$valorconcred+=$row[2];}    
+	while($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valorcred+=$row[1];$valorconcred+=$row[2];}    
 	$sqlr3="SELECT DISTINCT
 			pptocomprobante_det.cuenta,
 			pptocomprobante_det.valdebito,
@@ -766,7 +766,7 @@ function consultasaldo($cuenta,$vigenciai,$vigenciaf)
 	// echo "<br>".$sqlr3;
 	$res=mysqli_query($linkbd,$sqlr3);
 	$valorcdps=0;
-	while($row =mysqli_fetch_row($res)){$valorcdps+=($row[1]-$row[2]);}    
+	while($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valorcdps+=($row[1]-$row[2]);}    
 	$saldo=0;
 	
 	$saldo=$valorini+$valoradi-$valorred+$valorcred-$valorconcred+1;
@@ -782,7 +782,7 @@ function buscar_ruta($barrio)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select ruta from servrutas_barrios where id_barrio='$barrio'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;
 }
 function buscar_barrio($barrio)
@@ -791,7 +791,7 @@ function buscar_barrio($barrio)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select nombre from servbarrios where id='$barrio'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;
 }
 function buscar_servicios($codigo)
@@ -800,7 +800,7 @@ function buscar_servicios($codigo)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select nombre from servservicios where codigo='$codigo'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;	
 }
 function buscar_codcatservicios($idusuario)
@@ -809,7 +809,7 @@ function buscar_codcatservicios($idusuario)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select codcatastral from servclientes where codigo='$idusuario'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;
 }
 function buscar_barriodirecc($idcliente)
@@ -819,7 +819,7 @@ function buscar_barriodirecc($idcliente)
 	$sqlr="Select barrio,direccion from servclientes where codigo='$idcliente'";
 	$res=mysqli_query($linkbd,$sqlr);
 	$valor=[];
-	while($r=mysqli_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor[0]=$r[0];$valor[1]=$r[1];}
 	return $valor;
 }
 function buscar_usosuelo($estrato)
@@ -828,10 +828,10 @@ function buscar_usosuelo($estrato)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select uso from servestratos where id='$estrato'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$uso=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$uso=$r[0];}
 	$sqlr="select *from dominios where NOMBRE_DOMINIO='USO_SUELO' and valor_inicial='$uso' ";
 	$res=mysqli_query($linkbd,$sqlr);	
-	while($r=mysqli_fetch_row($res)){$valor=$r[1];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[1];}
 	return $valor;	
 }
 function buscar_nomtercerosp($codigo)
@@ -840,7 +840,7 @@ function buscar_nomtercerosp($codigo)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select servclientes.nombretercero from servclientes where codigo='$codigo'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;	
 }
 function buscar_intereses($codigo)
@@ -849,7 +849,7 @@ function buscar_intereses($codigo)
 	$linkbd -> set_charset("utf8");
 	$sqlr="Select servclientes.intereses from servclientes where codigo='$codigo'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($r=mysqli_fetch_row($res)){$valor=$r[0];}
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$valor=$r[0];}
 	return $valor;	
  } 
  //Eliminar de una digitacion los caracteres ", ', ;

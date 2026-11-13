@@ -37,7 +37,7 @@ $linkbd->set_charset("utf8");
 		<?php
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT nombre FROM productospaa WHERE codigo='$_GET[codigo]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['descrip'] = $row[0];
 			$_POST['oculto'] = "0";
 		}
@@ -63,7 +63,7 @@ $linkbd->set_charset("utf8");
 		<?php
 		if ($_POST['oculto'] == "1") {
 			$sqlm = "UPDATE productospaa SET nombre='$_POST[descrip]' WHERE codigo='$_GET[codigo]'";
-			$rowm = mysqli_fetch_row(mysqli_query($linkbd, $sqlm));
+			$rowm = ($legacyQueryResult = mysqli_query($linkbd, $sqlm)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['oculto'] = "0";
 		?><script>
 				modificado();

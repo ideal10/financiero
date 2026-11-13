@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$mesfac</td>
 								<td>$row[2]</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format($row[4], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[4] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 					$aux = $iter;
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='4'>Totales :</td>
-								<td style='text-align:right;'>$ " . number_format($totalfac1, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalfac1 ?? 0), 0, ',', '.') . "</td>
 								<td colspan='3'></td>
 							</tr>
 							</table>";

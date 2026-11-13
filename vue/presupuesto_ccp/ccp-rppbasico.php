@@ -29,7 +29,7 @@
         $consecutivo = 0;
         $sqlr = "SELECT MAX(consvigencia) FROM ccpetrp WHERE vigencia=$_GET[vigencia] AND tipo_mov='201'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($r = mysqli_fetch_row($res)){
+        while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $maximo = $r[0];
         }
         if(!$maximo){
@@ -46,7 +46,7 @@
         $origen = '';
         $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
-        $rowr = mysqli_fetch_array($resr);
+        $rowr = $resr instanceof \mysqli_result ? mysqli_fetch_array($resr) : null;
         $origen = $rowr['version'];
         $out['origen'] = $origen;
     }
@@ -57,7 +57,7 @@
 
         $sqlr = "SELECT * FROM almdestinocompra WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($destinosDeCompra, $row);
         }
 
@@ -71,7 +71,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valorCDP = 0;
             $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
 			if($valorCDP>0){
@@ -99,7 +99,7 @@
         AND TB1.vigencia = '$vigencia'
         AND (TB2.estado IS NULL OR TB2.estado != 'C');";
 ;       $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
             $valorCDP = generaSaldoCDPccpetBasico($row['cdp'], $vigencia, $fecha);
             if($valorCDP>0){
                 $nombre = buscatercero($row['tercero']);
@@ -122,19 +122,19 @@
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCppet, $row);
         }
 
         $sqlrProyectos = "SELECT codigo, nombre FROM ccpproyectospresupuesto";
         $resProyectos = mysqli_query($linkbd, $sqlrProyectos);
-        while($row = mysqli_fetch_row($resProyectos)){
+        while($row = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null){
             array_push($proyectos, $row);
         }
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $resFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($row = mysqli_fetch_row($resFuentes)){
+        while($row = $resFuentes instanceof \mysqli_result ? mysqli_fetch_row($resFuentes) : null){
             array_push($fuentes, $row);
         }
 
@@ -155,7 +155,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT consvigencia, vigencia, detalle, fecha FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valorRP = 0;
             $valorRP = generaSaldoRPccpet($row[0],$row[1]);
 			if($valorRP>0){
@@ -179,7 +179,7 @@
 
         $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND concat_ws(' ', consvigencia, objeto) LIKE '%$keywordCdp%' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valorCDP = 0;
             $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
             if($valorCDP>0){
@@ -201,7 +201,7 @@
         $conSaldo = false;
         $sqlr = "SELECT consvigencia, vigencia FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' AND estado != 'C'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valorCDP = 0;
             $valorCDP = generaSaldoCDPccpetBasico($row[0],$row[1],$fecha);
             if($valorCDP>0){
@@ -219,7 +219,7 @@
         $cdpDeNomina = false;
         $sqlr = "SELECT * FROM hum_nom_cdp_rp WHERE vigencia = '$vigencia' AND cdp = '$cdp'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             if($row[0] != ''){
                 $cdpDeNomina = true;
             }
@@ -242,7 +242,7 @@
 
         $sqlr = "SELECT consvigencia, fecha, solicita, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $fecha = $row[1];
             array_push($cdpCab, $row);
 
@@ -250,7 +250,7 @@
 
         $sqlrD = "SELECT * FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
-        while($rowD = mysqli_fetch_row($resD)){
+        while($rowD = $resD instanceof \mysqli_result ? mysqli_fetch_row($resD) : null){
 
             //$cpc = $rowD[16] != '' ? '%' : $rowD[4];
             $cpc = $rowD[4];
@@ -279,7 +279,7 @@
 
         $sqlr = "SELECT consvigencia, fecha, tercero, detalle, idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $fecha = $row[1];
             $tercero = buscatercero($row[2]);
             array_push($rpCab, $row);
@@ -288,7 +288,7 @@
 
         $sqlrD = "SELECT * FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ORDER BY cuenta DESC";
         $resD = mysqli_query($linkbd, $sqlrD);
-        while($rowD = mysqli_fetch_row($resD)){
+        while($rowD = $resD instanceof \mysqli_result ? mysqli_fetch_row($resD) : null){
             /* generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto); */
             $saldo = generaSaldoRPxcuentaccpet($rowD[2], $rowD[3], $vigencia, $rowD[5], $rowD[4], $rowD[11], $rowD[16], $rowD[14], $rowD[17], $rowD[18], $rowD[22], $rowD[23]);
             array_push($valorReg, $saldo);
@@ -310,7 +310,7 @@
         $consvigencia = $_GET['consvigencia'];
         $sqlr = "SELECT consvigencia, vigencia, detalle FROM ccpetrp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $valorRP = 0;
             $valorRP = generaSaldoRPccpet($row[0],$row[1]);
 			if($valorRP>0){
@@ -336,16 +336,16 @@
         $cuentasBanco = [];
 
         $sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = '$documento'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+        $rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $sqlCuentasTercero = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $rowTercero[0]";
         $resCuentasTercero = mysqli_query($linkbd, $sqlCuentasTercero);
-        while ($rowCuentasTercero = mysqli_fetch_row($resCuentasTercero)) {
+        while ($rowCuentasTercero = $resCuentasTercero instanceof \mysqli_result ? mysqli_fetch_row($resCuentasTercero) : null) {
 
             $datos = [];
 
             $sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$rowCuentasTercero[1]'";
-            $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
+            $rowBancos = ($legacyQueryResult = mysqli_query($linkbd, $sqlBancos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             array_push($datos, $rowCuentasTercero[0]);
             array_push($datos, $rowCuentasTercero[1]);
@@ -367,13 +367,13 @@
             
             $sqlr = "SELECT restriccion_fechas FROM configbasica";
             $res = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($res);
+            $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             $restriccionFechas = $row[0];
 
             if($restriccionFechas == 'S'){
                 $sqlr = "SELECT MAX(fecha) FROM ccpetrp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N' AND estado != 'R'";
                 $res = mysqli_query($linkbd, $sqlr);
-                $row = mysqli_fetch_row($res);
+                $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                 $fechaMax = $row[0];
                 $fechaMax = date("Y-m-d", strtotime($fechaMax));
 
@@ -509,7 +509,7 @@
         $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Rp'";
         global $linkbd;
         $res = mysqli_query($linkbd, $sql_funcion);
-        $row = mysqli_fetch_assoc($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
 
         insertAuditoria("ccpet_auditoria","ccpet_funciones_id",$row["id"],$accion,$consecutivo);
     }

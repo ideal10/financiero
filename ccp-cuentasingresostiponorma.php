@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 			$filas = 1;
 			$con = 0;
 			$contabula = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[2] == 'C') {
 					if (empty($_POST['oculto'])) {
 						$sqlcom = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$row[0]'";
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['estados'][$x] == "S") {
 						$sqlr = "SELECT id FROM ccpecuentastiponormas WHERE cuenta='" . $_POST['cuenta'][$x] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 						if ($row[0] != '') {
 							$sqlup = "UPDATE ccpecuentastiponormas SET aplicade = '" . $_POST['celdasino'][$x] . "', tiponorma = '" . $_POST["tiponorma$x"] . "', numeronorma = '" . $_POST['celdascodigonorma1'][$x] . "', fechanorma = '" . $_POST["fecha"][$x] . "' WHERE id = '$row[0]'";
 							mysqli_query($linkbd, $sqlup);

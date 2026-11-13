@@ -310,10 +310,10 @@ date_default_timezone_set("America/Bogota");
 		<td >$row[4]</td>
 		<td >$row[1]</td>
 		<td >$row[2]</td>
-		<td >" . number_format(strtoupper($row[8]), 2) . "</td>
-		<td >" . number_format(strtoupper($row[5]), 2) . "</td>
-		<td >" . number_format(strtoupper($row[6]), 2) . "</td>
-		<td >" . number_format(strtoupper($row[7]), 2) . "</td>
+		<td >" . number_format((float) strtoupper($row[8]), 2) . "</td>
+		<td >" . number_format((float) strtoupper($row[5]), 2) . "</td>
+		<td >" . number_format((float) strtoupper($row[6]), 2) . "</td>
+		<td >" . number_format((float) strtoupper($row[7]), 2) . "</td>
 		<td>$row[3]</td>";
 				if ($row[9] == 'S') {
 					echo "<td>

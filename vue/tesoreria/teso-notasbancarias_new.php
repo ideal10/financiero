@@ -11,7 +11,7 @@
 			case 'buscaNC':{
 				$sql = "SELECT MAX(id_comp) FROM tesonotasbancarias_cab";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$datosproceso = $row[0] + 1;
 				$out['datosproceso'] = $datosproceso;
 			}break;
@@ -19,7 +19,7 @@
 				$datosproceso = [];
 				$sql = "SELECT id, codigo, descripcion FROM tipo_movdocumentos WHERE codigo = '01' AND modulo = '3'";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					$idcod = $row[0].$row[1];
 					array_push($datos, $row[0]);//id
@@ -34,7 +34,7 @@
 				$datosproceso = [];
 				$sql = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S' AND entidad = 'S'";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					array_push($datos, $row[0]);//id
 					array_push($datos, $row[1]);//nombre
@@ -49,18 +49,18 @@
 				$datosproceso = [];
 				$sql = "SELECT codigo, nombre, tipo FROM tesogastosbancarios WHERE estado = 'S'";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					$varaux = "$row[2] - $row[0]";
 
 					$sqlcon = "SELECT concepto FROM tesogastosbancarios_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesogastosbancarios_det WHERE codigo = '$row[0]' AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S') AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S'";
 					$rescon = mysqli_query($linkbd, $sqlcon);
-					$rowcon = mysqli_fetch_row($rescon);
+					$rowcon = $rescon instanceof \mysqli_result ? mysqli_fetch_row($rescon) : null;
 					$concepcontable = $rowcon[0];
 
 					$sqlrcu = "SELECT DISTINCT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'GB' AND cc = '$cc' AND tipocuenta = 'N' AND codigo = '$concepcontable' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo = '4' AND tipo = 'GB' AND cc = '$cc' AND tipocuenta = 'N' AND codigo = '$concepcontable')  ORDER BY credito";
 					$respcu = mysqli_query($linkbd,$sqlrcu);
-					$rowcu = mysqli_fetch_row($respcu);
+					$rowcu = $respcu instanceof \mysqli_result ? mysqli_fetch_row($respcu) : null;
 					if($rowcu[0] != ''){
 						$ctaconcepto = $rowcu[0];
 					}else{
@@ -89,7 +89,7 @@
 				INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
 				WHERE TB2.estado='S' $crit1 ORDER BY TB3.cuenta, TB1.cedulanit";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					array_push($datos, $row[0]);//razon social
 					array_push($datos, $row[1]);//nombre cuenta
@@ -106,7 +106,7 @@
 				$ntercero = $codigo = $doctercero = '';
 				$sql = "SELECT cuenta, tercero FROM tesobancosctas WHERE ncuentaban = '".$_POST['cuenta']."'";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$codigo = "$row[0]";
 				$doctercero = "$row[1]";
 				array_push($datosproceso, $codigo);//codigo
@@ -114,7 +114,7 @@
 				if($row[1] != ''){
 					$sqlt = "SELECT razonsocial, nombre1, nombre2, apellido1, apellido2 FROM terceros WHERE cedulanit = '$row[1]'";
 					$rest = mysqli_query($linkbd, $sqlt);
-					$rowt = mysqli_fetch_row($rest);
+					$rowt = $rest instanceof \mysqli_result ? mysqli_fetch_row($rest) : null;
 					if($rowt[0] != ''){
 						$ntercero = $rowt[0];
 					}elseif($rowt[1] != ''){
@@ -209,11 +209,11 @@
 				}
 				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE $condi ORDER BY id_comp DESC";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					$sqldet = "SELECT SUM(valor) FROM tesonotasbancarias_det WHERE 	id_notabancab = '$row[0]'";
 					$resdet = mysqli_query($linkbd, $sqldet);
-					$rowdet = mysqli_fetch_row($resdet);
+					$rowdet = $resdet instanceof \mysqli_result ? mysqli_fetch_row($resdet) : null;
 					$sutotal = $rowdet[0];
 					if($_POST['id'] != ''){
 						$numid = $_POST['id'];
@@ -249,7 +249,7 @@
 				$datosproceso = [];
 				$sql = "SELECT fecha, estado, concepto, tipo_mov FROM tesonotasbancarias_cab WHERE id_comp = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$fecha = date('d/m/Y',strtotime($row[0]));
 				if($row[1] == 'S'){
 					$estadov = "ACTIVA";
@@ -268,7 +268,7 @@
 				$datosproceso = [];
 				$sql = "SELECT id_notabandet, docban, cc, tercero, gastoban, valor, estado, tipo_mov, ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab = '".$_POST['idcomp']."'";
 				$res = mysqli_query($linkbd, $sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					$sql1 = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.tipo, TB1.cedulanit
 					FROM terceros AS TB1
@@ -276,24 +276,24 @@
 					INNER JOIN cuentasnicsp AS TB3 ON TB3.cuenta = TB2.cuenta
 					WHERE TB2.estado='S' AND TB2.ncuentaban = '$row[8]'";
 					$res1 = mysqli_query($linkbd, $sql1);
-					$row1 = mysqli_fetch_row($res1);
+					$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 					$nombanco = $row1[0];
 					$cuentacont = $row1[2];
 					$nitbanco = $row1[4];
 
 					$sql2 = "SELECT tipo FROM tesogastosbancarios WHERE codigo = '$row[4]'";
 					$res2 = mysqli_query($linkbd, $sql2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$varaux = "$row2[0] - $row[4]";
 
 					$sqlcon = "SELECT concepto FROM tesogastosbancarios_det WHERE codigo = '$row[4]' AND vigencia = (SELECT MAX(vigencia) FROM tesogastosbancarios_det WHERE codigo = '$row[4]' AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S') AND tipoconce = 'GB' AND modulo = '4' AND estado = 'S'";
 					$rescon = mysqli_query($linkbd, $sqlcon);
-					$rowcon = mysqli_fetch_row($rescon);
+					$rowcon = $rescon instanceof \mysqli_result ? mysqli_fetch_row($rescon) : null;
 					$concepcontable = $rowcon[0];
 
 					$sqlrcu = "SELECT DISTINCT cuenta FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'GB' AND cc = '$row[2]' AND tipocuenta = 'N' AND codigo = '$concepcontable' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fechaf' AND modulo = '4' AND tipo = 'GB' AND cc = '$row[2]' AND tipocuenta = 'N' AND codigo = '$concepcontable')  ORDER BY credito";
 					$respcu = mysqli_query($linkbd,$sqlrcu);
-					$rowcu = mysqli_fetch_row($respcu);
+					$rowcu = $respcu instanceof \mysqli_result ? mysqli_fetch_row($respcu) : null;
 					if($rowcu[0] != ''){
 						$ctaconcepto = $rowcu[0];
 					}else{
@@ -321,7 +321,7 @@
 				$datosproceso = [];
 				$sql = "SELECT MAX(id_comp), MIN(id_comp) FROM tesonotasbancarias_cab";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				array_push($datosproceso, $row[0]);
 				array_push($datosproceso, $row[1]);
 				$out['datosproceso'] = $datosproceso;

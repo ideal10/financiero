@@ -59,13 +59,13 @@
                             )
                         ORDER BY codigo;";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
-        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+        while($rowAccounts = $respAccounts instanceof \mysqli_result ? mysqli_fetch_row($respAccounts) : null){
             array_push($accounts, $rowAccounts);
         }
 
         $sqlrSel = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpetseleccionadas";
         $respSel = mysqli_query($linkbd, $sqlrSel);
-        while($rowSel = mysqli_fetch_row($respSel)){
+        while($rowSel = $respSel instanceof \mysqli_result ? mysqli_fetch_row($respSel) : null){
             array_push($cuentasIngresosSeleccionadas, $rowSel);
         }
 
@@ -132,7 +132,7 @@
 
             $sqlrSelect = "SELECT padre, municipio, departamento, nivel, nombre FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
             $respSelect = mysqli_query($linkbd, $sqlrSelect);
-            $rowSelect = mysqli_fetch_row($respSelect);
+            $rowSelect = $respSelect instanceof \mysqli_result ? mysqli_fetch_row($respSelect) : null;
 
             $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar, dependencia) VALUES ('$rubro', '$rowSelect[4]', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar', '$dependencia')";
             $res = mysqli_query($linkbd, $sql);

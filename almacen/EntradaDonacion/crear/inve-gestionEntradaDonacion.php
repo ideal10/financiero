@@ -189,27 +189,27 @@
             return $request;
         }
         public function selectConceptos(){
-            $request = mysqli_fetch_all(mysqli_query(
+            $request = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
-                "SELECT * FROM conceptoscontables WHERE tipo='ED' and modulo='5' ORDER BY codigo"),MYSQLI_ASSOC
-            );
+                "SELECT * FROM conceptoscontables WHERE tipo='ED' and modulo='5' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
+            ) : null;
             return $request;
         }
         public function selectRegistros(){
-            $request = mysqli_fetch_all(mysqli_query(
+            $request = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
-                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='107' ORDER BY id DESC"),MYSQLI_ASSOC
-            );
+                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='107' ORDER BY id DESC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
+            ) : null;
             if(count($request)>0){
                 $totalRows = count($request);
                 for ($i=0; $i < $totalRows; $i++) {
                     $id = $request[$i]['consecutivo'];
-                    $articulos = mysqli_fetch_all(mysqli_query(
+                    $articulos = ($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT codigo,descripcion,unumedida as unidad,cantidad,valor,saldo,bodega,cc,descripcion as nombre
                         FROM almactoajusteentarticu
-                        WHERE idacto= $id AND tipo_mov='107' AND estado='S' ")
-                    ,MYSQLI_ASSOC);
+                        WHERE idacto= $id AND tipo_mov='107' AND estado='S' ")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult
+                    ,MYSQLI_ASSOC) : null;
                     $totalArt = count($articulos);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
@@ -267,7 +267,7 @@
         }
         public function selectDocumentos(){
             $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='07' AND estado='S' ORDER BY consec DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(count($request)){
                 $totalDocs = count($request);
                 for ($i=0; $i < $totalDocs ; $i++) {
@@ -277,7 +277,7 @@
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='07' AND codigo = $idCodigo ORDER BY id_det DESC";
-                    $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
+                    $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlAr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $totalArt = count($articulos);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];

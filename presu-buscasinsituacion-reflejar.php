@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
 					<td >$row[0]</td>
 					<td >$ntr</td>
 					<td>$row[2]</td>
-					<td >" . number_format($row[7], 2) . "</td>
+					<td >" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 					<td>" . strtoupper($row[4]) . "</td>
 					<td style='text-align:center;'>" . strtoupper($estadosemaforo) . "</td>";
 						echo "<td style='text-align:center;'>
