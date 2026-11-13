@@ -153,7 +153,7 @@ $maxVersion = ultimaVersionGastosCCPET();
                             <?php
                             $sqlr = "select *from pptouniejecu where estado='S'";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                 echo "<option value=$row[0] ";
                                 $i = $row[0];
                                 if ($i == $_POST['unidadEjecutora']) {
@@ -226,7 +226,7 @@ $maxVersion = ultimaVersionGastosCCPET();
                     $res = mysqli_query($linkbd, $sql);
                     $i = 0;
 
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $recaudoPorCuenta = 0;
                         $totalRecaudoCuenta = 0;
                         $saldoPorRecaudar = 0;

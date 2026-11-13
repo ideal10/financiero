@@ -460,7 +460,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 			$_POST['tabgroup1'] = 1;
 			$sqlr = "SELECT orden, redondeo_miles FROM configbasica";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['orden'] = substr($row[0], 0, 1);
 			if ($row[1] == 'S') {
 				$_POST['redondeo_miles'] = 1;
@@ -469,7 +469,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 			}
 			$sqlr = "SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['vigencia'] = $row[0];
 			echo "
 				<script>
@@ -489,20 +489,20 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 		if ($_POST['brp'] == '1') {
 			$sqldes = "SELECT 1 FROM ccpetdc WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '" . $_POST['vigencia'] . "'";
 			$resdes = mysqli_query($linkbd, $sqldes);
-			$todes = mysqli_num_rows($resdes);
+			$todes = $resdes instanceof \mysqli_result ? mysqli_num_rows($resdes) : null;
 			if ($todes == 0) {
 				$saldoRP = generaSaldoRPccpet($_POST['rp'], $vigusu);
 				if ($saldoRP > 0) {
 					$sqlBusq1 = "SELECT 'SI' FROM ccpetdc WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu'";
 					$resBusq1 = mysqli_query($linkbd, $sqlBusq1);
-					$rowBusq1 = mysqli_fetch_row($resBusq1);
+					$rowBusq1 = $resBusq1 instanceof \mysqli_result ? mysqli_fetch_row($resBusq1) : null;
 					$sqlBusq2 = "SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '" . $_POST['rp'] . "' AND vigencia = '$vigusu'";
 					$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
-					$rowBusq2 = mysqli_fetch_row($resBusq2);
+					$rowBusq2 = $resBusq2 instanceof \mysqli_result ? mysqli_fetch_row($resBusq2) : null;
 					if ($rowBusq1[0] != 'SI' && $rowBusq2[0] != 'SI') {
 						$sqlrp = "SELECT fecha, vigenciacdp, contrato, idcdp, tercero, valor, saldo, estado, tipo_mov FROM ccpetrp WHERE consvigencia = " . $_POST['rp'] . " AND vigencia = '$vigusu'";
 						$resrp = mysqli_query($linkbd, $sqlrp);
-						$rowrp = mysqli_fetch_row($resrp);
+						$rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null;
 						$_POST['fecha'] = $rowrp[0];
 						//$_POST['vigencia'] = $rowrp[1];
 						$_POST['contrato'] = $rowrp[2];
@@ -531,12 +531,12 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						}
 						$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE consvigencia = '$rowrp[3]' AND vigencia = '$vigusu'";
 						$rescdp = mysqli_query($linkbd, $sqlrcdp);
-						$rowcdp = mysqli_fetch_row($rescdp);
+						$rowcdp = $rescdp instanceof \mysqli_result ? mysqli_fetch_row($rescdp) : null;
 						$_POST['solicita'] = $rowcdp[0];
 						$_POST['objeto'] = str_replace("'", "", $rowcdp[1]);
 						$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '" . $_POST['ntercero'] . "' ";
 						$rester = mysqli_query($linkbd, $sqlrter);
-						$rowter = mysqli_fetch_row($rester);
+						$rowter = $rester instanceof \mysqli_result ? mysqli_fetch_row($rester) : null;
 						if ($rowter[4] != "") {
 							$_POST['nomtercero'] = $rowter[4];
 						} else {
@@ -548,10 +548,10 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						$d = 0;
 						$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '" . $_POST['rp'] . "' AND vigencia = '$vigusu' AND valor > 0";
 						$resdet = mysqli_query($linkbd, $sqlrdet);
-						while ($rowdet = mysqli_fetch_row($resdet)) {
+						while ($rowdet = $resdet instanceof \mysqli_result ? mysqli_fetch_row($resdet) : null) {
 							$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[14]'";
 							$rescodVigenciag = mysqli_query($linkbd, $sqlcodVigenciag);
-							$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+							$rowcodVigenciag = $rescodVigenciag instanceof \mysqli_result ? mysqli_fetch_row($rescodVigenciag) : null;
 							$_POST['nomVigenciag'][] = $rowcodVigenciag[0];
 							$_POST['codVigenciag'][] = $rowdet[14];
 
@@ -559,7 +559,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$sqlSeccion_presupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE (id_seccion_presupuestal = $/* *|MARCADOR_CURSOR|* */
 									sec_presu OR id_seccion_presupuestal = $rowdet[17])";
 							$resSeccion_presupuestal = mysqli_query($linkbd, $sqlSeccion_presupuestal);
-							$rowSeccion_presupuestal = mysqli_fetch_row($resSeccion_presupuestal);
+							$rowSeccion_presupuestal = $resSeccion_presupuestal instanceof \mysqli_result ? mysqli_fetch_row($resSeccion_presupuestal) : null;
 							$_POST['seccion_presupuestal'][] = $rowdet[17];
 							$_POST['nomSeccion_presupuestal'][] = $rowSeccion_presupuestal[0];
 
@@ -583,7 +583,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$_POST['nomProductos'][] = $nomProductosres;
 							$sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowdet[15]'";
 							$rescodPoliticap = mysqli_query($linkbd, $sqlcodPoliticap);
-							$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+							$rowcodPoliticap = $rescodPoliticap instanceof \mysqli_result ? mysqli_fetch_row($rescodPoliticap) : null;
 							$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
 							$_POST['codPoliticap'][] = $rowdet[15];
 							$_POST['medioPago'][] = $rowdet[12];
@@ -593,7 +593,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$_POST['codsector'][] = substr($rowdet[11], 0, 2);
 							$sqlnomsector = " SELECT nombre FROM ccpetsectores WHERE codigo = '" . substr($rowdet[11], 0, 2) . "'";
 							$resnomsector = mysqli_query($linkbd, $sqlnomsector);
-							$rownomsector = mysqli_fetch_row($resnomsector);
+							$rownomsector = $resnomsector instanceof \mysqli_result ? mysqli_fetch_row($resnomsector) : null;
 							$_POST['nomsector'][] = $rownomsector[0];
 							$_POST["idswsino$d"] = 'checked';
 							$d++;
@@ -674,7 +674,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 									<?php
 									$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($_POST['vigencia'] == $row[0]) {
 											echo "<option value='$row[0]' selected>$row[0]</option>";
 										} else {
@@ -757,7 +757,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 												<option value=''>Seleccionar Destino de Compra</option>";
 							$sqldest = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 							$resdest = mysqli_query($linkbd, $sqldest);
-							while ($rowdest = mysqli_fetch_row($resdest)) {
+							while ($rowdest = $resdest instanceof \mysqli_result ? mysqli_fetch_row($resdest) : null) {
 								echo "<option value='$rowdest[0]'>$rowdest[1]</option>";
 							}
 							echo "
@@ -805,7 +805,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$sqldest = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 							$resdest = mysqli_query($linkbd, $sqldest);
 
-							while ($rowdest = mysqli_fetch_row($resdest)) {
+							while ($rowdest = $resdest instanceof \mysqli_result ? mysqli_fetch_row($resdest) : null) {
 								if ($_POST["destcompra$x"] == $rowdest[0]) {
 									echo "<option value='$rowdest[0]' SELECTED>$rowdest[1]</option>";
 								} else {
@@ -921,11 +921,11 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 						$xyz = $_POST['cuendevcre'];
 						$sqltem = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '" . $_POST['codsector'][$xyz] . "'";
 						$restem = mysqli_query($linkbd, $sqltem);
-						$rowtem = mysqli_fetch_row($restem);
+						$rowtem = $restem instanceof \mysqli_result ? mysqli_fetch_row($restem) : null;
 						$temsector = $rowtem[0];
 						$sqltem = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '" . $_POST['codCuenta'][$xyz] . "' AND estado = 'S'";
 						$restem = mysqli_query($linkbd, $sqltem);
-						$rowtem = mysqli_fetch_row($restem);
+						$rowtem = $restem instanceof \mysqli_result ? mysqli_fetch_row($restem) : null;
 						$temconcepto = $rowtem[0];
 						$temtipo = $rowtem[1];
 						if (str_starts_with($_POST['codCuenta'][$xyz], '2.1.1')) {
@@ -933,7 +933,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = [];
 							$cuentasCredito = [];
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = $restem instanceof \mysqli_result ? mysqli_fetch_row($restem) : null) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
 								} else {
@@ -952,7 +952,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = [];
 							$cuentasCredito = [];;
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = $restem instanceof \mysqli_result ? mysqli_fetch_row($restem) : null) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
 								} else {
@@ -971,7 +971,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = [];
 							$cuentasCredito = [];
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = $restem instanceof \mysqli_result ? mysqli_fetch_row($restem) : null) {
 								if (substr($rowtem[0], 0, 4) == $temsector || !str_starts_with($_POST['codCuenta'][$xyz], '2.3')) {
 									$cuentasDebito[] = $rowtem[0];
 									$cuentasCredito[] = $rowtem[1];
@@ -1011,7 +1011,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 									<?php
 									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										if ("$row[0]" == $_POST['retencion']) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 											$_POST['porcentaje'] = $row[5];
@@ -1030,7 +1030,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 													} else {
 														$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 														$res1 = mysqli_query($linkbd, $sqlr1);
-														$row1 = mysqli_fetch_row($res1);
+														$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 														if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
 															$_POST['permisoac'] = 1;
@@ -1058,7 +1058,7 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 													} else {
 														$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 														$res1 = mysqli_query($linkbd, $sqlr1);
-														$row1 = mysqli_fetch_row($res1);
+														$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 														if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
 															$_POST['permisoac'] = 1;
@@ -1084,9 +1084,9 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 												$sipi = 0;
 												$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 												$res1 = mysqli_query($linkbd, $sqlr1);
-												$totalcli = mysqli_num_rows($res1);
+												$totalcli = $res1 instanceof \mysqli_result ? mysqli_num_rows($res1) : null;
 												/* if ($totalcli == 2) { */
-												while ($row1 = mysqli_fetch_row($res1)) {
+												while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 													if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 														if ($_POST['permisoac'] != 1) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";

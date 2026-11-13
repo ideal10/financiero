@@ -37,11 +37,11 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_v7();
 		$sql = "SELECT MAX(version) FROM ccpetsectores";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$vermax = $row[0];
 		$sql = "SELECT nombre FROM ccpetsectores WHERE codigo='$sector' AND version='$vermax'";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function nombrefuente($fuente)
@@ -49,11 +49,11 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_v7();
 		$sql = "SELECT MAX(version) FROM ccpet_fuentes";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$vermax = $row[0];
 		$sql = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id='$fuente' AND version='$vermax'";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function nombreproyecto($proyecto)
@@ -61,7 +61,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_v7();
 		$sql = "SELECT nombre FROM ccpproyectospresupuesto WHERE id='$proyecto'";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	?>
@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT sector,codproyecto FROM ccpproyectospresupuesto_productos $crit1 GROUP BY sector DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$listantr = [];
 			$listasector = [];
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sumcsf = $sumssf = 0;
 				$nomsector = nombresector($row[0]);
 				$sqlr2 = "
@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 						ON T2.codproyecto=T1.codproyecto AND T2.sector='$row[0]'
 						ORDER BY T1.codproyecto";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$ntr2 = mysqli_num_rows($resp2);
+				$ntr2 = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
 				if ($ntr2 == 0) {
 					$nrow = $listantr[] = 1;
 				} else {
@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 				$bandera = 1;
 				$nomfuente = "";
 				if ($ntr2 != 0) {
-					while ($row2 = mysqli_fetch_row($resp2)) {
+					while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 						$nomfuente = nombrefuente($row2[4]);
 						$nomproyecto = nombreproyecto($row2[5]);
 						if ($bandera == 1) {
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 									ON T2.codproyecto=T1.codproyecto AND T2.sector='$row[0]'
 									ORDER BY T1.codproyecto";
 							$resp3 = mysqli_query($linkbd, $sqlr3);
-							while ($row3 = mysqli_fetch_row($resp3)) {
+							while ($row3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null) {
 								$sumcsf += $row3[1];
 								$sumssf += $row3[2];
 							}

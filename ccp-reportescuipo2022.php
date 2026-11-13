@@ -230,11 +230,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$linkbd->set_charset("utf8");
 			$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 			$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 			$res = mysqli_query($linkbd, $sql);
-			$totalcli = mysqli_num_rows($res);
-			$row = mysqli_fetch_row($res);
+			$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			return ($row[0]);
 		}
 		function buscarcpccuipo($codigo){
@@ -243,16 +243,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			if (substr($codigo, 0, 1) <= 4) {
 				$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 				$resmax = mysqli_query($linkbd, $sqlmax);
-				$rowmax = mysqli_fetch_row($resmax);
+				$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 				$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 			} else {
 				$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 				$resmax = mysqli_query($linkbd, $sqlmax);
-				$rowmax = mysqli_fetch_row($resmax);
+				$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 				$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 			}
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			return ($row[0]);
 		}
 		function buscarprogramatico($codigo, $tipo){
@@ -267,7 +267,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 				$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
 			}
 			$resproducto = mysqli_query($linkbd, $sqlproducto);
-			$rowproducto = mysqli_fetch_row($resproducto);
+			$rowproducto = $resproducto instanceof \mysqli_result ? mysqli_fetch_row($resproducto) : null;
 			return ($rowproducto[0]);
 		}
 		function fcolorlinea($valor1, $valor2, $valor3){
@@ -285,7 +285,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$linkbd->set_charset("utf8");
 			$sql = "SELECT codigo FROM ccpet_chip WHERE nit LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if ($row[0] != '') {
 				$codigo = $row[0];
 			} else {
@@ -298,7 +298,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$linkbd->set_charset("utf8");
 			$sql = "SELECT nombre FROM ccpet_chip WHERE codigo LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$nombre = $row[0];
 			return $nombre;
 		}
@@ -308,7 +308,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			//$programatico = substr($programatico, 0, 4);
 			$sql = "SELECT p.sectorial_gasto FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' AND p.sectorial_gasto <> '0' LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
 				return '0';
 			}
@@ -321,7 +321,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			//$programatico = substr($programatico, 0, 7);
 			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' AND id_fuente = '$fuente'  LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
 				return '0';
 			}
@@ -334,7 +334,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			//$programatico = substr($programatico, 0, 7);
 			$sql = "SELECT p.politicas_publicas FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' AND id_fuente = '$fuente'  LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
 				return '1';
 			}
@@ -410,7 +410,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 		<?php
 		$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -468,7 +468,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						<?php
 						$sqlr = "SELECT * FROM periodos_cuipo WHERE estado='S' ORDER BY id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodos']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 								$_POST['periodo'] = $row[1];
@@ -619,14 +619,14 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = $rescta instanceof \mysqli_result ? mysqli_num_rows($rescta) : null;
+							while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 								$c++;
 								if ($_POST['tipoentidad'] == 'RS') {
 									unset($consecpre, $valinicialing, $valadiciones, $valreduccion);
 									$sqlinicialing = "SELECT SUM(valor), seccion_presupuestal FROM ccpetinicialing WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY seccion_presupuestal";
 									$resinicialing = mysqli_query($linkmulti, $sqlinicialing);
-									while ($rowinicialing = mysqli_fetch_row($resinicialing)) {
+									while ($rowinicialing = $resinicialing instanceof \mysqli_result ? mysqli_fetch_row($resinicialing) : null) {
 										if (esta_en_array($consecpre, $rowinicialing[1]) == false) {
 											$consecpre[] = $rowinicialing[1];
 										}
@@ -639,7 +639,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqladiciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_adiciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY seccion_presupuestal";
 									$resadiciones = mysqli_query($linkmulti, $sqladiciones);
-									while ($rowadiciones = mysqli_fetch_row($resadiciones)) {
+									while ($rowadiciones = $resadiciones instanceof \mysqli_result ? mysqli_fetch_row($resadiciones) : null) {
 										if (esta_en_array($consecpre, $rowadiciones[1]) == false) {
 											$consecpre[] = $rowadiciones[1];
 										}
@@ -652,7 +652,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlreduciones = "SELECT SUM(valor), seccion_presupuestal FROM ccpet_reducciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY seccion_presupuestal";
 									$resreduciones = mysqli_query($linkmulti, $sqlreduciones);
-									while ($rowreduciones = mysqli_fetch_row($resreduciones)) {
+									while ($rowreduciones = $resreduciones instanceof \mysqli_result ? mysqli_fetch_row($resreduciones) : null) {
 										if (esta_en_array($consecpre, $rowreduciones[1]) == false) {
 											$consecpre[] = $rowreduciones[1];
 										}
@@ -667,7 +667,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$numid++;
 										$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$consecpre[$xx]'";
 										$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-										$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+										$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 
 										$sqltabla = "INSERT INTO " . $_SESSION['tablatemporal'] . " (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '" . $valinicialing[$consecpre[$xx]] . "', '" . $valadiciones[$consecpre[$xx]] . "', '" . $valreduccion[$consecpre[$xx]] . "','$rowaesgpriet[0]')";
 										mysqli_query($linkbd, $sqltabla);
@@ -676,7 +676,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									unset($consecpre, $valinicialing, $valadiciones, $valreduccion);
 									$sqlinicialing = "SELECT SUM(valor), medio_pago FROM ccpetinicialing WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND vigencia_gasto <> '2' GROUP BY medio_pago";
 									$resinicialing = mysqli_query($linkmulti, $sqlinicialing);
-									while ($rowinicialing = mysqli_fetch_row($resinicialing)) {
+									while ($rowinicialing = $resinicialing instanceof \mysqli_result ? mysqli_fetch_row($resinicialing) : null) {
 										if (esta_en_array($consecpre, $rowinicialing[1]) == false) {
 											$consecpre[] = $rowinicialing[1];
 										}
@@ -689,7 +689,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqladiciones = "SELECT SUM(valor), medio_pago FROM ccpet_adiciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY medio_pago";
 									$resadiciones = mysqli_query($linkmulti, $sqladiciones);
-									while ($rowadiciones = mysqli_fetch_row($resadiciones)) {
+									while ($rowadiciones = $resadiciones instanceof \mysqli_result ? mysqli_fetch_row($resadiciones) : null) {
 										if (esta_en_array($consecpre, $rowadiciones[1]) == false) {
 											$consecpre[] = $rowadiciones[1];
 										}
@@ -702,7 +702,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlreduciones = "SELECT SUM(valor), medio_pago FROM ccpet_reducciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1' GROUP BY medio_pago";
 									$resreduciones = mysqli_query($linkmulti, $sqlreduciones);
-									while ($rowreduciones = mysqli_fetch_row($resreduciones)) {
+									while ($rowreduciones = $resreduciones instanceof \mysqli_result ? mysqli_fetch_row($resreduciones) : null) {
 										if (esta_en_array($consecpre, $rowreduciones[1]) == false) {
 											$consecpre[] = $rowreduciones[1];
 										}
@@ -722,14 +722,14 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetalleSec = "SELECT cuenta FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND cuenta IS NOT NULL AND opcion = 2";
 									$resrDetalleSec = mysqli_query($linkmulti, $sqlrDetalleSec);
-									$rowrDetalleSec = mysqli_fetch_row($resrDetalleSec);
+									$rowrDetalleSec = $resrDetalleSec instanceof \mysqli_result ? mysqli_fetch_row($resrDetalleSec) : null;
 									if ($rowrDetalleSec[0] != '') {
 										$nomsector = $rowrDetalleSec[0];
 									} else {
 
 										$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
 										$ressector = mysqli_query($linkbd, $sqlsector);
-										$rowsector = mysqli_fetch_row($ressector);
+										$rowsector = $ressector instanceof \mysqli_result ? mysqli_fetch_row($ressector) : null;
 										if ($rowsector[0] == '') {
 											$nomsector = 0;
 										} else {
@@ -739,7 +739,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									$numid++;
 									$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 									$resinicialing = mysqli_query($linkmulti, $sqlinicialing);
-									$rowinicialing = mysqli_fetch_row($resinicialing);
+									$rowinicialing = $resinicialing instanceof \mysqli_result ? mysqli_fetch_row($resinicialing) : null;
 									if ($rowinicialing[0] != '') {
 										$valinicialing = round($rowinicialing[0]);
 									} else {
@@ -748,7 +748,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqladiciones = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1'";
 									$resadiciones = mysqli_query($linkmulti, $sqladiciones);
-									$rowadiciones = mysqli_fetch_row($resadiciones);
+									$rowadiciones = $resadiciones instanceof \mysqli_result ? mysqli_fetch_row($resadiciones) : null;
 									if ($rowadiciones[0] != '') {
 										$valadiciones = round($rowadiciones[0]);
 									} else {
@@ -757,7 +757,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlreduciones = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag = '1'";
 									$resreduciones = mysqli_query($linkmulti, $sqlreduciones);
-									$rowreduciones = mysqli_fetch_row($resreduciones);
+									$rowreduciones = $resreduciones instanceof \mysqli_result ? mysqli_fetch_row($resreduciones) : null;
 									if ($rowreduciones[0] != '') {
 										$valreduccion  = round($rowreduciones[0]);
 									} else {
@@ -789,7 +789,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$sqlver = "SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion), nomsector FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta ORDER BY id ASC";
 						}
 						$resver = mysqli_query($linkbd, $sqlver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 							$sumaini = $rowver[3];
 							$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 							if (($sumaini > 0) || ($sumatotal > 0)) {
@@ -807,11 +807,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								} elseif ($_POST['tipoentidad'] == 'RG') {
 									$sqlrSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '2' LIMIT 1";
 									$resSGR = mysqli_query($linkbd, $sqlrSGR);
-									$rowSGR = mysqli_fetch_row($resSGR);
+									$rowSGR = $resSGR instanceof \mysqli_result ? mysqli_fetch_row($resSGR) : null;
 
 									$sqlrTerSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '3' LIMIT 1";
 									$resTerSGR = mysqli_query($linkbd, $sqlrTerSGR);
-									$rowTerSGR = mysqli_fetch_row($resTerSGR);
+									$rowTerSGR = $resTerSGR instanceof \mysqli_result ? mysqli_fetch_row($resTerSGR) : null;
 									if ($rowTerSGR[0] != '') {
 										$num_tercero = $rowTerSGR[0];
 									} else {
@@ -820,7 +820,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingsgr WHERE rubro LIKE '$rowver[1]%' AND opcion = '4' LIMIT 1";
 									$resPoliticaSGR = mysqli_query($linkbd, $sqlrPoliticaSGR);
-									$rowPoliticaSGR = mysqli_fetch_row($resPoliticaSGR);
+									$rowPoliticaSGR = $resPoliticaSGR instanceof \mysqli_result ? mysqli_fetch_row($resPoliticaSGR) : null;
 									if ($rowPoliticaSGR[0] != '' && $rowPoliticaSGR[0] != '1000') {
 										$politica_pub = $rowPoliticaSGR[0] == '1' ? 0 : $rowPoliticaSGR[0];
 									} else {
@@ -1063,28 +1063,28 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' AND (codigo_auxiliar = '' OR codigo_auxiliar IS NULL) AND utilizadas != 'N' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = $rescta instanceof \mysqli_result ? mysqli_num_rows($rescta) : null;
+							while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 								if ($_POST['tipoentidad'] == 'RG') {
 									$idtemporalSGR = 1;
 									$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpetinicialing WHERE cuenta LIKE '$rowcta[0]%'";
 									$resrIniSGR = mysqli_query($linkmulti, $sqlrIniSGR);
-									while ($rowrIniSGR = mysqli_fetch_row($resrIniSGR)) {
+									while ($rowrIniSGR = $resrIniSGR instanceof \mysqli_result ? mysqli_fetch_row($resrIniSGR) : null) {
 										$sqlrParamTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '2'";
 										$resrParamTipoRecursoSGR = mysqli_query($linkmulti, $sqlrParamTipoRecursoSGR);
-										$rowrParamTipoRecursoSGR = mysqli_fetch_row($resrParamTipoRecursoSGR);
+										$rowrParamTipoRecursoSGR = $resrParamTipoRecursoSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamTipoRecursoSGR) : null;
 
 										$sqlrParamBpimSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '1'";
 										$resrParamBpimSGR = mysqli_query($linkmulti, $sqlrParamBpimSGR);
-										$rowrParamBpimSGR = mysqli_fetch_row($resrParamBpimSGR);
+										$rowrParamBpimSGR = $resrParamBpimSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamBpimSGR) : null;
 
 										$sqlrParamTerceroSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '3'";
 										$resrParamTerceroSGR = mysqli_query($linkmulti, $sqlrParamTerceroSGR);
-										$rowrParamTerceroSGR = mysqli_fetch_row($resrParamTerceroSGR);
+										$rowrParamTerceroSGR = $resrParamTerceroSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamTerceroSGR) : null;
 
 										$sqlrParamPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'INICIAL' AND fuente = '$rowrIniSGR[2]' AND opcion = '4'";
 										$resrParamPoliticaSGR = mysqli_query($linkmulti, $sqlrParamPoliticaSGR);
-										$rowrParamPoliticaSGR = mysqli_fetch_row($resrParamPoliticaSGR);
+										$rowrParamPoliticaSGR = $resrParamPoliticaSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamPoliticaSGR) : null;
 
 										$politcaPublica = 0;
 										if ($rowrParamPoliticaSGR[0] != '' && $rowrParamPoliticaSGR[0] != null && $rowrParamPoliticaSGR[0] != 1000) {
@@ -1107,22 +1107,22 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrIniSGR = "SELECT medio_pago, valor, fuente FROM ccpet_adiciones WHERE cuenta LIKE '$rowcta[0]%' AND tipo_cuenta = 'I'";
 									$resrIniSGR = mysqli_query($linkmulti, $sqlrIniSGR);
-									while ($rowrIniSGR = mysqli_fetch_row($resrIniSGR)) {
+									while ($rowrIniSGR = $resrIniSGR instanceof \mysqli_result ? mysqli_fetch_row($resrIniSGR) : null) {
 										$sqlrParamTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '2'";
 										$resrParamTipoRecursoSGR = mysqli_query($linkmulti, $sqlrParamTipoRecursoSGR);
-										$rowrParamTipoRecursoSGR = mysqli_fetch_row($resrParamTipoRecursoSGR);
+										$rowrParamTipoRecursoSGR = $resrParamTipoRecursoSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamTipoRecursoSGR) : null;
 
 										$sqlrParamBpimSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '1'";
 										$resrParamBpimSGR = mysqli_query($linkmulti, $sqlrParamBpimSGR);
-										$rowrParamBpimSGR = mysqli_fetch_row($resrParamBpimSGR);
+										$rowrParamBpimSGR = $resrParamBpimSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamBpimSGR) : null;
 
 										$sqlrParamTerceroSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '3'";
 										$resrParamTerceroSGR = mysqli_query($linkmulti, $sqlrParamTerceroSGR);
-										$rowrParamTerceroSGR = mysqli_fetch_row($resrParamTerceroSGR);
+										$rowrParamTerceroSGR = $resrParamTerceroSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamTerceroSGR) : null;
 
 										$sqlrParamPoliticaSGR = "SELECT cuentasgr FROM rubros_cuentasingejecusgr WHERE rubro LIKE '$rowcta[0]%' AND tipo = 'ADICION' AND fuente = '$rowrIniSGR[2]' AND opcion = '4'";
 										$resrParamPoliticaSGR = mysqli_query($linkmulti, $sqlrParamPoliticaSGR);
-										$rowrParamPoliticaSGR = mysqli_fetch_row($resrParamPoliticaSGR);
+										$rowrParamPoliticaSGR = $resrParamPoliticaSGR instanceof \mysqli_result ? mysqli_fetch_row($resrParamPoliticaSGR) : null;
 
 										$politcaPublica = 0;
 										if ($rowrParamPoliticaSGR[0] != '' && $rowrParamPoliticaSGR[0] != null && $rowrParamPoliticaSGR[0] != 1000) {
@@ -1148,17 +1148,17 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta LIKE '$rowcta[0]%' AND estado='W'";
 									$resnormas = mysqli_query($linkmulti, $sqlnormas);
-									$rownormas = mysqli_fetch_row($resnormas);
+									$rownormas = $resnormas instanceof \mysqli_result ? mysqli_fetch_row($resnormas) : null;
 
 									$sqlrDetalleSec = "SELECT cuenta FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND cuenta IS NOT NULL AND opcion = 2";
 									$resrDetalleSec = mysqli_query($linkmulti, $sqlrDetalleSec);
-									$rowrDetalleSec = mysqli_fetch_row($resrDetalleSec);
+									$rowrDetalleSec = $resrDetalleSec instanceof \mysqli_result ? mysqli_fetch_row($resrDetalleSec) : null;
 									if ($rowrDetalleSec[0] != '') {
 										$nomsector = $rowrDetalleSec[0];
 									} else {
 										$sqlsector = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '$rowcta[0]'";
 										$ressector = mysqli_query($linkbd, $sqlsector);
-										$rowsector = mysqli_fetch_row($ressector);
+										$rowsector = $ressector instanceof \mysqli_result ? mysqli_fetch_row($ressector) : null;
 										if ($rowsector[0] == '') {
 											$nomsector = 0;
 										} else {
@@ -1175,8 +1175,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON trc.id_recibos = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
 											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'"; //1
 										$resreccaja = mysqli_query($linkmulti, $sqlreccaja);
-										$totalcx = mysqli_num_rows($resreccaja);
-										while ($rowreccaja = mysqli_fetch_row($resreccaja)) {
+										$totalcx = $resreccaja instanceof \mysqli_result ? mysqli_num_rows($resreccaja) : null;
+										while ($rowreccaja = $resreccaja instanceof \mysqli_result ? mysqli_fetch_row($resreccaja) : null) {
 											$cx++;
 											if ($rowreccaja[4] != '') {
 												$sec_presupuestal[] = $rowreccaja[4];
@@ -1196,8 +1196,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowreccaja[1]%' AND seccion_presupuestal LIKE '$rowreccaja[4]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1275,8 +1275,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON t.id_recaudo = tsrc.id_recaudo
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;
+										while ($rowsinreccaja = $ressinreccaja instanceof \mysqli_result ? mysqli_fetch_row($ressinreccaja) : null) {
 											if ($rowsinreccaja[5] != '') {
 												$sec_presupuestal[] = $rowsinreccaja[5];
 											} else {
@@ -1293,8 +1293,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1371,8 +1371,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON tsrc.id_recaudo = psrc.idrecibo AND psrc.cuenta LIKE '$rowcta[0]%'
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;
+										while ($rowsinreccaja = $ressinreccaja instanceof \mysqli_result ? mysqli_fetch_row($ressinreccaja) : null) {
 											if ($rowsinreccaja[5] != '') {
 												$sec_presupuestal[] = $rowsinreccaja[5];
 											} else {
@@ -1389,8 +1389,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1469,8 +1469,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON t.id_recaudo = tsrc.id_recaudo
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;
+										while ($rowsinreccaja = $ressinreccaja instanceof \mysqli_result ? mysqli_fetch_row($ressinreccaja) : null) {
 											if ($rowsinreccaja[5] != '') {
 												$sec_presupuestal[] = $rowsinreccaja[5];
 											} else {
@@ -1487,8 +1487,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1567,8 +1567,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON t.id = tsrc.liquidacion_id
 											WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;
+										while ($rowsinreccaja = $ressinreccaja instanceof \mysqli_result ? mysqli_fetch_row($ressinreccaja) : null) {
 											if ($rowsinreccaja[5] != '') {
 												$sec_presupuestal[] = $rowsinreccaja[5];
 											} else {
@@ -1585,8 +1585,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1717,8 +1717,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta LIKE '$rowcta[0]%'
 											WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'"; //4
 										$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
-										$totalcx = mysqli_num_rows($resnotasban);
-										while ($rownotasban = mysqli_fetch_row($resnotasban)) {
+										$totalcx = $resnotasban instanceof \mysqli_result ? mysqli_num_rows($resnotasban) : null;
+										while ($rownotasban = $resnotasban instanceof \mysqli_result ? mysqli_fetch_row($resnotasban) : null) {
 											if ($rownotasban[3] != '') {
 												$sec_presupuestal[] = $rownotasban[3];
 											} else {
@@ -1730,8 +1730,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$varcpc[] = 'NO APLICA';
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rownotasban[2]%' AND seccion_presupuestal LIKE '$rownotasban[3]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1801,8 +1801,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
                                             ON tnp.id_recaudo = titp.idcomp
 											WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' "; //5
 										$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
-										$totalcx = mysqli_num_rows($resrecatrans);
-										while ($rowrecatrans = mysqli_fetch_row($resrecatrans)) {
+										$totalcx = $resrecatrans instanceof \mysqli_result ? mysqli_num_rows($resrecatrans) : null;
+										while ($rowrecatrans = $resrecatrans instanceof \mysqli_result ? mysqli_fetch_row($resrecatrans) : null) {
 											if ($rowrecatrans[6] != '') {
 												$sec_presupuestal[] = $rowrecatrans[6];
 											} else {
@@ -1819,8 +1819,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowrecatrans[1]%' AND seccion_presupuestal LIKE '$rowrecatrans[6]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1898,8 +1898,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON trc.id_pago = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
 											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND prc.tipo = 'egreso' "; //7
 										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
-										$totalcx = mysqli_num_rows($resretencionE);
-										while ($rowretencionE = mysqli_fetch_row($resretencionE)) {
+										$totalcx = $resretencionE instanceof \mysqli_result ? mysqli_num_rows($resretencionE) : null;
+										while ($rowretencionE = $resretencionE instanceof \mysqli_result ? mysqli_fetch_row($resretencionE) : null) {
 											if ($rowretencionE[4] != '') {
 												$sec_presupuestal[] = $rowretencionE[4];
 											} else {
@@ -1916,8 +1916,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionE[1]%' AND seccion_presupuestal LIKE '$rowretencionE[4]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -1990,8 +1990,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON trc.id_egreso = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
 											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') "; //7
 										$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
-										$totalcx = mysqli_num_rows($resretencionE);
-										while ($rowretencionE = mysqli_fetch_row($resretencionE)) {
+										$totalcx = $resretencionE instanceof \mysqli_result ? mysqli_num_rows($resretencionE) : null;
+										while ($rowretencionE = $resretencionE instanceof \mysqli_result ? mysqli_fetch_row($resretencionE) : null) {
 											if ($rowretencionE[4] != '') {
 												$sec_presupuestal[] = $rowretencionE[4];
 											} else {
@@ -2008,8 +2008,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionE[1]%' AND seccion_presupuestal LIKE '$rowretencionE[4]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -2082,8 +2082,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON trc.id_orden = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
 											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') "; //8
 										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
-										$totalcx = mysqli_num_rows($resretencionO);
-										while ($rowretencionO = mysqli_fetch_row($resretencionO)) {
+										$totalcx = $resretencionO instanceof \mysqli_result ? mysqli_num_rows($resretencionO) : null;
+										while ($rowretencionO = $resretencionO instanceof \mysqli_result ? mysqli_fetch_row($resretencionO) : null) {
 											if ($rowretencionO[5] != '') {
 												$sec_presupuestal[] = $rowretencionO[5];
 											} else {
@@ -2100,8 +2100,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionO[1]%' AND seccion_presupuestal LIKE '$rowretencionO[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -2178,8 +2178,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON trc.id_pago = prc.idrecibo AND prc.cuenta LIKE '$rowcta[0]%'
 											WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND prc.tipo = 'egreso' ";//11
 										$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
-										$totalcx = mysqli_num_rows($resretencionO);
-										while ($rowretencionO = mysqli_fetch_row($resretencionO)) {
+										$totalcx = $resretencionO instanceof \mysqli_result ? mysqli_num_rows($resretencionO) : null;
+										while ($rowretencionO = $resretencionO instanceof \mysqli_result ? mysqli_fetch_row($resretencionO) : null) {
 											if ($rowretencionO[5] != '') {
 												$sec_presupuestal[] = $rowretencionO[5];
 											} else {
@@ -2196,8 +2196,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowretencionO[1]%' AND seccion_presupuestal LIKE '$rowretencionO[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -2274,8 +2274,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON ps.consvigencia = psd.consvigencia AND psd.cuenta LIKE '$rowcta[0]%'
 											WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' "; //9
 										$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
-										$totalcx = mysqli_num_rows($ressuperavit);
-										while ($rowsuperavit = mysqli_fetch_row($ressuperavit)) {
+										$totalcx = $ressuperavit instanceof \mysqli_result ? mysqli_num_rows($ressuperavit) : null;
+										while ($rowsuperavit = $ressuperavit instanceof \mysqli_result ? mysqli_fetch_row($ressuperavit) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2378,8 +2378,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta LIKE '$rowcta[0]%'
 											WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' "; //12
 										$ressp = mysqli_query($linkmulti, $sqlsp);
-										$totalcx = mysqli_num_rows($ressp);
-										while ($rowsp = mysqli_fetch_row($ressp)) {
+										$totalcx = $ressp instanceof \mysqli_result ? mysqli_num_rows($ressp) : null;
+										while ($rowsp = $ressp instanceof \mysqli_result ? mysqli_fetch_row($ressp) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2453,8 +2453,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON T2.id_recibos = T1.id_recibos AND T1.cuentapres LIKE '$rowcta[0]%'
 											WHERE T2.estado = 'S' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'"; //13
 										$resrsp = mysqli_query($linkmulti, $sqlrsp);
-										$totalcx = mysqli_num_rows($resrsp);
-										while ($rowrsp = mysqli_fetch_row($resrsp)) {
+										$totalcx = $resrsp instanceof \mysqli_result ? mysqli_num_rows($resrsp) : null;
+										while ($rowrsp = $resrsp instanceof \mysqli_result ? mysqli_fetch_row($resrsp) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2513,8 +2513,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro LIKE '$rowcta[0]%'
 											WHERE tsa.estado = 'S' AND tsad.vigencia_gasto = '1' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'"; //14
 										$resavit = mysqli_query($linkmulti, $sqlavit);
-										$totalcx = mysqli_num_rows($resavit);
-										while ($rowavit = mysqli_fetch_row($resavit)) {
+										$totalcx = $resavit instanceof \mysqli_result ? mysqli_num_rows($resavit) : null;
+										while ($rowavit = $resavit instanceof \mysqli_result ? mysqli_fetch_row($resavit) : null) {
 											if ($rowavit[3] != '') {
 												$sec_presupuestal[] = $rowavit[3];
 											} else {
@@ -2526,8 +2526,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$varcpc[] = 'NO APLICA';
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowavit[1]%' AND seccion_presupuestal LIKE '$rowavit[3]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -2600,8 +2600,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON tsa.id = tsad.id_reserva AND tsad.rubro LIKE '$rowcta[0]%'
 											WHERE tsa.estado = 'S' AND tsad.vigencia_gasto = '1' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'"; //15
 										$resReservas = mysqli_query($linkmulti, $sqlReservas);
-										$totalcx = mysqli_num_rows($resReservas);
-										while ($rowReservas = mysqli_fetch_row($resReservas)) {
+										$totalcx = $resReservas instanceof \mysqli_result ? mysqli_num_rows($resReservas) : null;
+										while ($rowReservas = $resReservas instanceof \mysqli_result ? mysqli_fetch_row($resReservas) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2663,8 +2663,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta LIKE '$rowcta[0]%'
 											WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND T1.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'"; //15
 										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-										$totalcx = mysqli_num_rows($resrecaudosp);
-										while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)) {
+										$totalcx = $resrecaudosp instanceof \mysqli_result ? mysqli_num_rows($resrecaudosp) : null;
+										while ($rowrecaudosp = $resrecaudosp instanceof \mysqli_result ? mysqli_fetch_row($resrecaudosp) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2730,8 +2730,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON T1.codigo_acuerdo = T2.codigo_acuerdo AND T2.cuenta LIKE '$rowcta[0]%'
 											WHERE T1.estado_acuerdo != 'Reversado' AND T2.vigencia = '$vigusu' AND T1.fecha_acuerdo BETWEEN '$fechai' AND '$fechaf'"; //16
 										$resacuerdosp = mysqli_query($linkmulti, $sqlacuerdosp);
-										$totalcx = mysqli_num_rows($resacuerdosp);
-										while ($rowacuerdosp = mysqli_fetch_row($resacuerdosp)) {
+										$totalcx = $resacuerdosp instanceof \mysqli_result ? mysqli_num_rows($resacuerdosp) : null;
+										while ($rowacuerdosp = $resacuerdosp instanceof \mysqli_result ? mysqli_fetch_row($resacuerdosp) : null) {
 											$sec_presupuestal[] = "-";
 											$detsectorial[] = $nomsector;
 											$numerocuenta[] = $rowcta[0];
@@ -2797,8 +2797,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											ON cab.id = ppto.idrecibo AND ppto.cuenta LIKE '$rowcta[0]%'
 											WHERE ppto.vigencia = '$vigusu' AND NOT(cab.estado = 'N' OR cab.estado = 'R') AND cab.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-										$totalcx = mysqli_num_rows($ressinreccaja);
-										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+										$totalcx = $ressinreccaja instanceof \mysqli_result ? mysqli_num_rows($ressinreccaja) : null;
+										while ($rowsinreccaja = $ressinreccaja instanceof \mysqli_result ? mysqli_fetch_row($ressinreccaja) : null) {
 											if ($rowsinreccaja[5] != '') {
 												$sec_presupuestal[] = $rowsinreccaja[5];
 											} else {
@@ -2815,8 +2815,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											}
 											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
 											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
-											$countNormaIng = mysqli_num_rows($resrNormaIng);
-											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+											$countNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_num_rows($resrNormaIng) : null;
+											while ($rowrNormaIng = $resrNormaIng instanceof \mysqli_result ? mysqli_fetch_row($resrNormaIng) : null) {
 												switch ($rowrNormaIng[1]) {
 													case 3:
 														$varnorma1[] = 'SI';
@@ -2934,7 +2934,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 							$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$sec_presupuestal[$xx]'";
 							$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-							$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+							$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 							if ($_POST['tipoentidad'] != 'RG') {
 								$sqltabla2 = "INSERT INTO " . $_SESSION['tablatemporal'] . " (
 								id, 
@@ -3005,8 +3005,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2, codsectorial FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta, cpc, fuente2,tiponorma, numeronorma, codsectorial ORDER BY id ASC";
 						}
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = $resver instanceof \mysqli_result ? mysqli_num_rows($resver) : null;
+						while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							$tiponorma = "";
@@ -3039,8 +3039,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							unset($aplicadexyz, $tiponormaxyz, $numeronormaxyz, $fechanormaxyz, $detsectorialxyz, $porcentajexyz1, $porcentajexyz2, $porcentajexyz3, $porcentajexyz4, $porcentajexyz5, $fuentesxyz);
 							$sqlxy = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, porcentaje, fuentes FROM ccpecuentastiponormas WHERE cuenta = '$rowver[1]' AND fuenteid = '$rowver[9]'";
 							$resxy = mysqli_query($linkbd, $sqlxy);
-							$contnormas = mysqli_num_rows($resxy);
-							while ($rowxt = mysqli_fetch_row($resxy)) {
+							$contnormas = $resxy instanceof \mysqli_result ? mysqli_num_rows($resxy) : null;
+							while ($rowxt = $resxy instanceof \mysqli_result ? mysqli_fetch_row($resxy) : null) {
 								$aplicadexyz[] =  $rowxt[0];
 								$tiponormaxyz[] = $rowxt[1];
 								$numeronormaxyz[] = $rowxt[2];
@@ -3389,15 +3389,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' AND utilizadas !='N' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = $rescta instanceof \mysqli_result ? mysqli_num_rows($rescta) : null;
+							while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 								$numid++;
 								$c++;
 								//INICIAL GASTOS
 								{
 									$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu'";
 									$resinicialgastosfun = mysqli_query($linkmulti, $sqlinicialgastosfun);
-									while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun)) {
+									while ($rowinicialgastosfun = $resinicialgastosfun instanceof \mysqli_result ? mysqli_fetch_row($resinicialgastosfun) : null) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -3412,7 +3412,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal[] = $rowunieje[0];
 										}
 
@@ -3430,7 +3430,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta LIKE '$rowcta[0]%' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> 7";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-									while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+									while ($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -3445,7 +3445,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal[] = $rowunieje[0];
 										}
 										$vigenciagasto[] = $rowAdicion[2];
@@ -3462,7 +3462,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$sqlReduccion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_reducciones WHERE cuenta LIKE '$rowcta[0]%' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND codigo_vigenciag <> 7";
 									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
-									while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
+									while ($rowReduccion = $resReduccion instanceof \mysqli_result ? mysqli_fetch_row($resReduccion) : null) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -3477,7 +3477,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal[] = $rowunieje[0];
 										}
 										$vigenciagasto[] = $rowReduccion[2];
@@ -3494,7 +3494,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta LIKE '$rowcta[0]%' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C' AND codigo_vigenciag <> 7";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito)) {
+									while ($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -3509,7 +3509,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal[] = $rowunieje[0];
 										}
 										$vigenciagasto[] = $rowCredito[2];
@@ -3526,7 +3526,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta LIKE '$rowcta[0]%' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R' AND codigo_vigenciag <> 7";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito)) {
+									while ($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -3541,7 +3541,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal[] = $rowunieje[0];
 										}
 										$vigenciagasto[] = $rowCredito[2];
@@ -3573,7 +3573,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									ON P.id = PD.codproyecto
 									WHERE P.vigencia = '$vigusu'";
 								$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
-								while ($rowProyectos = mysqli_fetch_row($resProyectos)) {
+								while ($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null) {
 									$sectorProyecto = substr($rowProyectos[2], 0, 2);
 									$programatico2 = substr($rowProyectos[2], 0, 7);
 
@@ -3597,12 +3597,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = ''";
 										$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
-										$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+										$rowCuentasSGR = $resCuentasSGR instanceof \mysqli_result ? mysqli_fetch_row($resCuentasSGR) : null;
 										$numerocuenta[] = $rowCuentasSGR[0];
 
 										$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowProyectos[3]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 										$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
-										$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+										$rowFuenteSGR = $resFuenteSGR instanceof \mysqli_result ? mysqli_fetch_row($resFuenteSGR) : null;
 										if ($rowFuenteSGR[0] != '') {
 											$fuente = $rowFuenteSGR[0];
 										}
@@ -3627,7 +3627,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 										$secpresupuestal[] = $rowunieje[0];
 										$codm1 = substr($rowProyectos[2], 0, 4);
 
@@ -3643,7 +3643,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+									$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 									if ($rowrDetSectorial[0] == '') {
 										$detsectorial = 0;
@@ -3654,11 +3654,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowProyectos[3]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
-										$rowrPro = mysqli_fetch_row($resrPro);
+										$rowrPro = $resrPro instanceof \mysqli_result ? mysqli_fetch_row($resrPro) : null;
 
 										$sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente = '$fuente' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowProyectos[6]'";
 										$resr = mysqli_query($linkmulti, $sqlr);
-										$rowr = mysqli_fetch_row($resr);
+										$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
@@ -3685,7 +3685,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							{
 								$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal, fuente, medio_pago FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> 7";
 								$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-								while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+								while ($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null) {
 
 									$sectorProyecto = substr($rowAdicion[3], 0, 2);
 									$programatico2 = substr($rowAdicion[3], 0, 7);
@@ -3715,12 +3715,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$programaticoProyecto = substr($rowAdicion[3], 0, 4);
 										$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = ''";
 										$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
-										$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+										$rowCuentasSGR = $resCuentasSGR instanceof \mysqli_result ? mysqli_fetch_row($resCuentasSGR) : null;
 										$numerocuenta[] = $rowCuentasSGR[0];
 
 										$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 										$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
-										$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+										$rowFuenteSGR = $resFuenteSGR instanceof \mysqli_result ? mysqli_fetch_row($resFuenteSGR) : null;
 										if ($rowFuenteSGR[0] != '') {
 											$fuente = $rowFuenteSGR[0];
 										}
@@ -3741,7 +3741,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$numerocuentaaux[] = '2.99';
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 										$secpresupuestal[] = $rowunieje[0];
 										$codm1 = substr($rowAdicion[3], 0, 4);
 
@@ -3758,7 +3758,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+									$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 									if ($rowrDetSectorial[0] == '') {
 										$detsectorial = 0;
@@ -3769,11 +3769,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
-										$rowrPro = mysqli_fetch_row($resrPro);
+										$rowrPro = $resrPro instanceof \mysqli_result ? mysqli_fetch_row($resrPro) : null;
 
 										$sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE AND fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
 										$resr = mysqli_query($linkmulti, $sqlr);
-										$rowr = mysqli_fetch_row($resr);
+										$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
@@ -3797,7 +3797,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							{
 								$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal, fuente, medio_pago FROM ccpet_reducciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> 7";
 								$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-								while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+								while ($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null) {
 
 									$sectorProyecto = substr($rowAdicion[3], 0, 2);
 									$programatico2 = substr($rowAdicion[3], 0, 7);
@@ -3826,12 +3826,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$programaticoProyecto = substr($rowAdicion[3], 0, 4);
 										$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 										$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
-										$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+										$rowCuentasSGR = $resCuentasSGR instanceof \mysqli_result ? mysqli_fetch_row($resCuentasSGR) : null;
 										$numerocuenta[] = $rowCuentasSGR[0];
 
 										$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowAdicion[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 										$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
-										$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+										$rowFuenteSGR = $resFuenteSGR instanceof \mysqli_result ? mysqli_fetch_row($resFuenteSGR) : null;
 										if ($rowFuenteSGR[0] != '') {
 											$fuente = $rowFuenteSGR[0];
 										}
@@ -3852,7 +3852,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 										$secpresupuestal[] = $rowunieje[0];
 										$codm1 = substr($rowAdicion[3], 0, 4);
 
@@ -3870,7 +3870,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+									$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 									if ($rowrDetSectorial[0] == '') {
 										$detsectorial = 0;
@@ -3881,11 +3881,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowAdicion[4]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
-										$rowrPro = mysqli_fetch_row($resrPro);
+										$rowrPro = $resrPro instanceof \mysqli_result ? mysqli_fetch_row($resrPro) : null;
 
 										$sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowAdicion[5]'";
 										$resr = mysqli_query($linkmulti, $sqlr);
-										$rowr = mysqli_fetch_row($resr);
+										$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
@@ -3910,7 +3910,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C' AND codigo_vigenciag <> 7";
 
 								$resCredito = mysqli_query($linkmulti, $sqlCredito);
-								while ($rowCredito = mysqli_fetch_row($resCredito)) {
+								while ($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null) {
 
 									$sectorProyecto = substr($rowCredito[5], 0, 2);
 									$programatico2 = substr($rowCredito[5], 0, 7);
@@ -3940,12 +3940,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$programaticoProyecto = substr($rowCredito[5], 0, 4);
 										$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 										$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
-										$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+										$rowCuentasSGR = $resCuentasSGR instanceof \mysqli_result ? mysqli_fetch_row($resCuentasSGR) : null;
 										$numerocuenta[] = $rowCuentasSGR[0];
 
 										$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 										$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
-										$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+										$rowFuenteSGR = $resFuenteSGR instanceof \mysqli_result ? mysqli_fetch_row($resFuenteSGR) : null;
 										if ($rowFuenteSGR[0] != '') {
 											$fuente = $rowFuenteSGR[0];
 										}
@@ -3967,7 +3967,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 										$secpresupuestal[] = $rowunieje[0];
 										$codm1 = substr($rowCredito[5], 0, 4);
 
@@ -3985,7 +3985,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+									$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 									if ($rowrDetSectorial[0] == '') {
 										$detsectorial = 0;
@@ -3996,11 +3996,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
-										$rowrPro = mysqli_fetch_row($resrPro);
+										$rowrPro = $resrPro instanceof \mysqli_result ? mysqli_fetch_row($resrPro) : null;
 
 										$sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
 										$resr = mysqli_query($linkmulti, $sqlr);
-										$rowr = mysqli_fetch_row($resr);
+										$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
@@ -4023,7 +4023,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							{
 								$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico, fuente, medio_pago FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R' AND codigo_vigenciag <> 7";
 								$resCredito = mysqli_query($linkmulti, $sqlCredito);
-								while ($rowCredito = mysqli_fetch_row($resCredito)) {
+								while ($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null) {
 
 									$sectorProyecto = substr($rowCredito[5], 0, 2);
 									$programatico2 = substr($rowCredito[5], 0, 7);
@@ -4053,12 +4053,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$programaticoProyecto = substr($rowCredito[5], 0, 4);
 										$sqlrCuentasSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%'";
 										$resCuentasSGR = mysqli_query($linkmulti, $sqlrCuentasSGR);
-										$rowCuentasSGR = mysqli_fetch_row($resCuentasSGR);
+										$rowCuentasSGR = $resCuentasSGR instanceof \mysqli_result ? mysqli_fetch_row($resCuentasSGR) : null;
 										$numerocuenta[] = $rowCuentasSGR[0];
 
 										$sqlrFuenteSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$rowCredito[4]' AND sector = '$sectorProyecto' AND fuente = '$fuente' AND programatico LIKE '$programaticoProyecto%' AND opcion = '1'";
 										$resFuenteSGR = mysqli_query($linkmulti, $sqlrFuenteSGR);
-										$rowFuenteSGR = mysqli_fetch_row($resFuenteSGR);
+										$rowFuenteSGR = $resFuenteSGR instanceof \mysqli_result ? mysqli_fetch_row($resFuenteSGR) : null;
 										if ($rowFuenteSGR[0] != '') {
 											$fuente = $rowFuenteSGR[0];
 										}
@@ -4079,7 +4079,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 										$secpresupuestal[] = $rowunieje[0];
 										$codm1 = substr($rowCredito[5], 0, 4);
 
@@ -4092,7 +4092,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+									$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 									if ($rowrDetSectorial[0] == '') {
 										$detsectorial = 0;
@@ -4109,11 +4109,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
-										$rowrPro = mysqli_fetch_row($resrPro);
+										$rowrPro = $resrPro instanceof \mysqli_result ? mysqli_fetch_row($resrPro) : null;
 
 										$sqlr = "SELECT id_sectorial_gasto FROM plan_solicitud_cdp_det WHERE fuente LIKE '$fuente%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$programatico2%' AND dependencia = '$rowCredito[3]'";
 										$resr = mysqli_query($linkmulti, $sqlr);
-										$rowr = mysqli_fetch_row($resr);
+										$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
@@ -4153,18 +4153,18 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 								$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$secpresupuestal[$xx]'";
 								$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-								$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+								$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 								$secpresupuestalfinal = $rowaesgpriet[0];
 							} elseif ($_POST['tipoentidad'] == 'RG') {
 
 								$sqlrTipoRecursoSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico LIKE '$programatico[$xx]%' AND opcion = '2'";
 								$resTipoRecursoSGR = mysqli_query($linkmulti, $sqlrTipoRecursoSGR);
-								$rowTipoRecursoSGR = mysqli_fetch_row($resTipoRecursoSGR);
+								$rowTipoRecursoSGR = $resTipoRecursoSGR instanceof \mysqli_result ? mysqli_fetch_row($resTipoRecursoSGR) : null;
 								$secpresupuestalfinal = $rowTipoRecursoSGR[0];
 
 								$sqlrTerceroSGR = "SELECT cuentasgr FROM rubros_cuentassgr WHERE bpim = '$bpin[$xx]' AND sector = '$sector[$xx]' AND fuente = '$numerocuentaauxFuente[$xx]' AND programatico LIKE '$programatico[$xx]%' AND opcion = '3'";
 								$resTerceroSGR = mysqli_query($linkmulti, $sqlrTerceroSGR);
-								$rowTerceroSGR = mysqli_fetch_row($resTerceroSGR);
+								$rowTerceroSGR = $resTerceroSGR instanceof \mysqli_result ? mysqli_fetch_row($resTerceroSGR) : null;
 								$terceroSGR = $rowTerceroSGR[0];
 							} else {
 
@@ -4196,8 +4196,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$sqlver = "SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef), sectorial FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos, sectorial ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 						}
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = $resver instanceof \mysqli_result ? mysqli_num_rows($resver) : null;
+						while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							if ($_POST['tipoentidad'] == 'RS') {
@@ -4494,13 +4494,13 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' AND utilizadas !='N' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = $rescta instanceof \mysqli_result ? mysqli_num_rows($rescta) : null;
+							while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 								$numid++;
 								$c++;
 								$sqlsector = "SELECT detalle_sectorial FROM ccpecuentasdsectorial WHERE cuenta = '$rowcta[0]'";
 								$ressector = mysqli_query($linkbd, $sqlsector);
-								$rowsector = mysqli_fetch_row($ressector);
+								$rowsector = $ressector instanceof \mysqli_result ? mysqli_fetch_row($ressector) : null;
 								if ($rowsector[0] == '') {
 									$detsectorial = 0;
 								} else {
@@ -4517,8 +4517,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
 										ORDER BY consvigencia";
 									$resrp = mysqli_query($linkmulti, $sqlrp);
-									$totalcx = mysqli_num_rows($resrp);
-									while ($rowrp = mysqli_fetch_row($resrp)) {
+									$totalcx = $resrp instanceof \mysqli_result ? mysqli_num_rows($resrp) : null;
+									while ($rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null) {
 
 
 										$sectorSgr = '';
@@ -4536,13 +4536,13 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($_POST['tipoentidad'] == 'RS') {
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowrp[10]'";
 											$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+											$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 											$secpresupuestal = $rowaesgpriet[0];
 										} elseif ($_POST['tipoentidad'] == 'RG') {
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal = $rowunieje[0];
 										}
 
@@ -4565,15 +4565,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												$programaticoSgr = substr($rowrp[7], 0, 7);
 												$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '2'";
 												$resrTipoRecurso = mysqli_query($linkmulti, $sqlrTipoRecurso);
-												$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+												$rowrTipoRecurso = $resrTipoRecurso instanceof \mysqli_result ? mysqli_fetch_row($resrTipoRecurso) : null;
 
 												$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '1'";
 												$resrFuente = mysqli_query($linkmulti, $sqlrFuente);
-												$rowrFuente = mysqli_fetch_row($resrFuente);
+												$rowrFuente = $resrFuente instanceof \mysqli_result ? mysqli_fetch_row($resrFuente) : null;
 
 												$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowrp[2]' AND programatico = '$programaticoSgr' AND bpim = '$rowrp[6]' AND opcion = '3'";
 												$resrTercero = mysqli_query($linkmulti, $sqlrTercero);
-												$rowrTercero = mysqli_fetch_row($resrTercero);
+												$rowrTercero = $resrTercero instanceof \mysqli_result ? mysqli_fetch_row($resrTercero) : null;
 											} else {
 												$programatico2 = substr($rowrp[7], 0, 7);
 												$auxprogramatico = substr($rowrp[7], 0, 7);
@@ -4588,7 +4588,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 											$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowrp[2]' AND bpim = '$rowrp[6]' AND programatico = '$programatico'";
 											$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-											$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+											$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 											if ($rowrDetSectorial[0] == '') {
 												$detsectorial = 0;
@@ -4720,8 +4720,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N' OR T2.estado='R') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
 										ORDER BY T1.id_orden";
 									$rescxp = mysqli_query($linkmulti, $sqlcxp);
-									$totalcx = mysqli_num_rows($rescxp);
-									while ($rowcxp = mysqli_fetch_row($rescxp)) {
+									$totalcx = $rescxp instanceof \mysqli_result ? mysqli_num_rows($rescxp) : null;
+									while ($rowcxp = $rescxp instanceof \mysqli_result ? mysqli_fetch_row($rescxp) : null) {
 
 										$detsectorial = 0;
 										$sectorSgr = '';
@@ -4738,7 +4738,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($_POST['tipoentidad'] == 'RS') {
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowcxp[11]'";
 											$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+											$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 											$secpresupuestal = $rowaesgpriet[0];
 										} elseif ($_POST['tipoentidad'] == 'RG') {
 
@@ -4746,19 +4746,19 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$programaticoSgr = substr($rowcxp[1], 0, 7);
 											$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '2'";
 											$resrTipoRecurso = mysqli_query($linkmulti, $sqlrTipoRecurso);
-											$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+											$rowrTipoRecurso = $resrTipoRecurso instanceof \mysqli_result ? mysqli_fetch_row($resrTipoRecurso) : null;
 
 											$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '1'";
 											$resrFuente = mysqli_query($linkmulti, $sqlrFuente);
-											$rowrFuente = mysqli_fetch_row($resrFuente);
+											$rowrFuente = $resrFuente instanceof \mysqli_result ? mysqli_fetch_row($resrFuente) : null;
 
 											$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowcxp[4]' AND programatico = '$programaticoSgr' AND bpim = '$rowcxp[2]' AND opcion = '3'";
 											$resrTercero = mysqli_query($linkmulti, $sqlrTercero);
-											$rowrTercero = mysqli_fetch_row($resrTercero);
+											$rowrTercero = $resrTercero instanceof \mysqli_result ? mysqli_fetch_row($resrTercero) : null;
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal = $rowunieje[0];
 										}
 
@@ -4784,7 +4784,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowcxp[4]' AND bpim = '$rowcxp[2]' AND programatico = '$programatico2'";
 												$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+												$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
@@ -4929,8 +4929,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									ORDER BY consvigencia";
 
 									$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
-									$totalcx = mysqli_num_rows($rescxpnom);
-									while ($rowcxpnom = mysqli_fetch_row($rescxpnom)) {
+									$totalcx = $rescxpnom instanceof \mysqli_result ? mysqli_num_rows($rescxpnom) : null;
+									while ($rowcxpnom = $rescxpnom instanceof \mysqli_result ? mysqli_fetch_row($rescxpnom) : null) {
 										$cx++;
 										$numerocuenta = $rowcta[0];
 										$nombrecuenta = $rowcta[1];
@@ -4943,13 +4943,13 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($_POST['tipoentidad'] == 'RS') {
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowcxpnom[8]'";
 											$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+											$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 											$secpresupuestal = $rowaesgpriet[0];
 										} elseif ($_POST['tipoentidad'] == 'RG') {
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal = $rowunieje[0];
 										}
 										$vigenciagasto = 1;
@@ -4966,7 +4966,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowcxpnom[4]' AND bpim = '$rowcxpnom[2]' AND programatico = '$programatico2'";
 												$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+												$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
@@ -5074,8 +5074,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										WHERE T1.cuentap LIKE '$rowcta[0]%' AND T3.vigencia='$vigusu' AND NOT(T2.estado='N') AND NOT(T1.estado='R')AND T2.fecha BETWEEN '$fechai' AND '$fechaf' AND T1.codigo_vigenciag <> 7
 										ORDER BY T1.id_orden";
 									$resegreso = mysqli_query($linkmulti, $sqlegreso);
-									$totalcx = mysqli_num_rows($resegreso);
-									while ($rowegreso = mysqli_fetch_row($resegreso)) {
+									$totalcx = $resegreso instanceof \mysqli_result ? mysqli_num_rows($resegreso) : null;
+									while ($rowegreso = $resegreso instanceof \mysqli_result ? mysqli_fetch_row($resegreso) : null) {
 
 										$detsectorial = 0;
 
@@ -5092,7 +5092,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($_POST['tipoentidad'] == 'RS') {
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowegreso[12]'";
 											$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+											$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 											$secpresupuestal = $rowaesgpriet[0];
 										} elseif ($_POST['tipoentidad'] == 'RG') {
 
@@ -5100,19 +5100,19 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$programaticoSgr = substr($rowegreso[2], 0, 7);
 											$sqlrTipoRecurso = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '2'";
 											$resrTipoRecurso = mysqli_query($linkmulti, $sqlrTipoRecurso);
-											$rowrTipoRecurso = mysqli_fetch_row($resrTipoRecurso);
+											$rowrTipoRecurso = $resrTipoRecurso instanceof \mysqli_result ? mysqli_fetch_row($resrTipoRecurso) : null;
 
 											$sqlrFuente = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '1'";
 											$resrFuente = mysqli_query($linkmulti, $sqlrFuente);
-											$rowrFuente = mysqli_fetch_row($resrFuente);
+											$rowrFuente = $resrFuente instanceof \mysqli_result ? mysqli_fetch_row($resrFuente) : null;
 
 											$sqlrTercero = "SELECT cuentasgr FROM rubros_cuentassgr WHERE sector = '$sectorSgr' AND fuente = '$rowegreso[5]' AND programatico = '$programaticoSgr' AND bpim = '$rowegreso[3]' AND opcion = '3'";
 											$resrTercero = mysqli_query($linkmulti, $sqlrTercero);
-											$rowrTercero = mysqli_fetch_row($resrTercero);
+											$rowrTercero = $resrTercero instanceof \mysqli_result ? mysqli_fetch_row($resrTercero) : null;
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal = $rowunieje[0];
 										}
 
@@ -5138,7 +5138,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowegreso[5]' AND bpim = '$rowegreso[3]' AND programatico = '$programatico2'";
 												$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+												$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
@@ -5296,8 +5296,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 										}*/
 									$resegresonom = mysqli_query($linkmulti, $sqlegresonom);
-									$totalcx = mysqli_num_rows($resegresonom);
-									while ($rowegresonom = mysqli_fetch_row($resegresonom)) {
+									$totalcx = $resegresonom instanceof \mysqli_result ? mysqli_num_rows($resegresonom) : null;
+									while ($rowegresonom = $resegresonom instanceof \mysqli_result ? mysqli_fetch_row($resegresonom) : null) {
 										$cx++;
 										$numerocuenta = $rowcta[0];
 										$nombrecuenta = $rowcta[1];
@@ -5311,13 +5311,13 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($_POST['tipoentidad'] == 'RS') {
 											$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$rowegresonom[10]'";
 											$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
-											$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
+											$rowaesgpriet = $resaesgpriet instanceof \mysqli_result ? mysqli_fetch_row($resaesgpriet) : null;
 											$secpresupuestal = $rowaesgpriet[0];
 										} elseif ($_POST['tipoentidad'] == 'RG') {
 										} else {
 											$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 											$resunieje = mysqli_query($linkmulti, $sqlunieje);
-											$rowunieje = mysqli_fetch_row($resunieje);
+											$rowunieje = $resunieje instanceof \mysqli_result ? mysqli_fetch_row($resunieje) : null;
 											$secpresupuestal = $rowunieje[0];
 										}
 										$vigenciagasto = 1;
@@ -5334,7 +5334,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 												$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorial WHERE sector = '$sectorSec' AND fuente = '$rowegresonom[5]' AND bpim = '$rowegresonom[3]' AND programatico = '$programatico2'";
 												$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
-												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
+												$rowrDetSectorial = $resrDetSectorial instanceof \mysqli_result ? mysqli_fetch_row($resrDetSectorial) : null;
 
 												$politicapublica = busca_politica_publica($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
 												$detsectorial = busca_detalle_sectorial($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
@@ -5413,7 +5413,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$sqlrpnom = "SELECT id_rp, id_nom FROM humnomina_aprobado WHERE id_aprob = '$rowegresonom[1]'";
 										}
 										$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
-										$rowrpnom = mysqli_fetch_row($resrpnom);
+										$rowrpnom = $resrpnom instanceof \mysqli_result ? mysqli_fetch_row($resrpnom) : null;
 										$numero_rp = $rowrpnom[0];
 										$numero_nomina = $rowrpnom[1];
 										$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $numero_nomina, RP: $rowrpnom[0])";
@@ -5474,8 +5474,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 						}
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = $resver instanceof \mysqli_result ? mysqli_num_rows($resver) : null;
+						while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							$colorlinea = fcolorlinea($rowver[12], $rowver[13], $rowver[14]);

@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 			/* $sqlr="select T.id_recaudo, T.valortotal, T.estado,T.idcomp,T.concepto,T.vigencia from tesorecaudotransferencia T where T.estado!='N' $queryDate group by T.id_recaudo"; */
 			//echo $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 
@@ -214,7 +214,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$row[6]'";
 				$respIng = mysqli_query($linkbd, $sqlrIng);
-				$rowIng = mysqli_fetch_row($respIng);
+				$rowIng = $respIng instanceof \mysqli_result ? mysqli_fetch_row($respIng) : null;
 
 				if ($rowIng[0] == 1)
 					continue;
@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 				/* $sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0] AND cuenta!=''"; */
 				//echo $sql."<br>";
 				$respSinReciboPresu = mysqli_query($linkbd, $sqlrSinReciboPresu);
-				$rowSinReciboPresu = mysqli_fetch_row($respSinReciboPresu);
+				$rowSinReciboPresu = $respSinReciboPresu instanceof \mysqli_result ? mysqli_fetch_row($respSinReciboPresu) : null;
 
 				//echo $rw[1]." $rw[0] <br>";
 				if ($rowSinReciboPresu[0] != null) {
@@ -322,15 +322,15 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrRecaudo = "SELECT ingreso, valor, cc, fuente FROM tesosinrecaudos_det WHERE id_recaudo = '" . $_POST['idrecaudo'][$n] . "'";
 				$respRecaudo = mysqli_query($linkbd, $sqlrRecaudo);
-				while ($rowRecaudo = mysqli_fetch_row($respRecaudo)) {
+				while ($rowRecaudo = $respRecaudo instanceof \mysqli_result ? mysqli_fetch_row($respRecaudo) : null) {
 					//seccion presupuestal
 					$sqlrSeccion = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = '$rowRecaudo[2]'";
 					$respSeccion = mysqli_query($linkbd, $sqlrSeccion);
-					$rowSeccion = mysqli_fetch_row($respSeccion);
+					$rowSeccion = $respSeccion instanceof \mysqli_result ? mysqli_fetch_row($respSeccion) : null;
 
 					$sqlrIng = "SELECT is_tercero FROM tesoingresos WHERE codigo = '$rowRecaudo[0]'";
 					$respIng = mysqli_query($linkbd, $sqlrIng);
-					$rowIng = mysqli_fetch_row($respIng);
+					$rowIng = $respIng instanceof \mysqli_result ? mysqli_fetch_row($respIng) : null;
 
 					if ($rowIng[0] == 1)
 						continue;
@@ -338,14 +338,14 @@ date_default_timezone_set("America/Bogota");
 					//cuenta presupuestal, cpc = cuenta clasificadora
 					$sqlrIngCuentaCpc = "SELECT cuentapres, cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '$rowRecaudo[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$rowRecaudo[0]' AND cuentapres != '')";
 					$respIngCuentaCpc = mysqli_query($linkbd, $sqlrIngCuentaCpc);
-					$rowIngCuentaCpc = mysqli_fetch_row($respIngCuentaCpc);
+					$rowIngCuentaCpc = $respIngCuentaCpc instanceof \mysqli_result ? mysqli_fetch_row($respIngCuentaCpc) : null;
 
 					//fuente
 					$fuente = '';
 					if ($rowRecaudo[3] == '') {
 						$sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '$rowRecaudo[0]' AND estado = 'S'";
 						$respFuente = mysqli_query($linkbd, $sqlrFuente);
-						$rowFuente = mysqli_fetch_row($respFuente);
+						$rowFuente = $respFuente instanceof \mysqli_result ? mysqli_fetch_row($respFuente) : null;
 						$fuente = $rowFuente[0];
 					} else {
 						$fuente = $rowRecaudo[3];

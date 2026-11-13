@@ -34,7 +34,7 @@
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+        while($rowFuentes = $respFuentes instanceof \mysqli_result ? mysqli_fetch_row($respFuentes) : null){
             array_push($fuentes, $rowFuentes);
         }
 
@@ -74,7 +74,7 @@
 
         $sqlrProyInv = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
         $respProyInv = mysqli_query($linkbd, $sqlrProyInv);
-        while($rowProyInv = mysqli_fetch_row($respProyInv)){
+        while($rowProyInv = $respProyInv instanceof \mysqli_result ? mysqli_fetch_row($respProyInv) : null){
             $nomProy = [];
             array_push($nomProy, $rowProyInv[0]);
             array_push($nomProy, $rowProyInv[1]);
@@ -84,7 +84,7 @@
 
         $sqlrSectores = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
         $respSectores = mysqli_query($linkbd, $sqlrSectores);
-        while($rowSectores = mysqli_fetch_row($respSectores)){
+        while($rowSectores = $respSectores instanceof \mysqli_result ? mysqli_fetch_row($respSectores) : null){
             $nomSec = [];
             array_push($nomSec, $rowSectores[0]);
             array_push($nomSec, $rowSectores[1]);
@@ -94,7 +94,7 @@
 
         $sqlrProgramas = "SELECT codigo, nombre FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
         $respProgramas = mysqli_query($linkbd, $sqlrProgramas);
-        while($rowProgramas = mysqli_fetch_row($respProgramas)){
+        while($rowProgramas = $respProgramas instanceof \mysqli_result ? mysqli_fetch_row($respProgramas) : null){
             $nomProg = [];
             array_push($nomProg, $rowProgramas[0]);
             array_push($nomProg, $rowProgramas[1]);
@@ -104,7 +104,7 @@
 
         $sqlrProductos = "SELECT cod_producto, producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
         $respProductos = mysqli_query($linkbd, $sqlrProductos);
-        while($rowProductos = mysqli_fetch_row($respProductos)){
+        while($rowProductos = $respProductos instanceof \mysqli_result ? mysqli_fetch_row($respProductos) : null){
             $nomProg = [];
             array_push($nomProg, $rowProductos[0]);
             array_push($nomProg, $rowProductos[1]);
@@ -114,7 +114,7 @@
 
         $sqlrProgramatico = "SELECT codigo_indicador, indicador_producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos)";
         $respProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
-        while($rowProgramatico = mysqli_fetch_row($respProgramatico)){
+        while($rowProgramatico = $respProgramatico instanceof \mysqli_result ? mysqli_fetch_row($respProgramatico) : null){
             $nomInd = [];
             array_push($nomInd, $rowProgramatico[0]);
             array_push($nomInd, $rowProgramatico[1]);
@@ -124,7 +124,7 @@
 
         $sqlrRegistro = "SELECT rp, vigencia, rubro, parametro FROM fut_registros WHERE vigencia = '$vigencia' GROUP BY rp, vigencia, rubro";
         $respRegistro = mysqli_query($linkbd, $sqlrRegistro);
-        while($rowRegistro = mysqli_fetch_row($respRegistro)){
+        while($rowRegistro = $respRegistro instanceof \mysqli_result ? mysqli_fetch_row($respRegistro) : null){
             $registro[$rowRegistro[0].''.$rowRegistro[1].''.$rowRegistro[2]] = $rowRegistro[1];
         }
 
@@ -145,7 +145,7 @@
             $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
             $res = mysqli_query($linkbd, $sqlr);
         
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 array_push($clasificadorSelDet, $row);
             }
         }
@@ -157,7 +157,7 @@
         $cuentasSGR = [];
         $sqlr = "SELECT * FROM cuentassgr ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasSGR, $row);
         }
 
@@ -174,7 +174,7 @@
 
         $sqlr = "SELECT * FROM cuentassgr WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasSGR, $row);
         }
 
@@ -186,7 +186,7 @@
         $fuentesSGR = [];
         $sqlr = "SELECT * FROM sgr_f_financiacion ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($fuentesSGR, $row);
         }
 
@@ -202,7 +202,7 @@
 
         $sqlr = "SELECT * FROM sgr_f_financiacion WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordFuente%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($fuentesSGR, $row);
         }
 
@@ -214,7 +214,7 @@
         $tiposRecursosSGR = [];
         $sqlr = "SELECT * FROM sgr_tipos_recursos ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tiposRecursosSGR, $row);
         }
 
@@ -230,7 +230,7 @@
 
         $sqlr = "SELECT * FROM sgr_tipos_recursos WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTipoRecurso%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tiposRecursosSGR, $row);
         }
 
@@ -242,7 +242,7 @@
         $tercerosSGR = [];
         $sqlr = "SELECT * FROM sgr_terceros ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tercerosSGR, $row);
         }
 
@@ -258,7 +258,7 @@
 
         $sqlr = "SELECT * FROM sgr_terceros WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTercero%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tercerosSGR, $row);
         }
 

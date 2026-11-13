@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['tercero'] = $row[5];
 
             $sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = $row[5]";
-            $rowTercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTercero));
+            $rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $_POST['tercero_id'] = $rowTercero['id_tercero'];
 
@@ -303,7 +303,7 @@ date_default_timezone_set("America/Bogota");
                 INNER JOIN hum_bancosfun AS hum ON hum.codigo = tercero.codigo_banco
                 WHERE rp.vigencia = '$row[0]' AND rp.consvigencia = '$_POST[ncomp]'
             ";
-            $rowBanco = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBanco));
+            $rowBanco = ($legacyQueryResult = mysqli_query($linkbd, $sqlBanco)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $_POST['numero_banco'] = $rowBanco['numero_cuenta'];
             $_POST['nombre_banco'] = "$rowBanco[numero_cuenta] - $rowBanco[tipo_cuenta] - $rowBanco[nombre_banco]";

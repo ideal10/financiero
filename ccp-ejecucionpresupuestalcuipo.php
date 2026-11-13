@@ -156,11 +156,11 @@ ini_set('max_execution_time', 1800);
 		$linkbd->set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 		$resmax = mysqli_query($linkbd, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 		$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 		$res = mysqli_query($linkbd, $sql);
-		$totalcli = mysqli_num_rows($res);
-		$row = mysqli_fetch_row($res);
+		$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function buscarcpccuipo($codigo) //0-4
@@ -170,16 +170,16 @@ ini_set('max_execution_time', 1800);
 		if (substr($codigo, 0, 1) <= 4) {
 			$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 			$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		} else {
 			$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 			$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		}
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function buscarprogramatico($codigo, $tipo)
@@ -193,7 +193,7 @@ ini_set('max_execution_time', 1800);
 			$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 		}
 		$resproducto = mysqli_query($linkbd, $sqlproducto);
-		$rowproducto = mysqli_fetch_row($resproducto);
+		$rowproducto = $resproducto instanceof \mysqli_result ? mysqli_fetch_row($resproducto) : null;
 		return ($rowproducto[0]);
 	}
 	function fcolorlinea($valor1, $valor2, $valor3)
@@ -213,7 +213,7 @@ ini_set('max_execution_time', 1800);
 		$linkbd->set_charset("utf8");
 		$sql = "SELECT idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	titlepag();
@@ -401,12 +401,12 @@ ini_set('max_execution_time', 1800);
 				$linkmulti->set_charset("utf8");
 				$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 				$resmax = mysqli_query($linkmulti, $sqlmax);
-				$rowmax = mysqli_fetch_row($resmax);
+				$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 				$maxVersion = $rowmax[0];
 				$sqlcta = "SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio = 1 AND tipo = 'C' ORDER BY id ASC";
 				$rescta = mysqli_query($linkmulti, $sqlcta);
-				$totalcl = mysqli_num_rows($rescta);
-				while ($rowcta = mysqli_fetch_row($rescta)) {
+				$totalcl = $rescta instanceof \mysqli_result ? mysqli_num_rows($rescta) : null;
+				while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 					$numid++;
 					$c++;
 					//INICIAL GASTOS BIENES TRANSPORTABLES
@@ -414,8 +414,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlBienesTrans = "SELECT valor, id, fuente, medioPago, subclase FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 						$resBienesTrans = mysqli_query($linkmulti, $sqlBienesTrans);
-						$totalcx = mysqli_num_rows($resBienesTrans);
-						while ($rowBienesTrans = mysqli_fetch_row($resBienesTrans)) {
+						$totalcx = $resBienesTrans instanceof \mysqli_result ? mysqli_num_rows($resBienesTrans) : null;
+						while ($rowBienesTrans = $resBienesTrans instanceof \mysqli_result ? mysqli_fetch_row($resBienesTrans) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -497,8 +497,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlServicios = "SELECT valor, id, subclase, fuente, medioPago FROM ccpetinicialservicios WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 						$resServicios = mysqli_query($linkmulti, $sqlServicios);
-						$totalcx = mysqli_num_rows($resServicios);
-						while ($rowServicios = mysqli_fetch_row($resServicios)) {
+						$totalcx = $resServicios instanceof \mysqli_result ? mysqli_num_rows($resServicios) : null;
+						while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -580,8 +580,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlValorGastos = "SELECT valor, id, fuente, medioPago FROM ccpetinicialvalorgastos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 						$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
-						$totalcx = mysqli_num_rows($resValorGastos);
-						while ($rowValorGastos = mysqli_fetch_row($resValorGastos)) {
+						$totalcx = $resValorGastos instanceof \mysqli_result ? mysqli_num_rows($resValorGastos) : null;
+						while ($rowValorGastos = $resValorGastos instanceof \mysqli_result ? mysqli_fetch_row($resValorGastos) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -657,8 +657,8 @@ ini_set('max_execution_time', 1800);
 								ON P.id = PD.codproyecto AND PD.rubro = '$rowcta[0]'
 								WHERE P.vigencia = '$vigusu'";
 						$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
-						$totalcx = mysqli_num_rows($resProyectos);
-						while ($rowProyectos = mysqli_fetch_row($resProyectos)) {
+						$totalcx = $resProyectos instanceof \mysqli_result ? mysqli_num_rows($resProyectos) : null;
+						while ($rowProyectos = $resProyectos instanceof \mysqli_result ? mysqli_fetch_row($resProyectos) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -772,8 +772,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlAdicion = "SELECT valor, id_adicion, vigencia_gasto, indicadorproducto, cuenta_clasificadora, fuente, mediopago FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 						$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-						$totalcx = mysqli_num_rows($resAdicion);
-						while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+						$totalcx = $resAdicion instanceof \mysqli_result ? mysqli_num_rows($resAdicion) : null;
+						while ($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -875,8 +875,8 @@ ini_set('max_execution_time', 1800);
 								INNER JOIN ccpetacuerdos AS CA ON P.id_acuerdo = CA.id_acuerdo
 								WHERE CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 						$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
-						$totalcx = mysqli_num_rows($resAdicionInversion);
-						while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion)) {
+						$totalcx = $resAdicionInversion instanceof \mysqli_result ? mysqli_num_rows($resAdicionInversion) : null;
+						while ($rowAdicionInversion = $resAdicionInversion instanceof \mysqli_result ? mysqli_fetch_row($resAdicionInversion) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1190,8 +1190,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago, bpin FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 						$resCredito = mysqli_query($linkmulti, $sqlCredito);
-						$totalcx = mysqli_num_rows($resCredito);
-						while ($rowCredito = mysqli_fetch_row($resCredito)) {
+						$totalcx = $resCredito instanceof \mysqli_result ? mysqli_num_rows($resCredito) : null;
+						while ($rowCredito = $resCredito instanceof \mysqli_result ? mysqli_fetch_row($resCredito) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1288,8 +1288,8 @@ ini_set('max_execution_time', 1800);
 						$cx = 0;
 						$sqlContracreditoCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago, bpin FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 						$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
-						$totalcx = mysqli_num_rows($resContracreditoCredit);
-						while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)) {
+						$totalcx = $resContracreditoCredit instanceof \mysqli_result ? mysqli_num_rows($resContracreditoCredit) : null;
+						while ($rowContracreditoCredito = $resContracreditoCredito instanceof \mysqli_result ? mysqli_fetch_row($resContracreditoCredito) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1392,8 +1392,8 @@ ini_set('max_execution_time', 1800);
 								WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY consvigencia";
 						$rescdp = mysqli_query($linkmulti, $sqlcdp);
-						$totalcx = mysqli_num_rows($rescdp);
-						while ($rowcdp = mysqli_fetch_row($rescdp)) {
+						$totalcx = $rescdp instanceof \mysqli_result ? mysqli_num_rows($rescdp) : null;
+						while ($rowcdp = $rescdp instanceof \mysqli_result ? mysqli_fetch_row($rescdp) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1504,8 +1504,8 @@ ini_set('max_execution_time', 1800);
 								WHERE T1.vigencia = '$vigusu' AND T1.cuenta = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY consvigencia";
 						$resrp = mysqli_query($linkmulti, $sqlrp);
-						$totalcx = mysqli_num_rows($resrp);
-						while ($rowrp = mysqli_fetch_row($resrp)) {
+						$totalcx = $resrp instanceof \mysqli_result ? mysqli_num_rows($resrp) : null;
+						while ($rowrp = $resrp instanceof \mysqli_result ? mysqli_fetch_row($resrp) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1617,8 +1617,8 @@ ini_set('max_execution_time', 1800);
 								WHERE T2.vigencia='$vigusu' AND T1.cuentap = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY T1.id_orden";
 						$rescxp = mysqli_query($linkmulti, $sqlcxp);
-						$totalcx = mysqli_num_rows($rescxp);
-						while ($rowcxp = mysqli_fetch_row($rescxp)) {
+						$totalcx = $rescxp instanceof \mysqli_result ? mysqli_num_rows($rescxp) : null;
+						while ($rowcxp = $rescxp instanceof \mysqli_result ? mysqli_fetch_row($rescxp) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1734,8 +1734,8 @@ ini_set('max_execution_time', 1800);
 								WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY T1.nomina";
 						$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
-						$totalcx = mysqli_num_rows($rescxpnom);
-						while ($rowcxpnom = mysqli_fetch_row($rescxpnom)) {
+						$totalcx = $rescxpnom instanceof \mysqli_result ? mysqli_num_rows($rescxpnom) : null;
+						while ($rowcxpnom = $rescxpnom instanceof \mysqli_result ? mysqli_fetch_row($rescxpnom) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1841,8 +1841,8 @@ ini_set('max_execution_time', 1800);
 								WHERE T1.cuentap = '$rowcta[0]' AND T3.vigencia='$vigusu' AND NOT(T1.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY T1.id_orden";
 						$resegreso = mysqli_query($linkmulti, $sqlegreso);
-						$totalcx = mysqli_num_rows($resegreso);
-						while ($rowegreso = mysqli_fetch_row($resegreso)) {
+						$totalcx = $resegreso instanceof \mysqli_result ? mysqli_num_rows($resegreso) : null;
+						while ($rowegreso = $resegreso instanceof \mysqli_result ? mysqli_fetch_row($resegreso) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -1957,8 +1957,8 @@ ini_set('max_execution_time', 1800);
 								ON T1.id_egreso = T2.id_egreso
 								WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 						$resegresonom = mysqli_query($linkmulti, $sqlegresonom);
-						$totalcx = mysqli_num_rows($resegresonom);
-						while ($rowegresonom = mysqli_fetch_row($resegresonom)) {
+						$totalcx = $resegresonom instanceof \mysqli_result ? mysqli_num_rows($resegresonom) : null;
+						while ($rowegresonom = $resegresonom instanceof \mysqli_result ? mysqli_fetch_row($resegresonom) : null) {
 							$cx++;
 							$numerocuenta[] = $rowcta[0];
 							$nombrecuenta[] = $rowcta[1];
@@ -2033,7 +2033,7 @@ ini_set('max_execution_time', 1800);
 							}
 							$sqlrpnom = "SELECT rp,cdp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 							$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
-							$rowrpnom = mysqli_fetch_row($resrpnom);
+							$rowrpnom = $resrpnom instanceof \mysqli_result ? mysqli_fetch_row($resrpnom) : null;
 							$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 							$tten[] = $rowegresonom[0];
 							$tteg[] = 0;
@@ -2092,7 +2092,7 @@ ini_set('max_execution_time', 1800);
 			$iter2 = "zebra2";
 			$sqlcta = "SELECT codigo,nombre FROM cuentasccpet WHERE codigo LIKE '_' AND version='$maxVersion' AND municipio=1 AND tipo = 'A' ORDER BY id ASC";
 			$rescta = mysqli_query($linkmulti, $sqlcta);
-			while ($rowcta = mysqli_fetch_row($rescta)) {
+			while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 				$sqlver = "
 						SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
 						FROM $nombretablatemporal
@@ -2145,7 +2145,7 @@ ini_set('max_execution_time', 1800);
 				{
 					$sqlcta = "SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 					$rescta = mysqli_query($linkmulti, $sqlcta);
-					while ($rowcta = mysqli_fetch_row($rescta)) {
+					while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 						$c = 0;
 						if ($rowcta[1] == 'A') {
 							$sqlver = "
@@ -2196,8 +2196,8 @@ ini_set('max_execution_time', 1800);
 									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 									ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							$resver = mysqli_query($linkbd, $sqlver);
-							$totalcli = mysqli_num_rows($resver);
-							while ($rowver = mysqli_fetch_row($resver)) {
+							$totalcli = $resver instanceof \mysqli_result ? mysqli_num_rows($resver) : null;
+							while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
 								$colorlinea = fcolorlinea(round($rowver[12] ?? 0, 2), round($rowver[13] ?? 0, 2), round($rowver[14] ?? 0, 2));

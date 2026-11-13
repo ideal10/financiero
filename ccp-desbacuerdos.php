@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "select *from pptoacuerdos where pptoacuerdos.estado!='A' " . $crit1 . $crit2 . $crit3 . $crit4 . $crit5 . " order by pptoacuerdos.fecha desc ";
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
             $_POST['numtop'] = $ntr;
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
             $cond2 = "";
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
             $iter = 'saludo1';
             $iter2 = 'saludo2';
             $filas = 1;
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                 if ($gidcta != "") {
                     if ($gidcta == $row[0]) {
                         $estilo = 'background-color:#FF9';
