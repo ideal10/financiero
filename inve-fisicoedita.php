@@ -334,15 +334,15 @@ date_default_timezone_set("America/Bogota");
 			//ACTUALIZA REVISIONES
 			//REVISION 2
 			$codinv = $_GET['is'];
-			if (count($_POST['cantrec']) > 0) {
-				for ($x = 0; $x < count($_POST['cantrec']); $x++) {
+			if (count((array) $_POST['cantrec']) > 0) {
+				for ($x = 0; $x < count((array) $_POST['cantrec']); $x++) {
 					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '2', '" . $_POST['codunsr'][$x] . "','" . $_POST['codinarr'][$x] . "','" . $_POST['cantidadr'][$x] . "','" . $_POST['cantrec'][$x] . "')";
 					$res = mysql_query($sqlr, $linkbd);
 				}
 			}
 			//AJUSTE
-			if (count($_POST['cantaj']) > 0) {
-				for ($x = 0; $x < count($_POST['cantaj']); $x++) {
+			if (count((array) $_POST['cantaj']) > 0) {
+				for ($x = 0; $x < count((array) $_POST['cantaj']); $x++) {
 					$sqlr = "insert into almfisico_det (codigo, revision, unspsc, articulo, existencia, verificado) values ('$codinv', '3', '" . $_POST['codunsa'][$x] . "','" . $_POST['codinara'][$x] . "','" . $_POST['cantidada'][$x] . "','" . $_POST['cantaj'][$x] . "')";
 					$res = mysql_query($sqlr, $linkbd);
 					$sqla = "UPDATE almarticulos SET existencia='" . $_POST['cantidada'][$x] . "' WHERE CONCAT(grupoinven, codigo)='" . $_POST['codinara'][$x] . "'";

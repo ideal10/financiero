@@ -416,7 +416,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "zebra1";
 						$co2 = "zebra2";
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -521,7 +521,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 							if ($numerorecaudos == 1) {
 								$nr = "1";
 								$totalrp = 0;
-								$totalrp = array_sum($_POST['dgastos']);
+								$totalrp = is_array($_POST['dgastos']) ? array_sum($_POST['dgastos']) : null;
 								$_POST['valorrp'] = 0 + $totalrp;
 								if (($_POST['estado'] == 'R') and $tipomov == '401') {
 									$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito, total_credito,diferencia,estado) values('$_POST[numero]',7,'$_POST[fecha]','$_POST[solicita] - $_POST[objeto]','$_POST[vigencia]','$_POST[cuentagas2]','$_POST[cuentagas2]',0,'$estadoff')";
@@ -537,7 +537,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numero]' and tipo_comp=7 and valdebito=0 and doc_receptor='0' and tipomovimiento=$tm";
 								mysql_query($sqlr, $linkbd);
-								for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dgastos']); $x++) {
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and cuenta='" . $_POST['dcuentas'][$x] . "' and doc_receptor='$_POST[numero]' and tipomovimiento='201' and valcredito='" . $_POST['dgastos'][$x] . "'";
 									mysql_query($sqlr, $linkbd);
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and doc_receptor='0' and tipomovimiento='201'";

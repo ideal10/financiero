@@ -90,7 +90,7 @@ EOD;
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',10);
 	$con=$con1=0;
-	while ($con<count($_POST['cont'])) 
+	while ($con<count((array) $_POST['cont'])) 
 	{
 		$yy=$pdf->gety();//echo "$yy - ";
 		if($yy==45)
@@ -178,7 +178,7 @@ EOD;
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

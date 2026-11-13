@@ -646,7 +646,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<form name="form2" method="post" action="">
 		<input type="hidden" name="valfocus" id="valfocus" value="1" />
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 		if ($_GET['idr'] != "") {
@@ -881,13 +881,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dncuentasp'][$posi]);
 					unset($_POST['dconceptos'][$posi]);
 					unset($_POST['dnconceptos'][$posi]);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['dcuentasp'] = array_values($_POST['dcuentasp']);
-					$_POST['dncuentasp'] = array_values($_POST['dncuentasp']);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dconceptos'] = array_values($_POST['dconceptos']);
-					$_POST['dnconceptos'] = array_values($_POST['dnconceptos']);
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['dcuentasp'] = is_array($_POST['dcuentasp']) ? array_values($_POST['dcuentasp']) : null;
+					$_POST['dncuentasp'] = is_array($_POST['dncuentasp']) ? array_values($_POST['dncuentasp']) : null;
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dconceptos'] = is_array($_POST['dconceptos']) ? array_values($_POST['dconceptos']) : null;
+					$_POST['dnconceptos'] = is_array($_POST['dnconceptos']) ? array_values($_POST['dnconceptos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$cuentacred = 0;
@@ -914,7 +914,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcuentasp']);
+				$cdtll = count((array) $_POST['dcuentasp']);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -977,7 +977,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					//****COMPUESTO	
 					$sqlr = "DELETE FROM humvariables_det WHERE tipoconce='C' AND codigo ='$_POST[codigo]' AND vigencia='$vigusu'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentasp']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentasp']); $x++) {
 						$sqlr = "INSERT INTO humvariables_det (codigo,concepto,modulo,tipoconce,cc,cuentacon,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','2', 'C', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcuentas'][$x] . "' ,'" . $_POST['dcuentasp'][$x] . "','S', $vigusu)";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables_det, No se pudo ejecutar la petici�n');</script>";

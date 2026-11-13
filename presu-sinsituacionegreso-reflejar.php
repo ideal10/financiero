@@ -406,9 +406,9 @@ session_start();
 							unset($_POST['dcoding'][$posi]);
 							unset($_POST['dncoding'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dcoding'][] = $_POST['codingreso'];
@@ -429,7 +429,7 @@ session_start();
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 				<td class='saludo1' style='width:15%;'>
 					<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -465,7 +465,7 @@ session_start();
 					if (mysql_query($sqlr, $linkbd)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado el Egreso SSF con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "Select * from tesossfegreso_det where cuentap='" . $_POST['dcoding'][$x] . "' and id_egreso=$_POST[idcomp]";
 							$res2 = mysql_query($sqlri, $linkbd);

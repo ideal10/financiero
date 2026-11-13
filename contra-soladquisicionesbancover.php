@@ -627,12 +627,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		if ($_POST['eliminarm'] != '') {
 			$posi = $_POST['eliminarm'];
 			unset($_POST['matmetas'][$posi]);
-			$_POST['matmetas'] = array_values($_POST['matmetas']);
+			$_POST['matmetas'] = is_array($_POST['matmetas']) ? array_values($_POST['matmetas']) : null;
 			$_POST['eliminarm'] = '';
 		}
 		if ($_POST['agregadet7'] == '1') {
 			for ($j = 0; $j < $_POST['contador']; $j++) {
-				for ($i = 0; $i < count($_POST['niveles']); $i++) {
+				for ($i = 0; $i < count((array) $_POST['niveles']); $i++) {
 					$_POST["matmetas$j"][] = $_POST['niveles'][$i];
 					$_POST["matmetasnom$j"][] = $_POST['nmetas'][$i];
 				}

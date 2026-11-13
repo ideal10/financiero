@@ -122,7 +122,7 @@ session_start();
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			?>
 			<?php
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones

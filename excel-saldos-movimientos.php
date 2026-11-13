@@ -14,7 +14,7 @@
         ->setCellValue('D1', $_POST['vigencias'])
         ->setCellValue('E1', "CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA");
     $row = 2;
-    for($x=0;$x<count($_POST['cuentac']);$x++){
+    for($x=0;$x<count((array) $_POST['cuentac']);$x++){
         if(strlen($_POST['cuentac'][$x])==6){
             $chk="";
             $chk2="";

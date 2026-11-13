@@ -172,16 +172,16 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			unset($_POST['documecc']);
 			unset($_POST['terceros']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
-			$_POST['fechacc'] = array_values($_POST['fechacc']);
-			$_POST['cc'] = array_values($_POST['cc']);
-			$_POST['conceptoscc'] = array_values($_POST['conceptoscc']);
-			$_POST['documecc'] = array_values($_POST['documecc']);
-			$_POST['terceros'] = array_values($_POST['terceros']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
+			$_POST['fechacc'] = is_array($_POST['fechacc']) ? array_values($_POST['fechacc']) : null;
+			$_POST['cc'] = is_array($_POST['cc']) ? array_values($_POST['cc']) : null;
+			$_POST['conceptoscc'] = is_array($_POST['conceptoscc']) ? array_values($_POST['conceptoscc']) : null;
+			$_POST['documecc'] = is_array($_POST['documecc']) ? array_values($_POST['documecc']) : null;
+			$_POST['terceros'] = is_array($_POST['terceros']) ? array_values($_POST['terceros']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -256,7 +256,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 		<table class='inicio' align='center' id='valores' >
 		<tbody>";
-		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 					<td ></td>
 					<td colspan='2'></td>
@@ -273,7 +273,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					<td id='col6'>Diferencia</td>
 				</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -312,7 +312,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-				for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+				for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 
 					$bloq = bloqueos($_SESSION['cedulausu'], $_POST['fechacc'][$n]);
 
@@ -369,7 +369,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 									$_POST['cuentacon'][] = $cuentadeb[0];
 								}
 
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									echo "<input type='hidden' name='codinard[]' value='" . $_POST['codinard'][$x] . "'>";
 									echo "<input type='hidden' name='cantidadd[]' value='" . $_POST['cantidadd'][$x] . "'>";
 									echo "<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'>";
@@ -383,7 +383,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 								$total = 0;
 
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='" . $_POST['agcuen'][$x] . "' AND conceptoscontables_det.tipo='EA' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.cc = '" . $_POST['ccd'][$x] . "' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['ccd'][$x] . "' AND T3.tipo='EA' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$nfecha') LIMIT 1";
 									$res = mysql_query($sql, $linkbd);
 									$conceptoscont = mysql_fetch_row($res);

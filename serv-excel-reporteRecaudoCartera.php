@@ -23,7 +23,7 @@
 	// Agregar Informacion
 	$i=2;
 	
-	for($ii=0;$ii<count ($_POST['codUsuario']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codUsuario']);$ii++)
 	{
 		$filbor="A".$i.":F".$i;
 		$objPHPExcel-> getActiveSheet ()

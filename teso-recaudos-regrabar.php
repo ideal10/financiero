@@ -370,9 +370,9 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							unset($_POST['dcoding'][$posi]);
 							unset($_POST['dncoding'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dcoding'][] = $_POST['codingreso'];

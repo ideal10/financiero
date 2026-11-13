@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 						<tr class='$iter' onMouseOver='anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';' onMouseOut='this.style.backgroundColor=anterior'>
 							<td style='width:10%;>
@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 
 				$anioact = explode("/", $_POST['fecha']);
 				$_POST['anioact'] = $anioact[2];
-				for ($x = 0; $x < count($_POST['anio']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 					if ($_POST['anioact'] == $_POST['anio'][$x]) {
 						if ($_POST['bloqueo'][$x] == 'S') {
 							$bloquear = "S";
@@ -545,7 +545,7 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "delete from pptosinrecibocajappto where idrecibo=$consec ";
 								//  mysql_query($sqlr,$linkbd);
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' AND estado='S' AND seccion = '" . $_POST['dSeccion'][$x] . "' AND cuentapres LIKE '%" . $_POST['dCuentaPres'][$x] . "%' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND seccion = '" . $_POST['dSeccion'][$x] . "' AND estado='S')";
 									$resi = mysqli_query($linkbd, $sqlri);

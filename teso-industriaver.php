@@ -691,7 +691,7 @@ $filtro3 = $_GET['filtro3'];
 						echo "
 									<tr class='titulos2'>
 										<td colspan='2' style='text-align:right;'>TOTAL INGRESO</td>
-										<td $colort $tituro>$ " . number_format(array_sum($_POST['dingresoact']), 0, ',', '.') . "&nbsp;</td>
+										<td $colort $tituro>$ " . number_format(is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null, 0, ',', '.') . "&nbsp;</td>
 										<td style='text-align:right;'>.: TOTAL IMPUESTO:</td>
 										<td style='text-align:right;'>$ " . number_format($totaldes, 0, ',', '.') . "&nbsp;</td>
 									</tr>";

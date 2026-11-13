@@ -215,7 +215,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					} else {
 						$nid = mysqli_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 							mysqli_query($linkbd, $sqlr);
 						}

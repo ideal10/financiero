@@ -693,10 +693,10 @@ date_default_timezone_set("America/Bogota");
 							$subio = 1;
 						}
 					}
-					$_POST['dcuentas']  = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos']   = array_values($_POST['dgastos']);
-					$_POST['dingresos'] = array_values($_POST['dingresos']);
+					$_POST['dcuentas']  = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos']   = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dingresos'] = is_array($_POST['dingresos']) ? array_values($_POST['dingresos']) : null;
 
 					$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
 					foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
@@ -767,10 +767,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dgastos'][$posi]);
 					unset($_POST['dingresos'][$posi]);
 
-					$_POST['dcuentas']  = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos']   = array_values($_POST['dgastos']);
-					$_POST['dingresos'] = array_values($_POST['dingresos']);
+					$_POST['dcuentas']  = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos']   = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dingresos'] = is_array($_POST['dingresos']) ? array_values($_POST['dingresos']) : null;
 					$_POST['elimina']   = '';
 				}
 
@@ -809,7 +809,7 @@ date_default_timezone_set("America/Bogota");
 
 				$cont = 0;
 
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$saldo = generaSaldo($_POST['dcuentas'][$x], $vigusu, $vigusu);
 					$stilo = "";
 
@@ -946,7 +946,7 @@ date_default_timezone_set("America/Bogota");
 
 					mysql_query($sqlr, $linkbd);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dingresos'][$x] <= 0) {
 							$valores = $_POST['dgastos'][$x];
 							$tc = 'G';
@@ -998,7 +998,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "DELETE FROM pptoreducciones WHERE vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 					mysql_query($sqlr, $linkbd);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "DELETE FROM pptoreducciones WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 						mysql_query($sqlr, $linkbd);
 

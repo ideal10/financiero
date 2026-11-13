@@ -730,7 +730,7 @@ titlepag();
 
 				$servicio2 = $row2[0];
 
-				for ($x = 0; $x < count($_POST['lecturaAct']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['lecturaAct']); $x++) {
 					$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, '$_POST[id_cliente]', $servicio2, '" . $_POST['lecturaAct'][$x] . "', '" . $_POST['consumoAct'][$x] . "')";
 					//mysqli_query($linkbd,$sqlLectura1);
 
@@ -743,7 +743,7 @@ titlepag();
 
 				$servicio3 = $row3[0];
 
-				for ($x = 0; $x < count($_POST['lecturaAnt']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['lecturaAnt']); $x++) {
 					$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, '$_POST[id_cliente]', $servicio3, '" . $_POST['lecturaAnt'][$x] . "', '" . $_POST['consumoAnt'][$x] . "')";
 					//mysqli_query($linkbd,$sqlLectura2);
 
@@ -792,7 +792,7 @@ titlepag();
 
 					$servicio2 = $row2[0];
 
-					for ($x = 0; $x < count($_POST['lecturaAct']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['lecturaAct']); $x++) {
 						$sqlLectura1 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteActual, $_POST[id_cliente], $servicio2, '" . $_POST['lecturaAct'][$x] . "', '" . $_POST['consumoAct'][$x] . "')";
 						//mysqli_query($linkbd,$sqlLectura1);
 
@@ -805,7 +805,7 @@ titlepag();
 
 					$servicio3 = $row3[0];
 
-					for ($x = 0; $x < count($_POST['lecturaAnt']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['lecturaAnt']); $x++) {
 						$sqlLectura2 = "INSERT INTO srvlectura (corte, id_cliente, id_servicio, lectura_medidor, consumo) VALUES ($corteAnterior, $_POST[id_cliente], $servicio3, '" . $_POST['lecturaAnt'][$x] . "', '" . $_POST['consumoAnt'][$x] . "')";
 						//mysqli_query($linkbd,$sqlLectura2);
 

@@ -234,7 +234,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			if ($_GET['idr'] != "") {
 				echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";

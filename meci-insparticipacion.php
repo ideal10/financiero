@@ -290,7 +290,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai1'] = date("Y-m-d");
 			$_POST['fechar1'] = "";
 			$_POST['bana01'] = 0;
-			$xx = count($_POST['lresponsablet1']);
+			$xx = count((array) $_POST['lresponsablet1']);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet1'][0]);
 				unset($_POST['lnresponsablet1'][0]);
@@ -298,12 +298,12 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['lncargo1'][0]);
 				unset($_POST['lfechai1'][0]);
 				unset($_POST['lfechar1'][0]);
-				$_POST['lresponsablet1'] = array_values($_POST['lresponsablet1']);
-				$_POST['lnresponsablet1'] = array_values($_POST['lnresponsablet1']);
-				$_POST['lcargo1'] = array_values($_POST['lcargo1']);
-				$_POST['lncargo1'] = array_values($_POST['lncargo1']);
-				$_POST['lfechai1'] = array_values($_POST['lfechai1']);
-				$_POST['lfechar1'] = array_values($_POST['lfechar1']);
+				$_POST['lresponsablet1'] = is_array($_POST['lresponsablet1']) ? array_values($_POST['lresponsablet1']) : null;
+				$_POST['lnresponsablet1'] = is_array($_POST['lnresponsablet1']) ? array_values($_POST['lnresponsablet1']) : null;
+				$_POST['lcargo1'] = is_array($_POST['lcargo1']) ? array_values($_POST['lcargo1']) : null;
+				$_POST['lncargo1'] = is_array($_POST['lncargo1']) ? array_values($_POST['lncargo1']) : null;
+				$_POST['lfechai1'] = is_array($_POST['lfechai1']) ? array_values($_POST['lfechai1']) : null;
+				$_POST['lfechar1'] = is_array($_POST['lfechar1']) ? array_values($_POST['lfechar1']) : null;
 			}
 			$_POST['ocutc1'] = "1";
 		}
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai2'] = date("Y-m-d");
 			$_POST['fechar2'] = "";
 			$_POST['bana02'] = 0;
-			$xx = count($_POST['lresponsablet2']);
+			$xx = count((array) $_POST['lresponsablet2']);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet2'][0]);
 				unset($_POST['lnresponsablet2'][0]);
@@ -324,12 +324,12 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['lncargo2'][0]);
 				unset($_POST['lfechai2'][0]);
 				unset($_POST['lfechar2'][0]);
-				$_POST['lresponsablet2'] = array_values($_POST['lresponsablet2']);
-				$_POST['lnresponsablet2'] = array_values($_POST['lnresponsablet2']);
-				$_POST['lcargo2'] = array_values($_POST['lcargo2']);
-				$_POST['lncargo2'] = array_values($_POST['lncargo2']);
-				$_POST['lfechai2'] = array_values($_POST['lfechai2']);
-				$_POST['lfechar2'] = array_values($_POST['lfechar2']);
+				$_POST['lresponsablet2'] = is_array($_POST['lresponsablet2']) ? array_values($_POST['lresponsablet2']) : null;
+				$_POST['lnresponsablet2'] = is_array($_POST['lnresponsablet2']) ? array_values($_POST['lnresponsablet2']) : null;
+				$_POST['lcargo2'] = is_array($_POST['lcargo2']) ? array_values($_POST['lcargo2']) : null;
+				$_POST['lncargo2'] = is_array($_POST['lncargo2']) ? array_values($_POST['lncargo2']) : null;
+				$_POST['lfechai2'] = is_array($_POST['lfechai2']) ? array_values($_POST['lfechai2']) : null;
+				$_POST['lfechar2'] = is_array($_POST['lfechar2']) ? array_values($_POST['lfechar2']) : null;
 			}
 			$_POST['ocutc2'] = "1";
 		}
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai3'] = date("Y-m-d");
 			$_POST['fechar3'] = "";
 			$_POST['bana03'] = 0;
-			$xx = count($_POST['lresponsablet3']);
+			$xx = count((array) $_POST['lresponsablet3']);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet3'][0]);
 				unset($_POST['lnresponsablet3'][0]);
@@ -350,12 +350,12 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['lncargo3'][0]);
 				unset($_POST['lfechai3'][0]);
 				unset($_POST['lfechar3'][0]);
-				$_POST['lresponsablet3'] = array_values($_POST['lresponsablet3']);
-				$_POST['lnresponsablet3'] = array_values($_POST['lnresponsablet3']);
-				$_POST['lcargo3'] = array_values($_POST['lcargo3']);
-				$_POST['lncargo3'] = array_values($_POST['lncargo3']);
-				$_POST['lfechai3'] = array_values($_POST['lfechai3']);
-				$_POST['lfechar3'] = array_values($_POST['lfechar3']);
+				$_POST['lresponsablet3'] = is_array($_POST['lresponsablet3']) ? array_values($_POST['lresponsablet3']) : null;
+				$_POST['lnresponsablet3'] = is_array($_POST['lnresponsablet3']) ? array_values($_POST['lnresponsablet3']) : null;
+				$_POST['lcargo3'] = is_array($_POST['lcargo3']) ? array_values($_POST['lcargo3']) : null;
+				$_POST['lncargo3'] = is_array($_POST['lncargo3']) ? array_values($_POST['lncargo3']) : null;
+				$_POST['lfechai3'] = is_array($_POST['lfechai3']) ? array_values($_POST['lfechai3']) : null;
+				$_POST['lfechar3'] = is_array($_POST['lfechar3']) ? array_values($_POST['lfechar3']) : null;
 			}
 			$_POST['ocutc3'] = "1";
 		}
@@ -369,16 +369,16 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
-				$xx = count($_POST['marcla']);
+				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['marcla'][0]);
 					unset($_POST['marfec'][0]);
 					unset($_POST['mardes'][0]);
 					unset($_POST['maradj'][0]);
-					$_POST['marcla'] = array_values($_POST['marcla']);
-					$_POST['marfec'] = array_values($_POST['marfec']);
-					$_POST['mardes'] = array_values($_POST['mardes']);
-					$_POST['maradj'] = array_values($_POST['maradj']);
+					$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+					$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+					$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+					$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 				}
 			}
 			$_POST['banmlg'] = 0;
@@ -407,11 +407,11 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['marfec'][$posi]);
 			unset($_POST['mardes'][$posi]);
 			unset($_POST['maradj'][$posi]);
-			$_POST['marcla'] = array_values($_POST['marcla']);
-			$_POST['mnarcla'] = array_values($_POST['mnarcla']);
-			$_POST['marfec'] = array_values($_POST['marfec']);
-			$_POST['mardes'] = array_values($_POST['mardes']);
-			$_POST['maradj'] = array_values($_POST['maradj']);
+			$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+			$_POST['mnarcla'] = is_array($_POST['mnarcla']) ? array_values($_POST['mnarcla']) : null;
+			$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+			$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+			$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['agregar01'] == '1') {
@@ -470,12 +470,12 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['lncargo1'][$posi]);
 			unset($_POST['lfechai1'][$posi]);
 			unset($_POST['lfechar1'][$posi]);
-			$_POST['lresponsablet1'] = array_values($_POST['lresponsablet1']);
-			$_POST['lnresponsablet1'] = array_values($_POST['lnresponsablet1']);
-			$_POST['lcargo1'] = array_values($_POST['lcargo1']);
-			$_POST['lncargo2'] = array_values($_POST['lncargo2']);
-			$_POST['lfechai1'] = array_values($_POST['lfechai1']);
-			$_POST['lfechar1'] = array_values($_POST['lfechar1']);
+			$_POST['lresponsablet1'] = is_array($_POST['lresponsablet1']) ? array_values($_POST['lresponsablet1']) : null;
+			$_POST['lnresponsablet1'] = is_array($_POST['lnresponsablet1']) ? array_values($_POST['lnresponsablet1']) : null;
+			$_POST['lcargo1'] = is_array($_POST['lcargo1']) ? array_values($_POST['lcargo1']) : null;
+			$_POST['lncargo2'] = is_array($_POST['lncargo2']) ? array_values($_POST['lncargo2']) : null;
+			$_POST['lfechai1'] = is_array($_POST['lfechai1']) ? array_values($_POST['lfechai1']) : null;
+			$_POST['lfechar1'] = is_array($_POST['lfechar1']) ? array_values($_POST['lfechar1']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal2'] != '') {
@@ -486,12 +486,12 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['lncargo2'][$posi]);
 			unset($_POST['lfechai2'][$posi]);
 			unset($_POST['lfechar2'][$posi]);
-			$_POST['lresponsablet2'] = array_values($_POST['lresponsablet2']);
-			$_POST['lnresponsablet2'] = array_values($_POST['lnresponsablet2']);
-			$_POST['lcargo2'] = array_values($_POST['lcargo2']);
-			$_POST['lncargo2'] = array_values($_POST['lncargo2']);
-			$_POST['lfechai2'] = array_values($_POST['lfechai2']);
-			$_POST['lfechar2'] = array_values($_POST['lfechar2']);
+			$_POST['lresponsablet2'] = is_array($_POST['lresponsablet2']) ? array_values($_POST['lresponsablet2']) : null;
+			$_POST['lnresponsablet2'] = is_array($_POST['lnresponsablet2']) ? array_values($_POST['lnresponsablet2']) : null;
+			$_POST['lcargo2'] = is_array($_POST['lcargo2']) ? array_values($_POST['lcargo2']) : null;
+			$_POST['lncargo2'] = is_array($_POST['lncargo2']) ? array_values($_POST['lncargo2']) : null;
+			$_POST['lfechai2'] = is_array($_POST['lfechai2']) ? array_values($_POST['lfechai2']) : null;
+			$_POST['lfechar2'] = is_array($_POST['lfechar2']) ? array_values($_POST['lfechar2']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal3'] != '') {
@@ -502,12 +502,12 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['lncargo3'][$posi]);
 			unset($_POST['lfechai3'][$posi]);
 			unset($_POST['lfechar3'][$posi]);
-			$_POST['lresponsablet3'] = array_values($_POST['lresponsablet3']);
-			$_POST['lnresponsablet3'] = array_values($_POST['lnresponsablet3']);
-			$_POST['lcargo3'] = array_values($_POST['lcargo3']);
-			$_POST['lncargo3'] = array_values($_POST['lncargo3']);
-			$_POST['lfechai3'] = array_values($_POST['lfechai3']);
-			$_POST['lfechar3'] = array_values($_POST['lfechar3']);
+			$_POST['lresponsablet3'] = is_array($_POST['lresponsablet3']) ? array_values($_POST['lresponsablet3']) : null;
+			$_POST['lnresponsablet3'] = is_array($_POST['lnresponsablet3']) ? array_values($_POST['lnresponsablet3']) : null;
+			$_POST['lcargo3'] = is_array($_POST['lcargo3']) ? array_values($_POST['lcargo3']) : null;
+			$_POST['lncargo3'] = is_array($_POST['lncargo3']) ? array_values($_POST['lncargo3']) : null;
+			$_POST['lfechai3'] = is_array($_POST['lfechai3']) ? array_values($_POST['lfechai3']) : null;
+			$_POST['lfechar3'] = is_array($_POST['lfechar3']) ? array_values($_POST['lfechar3']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['agregamlg'] == '1') {
@@ -635,7 +635,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet1']);
+							$tam = count((array) $_POST['lresponsablet1']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -723,7 +723,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet2']);
+							$tam = count((array) $_POST['lresponsablet2']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -811,7 +811,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet3']);
+							$tam = count((array) $_POST['lresponsablet3']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -902,7 +902,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['marcla']);
+							$tam = count((array) $_POST['marcla']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -938,7 +938,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == "1") {
 						switch ($_POST['tabgroup1']) {
 							case 1: //*************************************************
-								$xconta = count($_POST['lresponsablet1']);
+								$xconta = count((array) $_POST['lresponsablet1']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
 									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
@@ -949,7 +949,7 @@ date_default_timezone_set("America/Bogota");
 								$clamensaje = "Se Guardo con exito Los Representantes para el Comit\xe9 Coordinador CI";
 								break;
 							case 2: //*************************************************
-								$xconta = count($_POST['lresponsablet2']);
+								$xconta = count((array) $_POST['lresponsablet2']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
 									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
@@ -960,7 +960,7 @@ date_default_timezone_set("America/Bogota");
 								$clamensaje = "Se Guardo con exito Los Representantes para Alta Direcci\xf3n";
 								break;
 							case 3: //*************************************************
-								$xconta = count($_POST['lresponsablet3']);
+								$xconta = count((array) $_POST['lresponsablet3']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
 									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));

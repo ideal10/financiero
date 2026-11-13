@@ -471,7 +471,7 @@ date_default_timezone_set("America/Bogota");
                 <?php
                 $iter1 = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
                     //$nfuente=buscafuenteppto($_POST[dcuentas][$x],$vigusu);
                     //$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
                     //$_POST[dcfuentes][]=$cdfuente;
@@ -550,7 +550,7 @@ date_default_timezone_set("America/Bogota");
 
                     //guardadoArray
 
-                    for ($i = 0; $i < count($_POST['codVigenciag']); $i++) {
+                    for ($i = 0; $i < count((array) $_POST['codVigenciag']); $i++) {
                         $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '" . $_POST['codVigenciag'][$i] . "', fuente = '" . $_POST['dfuentes'][$i] . "', codigo_politicap = '" . $_POST['codPoliticap'][$i] . "' WHERE  consvigencia = '" . $_POST['idcomp'] . "' AND vigencia = '" . $_POST['vigencia'] . "' AND cuenta = '" . $_POST['dcuentas'][$i] . "' AND productoservicio = '" . $_POST['dServProduct'][$i] . "' AND medio_pago = '" . $_POST['medioPago'][$i] . "' AND indicador_producto = '" . $_POST['dIndicador'][$i] . "'";
 
                         mysql_query($sqlr, $linkbd);
@@ -559,7 +559,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$_POST[vigencia]' AND idcdp = '$_POST[idcomp]'";
                     $respRp = mysql_query($sqlrRp, $linkbd);
                     while ($rowRp = mysql_fetch_row($respRp)) {
-                        for ($i = 0; $i < count($_POST['codVigenciag']); $i++) {
+                        for ($i = 0; $i < count((array) $_POST['codVigenciag']); $i++) {
                             $sqlr = "UPDATE ccpetrp_detalle SET codigo_vigenciag = '" . $_POST['codVigenciag'][$i] . "', fuente = '" . $_POST['dfuentes'][$i] . "', codigo_politicap = '" . $_POST['codPoliticap'][$i] . "' WHERE  consvigencia = '" . $rowRp[0] . "' AND vigencia = '" . $_POST['vigencia'] . "' AND cuenta = '" . $_POST['dcuentas'][$i] . "' AND productoservicio = '" . $_POST['dServProduct'][$i] . "' AND medio_pago = '" . $_POST['medioPago'][$i] . "' AND indicador_producto = '" . $_POST['dIndicador'][$i] . "'";
                             mysql_query($sqlr, $linkbd);
                         }
@@ -567,7 +567,7 @@ date_default_timezone_set("America/Bogota");
                         $sqlrCxp = "SELECT id_orden FROM tesoordenpago WHERE vigencia = '$_POST[vigencia]' AND id_rp = '$rowRp[0]'";
                         $respCxp = mysql_query($sqlrCxp, $linkbd);
                         while ($rowCxp = mysql_fetch_row($respCxp)) {
-                            for ($i = 0; $i < count($_POST['codVigenciag']); $i++) {
+                            for ($i = 0; $i < count((array) $_POST['codVigenciag']); $i++) {
                                 $sqlr = "UPDATE tesoordenpago_det SET codigo_vigenciag = '" . $_POST['codVigenciag'][$i] . "', fuente = '" . $_POST['dfuentes'][$i] . "', codigo_politicap = '" . $_POST['codPoliticap'][$i] . "' WHERE  id_orden = '" . $rowCxp[0] . "' AND vigencia = '" . $_POST['vigencia'] . "' AND cuentap = '" . $_POST['dcuentas'][$i] . "' AND productoservicio = '" . $_POST['dServProduct'][$i] . "' AND medio_pago = '" . $_POST['medioPago'][$i] . "' AND indicador_producto = '" . $_POST['dIndicador'][$i] . "'";
                                 mysql_query($sqlr, $linkbd);
                             }

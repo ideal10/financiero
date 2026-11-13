@@ -211,7 +211,7 @@
 
         //var_dump($_POST["basesApp"]);
 
-        for($xy = 0; $xy < count($_POST["basesApp"]); $xy++){
+        for($xy = 0; $xy < count((array) $_POST["basesApp"]); $xy++){
 
             $partConectBase = explode(",", $_POST["basesApp"][$xy][0]);
             $base = $partConectBase[0];
@@ -224,7 +224,7 @@
             $linkmulti = conectar_Multi($base, $usuarioBase);
 	        $linkmulti -> set_charset("utf8");
             $x = 0;
-            $tamFuentes = count($_POST["fuentes"]);
+            $tamFuentes = count((array) $_POST["fuentes"]);
             do{
                 $critFuente = $tamFuentes>0 ? "AND fuente LIKE '%".$_POST["fuentes"][$x]."%'" : '';
                 $critFuenteInv = $tamFuentes>0 ? $_POST["fuentes"][$x] : '';

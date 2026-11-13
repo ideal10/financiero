@@ -27,10 +27,18 @@ final class MenuModuleTest extends TestCase
             ['id' => 1, 'nombre' => 'Tesoreria', 'ruta_temp' => 'teso-principal'],
             ['id' => 2, 'nombre' => 'Contabilidad', 'ruta_temp' => 'cont-principal'],
             ['id' => 7, 'nombre' => 'Presupuesto CCPET', 'ruta_temp' => 'ccp-principal'],
+            ['id' => 9, 'nombre' => 'Planeacion', 'ruta_temp' => 'plan-principal'],
+            ['id' => 13, 'nombre' => 'Parametrizacion', 'ruta_temp' => 'para-principal'],
         ];
         $this->options = [
             'teso-egreso' => ['modulo' => 1, 'ruta' => 'teso-egreso'],
             'cont-auxiliar' => ['modulo' => 2, 'ruta' => 'cont-auxiliar'],
+            'contabilidad/herramientas/reflejar/aprobar-nomina/buscar' => ['modulo' => 2],
+            'contabilidad/reportes/balance' => ['modulo' => 2],
+            'planeacion/proyectos/buscar' => ['modulo' => 9],
+            'planeacion/proyectos/crear' => ['modulo' => 9],
+            'planeacion/parametros/buscar' => ['modulo' => 13],
+            'planeacion/metas/buscar' => ['modulo' => 9],
         ];
         $this->urls = [
             self::HOST.'/teso-egreso.php' => ['modulo' => 1],
@@ -92,6 +100,55 @@ final class MenuModuleTest extends TestCase
 
         $this->assertSame(7, $result['module']['id']);
         $this->assertSame('code', $result['step']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function routedSubpages(): array
+    {
+        return [
+            'search page' => ['/contabilidad/herramientas/reflejar/egreso-nomina/buscar'],
+            'detail page with id' => ['/contabilidad/herramientas/reflejar/egreso-nomina/ver/7160'],
+            'upper case and query' => ['/Contabilidad/Herramientas/Reflejar/Egreso-Nomina/buscar?x=1'],
+        ];
+    }
+
+    #[DataProvider('routedSubpages')]
+    public function test_a_routed_page_that_is_not_a_menu_option_resolves_by_its_path_over_a_stale_session(string $uri): void
+    {
+        $result = $this->resolve('/index.php', $uri, ['modulo' => 1]);
+
+        $this->assertSame(2, $result['module']['id']);
+        $this->assertSame('path', $result['step']);
+    }
+
+    public function test_a_routed_page_resolves_by_its_path_after_inicio_cleared_the_session_module(): void
+    {
+        $result = $this->resolve('/index.php', '/contabilidad/herramientas/reflejar/egreso-nomina/ver/7160', ['r' => true]);
+
+        $this->assertSame(2, $result['module']['id']);
+    }
+
+    public function test_the_longest_shared_path_decides_between_modules_of_one_section(): void
+    {
+        $this->assertSame(13, $this->resolve('/index.php', '/planeacion/parametros/editar/3', null)['module']['id']);
+        $this->assertSame(9, $this->resolve('/index.php', '/planeacion/proyectos/editar/3', null)['module']['id']);
+    }
+
+    public function test_a_path_tied_between_modules_falls_back_to_the_session(): void
+    {
+        $result = $this->resolve('/index.php', '/planeacion/indicadores/buscar', ['modulo' => 1]);
+
+        $this->assertSame(1, $result['module']['id']);
+        $this->assertSame('session', $result['step']);
+    }
+
+    public function test_a_single_segment_legacy_page_never_resolves_by_path(): void
+    {
+        $result = $this->resolve('/contabilidad.php', '/contabilidad.php', ['modulo' => 1]);
+
+        $this->assertSame('session', $result['step']);
     }
 
     public function test_the_session_module_is_the_last_resort(): void

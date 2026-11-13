@@ -72,7 +72,7 @@
         ->setCellValue('L2', 'Egreso');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['numComprobante']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['numComprobante']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['numComprobante'][$ii], DataType :: TYPE_STRING)

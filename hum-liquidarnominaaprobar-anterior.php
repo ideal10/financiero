@@ -614,7 +614,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totalnetopago'] = 0;
 						$con = 0;
 						$totalparafiscales = 0;
-						for ($x = 0; $x < count($_POST['salbas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['salbas']); $x++) {
 							$sqlr = "select terceros_nomina.cargo, humnivelsalarial.nombre, humnivelsalarial.valor, terceros_nomina.fondopensionestipo from terceros_nomina inner join humnivelsalarial on terceros_nomina.cargo=humnivelsalarial.id_nivel where terceros_nomina.cedulanit='" . $_POST['ccemp'][$con] . "'";
 							$resp2 = mysql_query($sqlr, $linkbd);
 							$row2 = mysql_fetch_row($resp2);
@@ -872,7 +872,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','CAUSACION NOMINA MES " . strtoupper(strftime('%B', $lastday)) . "',0,0,0,0,'1')";
 						mysql_query($sqlr, $linkbd);
 						//echo "<br>$sqlr";
-						for ($x = 0; $x < count($_POST['salbas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['salbas']); $x++) {
 							//*****  datos nomina del empleado *****	 
 							$sqlr = "Select *from terceros_nomina where cedulanit='" . $_POST['ccemp'][$x] . "'";
 							//echo "<br>$sqlr";

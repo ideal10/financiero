@@ -86,7 +86,7 @@ class PDF extends TCPDF
 }
 $pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
 $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
-for ($x=0;$x< count($_POST['dclase']);$x++)
+for ($x=0;$x< count((array) $_POST['dclase']);$x++)
 	{
 	
 	$pdf->AddPage();

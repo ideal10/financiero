@@ -2,7 +2,7 @@
 ini_set('max_execution_time',3600);
 require"comun.inc"; 
 	$cont = 0;
-	while($cont<count($_POST['dexcelc'])) 
+	while($cont<count((array) $_POST['dexcelc'])) 
 	{	
 		$cuenta = substr($_POST['dexcelc'][$cont],0,6);
 		$dcuentas[$cuenta][0] = $cuenta;

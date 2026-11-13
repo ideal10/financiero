@@ -390,12 +390,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['fecha'][$posi]);
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['fecha'] = array_values($_POST['fecha']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
@@ -425,7 +425,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				if (isset($_POST['dcuentas'])) {
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8'></td>
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 
 			//**** crear el detalle del concepto
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

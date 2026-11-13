@@ -509,7 +509,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 
 					$tm = strlen($_POST['dndescuentos'][$x]);
 
@@ -571,9 +571,9 @@ date_default_timezone_set("America/Bogota");
 				}
 				$vmil = 0;
 				if ($_POST['ajuste'] == '1') {
-					$vmil = round(array_sum($_POST['mddesvalores']), -3);
+					$vmil = round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, -3);
 				} else {
-					$vmil = array_sum($_POST['mddesvalores']);
+					$vmil = is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null;
 				}
 				$resultado = convertir(round($vmil, 0));
 				$_POST['letras'] = $resultado . " PESOS M/CTE";
@@ -583,14 +583,14 @@ date_default_timezone_set("America/Bogota");
 							<td></td>
 							<td>Total:</td>
 							<td align='right'>
-								<input type='hidden' name='totalpago2' value='" . round(array_sum($_POST['mddesvalores']), 0) . "' >
-								<input type='hidden' name='totalpago' value='" . number_format(array_sum($_POST['mddesvalores']), 0) . "'>" . number_format(array_sum($_POST['mddesvalores']), 0, ',', '.') . "
+								<input type='hidden' name='totalpago2' value='" . round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' >
+								<input type='hidden' name='totalpago' value='" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "'>" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0, ',', '.') . "
 							</td>
 						</tr>
 						<tr class='titulos2'>
 							<td colspan='4'><input name='letras' type='hidden' value='$_POST[letras]'>Son: " . $_POST['letras'] . "</td>
 						</tr>";
-				$dif = $vmil - array_sum($_POST['mddesvalores']);
+				$dif = $vmil - (is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null);
 				?>
 			</table>
 		</div>
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $p3 . "-" . $p2 . "-" . $p1;
 			$anioact = explode("/", $_POST['fecha']);
 			$_POST['anioact'] = $anioact[2];
-			for ($x = 0; $x < count($_POST['anio']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 				if ($_POST['anioact'] == $_POST['anio'][$x]) {
 					if ($_POST['bloqueo'][$x] == 'S') {
 						$bloquear = "S";
@@ -624,7 +624,7 @@ date_default_timezone_set("America/Bogota");
 					//***busca el consecutivo del comprobante contable
 					$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) VALUES ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,$estado)";
 					mysqli_query($linkbd_v7, $sqlr);
-					for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "', '" . $_POST['tercero'] . "', '" . $_POST['centroCosto'][$x] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]', " . $_POST['mddesvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
 						mysqli_query($linkbd_v7, $sqlr);
 						//*** Cuenta BANCO **

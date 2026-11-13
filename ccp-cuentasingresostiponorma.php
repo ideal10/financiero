@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 			echo "
 					</table>";
 			if (@$_POST['oculto'] == 2) {
-				for ($x = 0; $x < count($_POST['cuenta']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['cuenta']); $x++) {
 					if ($_POST['estados'][$x] == "S") {
 						$sqlr = "SELECT id FROM ccpecuentastiponormas WHERE cuenta='" . $_POST['cuenta'][$x] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);

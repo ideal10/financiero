@@ -291,9 +291,9 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['dproductos'][$posi]);
 								unset($_POST['dnproductos'][$posi]);
 								unset($_POST['dtipos'][$posi]);
-								$_POST['dproductos'] = array_values($_POST['dproductos']);
-								$_POST['dnproductos'] = array_values($_POST['dnproductos']);
-								$_POST['dtipos'] = array_values($_POST['dtipos']);
+								$_POST['dproductos'] = is_array($_POST['dproductos']) ? array_values($_POST['dproductos']) : null;
+								$_POST['dnproductos'] = is_array($_POST['dnproductos']) ? array_values($_POST['dnproductos']) : null;
+								$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
 							}
 							if ($_POST['agregadet'] == '1') {
 								$_POST['dproductos'][] = $_POST['cuenta'];
@@ -304,7 +304,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dproductos']); $x++) {
 								echo "
 					<tr class='$iter'>
 						<td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' ' readonly></td>
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<?php
 			if ($_POST['agregadetadq'] == '1') {
-				$indice = count($_POST['adqindice']);
+				$indice = count((array) $_POST['adqindice']);
 				//	 echo "i:".$indice;
 				$_POST['adqindice'][] = $indice;
 				$_POST['adqdescripcion'][] = $_POST['descripcion'];
@@ -347,11 +347,11 @@ date_default_timezone_set("America/Bogota");
 				$_POST['adqvlrestimado'][] = $_POST['vlrestimado'];
 				$_POST['adqvlrvig'][] = $_POST['vlrestimadoact'];
 				//echo "d:".$_POST[adqdetalles][$indice][1];	 
-				for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dproductos']); $x++) {
 					$_POST['adqproductos'][$indice][$x] = $_POST['dproductos'][$x];
 					// echo "<br>p:".$_POST[adqproductos][$indice][$x];  
 				}
-				$codigos = implode("<br>", $_POST['adqproductos'][$indice]);
+				$codigos = is_array($_POST['adqproductos'][$indice]) ? implode("<br>", $_POST['adqproductos'][$indice]) : null;
 				$_POST['adqprodtodos'][] = $codigos;
 				//$nt=buscaproductotipo($_POST[cuenta]);
 				// $_POST[dtipos][]=buscadominiov2("UNSPSC",$nt);
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$co = 'saludo1';
 			$co2 = 'saludo2';
-			for ($k = 0; $k < count($_POST['adqdescripcion']); $k++) {
+			for ($k = 0; $k < count((array) $_POST['adqdescripcion']); $k++) {
 				$codigos = $_POST['adqprodtodos'][$k];
 				echo "<tr class='$co'><td><p>$codigos <input name='adqprodtodos[]' value='" . $_POST['adqprodtodos'][$k] . "' type='hidden' ></p></td><td><input name='adqindice[]' value='" . $_POST['adqindice'][$k] . "' type='hidden'><input name='adqdescripcion[]' value='" . $_POST['adqdescripcion'][$k] . "' type='hidden' >" . $_POST['adqdescripcion'][$k] . "</td><td><input name='adqfecha[]' value='" . $_POST['adqfecha'][$k] . "' type='hidden' >" . $_POST['adqfecha'][$k] . "</td><td><input name='adqduracion[]' value='" . $_POST['adqduracion'][$k] . "' type='hidden' >" . $_POST['adqduracion'][$k] . "</td><td><input name='adqmodalidad[]' value='" . $_POST['adqmodalidad'][$k] . "' type='hidden' >" . $_POST['adqmodalidad'][$k] . "</td><td><input name='adqfuente[]' value='" . $_POST['adqfuente'][$k] . "' type='hidden' >" . $_POST['adqfuente'][$k] . "</td><td><input name='adqvlrestimado[]' value='" . $_POST['adqvlrestimado'][$k] . "' type='hidden' >" . number_format($_POST['adqvlrestimado'][$k], 2) . "</td><td><input name='adqvlrvig[]' value='" . $_POST['adqvlrvig'][$k] . "' type='hidden' >" . number_format($_POST['adqvlrvig'][$k], 2) . "</td></tr>";
 				$aux = $co;

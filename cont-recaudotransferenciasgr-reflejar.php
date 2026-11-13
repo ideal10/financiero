@@ -708,7 +708,7 @@ date_default_timezone_set("America/Bogota");
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
                         $_POST['totalc'] = 0;
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             echo "<tr class='$iter'>
                                     <td>{$_POST['dcoding'][$x]}</td>
                                     <td>" . $_POST['dncoding'][$x] . "</td>
@@ -772,7 +772,7 @@ date_default_timezone_set("America/Bogota");
                         $sqlr = "DELETE from comprobante_det where id_comp=46 and numerotipo=$_POST[idcomp]";
                         mysqli_query($linkbd, $sqlr);
 
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             $selectCuenta = "SELECT cuentacontable FROM tesomediodepago WHERE id = '" . $_POST['dcoding'][$x] . "' AND estado = 'S' LIMIT 1";
                             $resCuenta = mysqli_query($linkbd, $selectCuenta);
                             $rowCuenta = mysqli_fetch_row($resCuenta);
@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
                         mysqli_query($linkbd, $sqlr);
-                        for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
                             $dd = $_POST['ddescuentos'][$x];
                             $sqlr = "SELECT * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='$dd'";
                             $resdes = mysqli_query($linkbd, $sqlr);

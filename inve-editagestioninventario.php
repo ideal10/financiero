@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == '2') {
 			$sqlr = "UPDATE almginventario SET tercero = '" . $_POST['doctercero'] . "' WHERE tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "' AND consec = '" . $_POST['numero'] . "'";
 			mysqli_query($linkbd, $sqlr);
-			for ($xy = 0; $xy < count($_POST['iddetalle']); $xy++) {
+			for ($xy = 0; $xy < count((array) $_POST['iddetalle']); $xy++) {
 				$sqlr = "UPDATE almginventario_det SET marca = '" . $_POST['marcaart'][$xy] . "',  modelo = '" . $_POST['modeloart'][$xy] . "',  serie = '" . $_POST['serieart'][$xy] . "' WHERE id_det = '" . $_POST['iddetalle'][$xy] . "'";
 				mysqli_query($linkbd, $sqlr);
 				echo $sqlr;

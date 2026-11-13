@@ -157,7 +157,7 @@
         ->setCellValue('R4', 'En Ejecucion');
 
 	$i=5;
-	for($ii=0;$ii<count ($_POST['codigoCuenta']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codigoCuenta']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['vigGasto'][$ii], DataType :: TYPE_STRING)

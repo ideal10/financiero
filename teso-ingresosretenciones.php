@@ -371,8 +371,8 @@ titlepag();
 						$posi = $_POST['eliminad'];
 						unset($_POST['ddescuentos'][$posi]);
 						unset($_POST['dndescuentos'][$posi]);
-						$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-						$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
+						$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+						$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
 					}
 					if ($_POST['agregadetdes'] == '1') {
 						if ($_POST['retencion'] == 't') {
@@ -626,7 +626,7 @@ titlepag();
 						}
 						$resultado = convertir($totalpagar);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						echo "<tr><td></td><td></td><td>Total:</td><td><input type='text' name='totalpagob' value='" . number_format(array_sum($_POST['mdctas']), 0) . "' size='15' readonly class='inpnovisibles'></td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+						echo "<tr><td></td><td></td><td>Total:</td><td><input type='text' name='totalpagob' value='" . number_format(is_array($_POST['mdctas']) ? array_sum($_POST['mdctas']) : null, 0) . "' size='15' readonly class='inpnovisibles'></td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
 						echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 						?>
 						<script>

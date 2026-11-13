@@ -74,7 +74,7 @@
 
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['tipoCuenta']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['tipoCuenta']);$ii++)
 	{
 		$codigoProyecto = "";
 		$nombreProyecto = "";

@@ -533,7 +533,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$chs = '';
 					$ck = esta_en_array($_POST['inicios'], $_POST['dcuentas'][$x]);
 					if ($ck == '1') {
@@ -626,11 +626,11 @@ date_default_timezone_set("America/Bogota");
 				//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 				$cc = $_POST['cc'];
 				$arreglocuenta = [];
-				for ($j = 0; $j < count($_POST['dvalores']); $j++) {
+				for ($j = 0; $j < count((array) $_POST['dvalores']); $j++) {
 					if ($opcion == "1") {
 						$valneto = 0;
 						if ($_POST['valor'] > 0) {
-							for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 								$dd = $_POST['ddescuentos'][$x];
 								$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd'";
 								$resdes = mysqli_query($linkbd, $sqlr);
@@ -741,8 +741,8 @@ date_default_timezone_set("America/Bogota");
 					$cuentaResta = 0;
 					$vigusu = $_POST['vigencia'];
 					//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-					for ($y = 0; $y < count($_POST['inicios']); $y++) {
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($y = 0; $y < count((array) $_POST['inicios']); $y++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							if (0 == strcmp($_POST['dcuentas'][$x], $_POST['inicios'][$y])) {
 								//***BUSCAR CUENTA PPTAL ***************
 								if ($_POST['dregalias'][$x] == 'S') {

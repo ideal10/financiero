@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$_POST['vigencia'] = $vigusu;
 	$dif = diferenciamesesfechas_f2($_POST['fecha'], $_POST['fechaav']);

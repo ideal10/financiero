@@ -503,7 +503,7 @@ $altura = $_GET['altura'];
 					<td class="titulos2" style='width:15%;'>Contracredito</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 					echo "<tr><td class='saludo2'>
 		 <input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%;' readonly></td><td class='saludo2'>
@@ -573,7 +573,7 @@ $altura = $_GET['altura'];
 				case 1:
 					$sqlr = "delete from pptocuentaspptoinicial where cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$_POST[vigencia]'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dingresos'][$x] == '0') {
 							$valores = $_POST['dgastos'][$x];
 						} else {

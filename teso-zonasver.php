@@ -182,7 +182,7 @@
  	<tr>
  		<td colspan="3" class="tablaprin" align="center">
  			<?php
-				$vigencia = date(Y);
+				$vigencia = date('Y');
 				if (isset($_GET['codigo'])) {
 					$_POST['codigo'] = $_GET['codigo'];
 				}

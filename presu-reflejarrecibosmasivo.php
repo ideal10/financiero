@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -347,7 +347,7 @@ date_default_timezone_set("America/Bogota");
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -419,7 +419,7 @@ date_default_timezone_set("America/Bogota");
 			$recibos = "";
 			$recibosfallidos = "";
 
-			for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+			for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 
 				$codrecibo = $_POST['recaudocc'][$n];
 				$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
@@ -667,7 +667,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
@@ -1133,7 +1133,7 @@ date_default_timezone_set("America/Bogota");
 										$cbancos = $_POST['banco'];
 									}
 									//**********************CREANDO COMPROBANTE CONTABLE ********************************
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND cuentapres != '')";
@@ -1164,7 +1164,7 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 									//*************** fin de cobro de recibo
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										$industria = 0;
 										$avisos = 0;
 										$bomberil = 0;
@@ -1512,7 +1512,7 @@ date_default_timezone_set("America/Bogota");
 							//*************** fin de cobro de recibo
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND cuentapres != '')";
 								$resi = mysqli_query($linkbd_v7, $sqlri);

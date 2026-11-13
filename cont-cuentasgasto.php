@@ -363,7 +363,7 @@ date_default_timezone_set("America/Bogota");
 				$filas++;
 			}
 			if ($_POST['oculto'] == '2') {
-				for ($x = 0; $x < count($_POST['cuenta']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['cuenta']); $x++) {
 					$sqlr = "UPDATE pptocuentas SET codconcepago='" . $_POST['conceptoPago'][$x] . "', codconcecausa='" . $_POST['conceptoGasto'][$x] . "' WHERE cuenta='" . $_POST['cuenta'][$x] . "'";
 					mysql_query($sqlr, $link);
 					echo "<script>despliegamodalm('visible','1','Se ha actualizado con Exito');</script>";

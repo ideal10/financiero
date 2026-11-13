@@ -125,7 +125,7 @@ date_default_timezone_set("America/Bogota");
 			$cuentaexig = 0;
 			$sqlr = "delete from nivelesctasgas";
 			mysqli_query($linkbd, $sqlr);
-			for ($x = 0; $x < count($_POST['nivelesg']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['nivelesg']); $x++) {
 				$sqlr = "insert  nivelesctasgas (id_nivel,digitos,estado,posiciones) values (" . $_POST['nivelesg'][$x] . "," . $_POST['digitosg'][$x] . ",'S'," . $_POST['posicionesg'][$x] . ")";
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "<table class='inicio'><tr><td class='saludo1'><img src='imagenes\alert.png'> Error no se pudo actualizar $sqlr</td></tr></table>";
@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "delete from nivelesctasing";
 			mysqli_query($linkbd, $sqlr);
-			for ($x = 0; $x < count($_POST['nivelesi']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['nivelesi']); $x++) {
 				$sqlr = "insert  nivelesctasing (id_nivel,digitos,estado,posiciones) values (" . $_POST['nivelesi'][$x] . "," . $_POST['digitosi'][$x] . ",'S'," . $_POST['posicionesi'][$x] . ")";
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "<table class='inicio'><tr><td class='saludo1'><img src='imagenes\alert.png'> Error no se pudo actualizar $sqlr</td></tr></table>";
@@ -213,13 +213,13 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['nivelesi'][$posi]);
 							unset($_POST['digitosi'][$posi]);
 							unset($_POST['posicionesi'][$posi]);
-							$_POST['nivelesi'] = array_values($_POST['nivelesi']);
-							$_POST['digitosg'] = array_values($_POST['digitosi']);
-							$_POST['posicionesi'] = array_values($_POST['posicionesi']);
+							$_POST['nivelesi'] = is_array($_POST['nivelesi']) ? array_values($_POST['nivelesi']) : null;
+							$_POST['digitosg'] = is_array($_POST['digitosi']) ? array_values($_POST['digitosi']) : null;
+							$_POST['posicionesi'] = is_array($_POST['posicionesi']) ? array_values($_POST['posicionesi']) : null;
 						}
 						//agregar 
 						if ($_POST['agregadeti'] == '1') {
-							$indice = count($_POST['nivelesi']) + 1;
+							$indice = count((array) $_POST['nivelesi']) + 1;
 							$_POST['nivelesi'][] = $indice;
 							$_POST['digitosi'][] = 0;
 							$_POST['posicionesi'][] = $_POST['posicionesi'][$indice];
@@ -254,14 +254,14 @@ date_default_timezone_set("America/Bogota");
 							$co = 'saludo1';
 							$co2 = 'saludo2';
 							$i = 1;
-							for ($x = 0; $x < count($_POST['nivelesi']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['nivelesi']); $x++) {
 								?>
 								<tr class="<?php echo $co ?>">
 									<td><input name="<?php echo 'nivelesi[]'; ?>" type='text' value="<?php echo $_POST['nivelesi'][$x]; ?>" readonly></td>
 							<?php
 								echo "<td $negrilla><input name='digitosi[]' type='text' size='3' value='" . ucwords(strtolower($_POST['digitosi'][$x])) . "' onBlur='recalcularctas(1)' onKeyUp='return tabular(event,this) ' onKeyPress='javascript:return solonumeros(event)' ></td>";
 								echo "<td class='$iter'><input type='text' name='posicionesi[]' size='3' value='" . ucwords(strtolower($_POST['posicionesi'][$x])) . "' readonly></td>";
-								if ($x == count($_POST['nivelesi']) - 1)
+								if ($x == count((array) $_POST['nivelesi']) - 1)
 									echo "<td class='$iter'><center><a href='#' onclick='eliminari($x)'><img src='imagenes/del.png'></a></center></td></tr>";
 								else
 									echo "<td class='$iter'></td></tr>";

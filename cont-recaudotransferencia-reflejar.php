@@ -412,7 +412,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
                             <input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'/>
                             <input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'/>
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['medioDePago'] != 2) {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "SELECT * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "UPDATE tesorecaudotransferencia SET mediopago='$_POST[medioDePagosgr]' WHERE id_recaudo=$_POST[idcomp]";
 					mysqli_query($linkbd, $sqlr);
 
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						$seccionP = getCentroCosto($_POST['dseccion'][$x]);
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";

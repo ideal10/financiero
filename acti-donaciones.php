@@ -503,15 +503,15 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['dsupervi'][$posi]);
 				unset($_POST['dvalor'][$posi]);
 				unset($_POST['dcc'][$posi]);
-				$_POST['ddescrip'] = array_values($_POST['ddescrip']);
-				$_POST['dclase'] = array_values($_POST['dclase']);
-				$_POST['dgrupo'] = array_values($_POST['dgrupo']);
-				$_POST['dtipo'] = array_values($_POST['dtipo']);
-				$_POST['ddispo'] = array_values($_POST['ddispo']);
-				$_POST['dsecrerespon'] = array_values($_POST['dsecrerespon']);
-				$_POST['dsupervi'] = array_values($_POST['dsupervi']);
-				$_POST['dvalor'] = array_values($_POST['dvalor']);
-				$_POST['dcc'] = array_values($_POST['dcc']);
+				$_POST['ddescrip'] = is_array($_POST['ddescrip']) ? array_values($_POST['ddescrip']) : null;
+				$_POST['dclase'] = is_array($_POST['dclase']) ? array_values($_POST['dclase']) : null;
+				$_POST['dgrupo'] = is_array($_POST['dgrupo']) ? array_values($_POST['dgrupo']) : null;
+				$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+				$_POST['ddispo'] = is_array($_POST['ddispo']) ? array_values($_POST['ddispo']) : null;
+				$_POST['dsecrerespon'] = is_array($_POST['dsecrerespon']) ? array_values($_POST['dsecrerespon']) : null;
+				$_POST['dsupervi'] = is_array($_POST['dsupervi']) ? array_values($_POST['dsupervi']) : null;
+				$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+				$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
 				$_POST['con'] = $_POST['con'] - 1;
 			}
 			if ($_POST['agregadet'] == '1') {
@@ -560,7 +560,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'zebra2';
 					$aux = '';
 					$valact = 0;
-					for ($x = 0; $x < count($_POST['dclase']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:7%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$aux = '';
-					for ($x = 0; $x < count($_POST['dclase']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:10%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
@@ -671,7 +671,7 @@ date_default_timezone_set("America/Bogota");
 
 				$totaldebito = 0;
 				$totalcredito = 0;
-				for ($x = 0; $x < count($_POST['dclase']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 					$sqlr = "INSERT INTO acti_recuperaciones (idcab ,fecha, descripcion, supervisor, secretaria, clase, grupo, tipo, disposicion, valor, estado, tipo_mov,cc) VALUES ('$_POST[codigo]', '$fecha', '" . $_POST['ddescrip'][$x] . "', '" . $_POST['dsupervi'][$x] . "', '" . $_POST['dsecrerespon'][$x] . "', '" . $_POST['dclase'][$x] . "', '" . $_POST['dgrupo'][$x] . "', '" . $_POST['dtipo'][$x] . "', '" . $_POST['ddispo'][$x] . "', '" . ($_POST['dvalor'][$x]) . "', 'S','101','" . $_POST['dcc'][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";

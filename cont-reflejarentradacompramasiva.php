@@ -171,15 +171,15 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			unset($_POST['conceptoscc']);
 			unset($_POST['documecc']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
-			$_POST['fechacc'] = array_values($_POST['fechacc']);
-			$_POST['cc'] = array_values($_POST['cc']);
-			$_POST['conceptoscc'] = array_values($_POST['conceptoscc']);
-			$_POST['documecc'] = array_values($_POST['documecc']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
+			$_POST['fechacc'] = is_array($_POST['fechacc']) ? array_values($_POST['fechacc']) : null;
+			$_POST['cc'] = is_array($_POST['cc']) ? array_values($_POST['cc']) : null;
+			$_POST['conceptoscc'] = is_array($_POST['conceptoscc']) ? array_values($_POST['conceptoscc']) : null;
+			$_POST['documecc'] = is_array($_POST['documecc']) ? array_values($_POST['documecc']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -248,7 +248,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 		<table class='inicio' align='center' id='valores' >
 		<tbody>";
-		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 					<td ></td>
 					<td colspan='2'></td>
@@ -265,7 +265,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					<td id='col6'>Diferencia</td>
 				</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -303,7 +303,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-				for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+				for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 
 					$bloq = bloqueos($_SESSION['cedulausu'], $_POST['fechacc'][$n]);
 
@@ -360,7 +360,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 									$_POST['cuentacon'][] = $cuentadeb[0];
 								}
 
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									echo "<input type='hidden' name='codinard[]' value='" . $_POST['codinard'][$x] . "'>";
 									echo "<input type='hidden' name='cantidadd[]' value='" . $_POST['cantidadd'][$x] . "'>";
 									echo "<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'>";
@@ -386,7 +386,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 								$res = mysql_query($sql, $linkbd);
 								$conceptoscont = mysql_fetch_row($res);
 								$total = 0;
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 									if ($_POST['cuentacon'][$x] != '') {
 										//DEBITO
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('50 " . $_POST['recaudocc'][$n] . "','" . $_POST['cuentacon'][$x] . "','" . $tercero . "','" . $_POST['ccd'][$x] . "','" . $_POST['conceptocc'][$n] . "','','" . $_POST['valtotald'][$x] . "','0','1','$vigusu','50','" . $_POST['recaudocc'][$n] . "')";

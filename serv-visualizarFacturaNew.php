@@ -509,7 +509,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
                             $sqlusosuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$rowestrato[1]'";
                             $resusosuelo = mysqli_query($linkbd, $sqlusosuelo);
-                            $rowusosuelo = mysqli_fetch_row($resusosuelo);
+                            $rowusosuelo = $resusosuelo ? mysqli_fetch_row($resusosuelo) : null;
                             echo "<input type='hidden' name='usosuelocliente[$x]' id='usosuelocliente[$x]' value='$rowusosuelo[0]'/>";
 
                             $sqltercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial FROM terceros WHERE id_tercero='$rowcliente[2]'";

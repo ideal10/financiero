@@ -378,10 +378,10 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agtercerop'][$posi]);
 								unset($_POST['agntercerop'][$posi]);
 								unset($_POST['agcargop'][$posi]);
-								$_POST['agcodigo'] = array_values($_POST['agcodigo']);
-								$_POST['agtercerop'] = array_values($_POST['agtercerop']);
-								$_POST['agntercerop'] = array_values($_POST['agntercerop']);
-								$_POST['agcargop'] = array_values($_POST['agcargop']);
+								$_POST['agcodigo'] = is_array($_POST['agcodigo']) ? array_values($_POST['agcodigo']) : null;
+								$_POST['agtercerop'] = is_array($_POST['agtercerop']) ? array_values($_POST['agtercerop']) : null;
+								$_POST['agntercerop'] = is_array($_POST['agntercerop']) ? array_values($_POST['agntercerop']) : null;
+								$_POST['agcargop'] = is_array($_POST['agcargop']) ? array_values($_POST['agcargop']) : null;
 								$_POST['elimina'] = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count((array) $_POST['agtercerop']);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agcodigo[]' value='" . $_POST['agcodigo'][$x] . "'/>
@@ -481,11 +481,11 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agcantidad'][$posi]);
 								unset($_POST['agvalor'][$posi]);
 								unset($_POST['agestado'][$posi]);
-								$_POST['agdescripcion'] = array_values($_POST['agdescripcion']);
-								$_POST['agunimedida'] = array_values($_POST['agunimedida']);
-								$_POST['agcantidad'] = array_values($_POST['agcantidad']);
-								$_POST['agvalor'] = array_values($_POST['agvalor']);
-								$_POST['agestado'] = array_values($_POST['agestado']);
+								$_POST['agdescripcion'] = is_array($_POST['agdescripcion']) ? array_values($_POST['agdescripcion']) : null;
+								$_POST['agunimedida'] = is_array($_POST['agunimedida']) ? array_values($_POST['agunimedida']) : null;
+								$_POST['agcantidad'] = is_array($_POST['agcantidad']) ? array_values($_POST['agcantidad']) : null;
+								$_POST['agvalor'] = is_array($_POST['agvalor']) ? array_values($_POST['agvalor']) : null;
+								$_POST['agestado'] = is_array($_POST['agestado']) ? array_values($_POST['agestado']) : null;
 								$_POST['elimina'] = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST['agdescripcion']);
+							$conparti2 = count((array) $_POST['agdescripcion']);
 							for ($x = 0; $x < $conparti2; $x++) {
 								echo "
 										<input type='hidden' name='agcodigoart[]' value='" . $_POST['agcodigoart'][$x] . "'/>
@@ -559,7 +559,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agtercerop']);
+				$contx = count((array) $_POST['agtercerop']);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST['agcodigo'][$x] == "N") {
 						$consp = selconsecutivo('almactodonacionesentpartici', 'id');
@@ -580,7 +580,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST['agdescripcion']);
+				$contx = count((array) $_POST['agdescripcion']);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST['agcodigoart'][$x] == "N") {
 						$consa = selconsecutivo('actiactorecuperacionarticu', 'id');

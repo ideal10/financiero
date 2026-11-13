@@ -268,7 +268,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             //	echo "<br>Tama�o2:".count($copia);					
             $npos = pos_en_array($_POST['todascuentas'], $_GET['idcta']);
             //  echo "<br>posicion:".$npos;
-            $_POST['maximo'] = count($_POST['todascuentas']);
+            $_POST['maximo'] = count((array) $_POST['todascuentas']);
             $_POST['ncomp'] = $npos;
 
             $sqlr = "Select * from pptocuentas  where estado='S' and cuenta='$_GET[idcta]' and (vigencia='$vigusu' or vigenciaf='$vigusu') order by cuenta";

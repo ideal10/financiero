@@ -468,7 +468,7 @@ session_start();
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:20%'>
 					<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='hidden'>" . $_POST['dcuentas'][$x] . "
@@ -530,7 +530,7 @@ session_start();
 						$sqlr = "delete from pptoretencionpago  where idrecibo=$_POST[idcomp]";
 						mysql_query($sqlr, $linkbd);
 
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 							$valorp = $valorp - round($_POST['valor'] * $_POST['dporcentajes'][$x] / 1000, 2);
 

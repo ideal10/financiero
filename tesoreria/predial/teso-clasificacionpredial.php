@@ -23,13 +23,13 @@
 
         $sqlr = "SELECT * FROM teso_tipos_predio";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while ($res && ($row = mysqli_fetch_row($res))){
             array_push($tiposDePredios, $row);
         }
 
         $sqlr = "SELECT id, nombre FROM teso_clasificacion";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while ($res && ($row = mysqli_fetch_row($res))){
             array_push($clasificadores, $row);
         }
 
@@ -43,7 +43,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT COUNT(*) FROM teso_clasificacion_predios WHERE vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         if($row[0] > 0){
             $existeVig = true;
@@ -56,7 +56,7 @@
        
         $user = $_SESSION['nickusu'];
 
-        for($x = 0; $x < count($_POST["detallesC"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesC"]); $x++){
 
             $id_tipo_predio = '';
             $clasificacion = '';

@@ -397,13 +397,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dcolumna'][$posi]);
 					unset($_POST['dncolumna'][$posi]);
 					unset($_POST['dconceptos'][$posi]);
-					$_POST['dcodigo'] = array_values($_POST['dcodigo']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dconceptoDian'] = array_values($_POST['dconceptoDian']);
-					$_POST['dnconceptoDian'] = array_values($_POST['dnconceptoDian']);
-					$_POST['dcolumna'] = array_values($_POST['dcolumna']);
-					$_POST['dncolumna'] = array_values($_POST['dncolumna']);
-					$_POST['dconceptos'] = array_values($_POST['dconceptos']);
+					$_POST['dcodigo'] = is_array($_POST['dcodigo']) ? array_values($_POST['dcodigo']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dconceptoDian'] = is_array($_POST['dconceptoDian']) ? array_values($_POST['dconceptoDian']) : null;
+					$_POST['dnconceptoDian'] = is_array($_POST['dnconceptoDian']) ? array_values($_POST['dnconceptoDian']) : null;
+					$_POST['dcolumna'] = is_array($_POST['dcolumna']) ? array_values($_POST['dcolumna']) : null;
+					$_POST['dncolumna'] = is_array($_POST['dncolumna']) ? array_values($_POST['dncolumna']) : null;
+					$_POST['dconceptos'] = is_array($_POST['dconceptos']) ? array_values($_POST['dconceptos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dcodigo'][] = $_POST['cuentap'];
@@ -427,7 +427,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count((array) $_POST['dcodigo']);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -468,7 +468,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				$sqlr = "DELETE FROM contexoconceptos_det WHERE idnum='" . $_POST['idnum'] . "'";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 					$niddet = selconsecutivo('contexoconceptos_det', 'iddet');
 					$sqlr = "INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,concepto,columna,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','" . $_POST['dconceptoDian'][$x] . "','" . $_POST['dcolumna'][$x] . "','S')";
 					if (!mysql_query($sqlr, $linkbd)) {

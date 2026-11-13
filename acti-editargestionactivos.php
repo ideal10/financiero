@@ -515,7 +515,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 	$vigencia = $vigusu;
 	$sqlr = "SELECT * from  acticrearact ORDER BY codigo DESC";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res ? mysqli_fetch_row($res) : null;
 	$_POST['maximo'] = $r[0];
 	$_POST['tipo_mov'] = $r[6];
 	if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "7")) {
@@ -546,7 +546,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		$sqlr = "select acticrearact_det.* from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
 		$i = 0;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_assoc($res)) {
+		while ($res && ($row = mysqli_fetch_assoc($res))) {
 			$_POST['dplaca'][$i] = $row["placa"];
 			$_POST['dnombre'][$i] = $row["nombre"];
 			$_POST['dref'][$i] = $row["referencia"];
@@ -583,7 +583,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 	}
 	$sqlr = "select * from acticrearact where codigo='$_GET[clase]'";
 	$res = mysqli_query($linkbd, $sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = $res ? mysqli_fetch_row($res) : null;
 	$_POST['orden'] = $row[0];
 	$_POST['fecha'] = $row[1];
 	$_POST['origen'] = $row[2];
@@ -647,7 +647,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						$movimientos["101"]["estado"] = "";
 						$movimientos["301"]["nombre"] = "301-Reversion Total";
 						$movimientos["301"]["estado"] = "";
-						while ($row = mysqli_fetch_row($resultMov)) {
+						while ($resultMov && ($row = mysqli_fetch_row($resultMov))) {
 							$mov = $movimientos[$row[0]]["nombre"];
 							$movimientos[$codMovimiento]["estado"] = "selected";
 							$state = $movimientos[$row[0]]["estado"];
@@ -671,7 +671,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						$tipo = substr($_POST['tipo_mov'], 1);
 						$sqlr = "Select * from acti_tipomov where estado='S' and codigo='$_POST[origen]' and codigo!='06' and tipom=$tipo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($resp && ($row = mysqli_fetch_row($resp))) {
 							if ($row[0] == $_POST['origen']) {
 								echo "<option value='$row[0]'SELECTED>$row[0] - $row[2]</option>";
 							} else {
@@ -697,7 +697,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 					$resal = mysqli_query($linkbd, $sqlsal);
 					$sum = 0;
 					$c = 0;
-					while ($rsal = mysqli_fetch_row($resal)) {
+					while ($resal && ($rsal = mysqli_fetch_row($resal))) {
 						$sum += $rsal[$c];
 						$c;
 					}
@@ -723,7 +723,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['clasificacion']) {
@@ -741,7 +741,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['grupo']) {
@@ -761,7 +761,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['tipo']) {
@@ -779,7 +779,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "SELECT * from acti_prototipo where estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['prototipo']) {
@@ -799,7 +799,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "Select * from planacareas where planacareas.estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['area']) {
@@ -817,7 +817,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "Select * from actiubicacion where estado='S'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($resp && ($row = mysqli_fetch_row($resp))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['ubicacion']) {
@@ -836,7 +836,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "select *from centrocosto where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($res && ($row = mysqli_fetch_row($res))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cc']) {
@@ -854,7 +854,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 									<?php
 									$sqlr = "SELECT * from acti_disposicionactivos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($res && ($row = mysqli_fetch_row($res))) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['dispactivos']) {
@@ -989,6 +989,9 @@ $filtro = "'" . $_GET['clase'] . "'";
 								$auxil = $cla . '' . $gru . '' . $tip;
 								$sqlpl = "SELECT MAX(SUBSTR(placa,7,4)*1) FROM acticrearact_det WHERE SUBSTR(placa,1,6) LIKE '$auxil%' AND tipo_mov='101'  ORDER BY placa ASC";
 								$respl = mysqli_query($linkbd, $sqlpl);
+								if (! $respl) {
+									throw new RuntimeException('No se pudo calcular la placa del nuevo activo.');
+								}
 								$rpn = mysqli_num_rows($respl);
 								$rpl = mysqli_fetch_row($respl);
 								$nconsec = $rpl[0] + 1;
@@ -1084,29 +1087,29 @@ $filtro = "'" . $_GET['clase'] . "'";
 					unset($_POST['dfoto'][$posi]);
 					unset($_POST['dficha'][$posi]);
 					unset($_POST['dterceros'][$posi]);
-					$_POST['dplaca'] = array_values($_POST['dplaca']);
-					$_POST['dclase'] = array_values($_POST['dclase']);
-					$_POST['dgrupo'] = array_values($_POST['dgrupo']);
-					$_POST['dtipo'] = array_values($_POST['dtipo']);
-					$_POST['dproto'] = array_values($_POST['dproto']);
-					$_POST['darea'] = array_values($_POST['darea']);
-					$_POST['dubi'] = array_values($_POST['dubi']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['ddispo'] = array_values($_POST['ddispo']);
-					$_POST['dfecact'] = array_values($_POST['dfecact']);
-					$_POST['dnombre'] = array_values($_POST['dnombre']);
-					$_POST['dref'] = array_values($_POST['dref']);
-					$_POST['dmodelo'] = array_values($_POST['dmodelo']);
-					$_POST['dserial'] = array_values($_POST['dserial']);
-					$_POST['dumed'] = array_values($_POST['dumed']);
-					$_POST['dfecom'] = array_values($_POST['dfecom']);
-					$_POST['dvalor'] = array_values($_POST['dvalor']);
-					$_POST['dbloq'] = array_values($_POST['dbloq']);
-					$_POST['danio'] = array_values($_POST['danio']);
-					$_POST['destado'] = array_values($_POST['destado']);
-					$_POST['dfoto'] = array_values($_POST['dfoto']);
-					$_POST['dficha'] = array_values($_POST['dficha']);
-					$_POST['dterceros'] = array_values($_POST['dterceros']);
+					$_POST['dplaca'] = is_array($_POST['dplaca']) ? array_values($_POST['dplaca']) : null;
+					$_POST['dclase'] = is_array($_POST['dclase']) ? array_values($_POST['dclase']) : null;
+					$_POST['dgrupo'] = is_array($_POST['dgrupo']) ? array_values($_POST['dgrupo']) : null;
+					$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+					$_POST['dproto'] = is_array($_POST['dproto']) ? array_values($_POST['dproto']) : null;
+					$_POST['darea'] = is_array($_POST['darea']) ? array_values($_POST['darea']) : null;
+					$_POST['dubi'] = is_array($_POST['dubi']) ? array_values($_POST['dubi']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['ddispo'] = is_array($_POST['ddispo']) ? array_values($_POST['ddispo']) : null;
+					$_POST['dfecact'] = is_array($_POST['dfecact']) ? array_values($_POST['dfecact']) : null;
+					$_POST['dnombre'] = is_array($_POST['dnombre']) ? array_values($_POST['dnombre']) : null;
+					$_POST['dref'] = is_array($_POST['dref']) ? array_values($_POST['dref']) : null;
+					$_POST['dmodelo'] = is_array($_POST['dmodelo']) ? array_values($_POST['dmodelo']) : null;
+					$_POST['dserial'] = is_array($_POST['dserial']) ? array_values($_POST['dserial']) : null;
+					$_POST['dumed'] = is_array($_POST['dumed']) ? array_values($_POST['dumed']) : null;
+					$_POST['dfecom'] = is_array($_POST['dfecom']) ? array_values($_POST['dfecom']) : null;
+					$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+					$_POST['dbloq'] = is_array($_POST['dbloq']) ? array_values($_POST['dbloq']) : null;
+					$_POST['danio'] = is_array($_POST['danio']) ? array_values($_POST['danio']) : null;
+					$_POST['destado'] = is_array($_POST['destado']) ? array_values($_POST['destado']) : null;
+					$_POST['dfoto'] = is_array($_POST['dfoto']) ? array_values($_POST['dfoto']) : null;
+					$_POST['dficha'] = is_array($_POST['dficha']) ? array_values($_POST['dficha']) : null;
+					$_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
@@ -1154,7 +1157,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
 				$gtotal = 0;
-				for ($x = 0; $x < count($_POST['dclase']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 					if ($_POST['dfoto'][$x] != '') {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['dfoto'][$x];
 						$imagen = "imagenes/descargar.png";
@@ -1231,7 +1234,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 			//rutina de guardado cabecera
 			$sqlr = "select *from configbasica where estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($res && ($row = mysqli_fetch_row($res))) {
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -1260,7 +1263,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 				$sqlrEliminaDetAct = "DELETE FROM acticrearact_det WHERE codigo='$_POST[orden]'";
 				mysqli_query($linkbd, $sqlrEliminaDetAct);
 
-				for ($x = 0; $x < count($_POST['dclase']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 					/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['dfecact'][$x],$fecha); */
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['dfecact'][$x], $fecha);
 					$fechafact = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -1288,7 +1291,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 					$sqlrEliminarCab = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$consec'";
 					mysqli_query($linkbd, $sqlrEliminarCab);
 					echo "$origen <br>";
-					for ($x = 0; $x < count($_POST['dclase']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 						//if($_POST[origen]=='07')
 						//{
 						$valact = str_replace(',', '.', str_replace('.', '', $_POST['dvalor'][$x]));
@@ -1298,7 +1301,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 
 						$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
 						$respCuentaDestino = mysqli_query($linkbd, $sqlrCuentaDestino);
-						$rowCuentaDestino = mysqli_fetch_row($respCuentaDestino);
+						$rowCuentaDestino = $respCuentaDestino ? mysqli_fetch_row($respCuentaDestino) : null;
 
 						if ($rowCuentaDestino[0] != '') {
 							/**** concepto contable */
@@ -1309,7 +1312,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						$sqlr = "Select * from acti_activos_det where disposicion_activos='" . $_POST['ddispo'][$x] . "' AND centro_costos='$_POST[cc]' and tipo like '" . substr($_POST['dplaca'][$x], 0, 6) . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
 						//echo $sqlr;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($resp && ($row = mysqli_fetch_row($resp))) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','" . $row[3] . "','" . $nit . "','" . $_POST['cc'] . "','Cta Clasificacion Activo " . $_POST['clasificacion'] . "',''," . $valact . ",0,'$estadc','" . $vigusu . "')";
 							//echo "$sqlr <br>";
 							mysqli_query($linkbd, $sqlr);

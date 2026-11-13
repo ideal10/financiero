@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['elimina'] != '') {
 					$posi = $_POST['elimina'];
 					unset($_POST['listavariables'][$posi]);
-					$_POST['listavariables'] = array_values($_POST['listavariables']);
+					$_POST['listavariables'] = is_array($_POST['listavariables']) ? array_values($_POST['listavariables']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -213,13 +213,13 @@ date_default_timezone_set("America/Bogota");
 						<td><select id="listavar" name="listavar">
 								<option value="">Seleccione...</option>
 								<?php
-								for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 									echo "<option value=" . $_POST['listavariables'][$x] . " >" . $_POST['listavariables'][$x] . "</option>";
 								}
 								?>
 							</select> <input type="button" name="agregarv" id="agregarv" value="   Insertar Variable   " onClick="agregardetallev()"><input type="hidden" value="0" name="agregadetv">
 							<?php
-							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 								echo "<input type='hidden' name='listavariables[]' value=" . $_POST['listavariables'][$x] . " >";
 							}
 							?> </td>
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
 						fclose($Descriptor1);
 						echo "<div class='saludo1'>PLANTILLA CREADA <img src='imagenes\confirm.png'> <a href='$namearch' target='_BLANK'>$namearch</a></div>";
 						$id = mysql_insert_id();
-						for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST['listavariables'][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 						}

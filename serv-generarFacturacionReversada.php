@@ -233,7 +233,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
 
-                for ($x = 0; $x < count($_POST['servicio']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['servicio']); $x++) {
                     echo "
                     <tr class='$iter'>
                         <td style='text-align:center;'>" . $_POST['servicio'][$x] . " - " . $_POST['nombre_servicio'][$x] . "</td>
@@ -290,7 +290,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
         mysqli_query($linkbd, $sqlCorteDetalle);
         $movimiento = '101';
 
-        for ($x = 0; $x < count($_POST['servicio']); $x++) {
+        for ($x = 0; $x < count((array) $_POST['servicio']); $x++) {
             if ($_POST["valcheck$x"] == 'S') {
                 $vlsino = 'S';
                 $valorTotal = $valorTotal + $_POST['valor'][$x];

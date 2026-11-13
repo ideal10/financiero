@@ -247,7 +247,7 @@ if ($action == 'seleccionarConsecutivo') {
     $consecutivo = 0;
     $sqlr = "SELECT MAX(consvigencia) FROM ccpetcdp WHERE vigencia=$_GET[vigencia] AND tipo_mov='201'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($r = mysqli_fetch_row($res)) {
+    while ($res && ($r = mysqli_fetch_row($res))) {
         $maximo = $r[0];
     }
     if (!$maximo) {
@@ -728,9 +728,9 @@ if ($action == 'guardarCdp' && checkPermiso("w","ccp-gestioncdp")) {
             ]);
         }
     
-        if (count($_POST["detallesCdp"]) > 0) {
+        if (count((array) $_POST["detallesCdp"]) > 0) {
     
-            for ($x = 0; $x < count($_POST["detallesCdp"]); $x++) {
+            for ($x = 0; $x < count((array) $_POST["detallesCdp"]); $x++) {
     
                 $vigencia = '';
                 $consecutivo = '';

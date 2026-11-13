@@ -649,14 +649,14 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 					unset($_POST['dmes'][$posi]);
 					unset($_POST['dntipoRetencion'][$posi]);
 					unset($_POST['dntipoRet'][$posi]);
-					$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-					$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-					$_POST['dmes'] = array_values($_POST['dmes']);
-					$_POST['dntipoRetencion'] = array_values($_POST['dntipoRetencion']);
-					$_POST['dntipoRet'] = array_values($_POST['dntipoRet']);
+					$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+					$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+					$_POST['dmes'] = is_array($_POST['dmes']) ? array_values($_POST['dmes']) : null;
+					$_POST['dntipoRetencion'] = is_array($_POST['dntipoRetencion']) ? array_values($_POST['dntipoRetencion']) : null;
+					$_POST['dntipoRet'] = is_array($_POST['dntipoRet']) ? array_values($_POST['dntipoRet']) : null;
 				}
 				if ($_POST['agregadetdes'] == '1') {
-					if (!(in_array($_POST['retencion'], $_POST['ddescuentos']) && in_array($_POST['mes'], $_POST['dmes']))) {
+					if (!((is_array($_POST['ddescuentos']) ? in_array($_POST['retencion'], $_POST['ddescuentos']) : null) && (is_array($_POST['dmes']) ? in_array($_POST['mes'], $_POST['dmes']) : null))) {
 						$_POST['ddescuentos'][] = $_POST['retencion'];
 						$_POST['dmes'][] = $_POST['mes'];
 						$_POST['dndescuentos'][] = $_POST['nretencion'];

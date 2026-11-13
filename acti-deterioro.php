@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$vs = " ";
 	if (!$_POST['oculto']) {
@@ -421,16 +421,16 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dtipo_deterioro'][$posi]);
 			unset($_POST['dsalvamento'][$posi]);
 			unset($_POST['dcc'][$posi]);
-			$_POST['dcodigo'] = array_values($_POST['dcodigo']);
-			$_POST['dfecha'] = array_values($_POST['dfecha']);
-			$_POST['dnombre'] = array_values($_POST['dnombre']);
-			$_POST['dvalor'] = array_values($_POST['dvalor']);
-			$_POST['destado'] = array_values($_POST['destado']);
-			$_POST['dplaca'] = array_values($_POST['dplaca']);
-			$_POST['dvalor_deterioro'] = array_values($_POST['dvalor_deterioro']);
-			$_POST['dtipo_deterioro'] = array_values($_POST['dtipo_deterioro']);
-			$_POST['dsalvamento'] = array_values($_POST['dsalvamento']);
-			$_POST['dcc'] = array_values($_POST['dcc']);
+			$_POST['dcodigo'] = is_array($_POST['dcodigo']) ? array_values($_POST['dcodigo']) : null;
+			$_POST['dfecha'] = is_array($_POST['dfecha']) ? array_values($_POST['dfecha']) : null;
+			$_POST['dnombre'] = is_array($_POST['dnombre']) ? array_values($_POST['dnombre']) : null;
+			$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+			$_POST['destado'] = is_array($_POST['destado']) ? array_values($_POST['destado']) : null;
+			$_POST['dplaca'] = is_array($_POST['dplaca']) ? array_values($_POST['dplaca']) : null;
+			$_POST['dvalor_deterioro'] = is_array($_POST['dvalor_deterioro']) ? array_values($_POST['dvalor_deterioro']) : null;
+			$_POST['dtipo_deterioro'] = is_array($_POST['dtipo_deterioro']) ? array_values($_POST['dtipo_deterioro']) : null;
+			$_POST['dsalvamento'] = is_array($_POST['dsalvamento']) ? array_values($_POST['dsalvamento']) : null;
+			$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
 		}
 		if ($_POST['agregadet'] == '1') {
 			$_POST['dcodigo'][] = $_POST['codigo'];
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -519,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 				} else {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 						//**** Buscar cuentas por placa
 						$subplaca = substr($_POST['dplaca'][$x], 0, -4);
 						$datos_cuentas = view("SELECT * FROM `acti_deterioro_det` WHERE tipo='$subplaca' AND centro_costos='" . $_POST['dcc'][$x] . "'");

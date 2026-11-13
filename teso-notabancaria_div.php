@@ -2,7 +2,7 @@
  <form name="form2" method="post" action=""> 
  
 			<?php
-				$vigencia=date(Y);
+				$vigencia=date('Y');
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia=$vigusu;
 				if(!$_POST['oculto'])
@@ -193,17 +193,17 @@
 								unset($_POST['dvalores'][$posi]);	
 								unset($_POST['drps'][$posi]);			 
 								unset($_POST['drubros'][$posi]);			  
-								$_POST['dccs']= array_values($_POST['dccs']); 
-								$_POST['ddocban']= array_values($_POST['ddocban']);  
-								$_POST['dbancos']= array_values($_POST['dbancos']); 
-								$_POST['dnbancos']= array_values($_POST['dnbancos']); 
-								$_POST['dgbancarios']= array_values($_POST['dgbancarios']); 
-								$_POST['dngbancarios']= array_values($_POST['dngbancarios']); 		 
-								$_POST['dcbs']= array_values($_POST['dcbs']); 		 
-								$_POST['dcts']= array_values($_POST['dcts']); 		 		 
-								$_POST['dvalores']= array_values($_POST['dvalores']); 
-								$_POST['drps']= array_values($_POST['drps']); 		 
-								$_POST['drubros']= array_values($_POST['drubros']); 			 		 		 		 		 
+								$_POST['dccs']= is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null; 
+								$_POST['ddocban']= is_array($_POST['ddocban']) ? array_values($_POST['ddocban']) : null;  
+								$_POST['dbancos']= is_array($_POST['dbancos']) ? array_values($_POST['dbancos']) : null; 
+								$_POST['dnbancos']= is_array($_POST['dnbancos']) ? array_values($_POST['dnbancos']) : null; 
+								$_POST['dgbancarios']= is_array($_POST['dgbancarios']) ? array_values($_POST['dgbancarios']) : null; 
+								$_POST['dngbancarios']= is_array($_POST['dngbancarios']) ? array_values($_POST['dngbancarios']) : null; 		 
+								$_POST['dcbs']= is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null; 		 
+								$_POST['dcts']= is_array($_POST['dcts']) ? array_values($_POST['dcts']) : null; 		 		 
+								$_POST['dvalores']= is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null; 
+								$_POST['drps']= is_array($_POST['drps']) ? array_values($_POST['drps']) : null; 		 
+								$_POST['drubros']= is_array($_POST['drubros']) ? array_values($_POST['drubros']) : null; 			 		 		 		 		 
 		 					}	 
 		 					if ($_POST['agregadet']=='1')
 		 					{

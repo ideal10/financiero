@@ -353,11 +353,11 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['recargo'][$posi]);
 			unset($_POST['lecesc'][$posi]);
 			unset($_POST['estfun'][$posi]);
-			$_POST['docres'] = array_values($_POST['docres']);
-			$_POST['nomdes'] = array_values($_POST['nomdes']);
-			$_POST['recargo'] = array_values($_POST['recargo']);
-			$_POST['lecesc'] = array_values($_POST['lecesc']);
-			$_POST['estfun'] = array_values($_POST['estfun']);
+			$_POST['docres'] = is_array($_POST['docres']) ? array_values($_POST['docres']) : null;
+			$_POST['nomdes'] = is_array($_POST['nomdes']) ? array_values($_POST['nomdes']) : null;
+			$_POST['recargo'] = is_array($_POST['recargo']) ? array_values($_POST['recargo']) : null;
+			$_POST['lecesc'] = is_array($_POST['lecesc']) ? array_values($_POST['lecesc']) : null;
+			$_POST['estfun'] = is_array($_POST['estfun']) ? array_values($_POST['estfun']) : null;
 		}
 		//*****Agregar Archivo Adjunto A Lista*****************************
 		if (@$_POST['agregamlg'] == '1') {
@@ -371,7 +371,7 @@ date_default_timezone_set("America/Bogota");
 			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
 			unlink($archivodell);
 			unset($_POST['nomarchivo'][$posi]);
-			$_POST['nomarchivo'] = array_values($_POST['nomarchivo']);
+			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
 		}
 		//******Busqueda Por Documento****************************************
@@ -704,7 +704,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<script>
-			document.getElementById('contadjuntos').value = "<?php echo count($_POST['nomarchivo']); ?>";
+			document.getElementById('contadjuntos').value = "<?php echo count((array) $_POST['nomarchivo']); ?>";
 		</script>
 		<script type="text/javascript">
 			$('#raddescri').alphanum({

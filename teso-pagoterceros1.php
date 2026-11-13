@@ -590,11 +590,11 @@ date_default_timezone_set("America/Bogota");
 					$posi = $_POST['eliminad'];
 					unset($_POST['ddescuentos'][$posi]);
 					unset($_POST['dndescuentos'][$posi]);
-					$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-					$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
+					$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+					$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
 				}
 				if ($_POST['agregadetdes'] == '1') {
-					if (!in_array($_POST['retencion'], $_POST['ddescuentos'])) {
+					if (!(is_array($_POST['ddescuentos']) ? in_array($_POST['retencion'], $_POST['ddescuentos']) : null)) {
 						$_POST['ddescuentos'][] = $_POST['retencion'];
 						$_POST['dndescuentos'][] = $_POST['nretencion'];
 						$_POST['agregadetdes'] = '0';

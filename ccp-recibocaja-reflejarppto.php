@@ -546,9 +546,9 @@ date_default_timezone_set("America/Bogota");
                             unset($_POST['dcoding'][$posi]);
                             unset($_POST['dncoding'][$posi]);
                             unset($_POST['dvalores'][$posi]);
-                            $_POST['dcoding'] = array_values($_POST['dcoding']);
-                            $_POST['dncoding'] = array_values($_POST['dncoding']);
-                            $_POST['dvalores'] = array_values($_POST['dvalores']);
+                            $_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+                            $_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+                            $_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
                         }
                         if ($_POST['agregadet'] == '1') {
                             $_POST['dcoding'][] = $_POST['codingreso'];
@@ -569,7 +569,7 @@ date_default_timezone_set("America/Bogota");
                         $iter2 = 'saludo2';
                         $most = 'dvalores';
 
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             echo "<tr class='$iter' >
                                         <td style='width:10%;'>
                                             <input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' size='4'>" . $_POST['dcoding'][$x] . "
@@ -846,7 +846,7 @@ date_default_timezone_set("America/Bogota");
                             $sqlr = "delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
                             mysqli_query($linkbd, $sqlr);
 
-                            for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                            for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                                 //***** BUSQUEDA INGRESO ********
                                 $sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "') AND cuentapres != ''";
                                 $resi = mysqli_query($linkbd, $sqlri);

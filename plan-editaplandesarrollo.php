@@ -150,14 +150,14 @@ $vigfin = $_GET['vigfin'];
 			$_POST['ctipo'] = tipos_pd($_POST['tipo']);
 		}
 		$medi = [];
-		if (count($_POST['mmetas']) > 0) {
-			for ($i = 0; $i < count($_POST['mmetas']); $i++) {
+		if (count((array) $_POST['mmetas']) > 0) {
+			for ($i = 0; $i < count((array) $_POST['mmetas']); $i++) {
 				$medi[$i] = $_POST['mmetas'][$i];
 			}
 		}
 		$cuanti = [];
-		if (count($_POST['vmetas']) > 0) {
-			for ($i = 0; $i < count($_POST['vmetas']); $i++) {
+		if (count((array) $_POST['vmetas']) > 0) {
+			for ($i = 0; $i < count((array) $_POST['vmetas']); $i++) {
 				$cuanti[$i] = $_POST['vmetas'][$i];
 			}
 		}

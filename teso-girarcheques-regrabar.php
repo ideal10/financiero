@@ -233,7 +233,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$linkbd = conectar_bd();
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -688,7 +688,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$totpago += $_POST['dvalores'][$x];
 						}
 					}
-					$totaldes = array_sum($_POST['ddesvalores']);
+					$totaldes = is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null;
 					//  echo "<br>Total desc: ".$totaldes;
 					$sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
 					mysql_query($sqlr, $linkbd);

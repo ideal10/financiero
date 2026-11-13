@@ -173,7 +173,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		if (!$_POST['oculto']) {
 			$_POST['idcomp'] = $_GET['idegre'];

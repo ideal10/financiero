@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
 								$esra = $_POST['rangos'];
 							}
 
-							$tam = count($_POST['pvigencias']);
+							$tam = count((array) $_POST['pvigencias']);
 							//************** modificacion del presupuesto **************
 							for ($x = 0; $x < $tam; $x++) {
 								echo "<input name='pvigencias[]' type='hidden' value='" . $_POST['pvigencias'][$x] . "'>";

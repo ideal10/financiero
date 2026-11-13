@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
 						$respUsoSuelo = mysqli_query($link, $sqlUsoSuelo);
-						$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+						$rowUsoSuelo = $respUsoSuelo ? mysqli_fetch_row($respUsoSuelo) : null;
 
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";

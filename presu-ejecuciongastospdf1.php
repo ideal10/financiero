@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 require('comun.inc');
 require_once('tcpdf/tcpdf.php');
@@ -91,7 +91,7 @@ $sumapred=0;
 $sumapcr=0;	
 $sumapccr=0;						
 $pdf->SetFont('dejavusans','',5);
-for($x=0;$x<count($_POST['cuenta']);$x++)
+for($x=0;$x<count((array) $_POST['cuenta']);$x++)
 {		 		
 	// $sumapcr+=$_POST[pcrcuenta][$x];
 	// $sumapccr+=$_POST[pccrcuenta][$x];
@@ -142,7 +142,7 @@ $pdf->Cell(20,4,number_format($sumaop,2,",","."),0,0,'R',1);
 $pdf->Cell(20,4,number_format($sumap,2,",","."),0,0,'R',1);
 $pdf->Cell(20,4,number_format($sumasaldo,2,",","."),0,0,'R',1);
 $pdf->Cell(10,4,$psumasaldo,0,0,'C',1);
- 
+
 //printf($ftn,'','TOTALES',number_format($sumapi,2,",",""),number_format($sumapad,2,",",""),number_format($sumapred,2,",",""),number_format($sumapcr,2,",",""),number_format($sumapccr,2,",",""),number_format($sumai,2,",",""),number_format($sumacdp,2,",",""),number_format($sumarp,2,",",""),number_format($sumaop,2,",",""),number_format($compeje,2,",",""),number_format($sumap,2,",",""),number_format($cxxp,2,",",""),'');
 
 
@@ -152,7 +152,4 @@ $pdf->Cell(10,4,$psumasaldo,0,0,'C',1);
 
 $pdf->Output();
 
-?> 
-
-
-	
+?>

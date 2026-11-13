@@ -133,7 +133,7 @@
         $sqlCierreCab = "INSERT INTO srvcierre_diario_cab (consecutivo_cierre, fecha, fecha_cierre, num_billetes, num_monedas, num_consignaciones, num_cheques, total_conteo, total_recaudo, total_caja, total_banco, estado) VALUES ($numeroCierre, '$fecha', '$fechaCierre', $numBilletes, $numMonedas, $numConsignaciones, $numCheques, $totalConteo, $totalRecaudo, $totalCaja, $totalBanco, 'S')";
         mysqli_query($linkbd, $sqlCierreCab);
 
-        for ($i=0; $i < count($_POST['consecutivos']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['consecutivos']); $i++) { 
             
             $sqlCierreDet = "INSERT INTO srvcierre_diario_det (consecutivo_cierre, codigo_recaudo, detalle, valor, tipo, forma_pago) VALUES ($numeroCierre, '".$_POST["consecutivos"][$i]."', '".$_POST["detalle"][$i]."', '".$_POST["valor"][$i]."', '".$_POST["tipo"][$i]."', '".$_POST["formaPago"][$i]."')";
             mysqli_query($linkbd, $sqlCierreDet);

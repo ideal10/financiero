@@ -291,20 +291,20 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['agntercerop']);
 			unset($_POST['agcargop']);
 
-			$_POST['agcodigo'] = array_values($_POST['agcodigo']);
-			$_POST['agtercerop'] = array_values($_POST['agtercerop']);
-			$_POST['agntercerop'] = array_values($_POST['agntercerop']);
-			$_POST['agcargop'] = array_values($_POST['agcargop']);
+			$_POST['agcodigo'] = is_array($_POST['agcodigo']) ? array_values($_POST['agcodigo']) : null;
+			$_POST['agtercerop'] = is_array($_POST['agtercerop']) ? array_values($_POST['agtercerop']) : null;
+			$_POST['agntercerop'] = is_array($_POST['agntercerop']) ? array_values($_POST['agntercerop']) : null;
+			$_POST['agcargop'] = is_array($_POST['agcargop']) ? array_values($_POST['agcargop']) : null;
 
 			$sqlr = "SELECT MAX(id) FROM actictoajusteent";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($resp);
+			$r = $resp ? mysqli_fetch_row($resp) : null;
 
 			$_POST['maximo'] = $r[0];
 
 			$sqlr = "SELECT * FROM actictoajusteent WHERE id='$_POST[ncomp]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row = $resp ? mysqli_fetch_row($resp) : null;
 
 			$_POST['fecha']          = date('d/m/Y', strtotime($row[1]));
 			$_POST['tercero']        = $row[2];
@@ -323,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlrTipoMov = "SELECT nombre from almtipomov where tipom='$tipom' and codigo='$tipocodigo'";
 			$respTipoMov = mysqli_query($linkbd, $sqlrTipoMov);
-			$rowTipoMov = mysqli_fetch_row($respTipoMov);
+			$rowTipoMov = $respTipoMov ? mysqli_fetch_row($respTipoMov) : null;
 
 			$_POST['tipomov'] = $rowTipoMov[0];
 
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT id,documento,nombre,cargo FROM actictoajusteentpartici WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($resp && ($row = mysqli_fetch_row($resp))) {
 				$_POST['agcodigo'][]    = $row[0];
 				$_POST['agtercerop'][]  = $row[1];
 				$_POST['agntercerop'][] = $row[2];
@@ -346,7 +346,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT codigo,descripcion,valor,valordep,tipo_mov FROM actictoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 			//echo $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($resp && ($row = mysqli_fetch_row($resp))) {
 				$_POST['dPlaca'][]   		 = $row[0];
 				$_POST['dNombre'][] 		 = $row[1];
 				$_POST['dValor'][]   		 = $row[2];
@@ -529,10 +529,10 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agntercerop'][$posi]);
 								unset($_POST['agcargop'][$posi]);
 
-								$_POST['agcodigo'] = array_values($_POST['agcodigo']);
-								$_POST['agtercerop'] = array_values($_POST['agtercerop']);
-								$_POST['agntercerop'] =  array_values($_POST['agntercerop']);
-								$_POST['agcargop'] =  array_values($_POST['agcargop']);
+								$_POST['agcodigo'] = is_array($_POST['agcodigo']) ? array_values($_POST['agcodigo']) : null;
+								$_POST['agtercerop'] = is_array($_POST['agtercerop']) ? array_values($_POST['agtercerop']) : null;
+								$_POST['agntercerop'] =  is_array($_POST['agntercerop']) ? array_values($_POST['agntercerop']) : null;
+								$_POST['agcargop'] =  is_array($_POST['agcargop']) ? array_values($_POST['agcargop']) : null;
 								$_POST['elimina'] = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -554,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count((array) $_POST['agtercerop']);
 
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
@@ -653,10 +653,10 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['dValorTotal'][$posi]);
 
 
-								$_POST['dPlaca']			= array_values($_POST['dPlaca']);
-								$_POST['dNombre'] 			= array_values($_POST['dNombre']);
-								$_POST['dValor']			= array_values($_POST['dValor']);
-								$_POST['dvalorDepreciado']	= array_values($_POST['dValorDepreaciado']);
+								$_POST['dPlaca']			= is_array($_POST['dPlaca']) ? array_values($_POST['dPlaca']) : null;
+								$_POST['dNombre'] 			= is_array($_POST['dNombre']) ? array_values($_POST['dNombre']) : null;
+								$_POST['dValor']			= is_array($_POST['dValor']) ? array_values($_POST['dValor']) : null;
+								$_POST['dvalorDepreciado']	= is_array($_POST['dValorDepreaciado']) ? array_values($_POST['dValorDepreaciado']) : null;
 
 								$_POST['elimina']			= '';
 								$_POST['tipoelimina']		= '';
@@ -681,7 +681,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST['dValor']);
+							$conparti2 = count((array) $_POST['dValor']);
 
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST['dValor'][$x]);
@@ -752,7 +752,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['dValor']);
+				$contx = count((array) $_POST['dValor']);
 
 				$sqlr = "DELETE FROM actictoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipoentra]'";
 				//echo $sqlr;
@@ -784,7 +784,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$cont2 = 0;
-				$contx = count($_POST['agdescripcion']);
+				$contx = count((array) $_POST['agdescripcion']);
 
 				for ($x = 0; $x < $contx; $x++) {
 				}

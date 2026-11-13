@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require_once('tcpdf/tcpdf_include.php');
 	session_start();
@@ -111,7 +111,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$cont=0;
 	$pdf->ln(5); 
 	$y=$pdf->GetY();
-	for($k=0;$k<count($_POST['adqdescripcion']); $k++)
+	for($k=0;$k<count((array) $_POST['adqdescripcion']); $k++)
 	{	
 		$ymax=$y;
  		$codigos=$_POST['adqprodtodos'][$k];	
@@ -160,4 +160,4 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		}
 	}
 	$pdf->Output();
-?> 
+?>

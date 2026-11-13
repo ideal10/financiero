@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 					echo "<tr class='$iter'>
 			<td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%;' readonly></td>

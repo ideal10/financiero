@@ -412,10 +412,10 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['dndescuentos'][$posi]);
 							unset($_POST['dntipoRetencion'][$posi]);
 							unset($_POST['dntipoRet'][$posi]);
-							$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-							$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-							$_POST['dntipoRetencion'] = array_values($_POST['dntipoRetencion']);
-							$_POST['dntipoRet'] = array_values($_POST['dntipoRet']);
+							$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+							$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+							$_POST['dntipoRetencion'] = is_array($_POST['dntipoRetencion']) ? array_values($_POST['dntipoRetencion']) : null;
+							$_POST['dntipoRet'] = is_array($_POST['dntipoRet']) ? array_values($_POST['dntipoRet']) : null;
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							if ($_POST['retencion'] == 't') {

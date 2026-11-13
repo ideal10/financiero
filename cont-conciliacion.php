@@ -540,13 +540,13 @@ ini_set('max_execution_time', 7200);
             mysqli_query($linkbd, $sqlr);
             $sqlr = "INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) values ('" . $_POST['cuenta'] . "', '" . $_POST['extractofis'] . "', '" . $_POST['extracto'] . "', '" . $_POST['difextracto'] . "', '$fec', '$vigusu', '$fechaf', '$fechaf2')";
             mysqli_query($linkbd, $sqlr);
-            for ($y = 0; $y < count($_POST['detalles']); $y++) {
+            for ($y = 0; $y < count((array) $_POST['detalles']); $y++) {
                 $dnc = esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
                 if ($dnc != '1') {
                     $sqlr = "DELETE FROM conciliacion WHERE id_comp = '" . $_POST['compro'][$y] . "' AND periodo2 BETWEEN '$fechaf'AND '$fechaf2' AND cuenta = '" . $_POST['cuenta'] . "'";
                     mysqli_query($linkbd, $sqlr);
                 }
-                for ($x = 0; $x < count($_POST['conciliados']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['conciliados']); $x++) {
                     if ($_POST['detalles'][$y] == $_POST['conciliados'][$x]) {
                         $sqlr = "INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2) values ('" . $_POST['compro'][$y] . "', '" . $_POST['cuenta'] . "', " . $_POST['conciliados'][$x] . ", " . $_POST['debitos'][$y] . ", " . $_POST['creditos'][$y] . ", '$fec', '$vigusu', '$fechaf', '$fechaf2')";
                         if (!mysqli_query($linkbd, $sqlr)) {

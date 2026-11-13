@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 					";
 
 
-			for ($x = 0; $x < count($_POST['codigoServicio']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['codigoServicio']); $x++) {
 				echo "
 							<input type='hidden' name='codigoServicio[]' value='" . $_POST['codigoServicio'][$x] . "'/>
 							<input type='hidden' name='nombreServicio[]' value='" . $_POST['nombreServicio'][$x] . "'/>

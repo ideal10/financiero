@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	?>
 	<?php

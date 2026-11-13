@@ -82,7 +82,7 @@
         $totalIng = 0;
         $totalGastos = 0;
 
-        for($x = 0; $x < count($_POST["basesApp"]); $x++){
+        for($x = 0; $x < count((array) $_POST["basesApp"]); $x++){
 
             $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
             $base = $partConectBase[0];
@@ -451,7 +451,7 @@
 
         $bases = [];
 
-        for($x = 0; $x < count($_POST["basesApp"]); $x++){
+        for($x = 0; $x < count((array) $_POST["basesApp"]); $x++){
 
             $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
             $base = $partConectBase[0];
@@ -476,7 +476,7 @@
         $vigencia = $_POST["vigencia"];
         $id_acuerdo = $_POST["acto_administrativo"];
         $estado = 'S';
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
 
             $tipo_cuenta = '';
             $tipo_gasto = '';

@@ -199,7 +199,7 @@
 					$vigencia = $vigusu;
 					$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($res && ($row = mysqli_fetch_row($res))) {
 						$_POST['cuentacaja'] = $row[0];
 					}
 					?>
@@ -211,7 +211,7 @@
 					}
 					$sqlr = "select id_recibos,id_recaudo from  tesosinreciboscajasp ORDER BY id_recibos DESC";
 					$res = mysqli_query($linkbd, $sqlr);
-					$r = mysqli_fetch_row($res);
+					$r = $res ? mysqli_fetch_row($res) : null;
 					$_POST['maximo'] = $r[0];
 					if (!$_POST['oculto']) {
 						$check1 = "checked";
@@ -227,7 +227,7 @@
 							$sqlr = "select id_recibos,id_recaudo from  tesosinreciboscajasp ORDER BY id_recibos DESC";
 						}
 						$res = mysqli_query($linkbd, $sqlr);
-						$r = mysqli_fetch_row($res);
+						$r = $res ? mysqli_fetch_row($res) : null;
 						//	 		$_POST[maximo]=$r[0];
 						$_POST['ncomp'] = $r[0];
 						$_POST['idcomp'] = $r[0];
@@ -239,7 +239,7 @@
 					}
 					$sqlr = "select * from tesosinreciboscajasp where id_recibos=$_POST[idcomp]";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($res && ($r = mysqli_fetch_row($res))) {
 						$_POST['tiporec'] = $r[10];
 						$_POST['idrecaudo'] = $r[4];
 						$_POST['ncomp'] = $r[0];
@@ -269,7 +269,7 @@
 							//echo "$sqlr";
 							$_POST['encontro'] = "";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($res && ($row = mysqli_fetch_row($res))) {
 								$_POST['concepto'] = $row[6];
 								$_POST['valorecaudo'] = $row[5];
 								$_POST['totalc'] = $row[5];
@@ -279,7 +279,7 @@
 							}
 							$sqlr = "select *from tesosinreciboscajasp where  id_recibos=$_POST[idcomp] ";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res ? mysqli_fetch_row($res) : null;
 							//echo "$sqlr";
 							//$_POST[idcomp]=$row[0];
 							$_POST['fecha'] = $row[2];
@@ -373,7 +373,7 @@
 										<?php
 										$sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($res && ($row = mysqli_fetch_row($res))) {
 											echo "<option value=$row[1] ";
 											if ($row[1] == $_POST['banco']) {
 												echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
@@ -430,11 +430,11 @@
 									$_POST['dncoding'] = [];
 									$_POST['dvalores'] = [];
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($res && ($row = mysqli_fetch_row($res))) {
 										$_POST['dcoding'][] = $row[2];
 										$sqlr2 = "select nombre from tesoingresos where codigo='" . $row[2] . "'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = $res2 ? mysqli_fetch_row($res2) : null;
 										$_POST['dncoding'][] = $row2[0];
 										$_POST['dvalores'][] = $row[3];
 									}
@@ -455,7 +455,7 @@
 							$_POST['totalc'] = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td style='width:10%'>
 						<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
@@ -522,12 +522,12 @@
 									$sqlr = "delete from pptosinrecibocajaspppto where idrecibo=$consec ";
 									mysqli_query($linkbd, $sqlr);
 									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 										$resi = mysqli_query($linkbd, $sqlri);
 										//	echo "$sqlri <br>";	    
-										while ($rowi = mysqli_fetch_row($resi)) {
+										while ($resi && ($rowi = mysqli_fetch_row($resi))) {
 											if ($rowi[6] != "") {
 												//**** busqueda cuenta presupuestal*****
 												$porce = $rowi[5];

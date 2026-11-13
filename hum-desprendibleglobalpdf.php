@@ -118,9 +118,9 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(35,5,"Días Laborales".': ','B',0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,''.array_sum ($_POST['pdfdiaslab']),'BR',1,'L',1);
+	$pdf->cell(40,5,''.(is_array($_POST['pdfdiaslab']) ? array_sum ($_POST['pdfdiaslab']) : null),'BR',1,'L',1);
 	$totalgeneral = $sumingtotal = $sumegrtotal = 0;
-	for ($xy=0;$xy<count($_POST['pdfidnom']);$xy++)
+	for ($xy=0;$xy<count((array) $_POST['pdfidnom']);$xy++)
 	{
 		$pdf->ln(5);	
 		$pdf->SetFont('helvetica','B',10);
@@ -296,7 +296,7 @@ EOD;
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count((array) $_POST['ppto']);$x++){
 		$pdf->ln(14);
 		$v=$pdf->gety();
 		if($v>=251){ 

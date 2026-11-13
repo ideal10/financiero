@@ -454,18 +454,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['idgastoscomerctem'][$posi]);
 					unset($_POST['nomgastoscomerctem'][$posi]);
 					unset($_POST['idsector'][$posi]);
-					$_POST['idfuncionamiento'] = array_values($_POST['idfuncionamiento']);
-					$_POST['nomfuncionamiento'] = array_values($_POST['nomfuncionamiento']);
-					$_POST['idfuncionamientotemp'] = array_values($_POST['idfuncionamientotemp']);
-					$_POST['nomfuncionamientotemp'] = array_values($_POST['nomfuncionamientotemp']);
-					$_POST['idinversion'] = array_values($_POST['idinversion']);
-					$_POST['nominversion'] = array_values($_POST['nominversion']);
-					$_POST['idinversiontemp'] = array_values($_POST['idinversiontemp']);
-					$_POST['nominversiontemp'] = array_values($_POST['nominversiontemp']);
-					$_POST['idgastoscomerc'] = array_values($_POST['idgastoscomerc']);
-					$_POST['nomgastoscomerc'] = array_values($_POST['nomgastoscomerc']);
-					$_POST['idgastoscomerctem'] = array_values($_POST['idgastoscomerctem']);
-					$_POST['nomgastoscomerctem'] = array_values($_POST['nomgastoscomerctem']);
+					$_POST['idfuncionamiento'] = is_array($_POST['idfuncionamiento']) ? array_values($_POST['idfuncionamiento']) : null;
+					$_POST['nomfuncionamiento'] = is_array($_POST['nomfuncionamiento']) ? array_values($_POST['nomfuncionamiento']) : null;
+					$_POST['idfuncionamientotemp'] = is_array($_POST['idfuncionamientotemp']) ? array_values($_POST['idfuncionamientotemp']) : null;
+					$_POST['nomfuncionamientotemp'] = is_array($_POST['nomfuncionamientotemp']) ? array_values($_POST['nomfuncionamientotemp']) : null;
+					$_POST['idinversion'] = is_array($_POST['idinversion']) ? array_values($_POST['idinversion']) : null;
+					$_POST['nominversion'] = is_array($_POST['nominversion']) ? array_values($_POST['nominversion']) : null;
+					$_POST['idinversiontemp'] = is_array($_POST['idinversiontemp']) ? array_values($_POST['idinversiontemp']) : null;
+					$_POST['nominversiontemp'] = is_array($_POST['nominversiontemp']) ? array_values($_POST['nominversiontemp']) : null;
+					$_POST['idgastoscomerc'] = is_array($_POST['idgastoscomerc']) ? array_values($_POST['idgastoscomerc']) : null;
+					$_POST['nomgastoscomerc'] = is_array($_POST['nomgastoscomerc']) ? array_values($_POST['nomgastoscomerc']) : null;
+					$_POST['idgastoscomerctem'] = is_array($_POST['idgastoscomerctem']) ? array_values($_POST['idgastoscomerctem']) : null;
+					$_POST['nomgastoscomerctem'] = is_array($_POST['nomgastoscomerctem']) ? array_values($_POST['nomgastoscomerctem']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['idfuncionamiento'][] = $_POST['funcionamiento'];
@@ -500,7 +500,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['idfuncionamiento']);
+				$_POST['condeta'] = $cdtll = count((array) $_POST['idfuncionamiento']);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='idfuncionamiento[]' value='" . $_POST['idfuncionamiento'][$x] . "'/>
@@ -546,7 +546,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				} else {
 					$sqlr = "DELETE FROM humparafiscalesccpet_det WHERE codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['idfuncionamiento']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['idfuncionamiento']); $x++) {
 						$numid_det = selconsecutivo('humparafiscalesccpet_det', 'id_det');
 						$sqlr = "INSERT INTO humparafiscalesccpet_det (id_det, codigo, funcionamiento, funcionamientotemp, inversion, inversiontemp, gastoscomerc, gastoscomerctemp, sector, estado)VALUES ('$numid_det', '" . $_POST['codigo'] . "', '" . $_POST['idfuncionamiento'][$x] . "', '" . $_POST['idfuncionamientotemp'][$x] . "', '" . $_POST['idinversion'][$x] . "', '" . $_POST['idinversiontemp'][$x] . "','" . $_POST['idgastoscomerc'][$x] . "', '" . $_POST['idgastoscomerctem'][$x] . "','" . $_POST['idsector'][$x] . "','S')";
 						echo $sqlr;

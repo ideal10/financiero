@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 
 			$iter1 = 'saludo1a';
 			$iter2 = 'saludo2';
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				$nfuente = buscafuenteppto($_POST['dcuentas'][$x], $vigusu);
 				$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 				// echo "cc ".$cdfuente;
@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "delete from pptocomprobante_det where numerotipo=$_POST[vigencia] and tipo_comp=1 and valcredito=0 and doc_receptor=0 and tipomovimiento=$tm";
 			// echo $sqlr;
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 				$sqlr = "delete from pptocomprobante_det where numerotipo=$_POST[vigencia] and tipo_comp=1 and valdebito=0 and cuenta='" . $_POST['dcuentas'][$x] . "' and doc_receptor=$_POST[numero] and tipomovimiento='201'";
 				// echo $sqlr;

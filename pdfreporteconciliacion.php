@@ -81,7 +81,7 @@
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 20);
 	$pdf->AddPage();
-	$niter = count($_POST['concepto1']);
+	$niter = count((array) $_POST['concepto1']);
 	$concolor = 0;
 	$pdf->SetFont('times','',9);
 	for($xy = 0; $xy < $niter; $xy++){

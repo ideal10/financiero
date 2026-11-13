@@ -256,11 +256,11 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dterceros'][$posi]);
 					unset($_POST['dnterceros'][$posi]);
 					unset($_POST['dvalores'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dterceros'] = array_values($_POST['dterceros']);
-					$_POST['dnterceros'] = array_values($_POST['dnterceros']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
+					$_POST['dnterceros'] = is_array($_POST['dnterceros']) ? array_values($_POST['dnterceros']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 					$_POST['elimina'] = '';
 				}
 
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "<tr class='$iter'>
 								<td>
 									<input name='dcuentas[]' id='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width: 100%' readonly class='inpnovisibles'>
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 		$sql = "DELETE FROM cuentasreciprocas WHERE estado='S'";
 		mysqli_query($linkbd_v7, $sql);
 		//**** crear el detalle del concepto
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 			$sqlr = "INSERT INTO cuentasreciprocas (cuenta,tercero, valor, estado) VALUES ('" . $_POST['dcuentas'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dvalores'][$x] . "','S')";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 		}
