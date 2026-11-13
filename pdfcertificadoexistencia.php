@@ -175,7 +175,7 @@ EOD;
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

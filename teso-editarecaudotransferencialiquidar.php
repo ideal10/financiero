@@ -297,12 +297,6 @@ $linkbd_V7->set_charset("utf8");
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='teso-buscarecaudotransferencialiquidar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -564,11 +558,11 @@ $linkbd_V7->set_charset("utf8");
 							unset($_POST['dfuente'][$posi]);
 							unset($_POST['dcc'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dfuente'] = array_values($_POST['dfuente']);
-							$_POST['dcc'] = array_values($_POST['dcc']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dfuente'] = is_array($_POST['dfuente']) ? array_values($_POST['dfuente']) : null;
+							$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 							$_POST['elimina'] = '';
 						}
 						if ($_POST['agregadet'] == '1') {

@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['sdocumento']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 					echo "
 			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -156,7 +156,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dproductos']); $x++) {
 					echo "
 										<script>
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});

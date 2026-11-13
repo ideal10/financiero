@@ -523,8 +523,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$posi = $_POST['elimina'];
 						unset($_POST['codprovi2'][$posi]);
 						unset($_POST['nomprovi2'][$posi]);
-						$_POST['codprovi2'] = array_values($_POST['codprovi2']);
-						$_POST['nomprovi2'] = array_values($_POST['nomprovi2']);
+						$_POST['codprovi2'] = is_array($_POST['codprovi2']) ? array_values($_POST['codprovi2']) : null;
+						$_POST['nomprovi2'] = is_array($_POST['nomprovi2']) ? array_values($_POST['nomprovi2']) : null;
 						$_POST['elimina'] = '';
 					}
 					if ($_POST['oculto'] == '4') {
@@ -534,7 +534,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$_POST['codprovi2'][] = $_POST['variablepago'];
 						$_POST['nomprovi2'][] = $row[0];
 					}
-					for ($x = 0; $x < count($_POST['codprovi2']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['codprovi2']); $x++) {
 						echo "
 								<input type='hidden' name='codprovi2[]' value='" . $_POST['codprovi2'][$x] . "'/>
 								<input type='hidden' name='nomprovi2[]' value='" . $_POST['nomprovi2'][$x] . "'/>";
@@ -554,7 +554,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									$sqlr = "SELECT codigo, nombre FROM ccpethumvariables WHERE estado = 'S'";
 									$resp = mysqli_query($linkbd, $sqlr);
 									while ($row = mysqli_fetch_row($resp)) {
-										if (in_array($row[0], $_POST['codprovi2'])) {
+										if (is_array($_POST['codprovi2']) ? in_array($row[0], $_POST['codprovi2']) : null) {
 											$vartip = "S";
 										} else {
 											$vartip = "N";
@@ -590,7 +590,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<?php
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['codprovi2']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codprovi2']); $x++) {
 								echo "
 										<tr class='$iter'>
 											<td style='text-align:center; width:7%;'>" . $_POST['codprovi2'][$x] . "</td>
@@ -657,7 +657,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$sqlr = "DELETE FROM ccpethumvariables_pro WHERE codigo1 = '" . $_POST['codigo'] . "'";
 				mysqli_query($linkbd, $sqlr);
-				for ($x = 0; $x < count($_POST['codprovi2']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codprovi2']); $x++) {
 					$sqlr = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado) VALUES ('" . $_POST['codigo'] . "', '" . $_POST['codprovi2'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sqlr);
 				}

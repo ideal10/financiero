@@ -851,12 +851,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					if ($_POST['eliminarm'] != '') {
 						$posi = $_POST['eliminarm'];
 						unset($_POST['matmetas'][$posi]);
-						$_POST['matmetas'] = array_values($_POST['matmetas']);
+						$_POST['matmetas'] = is_array($_POST['matmetas']) ? array_values($_POST['matmetas']) : null;
 						$_POST['eliminarm'] = '';
 					}
 					if ($_POST['agregadet7'] == '1') {
 						for ($j = 0; $j < $_POST['contador']; $j++) {
-							for ($i = 0; $i < count($_POST['niveles']); $i++) {
+							for ($i = 0; $i < count((array) $_POST['niveles']); $i++) {
 								$_POST["matmetas$j"][] = $_POST['niveles'][$i];
 								$_POST["matmetasnom$j"][] = $_POST['nmetas'][$i];
 							}
@@ -948,10 +948,10 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						unset($_POST['rutarchivos'][$posi]);
 						unset($_POST['tamarchivos'][$posi]);
 						unset($_POST['patharchivos'][$posi]);
-						$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-						$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-						$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-						$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+						$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+						$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+						$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+						$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 						$_POST['eliminarc'] = '';
 					}
 					if ($_POST['agregadet3'] == '1') {
@@ -974,7 +974,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>

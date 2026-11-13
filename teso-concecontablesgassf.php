@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 		</div>
 
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$linkbd = conectar_bd();
 	?>
 	<?php
@@ -386,12 +386,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dcreditos'][$posi]);
 					unset($_POST['ddebitos'][$posi]);
 					unset($_POST['fecha'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
-					$_POST['fecha'] = array_values($_POST['fecha']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-					$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+					$_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+					$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {

@@ -160,12 +160,6 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<tr><?php menu_desplegable("teso"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Guardar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -432,9 +426,9 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							unset($_POST['dcoding'][$posi]);
 							unset($_POST['dncoding'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dcoding'][] = $_POST['codingreso'];

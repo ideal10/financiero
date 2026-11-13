@@ -365,14 +365,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dids'][$posi]);
 					unset($_POST['dnvars'][$posi]);
 					unset($_POST['dadjs'][$posi]);
-					$_POST['estadosub'] = array_values($_POST['estadosub']);
-					$_POST['dids'] = array_values($_POST['dids']);
-					$_POST['dnvars'] = array_values($_POST['dnvars']);
-					$_POST['dadjs'] = array_values($_POST['dadjs']);
+					$_POST['estadosub'] = is_array($_POST['estadosub']) ? array_values($_POST['estadosub']) : null;
+					$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+					$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+					$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 					echo "<script>document.form2.elimina.value='';</script>";
 				}
 				if ($_POST['agregadet'] == '1') {
-					if (in_array($_POST['iddet'], $_POST['dids'])) {
+					if (is_array($_POST['dids']) ? in_array($_POST['iddet'], $_POST['dids']) : null) {
 						echo "<script>despliegamodalm('visible','2','ID del Detalle duplicado favor corregir');</script>";
 					} else {
 						$_POST['estadosub'][] = "T";
@@ -390,7 +390,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
 							<input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
 							<tr class='$iter'>
@@ -422,7 +422,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					if ($_POST['estadosub'][$x] == "T") {
 						$sqlr = "INSERT INTO calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) VALUES ($_POST[codigo], '" . $_POST['dnvars'][$x] . "', '" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 						mysqli_query($linkbd, $sqlr);

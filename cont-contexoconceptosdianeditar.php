@@ -156,12 +156,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<tr><?php menu_desplegable("cont"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" onClick="location.href='#'" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="guardar();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Guardar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -305,8 +299,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$posi = $_POST['elimina'];
 					unset($_POST['dcodigo'][$posi]);
 					unset($_POST['dncuentas'][$posi]);
-					$_POST['dcodigo'] = array_values($_POST['dcodigo']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
+					$_POST['dcodigo'] = is_array($_POST['dcodigo']) ? array_values($_POST['dcodigo']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dcodigo'][] = $_POST['cuentap'];
@@ -320,7 +314,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count((array) $_POST['dcodigo']);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -352,7 +346,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($_POST['nombre'] != "") {
 				$sqlr = "DELETE FROM contexoconceptosdian_det WHERE idnum='" . $_POST['idnum'] . "'";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 					$niddet = selconsecutivo('contexoconceptosdian_det', 'iddet');
 					$sqlr = "INSERT INTO contexoconceptosdian_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "','S')";
 					if (!mysql_query($sqlr, $linkbd)) {

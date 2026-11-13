@@ -208,7 +208,7 @@ EOD;
 	$con = 0;
 	$total = 0;
 	$cont = 1;
-	$totalart = count($_POST['codunsd']);
+	$totalart = count((array) $_POST['codunsd']);
 	for($xx = 0; $xx < $totalart; $xx++){
 		$pdf->ln(6);
 		$v = $pdf->gety();

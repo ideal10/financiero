@@ -239,12 +239,6 @@ titlepag();
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" onClick="" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='teso-pago-tercero-vigant-buscar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -701,12 +695,12 @@ titlepag();
 						unset($_POST['dndescuentos'][$posi]);
 						unset($_POST['dfvalores'][$posi]);
 						unset($_POST['dvalores'][$posi]);
-						$_POST['dcontable'] = array_values($_POST['dcontable']);
-						$_POST['dtdescuentos'] = array_values($_POST['dtdescuentos']);
-						$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-						$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-						$_POST['dfvalores'] = array_values($_POST['dfvalores']);
-						$_POST['dvalores'] = array_values($_POST['dvalores']);
+						$_POST['dcontable'] = is_array($_POST['dcontable']) ? array_values($_POST['dcontable']) : null;
+						$_POST['dtdescuentos'] = is_array($_POST['dtdescuentos']) ? array_values($_POST['dtdescuentos']) : null;
+						$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+						$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+						$_POST['dfvalores'] = is_array($_POST['dfvalores']) ? array_values($_POST['dfvalores']) : null;
+						$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 					}
 					if ($_POST['agregadetdes'] == '1') {
 						$_POST['dtdescuentos'][] = substr($_POST['retencion'], 0, 1);

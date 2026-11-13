@@ -13,6 +13,214 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT & ~E_NOTICE);
+
+    /**
+     * PAC report PDF: header, table colors and footer of the redesigned
+     * reports (pdfbalance.php, pdfauxiliarcuentacon.php), letter landscape.
+     */
+    class ReportePacPdf extends TCPDF {
+        private const ANCHO = 260;
+        private const ANCHO_FUENTE = 22;
+        private const MESES_POR_TABLA = 6;
+        private const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+
+        public string $entidad = '';
+        public string $nit = '';
+        public string $fechaInicial = '';
+        public string $fechaFinal = '';
+        public int $totalFuentes = 0;
+
+        /**
+         * "2026-01-31" as "31/01/2026".
+         */
+        public static function fecha(string $fecha): string
+        {
+            $partes = explode('-', $fecha);
+
+            return count($partes) === 3 ? "{$partes[2]}/{$partes[1]}/{$partes[0]}" : $fecha;
+        }
+
+        public function Header(): void
+        {
+            $escudo = __DIR__.'/../../imagenes/escudo.jpg';
+            if (is_file($escudo)) {
+                $this->Image($escudo, 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+            }
+            $this->SetDrawColor(0, 0, 0);
+            $this->SetTextColor(0, 0, 0);
+            $this->RoundedRect(10, 10, self::ANCHO, 29, 1, '1111');
+            $this->Line(40, 10, 40, 39);
+            $this->Line(210, 10, 210, 39);
+
+            $this->SetFont('helvetica', 'B', 12);
+            $this->SetXY(40, 10);
+            $this->Cell(170, 7, mb_strtoupper($this->entidad), 0, 0, 'C');
+            $this->SetFont('helvetica', 'B', 10);
+            $this->SetXY(40, 17);
+            $this->Cell(170, 6, 'NIT: '.$this->nit, 0, 0, 'C');
+
+            $this->Line(40, 23, 210, 23);
+            $this->SetFont('helvetica', 'B', 13);
+            $this->SetXY(40, 24);
+            $this->Cell(170, 7, 'REPORTE PAC', 0, 0, 'C');
+            $this->SetFont('helvetica', '', 9);
+            $this->SetXY(40, 31);
+            $this->Cell(170, 6, 'Presupuesto - Programa Anual Mensualizado de Caja', 0, 0, 'C');
+
+            $this->SetFont('helvetica', 'B', 9);
+            $this->SetXY(212, 12);
+            $this->Cell(56, 6, 'Desde: '.$this->fechaInicial, 0, 0, 'L');
+            $this->SetXY(212, 19);
+            $this->Cell(56, 6, 'Hasta: '.$this->fechaFinal, 0, 0, 'L');
+            $this->SetXY(212, 26);
+            $this->Cell(56, 6, 'Fuentes: '.$this->totalFuentes, 0, 0, 'L');
+        }
+
+        public function Footer(): void
+        {
+            $this->SetY(-15);
+            $this->SetTextColor(0, 0, 0);
+            $this->SetFont('helvetica', 'I', 8);
+            $this->Cell(self::ANCHO, 0, '', 'T', 1);
+            $this->Cell(self::ANCHO / 2, 8, 'Impreso por: '.($_SESSION['nickusu'] ?? '').'   IP: '.($_SERVER['REMOTE_ADDR'] ?? ''), 0, 0, 'L');
+            $this->Cell(self::ANCHO / 2, 8, 'Pagina '.$this->getAliasNumPage().' de '.$this->getAliasNbPages(), 0, 0, 'R');
+        }
+
+        /**
+         * One section (recaudos, pagos or diferencias): a title band and one
+         * table per block of months, the Total column on the last block.
+         *
+         * @param  list<array<string, mixed>>  $fuentes
+         * @param  list<string>  $meses  "YYYY-MM"
+         */
+        public function seccion(string $titulo, array $fuentes, array $meses, string $valores, string $suma): void
+        {
+            $bloques = array_chunk($meses, self::MESES_POR_TABLA);
+            foreach ($bloques as $numero => $bloque) {
+                $conTotal = $numero === array_key_last($bloques);
+                $columnas = count($bloque) + ($conTotal ? 1 : 0);
+                $anchoValor = min(30, (self::ANCHO - self::ANCHO_FUENTE - 60) / $columnas);
+                $anchoNombre = self::ANCHO - self::ANCHO_FUENTE - $anchoValor * $columnas;
+                $rotulo = count($bloques) > 1 ? $titulo.'  ('.($numero + 1).' de '.count($bloques).')' : $titulo;
+
+                if ($this->GetY() + 28 > $this->getPageHeight() - 20) {
+                    $this->AddPage();
+                }
+                $this->tituloSeccion($rotulo);
+                $this->cabeceraTabla($bloque, $conTotal, $anchoNombre, $anchoValor);
+
+                $totales = array_fill_keys($bloque, 0.0);
+                $total = 0.0;
+                $this->SetFont('helvetica', '', 8);
+                foreach (array_values($fuentes) as $fila => $fuente) {
+                    if ($this->GetY() + 6 > $this->getPageHeight() - 20) {
+                        $this->AddPage();
+                        $this->tituloSeccion($rotulo.'  (continuación)');
+                        $this->cabeceraTabla($bloque, $conTotal, $anchoNombre, $anchoValor);
+                        $this->SetFont('helvetica', '', 8);
+                    }
+                    $this->SetDrawColor(180, 180, 180);
+                    $this->SetFillColor($fila % 2 === 0 ? 255 : 240, $fila % 2 === 0 ? 255 : 247, 255);
+                    $this->SetTextColor(0, 0, 0);
+                    $this->Cell($anchoNombre, 5, $this->ajustar((string) ($fuente['nombre'] ?? ''), $anchoNombre - 2), 'LR', 0, 'L', true);
+                    $this->Cell(self::ANCHO_FUENTE, 5, (string) ($fuente['codigo'] ?? ''), 'LR', 0, 'C', true);
+                    foreach ($bloque as $mes) {
+                        $valor = (float) ($fuente[$valores][$mes] ?? 0);
+                        $totales[$mes] += $valor;
+                        $this->valor($anchoValor, 5, $valor, 'LR');
+                    }
+                    if ($conTotal) {
+                        $valor = (float) ($fuente[$suma] ?? 0);
+                        $total += $valor;
+                        $this->valor($anchoValor, 5, $valor, 'LR');
+                    }
+                    $this->Ln();
+                }
+
+                $this->SetDrawColor(0, 0, 0);
+                $this->SetFillColor(153, 221, 255);
+                $this->SetFont('helvetica', 'B', 8);
+                $this->SetTextColor(0, 0, 0);
+                $this->Cell($anchoNombre + self::ANCHO_FUENTE, 6, 'TOTAL', 1, 0, 'R', true);
+                foreach ($bloque as $mes) {
+                    $this->valor($anchoValor, 6, $totales[$mes], 1);
+                }
+                if ($conTotal) {
+                    $this->valor($anchoValor, 6, $total, 1);
+                }
+                $this->Ln(10);
+            }
+        }
+
+        private function tituloSeccion(string $titulo): void
+        {
+            $this->SetDrawColor(0, 0, 0);
+            $this->SetFillColor(51, 153, 204);
+            $this->SetTextColor(255, 255, 255);
+            $this->SetFont('helvetica', 'B', 10);
+            $this->Cell(self::ANCHO, 7, $titulo, 1, 1, 'C', true);
+            $this->SetTextColor(0, 0, 0);
+        }
+
+        /**
+         * @param  list<string>  $meses
+         */
+        private function cabeceraTabla(array $meses, bool $conTotal, float $anchoNombre, float $anchoValor): void
+        {
+            $this->SetDrawColor(0, 0, 0);
+            $this->SetFillColor(153, 221, 255);
+            $this->SetTextColor(0, 0, 0);
+            $this->SetFont('helvetica', 'B', 8);
+            $this->Cell($anchoNombre, 7, 'Nombre fuente', 1, 0, 'C', true);
+            $this->Cell(self::ANCHO_FUENTE, 7, 'Fuente', 1, 0, 'C', true);
+            foreach ($meses as $mes) {
+                $this->Cell($anchoValor, 7, $this->nombreMes($mes), 1, 0, 'C', true);
+            }
+            if ($conTotal) {
+                $this->Cell($anchoValor, 7, 'Total', 1, 0, 'C', true);
+            }
+            $this->Ln();
+        }
+
+        /**
+         * A right-aligned amount, in red when negative.
+         */
+        private function valor(float $ancho, float $alto, float $valor, int|string $borde): void
+        {
+            if ($valor < 0) {
+                $this->SetTextColor(200, 30, 30);
+            }
+            $this->Cell($ancho, $alto, number_format($valor, 2, '.', ','), $borde, 0, 'R', true);
+            $this->SetTextColor(0, 0, 0);
+        }
+
+        /**
+         * "2026-03" as "MAR 2026".
+         */
+        private function nombreMes(string $mes): string
+        {
+            $partes = explode('-', $mes);
+            $indice = (int) ($partes[1] ?? 0) - 1;
+
+            return isset(self::MESES[$indice]) ? self::MESES[$indice].' '.$partes[0] : $mes;
+        }
+
+        /**
+         * Shortens the text with "..." until it fits the width.
+         */
+        private function ajustar(string $texto, float $ancho): string
+        {
+            if ($this->GetStringWidth($texto) <= $ancho) {
+                return $texto;
+            }
+            while ($texto !== '' && $this->GetStringWidth($texto.'...') > $ancho) {
+                $texto = mb_substr($texto, 0, -1);
+            }
+
+            return rtrim($texto).'...';
+        }
+    }
+
     class ExportController {
         public function exportExcel(){
             if(!empty($_SESSION)){
@@ -522,6 +730,54 @@
                     $objWriter->save('php://output');
                 }
             }
+            die();
+        }
+
+        /**
+         * Same content as exportExcel(): the recaudos, pagos and diferencias
+         * of each fuente per month, with the layout of the redesigned
+         * reports (pdfbalance.php, pdfauxiliarcuentacon.php).
+         */
+        public function exportPdf(): void
+        {
+            if (empty($_SESSION)) {
+                die();
+            }
+
+            $sumatorias = json_decode($_POST['sumatorias'] ?? '', true);
+            $mesesUnicos = json_decode($_POST['mesesUnicos'] ?? '', true);
+            if (! is_array($sumatorias) || ! is_array($mesesUnicos) || $sumatorias === [] || $mesesUnicos === []) {
+                die();
+            }
+
+            $entidad = getConexion()->select("SELECT razonsocial, nit FROM configbasica WHERE estado = 'S'");
+
+            $pdf = new ReportePacPdf('L', 'mm', 'LETTER', true, 'UTF-8', false);
+            $pdf->entidad = (string) ($entidad['razonsocial'] ?? '');
+            $pdf->nit = (string) ($entidad['nit'] ?? '');
+            $pdf->fechaInicial = ReportePacPdf::fecha((string) ($_POST['fecha_inicial'] ?? ''));
+            $pdf->fechaFinal = ReportePacPdf::fecha((string) ($_POST['fecha_final'] ?? ''));
+            $pdf->totalFuentes = count($sumatorias);
+            $pdf->SetCreator('IDEAL10');
+            $pdf->SetAuthor('IDEAL10');
+            $pdf->SetTitle('Reporte PAC');
+            $pdf->SetMargins(10, 45, 10);
+            $pdf->SetHeaderMargin(10);
+            $pdf->SetFooterMargin(15);
+            $pdf->SetAutoPageBreak(true, 20);
+            $pdf->SetCellPadding(1);
+            $pdf->AddPage();
+
+            $secciones = [
+                'RECAUDOS' => ['recaudos', 'sumaRecaudos'],
+                'PAGOS' => ['pagos', 'sumaPagos'],
+                'DIFERENCIAS (RECAUDO - PAGO)' => ['diferencias', 'sumaDiferencias'],
+            ];
+            foreach ($secciones as $titulo => [$valores, $suma]) {
+                $pdf->seccion($titulo, $sumatorias, $mesesUnicos, $valores, $suma);
+            }
+
+            $pdf->Output('reporte_pac.pdf', 'I');
             die();
         }
     }

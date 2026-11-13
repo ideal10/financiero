@@ -36,6 +36,7 @@ class MenuModule
             'route' => fn () => self::byRoute($navigation, $optionPermissions, $scriptName),
             'url' => fn () => self::byUrl($navigation, $urlPermissions, $requestUri),
             'code' => fn () => self::byCode($navigation, $moduleCode),
+            'path' => fn () => self::byPathPrefix($navigation, $optionPermissions, $requestUri),
             'session' => fn () => self::findById($navigation, $sessionPermissions['modulo'] ?? null),
         ];
 
@@ -99,6 +100,55 @@ class MenuModule
         }
 
         return null;
+    }
+
+    /**
+     * Resolves a routed page that is not a menu option itself (for example
+     * contabilidad/herramientas/reflejar/egreso-nomina/ver/7160) from the
+     * routed options sharing the most leading path segments with it. A tie
+     * between options of different modules resolves nothing.
+     */
+    private static function byPathPrefix(array $navigation, array $optionPermissions, string $requestUri): ?array
+    {
+        $segments = self::pathSegments((string) parse_url(self::normalizeUrl($requestUri), PHP_URL_PATH));
+        if (count($segments) < 2) {
+            return null;
+        }
+
+        $bestLength = 0;
+        $bestModules = [];
+        foreach ($optionPermissions as $route => $option) {
+            $optionSegments = self::pathSegments((string) $route);
+            if (count($optionSegments) < 2 || ! isset($option['modulo'])) {
+                continue;
+            }
+
+            $shared = 0;
+            while (isset($segments[$shared], $optionSegments[$shared]) && $segments[$shared] === $optionSegments[$shared]) {
+                $shared++;
+            }
+
+            if ($shared === 0 || $shared < $bestLength) {
+                continue;
+            }
+            if ($shared > $bestLength) {
+                $bestLength = $shared;
+                $bestModules = [];
+            }
+            $bestModules[(string) $option['modulo']] = true;
+        }
+
+        return count($bestModules) === 1 ? self::findById($navigation, array_key_first($bestModules)) : null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function pathSegments(string $path): array
+    {
+        $path = strtolower(trim(preg_replace('/\.php$/i', '', trim($path, '/')) ?? $path, '/'));
+
+        return $path === '' ? [] : explode('/', $path);
     }
 
     private static function findById(array $navigation, mixed $id): ?array

@@ -211,7 +211,7 @@ $pdf->ln(1);
 
 
 $con = 0;
-while ($con < count($_POST['dcuenta'])) {
+while ($con < count((array) $_POST['dcuenta'])) {
     if ($con % 2 == 0) {
         $pdf->SetFillColor(255, 255, 255);
     } else {
@@ -254,7 +254,7 @@ $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(30, 5, 'Total:', 'T', 0, 'R');
 $pdf->Cell(24, 5, '$' . number_format($_POST['cuentagas2'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
 $pdf->ln(20);
-for ($x = 0; $x < count($_POST['ppto']); $x++) {
+for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
     $pdf->setFont('helvetica', 'B', 6);
     $pdf->ln(4);
     $v = $pdf->gety();

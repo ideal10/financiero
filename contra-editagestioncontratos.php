@@ -719,12 +719,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
 				</svg>
 			</button>
-			<button type="button" id="impre" disabled class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-				<span>Exportar PDF</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-					<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='contra-buscagestioncontratos.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Atrás</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -1000,16 +994,16 @@ date_default_timezone_set("America/Bogota");
 								$_POST['concepto'] = strtoupper($row[2]);
 								$_POST['obcontra'] = strtoupper($row[2]);
 								$codsolicita = explode("-", $row[3]);
-								$xx = count($_POST['sdocumento']);
+								$xx = count((array) $_POST['sdocumento']);
 								for ($posi = 0; $posi < $xx; $posi++) {
 									unset($_POST['sdocumento'][0]);
 									unset($_POST['snombre'][0]);
 									unset($_POST['sidependencian'][0]);
 									unset($_POST['sndependencia'][0]);
-									$_POST['sdocumento'] = array_values($_POST['sdocumento']);
-									$_POST['snombre'] = array_values($_POST['snombre']);
-									$_POST['sidependencian'] = array_values($_POST['sidependencian']);
-									$_POST['sndependencia'] = array_values($_POST['sndependencia']);
+									$_POST['sdocumento'] = is_array($_POST['sdocumento']) ? array_values($_POST['sdocumento']) : null;
+									$_POST['snombre'] = is_array($_POST['snombre']) ? array_values($_POST['snombre']) : null;
+									$_POST['sidependencian'] = is_array($_POST['sidependencian']) ? array_values($_POST['sidependencian']) : null;
+									$_POST['sndependencia'] = is_array($_POST['sndependencia']) ? array_values($_POST['sndependencia']) : null;
 								}
 								foreach ($codsolicita as &$valor) {
 									$nresul = buscatercerod($valor);
@@ -1044,7 +1038,7 @@ date_default_timezone_set("America/Bogota");
 								$cuentagas = 0;
 								$cuentaing = 0;
 								$diferencia = 0;
-								$t = count($_POST['dcuentas']);
+								$t = count((array) $_POST['dcuentas']);
 								for ($x = 0; $x < $t; $x++) {
 									unset($_POST['dcuentas'][$x]);
 									unset($_POST['dtgastos'][$x]);
@@ -1059,18 +1053,18 @@ date_default_timezone_set("America/Bogota");
 									unset($_POST['dcodproyec'][$x]);
 									unset($_POST['dnomproyec'][$x]);
 								}
-								$_POST['dtgastos'] = array_values($_POST['dtgastos']);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-								$_POST['dmetas'] = array_values($_POST['dmetas']);
-								$_POST['dnmetas'] = array_values($_POST['dnmetas']);
-								$_POST['dconproyec'] = array_values($_POST['dconproyec']);
-								$_POST['dcodproyec'] = array_values($_POST['dcodproyec']);
-								$_POST['dnomproyec'] = array_values($_POST['dnomproyec']);
+								$_POST['dtgastos'] = is_array($_POST['dtgastos']) ? array_values($_POST['dtgastos']) : null;
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['dtipogastos'] = is_array($_POST['dtipogastos']) ? array_values($_POST['dtipogastos']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+								$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+								$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
+								$_POST['dconproyec'] = is_array($_POST['dconproyec']) ? array_values($_POST['dconproyec']) : null;
+								$_POST['dcodproyec'] = is_array($_POST['dcodproyec']) ? array_values($_POST['dcodproyec']) : null;
+								$_POST['dnomproyec'] = is_array($_POST['dnomproyec']) ? array_values($_POST['dnomproyec']) : null;
 								$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='" . $_POST['solcompra'] . "'";
 								$res3 = mysql_query($sqlr3, $linkbd);
 								$contador1 = 0;
@@ -1295,7 +1289,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['sdocumento']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
                                             <tr class='$iter'>
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "' type='text' readonly style='width:100%'></td>
@@ -1612,7 +1606,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST['namearc']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['namearc']); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										 <tr class='$fila'>
@@ -1979,7 +1973,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['namearc2']); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										<tr class='$fila'>
@@ -2110,7 +2104,7 @@ date_default_timezone_set("America/Bogota");
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='1'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST['namearc']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['namearc']); $xy++) {
 							if ($_POST['obliga'][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}
@@ -2213,7 +2207,7 @@ date_default_timezone_set("America/Bogota");
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='2'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['namearc2']); $xy++) {
 							if ($_POST['obliga2'][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}

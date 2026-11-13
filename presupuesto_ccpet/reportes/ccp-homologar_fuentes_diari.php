@@ -90,7 +90,7 @@
         $sqlrVaciar = "TRUNCATE TABLE ccpet_homologarfuentesdiari";
         mysqli_query($linkbd, $sqlrVaciar);
 
-        $tam = count($_POST["fuentesdiari"]);
+        $tam = count((array) $_POST["fuentesdiari"]);
 
         for($x = 0; $x < $tam; $x++){
 

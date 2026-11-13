@@ -1588,7 +1588,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['saldopaa1'] = $totalplan - $totalcer;
 				$_POST['nadquisicion'] = $nresul[1];
 				$codunspsc = explode("-", $nresul[0]);
-				$t = count($_POST['dproductos1']);
+				$t = count((array) $_POST['dproductos1']);
 				for ($x = 0; $x < $t; $x++) {
 					unset($_POST['acepta'][$x]);
 					unset($_POST['dproductos1'][$x]);
@@ -1597,11 +1597,11 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dvaluni1'][$x]);
 					unset($_POST['dtipos1'][$x]);
 				}
-				$_POST['dproductos1'] = array_values($_POST['dproductos1']);
-				$_POST['dnproductos1'] = array_values($_POST['dnproductos1']);
-				$_POST['dcantidad1'] = array_values($_POST['dcantidad1']);
-				$_POST['dvaluni1'] = array_values($_POST['dvaluni1']);
-				$_POST['dtipos1'] = array_values($_POST['dtipos1']);
+				$_POST['dproductos1'] = is_array($_POST['dproductos1']) ? array_values($_POST['dproductos1']) : null;
+				$_POST['dnproductos1'] = is_array($_POST['dnproductos1']) ? array_values($_POST['dnproductos1']) : null;
+				$_POST['dcantidad1'] = is_array($_POST['dcantidad1']) ? array_values($_POST['dcantidad1']) : null;
+				$_POST['dvaluni1'] = is_array($_POST['dvaluni1']) ? array_values($_POST['dvaluni1']) : null;
+				$_POST['dtipos1'] = is_array($_POST['dtipos1']) ? array_values($_POST['dtipos1']) : null;
 				foreach ($codunspsc as &$valor) {
 					$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='$valor' ORDER BY codigo";
 					$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
@@ -1975,7 +1975,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['dvaluni2'][] = $valunspsc1[$conta];
 							$_POST['dvaluniv2'][] = $valunspsc1[$conta];
 							$_POST['dpaa'][] = $planunspsc1[$conta];
-							if (in_array($valor, $_POST['dproductos'])) {
+							if (is_array($_POST['dproductos']) ? in_array($valor, $_POST['dproductos']) : null) {
 								$_POST['dcantidadv'][] = $cantunspsc1[$conta];
 								$_POST['dcantidad'][] = $cantunspsc1[$conta];
 								$_POST['dvaluni'][] = $valunspsc1[$conta];
@@ -2004,7 +2004,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['sndependencia'][] = $nresul[1];
 				}
 				unset($valor);
-				$_POST['banderin3'] = count($_POST['snombre']);
+				$_POST['banderin3'] = count((array) $_POST['snombre']);
 
 				//unset($valor);
 				$canpro = explode("-", $row[10]);
@@ -2019,7 +2019,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dvaluniv'][] = $valor;
 				}
 				unset($valor);
-				$_POST['banderin2'] = count($_POST['dnproductos']);
+				$_POST['banderin2'] = count((array) $_POST['dnproductos']);
 				$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[codid]'";
 				$res3 = mysql_query($sqlr3, $linkbd);
 				$contador1 = 0;
@@ -2191,9 +2191,9 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dproductos'][$posi]);
 			unset($_POST['dnproductos'][$posi]);
 			unset($_POST['dtipos'][$posi]);
-			$_POST['dproductos'] = array_values($_POST['dproductos']);
-			$_POST['dnproductos'] = array_values($_POST['dnproductos']);
-			$_POST['dtipos'] = array_values($_POST['dtipos']);
+			$_POST['dproductos'] = is_array($_POST['dproductos']) ? array_values($_POST['dproductos']) : null;
+			$_POST['dnproductos'] = is_array($_POST['dnproductos']) ? array_values($_POST['dnproductos']) : null;
+			$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
 			echo "<script>document.form2.oculto.value='0'</script>";
 		}
 		//*****************************************************************
@@ -2222,10 +2222,10 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['snombre'][$posi]);
 			unset($_POST['sidependencia'][$posi]);
 			unset($_POST['sndependencia'][$posi]);
-			$_POST['sdocumento'] = array_values($_POST['sdocumento']);
-			$_POST['snombre'] = array_values($_POST['snombre']);
-			$_POST['sidependencia'] = array_values($_POST['sidependencia']);
-			$_POST['sndependencia'] = array_values($_POST['sndependencia']);
+			$_POST['sdocumento'] = is_array($_POST['sdocumento']) ? array_values($_POST['sdocumento']) : null;
+			$_POST['snombre'] = is_array($_POST['snombre']) ? array_values($_POST['snombre']) : null;
+			$_POST['sidependencia'] = is_array($_POST['sidependencia']) ? array_values($_POST['sidependencia']) : null;
+			$_POST['sndependencia'] = is_array($_POST['sndependencia']) ? array_values($_POST['sndependencia']) : null;
 			echo "<script>document.form2.oculto.value='0'</script>";
 		}
 		//*****************************************************************
@@ -2307,17 +2307,17 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dconproyec'][$posi]);
 			unset($_POST['dcodproyec'][$posi]);
 			unset($_POST['dnomproyec'][$posi]);
-			$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-			$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
-			$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-			$_POST['dgastos'] = array_values($_POST['dgastos']);
-			$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-			$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-			$_POST['dmetas'] = array_values($_POST['dmetas']);
-			$_POST['dnmetas'] = array_values($_POST['dnmetas']);
-			$_POST['dconproyec'] = array_values($_POST['dconproyec']);
-			$_POST['dcodproyec'] = array_values($_POST['dcodproyec']);
-			$_POST['dnomproyec'] = array_values($_POST['dnomproyec']);
+			$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+			$_POST['dtipogastos'] = is_array($_POST['dtipogastos']) ? array_values($_POST['dtipogastos']) : null;
+			$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+			$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+			$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+			$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+			$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+			$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
+			$_POST['dconproyec'] = is_array($_POST['dconproyec']) ? array_values($_POST['dconproyec']) : null;
+			$_POST['dcodproyec'] = is_array($_POST['dcodproyec']) ? array_values($_POST['dcodproyec']) : null;
+			$_POST['dnomproyec'] = is_array($_POST['dnomproyec']) ? array_values($_POST['dnomproyec']) : null;
 			$_POST['elimina'] = '';
 		}
 		//*****************************************************************
@@ -2412,10 +2412,10 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['agregadetprod'] == '1') {
 
-			for ($x = 0; $x < count($_POST['dproductos1']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dproductos1']); $x++) {
 
 				if (isset($_POST['acepta'][$x])) {
-					if (!in_array($_POST['dproductos1'][$x], $_POST['dproductos2'])) {
+					if (!(is_array($_POST['dproductos2']) ? in_array($_POST['dproductos1'][$x], $_POST['dproductos2']) : null)) {
 						$_POST['dpaa'][] = $_POST['codadquisicion'];
 						$_POST['dproductos2'][] = $_POST['dproductos1'][$x];
 						$_POST['dnproductos2'][] = $_POST['dnproductos1'][$x];
@@ -2597,7 +2597,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								?>
-								<div style="display:inline-block"><input type="button" name="pdfsol1" id="pdfsol1" value="PDF Solicitud" <?php if (!empty($_POST['descripciont']) && count($_POST['sdocumento']) > 0) {
+								<div style="display:inline-block"><input type="button" name="pdfsol1" id="pdfsol1" value="PDF Solicitud" <?php if (!empty($_POST['descripciont']) && count((array) $_POST['sdocumento']) > 0) {
 																																				echo "onClick='venvercdp.pdf()' ";
 																																			} ?>></div>
 								<input type="hidden" name="dependencia" id="dependencia" value="<?php echo $_POST['dependencia'] ?>">
@@ -2616,7 +2616,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['sdocumento']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
                                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -2629,7 +2629,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$iter2 = $aux;
 							}
 							$sumcer = 0;
-							for ($x = 0; $x < count($_POST['dproductos1']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dproductos1']); $x++) {
 								if (isset($_POST['acepta'][$x])) {
 
 									$sumcer += $_POST['dvaluni1'][$x];
@@ -2719,7 +2719,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								//	}
 								//}
 
-								for ($x = 0; $x < count($_POST['dproductos1']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dproductos1']); $x++) {
 									if (isset($_POST['acepta'][$x])) {
 										$check = "CHECKED";
 										$disabled = "";
@@ -2803,7 +2803,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
 							$sumtotal = 0;
-							for ($x = 0; $x < count($_POST['dproductos2']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dproductos2']); $x++) {
 								$sumtotal += $_POST['dvaluni2'][$x];
 								echo "
 									<script>
@@ -2833,7 +2833,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 								$iter = $iter2;
 								$iter2 = $aux;
 							}
-							$_POST['banderin5'] = count($_POST['dproductos2']);
+							$_POST['banderin5'] = count((array) $_POST['dproductos2']);
 							?>
 						</table>
 					</div>
@@ -2877,7 +2877,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 							$iter2 = 'saludo2';
 							$sumcant = 0;
 							$sumtotalc = 0;
-							for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dproductos']); $x++) {
 								echo "
 										<script>
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
@@ -3059,12 +3059,12 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								unset($_POST['dgastos'][$posi]);
 								unset($_POST['dcfuentes'][$posi]);
 								unset($_POST['dfuentes'][$posi]);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['dtipogastos'] = array_values($_POST['dtipogastos']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['dtipogastos'] = is_array($_POST['dtipogastos']) ? array_values($_POST['dtipogastos']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 								$_POST['elimina'] = '';
 							}
 							if ($_POST['agregadet2'] == '1') {
@@ -3105,7 +3105,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$sololeer = "";
 							}
 
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								echo "
                                 <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -3728,16 +3728,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						unset($_POST['rutarchivosest'][$posi]);
 						unset($_POST['descripest'][$posi]);
 						unset($_POST['patharchivosest'][$posi]);
-						$_POST['nomarchivosest'] = array_values($_POST['nomarchivosest']);
-						$_POST['rutarchivosest'] = array_values($_POST['rutarchivosest']);
-						$_POST['descripest'] = array_values($_POST['descripest']);
-						$_POST['patharchivosest'] = array_values($_POST['patharchivosest']);
+						$_POST['nomarchivosest'] = is_array($_POST['nomarchivosest']) ? array_values($_POST['nomarchivosest']) : null;
+						$_POST['rutarchivosest'] = is_array($_POST['rutarchivosest']) ? array_values($_POST['rutarchivosest']) : null;
+						$_POST['descripest'] = is_array($_POST['descripest']) ? array_values($_POST['descripest']) : null;
+						$_POST['patharchivosest'] = is_array($_POST['patharchivosest']) ? array_values($_POST['patharchivosest']) : null;
 						$_POST['eliminarest'] = '';
 					}
 					if ($_POST['agregadet6'] == '1') {
 						$ch = esta_en_array($_POST['rutarchivosest'], $_POST['rutarchivoest']);
 						if ($ch != '1') {
-							$_POST['nomarchivosest'][] = "Adjunto No. " . count($_POST['rutarchivosest']);
+							$_POST['nomarchivosest'][] = "Adjunto No. " . count((array) $_POST['rutarchivosest']);
 							$_POST['rutarchivosest'][] = $_POST['rutarchivoest'];
 							$_POST['descripest'][] = $_POST['descripcionest'];
 							$_POST['patharchivosest'][] = $_POST['patharchivoest'];
@@ -3754,7 +3754,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivosest']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivosest']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['rutarchivosest'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivosest[]' value='" . $_POST['nomarchivosest'][$x] . "'/>
@@ -3825,16 +3825,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						unset($_POST['rutarchivossec'][$posi]);
 						unset($_POST['descripsec'][$posi]);
 						unset($_POST['patharchivossec'][$posi]);
-						$_POST['nomarchivossec'] = array_values($_POST['nomarchivossec']);
-						$_POST['rutarchivossec'] = array_values($_POST['rutarchivossec']);
-						$_POST['descripsec'] = array_values($_POST['descripsec']);
-						$_POST['patharchivossec'] = array_values($_POST['patharchivossec']);
+						$_POST['nomarchivossec'] = is_array($_POST['nomarchivossec']) ? array_values($_POST['nomarchivossec']) : null;
+						$_POST['rutarchivossec'] = is_array($_POST['rutarchivossec']) ? array_values($_POST['rutarchivossec']) : null;
+						$_POST['descripsec'] = is_array($_POST['descripsec']) ? array_values($_POST['descripsec']) : null;
+						$_POST['patharchivossec'] = is_array($_POST['patharchivossec']) ? array_values($_POST['patharchivossec']) : null;
 						$_POST['eliminarsec'] = '';
 					}
 					if ($_POST['agregadet8'] == '1') {
 						$ch = esta_en_array($_POST['rutarchivossec'], $_POST['rutarchivosec']);
 						if ($ch != '1') {
-							$_POST['nomarchivossec'][] = "Adjunto No. " . count($_POST['rutarchivossec']);
+							$_POST['nomarchivossec'][] = "Adjunto No. " . count((array) $_POST['rutarchivossec']);
 							$_POST['rutarchivossec'][] = $_POST['rutarchivosec'];
 							$_POST['descripsec'][] = $_POST['descripcionsec'];
 							$_POST['patharchivossec'][] = $_POST['patharchivosec'];
@@ -3851,7 +3851,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivossec']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivossec']); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['rutarchivossec'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivossec[]' value='" . $_POST['nomarchivossec'][$x] . "'/>
@@ -3965,7 +3965,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$codproducto = "";
 						$valunitario = "";
 						$valtotalsol = 0;
-						for ($i = 0; $i < count($_POST['dproductos']); $i++) {
+						for ($i = 0; $i < count((array) $_POST['dproductos']); $i++) {
 							$codproducto .= $_POST['dproductos'][$i] . "-";
 							$valunitario .= $_POST['dvaluni'][$i] . "-";
 							$canunitario .= $_POST['dcantidad'][$i] . "-";
@@ -3974,7 +3974,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$codproducto = substr($codproducto, 0, -1);
 						$valunitario = substr($valunitario, 0, -1);
 						$canunitario = substr($canunitario, 0, -1);
-						if (count($_POST['dproductos']) > 0) {
+						if (count((array) $_POST['dproductos']) > 0) {
 							$sql = "UPDATE contrasoladquisiciones SET codproductos='$codproducto',numproductos='$canunitario',valunitariop='$valunitario',coddestcompra='$_POST[destcompra]' WHERE codsolicitud='$_POST[codid]'  ";
 							mysql_query($sql, $linkbd);
 						}
@@ -4059,11 +4059,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						mysql_query($sqlr, $linkbd);
 
 
-						for ($x = 0; $x < count($_POST['nomarchivosest']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['nomarchivosest']); $x++) {
 							$sqlr = "INSERT INTO contrasolicanexos (codsolicitud,tipo,ruta,descripcion,estado,vigencia) VALUES ('$_POST[codigot]','previo','" . $_POST['rutarchivosest'][$x] . "','" . $_POST['descripest'][$x] . "','S','$vigusu') ";
 							mysql_query($sqlr, $linkbd);
 						}
-						for ($x = 0; $x < count($_POST['nomarchivossec']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['nomarchivossec']); $x++) {
 							$sqlr = "INSERT INTO contrasolicanexos (codsolicitud,tipo,ruta,descripcion,estado,vigencia) VALUES ('$_POST[codigot]','sector','" . $_POST['rutarchivossec'][$x] . "','" . $_POST['descripsec'][$x] . "','S','$vigusu') ";
 							mysql_query($sqlr, $linkbd);
 						}
@@ -4137,7 +4137,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$canunitario = "";
 						$valunitario = "";
 						$planes = "";
-						for ($x = 0; $x < count($_POST['dproductos2']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dproductos2']); $x++) {
 							$campsol .= $_POST['dproductos2'][$x] . "-";
 							$canunitario .= $_POST['dcantidad2'][$x] . "-";
 							$valunitario .= $_POST['dvaluni2'][$x] . "-";
@@ -4171,7 +4171,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								for ($x = 0; $x < $_POST['contadorsol']; $x++) {
 
 									if (isset($_POST['aceptab'][$x]) && !empty($_POST['aceptab'][$x])) {
-										for ($y = 0; $y < count($_POST['niveles']); $y++) {
+										for ($y = 0; $y < count((array) $_POST['niveles']); $y++) {
 
 											$meta = $_POST["matmetas1$x"][$y];
 											$codmeta = $_POST['codmetas'][$y];

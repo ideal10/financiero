@@ -765,7 +765,7 @@ date_default_timezone_set("America/Bogota");
 				if (mysqli_query($linkbd, $sqlrg)) {
 					for ($xtipos = 0; $xtipos < count($vtiponum); $xtipos++) {
 						if ($vtiponum[$xtipos] == "01") {
-							for ($x = 0; $x < count($_POST['codigofun']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['codigofun']); $x++) {
 								$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
 								$sqlr = "INSERT INTO hum_prenomina_det (id_det, codigo, mes, vigencia, codigofun, cargofun, salarifun, documefun, nombrefun, doceps, docarl, docafp, docfdc, ccfun, perliq, diast, diasi, diasv, devengado, fondopensionestipo, pcesantias, tipo_mov, user, estado, psal, peps, ppen, parl, ppar, retiro) VALUES ('$consdet', '$consec', '" . $_POST['periodo'] . "', '" . $_POST['vigencia'] . "', '" . $_POST['codigofun'][$x] . "', '" . $_POST['cargofun'][$x] . "', '" . $_POST['salarifun'][$x] . "', '" . $_POST['documefun'][$x] . "', '" . $_POST['nombrefun'][$x] . "', '" . $_POST['doceps'][$x] . "', '" . $_POST['docarl'][$x] . "', '" . $_POST['docafp'][$x] . "', '" . $_POST['docfdc'][$x] . "', '" . $_POST['ccfun'][$x] . "', '" . $_POST['perliq'][$x] . "', '" . $_POST['diast'][$x] . "', '" . $_POST['diasi'][$x] . "', '" . $_POST['diasv'][$x] . "', '" . $_POST['devengado'][$x] . "', '" . $_POST['fondopensionestipo'][$x] . "', '" . $_POST['pcesantias'][$x] . "', '201','" . $_SESSION["nickusu"] . "','S','" . $_POST['psal01'][$x] . "', '" . $_POST['peps01'][$x] . "', '" . $_POST['ppen01'][$x] . "', '" . $_POST['parl01'][$x] . "', '" . $_POST['ppar01'][$x] . "', '" . $_POST['retiro01'][$x] . "')";
 								if (!mysqli_query($linkbd, $sqlr)) {

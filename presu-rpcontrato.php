@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	if (isset($_POST['numerocdp'])) {
 		if (!empty($_POST['numerocdp'])) {
@@ -422,7 +422,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['cuentagas'] = 0;
 				$_POST['cuentagas2'] = 0;
 				$_POST['letras'] = '';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/'>
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 					if ($numerorecaudos == 0) {
 						$nr = "1";
 						$totalrp = 0;
-						$totalrp = array_sum($_POST['dgastos']);
+						$totalrp = is_array($_POST['dgastos']) ? array_sum($_POST['dgastos']) : null;
 						$_POST['valorrp'] = 0 + $totalrp;
 						//************** modificacion del presupuesto **************
 						$sqlr = "insert into pptorp (vigencia,consvigencia,fecha,idcdp,estado,tercero,valor,saldo,contrato,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','$fechaf','$_POST[numerocdp]','S','$_POST[tercero]','$_POST[valorrp]','$_POST[valorrp]','$_POST[ncontrato]','201')";
@@ -498,7 +498,7 @@ date_default_timezone_set("America/Bogota");
 							mysql_query($sqlr, $linkbd);
 							$sqlr = "update pptocdp set estado='C' where vigencia=" . $vigusu . " and consvigencia=$_POST[numerocdp] and tipo_mov='201' ";
 							mysql_query($sqlr, $linkbd);
-							for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dgastos']); $x++) {
 								$sqlr = "update pptocuentaspptoinicial set saldoscdprp=saldoscdprp-" . $_POST['dgastos'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and (pptocuentaspptoinicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "insert into pptorp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dcfuentes'][$x] . "'," . $_POST['dgastos'][$x] . ",'S'," . $_POST['dgastos'][$x] . ",0,'201')";

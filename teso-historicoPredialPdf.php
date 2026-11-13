@@ -402,6 +402,6 @@
         $pdf->cell(30,4,'Total liquidado','LRTB',0,'L',1);
         $pdf->cell(30,4,'Estado','LRTB',0,'L',1);*/
 
-        $pdf->Output('formulario_inscripcion_'.CABECERA['consecutivo'].'.pdf', 'I');
+        $pdf->Output('formulario_inscripcion_'.(defined('CABECERA') ? constant('CABECERA')['consecutivo'] : '').'.pdf', 'I');
     }
 ?>

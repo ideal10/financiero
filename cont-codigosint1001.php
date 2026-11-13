@@ -264,9 +264,9 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dcodigo'][$posi]);
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dconceptos'][$posi]);
-					$_POST['dcodigo'] = array_values($_POST['dcodigo']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dconceptos'] = array_values($_POST['dconceptos']);
+					$_POST['dcodigo'] = is_array($_POST['dcodigo']) ? array_values($_POST['dcodigo']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dconceptos'] = is_array($_POST['dconceptos']) ? array_values($_POST['dconceptos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dcodigo'][] = $_POST['cuentap'];
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count((array) $_POST['dcodigo']);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables, No se pudo ejecutar la petici�n');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcodigo']); $x++) {
 						$niddet = selconsecutivo('contcodigosinternos1001_det', 'iddet');
 						$sqlr = "INSERT INTO contcodigosinternos1001_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','S')";
 						if (!mysql_query($sqlr, $linkbd)) {
@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 						}
 					} //***** fin del for	
-					if (count($_POST['dcodigo']) == 0) {
+					if (count((array) $_POST['dcodigo']) == 0) {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 					}
 				}

@@ -111,7 +111,7 @@ date_default_timezone_set("America/Bogota");
 			<form name="form2" method="post" action="presu-cuentaspasivaadd.php">
 				<?php
 				$link = conectar_bd();
-				$vigencia = date(Y);
+				$vigencia = date('Y');
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				//**** busca cuenta
 				if ($_POST['bc'] == '1') {

@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends locales \
     && localedef -i es_ES -f UTF-8 es_ES \
     && rm -rf /var/lib/apt/lists/*
 
-RUN install-php-extensions zip gd intl mysqli pdo_mysql xdebug-3.5.3
+RUN install-php-extensions calendar zip gd intl mysqli pdo_mysql xdebug-3.5.3
 
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 

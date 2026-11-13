@@ -348,12 +348,12 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['avalor'][$posi]);
 					unset($_POST['acuenta'][$posi]);
 					unset($_POST['acuentaCaja'][$posi]);
-					$_POST['atercero'] = array_values($_POST['atercero']);
-					$_POST['adetalle'] = array_values($_POST['adetalle']);
-					$_POST['acc'] = array_values($_POST['acc']);
-					$_POST['avalor'] = array_values($_POST['avalor']);
-					$_POST['acuenta'] = array_values($_POST['acuenta']);
-					$_POST['acuentaCaja'] = array_values($_POST['acuentaCaja']);
+					$_POST['atercero'] = is_array($_POST['atercero']) ? array_values($_POST['atercero']) : null;
+					$_POST['adetalle'] = is_array($_POST['adetalle']) ? array_values($_POST['adetalle']) : null;
+					$_POST['acc'] = is_array($_POST['acc']) ? array_values($_POST['acc']) : null;
+					$_POST['avalor'] = is_array($_POST['avalor']) ? array_values($_POST['avalor']) : null;
+					$_POST['acuenta'] = is_array($_POST['acuenta']) ? array_values($_POST['acuenta']) : null;
+					$_POST['acuentaCaja'] = is_array($_POST['acuentaCaja']) ? array_values($_POST['acuentaCaja']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['atercero'][] = $_POST['tercero'];

@@ -76,7 +76,7 @@
 	
 	$i=3;
 
-    for($xx=0; $xx<count($_POST['dcuentas']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['dcuentas']); $xx++)
     {
         $total = 0;
         $porcentaje = 0;

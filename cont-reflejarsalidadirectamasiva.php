@@ -102,12 +102,6 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="document.form2.submit();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -176,14 +170,14 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			unset($_POST['cc']);
 			unset($_POST['conceptoscc']);
 
-			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
-			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
-			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
-			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
-			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
-			$_POST['fechacc'] = array_values($_POST['fechacc']);
-			$_POST['cc'] = array_values($_POST['cc']);
-			$_POST['conceptoscc'] = array_values($_POST['conceptoscc']);
+			$_POST['recaudocc'] = is_array($_POST['recaudocc']) ? array_values($_POST['recaudocc']) : null;
+			$_POST['conceptocc'] = is_array($_POST['conceptocc']) ? array_values($_POST['conceptocc']) : null;
+			$_POST['valtotaltescc'] = is_array($_POST['valtotaltescc']) ? array_values($_POST['valtotaltescc']) : null;
+			$_POST['valtotalcontcc'] = is_array($_POST['valtotalcontcc']) ? array_values($_POST['valtotalcontcc']) : null;
+			$_POST['diferenciacc'] = is_array($_POST['diferenciacc']) ? array_values($_POST['diferenciacc']) : null;
+			$_POST['fechacc'] = is_array($_POST['fechacc']) ? array_values($_POST['fechacc']) : null;
+			$_POST['cc'] = is_array($_POST['cc']) ? array_values($_POST['cc']) : null;
+			$_POST['conceptoscc'] = is_array($_POST['conceptoscc']) ? array_values($_POST['conceptoscc']) : null;
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -246,7 +240,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 		<table class='inicio' align='center' id='valores' >
 		<tbody>";
-		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='6'>.:Resultados: " . count((array) $_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 					<td ></td>
 					<td colspan='2'></td>
@@ -263,7 +257,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					<td id='col6'>Diferencia</td>
 				</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count((array) $_POST['recaudocc']); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -300,7 +294,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$tercero = explode('-', $tercero[0]['nit']);
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-			for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
+			for ($n = 0; $n < count((array) $_POST['recaudocc']); $n++) {
 				//Eliminar cabecera
 				$sql = "delete from comprobante_cab where numerotipo='" . $_POST['recaudocc'][$n] . "' AND tipo_comp='65' ";
 				if (mysql_query($sql, $linkbd)) {
@@ -332,7 +326,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 							$_POST['valtotald'][] = $row[4];
 						}
 
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 							echo "<input type='hidden' name='codinard[]' value='" . $_POST['codinard'][$x] . "'>";
 							echo "<input type='hidden' name='cantidadd[]' value='" . $_POST['cantidadd'][$x] . "'>";
 							echo "<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'>";
@@ -344,7 +338,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 						}
 
 						$valtotall = 0;
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 							if ($_POST['ccd'][$x] == '') {
 								$_POST['ccd'][$x] = '01';
 							}

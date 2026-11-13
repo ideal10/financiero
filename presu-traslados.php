@@ -649,10 +649,10 @@ date_default_timezone_set("America/Bogota");
 					} else {
 					}
 
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dcontras'] = array_values($_POST['dcontras']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dcontras'] = is_array($_POST['dcontras']) ? array_values($_POST['dcontras']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
 					$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
 					foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
 						$worksheetTitle     = $worksheet->getTitle();
@@ -703,10 +703,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dcontras'][$posi]);
 					unset($_POST['dcreditos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dcontras'] = array_values($_POST['dcontras']);
-					$_POST['dcreditos'] = array_values($_POST['dcreditos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dcontras'] = is_array($_POST['dcontras']) ? array_values($_POST['dcontras']) : null;
+					$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$cuentagas = 0;
@@ -738,7 +738,7 @@ date_default_timezone_set("America/Bogota");
 				$estilo = "";
 				$cont = 0;
 				$_POST['restric'] = "0";
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$saldo = generaSaldo($_POST['dcuentas'][$x], $vigusu, $vigusu);
 					if ($_POST['dcontras'][$x] > $saldo) {
 						$estilo = "background-color:yellow !important";
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>document.form2.fecha.focus();</script>";
 				//finalizacion y actualizacion de las cuentas pptales			  
 
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					if ($_POST['dcreditos'][$x] <= 0) {
 						$valores = $_POST['dcontras'][$x];
 					} else {
@@ -833,7 +833,7 @@ date_default_timezone_set("America/Bogota");
 			///***********insercion de las cuentas al traslado
 			$sqlr = "delete from pptotraslados where id_acuerdo='" . $_POST['acuerdo'] . "' and vigencia='$_POST[vigencia]'";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				// echo"<br>rubro: ".$_POST[dcontras][$x]."cred: ".$_POST[dcreditos][$x]." Contra: ".$_POST[dcontras][$x];
 				if ($_POST['dcontras'][$x] > 0) {
 					$valores = $_POST['dcontras'][$x];

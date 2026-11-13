@@ -68,7 +68,7 @@
         ->setCellValue('J2', 'Estado de recaudo');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['codigoRecaudo']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codigoRecaudo']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codigoRecaudo'][$ii], DataType :: TYPE_STRING)

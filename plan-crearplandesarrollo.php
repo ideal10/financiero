@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 					if ((strcmp($_POST['nomtipo'], 'INDICADORES') == 0)) {
 						$sqld = "delete from planmetasindicadores where codigo='$rwe[7]'";
 						mysql_query($sqld, $linkbd);
-						$tam = count($_POST['vigenciasm']);
+						$tam = count((array) $_POST['vigenciasm']);
 						//MEDIBLES
 						for ($x = 0; $x < $tam; $x++) {
 							$maxid = selconsecutivo('planmetasindicadores', 'id');

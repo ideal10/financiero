@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' AND estado = 'S' ";
                     $resUsoDeSuelo = mysqli_query($linkbd, $sqlUsoDeSuelo);
-                    $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
+                    $rowUsoDeSuelo = $resUsoDeSuelo ? mysqli_fetch_row($resUsoDeSuelo) : null;
 
                     if ($pos) {
                         $_POST['oculto2'] = $row['id'];

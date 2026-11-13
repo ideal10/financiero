@@ -507,10 +507,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion1'][$posi]);
 			unset($_POST['lestado1'][$posi]);
 			unset($_POST['lswitch1'][$posi]);
-			$_POST['lnombre1'] = array_values($_POST['lnombre1']);
-			$_POST['ldescripcion1'] = array_values($_POST['ldescripcion1']);
-			$_POST['lestado1'] = array_values($_POST['lestado1']);
-			$_POST['lswitch1'] = array_values($_POST['lswitch1']);
+			$_POST['lnombre1'] = is_array($_POST['lnombre1']) ? array_values($_POST['lnombre1']) : null;
+			$_POST['ldescripcion1'] = is_array($_POST['ldescripcion1']) ? array_values($_POST['ldescripcion1']) : null;
+			$_POST['lestado1'] = is_array($_POST['lestado1']) ? array_values($_POST['lestado1']) : null;
+			$_POST['lswitch1'] = is_array($_POST['lswitch1']) ? array_values($_POST['lswitch1']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal2'] != '') {
@@ -519,10 +519,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion2'][$posi]);
 			unset($_POST['lestado2'][$posi]);
 			unset($_POST['lswitch2'][$posi]);
-			$_POST['lnombre2'] = array_values($_POST['lnombre2']);
-			$_POST['ldescripcion2'] = array_values($_POST['ldescripcion2']);
-			$_POST['lestado2'] = array_values($_POST['lestado2']);
-			$_POST['lswitch2'] = array_values($_POST['lswitch2']);
+			$_POST['lnombre2'] = is_array($_POST['lnombre2']) ? array_values($_POST['lnombre2']) : null;
+			$_POST['ldescripcion2'] = is_array($_POST['ldescripcion2']) ? array_values($_POST['ldescripcion2']) : null;
+			$_POST['lestado2'] = is_array($_POST['lestado2']) ? array_values($_POST['lestado2']) : null;
+			$_POST['lswitch2'] = is_array($_POST['lswitch2']) ? array_values($_POST['lswitch2']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal3'] != '') {
@@ -531,10 +531,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion3'][$posi]);
 			unset($_POST['lestado3'][$posi]);
 			unset($_POST['lswitch3'][$posi]);
-			$_POST['lnombre3'] = array_values($_POST['lnombre3']);
-			$_POST['ldescripcion3'] = array_values($_POST['ldescripcion3']);
-			$_POST['lestado3'] = array_values($_POST['lestado3']);
-			$_POST['lswitch3'] = array_values($_POST['lswitch3']);
+			$_POST['lnombre3'] = is_array($_POST['lnombre3']) ? array_values($_POST['lnombre3']) : null;
+			$_POST['ldescripcion3'] = is_array($_POST['ldescripcion3']) ? array_values($_POST['ldescripcion3']) : null;
+			$_POST['lestado3'] = is_array($_POST['lestado3']) ? array_values($_POST['lestado3']) : null;
+			$_POST['lswitch3'] = is_array($_POST['lswitch3']) ? array_values($_POST['lswitch3']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal4'] != '') {
@@ -543,10 +543,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion4'][$posi]);
 			unset($_POST['lestado4'][$posi]);
 			unset($_POST['lswitch4'][$posi]);
-			$_POST['lnombre4'] = array_values($_POST['lnombre4']);
-			$_POST['ldescripcion4'] = array_values($_POST['ldescripcion4']);
-			$_POST['lestado4'] = array_values($_POST['lestado4']);
-			$_POST['lswitch4'] = array_values($_POST['lswitch4']);
+			$_POST['lnombre4'] = is_array($_POST['lnombre4']) ? array_values($_POST['lnombre4']) : null;
+			$_POST['ldescripcion4'] = is_array($_POST['ldescripcion4']) ? array_values($_POST['ldescripcion4']) : null;
+			$_POST['lestado4'] = is_array($_POST['lestado4']) ? array_values($_POST['lestado4']) : null;
+			$_POST['lswitch4'] = is_array($_POST['lswitch4']) ? array_values($_POST['lswitch4']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal5'] != '') {
@@ -555,10 +555,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion5'][$posi]);
 			unset($_POST['lestado5'][$posi]);
 			unset($_POST['lswitch5'][$posi]);
-			$_POST['lnombre5'] = array_values($_POST['lnombre5']);
-			$_POST['ldescripcion5'] = array_values($_POST['ldescripcion5']);
-			$_POST['lestado5'] = array_values($_POST['lestado5']);
-			$_POST['lswitch5'] = array_values($_POST['lswitch5']);
+			$_POST['lnombre5'] = is_array($_POST['lnombre5']) ? array_values($_POST['lnombre5']) : null;
+			$_POST['ldescripcion5'] = is_array($_POST['ldescripcion5']) ? array_values($_POST['ldescripcion5']) : null;
+			$_POST['lestado5'] = is_array($_POST['lestado5']) ? array_values($_POST['lestado5']) : null;
+			$_POST['lswitch5'] = is_array($_POST['lswitch5']) ? array_values($_POST['lswitch5']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['eliminal6'] != '') {
@@ -567,10 +567,10 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			unset($_POST['ldescripcion6'][$posi]);
 			unset($_POST['lestado6'][$posi]);
 			unset($_POST['lswitch6'][$posi]);
-			$_POST['lnombre6'] = array_values($_POST['lnombre6']);
-			$_POST['ldescripcion6'] = array_values($_POST['ldescripcion6']);
-			$_POST['lestado6'] = array_values($_POST['lestado6']);
-			$_POST['lswitch6'] = array_values($_POST['lswitch6']);
+			$_POST['lnombre6'] = is_array($_POST['lnombre6']) ? array_values($_POST['lnombre6']) : null;
+			$_POST['ldescripcion6'] = is_array($_POST['ldescripcion6']) ? array_values($_POST['ldescripcion6']) : null;
+			$_POST['lestado6'] = is_array($_POST['lestado6']) ? array_values($_POST['lestado6']) : null;
+			$_POST['lswitch6'] = is_array($_POST['lswitch6']) ? array_values($_POST['lswitch6']) : null;
 		}
 		//*****************************************************************
 
@@ -685,91 +685,91 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 1:
 					$_POST['nombre1'] = "";
 					$_POST['descripcion1'] = "";
-					$xx = count($_POST['lnombre1']);
+					$xx = count((array) $_POST['lnombre1']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre1'][0]);
 						unset($_POST['ldescripcion1'][0]);
 						unset($_POST['lestado1'][0]);
 						unset($_POST['lswitch1'][0]);
-						$_POST['lnombre1'] = array_values($_POST['lnombre1']);
-						$_POST['ldescripcion1'] = array_values($_POST['ldescripcion1']);
-						$_POST['lestado1'] = array_values($_POST['lestado1']);
-						$_POST['lswitch1'] = array_values($_POST['lswitch1']);
+						$_POST['lnombre1'] = is_array($_POST['lnombre1']) ? array_values($_POST['lnombre1']) : null;
+						$_POST['ldescripcion1'] = is_array($_POST['ldescripcion1']) ? array_values($_POST['ldescripcion1']) : null;
+						$_POST['lestado1'] = is_array($_POST['lestado1']) ? array_values($_POST['lestado1']) : null;
+						$_POST['lswitch1'] = is_array($_POST['lswitch1']) ? array_values($_POST['lswitch1']) : null;
 					}
 					break;
 				case 2:
 					$_POST['nombre2'] = "";
 					$_POST['descripcion2'] = "";
-					$xx = count($_POST['lnombre2']);
+					$xx = count((array) $_POST['lnombre2']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre2'][0]);
 						unset($_POST['ldescripcion2'][0]);
 						unset($_POST['lestado2'][0]);
 						unset($_POST['lswitch2'][0]);
-						$_POST['lnombre2'] = array_values($_POST['lnombre2']);
-						$_POST['ldescripcion2'] = array_values($_POST['ldescripcion2']);
-						$_POST['lestado2'] = array_values($_POST['lestado2']);
-						$_POST['lswitch2'] = array_values($_POST['lswitch2']);
+						$_POST['lnombre2'] = is_array($_POST['lnombre2']) ? array_values($_POST['lnombre2']) : null;
+						$_POST['ldescripcion2'] = is_array($_POST['ldescripcion2']) ? array_values($_POST['ldescripcion2']) : null;
+						$_POST['lestado2'] = is_array($_POST['lestado2']) ? array_values($_POST['lestado2']) : null;
+						$_POST['lswitch2'] = is_array($_POST['lswitch2']) ? array_values($_POST['lswitch2']) : null;
 					}
 					break;
 				case 3:
 					$_POST['nombre3'] = "";
 					$_POST['descripcion3'] = "";
-					$xx = count($_POST['lnombre3']);
+					$xx = count((array) $_POST['lnombre3']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre3'][0]);
 						unset($_POST['ldescripcion3'][0]);
 						unset($_POST['lestado3'][0]);
 						unset($_POST['lswitch3'][0]);
-						$_POST['lnombre3'] = array_values($_POST['lnombre3']);
-						$_POST['ldescripcion3'] = array_values($_POST['ldescripcion3']);
-						$_POST['lestado3'] = array_values($_POST['lestado3']);
-						$_POST['lswitch3'] = array_values($_POST['lswitch3']);
+						$_POST['lnombre3'] = is_array($_POST['lnombre3']) ? array_values($_POST['lnombre3']) : null;
+						$_POST['ldescripcion3'] = is_array($_POST['ldescripcion3']) ? array_values($_POST['ldescripcion3']) : null;
+						$_POST['lestado3'] = is_array($_POST['lestado3']) ? array_values($_POST['lestado3']) : null;
+						$_POST['lswitch3'] = is_array($_POST['lswitch3']) ? array_values($_POST['lswitch3']) : null;
 					}
 					break;
 				case 4:
 					$_POST['nombre4'] = "";
 					$_POST['descripcion4'] = "";
-					$xx = count($_POST['lnombre4']);
+					$xx = count((array) $_POST['lnombre4']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre4'][0]);
 						unset($_POST['ldescripcion4'][0]);
 						unset($_POST['lestado4'][0]);
 						unset($_POST['lswitch4'][0]);
-						$_POST['lnombre4'] = array_values($_POST['lnombre4']);
-						$_POST['ldescripcion4'] = array_values($_POST['ldescripcion4']);
-						$_POST['lestado4'] = array_values($_POST['lestado4']);
-						$_POST['lswitch4'] = array_values($_POST['lswitch4']);
+						$_POST['lnombre4'] = is_array($_POST['lnombre4']) ? array_values($_POST['lnombre4']) : null;
+						$_POST['ldescripcion4'] = is_array($_POST['ldescripcion4']) ? array_values($_POST['ldescripcion4']) : null;
+						$_POST['lestado4'] = is_array($_POST['lestado4']) ? array_values($_POST['lestado4']) : null;
+						$_POST['lswitch4'] = is_array($_POST['lswitch4']) ? array_values($_POST['lswitch4']) : null;
 					}
 					break;
 				case 5:
 					$_POST['nombre5'] = "";
 					$_POST['descripcion5'] = "";
-					$xx = count($_POST['lnombre5']);
+					$xx = count((array) $_POST['lnombre5']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre5'][0]);
 						unset($_POST['ldescripcion5'][0]);
 						unset($_POST['lestado5'][0]);
 						unset($_POST['lswitch5'][0]);
-						$_POST['lnombre5'] = array_values($_POST['lnombre5']);
-						$_POST['ldescripcion5'] = array_values($_POST['ldescripcion5']);
-						$_POST['lestado5'] = array_values($_POST['lestado5']);
-						$_POST['lswitch5'] = array_values($_POST['lswitch5']);
+						$_POST['lnombre5'] = is_array($_POST['lnombre5']) ? array_values($_POST['lnombre5']) : null;
+						$_POST['ldescripcion5'] = is_array($_POST['ldescripcion5']) ? array_values($_POST['ldescripcion5']) : null;
+						$_POST['lestado5'] = is_array($_POST['lestado5']) ? array_values($_POST['lestado5']) : null;
+						$_POST['lswitch5'] = is_array($_POST['lswitch5']) ? array_values($_POST['lswitch5']) : null;
 					}
 					break;
 				case 6:
 					$_POST['nombre6'] = "";
 					$_POST['descripcion6'] = "";
-					$xx = count($_POST['lnombre6']);
+					$xx = count((array) $_POST['lnombre6']);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre6'][0]);
 						unset($_POST['ldescripcion6'][0]);
 						unset($_POST['lestado6'][0]);
 						unset($_POST['lswitch6'][0]);
-						$_POST['lnombre6'] = array_values($_POST['lnombre6']);
-						$_POST['ldescripcion6'] = array_values($_POST['ldescripcion6']);
-						$_POST['lestado6'] = array_values($_POST['lestado6']);
-						$_POST['lswitch6'] = array_values($_POST['lswitch6']);
+						$_POST['lnombre6'] = is_array($_POST['lnombre6']) ? array_values($_POST['lnombre6']) : null;
+						$_POST['ldescripcion6'] = is_array($_POST['ldescripcion6']) ? array_values($_POST['ldescripcion6']) : null;
+						$_POST['lestado6'] = is_array($_POST['lestado6']) ? array_values($_POST['lestado6']) : null;
+						$_POST['lswitch6'] = is_array($_POST['lswitch6']) ? array_values($_POST['lswitch6']) : null;
 					}
 					break;
 			}
@@ -817,7 +817,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre1']);
+							$tam = count((array) $_POST['lnombre1']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado1'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -879,7 +879,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre6']);
+							$tam = count((array) $_POST['lnombre6']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado6'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -941,7 +941,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre2']);
+							$tam = count((array) $_POST['lnombre2']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado2'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1003,7 +1003,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre3']);
+							$tam = count((array) $_POST['lnombre3']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado3'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1065,7 +1065,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre4']);
+							$tam = count((array) $_POST['lnombre4']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado4'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1127,7 +1127,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre5']);
+							$tam = count((array) $_POST['lnombre5']);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado5'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1161,7 +1161,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$linkbd = conectar_bd();;
 			switch ($_POST['tabgroup1']) {
 				case 1: //************************************************
-					$xconta = count($_POST['lnombre1']);
+					$xconta = count((array) $_POST['lnombre1']);
 					$conmensaje = "Se Guardo con Exito Las Normativas del Marco Legal";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1170,7 +1170,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 2: //************************************************
-					$xconta = count($_POST['lnombre2']);
+					$xconta = count((array) $_POST['lnombre2']);
 					$conmensaje = "Se Guardo con Exito Los Cargos para El Comit� Coordinador CI";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1179,7 +1179,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 3: //************************************************
-					$xconta = count($_POST['lnombre3']);
+					$xconta = count((array) $_POST['lnombre3']);
 					$conmensaje = "Se Guardo con Exito Los Cargos para la Alta Direcci�n";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1188,7 +1188,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 4: //************************************************
-					$xconta = count($_POST['lnombre4']);
+					$xconta = count((array) $_POST['lnombre4']);
 					$conmensaje = "Se Guardo con Exito Los Cargos para el Equipo Meci";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1197,7 +1197,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 5: //************************************************
-					$xconta = count($_POST['lnombre5']);
+					$xconta = count((array) $_POST['lnombre5']);
 					$conmensaje = "Se Guardo con Exito Las Calses de Protocolos Eticos";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1206,7 +1206,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 6: //************************************************
-					$xconta = count($_POST['lnombre6']);
+					$xconta = count((array) $_POST['lnombre6']);
 					$conmensaje = "Se Guardo con Exito Las Categorías del Marco Legal";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');

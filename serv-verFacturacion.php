@@ -168,7 +168,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
             $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
             $resUsoDeSuelo = mysqli_query($linkbd, $sqlUsoDeSuelo);
-            $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
+            $rowUsoDeSuelo = $resUsoDeSuelo ? mysqli_fetch_row($resUsoDeSuelo) : null;
 
             //Validacion de estado de pago
             switch ($rowCorteDetalles[2]) {
@@ -585,7 +585,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 </tr>
 
                 <?php
-                for ($x = 0; $x < count($_POST['codigoServicio']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['codigoServicio']); $x++) {
                     echo "
                             <tr class='saludo1a'>
                                 <td class='' style='text-align:center;width:3%;'>" . $_POST['codigoServicio'][$x] . "</td>

@@ -132,7 +132,7 @@ $total=0;
 //$sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.unidad FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='$_POST[numero]' AND almginventario_det.tipomov='$_POST[tipomov]' AND almginventario_det.tiporeg='$_POST[entr]' ORDER BY almginventario_det.codart";
 $cant=0;
 $cont=1;
-for($x=0; $x<count($_POST['dplaca']); $x++)
+for($x=0; $x<count((array) $_POST['dplaca']); $x++)
 {
     $sql = "SELECT nombre, valor  FROM acticrearact_det WHERE placa='".$_POST['dplaca'][$x]."' AND codigo='$_POST[orden]'";
     $res=mysqli_query($linkbd,$sql);

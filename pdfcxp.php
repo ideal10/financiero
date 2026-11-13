@@ -261,7 +261,7 @@
 	$pdf->SetFont('helvetica','',6);
 	$cont=0;
 	$pdf->ln(6);
-	$tamArray = count($_POST['dcuentas']);
+	$tamArray = count((array) $_POST['dcuentas']);
 	for($x=0;$x<$tamArray;$x++){
 		if($_POST['dvalores'][$x]>0){
 			$vv=$pdf->gety();//echo $vv."<br>";
@@ -312,7 +312,7 @@
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
-	if(count($_POST['ddescuentos'])!= 0){
+	if(count((array) $_POST['ddescuentos'])!= 0){
 		$y=$pdf->GetY();
 		$pdf->SetY($y);
 
@@ -334,7 +334,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$cont=0;
 		$pdf->ln(1);
-		for($x=0;$x<count($_POST['ddescuentos']);$x++){
+		for($x=0;$x<count((array) $_POST['ddescuentos']);$x++){
 			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 			else {$pdf->SetFillColor(245,245,245);}
@@ -345,7 +345,7 @@
 			$con=$con+1;
 		}
 	}
-	if(count($_POST['dcuenta'])>0){
+	if(count((array) $_POST['dcuenta'])>0){
 		$pdf->ln(5);
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',10);
@@ -360,7 +360,7 @@
 		$pdf->SetFont('helvetica','I',10);
 		$con=0;
 		$ltrb = '';
-		for($i=0;$i<count($_POST['dcuenta']);$i++){
+		for($i=0;$i<count((array) $_POST['dcuenta']);$i++){
 			$gdcuenta[$_POST['dcuenta'][$i]][0]=$_POST['dcuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][1]=$_POST['ncuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][2]=$gdcuenta[$_POST['dcuenta'][$i]][2]+str_replace(',','',$_POST['rvalor'][$i]);
@@ -418,7 +418,7 @@
 			$_POST['firma'][] = $row[3] ?? '';
 		}
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count((array) $_POST['ppto']);$x++){
 		$pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180){

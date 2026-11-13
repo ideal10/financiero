@@ -15,6 +15,9 @@
 
         $sqlr = 'SELECT MAX(codigo) FROM conceptoscontables WHERE modulo=3 AND tipo=\'F8\' ORDER BY codigo DESC';
         $res = mysqli_query($linkbd, $sqlr);
+        if (! $res) {
+            throw new RuntimeException('No se pudo calcular el código del nuevo concepto contable.');
+        }
         $row = mysqli_fetch_row($res);
 
         $tipo = $_GET['tipogf'];
@@ -31,7 +34,7 @@
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        while ($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($conceptos, $row);
         }
@@ -40,7 +43,7 @@
 
         $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
         $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
-        while($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra))
+        while ($respDestinoCompra && ($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra)))
         {
             array_push($destinoCompras, $rowDestinoCompra);
         }
@@ -53,7 +56,7 @@
 
         $centroCostos = [];
 
-        while($rowS = mysqli_fetch_row($resS))
+        while ($resS && ($rowS = mysqli_fetch_row($resS)))
         {
             array_push($centroCostos, $rowS);
         }
@@ -74,7 +77,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -91,7 +94,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -113,13 +116,13 @@
 
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
-        while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
+        while ($resAlmacen && ($rowAlmacen = mysqli_fetch_assoc($resAlmacen))) {
 
             $sqlr = "SELECT cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado FROM cuentasnicsp WHERE estado = 'S' AND (cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') OR cuenta LIKE '$rowAlmacen[cuenta_final]%' ORDER BY cuenta ASC";
         
             $res = mysqli_query($linkbd, $sqlr);
             
-            while($row = mysqli_fetch_row($res))
+            while ($res && ($row = mysqli_fetch_row($res)))
             {
                 array_push($cuentas, $row);
             }
@@ -140,7 +143,7 @@
 
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
-        $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
+        $rowAlmacen = $resAlmacen ? mysqli_fetch_assoc($resAlmacen) : null;
 
         $keywordCuenta = $_POST['keywordCuenta'];
         echo $keywordCuenta;
@@ -152,7 +155,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = [];
-        while($row = mysqli_fetch_row($res))
+        while ($res && ($row = mysqli_fetch_row($res)))
         {
             array_push($cuentas, $row);
         }
@@ -168,7 +171,7 @@
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         $out['nombreCuenta'] = $row[0];
         $out['naturalezaCuenta'] = $row[1];
@@ -187,13 +190,13 @@
     
         $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE codigo = '$destinoCompra'";
         $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
-        $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
+        $rowAlmacen = $resAlmacen ? mysqli_fetch_assoc($resAlmacen) : null;
 
         $cuenta = $_GET["cuenta"];
 
         $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' AND cuenta = $cuenta AND naturaleza = 'DEBITO' ";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res ? mysqli_fetch_row($res) : null;
 
         $out['nombreCuenta'] = $row[0];
         $out['naturalezaCuenta'] = $row[1];
@@ -208,7 +211,7 @@
         if(mysqli_query($linkbd, $sqlr)){
             
             //Guarda Credito
-            for($x = 0; $x < count($_POST['detallesAgr']); $x++){
+            for($x = 0; $x < count((array) $_POST['detallesAgr']); $x++){
 
                 $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
@@ -229,7 +232,7 @@
             }
             
             //Guarda Debito
-            for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
+            for($x = 0; $x < count((array) $_POST['detallesAgr2']); $x++){
 
                 $conceptos_det2 = explode(",", $_POST['detallesAgr2'][$x]);
 

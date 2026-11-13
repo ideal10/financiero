@@ -192,7 +192,7 @@
 
     if($action == 'guardarDet'){
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';
@@ -216,7 +216,7 @@
         $sqlrD = "DELETE FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador";
         mysqli_query($linkbd, $sqlrD);
         
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';

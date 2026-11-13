@@ -356,12 +356,12 @@ titlepag();
 					$posi = $_POST['elimina'];
 					unset($_POST['unid'][$posi]);
 					unset($_POST['facd'][$posi]);
-					$_POST['unid'] = array_values($_POST['unid']);
-					$_POST['facd'] = array_values($_POST['facd']);
+					$_POST['unid'] = is_array($_POST['unid']) ? array_values($_POST['unid']) : null;
+					$_POST['facd'] = is_array($_POST['facd']) ? array_values($_POST['facd']) : null;
 				}
 
 				if ($_POST['agregadet'] == '1') {
-					if (!in_array($_POST['umedida'], $_POST['unid'])) {
+					if (!(is_array($_POST['unid']) ? in_array($_POST['umedida'], $_POST['unid']) : null)) {
 						$_POST['unid'][] = $_POST['umedida'];
 						$_POST['facd'][] = $_POST['factor'];
 					} else {
@@ -369,7 +369,7 @@ titlepag();
 					}
 					$_POST['agregadet'] = 0;
 				}
-				$cunid = count($_POST['unid']);
+				$cunid = count((array) $_POST['unid']);
 				for ($x = 0; $x < $cunid; $x++) {
 					if ($_POST['mararcori'] == $_POST['unid'][$x]) {
 						$marcador = 'checked';

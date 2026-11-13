@@ -95,11 +95,13 @@
 
         $sqlCab = "SELECT COALESCE(MAX(consecutivo),0) FROM almactoajusteent WHERE tipo_mov = '$tipoMov'";
         $resCab = mysqli_query($linkbd, $sqlCab);
-        $rowCab = mysqli_fetch_row($resCab);
-
-        $consecutivo = $rowCab[0] + 1;
-
-        $out['conse'] = $consecutivo;
+        if (! $resCab) {
+            $out['conse'] = '';
+            $out['error'] = 'No se pudo calcular el consecutivo del acto administrativo.';
+        } else {
+            $rowCab = mysqli_fetch_row($resCab);
+            $out['conse'] = $rowCab[0] + 1;
+        }
     }
 
     if ($action == "guardar") {

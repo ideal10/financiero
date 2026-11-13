@@ -173,12 +173,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 				</svg>
 			</button>
-			<button type="button" onClick="" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='presu-buscaradicioning.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -510,10 +504,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dncuentas'][$posi]);
 					unset($_POST['dgastos'][$posi]);
 					unset($_POST['dingresos'][$posi]);
-					$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$_POST['dgastos'] = array_values($_POST['dgastos']);
-					$_POST['dingresos'] = array_values($_POST['dingresos']);
+					$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+					$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+					$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+					$_POST['dingresos'] = is_array($_POST['dingresos']) ? array_values($_POST['dingresos']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$cuentagas = 0;
@@ -542,7 +536,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 					echo "<tr class='$iter'>
 		 <td style='width:15%;'>
@@ -594,7 +588,7 @@ date_default_timezone_set("America/Bogota");
 				case 1: //Adiciones 
 					$sqlr = "delete from pptoadiciones where cuenta='" . $_POST['dcuentas'][$x] . "' and vigencia='$_POST[vigencia]'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dingresos'][$x] == '0') {
 							$valores = $_POST['dgastos'][$x];
 						} else {

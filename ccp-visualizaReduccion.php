@@ -68,10 +68,6 @@ date_default_timezone_set("America/Bogota");
 		.tamano01 {
 			text-align: center !important;
 		}
-
-		td {
-			font-family: "Courier New", monospace;
-		}
 	</style>
 </head>
 
