@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 
 													//****creacion documento presupuesto ingresos
 													$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-													$rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+													$rowSeccionPresupuestal = ($legacyQueryResult = mysqli_query($linkbd, $sqlSeccionPresupuestal)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 													$sqlr = "insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia,medio_pago, seccion_presupuestal,vigencia_gasto) values('$rowi[6]',$consec,$vi,'" . $vigusu . "','CSF','$rowSeccionPresupuestal[0]','1')";
 													mysqli_query($linkbd, $sqlr);

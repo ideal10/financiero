@@ -147,7 +147,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($_POST['cc'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED> $row[0] - $row[1]</option>";
 								$_POST['ccnombre'] = $row[1];
@@ -173,7 +173,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$niveles = [];
 				$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 				$resp = mysqli_query($linkbd_v7, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$niveles[] = $row[4];
 				}
 
@@ -200,7 +200,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				//Borrar el balance de prueba anterior
 				$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 				$resn = mysqli_query($linkbd_v7, $sqlr2);
-				$rown = mysqli_fetch_row($resn);
+				$rown = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//TRIMESTRE Y VIGENCIA CHIP
@@ -234,7 +234,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$i = 0;
 				$pctas = [];
 				$pctasb[] = [];
-				while ($row = mysqli_fetch_row($rescta)) {
+				while ($row = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = 0;
@@ -242,7 +242,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					$pctasb["$row[0]"][3] = 0;
 					$pctasb["$row[0]"][4] = '';
 				}
-				mysqli_free_result($rescta);
+				$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 				$tam = $niveles[$_POST['nivel']];
 				//$tam=$niveles[$_POST[nivel]-1];
 				//echo "tc:".count($pctas);
@@ -271,7 +271,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					ORDER BY comprobante_det.cuenta";
 				//centrtal
 				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][2] = $row[1];
 					$pctasb["$row[0]"][3] = $row[2];
@@ -281,7 +281,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 				$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
-				$rowTipoComp = mysqli_fetch_row($resTipoComp);
+				$rowTipoComp = $resTipoComp instanceof \mysqli_result ? mysqli_fetch_row($resTipoComp) : null;
 				if ($rowTipoComp[0] != '') {
 					$tipo_comp = 102;
 				} else {
@@ -307,7 +307,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 				//centrtal
 				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = $row[1];
 					$pctasb["$row[0]"][4] = $row[2];
@@ -342,7 +342,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 					//centrtal
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] += $row[1];
 						$pctasb["$row[0]"][4] = $row[2];
@@ -389,11 +389,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$cuentachipno = [];
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					if (strlen($row[1]) == 6) {
 						$sqlrchip = "select count(*) from chipcuentas where cuenta=$row[1]";
 						$reschip = mysqli_query($linkbd_v7, $sqlrchip);
-						$rowchip = mysqli_fetch_row($reschip);
+						$rowchip = $reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 						if ($rowchip[0] == 0) {
 							$cuentachipno[] = $row[1];
 						}
@@ -413,13 +413,13 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					}
 					$sqlc = "select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
 					$resc = mysqli_query($linkbd_v7, $sqlc);
-					$rowc = mysqli_fetch_array($resc);
+					$rowc = $resc instanceof \mysqli_result ? mysqli_fetch_array($resc) : null;
 					// se quita la division entre 1000
 					$miles = $row[3];
 
 					$sql = "SELECT naturaleza from cuentasnicsp WHERE cuenta='$row[1]' ";
 					$res2 = mysqli_query($linkbd_v7, $sql);
-					$ro = mysqli_fetch_row($res2);
+					$ro = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 					if (str_starts_with($row[1], '2') || str_starts_with($row[1], '3') || str_starts_with($row[1], '4')) {
 						$var1 = number_format($miles, 0, ",", ".");
@@ -473,7 +473,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 				$sqld = "SELECT cuenta, count(*) as total FROM ( SELECT cuenta FROM usr_session  NOT IN (SELECT cuenta FROM cuentasaldos)) as list GROUP BY cuenta HAVING total=1";
 				$resd = mysqli_query($linkbd_v7, $sqld);
-				if (mysqli_num_rows($resd) != 0) {
+				if (($resd instanceof \mysqli_result ? mysqli_num_rows($resd) : null) != 0) {
 					echo "<table class='inicio' >
 							<tr>
 								<td colspan='5' class='titulos'>Cuentas Faltantes</td>
@@ -481,7 +481,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 							<tr>
 								<td class='titulos2' width='10%' align='center'>Cuenta</td>
 							</tr>";
-					while ($wd = mysqli_fetch_array($resd)) {
+					while ($wd = $resd instanceof \mysqli_result ? mysqli_fetch_array($resd) : null) {
 						echo "<tr class='$co'>
 								<td class='$co' align='right'>" . $wd[0] . "</td>
 							</tr>";

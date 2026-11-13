@@ -272,7 +272,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -374,7 +374,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				$compinicial = 0;
 				$sqlr = "select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$_POST[tercero]' and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' " . $critcons . " AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$inicial = $row[1];
 				$condicioninic = "";
 				$condicioninic2 = "";
@@ -388,7 +388,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					if (strlen($_POST['cuenta']) > 8) {
 						$sqlr = "select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$_POST[tercero]' and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7' " . $condicioninic . " " . $critcons . " AND comprobante_det.centrocosto like '%$_POST[cc]%'  group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
 						$res = mysqli_query($linkbd_v7, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						$compini = $row[1];
 					}
 				}
@@ -421,11 +421,11 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 				$sqlr = "SELECT distinct * FROM comprobante_cab, comprobante_det WHERE comprobante_det.tercero LIKE '%$_POST[tercero]%' and  comprobante_cab.fecha between 	'" . $_POST['fecha'] . "' and '" . $_POST['fecha2'] . "' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_det.cuenta between '$_POST[cuenta]' and '$_POST[cuenta2]'  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' AND comprobante_det.centrocosto like '%$_POST[cc]%' GROUP BY comprobante_det.id_det order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlrup = "update comprobante_det set centrocosto='04' where tercero='$_POST[tercero]' and tipo_comp<>1";
 					$sqlr = "select *from tipo_comprobante where codigo=$row[2]";
 					$res2 = mysqli_query($linkbd_v7, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$nt = buscatercero($row[13]);
 					$nc = buscacuenta($row[12]);
 					$ns = $saldant + $row[17] - $row[18];

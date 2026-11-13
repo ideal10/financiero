@@ -131,23 +131,23 @@ date_default_timezone_set("America/Bogota");
 
     if (!$_POST['oculto']) {
         $query = "SELECT codigo FROM acticrearact ORDER BY codigo DESC LIMIT 1";
-        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $query));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $query)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $_POST['consecutivo'] = $row['codigo'];
     }
 
     $sqlAnterior = "SELECT codigo FROM acticrearact WHERE codigo = (SELECT MAX(codigo) FROM acticrearact WHERE codigo < '$_POST[consecutivo]')";
-    $rowAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAnterior));
+    $rowAnterior = ($legacyQueryResult = mysqli_query($linkbd, $sqlAnterior)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $_POST['anterior'] = $rowAnterior['codigo'];
 
     $sqlSiguiente = "SELECT codigo FROM acticrearact WHERE codigo = (SELECT MIN(codigo) FROM acticrearact WHERE codigo > '$_POST[consecutivo]')";
-    $rowSiguiente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlSiguiente));
+    $rowSiguiente = ($legacyQueryResult = mysqli_query($linkbd, $sqlSiguiente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $_POST['siguiente'] = $rowSiguiente['codigo'];
 
     $sqlCabActivo = "SELECT codigo, fechareg, documento, valor, estado, origen FROM acticrearact WHERE codigo = '$_POST[consecutivo]' ORDER BY codigo DESC LIMIT 1";
-    $rowCabActivo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCabActivo));
+    $rowCabActivo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCabActivo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     switch ($rowCabActivo['estado']) {
         case 'S':
@@ -245,14 +245,14 @@ date_default_timezone_set("America/Bogota");
                 <?php
                 $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
                 $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-                while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
+                while ($rowDetalles = $resDetalles instanceof \mysqli_result ? mysqli_fetch_assoc($resDetalles) : null) {
 
                     /* Buscamos cuenta debito que es la que esta programada para cada activo - programacion activos fijos
                     Para encontrar la columna cuenta activo debemos tomar los primeros 6 digitos de la placa, disposicion y cc */
                     $tipo = substr($rowDetalles['placa'], 0, 6);
 
                     $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$rowDetalles[dispoact]' AND centro_costos LIKE '$rowDetalles[cc]'";
-                    $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
+                    $rowDebito = ($legacyQueryResult = mysqli_query($linkbd, $sqlDebito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                     /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
                     se busca por origen de activos*/
@@ -261,13 +261,13 @@ date_default_timezone_set("America/Bogota");
                         $vigencia = $rowDetalles['YEAR(fechact)'];
 
                         $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
-                        $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                        $rowCredito = ($legacyQueryResult = mysqli_query($linkbd, $sqlCredito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                         $cuentaCredito = $rowCredito['cuenta_debito'];
                     } else if ($_POST['origen'] == 4) {
 
                         $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
-                        $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                        $rowConceptosContables = ($legacyQueryResult = mysqli_query($linkbd, $sqlConceptosContables)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $cuentaCredito = $rowConceptosContables[2];
                     } else if ($_POST['origen'] > 4) {
@@ -279,7 +279,7 @@ date_default_timezone_set("America/Bogota");
                         }
 
                         $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
-                        $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                        $rowCredito = ($legacyQueryResult = mysqli_query($linkbd, $sqlCredito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                         $cuentaCredito = $rowCredito['cuenta'];
                     }
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
         $tipoComprobante = "70";
 
         $sqlr = "SELECT nit FROM configbasica WHERE estado='S'";
-        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlr));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $nit = $row['nit'];
         $consecutivo = $_POST['consecutivo'];
@@ -328,13 +328,13 @@ date_default_timezone_set("America/Bogota");
 
         $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-        while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
+        while ($rowDetalles = $resDetalles instanceof \mysqli_result ? mysqli_fetch_assoc($resDetalles) : null) {
 
             $vigencia = $rowDetalles['YEAR(fechact)'];
             $tipo = substr($rowDetalles['placa'], 0, 6);
 
             $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$rowDetalles[dispoact]' AND centro_costos LIKE '$rowDetalles[cc]'";
-            $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
+            $rowDebito = ($legacyQueryResult = mysqli_query($linkbd, $sqlDebito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $cuentaDebito = $rowDebito['cuenta_activo'];
             /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
@@ -342,13 +342,13 @@ date_default_timezone_set("America/Bogota");
 
             if ($_POST['origen'] < 4) {
                 $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
-                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                $rowCredito = ($legacyQueryResult = mysqli_query($linkbd, $sqlCredito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 $cuentaCredito = $rowCredito['cuenta_debito'];
             } else if ($_POST['origen'] == 4) {
 
                 $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
-                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                $rowConceptosContables = ($legacyQueryResult = mysqli_query($linkbd, $sqlConceptosContables)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $cuentaCredito = $rowConceptosContables[2];
             } else if ($_POST['origen'] > 4) {
@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
                 }
 
                 $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
-                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                $rowCredito = ($legacyQueryResult = mysqli_query($linkbd, $sqlCredito)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 $cuentaCredito = $rowCredito['cuenta'];
             }

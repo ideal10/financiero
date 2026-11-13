@@ -227,7 +227,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['pasos'] > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$_POST['periodo'] = $row[1];
 							$_POST['cperiodo'] = $row[2];
 						}
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 							$resp = mysqli_query($linkbd_v7, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								if ($row[0] == $_POST['periodos']) {
 									echo "<option value=$row[0] SELECTED>$row[2]</option>";
 									$_POST['periodo'] = $row[1];
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 					$rescc = mysqli_query($linkbd_v7, $sqlrcc);
-					while ($rowcc = mysqli_fetch_row($rescc)) {
+					while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 						$critcons2 .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
 					}
 
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 					$niveles = [];
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 					$resp = mysqli_query($linkbd_v7, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$niveles[] = $row[4];
 					}
 					/*
@@ -432,7 +432,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 					$resn = mysqli_query($linkbd_v7, $sqlr2);
-					$rown = mysqli_fetch_row($resn);
+					$rown = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 					$nivmax = $rown[0];
 					$dignivmax = $rown[1];
 					//continuar**** creacion balance de prueba
@@ -467,14 +467,14 @@ date_default_timezone_set("America/Bogota");
 					//echo $sqlr2;
 					$pctas = [];
 					$pctasb[] = [];
-					while ($row = mysqli_fetch_row($rescta)) {
+					while ($row = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 						$pctas[] = $row[0];
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] = 0;
 						$pctasb["$row[0]"][2] = 0;
 						$pctasb["$row[0]"][3] = 0;
 					}
-					mysqli_free_result($rescta);
+					$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 					$tam = $niveles[$_POST['nivel']];
 					// MOVIMIENTOS DEL PERIODO
 					$sqlr3 = "SELECT DISTINCT
@@ -498,7 +498,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8"); */
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][2] += $row[1];
 					}
@@ -506,7 +506,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 					$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
-					$rowTipoComp = mysqli_fetch_row($resTipoComp);
+					$rowTipoComp = $resTipoComp instanceof \mysqli_result ? mysqli_fetch_row($resTipoComp) : null;
 					if ($rowTipoComp[0] != '') {
 						$tipo_comp = 102;
 					} else {
@@ -534,7 +534,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8"); */
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][2] += $row[1];
 					}
@@ -576,7 +576,7 @@ date_default_timezone_set("America/Bogota");
 								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 								$linkmulti -> set_charset("utf8"); */
 						$res = mysqli_query($linkbd_v7, $sqlr3);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][2] += $row[1];
 						}
@@ -637,7 +637,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8"); */
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] += $row[1];
 					}
@@ -664,7 +664,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti -> set_charset("utf8"); */
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] += $row[1];
 					}
@@ -708,7 +708,7 @@ date_default_timezone_set("America/Bogota");
 								$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 								$linkmulti -> set_charset("utf8"); */
 						$res = mysqli_query($linkbd_v7, $sqlr3);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][1] += $row[1];
 						}
@@ -775,11 +775,11 @@ date_default_timezone_set("America/Bogota");
 					$co2 = 'saludo2';
 					$totalrelativo = 0;
 
-					while ($row = mysqli_fetch_assoc($res)) {	  //echo "hola ".$row["saldofinal"];
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {	  //echo "hola ".$row["saldofinal"];
 						if (strlen($row["cuenta"]) == 6) {
 							$sqlrchip = "select count(*) from chipcuentas where cuenta='" . $row['cuenta'] . "'";
 							$reschip = mysqli_query($linkbd_v7, $sqlrchip);
-							$rowchip = mysqli_fetch_row($reschip);
+							$rowchip = $reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 							if ($rowchip[0] == 0) {
 								$cuentachipno[] = $row["cuenta"];
 								// $ncuentachipno[]=buscacuenta($row[1]);
@@ -800,7 +800,7 @@ date_default_timezone_set("America/Bogota");
 							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 							$sq = "SELECT cuenta FROM conta_notas WHERE vigencia='$_POST[vigencias]' AND cuenta='" . $row['cuenta'] . "' AND periodo='$_POST[periodo]'";
 							$re = mysqli_query($linkbd_v7, $sq);
-							$ro = mysqli_fetch_row($re);
+							$ro = $re instanceof \mysqli_result ? mysqli_fetch_row($re) : null;
 							/* if($ro[0]=='')
 			  					{
 				  					$notas="<a onClick=\"despliegamodal2('visible',2,'".$row['cuenta']."','".abs($totalrelativo)."');\" title='Notas'><img src='imagenes/notaf.png' style='width:20px; cursor:pointer'></a>";
@@ -928,7 +928,7 @@ date_default_timezone_set("America/Bogota");
 			fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
 			$sqlr = "SELECT cuenta,notas,saldofinal FROM conta_notas WHERE vigencia='" . $_POST['vigencias'] . "' AND periodo='" . $_POST['periodo'] . "'";
 			$res = mysqli_query($linkbd_v7, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$ncuentas = substr($row[0], 0, 1) . "." . substr($row[0], 1, 1) . "." . substr($row[0], 2, 2) . "." . substr($row[0], 4, 2);
 				fputs($Descriptor1, "D;" . $ncuentas . ";" . $row[1] . ";" . round($row[2], 0) . "\r\n");
 				fputs($Descriptor2, "D\t" . $ncuentas . "\t" . $row[1] . "\t" . round($row[2], 0) . "\r\n");

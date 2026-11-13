@@ -195,27 +195,27 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
     $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
     $sqlr = "Select * from configbasica";
     $resp = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($resp)) {
+    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
         $_POST['nit'] = $row[0];
     }
     //***excedente
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentautilidad'] = $row[0];
         $_POST['ncuentautilidad'] = buscacuenta($_POST['cuentautilidad']);
     }
     //**** deficit
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentacierredef'] = $row[0];
         $_POST['ncuentacierredef'] = buscacuenta($_POST['cuentacierredef']);
     }
     //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CIERRE_EJERCICIO'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $_POST['cuentacierre'] = $row[0];
         $_POST['ncuentacierre'] = buscacuenta($_POST['cuentacierre']);
     }
@@ -254,7 +254,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
                         <?php
                         $sqlr = "select *from centrocosto where estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                             if ($row[0] == $_POST['cc']) {
                                 echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
                                 $_POST['tipocc'] = $row[3];
@@ -397,7 +397,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
             } else {
                 $sqlrcc = "select id_cc from centrocosto where entidad='N'";
                 $rescc = mysqli_query($linkbd, $sqlrcc);
-                while ($rowcc = mysqli_fetch_row($rescc)) {
+                while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
                     $critcons .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
                     $ccc = '01';
                 }
@@ -439,7 +439,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
             $saldo = 0;
             $i = 1;
             //echo $sqlr;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $saldo = $row[2] - $row[3];
                 echo "
                         <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -491,7 +491,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
             } else {
                 $sqlrcc = "select id_cc from centrocosto where entidad='N'";
                 $rescc = mysqli_query($linkbd, $sqlrcc);
-                while ($rowcc = mysqli_fetch_row($rescc)) {
+                while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
                     $critcons .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
                     $ccc = '01';
                 }
@@ -525,7 +525,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
             $cuentainicial = '';
             $saldo = 0;
             $i = 1;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $saldo = round($row[1] - $row[2], 3);
                 echo "
                         <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -569,20 +569,20 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
             //sacar el consecutivo 
             $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=13 ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $maximo = $r[0];
             }
             $maximo += 1;
             $sqlr = "select count(*) from usr_session ";
             $resc = mysqli_query($linkbd, $sqlr);
-            $rowc = mysqli_fetch_row($resc);
+            $rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null;
             $valortotal = $rowc[0];
             $sqlr = "insert into comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total,total_debito,total_credito,diferencia,estado) values ('$maximo','13','$fechaf2','TRASLADO DE SALDOS DE CUENTAS DE UTILIDAD-PERDIDA VIGENCIA $_POST[ages]',0,0,0,0,'1')";
             if (mysqli_query($linkbd, $sqlr)) {
                 $sqlr = "select *from usr_session ";
                 $resc = mysqli_query($linkbd, $sqlr);
                 $i = 0;
-                while ($rowc = mysqli_fetch_row($resc)) {
+                while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
                     $i += 1;
                     echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[1]'>$rowc[1]</td><td >$rowc[2]</td><td><input type='hidden' name='terceros[]' value='$rowc[3]'>$rowc[3]</td><td><input type='hidden' name='ccos[]' value='$rowc[4]'>$rowc[4]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[5]'>$rowc[5]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[6]'>$rowc[6]</td></tr>";
                     $porcentaje = $i * 100 / $valortotal;
@@ -605,12 +605,12 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						<table class='inicio'>";
             $sqlr = "select count(*) from usr_session ";
             $resc = mysqli_query($linkbd, $sqlr);
-            $rowc = mysqli_fetch_row($resc);
+            $rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null;
             $valortotal = $rowc[0];
             //sacar el consecutivo 
             $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=13 ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $maximo = $r[0];
             }
             $maximo += 1;
@@ -619,7 +619,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                 $sqlr = "select *from usr_session ";
                 $resc = mysqli_query($linkbd, $sqlr);
                 $i = 0;
-                while ($rowc = mysqli_fetch_row($resc)) {
+                while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
                     $i += 1;
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','CIERRE DE CUENTAS DE RESULTADOS VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6],'1',$_POST[ages],13,$maximo)";
                     mysqli_query($linkbd, $sqlr);

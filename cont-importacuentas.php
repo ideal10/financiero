@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$sql = "select * from chipcuentas order by cuenta";
 				$res = mysqli_query($linkbd, $sql);
-				while ($row = mysqli_fetch_array($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_array($res) : null) {
 					echo "<tr  class='$iter'>
 							<td style='width:5%;'></td>
 							<td style='width:15%;'>" . $row[0] . "</td>

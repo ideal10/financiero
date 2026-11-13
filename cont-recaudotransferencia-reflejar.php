@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_GET['consecutivo'] == '' && $_POST['idcomp'] == '') {
 			$sqlr = "SELECT * FROM tesorecaudotransferencia WHERE 1 ORDER BY id_recaudo DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['idcomp'] = $row[0];
 		}
 		//echo  "hola";
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['idcomp'] = $_GET['idrecaudo'];
 			$total = 0;
 		}
-		while ($row = mysqli_fetch_assoc($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 			$p1 = substr($row['fecha'], 0, 4);
 			$p2 = substr($row['fecha'], 5, 2);
 			$p3 = substr($row['fecha'], 8, 2);
@@ -237,27 +237,27 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlrLiquidarDet = "SELECT cc FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = $_POST[liquidacion] AND ingreso = " . $row['ingreso'];
 			$respLiquidarDet = mysqli_query($linkbd, $sqlrLiquidarDet);
-			$rowLiquidarDet = mysqli_fetch_row($respLiquidarDet);
+			$rowLiquidarDet = $respLiquidarDet instanceof \mysqli_result ? mysqli_fetch_row($respLiquidarDet) : null;
 			$_POST['dseccion'][$cont] = $rowLiquidarDet[0];
 
 			$cont = $cont + 1;
 		}
 		$sqlr = "select distinct *from tesorecaudotransferencialiquidar where tesorecaudotransferencialiquidar.id_recaudo = $_POST[liquidacion]";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['medioDePago'] = $row[11];
 		}
 
 		$sqlr = "select *from cuentacaja where estado='S' and vigencia=$_POST[vigencia]";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentacaja'] = $row[1];
 		}
 
 		if ($_GET['consecutivo'] != '') {
 			$sqlr = "select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_GET[consecutivo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[consecutivo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 				$_POST['banco'] = $row['cuenta'];
 				$_POST['dnbanco'] = buscatercero($row['banco']);
 			}
@@ -265,7 +265,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_GET['idrecaudo'] != '') {
 			$sqlr = "select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 				$_POST['banco'] = $row['cuenta'];
 				$_POST['dnbanco'] = buscatercero($row['banco']);
 			}
@@ -274,7 +274,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['idcomp'] != '') {
 			$sqlr = "select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_POST[idcomp]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_POST[idcomp]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 				$_POST['banco'] = $row['cuenta'];
 				$_POST['dnbanco'] = buscatercero($row['banco']);
 			}
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sql = "SELECT id_recaudo FROM `tesorecaudotransferencia` where 1 order by id_recaudo desc";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $row[0];
 		?>
 		<table class="inicio" align="center">
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$ncb = buscacuenta($row[1]);
 							if ($row[1] == $_POST['banco']) {
 								echo "<option value='$row[1]' SELECTED>$row[1]-" . substr($ncb, 0, 70) . " - Cuenta $row[3]</option>";
@@ -371,7 +371,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "select *from tesomediodepago where estado='S'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								echo "<option value=$row[0] ";
 								$i = $row[0];
 								if ($i == $_POST['medioDePagosgr']) {
@@ -472,18 +472,18 @@ date_default_timezone_set("America/Bogota");
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "SELECT * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null) {
 							$seccionP = getCentroCosto($_POST['dseccion'][$x]);
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' AND cc = '" . $seccionP['id_cc'] . "' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "SELECT * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' AND cc = '" . $seccionP['id_cc'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
 
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 								$porce = $rowi[5];
 								if ($rowc[6] == "S") {
 									$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
@@ -507,17 +507,17 @@ date_default_timezone_set("America/Bogota");
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null) {
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
 							//	echo "con: $sqlrc <br>";	      
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 								$porce = $rowi[5];
 								if ($seccionP['id_cc'] == $rowc[5]) {
 									if ($rowc[6] == 'S') {
@@ -530,13 +530,13 @@ date_default_timezone_set("America/Bogota");
 										$valorcred = 0;
 										$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[medioDePagosgr]' AND estado='S'";
 										$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
-										$rowMedioPago = mysqli_fetch_row($resMedioPago);
+										$rowMedioPago = $resMedioPago instanceof \mysqli_result ? mysqli_fetch_row($resMedioPago) : null;
 										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('14 $consec','" . $rowMedioPago[0] . "','" . $_POST['tercero'] . "','" . $seccionP['id_cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
 										mysqli_query($linkbd, $sqlr);
 
 										$sqlrBanco = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.cuenta='$rowMedioPago[0]' and tesobancosctas.estado='S' ";
 										$resBanco = mysqli_query($linkbd, $sqlrBanco);
-										$rowBanco = mysqli_fetch_row($resBanco);
+										$rowBanco = $resBanco instanceof \mysqli_result ? mysqli_fetch_row($resBanco) : null;
 										$_POST['nbanco'] = $rowBanco[4];
 										$_POST['ter'] = $rowBanco[5];
 										$_POST['cb'] = $rowBanco[2];

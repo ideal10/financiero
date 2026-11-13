@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM cont_extractos_conciliacion WHERE cuenta = '" . $_POST['cuenta'] . "' AND fechaini >= '$fecha1' AND fechafin <= '$fecha2' ORDER BY id DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$totalbusqueda = mysqli_num_rows($resp);
+				$totalbusqueda = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				echo "
 						<tr>
 							<th class='titulos'>.: Resultados Busqueda: $totalbusqueda</th>
@@ -235,10 +235,10 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$sqluser = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$row[6]'";
 					$resuser = mysqli_query($linkbd, $sqluser);
-					$rowuser = mysqli_fetch_row($resuser);
+					$rowuser = $resuser instanceof \mysqli_result ? mysqli_fetch_row($resuser) : null;
 					echo "
 							<tr >
 								<td class='$iter' style='width:5.2%;'>$row[0]</td>

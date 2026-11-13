@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 						$grupo = substr($row[3], 0, 4);
 
 						$sqlConcepto = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$grupo' AND T1.concepent=T2.codigo AND T2.cc = '$row[14]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$row[14]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
-						$rowConcepto = mysqli_fetch_row(mysqli_query($linkbd, $sqlConcepto));
+						$rowConcepto = ($legacyQueryResult = mysqli_query($linkbd, $sqlConcepto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						$_POST['debito'][] = $rowConcepto[0];
 					}
@@ -566,7 +566,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 
 							$sqlTercero = "SELECT nit FROM configbasica LIMIT 1";
-							$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+							$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 							$tercero = $rowTercero[0];
 
 							$tipoComprobante = '50';

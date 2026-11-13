@@ -195,12 +195,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	if ($_GET['idr'] != "") {
 		$sqlr = "SELECT idnum FROM contexoformatos WHERE codigo='" . $_GET['idr'] . "'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		echo "<script>document.getElementById('codrec').value=$r;</script>";
 	}
 	$sqlr = "SELECT MIN(idnum), MAX(idnum) FROM contexoformatos ORDER BY idnum";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -214,7 +214,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM contexoformatos ORDER BY idnum DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['idnum'] = $row[0];
 		$_POST['codigo'] = $row[1];
 		$_POST['nombre'] = $row[2];
@@ -224,14 +224,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			unset($_POST['dcodigo']);
 			unset($_POST['dncuentas']);
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['dcodigo'][$cont] = $row[2];
 				$_POST['dncuentas'][$cont] = $row[3];
 				$cont = $cont + 1;
 			}
 			$sqlr = "SELECT * FROM contexoformatos WHERE idnum='" . $_POST['idnum'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['codigo'] = $row[1];
 				$_POST['nombre'] = $row[2];
 			}
@@ -289,7 +289,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<?php
 					$sqlr = "SELECT nombre FROM contexoformatos_det WHERE idnum='" . $_POST['idnum'] . "'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo "<td class='titulos2' style='width:10%;'>$row[0]</td>";
 					}
 					?>
@@ -309,11 +309,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				$sqlrCuentas = "SELECT cuenta,tipo,concepto,columna FROM contexoconceptos_det WHERE idnum='" . $_POST['idnum'] . "'";
 				$respCuentas = mysqli_query($linkbd, $sqlrCuentas);
-				while ($rowCuentas = mysqli_fetch_row($respCuentas)) {
+				while ($rowCuentas = $respCuentas instanceof \mysqli_result ? mysqli_fetch_row($respCuentas) : null) {
 					$sqlr = "select distinct comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito), comprobante_cab.fecha  from comprobante_cab,comprobante_det where comprobante_det.cuenta = '" . $rowCuentas[0] . "' and  comprobante_cab.fecha between 	'" . $_POST['fecha'] . "' and '" . $_POST['fecha2'] . "' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' " . $critcons . " AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 					$res = mysqli_query($linkbd, $sqlr);
 					$cuentainicial = '';
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$saldo = 0;
 						if ($rowCuentas[1] == 'SALDO FINAL') {
 							$saldo = $row[1] - $row[2];
@@ -327,7 +327,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$nombreTercero = buscatercero($row[0]);
 						$sqlrConcepto = "SELECT concepto FROM contexoconceptosdian_det WHERE iddet='" . $rowCuentas[2] . "'";
 						$respConcepto = mysqli_query($linkbd, $sqlrConcepto);
-						$rowConcepto = mysqli_fetch_row($respConcepto);
+						$rowConcepto = $respConcepto instanceof \mysqli_result ? mysqli_fetch_row($respConcepto) : null;
 
 						echo "
 								<tr class='$iter'>
@@ -339,7 +339,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 						$sqlrColumna = "SELECT concepto FROM contexoformatos_det WHERE idnum='" . $_POST['idnum'] . "'";
 						$respColumna = mysqli_query($linkbd, $sqlrColumna);
-						while ($rowColumna = mysqli_fetch_row($respColumna)) {
+						while ($rowColumna = $respColumna instanceof \mysqli_result ? mysqli_fetch_row($respColumna) : null) {
 							if ($rowColumna[0] == $rowCuentas[3]) {
 								echo "<td ><input type='hidden' name='valoresb[]' value='" . $saldo . "'>" . number_format($saldo, 2) . "</td>";
 							} else {

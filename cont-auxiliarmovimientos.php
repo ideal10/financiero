@@ -162,7 +162,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 						$sqlr = "SELECT * from tipo_comprobante  where estado='S' order by nombre";
 						// echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[3];
 							echo "<option value=$row[3] ";
 							if ($i == $_POST['tipocomprobante']) {
@@ -223,10 +223,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				$res = mysqli_query($linkbd, $sqlr);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr = "SELECT *from tipo_comprobante where codigo=$row[2]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$nt = buscatercero($row[13]);
 					$nc = buscacuenta($row[12]);
 					$ns = $saldant + $row[17] - $row[18];

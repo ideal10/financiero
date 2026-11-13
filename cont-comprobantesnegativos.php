@@ -149,10 +149,10 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr);
 				$co = "zebra1";
 				$co2 = "zebra2";
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					switch ($row[1]) {
 						case '5':
 							$linkreflejar = "cont-recibocaja-reflejar.php";

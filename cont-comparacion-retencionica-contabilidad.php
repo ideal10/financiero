@@ -199,7 +199,7 @@
 
 				$codigoComprobante = 43;
 				$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-				$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+				$rowIdCat = ($legacyQueryResult = mysqli_query($linkbd, $sqlIdCat)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 
 				$fec = explode("/", $_POST['fechaini']);
@@ -210,20 +210,20 @@
 
 				$sqlReciboCaja = "SELECT id, fecha FROM tesoindustriaretenciones_cab WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
 				$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-				while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+				while ($rowReciboCaja = $resReciboCaja instanceof \mysqli_result ? mysqli_fetch_assoc($resReciboCaja) : null) {
 
 					$valorTotalRecibo = 0;
 
 					$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = {$rowReciboCaja['id']}";
-					$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
+					$rowComprobanteCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteCab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$sqlReciboCajaDetalles = "SELECT SUM(valor) FROM tesoindustriaretenciones_det WHERE id_cab ={$rowReciboCaja['id']} AND estado  = 'S'";
-					$rowReciboCajaDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlReciboCajaDetalles));
+					$rowReciboCajaDetalles = ($legacyQueryResult = mysqli_query($linkbd, $sqlReciboCajaDetalles)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					$valorTotalRecibo = $rowReciboCajaDetalles[0];
 
 					$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = {$rowReciboCaja['id']} AND LEFT(cuenta,2)='11'";
-					$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+					$rowComprobanteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];
 

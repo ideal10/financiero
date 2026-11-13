@@ -292,7 +292,7 @@
 					if (isset($_POST['oculto']) && $_POST['oculto'] == '2') {
 						$codigoComprobante = 4; // tipo de comprobante - liquidacion Noomina en contabilidad
 						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+						$rowIdCat = ($legacyQueryResult = mysqli_query($linkbd, $sqlIdCat)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -318,7 +318,7 @@
 
 						$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
 						$rs = mysqli_query($linkbd, $sqlr1);
-						while ($row = mysqli_fetch_row($rs)) {
+						while ($row = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null) {
 							$cuentav[] = $row[0];
 						}
 
@@ -334,7 +334,7 @@
 							} else {
 								$sqlrcc = "SELECT id_cc FROM centrocosto WHERE entidad = 'N'";
 								$rescc = mysqli_query($linkbd, $sqlrcc);
-								while ($rowcc = mysqli_fetch_row($rescc)) {
+								while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 									$critcons2 .= "AND det.centrocosto <> '$rowcc[0]'";
 								}
 							}
@@ -366,14 +366,14 @@
 						if (strlen($vncuenta) > 8) {
 							$sqlr = "SELECT det.cuenta,(SUM(det.valdebito)-SUM(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo  AND cab.estado = '1' AND cab.tipo_comp = '102' $condicioninic $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta != '' GROUP BY det.cuenta ORDER BY cab.tipo_comp, cab.numerotipo,det.id_det ";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$compini = $row[1];
 						}
 
 						$sqlr = "SELECT det.cuenta,(sum(det.valdebito)-sum(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta = '$vncuenta' AND cab.fecha BETWEEN '' AND '$fechafa2' AND det.tipo_comp = cab.tipo_comp AND (det.valdebito > 0 OR det.valcredito > 0) AND det.numerotipo = cab.numerotipo AND cab.tipo_comp <> '102' AND cab.tipo_comp <> '100' AND cab.tipo_comp <> '101' AND cab.tipo_comp <> '103' and cab.tipo_comp <> '104' AMD cab.estado = '1'  $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta!='' ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det";
 						$res = mysqli_query($linkbd, $sqlr);
 						$saldoperant = 0;
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$saldoperant = $row[1];
 						}
 
@@ -389,7 +389,7 @@
 
 							$sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
 							$resRev = mysqli_query($linkbd, $sqrlRev);
-							while ($rowRev = mysqli_fetch_row($resRev)) {
+							while ($rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_row($resRev) : null) {
 								array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
 								array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
 							}
@@ -454,10 +454,10 @@
 									ORDER BY cab.fecha ASC , cab.tipo_comp ASC ";
 						}
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = $row[1]";
 							$res2 = mysqli_query($linkbd, $sqlr);
-							$row2 = mysqli_fetch_row($res2);
+							$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 							$nt = buscatercero($row[5]);
 							$ns = $saldant + $row[8] - $row[9];
 							$nc = buscacuenta($row[4]);
@@ -496,14 +496,14 @@
 												FROM tesoreciboscaja
 												WHERE id_recaudo = '$idvalida' AND tipo = '2' AND estado = 'S'";
 											$resvl = mysqli_query($linkbd, $sqlvl);
-											while ($rowvl = mysqli_fetch_row($resvl)) {
+											while ($rowvl = $resvl instanceof \mysqli_result ? mysqli_fetch_row($resvl) : null) {
 												$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 													FROM comprobante_det det
 													INNER JOIN comprobante_cab cab
 													ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
 													WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 												$resvk = mysqli_query($linkbd, $sqlvk);
-												$rowvk = mysqli_fetch_row($resvk);
+												$rowvk = $resvk instanceof \mysqli_result ? mysqli_fetch_row($resvk) : null;
 												$valorvk += $rowvk[0] - $rowvk[1];
 												if ($vnominas == '') {
 													$vnominas = $rowvk[2];
@@ -535,14 +535,14 @@
 												FROM tesoreciboscaja
 												WHERE id_recaudo = '$idvalida' AND tipo = '1' AND estado = 'S'";
 											$resvl = mysqli_query($linkbd, $sqlvl);
-											while ($rowvl = mysqli_fetch_row($resvl)) {
+											while ($rowvl = $resvl instanceof \mysqli_result ? mysqli_fetch_row($resvl) : null) {
 												$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 													FROM comprobante_det det
 													INNER JOIN comprobante_cab cab
 													ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
 													WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 												$resvk = mysqli_query($linkbd, $sqlvk);
-												$rowvk = mysqli_fetch_row($resvk);
+												$rowvk = $resvk instanceof \mysqli_result ? mysqli_fetch_row($resvk) : null;
 												$valorvk += $rowvk[0] - $rowvk[1];
 												if ($vnominas == '') {
 													$vnominas = $rowvk[2];
@@ -574,14 +574,14 @@
 												FROM tesoreciboscaja
 												WHERE id_recaudo = '$idvalida' AND tipo = '3' AND estado = 'S'";
 											$resvl = mysqli_query($linkbd, $sqlvl);
-											while ($rowvl = mysqli_fetch_row($resvl)) {
+											while ($rowvl = $resvl instanceof \mysqli_result ? mysqli_fetch_row($resvl) : null) {
 												$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 													FROM comprobante_det det
 													INNER JOIN comprobante_cab cab
 													ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
 													WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 												$resvk = mysqli_query($linkbd, $sqlvk);
-												$rowvk = mysqli_fetch_row($resvk);
+												$rowvk = $resvk instanceof \mysqli_result ? mysqli_fetch_row($resvk) : null;
 												$valorvk += $rowvk[0] - $rowvk[1];
 												if ($vnominas == '') {
 													$vnominas = $rowvk[2];
@@ -611,8 +611,8 @@
 										$sqlvl = "SELECT id_recibos FROM tesoreciboscaja
 										WHERE id_recibos = '$idvalida' AND tipo = '$tipoRecibo' AND estado = 'S' LIMIT 1";
 										$resvl = mysqli_query($linkbd, $sqlvl);
-										$rowvl = mysqli_fetch_row($resvl);
-										if (mysqli_num_rows($resvl) > 0) {
+										$rowvl = $resvl instanceof \mysqli_result ? mysqli_fetch_row($resvl) : null;
+										if (($resvl instanceof \mysqli_result ? mysqli_num_rows($resvl) : null) > 0) {
 											echo "
 												<tr $estilo $idStyle>
 													<td $estilo_td>" . $fechas[$x] . "</td>

@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sql = "select * from cuentasaldos where vigencia='" . $_POST['vigencia'] . "' and trimestre='" . $_POST['trimestre'] . "' order by cuenta";
 					$res = mysqli_query($linkbn_v7, $sql);
-					while ($row = mysqli_fetch_array($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_array($res) : null) {
 						echo '<tr>
 								<td>' . $row[0] . '</td>
 								<td>' . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . '</td>

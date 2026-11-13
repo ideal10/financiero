@@ -163,7 +163,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 			$totalmacen = 0;
 			$totcontabilidad = 0;
 			$totdif = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 				/* $sqlalmacendet="select sum(valortotal) from almginventario_det where codigo='$row[0]' and tipomov='1' and tiporeg='06'";
@@ -173,7 +173,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 				$sql = "select sum(valcredito), estado, tipo_comp from comprobante_det where tipo_comp='70' and numerotipo='$row[0]' and valcredito>0 ";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 
 				$dif = round($row[4]) - round($rw[0]);
 				if ($row[2] == 'R') {
@@ -188,7 +188,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$rw[2]";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
                                         <td style='width:10%;' id='2'>$row[1]</td>

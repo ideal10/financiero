@@ -115,7 +115,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[3] == $_POST['tipocomprobante']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED> $row[1]</option>";
@@ -183,11 +183,11 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$total_credito_det = 0;
 				$total_debito_cab = 0;
 				$total_credito_cab = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0] ORDER BY codigo ";
 
 					$res2 = mysqli_query($linkbd, $sqlr1);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$sqlr3 = "SELECT SUM(det.valdebito), SUM(det.valcredito)
 								FROM comprobante_det det
 								WHERE det.tipo_comp='$row[0]'
@@ -195,7 +195,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 								AND det.estado='1'";
 					//echo $sqlr3.' ---<br>';
 					$res3 = mysqli_query($linkbd, $sqlr3);
-					$row3 = mysqli_fetch_row($res3);
+					$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 
 					if ($row3[0] == $row3[1]) {
 						switch ($row[0]) {
