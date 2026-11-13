@@ -184,8 +184,11 @@ titlepag();
 		<input name="oculto" type="hidden" value="0">
 		<?php
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			copy($_FILES['plantillaad']['tmp_name'], 'backups/' . $_FILES['plantillaad']['name']);
+			try {
+				$copiaSubida = basename(App\Storage::private()->storeUpload($_FILES['plantillaad'], 'backups', overwrite: true));
+				echo "<script>document.getElementById('nomarch').value=" . json_encode($copiaSubida, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ";</script>";
+			} catch (App\Storage\StorageException) {
+			}
 		}
 		?>
 		<div class="subpantalla" style="height:63%; width:99.6%; overflow:hidden;">

@@ -33,9 +33,11 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 		unset($_POST['nitpag']);
 		unset($_POST['ref2']);
 		unset($_POST['egresos']);
-		$destino = "files/" . $archivo;
-		if (copy($_FILES['archivo']['tmp_name'], $destino)) {
-			$file = fopen($destino, "r") or exit("Unable to open file!"); //leer archivo linea por linea
+		$archivoSubido = App\Storage::attempt(function () use (&$rutaArchivo) {
+			$rutaArchivo = App\Storage::uploads()->storeUpload($_FILES['archivo'], 'files', overwrite: true);
+		});
+		if ($archivoSubido) {
+			$file = App\Storage::uploads()->readStream($rutaArchivo); //leer archivo linea por linea
 			$i = 0;
 			while (!feof($file)) {
 				$linea = fgets($file);

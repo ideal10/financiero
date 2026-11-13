@@ -6,6 +6,19 @@ RewriteEngine On
 # getallheaders() fallback in ams/Helpers.php.
 CGIPassAuth On
 
+# Tenant file storage: served only through file.php, which checks the tenant
+# and session first. Keep in sync with the @private matcher in
+# docker/Caddyfile.
+RewriteRule ^storage(/|$) - [F,L]
+
+# The legacy tenant data folders in the web root (single-tenant clones keep
+# their files there): also served only through file.php. formatos/ stays
+# open for the shipped templates. Keep in sync with @tenantdata in
+# docker/Caddyfile.
+RewriteRule ^(informacion|archivos|files|fotos|anexos|backups|archivosfacsp|almacen/archivos|assets/files|assets/img/(tinymce|logos|firmas))(/|$) - [F,L]
+RewriteRule ^assets/img/(perfil_|modulo_[0-9a-f]{12}\.) - [F,L]
+RewriteRule ^imagenes/(escudo|eng|firma|logo) - [F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^/]+)$ $1.php [NC,L]

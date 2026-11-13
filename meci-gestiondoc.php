@@ -156,18 +156,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/calidad_documental/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -280,10 +268,11 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$_POST['nresponsable'] = "";
 					}
-					$archivo = "informacion/calidad_documental/cambios/" . $row2[9];
-					$handle = fopen($archivo, "r"); // Abris el archivo
-					$contenido = fread($handle, filesize($archivo)); //Lees el archivo
-					fclose($archivo);
+					try {
+						$contenido = App\Storage::uploads()->get("informacion/calidad_documental/cambios/" . basename((string) $row2[9]));
+					} catch (App\Storage\StorageException) {
+						$contenido = "";
+					}
 					$_POST['tcambios'] = $contenido;
 				} else {
 					if ($_POST['predocumento'] != "PO") {
@@ -310,10 +299,11 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$_POST['nresponsable'] = "";
 						}
-						$archivo = "informacion/calidad_documental/cambios/" . $row2[9];
-						$handle = fopen($archivo, "r"); // Abris el archivo
-						$contenido = fread($handle, filesize($archivo)); //Lees el archivo
-						fclose($archivo);
+						try {
+							$contenido = App\Storage::uploads()->get("informacion/calidad_documental/cambios/" . basename((string) $row2[9]));
+						} catch (App\Storage\StorageException) {
+							$contenido = "";
+						}
 						$_POST['tcambios'] = $contenido;
 					}
 				}
@@ -495,34 +485,30 @@ date_default_timezone_set("America/Bogota");
 				$extension = end($trozos);
 				$nomar = "$_POST[codigospid].$extension";
 				if ($_POST['arcori'] == $_POST['nomarch']) {
-					$dircarga = "informacion/calidad_documental/documentos/";
+					$dircarga = "informacion/calidad_documental/documentos/"; // @storage-path
 				} else {
-					$dircarga = "informacion/calidad_documental/temp/";
+					$dircarga = "informacion/calidad_documental/temp/"; // @storage-path
 				}
-				copy($dircarga . $_POST['nomarch'], ("informacion/calidad_documental/documentos/$nomar"));
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy($dircarga . basename($_POST['nomarch']), "informacion/calidad_documental/documentos/" . basename($nomar)));
 				$sqlr2 = "INSERT INTO callistadoc(id,codigospid,version,versionant,fechaprov,idresponsable,nomarchivo,estado,fechamejora,cambios,mejocam) VALUES ('$_POST[idarchivo]', '$_POST[codigospid]','$vers1','$vers2','$_POST[fechapro]','$_POST[responsable]','$nomar','S','', '$_POST[codigospid].txt','$checkmejora')";
 				mysqli_query($linkbd, $sqlr2);
 				//combertir en .txt	el textarea	
-				$ar = fopen("informacion/calidad_documental/cambios/$_POST[codigospid].txt", "w+") or die("Problemas en la creacion");
-				fputs($ar, $_REQUEST['tcambios']);
-				fputs($ar, "\n");
-				fclose($ar);
+				App\Storage::attempt(fn () => App\Storage::uploads()->put("informacion/calidad_documental/cambios/" . basename($_POST['codigospid']) . ".txt", $_REQUEST['tcambios'] . "\n")) or die("Problemas en la creacion");
 				echo "<script>despliegamodalm('visible','1','Se ha almacenado la Gestión de Documentos con Exito');</script>";
 			}
 		}
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) //archivos
 		{
-			$rutaad = "informacion/calidad_documental/temp/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
+			$rutaad = "informacion/calidad_documental/temp/"; // @storage-path
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory($rutaad));
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
 			}
 		?><script>
-				document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+				document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 			</script><?php
-						copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 					}
 						?>
 		<div id="bgventanamodal2">

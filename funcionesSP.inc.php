@@ -823,15 +823,18 @@
         return $codigoFactura;
     }
     if (!function_exists('uploadFile')) {
-        function uploadFile(array $data, string $name){
-            $url_temp = $data['tmp_name'];
-            $destino = __DIR__.'/informacion/proyectos/temp/'.$name;
-            move_uploaded_file($url_temp, $destino);
+        /**
+         * Stores the upload $data as $name in the tenant's
+         * informacion/proyectos/temp/ (see App\Storage), replacing a file of the
+         * same name. False when it was refused or failed (logged).
+         */
+        function uploadFile(array $data, string $name): bool{
+            return \App\Storage::attempt(fn () => \App\Storage::uploads()->storeUpload($data, 'informacion/proyectos/temp', $name, overwrite: true));
         }
     }
     if (!function_exists('deleteFile')) {
-        function deleteFile(string $name){
-            unlink(__DIR__.'/informacion/proyectos/temp/'.$name);
+        function deleteFile(string $name): bool{
+            return \App\Storage::attempt(fn () => \App\Storage::uploads()->delete('informacion/proyectos/temp/'.$name));
         }
     }
     if (!function_exists('getRealIP')) {

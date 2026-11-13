@@ -20,7 +20,7 @@
 				$rs=$row[1];
 			}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',15,10,25,25);
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),15,10,25,25);
 			$this->SetFont('dejavusans','B',18);
 			$this->SetY(10);
 			$this->Cell(190,5,''.$rs,0,0,'C'); 

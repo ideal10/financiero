@@ -120,19 +120,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -225,7 +212,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 
 			if ($_POST['nimagen'] != "") {
-				echo "<script>document.getElementById('dirimag').value='informacion/fotos_usuarios/$_POST[nimagen]';</script>";
+				echo "<script>document.getElementById('dirimag').value=" . json_encode(App\Storage::uploads()->url("informacion/fotos_usuarios/" . basename($_POST['nimagen']))) . ";</script>";
 			} else {
 				echo "<script>document.getElementById('dirimag').value='imagenes/usuario_on.png';</script>";
 			}
@@ -501,19 +488,20 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			echo "<script>document.getElementById('treliminar').checked=true;</script>";
 		}
 		if (is_uploaded_file($_FILES['adnimagen']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen']['name'];
 			$tipo = $_FILES['adnimagen']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen']['tmp_name'], $destino)) {
+			try {
+				$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen'], "informacion/temp/us$usersave/", overwrite: true);
+				$archivo = basename($destino);
+				$destino = App\Storage::uploads()->url($destino);
 				echo "
 						<script>
-							document.getElementById('nimagen').value='" . $_FILES['adnimagen']['name'] . "';
+							document.getElementById('nimagen').value='$archivo';
 							document.getElementById('dirimag').value='$destino';
 							document.getElementById('dirimag').scr='$destino';
 							document.getElementById('imaini').value='2';
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -524,15 +512,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($_POST['imaini'] == "2" && $_POST['nimagen'] != "") {
 				if ($_POST['noimin'] != "") {
 					$adnombre = "$_POST[noimin]";
-					unlink("informacion/fotos_usuarios/$adnombre");
+					$adnombre = basename($adnombre);
+					App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/fotos_usuarios/$adnombre"));
 				} else {
 					$extci = explode('.', $_POST['nimagen']);
 					$adnombre = "foto$_POST[codigo]." . $extci[1];
 				}
 				$camarchi = ",foto_usu='$adnombre'";
 				$usersave = $_SESSION['cedulausu'];
-				$temarchivo = "informacion/temp/us$usersave/$_POST[nimagen]";
-				copy($temarchivo, "informacion/fotos_usuarios/$adnombre");
+				$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen']); // @storage-path
+				App\Storage::attempt(fn () => App\Storage::uploads()->copy($temarchivo, "informacion/fotos_usuarios/$adnombre"));
 			} else if ($_POST['imaini'] == "2" && $_POST['nimagen'] == "") {
 				$camarchi = ",foto_usu=''";
 			}

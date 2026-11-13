@@ -1,6 +1,7 @@
 <?php
 
 use App\Env;
+use App\Tenancy;
 
 /**
  * General helpers, loaded on every request through composer's autoload
@@ -90,3 +91,10 @@ if (! function_exists('is_static_asset_path')) {
         ], true);
     }
 }
+
+/*
+ * Pages that start their session before loading the autoloader get it bound
+ * to their tenant here; the rest are bound right after their session_start()
+ * in comun.inc and Librerias/core/Helpers.php.
+ */
+Tenancy::guardSession();

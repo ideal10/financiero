@@ -125,7 +125,7 @@ date_default_timezone_set("America/Bogota");
                         <label class="form-label">Archivo</label>
                         <div class="d-flex">
                             <input type="file" @change="getFile(this)" accept="application/pdf">
-                            <button type="button" class="btn btn-primary w-50" @click="mypop=window.open('informacion/proyectos/temp/'+strRuta,'',''); mypop.focus();">Archivo actual</button>
+                            <button type="button" class="btn btn-primary w-50" @click="mypop=window.open(storageUrl('uploads', 'informacion/proyectos/temp/'+strRuta),'',''); mypop.focus();">Archivo actual</button>
                         </div>
                     </div>
                 </div>

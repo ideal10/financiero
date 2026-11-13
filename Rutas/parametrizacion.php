@@ -98,9 +98,9 @@
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFuente");
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFuente");
 
-    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFormato");
-    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFormato");
-    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFormato");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFormato"); // @storage-path not-storage: route URL, not a file path
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFormato"); // @storage-path not-storage: route URL, not a file path
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFormato"); // @storage-path not-storage: route URL, not a file path
     
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");

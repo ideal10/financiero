@@ -76,6 +76,7 @@ var app = new Vue({
         this.getData();
     },
     methods: {
+        storageUrl: (...args) => window.storageUrl(...args),
 
         getData: async function(){
             let codigo = new URLSearchParams(window.location.search).get('id');

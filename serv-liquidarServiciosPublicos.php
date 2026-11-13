@@ -1,3 +1,4 @@
+<?php require_once __DIR__.'/vendor/autoload.php'; ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
@@ -87,7 +88,7 @@
 				barra_imagenes("serv");
 			</script>
 			<td style='height:50px; width:36%;margin-right:0px;padding-right:0px'>
-				<img src='imagenes/escudo.jpg' style='width:14%;height:131%;float:left;margin-top:1px;' />
+				<img src='<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>' style='width:14%;height:131%;float:left;margin-top:1px;' />
 				<table style='width:85%;height:100%; background: -webkit-linear-gradient(#80cf07,#187401);float:left; border-top-right-radius:4px; border-bottom-right-radius:4px;'>
 					<tr>
 						<td style='font-family:;font-style:italic;text-align:center;font-size:100%;color:#ffffff;'>MUNICIPIO DE CUBARRAL SP</td>
@@ -104,7 +105,7 @@
 						<td>Sistema</td>
 						<td class="saludot" style="width:1.5cm;">Perfil: </td>
 						<td>Contador</td>
-						<td rowspan="2"><img class="marco01" id="imagencmS" src="fotos/blanco.png" style="height:57px; width:50px;" /></td>
+						<td rowspan="2"><img class="marco01" id="imagencmS" src="<?= htmlspecialchars(App\Storage::uploads()->url('fotos/blanco.png')) ?>" style="height:57px; width:50px;" /></td>
 					</tr>
 					<tr>
 						<td class="saludot" style="width:1.5cm;">Fecha ingreso:</td>

@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlrdoc = "SELECT descripcion FROM mecinormativa WHERE id='$row[2]'";
 						$rowdoc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrdoc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						if ($row[5] != "") {
-							$bdescargar = '<a href="informacion/marco_legal/' . $row[5] . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[5] . '" ></a>';
+							$bdescargar = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/marco_legal/" . basename($row[5]))) . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[5] . '" ></a>';
 						} else {
 							$bdescargar = '<img src="imagenes/del4.png" title="Sin Archivo">';
 						}

@@ -210,19 +210,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir($carpeta)
-	{
-		$carpeta2 = "informacion/documentosradicados/temp/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 
@@ -280,15 +267,10 @@ date_default_timezone_set("America/Bogota");
 				$_POST['nradicadot'] = $_POST['codbarras'] = $_POST['nradicado'] = $mx;
 			}
 			$cod01 = str_pad($mx, 10, "0", STR_PAD_LEFT);
-			$ruta = "informacion/documentosradicados/temp/" . $_SESSION['usuario'];
-			if (!file_exists($ruta)) {
-				mkdir($ruta);
-			} //Se ha creado el directorio en la ruta
-			else {
-				eliminarDir($_SESSION['usuario']);
-				mkdir($ruta);
-			} // "ya existe el directorio en la ruta ";
-			$_POST['rutaad'] = $ruta . "/";
+			$usuarioCarpeta = basename((string) $_SESSION['usuario']);
+			if (! in_array($usuarioCarpeta, ['', '.', '..'], true)) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/documentosradicados/temp/$usuarioCarpeta"));
+			}
 			$_POST['banmlg'] = 0;
 			$_POST['ban01'] = 0;
 			$_POST['modestado'] = "";
@@ -368,8 +350,7 @@ date_default_timezone_set("America/Bogota");
 		//******Eliminar Archivo de la Lista*****************************************
 		if (@$_POST['iddelad'] != '') {
 			$posi = $_POST['iddelad'];
-			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
-			unlink($archivodell);
+			App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/" . basename($_POST['nomarchivo'][$posi])));
 			unset($_POST['nomarchivo'][$posi]);
 			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
@@ -631,7 +612,6 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="iddelad" id="iddelad" value="<?php echo @$_POST['iddelad'] ?>" />
 		<input type="hidden" name="ocudelad" id="ocudelad" value="<?php echo @$_POST['oculdel'] ?>" />
 		<input type="hidden" name="refrest" id="refrest" value="<?php echo @$_POST['refrest'] ?>" />
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo @$_POST['rutaad'] ?>" />
 		<input type="hidden" id="oculto" name="oculto" value="<?php echo @$_POST['oculto'] ?>" />
 		<input type="hidden" name="busquedas" id="busquedas" value="<?php echo @$_POST['busquedas']; ?>" />
 		<input type="hidden" name="idelimina" id="idelimina" value="<?php echo @$_POST['idelimina'] ?>" />
@@ -655,8 +635,12 @@ date_default_timezone_set("America/Bogota");
 		}
 		//archivos
 		if (@is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], "informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/", overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 		}
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
@@ -692,7 +676,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//guarda Los archivos y crear .zip***********************************************************************
 			if ($yconta > 0) {
-				zipplan::zipcrear($_POST['rutaad'], $_POST['codbarras'], $_POST['nomarchivo'], 'TR');
+				zipplan::zipcrear(basename($_SESSION['usuario']), $_POST['codbarras'], $_POST['nomarchivo'], 'TR');
 				for ($y = 0; $y < $yconta; $y++) {
 					$numid = selconsecutivo('planacarchivosad', 'idarchivoad');
 					$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo,tipot) VALUES ('$numid','" . $_POST['nradicadot'] . "','" . $_POST['nomarchivo'][$y] . "','TR')";
