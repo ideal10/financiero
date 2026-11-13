@@ -25,7 +25,6 @@ informacion/
 !/tcpdf/tcpdf_include.php
 php-excel-reader/
 fonts/
-jpgraph-4.3.5/
 funcionesmysql/
 /tcpdf2/*
 !/tcpdf2/tcpdf_include.php
@@ -34,3 +33,4 @@ zxy.inc.php
 zzz.php
 logs/
 .phpunit.cache/
+.fixture.lock

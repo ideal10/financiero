@@ -339,9 +339,9 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agtercerop'][$posi]);
 								unset($_POST['agntercerop'][$posi]);
 								unset($_POST['agcargop'][$posi]);
-								$_POST['agtercerop'] = array_values($_POST['agtercerop']);
-								$_POST['agntercerop'] = array_values($_POST['agntercerop']);
-								$_POST['agcargop'] = array_values($_POST['agcargop']);
+								$_POST['agtercerop'] = is_array($_POST['agtercerop']) ? array_values($_POST['agtercerop']) : null;
+								$_POST['agntercerop'] = is_array($_POST['agntercerop']) ? array_values($_POST['agntercerop']) : null;
+								$_POST['agcargop'] = is_array($_POST['agcargop']) ? array_values($_POST['agcargop']) : null;
 								$_POST['elimina'] = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count((array) $_POST['agtercerop']);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agtercerop[]' value='" . $_POST['agtercerop'][$x] . "'/>
@@ -450,15 +450,15 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['agnbodega'][$posi]);
 								unset($_POST['agcc'][$posi]);
 								unset($_POST['agestado'][$posi]);
-								$_POST['agarticulo'] = array_values($_POST['agarticulo']);
-								$_POST['agnarticulo'] = array_values($_POST['agnarticulo']);
-								$_POST['agunimedida'] = array_values($_POST['agunimedida']);
-								$_POST['agcantidadmax'] = array_values($_POST['agcantidadmax']);
-								$_POST['agcantidad'] = array_values($_POST['agcantidad']);
-								$_POST['agbodega'] = array_values($_POST['agbodega']);
-								$_POST['agnbodega'] = array_values($_POST['agnbodega']);
-								$_POST['agcc'] = array_values($_POST['agcc']);
-								$_POST['agestado'] = array_values($_POST['agestado']);
+								$_POST['agarticulo'] = is_array($_POST['agarticulo']) ? array_values($_POST['agarticulo']) : null;
+								$_POST['agnarticulo'] = is_array($_POST['agnarticulo']) ? array_values($_POST['agnarticulo']) : null;
+								$_POST['agunimedida'] = is_array($_POST['agunimedida']) ? array_values($_POST['agunimedida']) : null;
+								$_POST['agcantidadmax'] = is_array($_POST['agcantidadmax']) ? array_values($_POST['agcantidadmax']) : null;
+								$_POST['agcantidad'] = is_array($_POST['agcantidad']) ? array_values($_POST['agcantidad']) : null;
+								$_POST['agbodega'] = is_array($_POST['agbodega']) ? array_values($_POST['agbodega']) : null;
+								$_POST['agnbodega'] = is_array($_POST['agnbodega']) ? array_values($_POST['agnbodega']) : null;
+								$_POST['agcc'] = is_array($_POST['agcc']) ? array_values($_POST['agcc']) : null;
+								$_POST['agestado'] = is_array($_POST['agestado']) ? array_values($_POST['agestado']) : null;
 								$_POST['elimina'] = '';
 								$_POST['tipoelimina'] = '';
 							}
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST['agarticulo']);
+							$conparti2 = count((array) $_POST['agarticulo']);
 							for ($x = 0; $x < $conparti2; $x++) {
 								echo "
 										<input type='hidden' name='agarticulo[]' value='" . $_POST['agarticulo'][$x] . "'/>
@@ -545,7 +545,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agtercerop']);
+				$contx = count((array) $_POST['agtercerop']);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('almactodonacionessalpartici', 'id');
 					$sqlr = "INSERT INTO almactodonacionessalpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$cons','" . $_POST['agtercerop'][$x] . "','" . $_POST['agntercerop'][$x] . "','" . $_POST['agcargop'][$x] . "','S')";
@@ -554,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST['agarticulo']);
+				$contx = count((array) $_POST['agarticulo']);
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('almactodonacionessalarticu', 'id');
 					$sqlr = "INSERT INTO almactodonacionessalarticu (id,idacto,codarticulo,nomarticulo,unumedida,cantidadbodega, cantidadsalida,idbodega,nombodega,cc,estadou,estado) VALUES ('$consa','$cons','" . $_POST['agarticulo'][$x] . "','" . $_POST['agnarticulo'][$x] . "','" . $_POST['agunimedida'][$x] . "','" . $_POST['agcantidadmax'][$x] . "','" . $_POST['agcantidad'][$x] . "','" . $_POST['agbodega'][$x] . "','" . $_POST['agnbodega'][$x] . "','" . $_POST['agcc'][$x] . "','" . $_POST['agestado'][$x] . "','S')";

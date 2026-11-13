@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="">
 		<?php
 
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
 			$_POST['fecha'] = $fec;

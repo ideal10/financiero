@@ -136,7 +136,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 //$pdf->AliasNbPages();
 $pdf->AddPage();
 		$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION['acts']);$x++)
+	for ($x=0;$x<=count((array) $_SESSION['acts']);$x++)
 	{
 	if ($_SESSION['acts'][$x-1]!='')
 	{
@@ -171,7 +171,7 @@ $posiciony=(74+($x*5));
 	$pdf->Cell(15,5,'HORAS',1,0,'C','L');
 	//************************************
 			$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION['personal']);$x++)
+	for ($x=0;$x<=count((array) $_SESSION['personal']);$x++)
 	{
 	if ($_SESSION['personal'][$x-1]!='')
 	{
@@ -208,7 +208,7 @@ $posiciony=($posiciony+1+($x*5));
 	$pdf->Cell(15,5,'CANT',1,0,'C','L');
 	//************************************
 			$pdf->SetFont('Arial','',10);
-	for ($x=0;$x<=count($_SESSION['materiales']);$x++)
+	for ($x=0;$x<=count((array) $_SESSION['materiales']);$x++)
 	{
 	if ($_SESSION['materiales'][$x-1]!='')
 	{

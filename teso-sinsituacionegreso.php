@@ -299,7 +299,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			?>
 			<?php

@@ -349,7 +349,7 @@
                 $cuentaCredito = $rowCredito['cuenta'];
             }
 
-            for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
+            for ($i=0; $i < count((array) $_POST['activosGuardar']); $i++) { 
                 
                 $placa = $_POST['activosGuardar'][$i][0];
                 $nombre = strClean(replaceChar($_POST['activosGuardar'][$i][1]));

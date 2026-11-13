@@ -79,7 +79,7 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(['Radicación', "Fecha \nRadicado"," Fecha \nVencimiento", 'Fecha Respuesta', 'Tercero', 'Descripción', 'Estado', 'Concluida'], NULL, 'A3');
 	$cont=4;
-	for ($x=0;$x<count($_POST['vradica']);$x++)
+	for ($x=0;$x<count((array) $_POST['vradica']);$x++)
 	{
 		$objWorksheet->fromArray([$_POST['vradica'][$x], $_POST['vfecharad'][$x], $_POST['vfechaven'][$x], $_POST['vfechares'][$x], $_POST['vtercero'][$x], $_POST['vdescrip'][$x], $_POST['vestado'][$x], $_POST['vconclu'][$x]],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:H$cont")->applyFromArray($borders);

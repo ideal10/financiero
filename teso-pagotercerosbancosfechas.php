@@ -410,10 +410,10 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['dndescuentos'][$posi]);
 							unset($_POST['dntipoRetencion'][$posi]);
 							unset($_POST['dntipoRet'][$posi]);
-							$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-							$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-							$_POST['dntipoRetencion'] = array_values($_POST['dntipoRetencion']);
-							$_POST['dntipoRet'] = array_values($_POST['dntipoRet']);
+							$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+							$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+							$_POST['dntipoRetencion'] = is_array($_POST['dntipoRetencion']) ? array_values($_POST['dntipoRetencion']) : null;
+							$_POST['dntipoRet'] = is_array($_POST['dntipoRet']) ? array_values($_POST['dntipoRet']) : null;
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							if ($_POST['retencion'] == 't') {
@@ -923,7 +923,7 @@ date_default_timezone_set("America/Bogota");
 
 						$bancos = [];
 						$bacosUnicos = [];
-						$bacosUnicosX = array_unique($_POST['mctanbancos']);
+						$bacosUnicosX = is_array($_POST['mctanbancos']) ? array_unique($_POST['mctanbancos']) : null;
 						foreach ($bacosUnicosX as $key => $value) {
 							$bacosUnicos[] = $value;
 						}
@@ -953,7 +953,7 @@ date_default_timezone_set("America/Bogota");
 							$bancos[$bacosUnicos[$x]] =  $sum;
 						}
 
-						$contabilidad = array_unique($_POST['mdctas']);
+						$contabilidad = is_array($_POST['mdctas']) ? array_unique($_POST['mdctas']) : null;
 						$totalpagar = 0;
 						for ($x = 0; $x < count(is_array($bacosUnicos ?? null) ? $bacosUnicos : []); $x++) {
 							if ($bancos[$bacosUnicos[$x]] > 0) {

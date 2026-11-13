@@ -295,12 +295,12 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['iddelad'] != '') {
 			$posi = $_POST['iddelad'];
 			unset($_POST['nomarchivo'][$posi]);
-			$_POST['nomarchivo'] = array_values($_POST['nomarchivo']);
+			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
 		}
 		//*****Agregar Reponsable en la Lista************************************
 		if ($_POST['agresp'] == '1') {
-			if (in_array($_POST['responsable'], $_POST['docres'])) {
+			if (is_array($_POST['docres']) ? in_array($_POST['responsable'], $_POST['docres']) : null) {
 				echo "<script>despliegamodalm('visible','2','Ya se Asigno a este Responsable');</script>";
 			} else {
 				$_POST['docres'][] = $_POST['responsable'];
@@ -357,11 +357,11 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['lecesc'][$posi]);
 			unset($_POST['estfun'][$posi]);
 			unset($_POST['recargo'][$posi]);
-			$_POST['docres'] = array_values($_POST['docres']);
-			$_POST['nomdes'] = array_values($_POST['nomdes']);
-			$_POST['lecesc'] = array_values($_POST['lecesc']);
-			$_POST['estfun'] = array_values($_POST['estfun']);
-			$_POST['recargo'] = array_values($_POST['recargo']);
+			$_POST['docres'] = is_array($_POST['docres']) ? array_values($_POST['docres']) : null;
+			$_POST['nomdes'] = is_array($_POST['nomdes']) ? array_values($_POST['nomdes']) : null;
+			$_POST['lecesc'] = is_array($_POST['lecesc']) ? array_values($_POST['lecesc']) : null;
+			$_POST['estfun'] = is_array($_POST['estfun']) ? array_values($_POST['estfun']) : null;
+			$_POST['recargo'] = is_array($_POST['recargo']) ? array_values($_POST['recargo']) : null;
 		}
 		//******Busqueda Por Documento****************************************
 		if ($_POST['busquedas'] != "") {
@@ -840,7 +840,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST['nomarchivo']);
+								$tam = count((array) $_POST['nomarchivo']);
 								for ($x = 0; $x < $tam; $x++) {
 									echo "
 												<tr class='$iter'>
@@ -870,7 +870,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST['docres']);
+								$tam = count((array) $_POST['docres']);
 								for ($x = 0; $x < $tam; $x++) {
 									switch ($_POST['lecesc'][$x]) {
 										case "AR":
@@ -947,7 +947,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "1") {
 			//Guardar Usuarios*********************************************************************************
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			$horain = date('H:i:s');
 			for ($x = 0; $x < $xconta; $x++) {
 				$conhis = selconsecutivohres($_POST['oculid']);
@@ -968,7 +968,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$res = (mysqli_query($linkbd, $sqlr));
 			//guarda Los archivos y crear .zip***********************************************************************
-			$yconta = count($_POST['nomarchivo']);
+			$yconta = count((array) $_POST['nomarchivo']);
 			if ($yconta > 0) {
 				zipplan::zipcrear2($_POST['rutaad'], $_POST['oculres'], $_POST['nomarchivo'], $_POST['tiprad']);
 				for ($y = 0; $y < $yconta; $y++) {
@@ -990,7 +990,7 @@ date_default_timezone_set("America/Bogota");
 			$contex = preg_replace("/\n/", "&lt;br/&gt;", $_POST["textresp"]);
 			$fecharado = date("Y-m-d");
 			$horain = date('H:i:s');
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST['lecesc'][$x] == "LN") {
 					$vallecesc = "LN";
@@ -1019,7 +1019,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "3") {
 			$fecharado = date("Y-m-d");
 			$horain = date('H:i:s');
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			$contex = preg_replace("/\n/", "&lt;br/&gt;", $_POST["textresp"]);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST['lecesc'][$x] == "LN") {

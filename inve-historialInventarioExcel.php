@@ -70,7 +70,7 @@
         ->setCellValue('I2', 'Cuenta contable');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['articulo']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['articulo']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['articulo'][$ii], DataType :: TYPE_STRING)

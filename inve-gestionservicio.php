@@ -1266,10 +1266,10 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['rutarchivos'][$posi]);
 						unset($_POST['tamarchivos'][$posi]);
 						unset($_POST['patharchivos'][$posi]);
-						$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-						$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-						$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-						$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+						$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+						$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+						$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+						$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 						$_POST['eliminarc'] = '';
 					}
 					if ($_POST['agregadet3'] == '1') {
@@ -1292,7 +1292,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
 
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
@@ -1418,7 +1418,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
+						for ($xy = 0; $xy < count((array) $_POST['namearc2']); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										 <tr class='$fila'>
@@ -1532,7 +1532,7 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$sqlr = "DELETE FROM inv_servicio_adj WHERE codcompro='$_POST[codigo]' AND tipo='P' ";
 			mysql_query($sqlr, $linkbd);
-			for ($xy = 0; $xy < count($_POST['namearc2']); $xy++) {
+			for ($xy = 0; $xy < count((array) $_POST['namearc2']); $xy++) {
 				if ($_POST['obliga2'][$xy] == "S") {
 					$conta1 = $conta1 + 1;
 				}
@@ -1554,7 +1554,7 @@ date_default_timezone_set("America/Bogota");
 			mysql_query($sqlr, $linkbd);
 			//**Almacenando archivos adjuntos
 
-			for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['nomarchivos']); $x++) {
 				$ruta = $_POST['rutarchivos'][$x];
 				$nombre = $_POST['nomarchivos'][$x];
 				$sqlr = "insert into inv_servicio_adj (codcompro,idanexo,anexo,ruta,obligatorio,tipo) values ('$_POST[codigo]','$x','$nombre','$ruta','S','A')";

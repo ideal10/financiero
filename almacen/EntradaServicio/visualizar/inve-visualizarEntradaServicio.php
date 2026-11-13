@@ -178,7 +178,7 @@
         $sqlDelete = "DELETE FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo";
         mysqli_query($linkbd, $sqlDelete);
 
-        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['detalleArticulo']); $i++) { 
             
             $codigo = $_POST['detalleArticulo'][$i][0];
             $nombre = $_POST['detalleArticulo'][$i][1];
@@ -197,7 +197,7 @@
             }
         }
 
-        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['codigoArticulos']); $i++) { 
             
             $codigo = $_POST['codigoArticulos'][$i];
             $nombre = $_POST['nombreArticulos'][$i];

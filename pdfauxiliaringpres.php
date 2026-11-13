@@ -76,7 +76,7 @@ $control=52;
 $ct=1;	
 $tipor=['','Predial','Industria y Comercio','Otros Recaudos'];
 $total=0;
-while ($con<count($_POST['nrec']))
+while ($con<count((array) $_POST['nrec']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}

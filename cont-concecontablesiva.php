@@ -367,12 +367,12 @@
 						unset($_POST['dcreditos'][$posi]);
 						unset($_POST['ddebitos'][$posi]);
 						unset($_POST['fecha'][$posi]);
-						$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-						$_POST['dccs'] = array_values($_POST['dccs']);
-						$_POST['fecha'] = array_values($_POST['fecha']);
-						$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-						$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+						$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+						$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+						$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+						$_POST['fecha'] = is_array($_POST['fecha']) ? array_values($_POST['fecha']) : null;
+						$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+						$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 					}
 
 					if ($_POST['agregadet'] == '1') {
@@ -402,7 +402,7 @@
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					if (isset($_POST['dcuentas'])) {
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							echo "
 						<tr class='$iter'>
 							<td><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
@@ -434,7 +434,7 @@
 			} else {
 				echo "<table class='inicio'><tr><td class='saludo1a'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 				//**** crear el detalle del concepto
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','4','$fechaf')";

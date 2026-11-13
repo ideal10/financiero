@@ -114,7 +114,7 @@
         $sqlBorrado = "DELETE FROM srv_tarifa_cargo_fijo WHERE id_servicio = $_POST[servicio] AND id_clase = $_POST[clase]";
         mysqli_query($linkbd, $sqlBorrado);
 
-        for ($i=0; $i < count($_POST['ubicaciones']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['ubicaciones']); $i++) { 
             
             $sqlTarifasCF = "INSERT INTO srv_tarifa_cargo_fijo (id_servicio, id_clase, id_ubicacion, valor, subsidio, contribucion) VALUES ($_POST[servicio], $_POST[clase], '".$_POST["ubicaciones"][$i]."', '".$_POST["valorCF"][$i]."', '".$_POST["valorSubsdio"][$i]."', '".$_POST["valorContribucion"][$i]."' )";
             mysqli_query($linkbd, $sqlTarifasCF);

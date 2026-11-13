@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 						//echo "<br>".$sqlr;
 						$containse = 0;
 						$contanoinse = 0;
-						for ($x = 0; $x < count($_POST['cuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['cuentas']); $x++) {
 							//echo "<tr class='$co'><td> $row[0]</td><td>$row[1]</td><td style=''>$row[4]</td><td>$row[5]</td></tr>";  
 							echo "
 								<tr class='$co'>
