@@ -157,7 +157,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 						<?php
 						$sqlr = "SELECT numero_corte, fecha_impresion, servicio FROM srvcortes WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($resp && ($row = mysqli_fetch_row($resp))) {
 							if ($row[2] == 0) {
 								$servicios = "TODOS";
 							}

@@ -377,14 +377,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dids'][$posi]);
 					unset($_POST['dnvars'][$posi]);
 					unset($_POST['dadjs'][$posi]);
-					$_POST['estadosub'] = array_values($_POST['estadosub']);
-					$_POST['dids'] = array_values($_POST['dids']);
-					$_POST['dnvars'] = array_values($_POST['dnvars']);
-					$_POST['dadjs'] = array_values($_POST['dadjs']);
+					$_POST['estadosub'] = is_array($_POST['estadosub']) ? array_values($_POST['estadosub']) : null;
+					$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+					$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+					$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 					echo "<script>document.form2.elimina.value='';</script>";
 				}
 				if ($_POST['agregadet'] == '1') {
-					if (in_array($_POST['iddet'], $_POST['dids'])) {
+					if (is_array($_POST['dids']) ? in_array($_POST['iddet'], $_POST['dids']) : null) {
 						echo "<script>despliegamodalm('visible','2','ID del Detalle duplicado favor corregir');</script>";
 					} else {
 						$_POST['estadosub'][] = "T";
@@ -404,7 +404,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -443,7 +443,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$sql = "UPDATE dominios SET descripcion_dominio='$_POST[abr]' WHERE nombre_dominio='MODALIDAD_SELECCION' AND descripcion_valor='$_POST[nombre]' AND valor_final IS NULL ";
 				//echo $sql;
 				mysqli_query($linkbd, $sql);
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					if ($_POST['estadosub'][$x] == "T") {
 						$sqlr = "insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo) values ('" . $_POST['dids'][$x] . "','$_POST[codigo]','" . $_POST['dnvars'][$x] . "','MODALIDAD_SELECCION','S') ";
 						mysqli_query($linkbd, $sqlr);

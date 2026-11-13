@@ -82,7 +82,7 @@
 		->setCellValue('J2', 'Vr.Total');
 	$i=3;
 	$tot=0;
-	for($x=0;$x<count($_POST['codunsd']);$x++)
+	for($x=0;$x<count((array) $_POST['codunsd']);$x++)
 	{
 		$objPHPExcel->getActiveSheet()->setCellValue([1, $i], $_POST['codunsd'][$x]);
 		$objPHPExcel->getActiveSheet()->setCellValue([2, $i], $_POST['codinard'][$x]);

@@ -16,7 +16,7 @@ use Tools\Rector\QuoteBareWordArrayKeyRector;
  * Successor of upstream/php82's rector.php (Rector 0.18, PHP 8.3 sets,
  * single-process). Paths are an allowlist of the tracked first-party
  * directories, so gitignored data and vendored libraries on disk (archivos/,
- * tcpdf2/, jpgraph-4.3.5/, ...) are never touched.
+ * tcpdf2/, ...) are never touched.
  *
  * Run: vendor/bin/rector process --dry-run
  */

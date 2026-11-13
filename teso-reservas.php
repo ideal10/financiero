@@ -373,11 +373,11 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						unset($_POST['dgastos'][$posi]);
 						unset($_POST['dcfuentes'][$posi]);
 						unset($_POST['dfuentes'][$posi]);
-						$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-						$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-						$_POST['dgastos'] = array_values($_POST['dgastos']);
-						$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-						$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+						$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+						$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+						$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+						$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+						$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 						$_POST['elimina'] = '';
 					}
 					if ($_POST['agregadet'] == '1') {

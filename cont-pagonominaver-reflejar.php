@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == '2') {
 		$anioact = explode("/", $_POST['fecha']);
 		$_POST['anioact'] = $anioact[2];
-		for ($x = 0; $x < count($_POST['anio']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 			if ($_POST['anioact'] == $_POST['anio'][$x]) {
 				if ($_POST['bloqueo'][$x] == 'S') {
 					$bloquear = "S";
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values 		($ideg,17,'$fechaf','$_POST[concepto]','0','$_POST[valpalgar]','$_POST[valpalgar]','0','$_POST[estadoc]')";
 				mysqli_query($linkbd, $sqlr);
 				$idcomp = mysqli_insert_id($linkbd);
-				for ($y = 0; $y < count($_POST['tedet']); $y++) {
+				for ($y = 0; $y < count((array) $_POST['tedet']); $y++) {
 					switch ($_POST['tedet'][$y]) {
 						case '':
 							break;
@@ -749,7 +749,7 @@ date_default_timezone_set("America/Bogota");
 					$posi = $_POST['elimina'];
 					unset($_POST['dccs'][$posi]);
 					unset($_POST['dvalores'][$posi]);
-					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dccs'][] = $_POST['cc'];

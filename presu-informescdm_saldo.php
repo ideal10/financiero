@@ -745,8 +745,8 @@ date_default_timezone_set("America/Bogota");
 								$posi = $_POST['eliminad'];
 								unset($_POST['ddescuentos'][$posi]);
 								unset($_POST['dndescuentos'][$posi]);
-								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
+								$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+								$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
 							}
 							if ($_POST['agregadetdes'] == '1') {
 								if (!esta_en_array($_POST['ddescuentos'], $_POST['retencion'])) {
@@ -776,7 +776,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$totaldes = 0;
 							//		echo "v:".$_POST[valor];
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'></td>";
 								echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
 							}
@@ -812,7 +812,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['mdmes'] = [];
 							$totalpagar = 0;
 							//**** buscar movimientos
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								$tm = strlen($_POST['ddescuentos'][$x]);
 								//********** RETENCIONES *********
 								if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
@@ -903,7 +903,7 @@ date_default_timezone_set("America/Bogota");
 
 								//********************************
 							}
-							for ($x = 0; $x < count($_POST['mddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
 								$valorpago = buscapagotercero_detalle($_POST['mddescuentos'][$x], $_POST['mdmes'][$x], $vigusu);
 
 								echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST['mdmes'][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td>";

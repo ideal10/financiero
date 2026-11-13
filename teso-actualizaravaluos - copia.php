@@ -364,11 +364,11 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['dtodos'][$posi]);
 						unset($_POST['dords'][$posi]);
 						unset($_POST['dtots'][$posi]);
-						$_POST['dvigencias'] = array_values($_POST['dvigencias']);
-						$_POST['davaluos'] = array_values($_POST['davaluos']);
-						$_POST['dtodos'] = array_values($_POST['dtodos']);
-						$_POST['dords'] = array_values($_POST['dords']);
-						$_POST['dtots'] = array_values($_POST['dtots']);
+						$_POST['dvigencias'] = is_array($_POST['dvigencias']) ? array_values($_POST['dvigencias']) : null;
+						$_POST['davaluos'] = is_array($_POST['davaluos']) ? array_values($_POST['davaluos']) : null;
+						$_POST['dtodos'] = is_array($_POST['dtodos']) ? array_values($_POST['dtodos']) : null;
+						$_POST['dords'] = is_array($_POST['dords']) ? array_values($_POST['dords']) : null;
+						$_POST['dtots'] = is_array($_POST['dtots']) ? array_values($_POST['dtots']) : null;
 					?>
 						<script>
 							//document.form2.cuenta.focus();	

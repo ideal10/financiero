@@ -1859,12 +1859,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								unset($_POST['ddesvalores'][$posi]);
 								unset($_POST['dbases'][$posi]);
 								unset($_POST['dmanual'][$posi]);
-								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-								$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-								$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
-								$_POST['dbases'] = array_values($_POST['dbases']);
-								$_POST['dmanual'] = array_values($_POST['dmanual']);
+								$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+								$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+								$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+								$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
+								$_POST['dbases'] = is_array($_POST['dbases']) ? array_values($_POST['dbases']) : null;
+								$_POST['dmanual'] = is_array($_POST['dmanual']) ? array_values($_POST['dmanual']) : null;
 							}
 							if ($_POST['agregadetdes'] == '1') {
 								$_POST['ddescuentos'][] = $_POST['retencion'];

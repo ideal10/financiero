@@ -1165,7 +1165,7 @@ date_default_timezone_set("America/Bogota");
 					//echo "Error".mysql_error($linkbd);
 					$cerror = 0;
 					$cexit = 0;
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "insert into chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, saldofincte, saldofincteno,id_entidad) values ('$_POST[nitentidad]','$_POST[vigencias]','$_POST[periodo]'," . $_POST['dcuentas'][$x] . "," . $_POST['dsaldoant'][$x] . "," . $_POST['ddebitos'][$x] . "," . $_POST['dcreditos'][$x] . "," . $_POST['dsaldo'][$x] . ",'','','" . $_POST['dEntidad'][$x] . "') ";
 						if (mysqli_query($linkbd_v7, $sqlr)) {
 							$cexit += 1;
@@ -1288,7 +1288,7 @@ date_default_timezone_set("America/Bogota");
 						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2015_002_OPERACIONES_RECIPROCAS_CONVERGENCIA\r\n");
-						for ($x = 0; $x < count($_POST['cuentac']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['cuentac']); $x++) {
 							$signo = cuenta_colocar_signo($_POST['cuentac'][$x]);
 							if (strlen($_POST['cuentac'][$x]) == 6) {
 								$chk = "";

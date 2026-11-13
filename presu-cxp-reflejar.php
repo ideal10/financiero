@@ -558,7 +558,7 @@ $linkbd = conectar_bd();
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					echo "
 							<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -637,7 +637,7 @@ $linkbd = conectar_bd();
 				mysql_query($sqlr, $linkbd);
 				$sqlr = "delete from pptocomprobante_det where numerotipo='$consec' and tipo_comp=8 and valdebito=0 and doc_receptor='0' and tipomovimiento=$tm";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[rp]' and tipo_comp=7 and valdebito=0 and cuenta='" . $_POST['dcuentas'][$x] . "' and doc_receptor=$consec";
 					// echo $sqlr;
 					mysql_query($sqlr, $linkbd);

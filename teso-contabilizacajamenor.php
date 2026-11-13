@@ -295,10 +295,10 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['acc'][$posi]);
 					unset($_POST['avalor'][$posi]);
 					unset($_POST['aiva'][$posi]);
-					$_POST['adetalle'] = array_values($_POST['adetalle']);
-					$_POST['acc'] = array_values($_POST['acc']);
-					$_POST['avalor'] = array_values($_POST['avalor']);
-					$_POST['aiva'] = array_values($_POST['aiva']);
+					$_POST['adetalle'] = is_array($_POST['adetalle']) ? array_values($_POST['adetalle']) : null;
+					$_POST['acc'] = is_array($_POST['acc']) ? array_values($_POST['acc']) : null;
+					$_POST['avalor'] = is_array($_POST['avalor']) ? array_values($_POST['avalor']) : null;
+					$_POST['aiva'] = is_array($_POST['aiva']) ? array_values($_POST['aiva']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['adetalle'][] = $_POST['detalle'];

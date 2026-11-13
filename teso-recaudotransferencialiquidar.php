@@ -436,11 +436,11 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dfuente'][$posi]);
 					unset($_POST['dvalores'][$posi]);
 					unset($_POST['dcc'][$posi]);
-					$_POST['dcoding'] = array_values($_POST['dcoding']);
-					$_POST['dncoding'] = array_values($_POST['dncoding']);
-					$_POST['dfuente'] = array_values($_POST['dfuente']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
-					$_POST['dcc'] = array_values($_POST['dcc']);
+					$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+					$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+					$_POST['dfuente'] = is_array($_POST['dfuente']) ? array_values($_POST['dfuente']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+					$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);

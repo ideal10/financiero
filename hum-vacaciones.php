@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 					if (mysql_query($sqlr, $linkbd)) {
 						$id = mysql_insert_id();
 						// echo "N:".count($_POST[salbas]);
-						for ($x = 0; $x < count($_POST['salbas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['salbas']); $x++) {
 							//*****  datos nomina del empleado *****	 
 							if (1 == esta_en_array($_POST['empleados'], $_POST['ccemp'][$x])) {
 								//*************************************

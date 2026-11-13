@@ -213,13 +213,13 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 					unset($_POST['dids'][$posi]);
 					unset($_POST['dnvars'][$posi]);
 					unset($_POST['dadjs'][$posi]);
-					$_POST['dids'] = array_values($_POST['dids']);
-					$_POST['dnvars'] = array_values($_POST['dnvars']);
-					$_POST['dadjs'] = array_values($_POST['dadjs']);
+					$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+					$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+					$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 					echo "<script>document.form2.elimina.value='';</script>";
 				}
 				if ($_POST['agregadet'] == '1') {
-					if (in_array($_POST['iddet'], $_POST['dids'])) {
+					if (is_array($_POST['dids']) ? in_array($_POST['iddet'], $_POST['dids']) : null) {
 						echo "<script>despliegamodalm('visible','2','ID del Detalle duplicado favor corregir');</script>";
 					} else {
 						$_POST['dids'][] = $_POST['iddet'];
@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -263,7 +263,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''ERROR EN LA CREACION');document.form2.nombre.focus();</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					$sqlr = "insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo) values ('" . $_POST['dids'][$x] . "','$_POST[codigo]','" . $_POST['dnvars'][$x] . "','MODALIDAD_SELECCION','S') ";
 					mysqli_query($linkbd, $sqlr);
 				}

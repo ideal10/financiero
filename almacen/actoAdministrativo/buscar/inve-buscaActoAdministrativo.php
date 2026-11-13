@@ -41,7 +41,7 @@
 
         $sqlSearch = "SELECT tipo_mov, consecutivo, fecha, motivo, valortotal, valorsaldo FROM almactoajusteent WHERE estado = 'A' $filtroActa $filtroFechas ORDER BY fecha DESC, consecutivo DESC  ";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($resSearch && ($rowSearch = mysqli_fetch_row($resSearch))) {
             
             array_push($datos, $rowSearch);
         }

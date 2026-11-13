@@ -265,12 +265,12 @@
             $vigGasto = $_GET['vigGasto'];
         }
 
-        $tamCuentas = count($_POST["cuentas"]);
+        $tamCuentas = count((array) $_POST["cuentas"]);
 
         for($x = 0; $x < $tamCuentas; $x++){
 
             $xy = 0;
-            $tamFuentes = count($_POST["fuentes"]);
+            $tamFuentes = count((array) $_POST["fuentes"]);
             do{
 
                 if ($_POST["cuentas"][$x][2] == 'C') {

@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 
 				<?php
-				for ($x = 0; $x < count($_POST['codigoServicio']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codigoServicio']); $x++) {
 					echo "
 							<tr class='saludo1a'>
 								<td style='text-align:center;width:5%;'>" . $_POST['codigoServicio'][$x] . "</td>

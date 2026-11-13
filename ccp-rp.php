@@ -654,7 +654,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuentagas'] = 0;
 					$_POST['cuentagas2'] = 0;
 					$_POST['letras'] = '';
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
 								<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 								<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/'>
@@ -755,7 +755,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$co = "zebra1";
 					$co2 = "zebra2";
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td>
 									<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'>
@@ -823,7 +823,7 @@ date_default_timezone_set("America/Bogota");
 					if ($numerorecaudos == 0) {
 						$nr = "1";
 						$totalrp = 0;
-						$totalrp = array_sum($_POST['dgastos']);
+						$totalrp = is_array($_POST['dgastos']) ? array_sum($_POST['dgastos']) : null;
 						$_POST['valorrp'] = 0 + $totalrp;
 						$sqlr = "insert into pptorp_almacen (id_rp,destino,vigencia) values ('$_POST[numero]','" . $_POST['destcompra'] . "','$_POST[vigencia]')";
 						mysqli_query($linkbd, $sqlr);
@@ -849,7 +849,7 @@ date_default_timezone_set("America/Bogota");
 								mysqli_query($linkbd, $sqlr);
 							}
 
-							for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dgastos']); $x++) {
 								//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 								//mysql_query($sqlr,$linkbd);
 								$sqlr = "insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto, bpim) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dServProduct'][$x] . "','" . $_POST['dfuentes'][$x] . "'," . $_POST['dgastos'][$x] . ",'S'," . $_POST['dgastos'][$x] . ",0,'201','" . $_POST['dindicador'][$x] . "', '" . $_POST['medioPago'][$x] . "','" . $_POST['dproyecto'][$x] . "', '" . $_POST['bpim'][$x] . "')";
@@ -885,7 +885,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 					$nr = "1";
 					$totalrp = 0;
-					$totalrp = array_sum($_POST['dgastos']);
+					$totalrp = is_array($_POST['dgastos']) ? array_sum($_POST['dgastos']) : null;
 					$_POST['valorrp'] = 0 + $totalrp;
 					//************** modificacion del presupuesto **************
 
@@ -914,7 +914,7 @@ date_default_timezone_set("America/Bogota");
 						// echo $sqlr."<br><br>";
 
 					}
-					for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dgastos']); $x++) {
 						if ($_POST['tipomovimiento'] == '401') {
 							$sqlr = "update ccpetrp set saldo=saldo-" . $_POST['dgastos'][$x] . ", estado='RT' where consvigencia=$_POST[rp] and  vigencia=" . $vigusu . " and tipo_mov='201' ";
 							mysqli_query($linkbd, $sqlr);

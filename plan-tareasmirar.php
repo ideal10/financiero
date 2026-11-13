@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST['docres']);
+                        $tam = count((array) $_POST['docres']);
                         for ($x = 0; $x < $tam; $x++) {
                             if ($_POST['mararcori'] == $_POST['docres'][$x]) {
                                 $marcador = 'checked';
@@ -236,7 +236,7 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST['nomarchivo']);
+                        $tam = count((array) $_POST['nomarchivo']);
                         for ($x = 0; $x < $tam; $x++) {
                             echo "
                                         <tr class='$iter'>
