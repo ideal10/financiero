@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['cargo'] = $row00[2];
 							$_POST['nivsal'] = $row01[0];
 							$_POST['asigbas'] = $row01[1];
-							$_POST['asigbas2'] = "$ " . number_format($row01[1], 0, ',', '.');
+							$_POST['asigbas2'] = "$ " . number_format((float) ($row01[1] ?? 0), 0, ',', '.');
 						}
 					}
 					?>

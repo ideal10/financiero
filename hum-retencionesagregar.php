@@ -467,10 +467,10 @@ date_default_timezone_set("America/Bogota");
 							<td class='icoop' style='text-align:right;' >" . ($x + 1) . "&nbsp;</td>
 							<td class='icoop' style='text-align:right;'>" . $_POST['tntreste'][$x] . "&nbsp;</td>
 							<td class='icoop' style='text-align:right;'>" . $_POST['tvpago'][$x] . "&nbsp;</td>
-							<td class='icoop' style='text-align:right;'>" . number_format($_POST['ttercero'][$x], 0) . "&nbsp;</td>
+							<td class='icoop' style='text-align:right;'>" . number_format((float) ($_POST['ttercero'][$x] ?? 0), 0) . "&nbsp;</td>
 							<td class='icoop' >" . $_POST['tntercero'][$x] . "&nbsp;</td>
-							<td class='icoop' style='text-align:right;'>$ " . number_format($_POST['tsalbas'][$x], 0) . "&nbsp;</td>
-							<td class='icoop' style='text-align:right;'>$ " . number_format($_POST['tvalrete'][$x], 0) . "&nbsp;</td>
+							<td class='icoop' style='text-align:right;'>$ " . number_format((float) ($_POST['tsalbas'][$x] ?? 0), 0) . "&nbsp;</td>
+							<td class='icoop' style='text-align:right;'>$ " . number_format((float) ($_POST['tvalrete'][$x] ?? 0), 0) . "&nbsp;</td>
 							<td class='icoop' >" . $_POST['tnmes'][$x] . "&nbsp;</td>
 							<td class='icoop' style='text-align:right;'>" . $_POST['tvigencia'][$x] . "&nbsp;</td>
 							<td class='icoop' style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)'></td>

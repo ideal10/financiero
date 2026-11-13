@@ -411,8 +411,8 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'><input type='text' name='viginca[]' value='" . $_POST['viginca'][$x] . "' style='text-align:right; width:100%' class='inpnovisibles'/></td>
 								<td style='text-align:right;'>" . $_POST['mesinca'][$x] . "&nbsp;</td>
 								<td style='text-align:right;'>" . $_POST['diasinca'][$x] . "&nbsp;</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valordiainca'][$x], 0) . "&nbsp;</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valorinca'][$x], 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valordiainca'][$x] ?? 0), 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
 					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='$iter' style='text-align:right;'>
 								<td colspan='5'>Total:</td>
-								<td>$ " . number_format($sumtotal, 0) . "</td>
+								<td>$ " . number_format((float) ($sumtotal ?? 0), 0) . "</td>
 							 </tr>
 							<tr class='titulos2'>
 								<td>Son:</td>

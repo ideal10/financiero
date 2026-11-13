@@ -270,11 +270,11 @@ EOD;
 			$pdf->SetFont('helvetica','',9);
 			$pdf->Cell(30,6,"$row2[0]",0,0,'L',false,0,0,false,'T','C');
 			$pdf->MultiCell(130,6,$row2[1],0,'L',false,0,'','',true,0,false,true,6,'M',false);
-			$pdf->Cell(30,6,"$ ".number_format($row2[2]),0,1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(30,6,"$ ".number_format((float) ($row2[2] ?? 0)),0,1,'R',false,0,0,false,'T','C');
 		}
 		$pdf->SetFont('helvetica','IB',10);
 		$pdf->Cell(160,6,"Total:",0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(30,6,"$ ".number_format($row[2]),0,1,'R',false,0,0,false,'T','C');
+		$pdf->Cell(30,6,"$ ".number_format((float) ($row[2] ?? 0)),0,1,'R',false,0,0,false,'T','C');
 		$pdf->ln(2);
 		$totalgeneral=$totalgeneral+$row[2];
 	}
@@ -292,17 +292,17 @@ EOD;
 			$pdf->SetFont('helvetica','',9);
 			$pdf->Cell(30,6,"$row2[0]",0,0,'L',false,0,0,false,'T','C');
 			$pdf->MultiCell(130,6,$row2[1],0,'L',false,0,'','',true,0,false,true,6,'M',false);
-			$pdf->Cell(30,6,"$ ".number_format($row2[2]),0,1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(30,6,"$ ".number_format((float) ($row2[2] ?? 0)),0,1,'R',false,0,0,false,'T','C');
 		}
 		$pdf->SetFont('helvetica','IB',10);
 		$pdf->Cell(160,6,"Total:",0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(30,6,"$ ".number_format($row[2]),0,1,'R',false,0,0,false,'T','C');
+		$pdf->Cell(30,6,"$ ".number_format((float) ($row[2] ?? 0)),0,1,'R',false,0,0,false,'T','C');
 		$pdf->ln(2);
 		$totalgeneral=$totalgeneral+$row[2];
 	}
 	$pdf->SetFont('helvetica','IB',10);
 	$pdf->Cell(160,6,"Total General:",0,0,'R',false,0,0,false,'T','C');
-	$pdf->Cell(30,6,"$ ".number_format($totalgeneral),0,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(30,6,"$ ".number_format((float) ($totalgeneral ?? 0)),0,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(16);
 	$sqlr="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='1') FROM planestructura_terceros WHERE codcargo='1' AND estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);

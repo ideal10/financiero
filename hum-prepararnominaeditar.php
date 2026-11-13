@@ -341,16 +341,16 @@ date_default_timezone_set("America/Bogota");
 						echo "
 										<tr class='$iter' style='text-transform:uppercase'>
 											<td class='icoop2' style='text-align:right;'>$rowf[0]&nbsp;</td>
-											<td class='icoop2' style='text-align:right;'>" . number_format($rowf[1], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>" . number_format((float) ($rowf[1] ?? 0), 0) . "&nbsp;</td>
 											<td class='icoop2'>$nombrefun</td>
 											<td class='icoop2'>$nomcargo</td>
 											<td class='icoop2'>$rowf[4] - $nombrecc</td>
 											<td class='icoop2'>$verper</td>
-											<td class='icoop2' style='text-align:right;'>$ " . number_format($rowf[6], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>$ " . number_format((float) ($rowf[6] ?? 0), 0) . "&nbsp;</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[7]</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[8]</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[9]</td>
-											<td class='icoop2' style='text-align:right;'>$ " . number_format($rowf[10], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>$ " . number_format((float) ($rowf[10] ?? 0), 0) . "&nbsp;</td>
 											<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal01','$x');\"/></td>
 											<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps01','$x');\"/></td>
 											<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen01','$x');\"/></td>
@@ -455,9 +455,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$rowf[2]</td>
 												<td>$nomcargo</td>
 												<td>$nombrecc</td>
-												<td style='text-align:right;'>$ " . number_format($rowf[4], 0) . "</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($rowf[4] ?? 0), 0) . "</td>
 												<td style='text-align:right;'>$rowf[5]</td>
-												<td style='text-align:right;'>$ " . number_format($rowf[6]) . "</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($rowf[6] ?? 0)) . "</td>
 												<td style='text-align:center;'><img class='icoop' $imgsema/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc/></td>

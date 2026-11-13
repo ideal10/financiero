@@ -280,7 +280,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['fechafdc'] = date('d/m/Y', strtotime(fechasfuncionarios($_POST['idfun'], '20')));
 			$_POST['cargo'] = itemfuncionarios($_POST['idfun'], '3');
 			$_POST['nivsal'] = itemfuncionarios($_POST['idfun'], '4');
-			$_POST['asigbas2'] = "$ " . number_format(itemfuncionarios($_POST['idfun'], '5'), 0, ',', '.');
+			$_POST['asigbas2'] = "$ " . number_format((float) itemfuncionarios($_POST['idfun'], '5'), 0, ',', '.');
 			$_POST['asigbas'] = itemfuncionarios($_POST['idfun'], '5');
 			$_POST['tperiodo'] = itemfuncionarios($_POST['idfun'], '24');;
 			$_POST['numcc'] = itemfuncionarios($_POST['idfun'], '22');
@@ -411,7 +411,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['cargo'] = $row00[2];
 			$_POST['nivsal'] = $row01[0];
 			$_POST['asigbas'] = $row01[1];
-			$_POST['asigbas2'] = "$ " . number_format($row01[1], 0, ',', '.');
+			$_POST['asigbas2'] = "$ " . number_format((float) ($row01[1] ?? 0), 0, ',', '.');
 		}
 		?>
 		<div class="tabs" style="height:74.5%; width:99.6%">

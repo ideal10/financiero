@@ -465,7 +465,7 @@ $filnum = $_GET['filnum'];
 								<tr class='$iter' style='text-transform:uppercase'>
 									<td style='text-align:center;'>$cont</td>
 									<td style='text-align:center;'>$row[1]</td>
-									<td style='text-align:center;'>$" . number_format($row[3], 0, ',', '.') . "</td>
+									<td style='text-align:center;'>$" . number_format((float) ($row[3] ?? 0), 0, ',', '.') . "</td>
 									<td style='text-align:center;'>$row[0]</td>
 									<td style='text-align:center;'>$fechanomina</td>
 									<td style='text-align:center;'>$mesnomina</td>

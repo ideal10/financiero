@@ -275,13 +275,13 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[2]</td>
 								<td>" . $_POST['ntercero'] . "</rd>
 								<td>$row[4]</td>
-								<td style='text-align:right;'>" . number_format($salabasico, 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($auxalimen, 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[7], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[10], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[11], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[8], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[3], 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($salabasico ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($auxalimen ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[7] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[10] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[11] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[8] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[3] ?? 0), 2, ",", ".") . "</td>
 							</tr>";
 					$aux = $co;
 					$co = $co2;

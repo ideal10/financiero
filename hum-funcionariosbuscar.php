@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$datos[3]</td>
 							<td>$datos[0]</td>
 							<td>$datos[6] - $datos[4]</td>
-							<td style='text-align:right;'>$" . number_format($datos[1], 0, ',', '.') . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($datos[1] ?? 0), 0, ',', '.') . "</td>
 							<td style='text-align:center;'>$tipovincu</td>
 							<td style='text-align:center;'>$tipopres1</td>
 							<td style='text-align:center;'>$tipopres2</td>

@@ -443,10 +443,10 @@ date_default_timezone_set("America/Bogota");
 				$_POST['vnombre'][] = $row[9];
 				$_POST['vtipopago'][] = $row[5];
 				$_POST['vvbasico'][] = $row[10];
-				$_POST['vvbasico2'][] = "$" . number_format($row[10], 0);
+				$_POST['vvbasico2'][] = "$" . number_format((float) ($row[10] ?? 0), 0);
 				$_POST['vdias'][] = $row[11];
 				$_POST['vvdias'][] = $row[12];
-				$_POST['vvdias2'][] = "$" . number_format($row[12], 0);
+				$_POST['vvdias2'][] = "$" . number_format((float) ($row[12] ?? 0), 0);
 
 				$_POST['vpse'][] = $row[13];
 				$_POST['vpsr'][] = $row[14];
@@ -525,10 +525,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['vnombre'][] = itemfuncionarios($codfun[$x], '7');
 					$_POST['vtipopago'][] = $_POST['variablepago'];
 					$_POST['vvbasico'][] = $valbasico;
-					$_POST['vvbasico2'][] = "$" . number_format($valbasico, 0);
+					$_POST['vvbasico2'][] = "$" . number_format((float) ($valbasico ?? 0), 0);
 					$_POST['vdias'][] = $valdias;
 					$_POST['vvdias'][] = $valdiasval;
-					$_POST['vvdias2'][] = "$" . number_format($valdiasval, 0);
+					$_POST['vvdias2'][] = "$" . number_format((float) ($valdiasval ?? 0), 0);
 					if ($_POST['swslse'] == '') {
 						$_POST['vpse'][] = 'N';
 					} else {

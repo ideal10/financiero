@@ -2303,33 +2303,33 @@ date_default_timezone_set("America/Bogota");
 										<td>$listatipopension[$x]</td>
 										<td>$listaempleados[$x]</td>
 										<td style='text-align:right;'>$listadocumentos[$x]&nbsp;</td>
-										<td style='text-align:right;' title='Salario Basico'>$" . number_format($listasalariobasico[$x], 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salario Basico'>$" . number_format((float) ($listasalariobasico[$x] ?? 0), 0, ',', '.') . "</td>
 										<td style='text-align:right;'>$listadiasliquidados[$x]&nbsp;</td>
-										<td style='text-align:right;' title='Salario Devengado'>$" . number_format($listadevengados[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format($listaauxalimentacion[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format($listaauxtrasporte[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Otros Pagos'>$" . number_format($listaotrospagos[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Total Devengado'>$" . number_format($listatotaldevengados[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='IBC'>$" . number_format($listaibc[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Base Parafiscales'>$" . number_format($listabaseparafiscales[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Base ARP'>$" . number_format($listabasearp[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Valor ARP'>$" . number_format($listaarp[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Empleado'>$" . number_format($listasaludempleado[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Empresa'>$" . number_format($listasaludempresa[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Total'>$" . number_format($listasaludtotal[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Empleado'>$" . number_format($listapensionempleado[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Empresa'>$" . number_format($listapensionempresa[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Total'>$" . number_format($listapensiontotal[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($listafondosolidaridad[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Retefunte'>$" . number_format($listaretenciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Otras Deducciones'>$" . number_format($listaotrasdeducciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Total Deducciones'>$" . number_format($listatotaldeducciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Neto a Pagar'>$" . number_format($valornetor, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='CCF'>$" . number_format($listaccf[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='SENA'>$" . number_format($listasena[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='ICBF'>$" . number_format($listaicbf[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format($listainstecnicos[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='ESAP'>$" . number_format($listaesap[$x], 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salario Devengado'>$" . number_format((float) ($listadevengados[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format((float) ($listaauxalimentacion[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format((float) ($listaauxtrasporte[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Otros Pagos'>$" . number_format((float) ($listaotrospagos[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Total Devengado'>$" . number_format((float) ($listatotaldevengados[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='IBC'>$" . number_format((float) ($listaibc[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Base Parafiscales'>$" . number_format((float) ($listabaseparafiscales[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Base ARP'>$" . number_format((float) ($listabasearp[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Valor ARP'>$" . number_format((float) ($listaarp[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Empleado'>$" . number_format((float) ($listasaludempleado[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Empresa'>$" . number_format((float) ($listasaludempresa[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Total'>$" . number_format((float) ($listasaludtotal[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Empleado'>$" . number_format((float) ($listapensionempleado[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Empresa'>$" . number_format((float) ($listapensionempresa[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Total'>$" . number_format((float) ($listapensiontotal[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($listafondosolidaridad[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Retefunte'>$" . number_format((float) ($listaretenciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Otras Deducciones'>$" . number_format((float) ($listaotrasdeducciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Total Deducciones'>$" . number_format((float) ($listatotaldeducciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Neto a Pagar'>$" . number_format((float) ($valornetor ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='CCF'>$" . number_format((float) ($listaccf[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='SENA'>$" . number_format((float) ($listasena[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='ICBF'>$" . number_format((float) ($listaicbf[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format((float) ($listainstecnicos[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='ESAP'>$" . number_format((float) ($listaesap[$x] ?? 0), 0, ',', '.') . "</td>
 										</tr>";
 								$aux = $iter;
 								$iter = $iter2;
@@ -2471,33 +2471,33 @@ date_default_timezone_set("America/Bogota");
 											<td>$listatipopension[$x]</td>
 											<td>$listaempleados[$x]</td>
 											<td style='text-align:right;'>$listadocumentos[$x]&nbsp;</td>
-											<td style='text-align:right;' title='Salario Basico'>$" . number_format($listasalariobasico[$x], 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salario Basico'>$" . number_format((float) ($listasalariobasico[$x] ?? 0), 0, ',', '.') . "</td>
 											<td style='text-align:right;'>$totaldias&nbsp;</td>
-											<td style='text-align:right;' title='Salario Devengado'>$" . number_format($totaldeven, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format($totalauxalim, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format($totalauxtrans, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Otros Pagos'>$" . number_format($totalotrospag, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Total Devengado'>$" . number_format($totalrdevenga, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='IBC'>$" . number_format($totalsumibc, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Base Parafiscales'>$" . number_format($totalibcpara, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Base ARP'>$" . number_format($totalibcarl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Valor ARP'>$" . number_format($totalsumarl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Empleado'>$" . number_format($totalsaludempl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Empresa'>$" . number_format($totalsaludempr, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Total'>$" . number_format($totalsalud, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Empleado'>$" . number_format($totalpensionempl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Empresa'>$" . number_format($totalpensionempr, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Total'>$" . number_format($totalpension, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Fondo Solidaridad'>$" . number_format($totalfondosol, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Retefunte'>$" . number_format($totalretefuente, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Otras Deducciones'>$" . number_format($totalotrasdedu, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Total Deducciones'>$" . number_format($totaldeducciones, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Neto a Pagar'>$" . number_format($totalnetoapagar, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='CCF'>$" . number_format($totalccf, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='SENA'>$" . number_format($totalsena, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='ICBF'>$" . number_format($totalicbf, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format($totalinstecnicos, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='ESAP'>$" . number_format($totalesap, 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salario Devengado'>$" . number_format((float) ($totaldeven ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format((float) ($totalauxalim ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format((float) ($totalauxtrans ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Otros Pagos'>$" . number_format((float) ($totalotrospag ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Total Devengado'>$" . number_format((float) ($totalrdevenga ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='IBC'>$" . number_format((float) ($totalsumibc ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Base Parafiscales'>$" . number_format((float) ($totalibcpara ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Base ARP'>$" . number_format((float) ($totalibcarl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Valor ARP'>$" . number_format((float) ($totalsumarl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Empleado'>$" . number_format((float) ($totalsaludempl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Empresa'>$" . number_format((float) ($totalsaludempr ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Total'>$" . number_format((float) ($totalsalud ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Empleado'>$" . number_format((float) ($totalpensionempl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Empresa'>$" . number_format((float) ($totalpensionempr ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Total'>$" . number_format((float) ($totalpension ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Fondo Solidaridad'>$" . number_format((float) ($totalfondosol ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Retefunte'>$" . number_format((float) ($totalretefuente ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Otras Deducciones'>$" . number_format((float) ($totalotrasdedu ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Total Deducciones'>$" . number_format((float) ($totaldeducciones ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Neto a Pagar'>$" . number_format((float) ($totalnetoapagar ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='CCF'>$" . number_format((float) ($totalccf ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='SENA'>$" . number_format((float) ($totalsena ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='ICBF'>$" . number_format((float) ($totalicbf ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format((float) ($totalinstecnicos ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='ESAP'>$" . number_format((float) ($totalesap ?? 0), 0, ',', '.') . "</td>
 											</tr>";
 									$y++;
 									$aux = $iter;
@@ -2582,7 +2582,7 @@ date_default_timezone_set("America/Bogota");
 												<td>$row2[1]</td>
 												<td>$row2[2]</td>
 												<td style='text-align:right;'>$row2[4] %</td>
-												<td style='text-align:right;'>$ " . number_format($listatotalparafiscales[$row2[1]], 0) . "&nbsp;</td>";
+												<td style='text-align:right;'>$ " . number_format((float) ($listatotalparafiscales[$row2[1]] ?? 0), 0) . "&nbsp;</td>";
 									if ($row2[3] == "A") {
 										echo "<td>&nbsp;APORTES EMPRESA</td>";
 									} else {
@@ -2702,7 +2702,7 @@ date_default_timezone_set("America/Bogota");
 											<td>" . strtoupper($ncta) . "</td>
 											<td>$datoscuenta[2]</td>
 											<td>$numbpim</td>
-											<td style='text-align:right;'>" . number_format($valfuente, 0) . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($valfuente ?? 0), 0) . "</td>
 											<td $color>" . $saldo . "</td>
 										</tr>";
 								$totalrubro += $valfuente;
@@ -2715,7 +2715,7 @@ date_default_timezone_set("America/Bogota");
 								<tr class='$iter'>
 									<td></td>
 									<td style='text-align:right;'>Total:</td>
-									<td style='text-align:right;'>" . number_format($totalrubro, 2) . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($totalrubro ?? 0), 2) . "</td>
 								</tr>";
 						?>
 					</table>
@@ -2774,9 +2774,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$row2[0]</td>
 												<td>$row[3]</td>
 												<td>$row[4]</td>
-												<td style='text-align:right;'>$" . number_format($row[2], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[6], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[7], 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[6] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[7] ?? 0), 0, ',', '.') . "</td>
 												<td style='text-align:center;'>" . date('d-m-Y', strtotime($row3[0])) . "</td>
 												<td style='text-align:center;'>" . date('d-m-Y', strtotime($row3[1])) . "</td>
 												<td style='text-align:right;'>$row2[5]</td>
@@ -2847,9 +2847,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$row[4]</td>
 												<td style='text-align:right;'>$row2[6]</td>
 												<td style='text-align:right;'>$row2[7]%</td>
-												<td style='text-align:right;'>$" . number_format($row[2], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[8], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[9], 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[8] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[9] ?? 0), 0, ',', '.') . "</td>
 												<td style='text-align:center;'>$imasem4</td>
 												<td style='text-align:center;'>$imasem5</td>
 												<td style='text-align:center;'>$imasem6</td>

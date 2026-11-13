@@ -346,7 +346,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$nomdescr</td>
 								<td style='text-align:right;'>$row[1]&nbsp;&nbsp;</td>
 								<td>$nomfunci</td>
-								<td style='text-align:right;'>$" . number_format($row[5], 0, ',', '.') . "&nbsp;</td>
+								<td style='text-align:right;'>$" . number_format((float) ($row[5] ?? 0), 0, ',', '.') . "&nbsp;</td>
 								<td style='text-align:right;'>$row[6]&nbsp;</td>
 							</tr>";
 					$conta += 1;

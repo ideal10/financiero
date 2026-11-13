@@ -306,26 +306,26 @@ date_default_timezone_set("America/Bogota");
 									<td >$datos[0]</td>
 									<td >$datos[1]</td>
 									<td >$datos[2]</td>
-									<td style='text-align:right;'>" . number_format($row01[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row03[0], 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row01[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row03[0] ?? 0), 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row04[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row05[0], 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row04[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row05[0] ?? 0), 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row06[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row15[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row07[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row42[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row43[0], 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row16[0], 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row06[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row15[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row07[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row42[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row43[0] ?? 0), 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row16[0] ?? 0), 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
-									<td style='text-align:right;'>" . number_format($row27[0], 2, ",", ".") . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($row27[0] ?? 0), 2, ",", ".") . "</td>
 									<td style='text-align:right;'>" . number_format(0, 2, ",", ".") . "</td>
 								</tr>
 								<input type='hidden' name='nom01[]' value='$datos[3]'/>

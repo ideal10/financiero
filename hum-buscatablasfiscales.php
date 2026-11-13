@@ -310,9 +310,9 @@ date_default_timezone_set("America/Bogota");
 							<td>$con2</td>
 							<td>$row[1]</td>
 							<td>$row[2]</td>
-							<td style='text-align:right;'>" . number_format($row[3], 2) . "</td>
-							<td style='text-align:right;'>" . number_format($row[4], 2) . "</td>
-							<td style='text-align:right;'>" . number_format($row[5], 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[3] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"" . $row[0] . "\",\"" . $_POST['lswitch1'][$row[0]] . "\")' /></td>";
 				echo "<td style='text-align:center;'>
