@@ -39,11 +39,11 @@
                 </div>
                 <div class="bg-base-100 fixed top-0 z-30 w-full md:relative">
                   <div class="flex justify-center sm:hidden">
-                    <img class="object-fill h-14" src="assets/img/logoserviciosprv2.png" alt="">
+                    <img class="object-fill h-14" src="assets/img/logoserviciosprv2.png" alt=""> <!-- @storage-path not-storage: image shipped in prueba_interfaz/assets/img/ -->
                   </div>
                   <nav class=" navbar flex justify-between xl:flex-row xl:justify-between lg:flex-col lg:space-y-3 xl:space-y-0">
                     <div class="hidden sm:inline-flex	">
-                      <img class="object-fill h-14" src="assets/img/logoserviciosprv2.png" alt="">
+                      <img class="object-fill h-14" src="assets/img/logoserviciosprv2.png" alt=""> <!-- @storage-path not-storage: image shipped in prueba_interfaz/assets/img/ -->
                       <img class="object-fill h-14" src="assets/img/escudo.jpg" alt="">
                     </div>
                     <div class="inline-flex sm:hidden">

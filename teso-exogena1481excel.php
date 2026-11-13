@@ -12,7 +12,7 @@
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objReader = IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
-	$objPHPExcel = $objReader->load("formatos/FORMATOS ALCALDIA.xlsx");
+	$objPHPExcel = $objReader->load(App\Storage::assets()->firstLocalPath(['formatos/FORMATOS ALCALDIA.xlsx']) ?? App\Storage::repoPath('formatos/FORMATOS ALCALDIA.xlsx'));
 	$borders = [
       'borders' => [
         'allBorders' => [

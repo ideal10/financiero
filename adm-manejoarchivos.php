@@ -71,11 +71,10 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<?php
 		if ($_POST['oculto'] == "2") {
-			if (is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen1']['name'];
-				$tipo = $_FILES['adnimagen1']['type'];
-				$destino = $archivo;
-				if (copy($_FILES['adnimagen1']['tmp_name'], $destino)) {
+			// The coat of arms goes to the tenant's assets (imagenes/), images only.
+			$esImagen = preg_match('/\.(jpe?g|png|gif)$/i', $_FILES['adnimagen1']['name'] ?? '') === 1;
+			if ($esImagen && is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
+				if (App\Storage::attempt(fn () => App\Storage::assets()->storeUpload($_FILES['adnimagen1'], 'imagenes', overwrite: true))) {
 					echo "<script>alert('listo');</script>";
 				} else {
 					echo "<script>alert('error');</script>";

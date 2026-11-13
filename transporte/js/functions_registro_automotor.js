@@ -197,7 +197,7 @@ var app = new Vue({
             this.estado = objData.data.estado;
             this.intAvaluo = objData.data.avaluo;
             if (objData.data.factura_compra != "") {
-                this.urlFacturaCompra = "informacion/proyectos/temp/" + objData.data.factura_compra;
+                this.urlFacturaCompra = storageUrl('uploads', "informacion/proyectos/temp/" + objData.data.factura_compra);
             }
             this.arrHistorial = objData.historial;
         },

@@ -22,14 +22,7 @@
 		}
 	}
 
-	$codigo_dominio = $_SESSION['codigo_dominio'];
-	
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-		
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-	}
+	$logo1 = App\Storage\Branding::logoPath();
 class MYPDF extends TCPDF{
 	public function Header(){
 
@@ -370,10 +363,10 @@ for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
 			$pdf->Line(170, $v, 260, $v);
 			$v2 = $pdf->gety();
             if($_POST['ppto'][$x] == 'YIMY RONEY HEREDIA ACHAGUA'){
-                $pdf->Image('imagenes/firma_yimy.png', 60, $v-10, 60, 20, 'PNG');
+                $pdf->Image(App\Storage\Branding::path('imagenes/firma_yimy.png'), 60, $v-10, 60, 20, 'PNG');
             }
             if($_POST['ppto'][$x + 1] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
-                $pdf->Image('imagenes/Firma_Fabian.png', 180, $v - 10, 80, 12, 'PNG');
+                $pdf->Image(App\Storage\Branding::path('imagenes/Firma_Fabian.png'), 180, $v - 10, 80, 12, 'PNG');
             }
 			$pdf->Cell(150, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
 			$pdf->Cell(150, 4, '' . strtoupper($_POST['nomcargo'][$x]), 0, 1, 'C', false, 0, 0, false, 'T', 'C');

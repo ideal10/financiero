@@ -115,9 +115,9 @@ final class TenantNetwork
      * but 'EX' as internal, as the legacy queries only ever match 'IN'/'EX'.
      *
      * @param  array<string, mixed>  $row
-     * @return array{tenant_id: int, member_tenant_id: int, code: string, name: string, type: 'internal'|'external', in_consolidated_report: int, in_cuipo_report: int, in_accounting_consolidation: int, position: int}
+     * @return array{tenant_id: string, member_tenant_id: string, code: string, name: string, type: 'internal'|'external', in_consolidated_report: int, in_cuipo_report: int, in_accounting_consolidation: int, position: int}
      */
-    public static function fromLegacyRow(array $row, int $tenantId, int $memberTenantId): array
+    public static function fromLegacyRow(array $row, string $tenantId, string $memberTenantId): array
     {
         $member = [
             'tenant_id' => $tenantId,

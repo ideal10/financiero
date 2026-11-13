@@ -184,19 +184,6 @@ ini_set('display_errors', '1');
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir($carpeta)
-	{
-		$carpeta2 = "informacion/documentosradicados/temp/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 
@@ -364,8 +351,7 @@ ini_set('display_errors', '1');
 		//******Eliminar Archivo de la Lista*****************************************
 		if (@$_POST['iddelad'] != '') {
 			$posi = $_POST['iddelad'];
-			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
-			unlink($archivodell);
+			App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/" . basename($_POST['nomarchivo'][$posi])));
 			unset($_POST['nomarchivo'][$posi]);
 			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
@@ -599,8 +585,12 @@ ini_set('display_errors', '1');
 		}
 		//archivos
 		if (@is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
+			try {
+				$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], "informacion/documentosradicados/temp/" . basename($_SESSION['usuario']) . "/", overwrite: true));
+			} catch (App\Storage\StorageException) {
+				$archivoSubido = '';
+			}
+			echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
 		}
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
@@ -636,7 +626,7 @@ ini_set('display_errors', '1');
 			}
 			//guarda Los archivos y crear .zip***********************************************************************
 			if ($yconta > 0) {
-				zipplan::zipcrear($_POST['rutaad'], $_POST['codbarras'] . '.zip', $_POST['nomarchivo'], 'TR');
+				zipplan::zipcrear(basename($_SESSION['usuario']), $_POST['codbarras'] . '.zip', $_POST['nomarchivo'], 'TR');
 				for ($y = 0; $y < $yconta; $y++) {
 					$numid = selconsecutivo('planacarchivosad', 'idarchivoad');
 					$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo,tipot) VALUES ('$numid','" . $_POST['nradicadot'] . "','" . $_POST['nomarchivo'][$y] . "','TR')";

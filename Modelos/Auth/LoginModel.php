@@ -72,7 +72,7 @@
 				$_SESSION['fotousuario'] = BASE_URL."/imagenes/usuario_on.png";
 			}else{
 				$dirfoto = $arrUsuario['foto'];
-				$_SESSION["fotousuario"] = BASE_URL."/informacion/fotos_usuarios/$dirfoto";
+				$_SESSION["fotousuario"] = \App\Storage::uploads()->url("informacion/fotos_usuarios/".basename($dirfoto));
 			}
 
             $_SESSION['prcrear'] = 1;

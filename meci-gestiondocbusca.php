@@ -306,10 +306,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['ocudelplan'] == "1") {
 				$sqlr = "UPDATE callistadoc SET nomarchivo = '' WHERE id = '" . $_POST['idclase'] . "'";
 				mysqli_query($linkbd, $sqlr);
-				$filename = "informacion/calidad_documental/documentos/" . $_POST['archdel'];
-				if (file_exists($filename)) {
-					unlink($filename);
-				}
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/calidad_documental/documentos/" . basename($_POST['archdel'])));
 				echo "
 						<script>
 							document.form2.ocudelplan.value = '2';
@@ -322,10 +319,11 @@ date_default_timezone_set("America/Bogota");
 			if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) {
 				$trozos = explode(".", $_FILES['upload']['name'][$_POST['contador']]);
 				$extension = end($trozos);
-				$nomar = $_POST['nomdel'] . "." . $extension;
-				copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/calidad_documental/documentos/" . $nomar);
-				$sqlr = "UPDATE callistadoc SET nomarchivo = '$nomar' WHERE id = '" . $_POST['idclase'] . "'";
-				mysqli_query($linkbd, $sqlr);
+				$nomar = basename($_POST['nomdel'] . "." . $extension);
+				if (App\Storage::attempt(fn () => App\Storage::uploads()->storeUpload(array_map(fn ($campo) => $campo[$_POST['contador']], $_FILES['upload']), "informacion/calidad_documental/documentos/", $nomar, overwrite: true))) {
+					$sqlr = "UPDATE callistadoc SET nomarchivo = '$nomar' WHERE id = '" . $_POST['idclase'] . "'";
+					mysqli_query($linkbd, $sqlr);
+				}
 			}
 			$contad = 0;
 			$crit1 = " ";
@@ -444,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 					$estilo = "";
 				}
 				if ($row[15] != "") {
-					$bdescargar = "<a href='informacion/calidad_documental/documentos/$row[15]' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a>";
+					$bdescargar = "<a href='" . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row[15]))) . "' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a>";
 					$beliminar = "<a href='#' onClick='eliminar_arch(\"$row[9]\",\"$row[15]\",\"$row[10].\");'><img src='imagenes/cross.png'></a>";
 					$bcargar = "<div class='upload' style='display:none'><input type='file' name='upload[]'/></div><img src='imagenes/del3.png' >";
 					$clase = 'garbageY';

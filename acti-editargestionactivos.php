@@ -1159,7 +1159,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 				$gtotal = 0;
 				for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 					if ($_POST['dfoto'][$x] != '') {
-						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['dfoto'][$x];
+						$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['dfoto'][$x])));
 						$imagen = "imagenes/descargar.png";
 						$target1 = '_blank';
 					} else {
@@ -1168,7 +1168,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						$target1 = '';
 					}
 					if ($_POST['dficha'][$x] != '') {
-						$rutaarchivoficha = "informacion/proyectos/temp/" . $_POST['dficha'][$x];
+						$rutaarchivoficha = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['dficha'][$x])));
 						$imagenf = "imagenes/descargar.png";
 						$target12 = '_blank';
 					} else {

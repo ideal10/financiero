@@ -451,14 +451,14 @@ date_default_timezone_set("America/Bogota");
                                 <div class="d-flex justify-start">
                                     <div class="form-control w-50">
                                         <label class="form-label">.: Formulario de inscripción firmado:</label>
-                                        <a target="_blank" :href="rutaInscripcion != ''? 'informacion/proyectos/temp/'+rutaInscripcion : '#'" class="mb-3 fw-bolder" :class="[rutaInscripcion !='' ? 'text-success' : 'text-danger']">
+                                        <a target="_blank" :href="rutaInscripcion != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+rutaInscripcion) : '#'" class="mb-3 fw-bolder" :class="[rutaInscripcion !='' ? 'text-success' : 'text-danger']">
                                             {{ rutaInscripcion != "" ? ".: Ver archivo actual" : ".: No hay archivo"}}
                                         </a>
                                         <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfInscripcion')">
                                     </div>
                                     <div class="form-control w-50">
                                         <label class="form-label">.: Documento de identidad del propietario/representante legal:</label>
-                                        <a target="_blank" :href="rutaDocumento != ''? 'informacion/proyectos/temp/'+rutaDocumento : '#'" class="mb-3 fw-bolder" :class="[rutaDocumento !='' ? 'text-success' : 'text-danger']">
+                                        <a target="_blank" :href="rutaDocumento != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+rutaDocumento) : '#'" class="mb-3 fw-bolder" :class="[rutaDocumento !='' ? 'text-success' : 'text-danger']">
                                             {{ rutaDocumento != "" ? ".: Ver archivo actual" : ".: No hay archivo"}}
                                         </a>
                                         <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfDocumento')">
@@ -467,14 +467,14 @@ date_default_timezone_set("America/Bogota");
                                 <div class="d-flex justify-start">
                                     <div class="form-control w-50">
                                         <label class="form-label">.: RUT:</label>
-                                        <a target="_blank" :href="rutaRut != ''? 'informacion/proyectos/temp/'+rutaRut : '#'" class="mb-3 fw-bolder" :class="[rutaRut !='' ? 'text-success' : 'text-danger']">
+                                        <a target="_blank" :href="rutaRut != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+rutaRut) : '#'" class="mb-3 fw-bolder" :class="[rutaRut !='' ? 'text-success' : 'text-danger']">
                                             {{ rutaRut != "" ? ".: Ver archivo actual" : ".: No hay archivo"}}
                                         </a>
                                         <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfRut')">
                                     </div>
                                     <div class="form-control w-50">
                                         <label class="form-label">.: Cámara de comercio:</label>
-                                        <a target="_blank" :href="rutaComercio != ''? 'informacion/proyectos/temp/'+rutaComercio : '#'" class="mb-3 fw-bolder" :class="[rutaComercio !='' ? 'text-success' : 'text-danger']">
+                                        <a target="_blank" :href="rutaComercio != ''? storageUrl('uploads', 'informacion/proyectos/temp/'+rutaComercio) : '#'" class="mb-3 fw-bolder" :class="[rutaComercio !='' ? 'text-success' : 'text-danger']">
                                             {{ rutaComercio != "" ? ".: Ver archivo actual" : ".: No hay archivo"}}
                                         </a>
                                         <input type="file" accept="application/pdf" @change="uploadFile(this,'pdfComercio')">

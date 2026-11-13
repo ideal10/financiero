@@ -155,16 +155,19 @@ date_default_timezone_set("America/Bogota");
 			if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST['contador']])) {
 				$trozos = explode(".", $_FILES['upload']['name'][$_POST['contador']]);
 				$extension = end($trozos);
-				$nomar = $_FILES['upload']['name'][$_POST['contador']];
-				copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/marco_legal/" . $nomar);
-				$sqlr = "UPDATE meciestructuraorg_marcolegal SET adjunto='" . $nomar . "' WHERE id='" . $_POST['idclase'] . "'";
-				mysqli_query($linkbd, $sqlr);
+				try {
+					$nomar = basename(App\Storage::uploads()->storeUpload(array_map(fn ($campo) => $campo[$_POST['contador']], $_FILES['upload']), "informacion/marco_legal/", overwrite: true));
+					$sqlr = "UPDATE meciestructuraorg_marcolegal SET adjunto='" . $nomar . "' WHERE id='" . $_POST['idclase'] . "'";
+					mysqli_query($linkbd, $sqlr);
+				} catch (App\Storage\StorageException) {
+					// La carga fue rechazada: el registro queda como estaba.
+				}
 			}
 			//Eliminar Archivos
 			if ($_POST['ocudelplan'] == "1") {
 				$sqlr = "UPDATE meciestructuraorg_marcolegal SET adjunto='' WHERE id='" . $_POST['idclase'] . "'";
 				mysqli_query($linkbd, $sqlr);
-				unlink("informacion/marco_legal/" . $_POST['archdel']);
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete("informacion/marco_legal/" . basename($_POST['archdel'])));
 			?><script>
 					document.form2.ocudelplan.value = "2";
 				</script><?php
@@ -286,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 									$sqlrcate = "SELECT nombre FROM mecivariables WHERE id='$row[7]'";
 									$rowcate = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcate)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									if ($row[5] != "") {
-										$bdescargar = '<a href="informacion/marco_legal/' . $row[5] . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[5] . '" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
+										$bdescargar = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/marco_legal/" . basename($row[5]))) . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[5] . '" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
 										$beliminar = '<a onClick="eliminar_arch(' . $row[0] . ',\'' . $row[5] . '\');"><img src="imagenes/cross.png" title="Eliminar Documento"></a>';
 									} else {
 										$bdescargar = "<div class='upload'><input type='file' name='upload[]' onFocus='document.form2.contador.value=" . $contad . "; document.form2.idclase.value=" . $row[0] . ";' onChange='document.form2.submit();' /><img src='imagenes/attach.png'  title='Cargar Documento'  /> </div>";

@@ -373,9 +373,9 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 				$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
-					$archivo = $_FILES['archivotexto']['name'];
-					$archivoF = "$archivo";
-					if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
+					$archivo = App\Storage::temporaryCopy(fopen($_FILES['archivotexto']['tmp_name'], 'rb'), $_FILES['archivotexto']['name']);
+					$archivoF = $archivo;
+					if (is_file($archivoF)) {
 						$subio = 1;
 					} else {
 						echo "El archivo NO se subio correctamente ";

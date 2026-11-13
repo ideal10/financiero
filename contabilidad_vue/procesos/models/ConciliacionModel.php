@@ -278,9 +278,9 @@
 						$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 
 						if ($codigo_dominio) {
-							$ruta_descarga = "informacion/extractos/$codigo_dominio/$extracto";
+							$ruta_descarga = \App\Storage::uploads()->url("informacion/extractos/$codigo_dominio/" . basename($extracto));
 						} else {
-							$ruta_descarga = "informacion/extractos/$extracto";
+							$ruta_descarga = \App\Storage::uploads()->url("informacion/extractos/" . basename($extracto));
 						}
 
 						if (!empty($row['archivo'])) {
@@ -306,14 +306,17 @@
 			$request = $this->delete_conParametros($sql, $params);
 			return $request;
 		}
-		public function montarArchivo(array $archivo, string $ruta, string $nombre){
-			$url_temp = $archivo['tmp_name'];
-			$directorio = BASE_URL.$ruta;
-			$ruta = $directorio.$nombre;
-			if(!file_exists($directorio)){
-				mkdir($directorio);
+		/**
+		 * Stores the uploaded extract under $ruta with its cleaned client name.
+		 *
+		 * @return string the stored file name, or '' when the upload was refused
+		 */
+		public function montarArchivo(array $archivo, string $ruta): string{
+			try {
+				return basename(\App\Storage::uploads()->storeUpload($archivo, $ruta, overwrite: true));
+			} catch (\App\Storage\StorageException) {
+				return '';
 			}
-			move_uploaded_file($url_temp, $ruta);
 		}
 		public function infoArchivo( float $consec, string $cuenta, string $archivo_nom, float $saldo, string $strFechaInicial, string $strFechaFinal, string $usuario, string $fechaHoy, float $saldoCalculado, float $SaldoDiferencia){
 

@@ -5,16 +5,8 @@
 	session_start();
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
-	$codigo_dominio = $_SESSION['codigo_dominio'];
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-        $firma_digital = "imagenes/";
-	}
+	$logo1 = App\Storage\Branding::logoPath();
     $GLOBALS['logo1'] = $logo1;
-    $GLOBALS['firmas'] = $firma_digital;
 	class MYPDF extends TCPDF{
 		public function Header(){
             if ($_POST['estado']=='REVERSADO'){
@@ -366,10 +358,10 @@
 			if(isset($_POST['ppto'][$x+1])){
                 if($_POST['ppto'][$x] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
                 
-                    $pdf->Image('imagenes/Firma_Fabian.png', 50, $v-10, 80, 12, 'PNG');
+                    $pdf->Image(App\Storage\Branding::path('imagenes/Firma_Fabian.png'), 50, $v-10, 80, 12, 'PNG');
                 }
                 if($_POST['ppto'][$x + 1] == 'YIMY RONEY HEREDIA ACHAGUA'){
-                    $pdf->Image('imagenes/firma_yimy.png', 180, $v - 10, 60, 20, 'PNG');
+                    $pdf->Image(App\Storage\Branding::path('imagenes/firma_yimy.png'), 180, $v - 10, 60, 20, 'PNG');
                 }
 
 				$pdf->Line(40,$v,130,$v);
@@ -377,13 +369,13 @@
 
 				$v2=$pdf->gety();
 
-				$pdf->Image($firma_digital.$_POST['firma'][$x], 50, $v - 10, 80, 12, 'PNG');
+				$pdf->Image(App\Storage\Branding::signaturePath(basename((string) $_POST['firma'][$x])), 50, $v - 10, 80, 12, 'PNG');
 				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(150,3,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 
 				$pdf->SetY($v2);
 
-				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 180, $v - 10, 60, 20, 'PNG');
+				$pdf->Image(App\Storage\Branding::signaturePath(basename((string) $_POST['firma'][$x+1])), 180, $v - 10, 60, 20, 'PNG');
 				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				if($tamFirmas > 2){

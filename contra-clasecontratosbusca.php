@@ -230,7 +230,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 			{
 				$sqlr = "UPDATE contraclasecontratos SET adjunto='',version='' WHERE id='$_POST[idclase]'";
 				mysqli_query($linkbd, $sqlr);
-				unlink("informacion/plantillas_contratacion/$_POST[archdel]"); {
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete('informacion/plantillas_contratacion/'.basename($_POST['archdel']))); {
 					echo "<script>despliegamodalm('visible','3','Plantilla de la Clase de Contrato Eliminada con exito'); document.form2.ocudelplan.value='2';</script>";
 				}
 			}
@@ -244,9 +244,13 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 				if (in_array($_FILES['upload']['name'][$_POST['contador']], $archad)) {
 					echo "<script>despliegamodalm('visible','2','Ya existe una Plantilla con este nombre');</script>";
 				} else {
-					copy($_FILES['upload']['tmp_name'][$_POST['contador']], "informacion/plantillas_contratacion/" . $_FILES['upload']['name'][$_POST['contador']]);
-					$sqlr = "UPDATE contraclasecontratos SET adjunto='" . $_FILES['upload']['name'][$_POST['contador']] . "' WHERE id='$_POST[idclase]'";
-					mysqli_query($linkbd, $sqlr);
+					try {
+						$archivoSubido = basename(App\Storage::uploads()->storeUpload(array_map(fn ($campo) => $campo[$_POST['contador']], $_FILES['upload']), "informacion/plantillas_contratacion/", overwrite: true));
+						$sqlr = "UPDATE contraclasecontratos SET adjunto='$archivoSubido' WHERE id='$_POST[idclase]'";
+						mysqli_query($linkbd, $sqlr);
+					} catch (App\Storage\StorageException) {
+						echo "<script>despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
+					}
 				}
 			}
 			//if($_POST[oculto])
@@ -340,7 +344,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 					if ($row[4] != "") {
-						$bdescargar = "<a href='informacion/plantillas_contratacion/$row[4]' download><img src='imagenes/descargar.png' alt='(Descargar)' title='(Descargar)' ></a>";
+						$bdescargar = "<a href='" . htmlspecialchars(App\Storage::uploads()->url("informacion/plantillas_contratacion/" . basename($row[4]), download: true)) . "' download><img src='imagenes/descargar.png' alt='(Descargar)' title='(Descargar)' ></a>";
 						$beliminar = "<a href='#' onClick=\"eliminar_arch($row[0],'$row[4]','$row[1]');\"><img src='imagenes/borrar01.png' style='width:18px' title='Eliminar Archivo'></a>";
 						$bcargar = "<div class='upload' style='display:none'><input type='file' name='upload[]'/></div><img src='imagenes/upload02.png' style='width:18px' >";
 					} else {

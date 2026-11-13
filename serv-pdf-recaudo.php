@@ -41,7 +41,7 @@
 				$this->StopTransform();
 			}
   			$this->SetTextColor(0,0,0);
-			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'), 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 195, 31, 2.5,'1111'); //Borde del encabezado

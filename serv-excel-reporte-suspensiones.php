@@ -11,7 +11,7 @@
 	$linkbd=conectar_v7();
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objReader = IOFactory::createReader('Xlsx');// Leemos un archivo Excel 2007
-	$objPHPExcel = $objReader->load("formatos/Reporte de suspensiones.xlsx");
+	$objPHPExcel = $objReader->load(App\Storage::assets()->firstLocalPath(['formatos/Reporte de suspensiones.xlsx']) ?? App\Storage::repoPath('formatos/Reporte de suspensiones.xlsx'));
 	$borders = [
       'borders' => [
         'allBorders' => [

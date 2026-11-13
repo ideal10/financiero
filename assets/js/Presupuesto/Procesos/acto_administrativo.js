@@ -167,7 +167,7 @@ const app = ({
                     "reduccion":{"valor":data.reduccion,"valor_formato":formatNumber(data.reduccion)},
                     "traslado":{"valor":data.traslado,"valor_formato":formatNumber(data.traslado)},
                 }
-                this.strLink = data.archivo != "" ? base_url+"/assets/files/"+data.archivo : "";
+                this.strLink = data.archivo_url;
                 this.arrConsecutivos = objData.consecutivos;
             }else{
                 this.redirect(objData.id)
@@ -236,7 +236,7 @@ const app = ({
             if(tipo == "ver"){
                 window.open(this.strLink,'','');mypop.focus();
             }else if(tipo=="buscar"){
-                window.open(base_url+"/assets/files/"+archivo,'','');mypop.focus();
+                window.open(archivo,'','');mypop.focus();
             }else{
                 this.redirect(id)
             }

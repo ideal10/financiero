@@ -100,19 +100,6 @@ titlepag();
 	</script>
 	<?php
 
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 	<style>
 		[draggable] {
@@ -206,14 +193,8 @@ titlepag();
 		<?php
 		if ($_POST['oculto'] == "") {
 			$_POST['tabgroup1'] = 1;
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			$usersave = basename((string) $_SESSION['cedulausu']);
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 		}
 		switch ($_POST['tabgroup1']) {
 			case 1:
@@ -367,16 +348,15 @@ titlepag();
 		</script>
 		<?php
 		if (is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
-			$archivo = $_FILES['adnimagen1']['name'];
 			$tipo = $_FILES['adnimagen1']['type'];
 			$usersave = $_SESSION['cedulausu'];
-			$destino = "informacion/temp/us$usersave/" . $archivo;
-			if (copy($_FILES['adnimagen1']['tmp_name'], $destino)) {
+			try {
+				$archivo = basename(App\Storage::uploads()->storeUpload($_FILES['adnimagen1'], "informacion/temp/us$usersave/", overwrite: true));
 				echo "
 						<script>
-							document.getElementById('nimagen1').value='" . $_FILES['adnimagen1']['name'] . "';
+							document.getElementById('nimagen1').value='$archivo';
 						</script>";
-			} else {
+			} catch (App\Storage\StorageException) {
 				echo "<script>document.getElementById('nimagen1').value='';
 						despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 			}
@@ -384,23 +364,29 @@ titlepag();
 		if ($_POST['oculto'] == 3) //exportar Archivo
 		{
 			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			$namearch = $rutaad . $_POST['archivod'] . ".csv";
-			$Descriptor1 = fopen($namearch, "w+");
+			$rutaad = "informacion/temp/us$usersave/"; // @storage-path
+			$namearch = $rutaad . basename($_POST['archivod']) . ".csv";
+			$Descriptor1 = fopen('php://temp', 'w+');
 			$sqlr = "SELECT * FROM opciones ORDER BY id_opcion";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$lista = [$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $row[8]];
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
+			App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 			fclose($Descriptor1);
-			echo "<script>document.location='$namearch'</script>";
+			echo "<script>document.location=" . json_encode(App\Storage::uploads()->url($namearch, download: true)) . "</script>";
 		}
 		if ($_POST['oculto'] == 4) //Importar Archivo
 		{
 			$usersave = $_SESSION['cedulausu'];
-			$namearch = "informacion/temp/us$usersave/" . $_POST['nimagen1'];
-			if (($gestor = fopen($namearch, "r")) !== FALSE) {
+			$namearch = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']); // @storage-path
+			try {
+				$gestor = App\Storage::uploads()->readStream($namearch);
+			} catch (App\Storage\StorageException) {
+				$gestor = false;
+			}
+			if ($gestor !== FALSE) {
 				while (($datos = fgetcsv($gestor, 1000, ";", escape: '\\')) !== FALSE) {
 					$verifica = 0;
 					$sqlr = "SELECT * FROM opciones WHERE nom_opcion='$datos[1]' AND modulo='$datos[6]' AND niv_opcion='$datos[3]'";

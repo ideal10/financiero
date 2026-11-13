@@ -502,7 +502,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 										</td>
 										<td>";
 							if ((@$_POST["archiad" . $row2[0]]) != "") {
-								echo '<a href="informacion/documentosradicados/responsables/RA/' . $row2[0] . '/' . $_POST["archiad" . $row2[0]] . '" download><img src="imagenes/descargar.png" title="Descargar Archivo" ></a>';
+								echo '<a href="' . htmlspecialchars(App\Storage::uploads()->url('informacion/documentosradicados/responsables/RA/' . basename($row2[0]) . '/' . basename($_POST["archiad" . $row2[0]]), download: true)) . '" download><img src="imagenes/descargar.png" title="Descargar Archivo" ></a>';
 							} else {
 								echo '<a ><img src="imagenes/descargard.png" title="Sin Archivo" ></a>';
 							}

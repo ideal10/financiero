@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($row[4] != "") {
-						$descargas = '<a href="informacion/plantillas_contratacion/' . $row[4] . '" target="_blank" ><img src="imagenes/descargar.png" title="(Descargar)" ></a>';
+						$descargas = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/plantillas_contratacion/" . basename($row[4]))) . '" target="_blank" ><img src="imagenes/descargar.png" title="(Descargar)" ></a>';
 					} else {
 						$descargas = '<img src="imagenes/descargard.png" title="(Sin Plantilla)" >';
 					}
