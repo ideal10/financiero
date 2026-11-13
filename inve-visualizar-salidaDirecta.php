@@ -237,8 +237,8 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
                             <td> <?php echo $rowInventarioDet[6] ?> </td>
                             <td> <?php echo $rowCuentaCre[0] ?> </td>
                             <td> <?php echo $rowInventarioDet[5] ?> </td>
-                            <td> <?php echo "$" . number_format($rowInventarioDet[7], 2) ?> </td>
-                            <td> <?php echo "$" . number_format($rowInventarioDet[8], 2) ?> </td>
+                            <td> <?php echo "$" . number_format((float) ($rowInventarioDet[7] ?? 0), 2) ?> </td>
+                            <td> <?php echo "$" . number_format((float) ($rowInventarioDet[8] ?? 0), 2) ?> </td>
                         </tr>
                     <?php
                         echo "

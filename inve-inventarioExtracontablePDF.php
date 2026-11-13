@@ -178,8 +178,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$pdf->MultiCell(25,$value,$articulo[10],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(30,$value,$articulo[11],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(15,$value,$articulo[7],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,"$".number_format($articulo[8], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,"$".number_format($articulo[9], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$value,"$".number_format((float) ($articulo[8] ?? 0), 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$value,"$".number_format((float) ($articulo[9] ?? 0), 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 
 			$index++;
 			if ($pdf->GetY()>210) $pdf-> addPage();

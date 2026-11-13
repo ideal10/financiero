@@ -914,7 +914,7 @@ date_default_timezone_set("America/Bogota");
 										</td>
 										<td class='saludo1' style='width:4%'>Cantidad </td>
 										<td style='width:4%'>
-											<input name='cantidadr[" . $pos . "]' id='cantidadr[" . $pos . "]' type='text' value='" . number_format($wres[3], 0, ',', '.') . "' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;' readonly >
+											<input name='cantidadr[" . $pos . "]' id='cantidadr[" . $pos . "]' type='text' value='" . number_format((float) ($wres[3] ?? 0), 0, ',', '.') . "' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;' readonly >
 										</td>
 										<td class='saludo1' style='width:2%'>U.M:</td>
 										<td colspan='1' width='5%'>
@@ -1488,7 +1488,7 @@ date_default_timezone_set("America/Bogota");
 												</td>
 												<td class='saludo1' style='width:4%'>Cantidad </td>
 												<td style='width:4%'>
-													<input name='cantidadr[" . $pos . "]' id='cantidadr[" . $pos . "]' type='text' value='" . number_format($wres[3], 0, ',', '.') . "' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;' readonly >
+													<input name='cantidadr[" . $pos . "]' id='cantidadr[" . $pos . "]' type='text' value='" . number_format((float) ($wres[3] ?? 0), 0, ',', '.') . "' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;' readonly >
 												</td>
 												<td class='saludo1' style='width:2%'>U.M:</td>
 												<td colspan='1' width='5%'>
@@ -2582,8 +2582,8 @@ date_default_timezone_set("America/Bogota");
 											<td style=''>" . $_POST['nomartd'][$x] . "</td>
 											<td style='width:20%'>" . $_POST['bodegad'][$x] . "</td>
 											<td style='width:5%;text-align:right;'>" . $_POST['cantidadd'][$x] . "</td>
-											<td style='width:8%;text-align:right;'>$ " . number_format($_POST['valore'][$x], 0, ',', '.') . "</td>
-											<td style='width:10%;text-align:right;'>$ " . number_format($_POST['valortotal1'][$x], 0, ',', '.') . "</td>
+											<td style='width:8%;text-align:right;'>$ " . number_format((float) ($_POST['valore'][$x] ?? 0), 0, ',', '.') . "</td>
+											<td style='width:10%;text-align:right;'>$ " . number_format((float) ($_POST['valortotal1'][$x] ?? 0), 0, ',', '.') . "</td>
 											<td style='width:5%;text-align:right;'>" . $_POST['dcuentas'][$x] . "</td>
 											<td style='width:6%;text-align:right;'>" . $_POST['unidadd'][$x] . "</td>
 											<td style='width:6%;text-align:right;'>" . $_POST['dcc'][$x] . "</td>
@@ -2597,7 +2597,7 @@ date_default_timezone_set("America/Bogota");
 								echo "
 										<tr>
 											<td colspan='5'></td>
-											<td style='text-align:right;'>$" . number_format($sumvalortotal, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($sumvalortotal ?? 0), 0, ',', '.') . "</td>
 											<td colspan='2'></td>
 										</tr>";
 								?>
@@ -2921,10 +2921,10 @@ date_default_timezone_set("America/Bogota");
 									<input name='codbodd[]' value='" . $_POST['codbodd'][$x] . "' type='hidden'>
 								</td>
 								<td style='width:10%'>
-									<input class='inpnovisibles' name='' value='$" . number_format($valor_unit, 2, ',', '.') . "' type='text'  style='width:100%; text-align:right' readonly>
+									<input class='inpnovisibles' name='' value='$" . number_format((float) ($valor_unit ?? 0), 2, ',', '.') . "' type='text'  style='width:100%; text-align:right' readonly>
 								</td>
 								<td style='width:10%'>
-									<input class='inpnovisibles' name='' value='$" . number_format($valtotall, 2, ',', '.') . "' type='text' style='width:100%; text-align:right' readonly>
+									<input class='inpnovisibles' name='' value='$" . number_format((float) ($valtotall ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right' readonly>
 								</td>
 								<td style='width:5%'>
 									<a href='#' onclick='eliminares($x)'><img src='imagenes/del.png'></a>

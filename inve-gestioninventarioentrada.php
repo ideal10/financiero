@@ -1320,8 +1320,8 @@ date_default_timezone_set("America/Bogota");
 												<td style=''>" . $_POST['nomartd'][$x] . "</td>
 												<td style='width:20%'>" . $_POST['bodegad'][$x] . "</td>
 												<td style='width:5%;text-align:right;'>" . $_POST['cantidadd'][$x] . "</td>
-												<td style='width:8%;text-align:right;'>$ " . number_format($_POST['valore'][$x], 0, ',', '.') . "</td>
-												<td style='width:10%;text-align:right;'>$ " . number_format($_POST['valortotal1'][$x], 0, ',', '.') . "</td>
+												<td style='width:8%;text-align:right;'>$ " . number_format((float) ($_POST['valore'][$x] ?? 0), 0, ',', '.') . "</td>
+												<td style='width:10%;text-align:right;'>$ " . number_format((float) ($_POST['valortotal1'][$x] ?? 0), 0, ',', '.') . "</td>
 												<td style='width:6%;text-align:right;'>" . $_POST['unidadd'][$x] . "</td>
 												<td style='width:5%'><img src='imagenes/del.png' class='icobut' onclick='eliminar($x)'></td>
 											</tr>";
@@ -1333,7 +1333,7 @@ date_default_timezone_set("America/Bogota");
 									echo "
 											<tr>
 												<td colspan='6'></td>
-												<td style='text-align:right;'>$" . number_format($sumvalortotal, 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($sumvalortotal ?? 0), 0, ',', '.') . "</td>
 												<td colspan='2'></td>
 											</tr>";
 									?>
@@ -1400,13 +1400,13 @@ date_default_timezone_set("America/Bogota");
 														<td>$rowopd[1]</td>
 														<td>$descuenta</td>
 														<td>$desrecursos</td>
-														<td style='text-align:right;'>$ " . number_format($rowopd[2], 0, ',', '.') . "</td>
-														<td style='text-align:right;'>$ " . number_format($valdisponible, 0, ',', '.') . "</td>
+														<td style='text-align:right;'>$ " . number_format((float) ($rowopd[2] ?? 0), 0, ',', '.') . "</td>
+														<td style='text-align:right;'>$ " . number_format((float) ($valdisponible ?? 0), 0, ',', '.') . "</td>
 														<td><input type='checkbox' name='pagosselec[]' value='$rowopd[0]' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 														
 													</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $rowopd[2];
-										$_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 										$aux = $iter;
 										$iter = $iter2;
 										$iter2 = $aux;
@@ -2337,8 +2337,8 @@ date_default_timezone_set("America/Bogota");
 					<td style=''>" . $_POST['nomartd'][$x] . "</td>
 					<td style='width:20%'>" . $_POST['bodegad'][$x] . "</td>
 					<td style='width:5%;text-align:right;'>" . $_POST['cantidadd'][$x] . "</td>
-					<td style='width:8%;text-align:right;'>$ " . number_format($_POST['valore'][$x], 0, ',', '.') . "</td>
-					<td style='width:10%;text-align:right;'>$ " . number_format($_POST['valortotal1'][$x], 0, ',', '.') . "</td>
+					<td style='width:8%;text-align:right;'>$ " . number_format((float) ($_POST['valore'][$x] ?? 0), 0, ',', '.') . "</td>
+					<td style='width:10%;text-align:right;'>$ " . number_format((float) ($_POST['valortotal1'][$x] ?? 0), 0, ',', '.') . "</td>
 					<td style='width:5%;text-align:right;'>" . $_POST['dcuentas'][$x] . "</td>
 					<td style='width:6%;text-align:right;'>" . $_POST['unidadd'][$x] . "</td>
 					<td style='width:6%;text-align:right;'>" . $_POST['dcc'][$x] . "</td>
@@ -2352,7 +2352,7 @@ date_default_timezone_set("America/Bogota");
 						echo "
 				<tr>
 					<td colspan='5'></td>
-					<td style='text-align:right;'>$" . number_format($sumvalortotal, 0, ',', '.') . "</td>
+					<td style='text-align:right;'>$" . number_format((float) ($sumvalortotal ?? 0), 0, ',', '.') . "</td>
 					<td colspan='4'></td>
 				</tr>";
 						?>
@@ -3124,8 +3124,8 @@ date_default_timezone_set("America/Bogota");
 												<td style=''>" . $_POST['nomartd'][$x] . "</td>
 												<td style='width:20%'>" . $_POST['bodegad'][$x] . "</td>
 												<td style='width:5%;text-align:right;'>" . $_POST['cantidadd'][$x] . "</td>
-												<td style='width:8%;text-align:right;'>$ " . number_format($_POST['valore'][$x], 0, ',', '.') . "</td>
-												<td style='width:10%;text-align:right;'>$ " . number_format($_POST['valortotal1'][$x], 0, ',', '.') . "</td>
+												<td style='width:8%;text-align:right;'>$ " . number_format((float) ($_POST['valore'][$x] ?? 0), 0, ',', '.') . "</td>
+												<td style='width:10%;text-align:right;'>$ " . number_format((float) ($_POST['valortotal1'][$x] ?? 0), 0, ',', '.') . "</td>
 												<td style='width:6%;text-align:right;'>" . $_POST['unidadd'][$x] . "</td>
 												<td style='width:5%'><img src='imagenes/del.png' class='icobut' onclick='eliminar($x)'></td>
 											</tr>";
@@ -3137,7 +3137,7 @@ date_default_timezone_set("America/Bogota");
 											echo "
 											<tr>
 												<td colspan='6'></td>
-												<td style='text-align:right;'>$" . number_format($sumvalortotal, 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($sumvalortotal ?? 0), 0, ',', '.') . "</td>
 												<td colspan='2'></td>
 											</tr>";
 											?>
@@ -3202,13 +3202,13 @@ date_default_timezone_set("America/Bogota");
 														<td>$rowopd[1]</td>
 														<td>$descuenta</td>
 														<td>$desrecursos</td>
-														<td style='text-align:right;'>$ " . number_format($rowopd[2], 0, ',', '.') . "</td>
-														<td style='text-align:right;'>$ " . number_format($valdisponible, 0, ',', '.') . "</td>
+														<td style='text-align:right;'>$ " . number_format((float) ($rowopd[2] ?? 0), 0, ',', '.') . "</td>
+														<td style='text-align:right;'>$ " . number_format((float) ($valdisponible ?? 0), 0, ',', '.') . "</td>
 														<td><input type='checkbox' name='pagosselec[]' value='$rowopd[0]' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 														
 													</tr>";
 												$_POST['totalc'] = $_POST['totalc'] + $rowopd[2];
-												$_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+												$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 												$aux = $iter;
 												$iter = $iter2;
 												$iter2 = $aux;
@@ -3496,8 +3496,8 @@ date_default_timezone_set("America/Bogota");
 					<td style=''>" . $_POST['nomartd'][$x] . "</td>
 					<td style='width:20%'>" . $_POST['bodegad'][$x] . "</td>
 					<td style='width:5%;text-align:right;'>" . $_POST['cantidadd'][$x] . "</td>
-					<td style='width:8%;text-align:right;'>$ " . number_format($_POST['valore'][$x], 0, ',', '.') . "</td>
-					<td style='width:10%;text-align:right;'>$ " . number_format($_POST['valortotal1'][$x], 0, ',', '.') . "</td>
+					<td style='width:8%;text-align:right;'>$ " . number_format((float) ($_POST['valore'][$x] ?? 0), 0, ',', '.') . "</td>
+					<td style='width:10%;text-align:right;'>$ " . number_format((float) ($_POST['valortotal1'][$x] ?? 0), 0, ',', '.') . "</td>
 					<td style='width:5%;text-align:right;'>" . $_POST['dcuentas'][$x] . "</td>
 					<td style='width:6%;text-align:right;'>" . $_POST['unidadd'][$x] . "</td>
 					<td style='width:6%;text-align:right;'>" . $_POST['dcc'][$x] . "</td>
@@ -3511,7 +3511,7 @@ date_default_timezone_set("America/Bogota");
 							echo "
 				<tr>
 					<td colspan='5'></td>
-					<td style='text-align:right;'>$" . number_format($sumvalortotal, 0, ',', '.') . "</td>
+					<td style='text-align:right;'>$" . number_format((float) ($sumvalortotal ?? 0), 0, ',', '.') . "</td>
 					<td colspan='4'></td>
 				</tr>";
 							?>

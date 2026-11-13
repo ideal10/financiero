@@ -221,9 +221,9 @@
 		$pdf->MultiCell(30,$altura,$_POST['estado'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->SetFont('times','',8);
 		$pdf->MultiCell(40,$altura,$_POST['cantidad'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(40,$altura,number_format($_POST['valorUnitario'][$con]),1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(40,$altura,number_format((float) ($_POST['valorUnitario'][$con] ?? 0)),1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->SetFont('times','',9);
-		$pdf->Cell(40,$altura,"$ ".number_format($_POST['valorTotal'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
+		$pdf->Cell(40,$altura,"$ ".number_format((float) ($_POST['valorTotal'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
 		$con++;
 	}
 
@@ -233,7 +233,7 @@
 	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->Cell(225,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(40,6,"$ ".number_format($_POST['totalValores'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(40,6,"$ ".number_format((float) ($_POST['totalValores'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'C',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	if($v>=180){ 

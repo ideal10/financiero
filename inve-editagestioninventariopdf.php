@@ -271,8 +271,8 @@
         $pdf->MultiCell(66,$alturas,$row[2],0,'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,$alturas,$cant,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,$alturas,$row[7],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[5]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[6]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($row[5] ?? 0)),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($row[6] ?? 0)),0,'R',true,1,'','',true,0,false,true,0,'M',true);
         $total=$total+$row[6];		
         $con=$con+1;
 	    $cont+=1;
@@ -288,7 +288,7 @@
     $pdf->SetFont('helvetica','B',7);
     $pdf->SetX(248);
     $pdf->Cell(20,3,'Total',0,0,'C');
-    $pdf->Cell(20,3,'$ '.number_format($total),0,1,'C');
+    $pdf->Cell(20,3,'$ '.number_format((float) ($total ?? 0)),0,1,'C');
   
 	$pdf->ln(5);
     $linkbd = conectar_v7();

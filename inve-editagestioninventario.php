@@ -386,8 +386,8 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:10%'><input type='text' name='serieart[]' value='" . $_POST['serieart'][$contart] . "' style='width:100%' class='inpnovisibles2' onChange=''></td>
 								<td style='width:10%'>$cant</td>
 								<td style='width:10%'>$rowd[9]</td>
-								<td style='text-align:right; width:10%'>$ " . number_format($rowd[7], 2, ',', '.') . "</td>
-								<td style='text-align:right; width:10%'>$ " . number_format($rowd[8], 2, ',', '.') . "</td>
+								<td style='text-align:right; width:10%'>$ " . number_format((float) ($rowd[7] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right; width:10%'>$ " . number_format((float) ($rowd[8] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					$sumvalortotal += $rowd[8];
 					$aux = $iter;
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='$iter'>
 								<td colspan='9'><h2>Total:</h2></td>
-								<td style='text-align:right;'>$ " . number_format($sumvalortotal, 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($sumvalortotal ?? 0), 2, ',', '.') . "</td>
 							</tr>
 						</table>
 						<input type='hidden' name='totalart' value='$sumvalortotal'>";

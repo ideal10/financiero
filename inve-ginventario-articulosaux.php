@@ -129,7 +129,7 @@
 								<td>$row[3]$row[0]</td>
 								<td>$row[1]</td>
 								<td>$grupinv</td>
-								<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+								<td style='text-align:right;'>".number_format((float) ($disponible ?? 0),2,'.',',')."</td>
 								<td>$unprinart</td>
 								<td>".$_POST['bodega']."</td>
 								<td>".$_POST['cc']."</td>

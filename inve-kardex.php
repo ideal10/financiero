@@ -295,8 +295,8 @@ ini_set('max_execution_time', 3600);
 							<td style='text-align:right;'>-</td>
 							<td style='text-align:center;'>$saldo</td>
 							<td style='text-align:center;'>$rowSaldo[3]</td>
-							<td style='text-align:right;'>$" . number_format($valorUnit, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>$" . number_format($valorTotal, 2, ',', '.') . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($valorUnit ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>$" . number_format((float) ($valorTotal ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 
 					//BUSCAR KARDEX
@@ -335,16 +335,16 @@ ini_set('max_execution_time', 3600);
 											<td style='text-align:center;'>$rowCC[0]</td>
 											<td style='text-align:center;'>$rowkar[0]</td>
 											<td style='text-align:center;'>$rowkar[6]</td>
-											<td style='text-align:right;'>$" . number_format($rowkar[7], 2, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($rowkar[1], 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($rowkar[7] ?? 0), 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($rowkar[1] ?? 0), 2, ',', '.') . "</td>
 											<td style='text-align:center;'>-</td>
 											<td style='text-align:center;'>-</td>
 											<td style='text-align:right;'>$" . number_format(0, 2, ',', '.') . "</td>
 											<td style='text-align:right;'>$" . number_format(0, 2, ',', '.') . "</td>
 											<td style='text-align:center;'>$totalcantidad</td>
 											<td style='text-align:center;'>$rowkar[6]</td>
-											<td style='text-align:right;'>$" . number_format($valunitariopro, 2, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($totalcosto, 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($valunitariopro ?? 0), 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($totalcosto ?? 0), 2, ',', '.') . "</td>
 										</tr>";
 									}
 								}
@@ -369,12 +369,12 @@ ini_set('max_execution_time', 3600);
 											<td style='text-align:right;'>$" . number_format(0, 2, ',', '.') . "</td>
 											<td style='text-align:center;'>$rowkar[0]</td>
 											<td style='text-align:center;'>$rowkar[6]</td>
-											<td style='text-align:right;'>$" . number_format($rowkar[7], 2, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($rowkar[1], 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($rowkar[7] ?? 0), 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($rowkar[1] ?? 0), 2, ',', '.') . "</td>
 											<td style='text-align:center;'>$totalcantidad</td>
 											<td style='text-align:center;'>$rowkar[6]</td>
-											<td style='text-align:right;'>$" . number_format($valunitariopro, 2, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($totalcosto, 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($valunitariopro ?? 0), 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($totalcosto ?? 0), 2, ',', '.') . "</td>
 										</tr>";
 									}
 								}
@@ -389,7 +389,7 @@ ini_set('max_execution_time', 3600);
 								<td colspan='12' style='text-align:right;'>Cantidad en Bodega:</td>
 								<td style='text-align:left;'>&nbsp;&nbsp;$totalcantidad</td>
 								<td style='text-align:right;'>Valor:</td>	
-								<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;&nbsp;$" . number_format($totalcosto, 2, ',', '.') . "</td>
+								<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;&nbsp;$" . number_format((float) ($totalcosto ?? 0), 2, ',', '.') . "</td>
 							</tr>
 						</table>";
 				}
