@@ -63,7 +63,7 @@ date_default_timezone_set("America/Bogota");
 		$codunspsc = explode("-", $row[4]);
 		foreach ($codunspsc as &$valor) {
 			$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='" . $valor . "'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['dproductos'][] = $valor;
 			$_POST['dnproductos'][] = $row2[0];
 			$nt = buscaproductotipo($valor);

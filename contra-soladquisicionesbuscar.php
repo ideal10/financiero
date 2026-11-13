@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM contrasoladquisiciones $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -282,16 +282,16 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra11';
 			$iter2 = 'zebra22';
 			$k = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 
 				$sqlr2 = "SELECT * FROM contrasoladquisicionesgastos WHERE estado='S' AND codsolicitud='$row[0]' ORDER BY codsolicitud ASC";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$ntr2 = mysqli_num_rows($resp2);
-				$row2 = mysqli_fetch_row($resp2);
+				$ntr2 = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 				$comcodigo = str_replace("-", " ", $row[4]);
 				$sqlr3 = "SELECT nombre FROM presuplandesarrollo WHERE codigo='$row2[2]'"; //meta
 				$res3 = mysqli_query($linkbd, $sqlr3);
-				$row3 = mysqli_fetch_row($res3);
+				$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 				$ind = substr($row2[3], 0, 1); //fuente
 				if ($ind == 2) {
 					$sqlr4 = "SELECT nombre FROM pptofutfuentefunc WHERE codigo='$row2[4]'";
@@ -299,9 +299,9 @@ date_default_timezone_set("America/Bogota");
 					$sqlr4 = "SELECT nombre FROM pptofutfuenteinv WHERE codigo='$row2[4]'";
 				}
 				$res4 = mysqli_query($linkbd, $sqlr4);
-				$row4 = mysqli_fetch_row($res4);
+				$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 				$sqlr5 = "SELECT nombre FROM planproyectos WHERE consecutivo='$row2[7]'"; //PROYECTO
-				$row5 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr5));
+				$row5 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr5)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				//$dependencia=strtoupper(buscarareatrabajo($row[4]));//dependencia
 				$solicitantes = explode("-", $row[3]);
 				$solicitante = "";

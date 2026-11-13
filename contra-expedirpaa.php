@@ -562,7 +562,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$sql = "SELECT codigossol,$columna FROM contrasolicitudpaa WHERE codsolicitud='$solicitud' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$arreglo = explode("-", $row[0]);
 			$arreglores = explode("-", $row[1]);
 			$posicion = array_search($producto, $arreglo);
@@ -576,7 +576,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 			for ($i = 0; $registros != null && $i < count($registros); $i++) {
 				$sql = "SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
 				$result = mysqli_query($linkbd, $sql);
-				$num = mysqli_num_rows($result);
+				$num = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 				if ($num == 0) {
 					$retorno = false;
 					break;
@@ -608,7 +608,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 		if ($_POST['tipo'] == 1) {
 			$sql = "SELECT codplan,codigossol,valoresunit FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			//$_POST[codadquisicion]=$row[0];
 			//$nresul=buscadquisicion($_POST[codadquisicion]);
 
@@ -676,7 +676,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 							<?php
 							$sql = "SELECT csp.codigo,csp.codsolicitud,csp.descripcion FROM contrasolicitudpaa AS csp WHERE csp.estado='A'";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if ($_POST['solproyec'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[1] - " . substr($row[2], 0, 88) . "...</option>";
 									$_POST['codigo'] = $row[0];
@@ -780,7 +780,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 								for ($i = 0; $arreglosoli != null && $i < count($arreglosoli); $i++) {
 									$sql = "SELECT cp.* FROM contraplancompras cp WHERE cp.codplan='" . $arregloplanes[$i] . "' AND cp.estado='S' ";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									$modalidad = $row[8];
 									$contacto = $row[15];
 									$duracion = explode("/", $row[7]);
@@ -788,10 +788,10 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 
 									$sqlr = "SELECT nombre FROM plan_modalidad_seleccion WHERE id = $modalidad";
 									$re = mysqli_query($linkbd, $sqlr);
-									$rmod = mysqli_fetch_row($re);
+									$rmod = $re instanceof \mysqli_result ? mysqli_fetch_row($re) : null;
 									$sql = "SELECT nombre FROM productospaa WHERE codigo='$arreglosoli[$i]' AND estado='S' ";
 									$r = mysqli_query($linkbd, $sql);
-									$ro = mysqli_fetch_row($r);
+									$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
 									//if(in_array($arreglouns[$i],$arreglosoli)){
 									if (isset($_POST['acepta'][$i])) {
 										$check = "CHECKED";
@@ -844,7 +844,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 								if ($_POST['tipo'] == 1) {
 									$sql = "SELECT codigossol FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 								} else {
 									$fila[0] = $_POST['codigos'];
 								}
@@ -853,7 +853,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 									for ($i = 0; $resultado != null && $i < count($resultado); $i++) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultado[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
 										echo "<tr class='$co' id='$i' >";
 										echo "<td> <input type='hidden' name='dcodigosol[]' value='$resultado[$i]'/> $resultado[$i] </td>";
 										echo "<td>$ro[0]</td>";

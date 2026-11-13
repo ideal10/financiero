@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$k = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				switch ($row[14]) {
 					case 'S':
 						$tiest = 'Activo';
@@ -322,9 +322,9 @@ date_default_timezone_set("America/Bogota");
 				$fuentes = str_replace("-", "</br>", $row[9]);
 				$clasificadores = str_replace("-", "</br>", $row[16]);
 				$sqlr2 = "SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$sqlr3 = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
-				$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+				$row3 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr3)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$duramostrar = "";
 				$duraciones = explode('/', $row[7]);
 				if ($duraciones[0] > 1) {
@@ -362,10 +362,10 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$iter = $iter2;
 				$iter2 = $aux;
 				$sqlr2 = "SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$_POST['adqmodalidad2'][] = $row2[0];
 				$sqlr3 = "SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
-				$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+				$row3 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr3)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$_POST['adqfuente2'][] = $row3[0];
 			}
 			if ($_POST['numtop'] == 0) {

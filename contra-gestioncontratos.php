@@ -714,7 +714,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigcontra'] = $vigusu;
 			$sqlr = "select max(idproceso) from contraprocesos ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['nproceso'] = $row[0] + 1;
 			$_POST['estsemaforo1'] = "0";
 			$_POST['estsemaforo2'] = "0";
@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
 		//*****************************************************************
 		if ($_POST['solcompra'] != "") {
 			$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solcompra]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['concepto'] = strtoupper($row[2]);
 			$_POST['obcontra'] = strtoupper($row[2]);
 			$codsolicita = explode("-", $row[3]);
@@ -891,7 +891,7 @@ date_default_timezone_set("America/Bogota");
 			unset($valor);
 			$sqlrcdp = "select distinct * from pptocdp where pptocdp.vigencia='$row[9]' and pptocdp.consvigencia='$row[6]' ";
 			$cont = 0;
-			$rowcdp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcdp));
+			$rowcdp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcdp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['numerocdp'] = $rowcdp[2];
 			$modfecha1 = date("d-m-Y", strtotime($rowcdp[3]));
 			$_POST['fechacdp'] = $modfecha1;
@@ -908,7 +908,7 @@ date_default_timezone_set("America/Bogota");
 					break;
 			}
 			$sqlrrp = "SELECT consvigencia,valor FROM pptorp WHERE idcdp='$rowcdp[2]' AND vigencia='$row[9]'";
-			$rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrrp));
+			$rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['nregpresu'] = $rowrp[0];
 			$_POST['vregpresu'] = $rowrp[1];
 			$cuentagas = 0;
@@ -944,7 +944,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[solcompra]'";
 			$res3 = mysqli_query($linkbd, $sqlr3);
 			$contador1 = 0;
-			while ($row3 = mysqli_fetch_row($res3)) {
+			while ($row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
 				$contador1 = $contador1 + 1;
 				$_POST['dcuentas'][] = $row3[3];
 				$tipo = substr($row3[3], 0, 1);
@@ -954,11 +954,11 @@ date_default_timezone_set("America/Bogota");
 				if ($ind == 2) {
 					$sqlr4 = "select nombre from pptofutfuentefunc where codigo='$row3[4]'";
 					$res4 = mysqli_query($linkbd, $sqlr4);
-					$row4 = mysqli_fetch_row($res4);
+					$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 				} else {
 					$sqlr4 = "select nombre from pptofutfuenteinv where codigo='$row3[4]'";
 					$res4 = mysqli_query($linkbd, $sqlr4);
-					$row4 = mysqli_fetch_row($res4);
+					$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 				}
 				$_POST['dtipogastos'][] = $row3[1];
 				if ($row3[1] == "2") {
@@ -973,13 +973,13 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dgastos'][] = $row3[5];
 				$sqlr5 = "select nombre from presuplandesarrollo where codigo='$row3[2]'";
 				$res5 = mysqli_query($linkbd, $sqlr5);
-				$row5 = mysqli_fetch_row($res5);
+				$row5 = $res5 instanceof \mysqli_result ? mysqli_fetch_row($res5) : null;
 				$_POST['dmetas'][] = $row3[2];
 				$_POST['dnmetas'][] = $row5[0];
 				$_POST['dconproyec'][] = $row3[7];
 				$sqlr6 = "select codigo, nombre from planproyectos where consecutivo='$row3[7]'";
 				$res6 = mysqli_query($linkbd, $sqlr6);
-				$row6 = mysqli_fetch_row($res6);
+				$row6 = $res6 instanceof \mysqli_result ? mysqli_fetch_row($res6) : null;
 				$_POST['dcodproyec'][] = $row6[0];
 				$_POST['dnomproyec'][] = $row6[1];
 			}
@@ -1120,7 +1120,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT contrasoladquisiciones.codsolicitud FROM contrasoladquisiciones WHERE activo=1 AND not exists (SELECT 1 FROM contraprocesos WHERE contraprocesos.idproceso = contrasoladquisiciones.codsolicitud)  ORDER BY contrasoladquisiciones.codsolicitud";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$i = $row[0];
 										if (0 == strcmp($i, $_POST['solcompra'])) {
 											echo "<option value=$row[0] SELECTED>$row[0]</option>";
@@ -1175,7 +1175,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' and (valor_final is NULL or valor_final='') order by valor_inicial";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$i = $rowEmp[0];
 										if ($i == $_POST['modalidad']) {
 											echo "<option value='$rowEmp[0]' SELECTED>$rowEmp[2]</option>";
@@ -1199,7 +1199,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' and valor_final = '$_POST[modalidad]'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$i = $rowEmp[0];
 										if ($i == $_POST['smodalidad']) {
 											echo "<option value='$rowEmp[0]' SELECTED>$rowEmp[2]</option>";
@@ -1223,7 +1223,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM contraclasecontratos where estado = 'S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$i = $rowEmp[0];
 										if ($i == $_POST['clasecontrato']) {
 											echo "<option value='$rowEmp[0]' SELECTED>$rowEmp[1]</option>";
@@ -1272,7 +1272,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['ncuenta'] = $nresul;
 							$sqlr = "select * from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia='$vigusu' or   vigenciaf='$vigusu')";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$_POST['valor'] = 0;
 							$_POST['saldo'] = $row[6];
 							$ind = substr($_POST['cuenta'], 0, 1);
@@ -1291,7 +1291,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['tipocuenta'] = $ind;
 							}
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							if ($row[1] != '' || $row[1] != 0) {
 								$_POST['cfuente'] = $row[0];
 								$_POST['fuente'] = $row[2];
@@ -1394,7 +1394,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['obliga'] = [];
 						$sqlr = "SELECT contramodalidadanexos.idanexo,contraanexos.nombre, contramodalidadanexos.obligatorio  FROM contramodalidadanexos, contraanexos where contramodalidadanexos.idmodalidad = '$_POST[modalidad]' and contramodalidadanexos.idpadremod = '$_POST[smodalidad]' and contramodalidadanexos.fase='1' and contramodalidadanexos.idanexo=contraanexos.id";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_row($res)) {
+						while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$_POST['namearc'][] = "";
 							$_POST['idanex'][] = $rowEmp[0];
 							$_POST['nanex'][] = $rowEmp[1];
@@ -1414,7 +1414,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='')";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										if ($rowEmp[0] == $_POST['modalidad']) {
 											echo "<option value='$rowEmp[0]' SELECTED>$rowEmp[0] - $rowEmp[2]</option>";
 										} else {
@@ -1431,7 +1431,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' and valor_final = '$_POST[modalidad]' and valor_inicial = '$_POST[smodalidad]'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$i = $rowEmp[0];
 										if ($i == $_POST['smodalidad']) {
 											echo "<option value='$rowEmp[0]' SELECTED>$rowEmp[0] - $rowEmp[2]</option>";
@@ -1746,7 +1746,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['obliga2'] = [];
 						$sqlr = "SELECT contramodalidadanexos.idanexo,contraanexos.nombre, contramodalidadanexos.obligatorio  FROM contramodalidadanexos, contraanexos where contramodalidadanexos.idmodalidad = '$_POST[modalidad]' and contramodalidadanexos.idpadremod = '$_POST[smodalidad]' and contramodalidadanexos.fase='2' and contramodalidadanexos.idanexo=contraanexos.id";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_row($res)) {
+						while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$_POST['namearc2'][] = "";
 							$_POST['idanex2'][] = $rowEmp[0];
 							$_POST['nanex2'][] = $rowEmp[1];
@@ -1767,7 +1767,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='0')";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value= " . $rowEmp[0];
 										$i = $rowEmp[0];
 										if ($i == $_POST['modalidad']) {
@@ -1785,7 +1785,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM dominios where nombre_dominio='MODALIDAD_SELECCION' and valor_final = '$_POST[modalidad]' and valor_inicial = '$_POST[smodalidad]'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($rowEmp = mysqli_fetch_row($res)) {
+									while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value= " . $rowEmp[0];
 										$i = $rowEmp[0];
 										if ($i == $_POST['smodalidad']) {
