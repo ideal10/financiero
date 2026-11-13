@@ -96,13 +96,13 @@
 
 	$sql="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id ASC";
 	$request = mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_all(($request), MYSQLI_ASSOC);
+	$row = $request instanceof \mysqli_result ? mysqli_fetch_all(($request), MYSQLI_ASSOC) : null;
 	$cont = 0;
 	$rowExcel = 4;
 
 	foreach ($row as $value) {
-		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$value[modalidad]'"))[0];
-		$fuente = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_fuentes_paa WHERE codigo='$value[fuente]'"))[0];
+		$modalidad = (($legacyQueryResult = mysqli_query($linkbd,"SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$value[modalidad]'")) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null)[0];
+		$fuente = (($legacyQueryResult = mysqli_query($linkbd,"SELECT nombre FROM plan_fuentes_paa WHERE codigo='$value[fuente]'")) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null)[0];
 		$duracion = "$value[duracionest] meses y $value[dias] dias";
 		// Normalizar responsable: eliminar saltos de línea y colapsar espacios múltiples
 		$responsable = $value['contacto_respon'];

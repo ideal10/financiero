@@ -40,7 +40,7 @@
             INNER JOIN terceros AS T
             ON PI.tercero_id = T.id_tercero
             GROUP BY PI.id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($data as $key => $d) {
                 $data[$key]["funcionario"] = preg_replace("/\s+/", " ", trim($d["funcionario"]));
             }
@@ -49,13 +49,13 @@
 
         public function ejes() {
             $sql = "SELECT isgr_id, GROUP_CONCAT(eje_estrategico_id ORDER BY eje_estrategico_id ASC) AS ejes_concatenados FROM plan_isgr_det GROUP BY isgr_id";       
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
         public function bpins() {
             $sql = "SELECT isgr_id, GROUP_CONCAT(bpin ORDER BY bpin ASC) AS bpin_concatenados FROM plan_isgr_bpin GROUP BY isgr_id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
     }
