@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 					$valorFactura = ceil($valorFactura);
 					$valorFactura = $valorFactura * 100;
 					$_POST['valorFactura'] = $valorFactura;
-					$valorFactura = number_format($valorFactura, 2, ',', '.');
+					$valorFactura = number_format((float) ($valorFactura ?? 0), 2, ',', '.');
 					$_POST['valorFacturaVisible'] = $valorFactura;
 					$_POST['concepto'] = "Pago completo de la factura numero " . $numeroFactura . " del codigo de usuario " . $rowFacturas[1];
 				} else {

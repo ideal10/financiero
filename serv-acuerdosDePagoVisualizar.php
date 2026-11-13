@@ -246,7 +246,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['cedulanit'] = encuentraDocumentoTerceroConIdCliente($row[0]);
 			$_POST['abono'] = $row[9];
 			$_POST['valorAcuerdo'] = $row[10];
-			$totalg = number_format($_POST['valorAcuerdo'], 2, '.', '');
+			$totalg = number_format((float) ($_POST['valorAcuerdo'] ?? 0), 2, '.', '');
 			$_POST['letras'] = convertirdecimal($totalg, '.');
 
 			switch ($row[7]) {

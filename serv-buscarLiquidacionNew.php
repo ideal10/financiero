@@ -277,7 +277,7 @@ if (!checkPermisoLegacy("r", "serv-buscarLiquidacionNew.php")) {
 									<td style="width:10%; text-align:center; "><?php echo $row[6] ?></td>
 									<td style="text-align:left; "><?php echo $nombre ?></td>
 									<td style="width:20%; text-align:center; "><?php echo $rowDireccion[0] ?></td>
-									<td style="width:8%; text-align:center; "><?php echo "$ " . number_format($totalFactura, $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) ?></td>
+									<td style="width:8%; text-align:center; "><?php echo "$ " . number_format((float) ($totalFactura ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) ?></td>
 									<td style="width:10%; text-align:center; "><?php echo "<a href='serv-visualizarFacturaNew.php?cliente=$row[0]&factura=$row[3]'>  $imgsem </a>" ?></td>
 								</tr>
 							</tbody>

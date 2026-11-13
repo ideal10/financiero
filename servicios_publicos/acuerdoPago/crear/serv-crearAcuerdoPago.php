@@ -626,12 +626,12 @@
         
                     $datosAcuerdo["codUsuario"] = $rowAcuerdo["cod_usuario"];
                     $datosAcuerdo["numFactura"] = $rowAcuerdo["codigo_factura"];
-                    $datosAcuerdo["valorAcuerdo"] = number_format($rowAcuerdo["valor_acuerdo"], 2);
+                    $datosAcuerdo["valorAcuerdo"] = number_format((float) ($rowAcuerdo["valor_acuerdo"] ?? 0), 2);
                     $datosAcuerdo["numCuotas"] = $rowAcuerdo["numero_cuotas"];
-                    $datosAcuerdo["valorCuota"] = number_format($rowAcuerdo["valor_cuota"], 2);
+                    $datosAcuerdo["valorCuota"] = number_format((float) ($rowAcuerdo["valor_cuota"] ?? 0), 2);
                     $datosAcuerdo["cuotasFacturadas"] = $rowAcuerdo["cuotas_liquidadas"];
                     $datosAcuerdo["cuotasPendientes"] = $cuotasPendientes;
-                    $datosAcuerdo["valorPendiente"] = number_format($valorPendiente, 2);
+                    $datosAcuerdo["valorPendiente"] = number_format((float) ($valorPendiente ?? 0), 2);
     
                     $out["datosAcuerdo"] = $datosAcuerdo;
                 }

@@ -259,7 +259,7 @@
             $pdf->MultiCell(30,$height,$data[0],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(65,$height,$data[1],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,$data[4],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(35,$height,"$".number_format($data[2], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(35,$height,"$".number_format((float) ($data[2] ?? 0), 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
             
             $pdf->ln();
             $fill = !$fill;

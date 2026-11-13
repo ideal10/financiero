@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
 							<td> <?php echo $rowServicios['id'] ?> </td>
 							<td> <?php echo $rowServicios['nombre'] ?> </td>
-							<td> <?php echo "$" . number_format($totalRecaudado, 2) ?> </td>
+							<td> <?php echo "$" . number_format((float) ($totalRecaudado ?? 0), 2) ?> </td>
 						</tr>
 				<?php
 						$contador++;

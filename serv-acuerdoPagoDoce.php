@@ -225,7 +225,7 @@
 
     $pdf->SetFont('Helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(150,6,"$ " . number_format($valorFactura, 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,6,"$ " . number_format((float) ($valorFactura ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
@@ -234,7 +234,7 @@
 
     $pdf->SetFont('Helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(150,6,"$ " . number_format($valorPago, 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,6,"$ " . number_format((float) ($valorPago ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
@@ -243,7 +243,7 @@
 
     $pdf->SetFont('Helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(150,6,"$ " . number_format($valorAcuerdo, 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,6,"$ " . number_format((float) ($valorAcuerdo ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
@@ -261,7 +261,7 @@
 
     $pdf->SetFont('Helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(150,6,"$ " . number_format($valorCuota, 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,6,"$ " . number_format((float) ($valorCuota ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);

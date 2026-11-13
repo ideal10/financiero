@@ -321,7 +321,7 @@ titlepag();
 						<td> <?php echo $row['suscriptor'] ?> </td>
 						<td> <?php echo $row['numero_factura'] ?> </td>
 						<td> <?php echo $row['medio_pago'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_pago'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_pago'] ?? 0), 2) ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha_recaudo'])) ?> </td>
 						<td> <?php echo $row['usuario'] ?> </td>
 						<td style='text-align:center;'>

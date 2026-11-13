@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 					$valor = ceil($valor);
 					$valor = $valor * 100;
 					$valor2 = $valor;
-					$valor = number_format($valor, 2, ',', '.');
+					$valor = number_format((float) ($valor ?? 0), 2, ',', '.');
 
 				?>
 					<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $nombreSuscriptor; ?>', '<?php echo $documentoSuscriptor; ?>', '<?php echo $rowUsuarios[1]; ?>', '<?php echo $valor; ?>', '<?php echo $rowUsuarios[0]; ?>', '<?php echo $rowUsuarios[2]; ?>', '<?php echo $valor2; ?>')">

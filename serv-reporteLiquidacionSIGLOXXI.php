@@ -389,44 +389,44 @@ date_default_timezone_set("America/Bogota");
 
 								if ($rowServicios[0] == 1) {
 									$cf = 0;
-									$cb = number_format($rowFacturas[1], 2, '.', '');
-									$cc = number_format($rowFacturas[2], 2, '.', '');
-									$cs = number_format($rowFacturas[3], 2, '.', '');
+									$cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+									$cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+									$cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
 									$sb_cf = 0;
-									$sb_cb = number_format($rowFacturas[5], 2, '.', '');
-									$sb_cc = number_format($rowFacturas[6], 2, '.', '');
+									$sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
+									$sb_cc = number_format((float) ($rowFacturas[6] ?? 0), 2, '.', '');
 									$sb_cs = 0;
 									$cb_cf = 0;
 									$cb_cb = 0;
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
-									$venta_m = number_format($rowFacturas[15], 2, '.', '');
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
-									$alumbrado = number_format($rowFacturas[17], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+									$venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
+									$alumbrado = number_format((float) ($rowFacturas[17] ?? 0), 2, '.', '');
 								}
 
 								if ($rowServicios[0] == 2) {
-									$cf = number_format($rowFacturas[0], 2, '.', '');
-									$cb = number_format($rowFacturas[1], 2, '.', '');
-									$cc = number_format($rowFacturas[2], 2, '.', '');
-									$cs = number_format($rowFacturas[3], 2, '.', '');
-									$sb_cf = number_format($rowFacturas[4], 2, '.', '');
-									$sb_cb = number_format($rowFacturas[5], 2, '.', '');
+									$cf = number_format((float) ($rowFacturas[0] ?? 0), 2, '.', '');
+									$cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+									$cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+									$cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
+									$sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
+									$sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
 									$sb_cc = 0;
 									$sb_cs = 0;
-									$cb_cf = number_format($rowFacturas[8], 2, '.', '');
+									$cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
 									$cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
-									$cb_cb = number_format($cb_cb, 2, '.', '');
+									$cb_cb = number_format((float) ($cb_cb ?? 0), 2, '.', '');
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
-									$venta_m = number_format($rowFacturas[15], 2, '.', '');
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+									$venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
 									$alumbrado = 0;
 								}
 
@@ -448,24 +448,24 @@ date_default_timezone_set("America/Bogota");
 									$cc = $valor * $TDT;
 									$cs = $valor * $TFR;
 
-									$cf = number_format($cf, 2, '.', '');
-									$cb = number_format($cb, 2, '.', '');
-									$cc = number_format($cc, 2, '.', '');
-									$cs = number_format($cs, 2, '.', '');
+									$cf = number_format((float) ($cf ?? 0), 2, '.', '');
+									$cb = number_format((float) ($cb ?? 0), 2, '.', '');
+									$cc = number_format((float) ($cc ?? 0), 2, '.', '');
+									$cs = number_format((float) ($cs ?? 0), 2, '.', '');
 
-									$sb_cf = number_format($rowFacturas[4], 2, '.', '');
+									$sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
 									$sb_cb = 0;
 									$sb_cc = 0;
 									$sb_cs = 0;
-									$cb_cf = number_format($rowFacturas[8], 2, '.', '');
+									$cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
 									$cb_cb = 0;
 									$cb_cc = 0;
 									$cb_cs = 0;
-									$deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-									$abonos = number_format($rowFacturas[13], 2, '.', '');
-									$acuero_p = number_format($rowFacturas[14], 2, '.', '');
+									$deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+									$abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+									$acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
 									$venta_m = 0;
-									$interes_m = number_format($rowFacturas[16], 2, '.', '');
+									$interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
 									$alumbrado = 0;
 								}
 
@@ -576,7 +576,7 @@ date_default_timezone_set("America/Bogota");
 							$total = ($total / 100);
 							$total = ceil($total);
 							$total = $total * 100;
-							$total = number_format($total, 2, '.', '');
+							$total = number_format((float) ($total ?? 0), 2, '.', '');
 
 							echo "
 									<input type='hidden' name='total[]' value='$total'>

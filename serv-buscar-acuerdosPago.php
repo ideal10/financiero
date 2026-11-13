@@ -340,11 +340,11 @@ titlepag();
 						<td> <?php echo $row['documento'] ?> </td>
 						<td> <?php echo $row['nombre_suscriptor'] ?> </td>
 						<td> <?php echo $row['codigo_factura'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_factura'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_abonado'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_acuerdo'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_factura'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_abonado'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_acuerdo'] ?? 0), 2) ?> </td>
 						<td> <?php echo $row['numero_cuotas'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_cuota'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_cuota'] ?? 0), 2) ?> </td>
 						<td> <?php echo $row['cuotas_liquidadas'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha_acuerdo'])) ?> </td>
 						<td style='text-align:center;'>

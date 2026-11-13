@@ -154,7 +154,7 @@
                 $this->Cell($w[6], 6, $row['medio_pago'], '', 0, 'C', $fill);
                 $this->Cell($w[7], 6, strtoupper($row['realiza']), '', 0, 'C', $fill);
                 $this->Cell($w[8], 6, $row['estado'], '', 0, 'C', $fill);
-                $this->Cell($w[9], 6, '$'.number_format($row['valor_pago']), '', 0, 'R', $fill);
+                $this->Cell($w[9], 6, '$'.number_format((float) ($row['valor_pago'] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
                 $total += $row['valor_pago'];
                 $fill=!$fill;
@@ -164,7 +164,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[9], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'R');
         }
     }
     

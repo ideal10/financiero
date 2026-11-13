@@ -126,7 +126,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['documento'] = $rowRecaudo['documento'];
             $_POST['nombreSuscriptor'] = $rowRecaudo['suscriptor'];
             $_POST['fecha'] = date('d-m-Y', strtotime($rowRecaudo['fecha_recaudo']));
-            $_POST['valorFacturaVisible'] = "$" . number_format($rowRecaudo['valor_pago'], 2);
+            $_POST['valorFacturaVisible'] = "$" . number_format((float) ($rowRecaudo['valor_pago'] ?? 0), 2);
             $_POST['valorFactura'] = $rowRecaudo['valor_pago'];
             $_POST['concepto'] = $rowRecaudo['concepto'];
             $_POST['modoRecaudo'] = $rowRecaudo['medio_pago'];

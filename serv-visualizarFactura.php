@@ -179,30 +179,30 @@ $filtro = "'" . $_GET['filtro'] . "'";
             $sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado, id_servicio FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO'";
             $resFacturas = mysqli_query($linkbd, $sqlFacturas);
             while ($rowFacturas = $resFacturas instanceof \mysqli_result ? mysqli_fetch_row($resFacturas) : null) {
-                $cf = number_format($rowFacturas[0], 2, '.', '');
-                $cb = number_format($rowFacturas[1], 2, '.', '');
-                $cc = number_format($rowFacturas[2], 2, '.', '');
-                $cs = number_format($rowFacturas[3], 2, '.', '');
-                $sb_cf = number_format($rowFacturas[4], 2, '.', '');
-                $sb_cb = number_format($rowFacturas[5], 2, '.', '');
-                $sb_cc = number_format($rowFacturas[6], 2, '.', '');
-                $sb_cs = number_format($rowFacturas[7], 2, '.', '');
-                $cb_cf = number_format($rowFacturas[8], 2, '.', '');
+                $cf = number_format((float) ($rowFacturas[0] ?? 0), 2, '.', '');
+                $cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+                $cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+                $cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
+                $sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
+                $sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
+                $sb_cc = number_format((float) ($rowFacturas[6] ?? 0), 2, '.', '');
+                $sb_cs = number_format((float) ($rowFacturas[7] ?? 0), 2, '.', '');
+                $cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
                 $cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
-                $cb_cb = number_format($cb_cb, 2, '.', '');
-                $deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-                $abonos = number_format($rowFacturas[13], 2, '.', '');
-                $acuero_p = number_format($rowFacturas[14], 2, '.', '');
-                $venta_m = number_format($rowFacturas[15], 2, '.', '');
-                $interes_m = number_format($rowFacturas[16], 2, '.', '');
-                $alumbrado = number_format($rowFacturas[17], 2, '.', '');
+                $cb_cb = number_format((float) ($cb_cb ?? 0), 2, '.', '');
+                $deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+                $abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+                $acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+                $venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+                $interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
+                $alumbrado = number_format((float) ($rowFacturas[17] ?? 0), 2, '.', '');
 
                 $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
                 $subTotal = ($subTotal / 100);
                 $subTotal = ceil($subTotal);
                 $subTotal = $subTotal * 100;
                 $total += $subTotal;
-                $total = number_format($total, 2, '.', '');
+                $total = number_format((float) ($total ?? 0), 2, '.', '');
             }
 
             $_POST['valorTotal'] = $total;
@@ -369,23 +369,23 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     $lecturaAnt = buscaLectura($idCliente, $corteAnterior, $rowFacturas[19]);
                     $lecturaAct = buscaLectura($idCliente, $corteActual, $rowFacturas[19]);
                     $consumo = buscaConsumo($idCliente, $corteActual, $rowFacturas[19]);
-                    $cf = number_format($rowFacturas[0], 2, '.', '');
-                    $cb = number_format($rowFacturas[1], 2, '.', '');
-                    $cc = number_format($rowFacturas[2], 2, '.', '');
-                    $cs = number_format($rowFacturas[3], 2, '.', '');
-                    $sb_cf = number_format($rowFacturas[4], 2, '.', '');
-                    $sb_cb = number_format($rowFacturas[5], 2, '.', '');
-                    $sb_cc = number_format($rowFacturas[6], 2, '.', '');
-                    $sb_cs = number_format($rowFacturas[7], 2, '.', '');
-                    $cb_cf = number_format($rowFacturas[8], 2, '.', '');
+                    $cf = number_format((float) ($rowFacturas[0] ?? 0), 2, '.', '');
+                    $cb = number_format((float) ($rowFacturas[1] ?? 0), 2, '.', '');
+                    $cc = number_format((float) ($rowFacturas[2] ?? 0), 2, '.', '');
+                    $cs = number_format((float) ($rowFacturas[3] ?? 0), 2, '.', '');
+                    $sb_cf = number_format((float) ($rowFacturas[4] ?? 0), 2, '.', '');
+                    $sb_cb = number_format((float) ($rowFacturas[5] ?? 0), 2, '.', '');
+                    $sb_cc = number_format((float) ($rowFacturas[6] ?? 0), 2, '.', '');
+                    $sb_cs = number_format((float) ($rowFacturas[7] ?? 0), 2, '.', '');
+                    $cb_cf = number_format((float) ($rowFacturas[8] ?? 0), 2, '.', '');
                     $cb_cb = $rowFacturas[9] + $rowFacturas[10] + $rowFacturas[11];
-                    $cb_cb = number_format($cb_cb, 2, '.', '');
-                    $deuda_anterior = number_format($rowFacturas[12], 2, '.', '');
-                    $abonos = number_format($rowFacturas[13], 2, '.', '');
-                    $acuero_p = number_format($rowFacturas[14], 2, '.', '');
-                    $venta_m = number_format($rowFacturas[15], 2, '.', '');
-                    $interes_m = number_format($rowFacturas[16], 2, '.', '');
-                    $alumbrado = number_format($rowFacturas[17], 2, '.', '');
+                    $cb_cb = number_format((float) ($cb_cb ?? 0), 2, '.', '');
+                    $deuda_anterior = number_format((float) ($rowFacturas[12] ?? 0), 2, '.', '');
+                    $abonos = number_format((float) ($rowFacturas[13] ?? 0), 2, '.', '');
+                    $acuero_p = number_format((float) ($rowFacturas[14] ?? 0), 2, '.', '');
+                    $venta_m = number_format((float) ($rowFacturas[15] ?? 0), 2, '.', '');
+                    $interes_m = number_format((float) ($rowFacturas[16] ?? 0), 2, '.', '');
+                    $alumbrado = number_format((float) ($rowFacturas[17] ?? 0), 2, '.', '');
 
                     $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = $rowFacturas[19]";
                     $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
@@ -393,7 +393,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     $servicio = $rowServicio[0];
 
                     $subTotal = $cf + $cb + $cc + $cs + $cb_cf + $cb_cb + $cb_cc + $cb_cs + $deuda_anterior + $acuero_p + $venta_m + $interes_m + $alumbrado - $sb_cf - $sb_cb - $sb_cc - $sb_cs - $abonos;
-                    $subTotal = number_format($subTotal, 2, '.', '');
+                    $subTotal = number_format((float) ($subTotal ?? 0), 2, '.', '');
                 ?>
                     <tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase; height: 30px;'>
 

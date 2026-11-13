@@ -246,9 +246,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $recaudo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($recaudo['fecha'])) ?> </td>
 						<td> <?php echo $recaudo['tipo_pago'] ?> </td>
-						<td> $ <?php echo number_format($recaudo['valor_pago'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($recaudo['valor_pago'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $recaudo["valor_pago"];
@@ -269,9 +269,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $acuerdo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($acuerdo['fecha'])) ?> </td>
 						<td> <?php echo $acuerdo['medio_pago'] ?> </td>
-						<td> $ <?php echo number_format($acuerdo['valor_abono'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($acuerdo['valor_abono'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $acuerdo["valor_abono"];
@@ -292,9 +292,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $anticipo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($anticipo['fecha'])) ?> </td>
 						<td> <?php echo $anticipo['recaudo_en'] ?> </td>
-						<td> $ <?php echo number_format($anticipo['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($anticipo['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $anticipo["valor_total"];

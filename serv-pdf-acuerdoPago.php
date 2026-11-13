@@ -191,7 +191,7 @@ EOD;
 
 
         $pdf->Cell(156,6,$_POST['descripcion'],0,0,'L',true,'',1,false,'T','C');
-        $pdf->Cell(39,6,''.number_format($_POST['valorFactura'],2),'L',1,'R',true,'',1,false,'T','C');
+        $pdf->Cell(39,6,''.number_format((float) ($_POST['valorFactura'] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 
         $pdf->Cell(156,6,"Valor abonado a la factura",0,0,'L',true,'',1,false,'T','C');
         $pdf->Cell(39,6,"-".$_POST['valorAbono'],'L',1,'R',true,'',1,false,'T','C'); 

@@ -150,11 +150,11 @@
                 $this->Cell($w[1], 6, $row[1], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row[2], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, $row[3], '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row[4]), '', 0, 'R', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row[5]), '', 0, 'R', $fill);
-                $this->Cell($w[6], 6, '$'.number_format($row[6]), '', 0, 'R', $fill);
-                $this->Cell($w[7], 6, '$'.number_format($row[7]), '', 0, 'R', $fill);
-                $this->Cell($w[8], 6, '$'.number_format($row[8]), '', 0, 'R', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float) ($row[4] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float) ($row[5] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[6], 6, '$'.number_format((float) ($row[6] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[7], 6, '$'.number_format((float) ($row[7] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[8], 6, '$'.number_format((float) ($row[8] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
 				
 				if ($row[1] == "TOTALES") {
@@ -168,7 +168,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[8], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'R');
         }
     }
     

@@ -219,8 +219,8 @@ ini_set('display_errors', '1');
 							<input type='hidden' name='nfactuta[]' value='" . $row[4] . "'/>
 							<input type='hidden' name='nfrecaudo[]' value='" . $row[5] . "'/>
 							<input type='hidden' name='nservicio[]' value='" . $rowsv[0] . "'/>
-							<input type='hidden' name='nvalorfa[]' value='" . number_format($rowvf[0], 0, ',', '.') . "'/>
-							<input type='hidden' name='nvalorre[]' value='" . number_format($row[2], 0, ',', '.') . "'/>";
+							<input type='hidden' name='nvalorfa[]' value='" . number_format((float) ($rowvf[0] ?? 0), 0, ',', '.') . "'/>
+							<input type='hidden' name='nvalorre[]' value='" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "'/>";
 					if ($auxam == 0) {
 						echo "<tr class='$iter' style='text-transform:uppercase;'>";
 					} else {
@@ -232,15 +232,15 @@ ini_set('display_errors', '1');
 								<td>" . $row[4] . "</td>
 								<td>" . $row[5] . "</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format($rowvf[0], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[2], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($rowvf[0] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 				}
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='6'>Total:</td>
-								<td style='text-align:right;'>$ " . number_format($totalrec, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalrec ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 							</table>";

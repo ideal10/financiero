@@ -138,7 +138,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[9], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'R');
         }
     }
 
@@ -268,7 +268,7 @@
                 $pdf->setY(185);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($_POST["valueFactura"]), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format((float) ($_POST["valueFactura"] ?? 0)), '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(195);
                 $pdf->setX(15);
@@ -276,7 +276,7 @@
                 $pdf->setY(195);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($_POST["valueAbono"]), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format((float) ($_POST["valueAbono"] ?? 0)), '', 0, 'L', 0);
                 $pdf->setY(215);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->SetFont('helvetica', 'B', 12);

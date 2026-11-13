@@ -152,9 +152,9 @@
                 $this->Cell($w[0], 6, $row['tipo'], '', 0, 'C', $fill);
                 $this->Cell($w[1], 6, $row['consecutivo'], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row['fecha'], '', 0, 'C', $fill);
-                $this->Cell($w[3], 6, '$'.number_format($row['cobro'],2), '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row['pago'],2), '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row['saldo'],2), '', 0, 'C', $fill);
+                $this->Cell($w[3], 6, '$'.number_format((float) ($row['cobro'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float) ($row['pago'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float) ($row['saldo'] ?? 0),2), '', 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
             }

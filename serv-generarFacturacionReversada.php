@@ -238,7 +238,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     <tr class='$iter'>
                         <td style='text-align:center;'>" . $_POST['servicio'][$x] . " - " . $_POST['nombre_servicio'][$x] . "</td>
                         <td style='text-align:center;'>" . $_POST['tipo_cobro'][$x] . " - " . $_POST['nombre_tipo_cobro'][$x] . "</td>
-                        <td style='text-align:center;'>" . number_format($_POST['valor'][$x], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['valor'][$x] ?? 0), 2, ',', '.') . "</td>
                         <td style='width:7%;'>
                             <div class='rcheck'>
                                 <input type='checkbox' id='valcheck$x' name='valcheck$x' value='" . $_POST["valcheck$x"] . "' " . $_POST["valcheck$x"] . " onclick='cambiocheck($x)'/>

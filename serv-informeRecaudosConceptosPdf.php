@@ -123,12 +123,12 @@
             $fill = 0;
             $total = 0;
 			foreach ($data as $d) {
-				$this->Cell($w[0], 6, '$'.number_format($d["total_cargo_fijo"]), '', 0, 'C', $fill);
-				$this->Cell($w[1], 6, '$'.number_format($d["total_consumo"]), '', 0, 'C', $fill);
-				$this->Cell($w[2], 6, '$'.number_format($d["total_contribucion"]), '', 0, 'C', $fill);
-				$this->Cell($w[3], 6, '$'.number_format($d["total_otros_cobros"]), '', 0, 'C', $fill);
-				$this->Cell($w[4], 6, '$'.number_format($d["total_intereses"]), '', 0, 'C', $fill);
-				$this->Cell($w[5], 6, '$'.number_format($d["total_desincentivo"]), '', 0, 'C', $fill);
+				$this->Cell($w[0], 6, '$'.number_format((float) ($d["total_cargo_fijo"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[1], 6, '$'.number_format((float) ($d["total_consumo"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[2], 6, '$'.number_format((float) ($d["total_contribucion"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[3], 6, '$'.number_format((float) ($d["total_otros_cobros"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[4], 6, '$'.number_format((float) ($d["total_intereses"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[5], 6, '$'.number_format((float) ($d["total_desincentivo"] ?? 0)), '', 0, 'C', $fill);
 				$this->Ln();
 			}
         }

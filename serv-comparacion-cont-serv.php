@@ -289,7 +289,7 @@
 							<td> <?php echo date('d-m-Y', strtotime($rowReciboCaja['fecha_recaudo'])) ?> </td>
 							<td> <?php echo $rowUsuario['cod_usuario'] ?> </td>
 							<td> $ <?php echo number_format(round($rowReciboCaja['valor_pago']), 2, ',', '.') ?> </td>
-							<td> $ <?php echo number_format($valorBanco, 2, ',', '.') ?> </td>
+							<td> $ <?php echo number_format((float) ($valorBanco ?? 0), 2, ',', '.') ?> </td>
 							<td style="<?php echo $estilo; ?>"> $ <?php echo number_format(round($diferencia), 2, ',', '.') ?> </td>
 							<td style='text-align:center;'>
 								<img src='imagenes/find02.png' class='icoop' title='Visualizar' onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['codigo_recaudo'] ?>);" />

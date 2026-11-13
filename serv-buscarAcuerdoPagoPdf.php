@@ -134,10 +134,10 @@
                 $this->Cell($w[2], 6, $row["codUsuario"], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, $row["nombre"], '', 0, 'L', $fill);
                 $this->Cell($w[4], 6, $row["numFactura"], '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row["valueFactura"]), '', 0, 'C', $fill);
-                $this->Cell($w[6], 6, '$'.number_format($row["valueAbono"]), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float) ($row["valueFactura"] ?? 0)), '', 0, 'C', $fill);
+                $this->Cell($w[6], 6, '$'.number_format((float) ($row["valueAbono"] ?? 0)), '', 0, 'C', $fill);
                 $this->Cell($w[7], 6, $row["cuotasFacturadas"] . "/" . $row["numCuotas"], '', 0, 'C', $fill);
-                $this->Cell($w[8], 6, '$'.number_format($row["valueCuota"]), '', 0, 'C', $fill);
+                $this->Cell($w[8], 6, '$'.number_format((float) ($row["valueCuota"] ?? 0)), '', 0, 'C', $fill);
 				$this->Cell($w[9], 6, $row["numCuotasFacturadas"], '', 0, 'C', $fill);
 				$this->Cell($w[10], 6, $row["estado_acuerdo"], '', 0, 'C', $fill);
                 $this->Ln();

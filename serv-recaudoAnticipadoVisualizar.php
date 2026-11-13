@@ -295,7 +295,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$_POST['estado'] = $rowRecaudoAnticipo['estado'];
 						$_POST['anticipo_facturado'] = $rowRecaudoAnticipo['anticipo_facturado'];
 						$_POST['documento'] = encuentraDocumentoTerceroConIdCliente($_POST['cliente']);
-						$totalg = number_format($_POST['valorTotal'], 2, '.', '');
+						$totalg = number_format((float) ($_POST['valorTotal'] ?? 0), 2, '.', '');
 						$_POST['letras'] = convertirdecimal($totalg, '.');
 
 						//uso del dinero 
@@ -416,7 +416,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 									<td style='text-align:center;'>" . $_POST['movimiento'][$x] . "</td>
 								
-									<td style='text-align:center;'>" . number_format($_POST['valorAnticipo'][$x], 2, ',', '.') . "</td>
+									<td style='text-align:center;'>" . number_format((float) ($_POST['valorAnticipo'][$x] ?? 0), 2, ',', '.') . "</td>
 								</tr>";
 				}
 				?>

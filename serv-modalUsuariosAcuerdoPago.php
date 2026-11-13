@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 					$valor = ceil($valor);
 					$valor = $valor * 100;
 					$valor2 = $valor;
-					$valor = number_format($valor, 2, '.', ',');
+					$valor = number_format((float) ($valor ?? 0), 2, '.', ',');
 
 					$acuerdoPago = "N";
 

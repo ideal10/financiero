@@ -277,9 +277,9 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha'])) ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha_cierre'])) ?> </td>
 						<td> <?php echo $row['total_conteo'] ?> </td>
-						<td> <?php echo "$" . number_format($row['total_recaudo'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['total_caja'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['total_banco'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['total_recaudo'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['total_caja'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['total_banco'] ?? 0), 2) ?> </td>
 					</tr>
 				<?php
 					$con += 1;

@@ -188,12 +188,12 @@ ini_set('display_errors', '1');
 							<input type='hidden' name='nmvigencia[]' value='$row[3]'/>
 							<input type='hidden' name='nmes[]' value='" . mesletras($row[0]) . "'/>
 							<input type='hidden' name='nservicio[]' value='" . $rowsv[0] . "'/>
-							<input type='hidden' name='nvalorre[]' value='" . number_format($row[2], 0, ',', '.') . "'/>
+							<input type='hidden' name='nvalorre[]' value='" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "'/>
 							<tr class='$iter' style='text-transform:uppercase;'>
 								<td>" . $row[3] . "</td>
 								<td>" . mesletras($row[0]) . "</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format($row[2], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 					$aux = $iter;
@@ -203,7 +203,7 @@ ini_set('display_errors', '1');
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='3'>Total:</td>
-								<td style='text-align:right;'>$ " . number_format($totalrec, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalrec ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 							</table>";

@@ -127,7 +127,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
-	$pdf->Cell(48,8,'$'.number_format($_POST['valorTotal'],2),0,1,'R',false,'',0,false,'T','C');
+	$pdf->Cell(48,8,'$'.number_format((float) ($_POST['valorTotal'] ?? 0),2),0,1,'R',false,'',0,false,'T','C');
 	$pdf->RoundedRect(157, 42 ,48 , 8, 2,'1111');
 
 	$pdf->ln(1.5);	
@@ -171,7 +171,7 @@ EOD;
 	//while ($con<<count($_POST[balan]))
 
     $pdf->Cell(156,6,'SE HACE RECAUDO ANTICIPADO POR LA SUMA DE '.$_POST['meses_abonados'].' MESES EN CARGO FIJO Y CONSUMO BASICO',0,0,'L',true,'',1,false,'T','C');
-    $pdf->Cell(39,6,''.number_format($_POST['valorTotal'],2),'L',1,'R',true,'',1,false,'T','C');
+    $pdf->Cell(39,6,''.number_format((float) ($_POST['valorTotal'] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 
 	$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
 	$pdf->Cell(39,6,'','L',1,'R',true,'',1,false,'T','C');

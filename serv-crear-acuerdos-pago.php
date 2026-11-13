@@ -378,7 +378,7 @@ titlepag();
 			} else {
 				$valorAcuerdo = $valorFactura - $valorAbono;
 				$_POST['valorAcuerdo'] = $valorAcuerdo;
-				$valorAcuerdo = number_format($valorAcuerdo, 2, '.', ',');
+				$valorAcuerdo = number_format((float) ($valorAcuerdo ?? 0), 2, '.', ',');
 				$_POST['valorAcuerdoVisible'] = $valorAcuerdo;
 			}
 		}
@@ -391,7 +391,7 @@ titlepag();
 			$valorPorCuotas = round($valorPorCuotas, 2);
 
 			$_POST['valorCuota'] = $valorPorCuotas;
-			$valorPorCuotas = number_format($valorPorCuotas, 2, '.', ',');
+			$valorPorCuotas = number_format((float) ($valorPorCuotas ?? 0), 2, '.', ',');
 			$_POST['valorCuotaVisible'] = $valorPorCuotas;
 		}
 
@@ -433,7 +433,7 @@ titlepag();
 						$_POST['documento'] = $documento;
 						$_POST['numeroFactura'] = $numeroFactura;
 						$_POST['valorFactura'] = $valorFactura;
-						$valorFactura = number_format($valorFactura, 2, '.', ',');
+						$valorFactura = number_format((float) ($valorFactura ?? 0), 2, '.', ',');
 						$_POST['valorFacturaVisible'] = $valorFactura;
 					} else {
 						echo "

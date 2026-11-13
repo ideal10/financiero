@@ -641,25 +641,25 @@ date_default_timezone_set("America/Bogota");
 
                                 <td class='' style='text-align:center;width:10%;'>" . $_POST['nombreServicio'][$x] . "</td>
 
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['cargoFijo'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['cargoFijo'][$x] ?? 0), 2, ',', '.') . "</td>
                                 
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['conMedidor'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['conMedidor'][$x] ?? 0), 2, ',', '.') . "</td>
                             
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['sinMedidor'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['sinMedidor'][$x] ?? 0), 2, ',', '.') . "</td>
 
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['contribuciones'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['contribuciones'][$x] ?? 0), 2, ',', '.') . "</td>
                                     
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['subsidios'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['subsidios'][$x] ?? 0), 2, ',', '.') . "</td>
                     
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['exoneraciones'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['exoneraciones'][$x] ?? 0), 2, ',', '.') . "</td>
                             
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['saldo'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['saldo'][$x] ?? 0), 2, ',', '.') . "</td>
 
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['interesMoratorio'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['interesMoratorio'][$x] ?? 0), 2, ',', '.') . "</td>
 
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['acuerdo'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['acuerdo'][$x] ?? 0), 2, ',', '.') . "</td>
                             
-                                <td class='' style='text-align:center;width:9%;'>" . number_format($_POST['valorReal'][$x], 2, ',', '.') . "</td>
+                                <td class='' style='text-align:center;width:9%;'>" . number_format((float) ($_POST['valorReal'][$x] ?? 0), 2, ',', '.') . "</td>
                             </tr>";
                 }
 
@@ -667,25 +667,25 @@ date_default_timezone_set("America/Bogota");
                     <tr class='titulos2'>
                         <td style='text-align:center;' colspan='2'>Total:</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalCargoFijo'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalCargoFijo'] ?? 0), 2, ',', '.') . "</td>
                         
-                        <td style='text-align:center;'>" . number_format($_POST['totalCobroConMedidor'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalCobroConMedidor'] ?? 0), 2, ',', '.') . "</td>
                         
-                        <td style='text-align:center;'>" . number_format($_POST['totalCobroSinMedidor'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalCobroSinMedidor'] ?? 0), 2, ',', '.') . "</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalContribuciones'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalContribuciones'] ?? 0), 2, ',', '.') . "</td>
                             
-                        <td style='text-align:center;'>" . number_format($_POST['totalSubsidios'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalSubsidios'] ?? 0), 2, ',', '.') . "</td>
                             
-                        <td style='text-align:center;'>" . number_format($_POST['totalExoneraciones'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalExoneraciones'] ?? 0), 2, ',', '.') . "</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalSaldo'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalSaldo'] ?? 0), 2, ',', '.') . "</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalInteresMoratorio'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalInteresMoratorio'] ?? 0), 2, ',', '.') . "</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalAcuerdo'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalAcuerdo'] ?? 0), 2, ',', '.') . "</td>
 
-                        <td style='text-align:center;'>" . number_format($_POST['totalValorReal'], 2, ',', '.') . "</td>
+                        <td style='text-align:center;'>" . number_format((float) ($_POST['totalValorReal'] ?? 0), 2, ',', '.') . "</td>
                     </tr>";
                 ?>
             </table>

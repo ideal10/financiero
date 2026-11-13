@@ -143,9 +143,9 @@
     
 			$this->Cell($w[0], 12, $data[0], '', 0, 'C', $fill);
 			$this->Cell($w[1], 12, strtoupper($data[1]), '', 0, 'C', $fill);
-			$this->Cell($w[2], 12, '$'.number_format($data[2]), '', 0, 'C', $fill);
-			$this->Cell($w[3], 12, '$'.number_format($data[3]), '', 0, 'C', $fill);
-			$this->Cell($w[4], 12, '$'.number_format($data[4]), '', 0, 'C', $fill);
+			$this->Cell($w[2], 12, '$'.number_format((float) ($data[2] ?? 0)), '', 0, 'C', $fill);
+			$this->Cell($w[3], 12, '$'.number_format((float) ($data[3] ?? 0)), '', 0, 'C', $fill);
+			$this->Cell($w[4], 12, '$'.number_format((float) ($data[4] ?? 0)), '', 0, 'C', $fill);
 			$this->Ln();
 			$fill=!$fill;
             

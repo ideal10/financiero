@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
                                 <td class='icoop'>$nombre</td>
                                 <td class='icoop' style='text-align:center;'>$row[12]</td>
                                 <td class='icoop' style='text-align:center;'>$rowDireccion[0]</td>
-                                <td class='icoop' style='text-align:center;'>" . number_format($totalFactura) . "</td>
+                                <td class='icoop' style='text-align:center;'>" . number_format((float) ($totalFactura ?? 0)) . "</td>
 								<td style='text-align:center;'><a href='serv-visualizarFactura.php?cliente=$row[1]&factura=$row[3]'>  $imgsem </a></td>
 							</tr>";
 
