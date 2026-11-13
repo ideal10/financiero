@@ -78,7 +78,7 @@
             $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $total, $total, '1') ";
             mysqli_query($linkbd, $sqlComprobante);
 
-            for ($i=0; $i < count($_POST['listaArticulos']); $i++) { 
+            for ($i=0; $i < count((array) $_POST['listaArticulos']); $i++) { 
                 
                 $bodega = $_POST['listaArticulos'][$i][0];
                 $cc = $_POST['listaArticulos'][$i][1];

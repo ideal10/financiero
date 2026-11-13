@@ -31,17 +31,17 @@ date_default_timezone_set("America/Bogota");
 				case "1":
 					var winat = "derogados";
 					var pagaux = "meci-docderogados1.php";
-					document.getElementById('botbuscar').innerHTML = '<img src="imagenes/busca.png" title="Buscar" onclick="parent.derogados.funbuscar();cargabotones(\'1\');">';
+					mostrarboton('botbuscar', "parent.derogados.funbuscar();cargabotones('1');");
 					break;
 				case "2":
 					var winat = "enmejora";
 					var pagaux = "meci-docenmejora1.php";
-					document.getElementById('botbuscar').innerHTML = '<img src="imagenes/busca.png" title="Buscar" onclick="parent.enmejora.funbuscar();cargabotones(\'2\');">';
+					mostrarboton('botbuscar', "parent.enmejora.funbuscar();cargabotones('2');");
 					break;
 				case "3":
 					var winat = "mejoraspub";
 					var pagaux = "meci-docmejoraspub.php";
-					document.getElementById('botbuscar').innerHTML = '<img src="imagenes/busca.png" title="Buscar" onclick="parent.mejoraspub.funbuscar();cargabotones(\'3\');">';
+					mostrarboton('botbuscar', "parent.mejoraspub.funbuscar();cargabotones('3');");
 					break;
 				default:
 					document.form1.submit();
@@ -51,17 +51,22 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 
+		function mostrarboton(id, accion) {
+			var boton = document.getElementById(id);
+			boton.setAttribute('onclick', accion);
+			boton.style.removeProperty('display');
+		}
+
 		function cargabotones(tinf) {
-			document.getElementById('botcsv').innerHTML = '<img src="imagenes/csv.png" title="csv">';
 			switch (tinf) {
 				case "1":
-					document.getElementById('botcsv').href = "informacion/temp/documentos_derogados.csv";
+					mostrarboton('botcsv', "window.open('informacion/temp/documentos_derogados.csv','_blank')");
 					break;
 				case "2":
-					document.getElementById('botcsv').href = "informacion/temp/documentos_en_mejora.csv";
+					mostrarboton('botcsv', "window.open('informacion/temp/documentos_en_mejora.csv','_blank')");
 					break;
 				case "3":
-					document.getElementById('botcsv').href = "informacion/temp/mejoras_publicadas.csv";
+					mostrarboton('botcsv', "window.open('informacion/temp/mejoras_publicadas.csv','_blank')");
 					break;
 			}
 		}
@@ -78,16 +83,27 @@ date_default_timezone_set("America/Bogota");
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("meci"); ?></tr>
-		<tr>
-			<td colspan="3" class="cinta">
-				<a href="#" class="mgbt"><img src="imagenes/add2.png" /></a>
-				<a href="#" class="mgbt"><img src="imagenes/guardad.png" /></a>
-				<a href="#" id="botbuscar" class="mgbt"><img src="imagenes/buscad.png" /></a>
-				<a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				<a id="botcsv" href="#" class="mgbt"><img src="imagenes/csvb.png"></a>
-			</td>
-		</tr>
 	</table>
+		<div class="bg-white group-btn p-1">
+			<button type="button" id="botbuscar" style="display: none !important;" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Buscar</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
+				</svg>
+			</button>
+			<button type="button" onclick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+				<span>Nueva ventana</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
+				</svg>
+			</button>
+			<button type="button" id="botcsv" style="display: none !important;" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+				<span>Exportar CSV</span>
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
+				</svg>
+			</button>
+		</div>
 	<form name="form1" method="post" action="#">
 		<table class="inicio">
 			<tr>

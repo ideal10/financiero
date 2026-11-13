@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				//FIN CHIP
 				if ($_POST['bc'] == '1') {
-					for ($i = 0; $i < count($_POST['cuentanicsp']); $i++) {
+					for ($i = 0; $i < count((array) $_POST['cuentanicsp']); $i++) {
 						if ($_POST['cuentanicsp'][$i] != '') {
 							$nresul = buscacuenta($_POST['cuentanicsp'][$i]);
 							if ($nresul != '') {
@@ -533,7 +533,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == '3') //**********guardar la configuracion de la cuenta
 			{
 				$link = conectar_bd();
-				for ($x = 0; $x < count($_POST['cuentanicsp']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['cuentanicsp']); $x++) {
 					if ($_POST['cuentanicsp'][$x] != '') {
 						$sql = "DELETE FROM contcuentashomologacion WHERE cuentacentral=" . $_POST['dcuentas'][$x] . "";
 						mysql_query($sql, $link);

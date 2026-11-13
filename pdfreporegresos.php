@@ -150,7 +150,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			 	$pdf->SetFont('Arial','',7);
 				$con=0;
 				$anterior="";
-	for($x=0;$x<count($_POST['egresos']);$x++)
+	for($x=0;$x<count((array) $_POST['egresos']);$x++)
 	{	
 		if ($con%2==0)
 		{

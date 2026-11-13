@@ -149,12 +149,6 @@ date_default_timezone_set("America/Bogota");
 					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
 				</svg>
 			</button>
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Buscar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
-				</svg>
-			</button>
 			<button type="button" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Agenda</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -204,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['elimina'] != '') {
 					$posi = $_POST['elimina'];
 					unset($_POST['listavariables'][$posi]);
-					$_POST['listavariables'] = array_values($_POST['listavariables']);
+					$_POST['listavariables'] = is_array($_POST['listavariables']) ? array_values($_POST['listavariables']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['agregadet'] == '1') {
@@ -253,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 								}
 							}
 						} else {
-							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 								if ($co == 0) {
 									echo "<tr>";
 								}
@@ -284,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['plantilla'] = $buffer;
 						if ($_POST['vreemplaza'] == 1) {
 							// echo "P:".$_POST[plantilla];
-							for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 								$busca = "@" . $_POST['listavariables'][$x] . "@";
 								$_POST['plantilla'] = preg_replace("/" . $busca . "/", $_POST['listavariablesv'][$x], $_POST['plantilla']);
 							}
@@ -323,8 +317,8 @@ date_default_timezone_set("America/Bogota");
 											$plantilla = addslashes($plantilla);
 											$plantilla = str_replace('\r', '\\r', $plantilla);
 											$plantilla = str_replace('\t', '\\t', $plantilla);
-											echo "P:" . count($_POST['listavariables']);
-											for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+											echo "P:" . count((array) $_POST['listavariables']);
+											for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 												$busca = "@" . $_POST['listavariables'][$x] . "@";
 												echo "<br>B:" . $busca;
 												$plantilla = preg_replace("/" . $busca . "/", $_POST['listavariablesv'][$x], $plantilla);
@@ -368,7 +362,7 @@ EOF_RTF;
 						fclose($Descriptor1);
 						echo "<div class='saludo1'>PLANTILLA CREADA <img src='imagenes\confirm.png'> <a href='$namearch' target='_BLANK'>$namearch</a></div>";
 						$id = mysql_insert_id();
-						for ($x = 0; $x < count($_POST['listavariables']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['listavariables']); $x++) {
 							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST['listavariables'][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 						}

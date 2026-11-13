@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
                 $link = conectar_bd();
                 $sql = "DELETE FROM pptocuentashomologacion";
                 mysql_query($sql, $link);
-                for ($x = 0; $x < count($_POST['concecausa']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['concecausa']); $x++) {
 
                     if ($_POST['concecausa'][$x] != '-1') {
                         $arreglo = explode("-", $_POST['concecausa'][$x]);

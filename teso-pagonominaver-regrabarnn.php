@@ -271,7 +271,7 @@ document.form2.submit();
 </div>
 <tr><td colspan="3" class="tablaprin" align="center"> 
 <?php
-$vigencia=date(Y);
+$vigencia=date('Y');
 $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 $vigencia=$vigusu;
 		$linkbd=conectar_bd();
@@ -873,7 +873,7 @@ $check3='checked';
 		 $posi=$_POST['elimina'];
 		 unset($_POST['dccs'][$posi]);
 		 unset($_POST['dvalores'][$posi]);		 
-		 $_POST['dccs']= array_values($_POST['dccs']); 
+		 $_POST['dccs']= is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null; 
 		 }	 
 		 if ($_POST['agregadet']=='1')
 		 {

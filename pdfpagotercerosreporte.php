@@ -168,7 +168,7 @@ EOD;
 	$pdf->ln(5);
 	$retencion = $_POST['mdndescuentos'][0];	 
 	$acumulador = 0;
-	for($x=0;$x<count($_POST['mddescuentos']);$x++)
+	for($x=0;$x<count((array) $_POST['mddescuentos']);$x++)
 	{
 		if($retencion != $_POST['mdndescuentos'][$x]){
 			$pdf->SetFont('helvetica','B',10);
@@ -192,7 +192,7 @@ EOD;
 
 		$acumulador += round($_POST['mddesvalores'][$x],0);
 
-		if($x == count($_POST['mddescuentos']) - 1){
+		if($x == count((array) $_POST['mddescuentos']) - 1){
 			$pdf->SetFont('helvetica','B',10);
 			if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 			else  {$pdf->SetFillColor(245,245,245);}

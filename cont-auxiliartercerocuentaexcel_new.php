@@ -146,7 +146,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i = 5;
 
-$count = count($_POST['fechas']);
+$count = count((array) $_POST['fechas']);
 for ($x = 0; $x <= $count; $x++) {
     $i++;
     if ($x < $count) {

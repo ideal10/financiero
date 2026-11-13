@@ -150,7 +150,7 @@
 	$pdf->SetFont('Times','',8);
 	$pdf->SetY(78);
 	$con=0;
-	for($y=0;$y<count($_POST['detalles']);$y++)
+	for($y=0;$y<count((array) $_POST['detalles']);$y++)
 	{
 		$ch=esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
 		if($ch!=1)

@@ -324,14 +324,14 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['agncue'][$posi]);
 					unset($_POST['aguni'][$posi]);
 					unset($_POST['agncc'][$posi]);
-					$_POST['agcodi'] = array_values($_POST['agcodi']);
-					$_POST['agarti'] = array_values($_POST['agarti']);
-					$_POST['agnbod'] = array_values($_POST['agnbod']);
-					$_POST['agnres'] = array_values($_POST['agnres']);
-					$_POST['agcuen'] = array_values($_POST['agcuen']);
-					$_POST['agncue'] = array_values($_POST['agncue']);
-					$_POST['aguni'] = array_values($_POST['aguni']);
-					$_POST['agncc'] = array_values($_POST['agncc']);
+					$_POST['agcodi'] = is_array($_POST['agcodi']) ? array_values($_POST['agcodi']) : null;
+					$_POST['agarti'] = is_array($_POST['agarti']) ? array_values($_POST['agarti']) : null;
+					$_POST['agnbod'] = is_array($_POST['agnbod']) ? array_values($_POST['agnbod']) : null;
+					$_POST['agnres'] = is_array($_POST['agnres']) ? array_values($_POST['agnres']) : null;
+					$_POST['agcuen'] = is_array($_POST['agcuen']) ? array_values($_POST['agcuen']) : null;
+					$_POST['agncue'] = is_array($_POST['agncue']) ? array_values($_POST['agncue']) : null;
+					$_POST['aguni'] = is_array($_POST['aguni']) ? array_values($_POST['aguni']) : null;
+					$_POST['agncc'] = is_array($_POST['agncc']) ? array_values($_POST['agncc']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					//$cantres=$_POST[nreserva]*$_POST[factor];
@@ -353,8 +353,8 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$totalbodega = 0;
-				$_POST['conarticulos'] = count($_POST['agcodi']);
-				for ($x = 0; $x < count($_POST['agcodi']); $x++) {
+				$_POST['conarticulos'] = count((array) $_POST['agcodi']);
+				for ($x = 0; $x < count((array) $_POST['agcodi']); $x++) {
 					echo "
 							<input type='hidden' name='agcodi[]' value='" . $_POST['agcodi'][$x] . "'/>
 							<input type='hidden' name='agarti[]' value='" . $_POST['agarti'][$x] . "'/>
@@ -423,7 +423,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agcodi']);
+				$contx = count((array) $_POST['agcodi']);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad,estado,unidad,cc) VALUES ('$_POST[codigo]', '" . $_POST['agcodi'][$x] . "','" . $_POST['agcuen'][$x] . "','" . $_POST['agnbod'][$x] . "','" . $_POST['agnres'][$x] . "','ENT','" . $_POST['aguni'][$x] . "','" . $_POST['agncc'][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {

@@ -444,13 +444,13 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['dndebito'][$posi]);
 			unset($_POST['dcredito'][$posi]);
 			unset($_POST['dncredito'][$posi]);
-			$_POST['dfecha'] = array_values($_POST['dfecha']);
-			$_POST['dcc'] = array_values($_POST['dcc']);
-			$_POST['dtipo'] = array_values($_POST['dtipo']);
-			$_POST['ddebito'] = array_values($_POST['ddebito']);
-			$_POST['dndebito'] = array_values($_POST['dndebito']);
-			$_POST['dcredito'] = array_values($_POST['dcredito']);
-			$_POST['dncredito'] = array_values($_POST['dncredito']);
+			$_POST['dfecha'] = is_array($_POST['dfecha']) ? array_values($_POST['dfecha']) : null;
+			$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+			$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+			$_POST['ddebito'] = is_array($_POST['ddebito']) ? array_values($_POST['ddebito']) : null;
+			$_POST['dndebito'] = is_array($_POST['dndebito']) ? array_values($_POST['dndebito']) : null;
+			$_POST['dcredito'] = is_array($_POST['dcredito']) ? array_values($_POST['dcredito']) : null;
+			$_POST['dncredito'] = is_array($_POST['dncredito']) ? array_values($_POST['dncredito']) : null;
 		}
 		if ($_POST['agregadet'] == '1') {
 			$_POST['dfecha'][] = $_POST['fecha1'];
@@ -490,7 +490,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcc']); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcc']); $x++) {
 					$nfecha = cambiar_fecha($_POST['dfecha'][$x]);
 					$sqlr11 = "INSERT INTO acti_depreciacionactivos_det (id,id_cab,fechainicial,cuenta_debito,cuenta_credito,disposicion_activos,centro_costos,estado,tipo) VALUES (" . ($x + 1) . ",'" . $_POST['codigo'] . "','" . $nfecha . "','" . $_POST['ddebito'][$x] . "','" . $_POST['dcredito'][$x] . "','0','" . $_POST['dcc'][$x] . "','S','" . $_POST['dtipo'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr11)) {

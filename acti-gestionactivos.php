@@ -442,8 +442,8 @@ date_default_timezone_set("America/Bogota");
 	$row = mysqli_fetch_row($res);
 	$_POST['consecutivo'] = $row[0] + 1;
 	$numpla = 0;
-	if (count($_POST['dclase']) > 0) {
-		for ($i = 0; $i < count($_POST['dclase']); $i++) {
+	if (count((array) $_POST['dclase']) > 0) {
+		for ($i = 0; $i < count((array) $_POST['dclase']); $i++) {
 			if (($_POST['clasificacion'] == $_POST['dclase'][$i]) && ($_POST['grupo'] == $_POST['grupo'][$i]) && ($_POST['tipo'] == $_POST['dtipo'][$i])) {
 				$numpla = $_POST['dplaca'][$i];
 			}
@@ -779,29 +779,29 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['dfoto'][$posi]);
 							unset($_POST['dficha'][$posi]);
 							unset($_POST['dterceros'][$posi]);
-							$_POST['dplaca'] = array_values($_POST['dplaca']);
-							$_POST['dclase'] = array_values($_POST['dclase']);
-							$_POST['dgrupo'] = array_values($_POST['dgrupo']);
-							$_POST['dtipo'] = array_values($_POST['dtipo']);
-							$_POST['dproto'] = array_values($_POST['dproto']);
-							$_POST['darea'] = array_values($_POST['darea']);
-							$_POST['dubi'] = array_values($_POST['dubi']);
-							$_POST['dccs'] = array_values($_POST['dccs']);
-							$_POST['ddispo'] = array_values($_POST['ddispo']);
-							$_POST['dfecact'] = array_values($_POST['dfecact']);
-							$_POST['dnombre'] = array_values($_POST['dnombre']);
-							$_POST['dref'] = array_values($_POST['dref']);
-							$_POST['dmodelo'] = array_values($_POST['dmodelo']);
-							$_POST['dserial'] = array_values($_POST['dserial']);
-							$_POST['dumed'] = array_values($_POST['dumed']);
-							$_POST['dfecom'] = array_values($_POST['dfecom']);
-							$_POST['dvalor'] = array_values($_POST['dvalor']);
-							$_POST['dbloq'] = array_values($_POST['dbloq']);
-							$_POST['danio'] = array_values($_POST['danio']);
-							$_POST['destado'] = array_values($_POST['destado']);
-							$_POST['dfoto'] = array_values($_POST['dfoto']);
-							$_POST['dficha'] = array_values($_POST['dficha']);
-							$_POST['dterceros'] = array_values($_POST['dterceros']);
+							$_POST['dplaca'] = is_array($_POST['dplaca']) ? array_values($_POST['dplaca']) : null;
+							$_POST['dclase'] = is_array($_POST['dclase']) ? array_values($_POST['dclase']) : null;
+							$_POST['dgrupo'] = is_array($_POST['dgrupo']) ? array_values($_POST['dgrupo']) : null;
+							$_POST['dtipo'] = is_array($_POST['dtipo']) ? array_values($_POST['dtipo']) : null;
+							$_POST['dproto'] = is_array($_POST['dproto']) ? array_values($_POST['dproto']) : null;
+							$_POST['darea'] = is_array($_POST['darea']) ? array_values($_POST['darea']) : null;
+							$_POST['dubi'] = is_array($_POST['dubi']) ? array_values($_POST['dubi']) : null;
+							$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+							$_POST['ddispo'] = is_array($_POST['ddispo']) ? array_values($_POST['ddispo']) : null;
+							$_POST['dfecact'] = is_array($_POST['dfecact']) ? array_values($_POST['dfecact']) : null;
+							$_POST['dnombre'] = is_array($_POST['dnombre']) ? array_values($_POST['dnombre']) : null;
+							$_POST['dref'] = is_array($_POST['dref']) ? array_values($_POST['dref']) : null;
+							$_POST['dmodelo'] = is_array($_POST['dmodelo']) ? array_values($_POST['dmodelo']) : null;
+							$_POST['dserial'] = is_array($_POST['dserial']) ? array_values($_POST['dserial']) : null;
+							$_POST['dumed'] = is_array($_POST['dumed']) ? array_values($_POST['dumed']) : null;
+							$_POST['dfecom'] = is_array($_POST['dfecom']) ? array_values($_POST['dfecom']) : null;
+							$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
+							$_POST['dbloq'] = is_array($_POST['dbloq']) ? array_values($_POST['dbloq']) : null;
+							$_POST['danio'] = is_array($_POST['danio']) ? array_values($_POST['danio']) : null;
+							$_POST['destado'] = is_array($_POST['destado']) ? array_values($_POST['destado']) : null;
+							$_POST['dfoto'] = is_array($_POST['dfoto']) ? array_values($_POST['dfoto']) : null;
+							$_POST['dficha'] = is_array($_POST['dficha']) ? array_values($_POST['dficha']) : null;
+							$_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
 							$_POST['saldo'] = $_POST['saldo'] + str_replace(".", "", $_POST['valor']);
 						}
 						if ($_POST['agregadet'] == '1') {
@@ -1224,7 +1224,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							$gtotal = 0;
-							for ($x = 0; $x < count($_POST['dclase']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:8%'>
@@ -1319,7 +1319,7 @@ date_default_timezone_set("America/Bogota");
 								});
 							</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dclase']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['dfecact'][$x], $fecha);
 						$fechafact = "$fecha[3]-$fecha[2]-$fecha[1]";
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['dfecom'][$x], $fecha);
@@ -1358,7 +1358,7 @@ date_default_timezone_set("America/Bogota");
 						//**** detalle del comp contable
 						$torigen = substr($_POST['origen'], 0, 1);
 						$origen = substr($_POST['origen'], 2);
-						for ($x = 0; $x < count($_POST['dclase']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
 							/* if($_POST['origen']=='07')
 									{
 										$fechaBase = cambiarFormatoFecha($_POST['fecha']);

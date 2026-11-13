@@ -349,7 +349,7 @@ $linkbd->set_charset("utf8");
 									//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
 									$posi = $_POST['elimina'];
 									unset($_POST['dcampos'][$posi]);
-									$_POST['dcampos'] = array_values($_POST['dcuentas']);
+									$_POST['dcampos'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
 								}
 								if ($_POST['agregadet'] == '1') {
 									$_POST['dcampos'][] = $_POST['campo'];
@@ -357,7 +357,7 @@ $linkbd->set_charset("utf8");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcampos']);
+								$numctas = count((array) $_POST['dcampos']);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -450,9 +450,9 @@ $linkbd->set_charset("utf8");
 									unset($_POST['dcuentas'][$posi]);
 									unset($_POST['dncuentas'][$posi]);
 									unset($_POST['dtipos'][$posi]);
-									$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-									$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-									$_POST['dtipos'] = array_values($_POST['dtipos']);
+									$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+									$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+									$_POST['dtipos'] = is_array($_POST['dtipos']) ? array_values($_POST['dtipos']) : null;
 								}
 								if ($_POST['agregadet2'] == '1') {
 									$_POST['dcuentas'][] = $_POST['concepto'];
@@ -460,7 +460,7 @@ $linkbd->set_charset("utf8");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count((array) $_POST['dcuentas']);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -492,7 +492,7 @@ $linkbd->set_charset("utf8");
 									<td class="titulos2">Campo</td>
 								</tr>
 								<?php
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count((array) $_POST['dcuentas']);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -510,7 +510,7 @@ $linkbd->set_charset("utf8");
 										if ($_POST['camposvar'][$contsel] == '')
 											echo "SELECTED";
 										echo '>Seleccione...</option>';
-										$numctas = count($_POST['dcampos']);
+										$numctas = count((array) $_POST['dcampos']);
 										for ($y = 0; $y < $numctas; $y++) {
 											echo "<option value='" . $_POST['idcampos'][$y] . "'";
 											if ($_POST['camposvar'][$contsel] == $_POST['idcampos'][$y])
@@ -536,7 +536,7 @@ $linkbd->set_charset("utf8");
 				<?php
 				$sqlr = "update contexogenaforma_cab set nombre='" . $_POST['nombre'] . "' where codigo='" . $_POST['codigo'] . "'";
 				if (mysqli_query($linkbd, $sqlr)) {
-					$numctas = count($_POST['dcampos']);
+					$numctas = count((array) $_POST['dcampos']);
 					$sqlr = "delete from contexogenaforma_campos where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
 					//echo "numero ".$numctas;
@@ -558,7 +558,7 @@ $linkbd->set_charset("utf8");
 						}
 					}
 					//**** DATOS BASICOS ***********
-					$numctas = count($_POST['comentarios']);
+					$numctas = count((array) $_POST['comentarios']);
 					$sqlr = "delete from contexogenaforma_basicos where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
 					//echo "numero ".$numctas;
@@ -584,7 +584,7 @@ $linkbd->set_charset("utf8");
 					//************ ALMACENA CONCEPTOS ************
 					$sqlr = "delete from contexogenaforma_det where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					$numctas = count($_POST['dcuentas']);
+					$numctas = count((array) $_POST['dcuentas']);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_det (codigo, concepto,tipo,estado) values ('" . $_POST['codigo'] . "','" . $_POST['dcuentas'][$x] . "','','S') ";
@@ -604,7 +604,7 @@ $linkbd->set_charset("utf8");
 					//**********ALMACENA PARAMETRIZACION CAMPOS CONCEPTOS **************
 					$sqlr = "delete from contexogenaforma_campos_conce where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					$numctas = count($_POST['didconc']);
+					$numctas = count((array) $_POST['didconc']);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_campos_conce (codigo, codcampo, concepto,cuenta,estado) values ('" . $_POST['codigo'] . "','" . $_POST['camposvar'][$x] . "','" . $_POST['didconc'][$x] . "','" . $_POST['didcuentas'][$x] . "','S') ";

@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dtipotraslado']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['dtipotraslado']); $x++) {
                     switch ($_POST['dtipotraslado'][$x]) {
                         case "INT":
                             $tipotraslado = 'Interno';
@@ -485,7 +485,7 @@ date_default_timezone_set("America/Bogota");
                 $idtraslados = mysqli_insert_id($linkbd);
                 echo "<input type='hidden' name='ncomp' value='$idcomp'>";
                 if ($tipotraslado == 'Interno') {
-                    for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                    for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                         //**** consignacion  BANCARIA*****
                         $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '', 0, " . $_POST['dvalores'][$x] . ", '1', '" . $_POST['vigencia'] . "')";
                         mysqli_query($linkbd, $sqlr);
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
                                          mysqli_query($linkmulti,$sqlr);
                                          $sqlr = "INSERT INTO tesotraslados_cab (id_comp, fecha, vigencia, estado, concepto, origen) VALUES ('$idcompsal', '$fechaf', '".$_POST['vigencia']."', 'S', '".$_POST['concepto']."','".$_POST['dorigent']."')";
                                          mysqli_query($linkmulti ,$sqlr);*/
-                    for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                    for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                         if ($_POST['unilocal'] == $_POST['dorigent']) {
                             $debito1 = $credito2 = 0;
                             $credito1 = $debito2 = $_POST['dvalores'][$x];

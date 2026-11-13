@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
@@ -111,4 +111,4 @@
 	$pdf->Cell(35,6,'$'.number_format(array_sum($listavaldescuento),2),1,1,'R',true,1,0,false,'T','C');
 	$pdf->Output('Reporte.pdf', 'I');//Close and output PDF document
 	
-?> 
+?>

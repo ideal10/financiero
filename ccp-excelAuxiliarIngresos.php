@@ -78,7 +78,7 @@
 
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['tipoComprobante']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['tipoComprobante']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['tipoComprobante'][$ii], DataType :: TYPE_STRING)

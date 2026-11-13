@@ -156,12 +156,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
         <div class="bg-white group-btn p-1">
-            <button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                <span>Nuevo</span>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-                    <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-                </svg>
-            </button>
             <button type="button" onClick="guardar()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                 <span>Guardar</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -274,7 +268,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             //	echo "<br>Tama�o2:".count($copia);					
             $npos = pos_en_array($_POST['todascuentas'], $_GET['idcta']);
             //  echo "<br>posicion:".$npos;
-            $_POST['maximo'] = count($_POST['todascuentas']);
+            $_POST['maximo'] = count((array) $_POST['todascuentas']);
             $_POST['ncomp'] = $npos;
 
             $sqlr = "Select * from pptocuentas  where estado='S' and cuenta='$_GET[idcta]' and (vigencia='$vigusu' or vigenciaf='$vigusu') order by cuenta";

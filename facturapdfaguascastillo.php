@@ -1,7 +1,6 @@
 <?php 
 	require_once("tcpdf2/tcpdf_include.php");
-	include ('jpgraph-4.3.5/src/jpgraph.php');
-	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
+	mitoteam\jpgraph\MtJpGraph::load('bar');
 	require('comun.inc');
 	require ('funciones.inc');
 	require ('funcionesSP.inc.php');
@@ -1056,14 +1055,10 @@
 			$b1plot->SetColor("#F6FDFF");
 			$b1plot->SetFillGradient("#4B0082","white",GRAD_LEFT_REFLECTION);
 			$b1plot->SetWidth(35);
-			$grafica = 'graficobarras'.$numfac.'.jpg';
-			unlink('informacion/temp/'.$grafica);
-			$sArchivo = 'informacion/temp/'.$grafica;
-			$graph->Stroke($sArchivo);
-			$ruta_relativa = 'informacion/temp/';
+			$grafica = App\Chart::tcpdfImageSource($graph);
 			$html = '
 			<table cellpadding="1" cellspacing="1" border="0" style="text-align:center;width:70%;">
-			<tr><td style="text-align:center;"><img src="'.$ruta_relativa.$grafica.'" border="0" height="120" width="350" align="middle" /></td></tr>
+			<tr><td style="text-align:center;"><img src="'.$grafica.'" border="0" height="120" width="350" align="middle" /></td></tr>
 			</table>';
 			
 			$pdf->SetY(30.3+$yy);

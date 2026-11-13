@@ -132,7 +132,7 @@ date_default_timezone_set("America/Bogota");
 	</div>
 	<form name="form2" method="post" action="">
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$sqlr = "select MAX(RIGHT(codigo,2)) from srvmovimientos where tipom='$_POST[tipom]' order by codigo Desc";
 		$res = mysql_query($sqlr, $linkbd);
 		$row = mysql_fetch_row($res);

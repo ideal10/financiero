@@ -71,7 +71,7 @@
 		->setCellValue('M2', 'Estado de acuerdo');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['codigoAcuerdo']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codigoAcuerdo']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", (float) $_POST['codigoAcuerdo'][$ii], DataType :: TYPE_NUMERIC)

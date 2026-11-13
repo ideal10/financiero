@@ -45,7 +45,7 @@
         $totalGastos = 0;
         $totalIngresos = 0;
         
-        for($x = 0; $x < count($_POST["basesApp"]); $x++){
+        for($x = 0; $x < count((array) $_POST["basesApp"]); $x++){
             
             $partConectBase = explode(",", $_POST["basesApp"][$x][0]);
             $base = $partConectBase[0];

@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$sqlter = "SELECT * FROM planradicacionsindoc WHERE numeror='" . $_POST['oculid'] . "'";
 				$rester = mysqli_query($linkbd, $sqlter);
-				$rowter = mysqli_fetch_row($rester);
+				$rowter = $rester ? mysqli_fetch_row($rester) : null;
 				$_POST['ntercero'] = $rowter[1];
 				$_POST['ndirecc'] = $rowter[2];
 				$_POST['ncorreoe'] = $rowter[3];
@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['mdrece'] = $row[24];
 			$sqlrar = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '" . $_POST['oculid'] . "' ORDER BY idarchivoad ASC";
 			$resar = mysqli_query($linkbd, $sqlrar);
-			while ($rowar = mysqli_fetch_row($resar)) {
+			while ($resar && ($rowar = mysqli_fetch_row($resar))) {
 				$_POST['nomarchivo'][] = $rowar[0];
 				$_POST['banmlg'] = $_POST['banmlg'] + 1;
 			}
@@ -399,7 +399,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['actescritura'] = "no";
 			$_POST['tirespuesta'] = 0;
 			$_POST['horres'] = "";
-			while ($rowre = mysqli_fetch_row($resre)) {
+			while ($resre && ($rowre = mysqli_fetch_row($resre))) {
 				$_POST['docres'][] = $rowre[0];
 				$_POST['nomdes'][] = buscaresponsable($rowre[0]);
 				$_POST['recargo'][] = $rowre[3];
@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ban01'] = $_POST['ban01'] + 1;
 				$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='$rowre[0]' AND est_usu='1'";
 				$resfun = mysqli_query($linkbd, $sqlfun);
-				$numfun = mysqli_num_rows($resfun);
+				$numfun = $resfun ? mysqli_num_rows($resfun) : null;
 				if ($numfun == 0) {
 					$_POST['estfun'][] = "N";
 				} else {
@@ -427,7 +427,7 @@ date_default_timezone_set("America/Bogota");
 				mkdir($ruta);
 			}
 			$rutaorigen = "informacion/documentosradicados/RA/" . $_POST['nradicado'];
-			$yconta = count($_POST['nomarchivo']);
+			$yconta = count((array) $_POST['nomarchivo']);
 			for ($y = 0; $y < $yconta; $y++) {
 				$nomarch = $rutaorigen . $_POST['nomarchivo'][$y];
 				$nuevoarch = $ruta . '/' . $_POST['nomarchivo'][$y];
@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['lecesc'][$_POST['modestado']] = "LN";
 				$_POST['actescritura'] = "no";
 			} else {
-				$xconta = count($_POST['docres']);
+				$xconta = count((array) $_POST['docres']);
 				for ($x = 0; $x < $xconta; $x++) {
 					$_POST['lecesc'][$x] = "LN";
 				}
@@ -486,7 +486,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = $resfun ? mysqli_num_rows($resfun) : null;
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			}
@@ -504,12 +504,12 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['recargo'][$posi]);
 			unset($_POST['lecesc'][$posi]);
 			unset($_POST['estfun'][$posi]);
-			$_POST['docres'] = array_values($_POST['docres']);
-			$_POST['nomdes'] = array_values($_POST['nomdes']);
-			$_POST['feradicado'] = array_values($_POST['feradicado']);
-			$_POST['recargo'] = array_values($_POST['recargo']);
-			$_POST['lecesc'] = array_values($_POST['lecesc']);
-			$_POST['estfun'] = array_values($_POST['estfun']);
+			$_POST['docres'] = is_array($_POST['docres']) ? array_values($_POST['docres']) : null;
+			$_POST['nomdes'] = is_array($_POST['nomdes']) ? array_values($_POST['nomdes']) : null;
+			$_POST['feradicado'] = is_array($_POST['feradicado']) ? array_values($_POST['feradicado']) : null;
+			$_POST['recargo'] = is_array($_POST['recargo']) ? array_values($_POST['recargo']) : null;
+			$_POST['lecesc'] = is_array($_POST['lecesc']) ? array_values($_POST['lecesc']) : null;
+			$_POST['estfun'] = is_array($_POST['estfun']) ? array_values($_POST['estfun']) : null;
 		}
 		//*****Agregar Archivo Adjunto A Lista*****************************
 		if ($_POST['agregamlg'] == '1') {
@@ -523,7 +523,7 @@ date_default_timezone_set("America/Bogota");
 			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
 			unlink($archivodell);
 			unset($_POST['nomarchivo'][$posi]);
-			$_POST['nomarchivo'] = array_values($_POST['nomarchivo']);
+			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
 		}
 		//******Busqueda Por Documento****************************************
@@ -615,7 +615,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($res && ($row = mysqli_fetch_row($res))) {
 										switch ($row[11]) {
 											case "N":
 												$tipopqr = "N - Ninguno";
@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count($_POST['docres']);
+							$tam = count((array) $_POST['docres']);
 							for ($x = 0; $x < $tam; $x++) {
 								if (($_POST['lecesc'][$x] == "LN") || ($_POST['lecesc'][$x] == "LS")) {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -820,7 +820,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count($_POST['nomarchivo']);
+							$tam = count((array) $_POST['nomarchivo']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 										<tr class='$iter'>
@@ -881,7 +881,7 @@ date_default_timezone_set("America/Bogota");
 					copy(($_POST['codbarras'].".zip"),($nomdirarchivo));
 					if (file_exists($nomdirarchivo))*/ {
 				$vallecesc = "LN";
-				$xconta = count($_POST['docres']);
+				$xconta = count((array) $_POST['docres']);
 				for ($x = 0; $x < $xconta; $x++) {
 					if ($_POST['lecesc'][$x] == "E") {
 						$vallecesc = "AN";
@@ -899,7 +899,7 @@ date_default_timezone_set("America/Bogota");
 				//Modificar Los responsables********************************************************************************
 				$sqlr = "DELETE FROM planacresponsables WHERE codradicacion='" . $_POST['oculid'] . "'";
 				mysqli_query($linkbd, $sqlr);
-				$xconta = count($_POST['docres']);
+				$xconta = count((array) $_POST['docres']);
 				for ($x = 0; $x < $xconta; $x++) {
 					if ($_POST['lecesc'][$x] == "E") {
 						$vallecesc = "AN";
@@ -921,7 +921,7 @@ date_default_timezone_set("America/Bogota");
 				//guarda Los archivos y crear .zip***********************************************************************
 				$sqlr = "DELETE FROM planacarchivosad WHERE idradicacion='" . $_POST['oculid'] . "'";
 				mysqli_query($linkbd, $sqlr);
-				$yconta = count($_POST['nomarchivo']);
+				$yconta = count((array) $_POST['nomarchivo']);
 				for ($y = 0; $y < $yconta; $y++) {
 					$numid = selconsecutivo('planacarchivosad', 'idarchivoad');
 					$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo) VALUES ('$numid','" . $_POST['oculid'] . "','" . $_POST['nomarchivo'][$y] . "')";
@@ -937,7 +937,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<script>
-			document.getElementById('contadjuntos').value = "<?php echo count($_POST['nomarchivo']); ?>";
+			document.getElementById('contadjuntos').value = "<?php echo count((array) $_POST['nomarchivo']); ?>";
 		</script>
 		<script type="text/javascript">
 			$('#tercero, #responsable').numeric({

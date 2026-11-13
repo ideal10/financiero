@@ -595,7 +595,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter1 = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$nfuente = buscafuenteppto($_POST['dcuentas'][$x], $vigusu);
 					$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 					// echo "cc ".$cdfuente;
@@ -659,7 +659,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sql = "UPDATE pptocdp SET estado='R' where consvigencia='$_POST[idcomp]' AND vigencia='$vigusu'  ";
 					mysql_query($sql, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "update pptocuentaspptoinicial set saldos=saldos+" . $_POST['dgastos'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and (pptocuentaspptoinicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 						mysql_query($sqlr, $linkbd);
 

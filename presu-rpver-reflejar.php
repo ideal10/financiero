@@ -163,18 +163,6 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 	</table>
 		<div class="bg-white group-btn p-1">
-			<button type="button" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Nuevo</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
-				</svg>
-			</button>
-			<button type="button" onClick="#" disabled class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-				<span>Guardar</span>
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-					<path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path>
-				</svg>
-			</button>
 			<button type="button" onclick="location.href='presu-rpver-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -428,7 +416,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "zebra1";
 						$co2 = "zebra2";
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -533,7 +521,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 							if ($numerorecaudos == 1) {
 								$nr = "1";
 								$totalrp = 0;
-								$totalrp = array_sum($_POST['dgastos']);
+								$totalrp = is_array($_POST['dgastos']) ? array_sum($_POST['dgastos']) : null;
 								$_POST['valorrp'] = 0 + $totalrp;
 								if (($_POST['estado'] == 'R') and $tipomov == '401') {
 									$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito, total_credito,diferencia,estado) values('$_POST[numero]',7,'$_POST[fecha]','$_POST[solicita] - $_POST[objeto]','$_POST[vigencia]','$_POST[cuentagas2]','$_POST[cuentagas2]',0,'$estadoff')";
@@ -549,7 +537,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numero]' and tipo_comp=7 and valdebito=0 and doc_receptor='0' and tipomovimiento=$tm";
 								mysql_query($sqlr, $linkbd);
-								for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dgastos']); $x++) {
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and cuenta='" . $_POST['dcuentas'][$x] . "' and doc_receptor='$_POST[numero]' and tipomovimiento='201' and valcredito='" . $_POST['dgastos'][$x] . "'";
 									mysql_query($sqlr, $linkbd);
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and doc_receptor='0' and tipomovimiento='201'";

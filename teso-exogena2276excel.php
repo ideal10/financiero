@@ -1960,8 +1960,8 @@
 		}
 
 	}
-	$max = MAX($_POST['nomina']);
-	$min = MIN($_POST['nomina']);
+	$max = is_array($_POST['nomina']) ? MAX($_POST['nomina']) : null;
+	$min = is_array($_POST['nomina']) ? MIN($_POST['nomina']) : null;
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,pagoAbonoElectronico double, valorExcesoPagoAlimentacion double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double, apoyoEconomicoNoReembolso double, otrosPagos double,interesesCesantias double, cesantiasFondoCesantias double, auxilioCesantias double, pensionesJubilacion double, rentasTrabajoPrension double, aportesSalud double, aportesPensiones double, aporteVoluntarioRegimenIndividual double, aportesPensionesVoluntarios double, cuentasAFC double, cuentasAVC double, retencionesFuenteRentas double, iva double, retencionIva double, pagoAlimentacion double, ingresoLaboralPromedio double,nomina int(11))";
 	mysqli_query($linkbd, $sqlr);
     for($x = 0 ; $x < count((array) $_POST['pagoSalarios']) ; $x++)

@@ -73,7 +73,7 @@
         ->setCellValue('M2', 'Valor Totalizado');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['codigoUsuario']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['codigoUsuario']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codigoUsuario'][$ii], DataType :: TYPE_STRING)

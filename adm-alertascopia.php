@@ -163,7 +163,7 @@ titlepag();
 				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha Actualizado la Hora de Activacion de la Alerta " . $fechan . " Error: " . mysqli_error($linkbd) . " <img src='imagenes/alert.png'></center></td></tr></table>";
 			else
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado la Hora de Activacion de la Alerta " . $fechan . " <img src='imagenes/confirm.png'></center></td></tr></table>";
-			$tam = count($_POST['id']);
+			$tam = count((array) $_POST['id']);
 			for ($x = 0; $x < $tam; $x++) {
 				if (!esta_en_array($_POST['bloqueados'], $_POST['id'][$x]))
 					$fechad = $_POST['fechau'][$x];

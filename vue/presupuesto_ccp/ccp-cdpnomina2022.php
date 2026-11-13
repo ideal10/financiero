@@ -491,7 +491,7 @@
         $sqlr = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES ('".$_POST["vigencia"]."', '".$_POST["consecutivo"]."', '$fechaf', '".$_POST["totalCdp"]."', '$estado', '".$_POST["solicita"]."', '".$_POST["objeto"]."', '".$_POST["totalCdp"]."', '".$_POST["tipoDeMovimiento"]."', '$user')";
 
         if(mysqli_query($linkbd, $sqlr)){
-            for($x = 0; $x < count($_POST["detallesCdp"]); $x++){
+            for($x = 0; $x < count((array) $_POST["detallesCdp"]); $x++){
                 $rubro = '';
                 $fuente = '';
                 $valor = '';

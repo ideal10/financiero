@@ -81,8 +81,8 @@
 	$objWorksheet->fromArray([mb_convert_encoding('Item', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Razon Social', 'UTF-8', 'ISO-8859-1'),'Primer apellido',mb_convert_encoding('Segundo apellido', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Primer nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Segundo nombre', 'UTF-8', 'ISO-8859-1'),mb_convert_encoding('Documento', 'UTF-8', 'ISO-8859-1')],NULL,'A3');
 
 
-	if (count($_POST['item'])>0) {
-		for ($i=0; $i < count($_POST['item']); $i++) { 
+	if (count((array) $_POST['item'])>0) {
+		for ($i=0; $i < count((array) $_POST['item']); $i++) { 
 			$x=$i+4;
 			
 			$objWorksheet->fromArray([$_POST['item'][$i],$_POST['ra'][$i],$_POST['nom'][$i],$_POST['ap'][$i],$_POST['nom1'][$i],$_POST['ap1'][$i],$_POST['doc'][$i]],NULL,'A'.$x);

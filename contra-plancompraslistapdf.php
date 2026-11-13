@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
@@ -145,4 +145,4 @@
 	
 	$pdf->Output('Radicacion.pdf', 'I');//Close and output PDF document
 	
-?> 
+?>

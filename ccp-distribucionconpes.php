@@ -342,13 +342,13 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dterceros'][$posi]);
 					unset($_POST['dnterceros'][$posi]);
 					unset($_POST['dccs'][$posi]);
-					$_POST['dmovs'] = array_values($_POST['dmovs']);
-					$_POST['dcoding'] = array_values($_POST['dcoding']);
-					$_POST['dncoding'] = array_values($_POST['dncoding']);
-					$_POST['dvalores'] = array_values($_POST['dvalores']);
-					$_POST['dterceros'] = array_values($_POST['dterceros']);
-					$_POST['dnterceros'] = array_values($_POST['dnterceros']);
-					$_POST['dccs'] = array_values($_POST['dccs']);
+					$_POST['dmovs'] = is_array($_POST['dmovs']) ? array_values($_POST['dmovs']) : null;
+					$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+					$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+					$_POST['dterceros'] = is_array($_POST['dterceros']) ? array_values($_POST['dterceros']) : null;
+					$_POST['dnterceros'] = is_array($_POST['dnterceros']) ? array_values($_POST['dnterceros']) : null;
+					$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['dmovs'][] = $_POST['tipog'];
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				}
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "<tr><td class='saludo1'><input name='dmovs[]' value='" . $_POST['dmovs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['dterceros'][$x] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['dnterceros'][$x] . "' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 				$idcomp = mysqli_insert_id($linkbd);
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "')";
 					$resi = mysqli_query($linkbd, $sqlri);
@@ -458,7 +458,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				//************ insercion de cabecera consignaciones ************
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					$sqlr = "insert into presuconpes_det(id_conpes,tipomov,cc,tercero,codigo,valor) values($idconsig,'" . $_POST['dmovs'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dcoding'][$x] . "'," . str_replace(",", ".", $_POST['dvalores'][$x]) . ")";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

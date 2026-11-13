@@ -68,8 +68,8 @@
 			$_POST['terceros1'][] = $row[1];
 		}
 	}
-	$max = MAX($_POST['nomina']);
-	$min = MIN($_POST['nomina']);
+	$max = is_array($_POST['nomina']) ? MAX($_POST['nomina']) : null;
+	$min = is_array($_POST['nomina']) ? MIN($_POST['nomina']) : null;
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),salarios double,viaticos double,cesantias double,prestaciones double,otrospagos double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
     for($x = 0 ; $x < count((array) $_POST['salarios']) ; $x++)

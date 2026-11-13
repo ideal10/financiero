@@ -855,7 +855,7 @@ date_default_timezone_set("America/Bogota");
 									$posi = $_POST['elimina'];
 									unset($_POST['dccs'][$posi]);
 									unset($_POST['dvalores'][$posi]);
-									$_POST['dccs'] = array_values($_POST['dccs']);
+									$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 								}
 								if ($_POST['agregadet'] == '1') {
 									$_POST['dccs'][] = $_POST['cc'];
@@ -1239,15 +1239,15 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['vterAux'][$posi]);
 						unset($_POST['vnumAux'][$posi]);
 						unset($_POST['vvalorAux'][$posi]);
-						$_POST['vterceroAux'] = array_values($_POST['vterceroAux']);
-						$_POST['vnterceroAux'] = array_values($_POST['vnterceroAux']);
-						$_POST['vcuentaAux'] = array_values($_POST['vcuentaAux']);
-						$_POST['vncuentaAux'] = array_values($_POST['vncuentaAux']);
-						$_POST['vbancoAux'] = array_values($_POST['vbancoAux']);
-						$_POST['vtctaAux'] = array_values($_POST['vtctaAux']);
-						$_POST['vterAux'] = array_values($_POST['vterAux']);
-						$_POST['vnumAuxx'] = array_values($_POST['vnumAux']);
-						$_POST['vvalorAux'] = array_values($_POST['vvalorAux']);
+						$_POST['vterceroAux'] = is_array($_POST['vterceroAux']) ? array_values($_POST['vterceroAux']) : null;
+						$_POST['vnterceroAux'] = is_array($_POST['vnterceroAux']) ? array_values($_POST['vnterceroAux']) : null;
+						$_POST['vcuentaAux'] = is_array($_POST['vcuentaAux']) ? array_values($_POST['vcuentaAux']) : null;
+						$_POST['vncuentaAux'] = is_array($_POST['vncuentaAux']) ? array_values($_POST['vncuentaAux']) : null;
+						$_POST['vbancoAux'] = is_array($_POST['vbancoAux']) ? array_values($_POST['vbancoAux']) : null;
+						$_POST['vtctaAux'] = is_array($_POST['vtctaAux']) ? array_values($_POST['vtctaAux']) : null;
+						$_POST['vterAux'] = is_array($_POST['vterAux']) ? array_values($_POST['vterAux']) : null;
+						$_POST['vnumAuxx'] = is_array($_POST['vnumAux']) ? array_values($_POST['vnumAux']) : null;
+						$_POST['vvalorAux'] = is_array($_POST['vvalorAux']) ? array_values($_POST['vvalorAux']) : null;
 						$_POST['elimina'] = '';
 					}
 					if ($_POST['oculto'] == '4') {

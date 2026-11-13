@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="">
 		<input type="hidden" name="valfocus" id="valfocus" value="1" />
 		<?php
-		$vigencia = date(Y);
+		$vigencia = date('Y');
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 		if (!$_POST['oculto']) {
@@ -375,18 +375,18 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['idgastoscomertem'][$posi]);
 					unset($_POST['nomgastoscomertem'][$posi]);
 					unset($_POST['idsector'][$posi]);
-					$_POST['idfuncionamiento'] = array_values($_POST['idfuncionamiento']);
-					$_POST['nomfuncionamiento'] = array_values($_POST['nomfuncionamiento']);
-					$_POST['idfuncionamientotemp'] = array_values($_POST['idfuncionamientotemp']);
-					$_POST['nomfuncionamientotemp'] = array_values($_POST['nomfuncionamientotemp']);
-					$_POST['idinversion'] = array_values($_POST['idinversion']);
-					$_POST['nominversion'] = array_values($_POST['nominversion']);
-					$_POST['idinversiontemp'] = array_values($_POST['idinversiontemp']);
-					$_POST['nominversiontemp'] = array_values($_POST['nominversiontemp']);
-					$_POST['idgastoscomer'] = array_values($_POST['idgastoscomer']);
-					$_POST['nomgastoscomer'] = array_values($_POST['nomgastoscomer']);
-					$_POST['idgastoscomertem'] = array_values($_POST['idgastoscomertem']);
-					$_POST['nomgastoscomertem'] = array_values($_POST['nomgastoscomertem']);
+					$_POST['idfuncionamiento'] = is_array($_POST['idfuncionamiento']) ? array_values($_POST['idfuncionamiento']) : null;
+					$_POST['nomfuncionamiento'] = is_array($_POST['nomfuncionamiento']) ? array_values($_POST['nomfuncionamiento']) : null;
+					$_POST['idfuncionamientotemp'] = is_array($_POST['idfuncionamientotemp']) ? array_values($_POST['idfuncionamientotemp']) : null;
+					$_POST['nomfuncionamientotemp'] = is_array($_POST['nomfuncionamientotemp']) ? array_values($_POST['nomfuncionamientotemp']) : null;
+					$_POST['idinversion'] = is_array($_POST['idinversion']) ? array_values($_POST['idinversion']) : null;
+					$_POST['nominversion'] = is_array($_POST['nominversion']) ? array_values($_POST['nominversion']) : null;
+					$_POST['idinversiontemp'] = is_array($_POST['idinversiontemp']) ? array_values($_POST['idinversiontemp']) : null;
+					$_POST['nominversiontemp'] = is_array($_POST['nominversiontemp']) ? array_values($_POST['nominversiontemp']) : null;
+					$_POST['idgastoscomer'] = is_array($_POST['idgastoscomer']) ? array_values($_POST['idgastoscomer']) : null;
+					$_POST['nomgastoscomer'] = is_array($_POST['nomgastoscomer']) ? array_values($_POST['nomgastoscomer']) : null;
+					$_POST['idgastoscomertem'] = is_array($_POST['idgastoscomertem']) ? array_values($_POST['idgastoscomertem']) : null;
+					$_POST['nomgastoscomertem'] = is_array($_POST['nomgastoscomertem']) ? array_values($_POST['nomgastoscomertem']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
 					$_POST['idfuncionamiento'][] = $_POST['funcionamiento'];
@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['idfuncionamiento']);
+				$_POST['condeta'] = $cdtll = count((array) $_POST['idfuncionamiento']);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='idfuncionamiento[]' value='" . $_POST['idfuncionamiento'][$x] . "'/>

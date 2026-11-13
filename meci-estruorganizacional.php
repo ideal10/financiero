@@ -319,10 +319,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['verobb'] = $conobb;
 			$_POST['fecobj'] = date("d-m-Y");
 			if ($_POST['banobj'] != "" && $_POST['banobj'] != 0) {
-				$xx = count($_POST['dobjesp']);
+				$xx = count((array) $_POST['dobjesp']);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['dobjesp'][0]);
-					$_POST['dobjesp'] = array_values($_POST['dobjesp']);
+					$_POST['dobjesp'] = is_array($_POST['dobjesp']) ? array_values($_POST['dobjesp']) : null;
 				}
 			}
 			$_POST['objgen'] = "";
@@ -340,18 +340,18 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
-				$xx = count($_POST['marcla']);
+				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['marcla'][0]);
 					unset($_POST['marcate'][0]);
 					unset($_POST['marfec'][0]);
 					unset($_POST['mardes'][0]);
 					unset($_POST['maradj'][0]);
-					$_POST['marcla'] = array_values($_POST['marcla']);
-					$_POST['marcate'] = array_values($_POST['marcate']);
-					$_POST['marfec'] = array_values($_POST['marfec']);
-					$_POST['mardes'] = array_values($_POST['mardes']);
-					$_POST['maradj'] = array_values($_POST['maradj']);
+					$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+					$_POST['marcate'] = is_array($_POST['marcate']) ? array_values($_POST['marcate']) : null;
+					$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+					$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+					$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 				}
 			}
 			$_POST['banmlg'] = 0;
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['elimina'] != '') {
 			$posi = $_POST['elimina'];
 			unset($_POST['dobjesp'][$posi]);
-			$_POST['dobjesp'] = array_values($_POST['dobjesp']);
+			$_POST['dobjesp'] = is_array($_POST['dobjesp']) ? array_values($_POST['dobjesp']) : null;
 		}
 		if ($_POST['eliminaml'] != '') {
 			$posi = $_POST['eliminaml'];
@@ -391,11 +391,11 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['marfec'][$posi]);
 			unset($_POST['mardes'][$posi]);
 			unset($_POST['maradj'][$posi]);
-			$_POST['marcla'] = array_values($_POST['marcla']);
-			$_POST['marcate'] = array_values($_POST['marcate']);
-			$_POST['marfec'] = array_values($_POST['marfec']);
-			$_POST['mardes'] = array_values($_POST['mardes']);
-			$_POST['maradj'] = array_values($_POST['maradj']);
+			$_POST['marcla'] = is_array($_POST['marcla']) ? array_values($_POST['marcla']) : null;
+			$_POST['marcate'] = is_array($_POST['marcate']) ? array_values($_POST['marcate']) : null;
+			$_POST['marfec'] = is_array($_POST['marfec']) ? array_values($_POST['marfec']) : null;
+			$_POST['mardes'] = is_array($_POST['mardes']) ? array_values($_POST['mardes']) : null;
+			$_POST['maradj'] = is_array($_POST['maradj']) ? array_values($_POST['maradj']) : null;
 		}
 		//*****************************************************************
 		if ($_POST['agregadet'] == '1') {
@@ -547,7 +547,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['dobjesp']);
+							$tam = count((array) $_POST['dobjesp']);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['marcla']);
+							$tam = count((array) $_POST['marcla']);
 							for ($x = 0; $x < $tam; $x++) {
 								$sqlr = "SELECT * FROM mecivariables WHERE id=" . $_POST['marcla'][$x] . " AND estado='S' ORDER BY id ASC";
 								$res = mysqli_query($linkbd, $sqlr);
