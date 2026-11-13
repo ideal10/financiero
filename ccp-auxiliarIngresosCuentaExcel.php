@@ -123,7 +123,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -158,7 +158,7 @@
             WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres = '$cuenta'
             AND servreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -197,7 +197,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -240,7 +240,7 @@
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal
             $medioPago $vigGasto $fuente AND prc.tipo='orden'
             AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -282,7 +282,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto AND prc.tipo='egreso' $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -325,7 +325,7 @@
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal $medioPago
             $vigGasto AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401')
             $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -368,7 +368,7 @@
             WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
             AND TB1.vigencia=TB2.vigencia AND TB2.cuenta = '$cuenta' AND TB1.fecha between '$strFechaInicial' AND '$strFechaFinal'
             $secPresupuestal $medioPago $vigGasto $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -408,7 +408,7 @@
             WHERE pitp.cuenta = '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo
             AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -453,7 +453,7 @@
             AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin')
             AND tnp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -491,7 +491,7 @@
             WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -534,7 +534,7 @@
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $vigGasto
             $fuente $secPresupuestal $medioPago";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -572,7 +572,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
             AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R')
             AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -613,7 +613,7 @@
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $fuente $secPresupuestal $medioPago $vigGasto
             GROUP BY tsad.fuente, tsad.vigencia_gasto";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -644,7 +644,7 @@
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -680,7 +680,7 @@
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {

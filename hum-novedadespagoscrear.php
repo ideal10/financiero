@@ -441,7 +441,7 @@ date_default_timezone_set("America/Bogota");
 						case '04':
 							$sqlr6 = "SELECT alimentacion, balimentacion FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 							$resp6 = mysqli_query($linkbd, $sqlr6);
-							$row6 = mysqli_fetch_row($resp6);
+							$row6 = $resp6 instanceof \mysqli_result ? mysqli_fetch_row($resp6) : null;
 							$salariobasico = itemfuncionarios($codfun[$x], '5');
 							if ($salariobasico <= $row6[1]) {
 								$valbasico = $valdiasval = $row6[0];
@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
 						case '05':
 							$sqlr6 = "SELECT transporte, btransporte FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 							$resp6 = mysqli_query($linkbd, $sqlr6);
-							$row6 = mysqli_fetch_row($resp6);
+							$row6 = $resp6 instanceof \mysqli_result ? mysqli_fetch_row($resp6) : null;
 							$salariobasico = itemfuncionarios($codfun[$x], '5');
 							if ($salariobasico <= $row6[1]) {
 								$valbasico = $valdiasval = $row6[0];
@@ -476,10 +476,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['vnombre'][] = itemfuncionarios($codfun[$x], '7');
 					$_POST['vtipopago'][] = $_POST['variablepago'];
 					$_POST['vvbasico'][] = $valbasico;
-					$_POST['vvbasico2'][] = "$" . number_format($valbasico, 0);
+					$_POST['vvbasico2'][] = "$" . number_format((float) ($valbasico ?? 0), 0);
 					$_POST['vdias'][] = $valdias;
 					$_POST['vvdias'][] = $valdiasval;
-					$_POST['vvdias2'][] = "$" . number_format($valdiasval, 0);
+					$_POST['vvdias2'][] = "$" . number_format((float) ($valdiasval ?? 0), 0);
 					if ($_POST['swslse'] == '') {
 						$_POST['vpse'][] = 'N';
 					} else {
@@ -612,7 +612,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambios'] == 2) {
 			$sqlr = "SELECT pparafiscal, psalud, ppension, parl FROM ccpethumvariables WHERE codigo = '" . $_POST['variablepago'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['swslse'] = $row[1];
 			$_POST['swslsr'] = $row[1];
 			$_POST['swslpe'] = $row[2];
@@ -629,7 +629,7 @@ date_default_timezone_set("America/Bogota");
 				case '01': {
 						$sqlr = " SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '" . $_POST['codfun'] . "' AND estado = 'S' GROUP BY codfun";
 						$resp2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 						$_POST['salbasico'] = $row2[1];
 						$vlectura = "readonly";
 					}
@@ -637,11 +637,11 @@ date_default_timezone_set("America/Bogota");
 				case '04': {
 						$sqlr = "SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '" . $_POST['codfun'] . "' AND estado = 'S' GROUP BY codfun";
 						$resp2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 						$salbasico = $row2[1];
 						$sqlr = "SELECT alimentacion, balimentacion FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 						if ($salbasico <= $row[1]) {
 							$_POST['salbasico'] = $row[0];
 						} else {
@@ -653,11 +653,11 @@ date_default_timezone_set("America/Bogota");
 				case '05': {
 						$sqlr = "SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios WHERE (item = 'VALESCALA') AND codfun = '" . $_POST['codfun'] . "' AND estado = 'S' GROUP BY codfun";
 						$resp2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 						$salbasico = $row2[1];
 						$sqlr = "SELECT transporte, btransporte FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 						if ($salbasico <= $row[1]) {
 							$_POST['salbasico'] = $row[0];
 						} else {
@@ -698,7 +698,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -717,7 +717,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo, nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (is_array($_POST['vtipopago']) ? in_array($row[0], $_POST['vtipopago']) : null) {
 								$vartip = "background-color:yellowgreen;";
 							} else {

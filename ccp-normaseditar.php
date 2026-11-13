@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT * FROM ccpenormas WHERE id='" . $_GET['idban'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['idnorma'] = $row[0];
 			$_POST['codnorma'] = $row[1];
 			$_POST['nomnorma'] = $_POST['codaux'] = $row[2];
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['validaco'] == "1") {
 			$sqlr = "SELECT codigo FROM ccpenormas WHERE codigo='" . $_POST['codnorma'] . "'";
 			$resultado = mysqli_query($linkbd, $sqlr) or die(mysqli_error($linkbd));
-			if (mysqli_num_rows($resultado) > 0) {
+			if (($resultado instanceof \mysqli_result ? mysqli_num_rows($resultado) : null) > 0) {
 				echo "<script>despliegamodalm('visible','2','Ya existe Numero de Norma N\u00B0 " . $_POST['codnorma'] . "');</script>";
 				$_POST['validaco'] = "0";
 				$_POST['codnorma'] = $_POST['codaux'];

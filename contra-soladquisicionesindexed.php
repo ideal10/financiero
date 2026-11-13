@@ -1452,7 +1452,7 @@ date_default_timezone_set("America/Bogota");
 		global $linkbd;
 		$sql = "SELECT cod_meta FROM contrasolicitudproyecto_det WHERE codigosol='$solicitud' AND valor='$meta'  ";
 		$res = mysqli_query($linkbd, $sql);
-		$fila = mysqli_fetch_row($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $fila[0];
 	}
 	function obtenerEstado($tabla, $solicitud)
@@ -1460,7 +1460,7 @@ date_default_timezone_set("America/Bogota");
 		global $linkbd;
 		$sql = "SELECT estado FROM $tabla WHERE codsolicitud='$solicitud'  ";
 		$res = mysqli_query($linkbd, $sql);
-		$fila = mysqli_fetch_row($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $fila[0];
 	}
 	?>
@@ -1535,7 +1535,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['codid'] = $_GET['codid'];
 		$sqlr = "SELECT codproyecto FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[codid]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$rowc = mysqli_fetch_row($res);
+		$rowc = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$codigo = $rowc[0];
 		$_POST['codigoproy'] = $codigo;
 		$cmoff = 'imagenes/sema_rojoOFF.jpg';
@@ -1545,7 +1545,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "SELECT codcdp,vigencia FROM contrasoladquisiciones WHERE codsolicitud='$_POST[codid]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if ($row[0] == "") {
 			$p2luzcem1 = $cmrojo;
 			$p2luzcem2 = $cmoff;
@@ -1579,11 +1579,11 @@ date_default_timezone_set("America/Bogota");
 			if ($nresul[1] != '') {
 				$sql = "SELECT contraplancompras.valortotalest FROM contraplancompras WHERE contraplancompras.codplan='$_POST[codadquisicion]'  ";
 				$res = mysqli_query($linkbd, $sql);
-				$fila = mysqli_fetch_row($res);
+				$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$totalplan = $fila[0];
 				$sql = "SELECT SUM(valtotalcerti) FROM contrasolicitudpaa WHERE codplan='$_POST[codadquisicion]' AND estado='CE' ";
 				$res = mysqli_query($linkbd, $sql);
-				$fila = mysqli_fetch_row($res);
+				$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$totalcer = $fila[0];
 				$_POST['saldopaa1'] = $totalplan - $totalcer;
 				$_POST['nadquisicion'] = $nresul[1];
@@ -1604,7 +1604,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dtipos1'] = is_array($_POST['dtipos1']) ? array_values($_POST['dtipos1']) : null;
 				foreach ($codunspsc as &$valor) {
 					$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='$valor' ORDER BY codigo";
-					$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+					$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['dproductos1'][] = $valor;
 					$_POST['dnproductos1'][] = $row2[0];
 					$_POST['dcantidad1'][] = "0";
@@ -1621,8 +1621,8 @@ date_default_timezone_set("America/Bogota");
 		//*** ESTADO DE SOLICITUD PAA
 		$sql = "SELECT estado FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' ";
 		$res = mysqli_query($linkbd, $sql);
-		$fila = mysqli_fetch_row($res);
-		$num = mysqli_num_rows($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 
 			if ($fila[0] == 'N' || $fila[0] == 'CE') {
@@ -1663,8 +1663,8 @@ date_default_timezone_set("America/Bogota");
 		//*** ESTADO DE SOLICITUD BPIM
 		$sql = "SELECT estado FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
 		$res = mysqli_query($linkbd, $sql);
-		$fila = mysqli_fetch_row($res);
-		$num = mysqli_num_rows($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			if ($fila[0] == 'N' || $fila[0] == 'CE') {
 				if (strcmp($fila[0], 'N') == 0) {
@@ -1693,8 +1693,8 @@ date_default_timezone_set("America/Bogota");
 
 		$sql = "SELECT estado,codigo FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
 		$res = mysqli_query($linkbd, $sql);
-		$rowe = mysqli_fetch_row($res);
-		$nume = mysqli_num_rows($res);
+		$rowe = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
+		$nume = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($nume > 0) {
 			if ($rowe[0] == 'N' || $rowe[0] == 'CE') {
 				$p4luzcem1 = $cmoff;
@@ -1721,32 +1721,32 @@ date_default_timezone_set("America/Bogota");
 
 		$sql = "SELECT 1 FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' AND estado='CE' ";
 		$res = mysqli_query($linkbd, $sql);
-		$num = mysqli_num_rows($res);
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			$_POST['finaliza1'] = "1";
 		}
 		$sql = "SELECT 1 FROM contrasolicitudpaa WHERE codsolicitud='$_POST[codid]' AND estado='N' ";
 		$res = mysqli_query($linkbd, $sql);
-		$num = mysqli_num_rows($res);
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			$_POST['finaliza2'] = "1";
 		}
 
 		$sql = "SELECT 1 FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' AND estado='A' ";
 		$res = mysqli_query($sql, $linkbd);
-		$num = mysqli_num_rows($res);
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			$_POST['finaliza7'] = "1";
 		}
 		$sql = "SELECT 1 FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' AND estado='N' ";
 		$res = mysql_query($sql, $linkbd);
-		$num = mysqli_num_rows($res);
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			$_POST['finaliza8'] = "1";
 		}
 		$sql = "SELECT tipo FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]' ";
 		$res = mysql_query($sql, $linkbd);
-		$row = mysqli_num_rows($res);
+		$row = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if (!empty($row[0])) {
 			if ($row[0] == 'proyecto') {
 				$_POST['finaliza9'] = "1";
@@ -1756,8 +1756,8 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sql = "SELECT liberado FROM contrasolicitudcdp WHERE proceso='$_POST[codid]' ";
 		$res = mysql_query($sql, $linkbd);
-		$fila = mysqli_num_rows($res);
-		$num = mysqli_num_rows($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+		$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		if ($num > 0) {
 			if ($fila[0] == '1') {
 				$_POST['finaliza5'] = "1";
@@ -1768,7 +1768,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "SELECT codproyecto FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codid]'";
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
-		$rowc = mysqli_num_rows($res);
+		$rowc = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		$codigo = $rowc[0];
 		$_POST['codigoproy'] = $codigo;
 		$_POST['codigo'] = $codigo;
@@ -2779,7 +2779,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             <tr>
                                 <td class="titulos2" style="width: 45%">Total</td>
                                 <td class="titulos2" style="width:6%; text-align:right"><?php echo $sumcant; ?></td>
-                                <td class="titulos2" style="width:13%; text-align:right">$ <?php echo number_format($sumtotal, 2, '.', ','); ?></td>
+                                <td class="titulos2" style="width:13%; text-align:right">$ <?php echo number_format((float) ($sumtotal ?? 0), 2, '.', ','); ?></td>
                                 
                             </tr>
                         </table>
@@ -2910,7 +2910,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							<tr>
 								<td class="titulos2" colspan="2">Total</td>
 								<td class="titulos2" style="width:10%; text-align:right"><?php echo $sumcant; ?></td>
-								<td class="titulos2" style="width:15%; text-align:right">$ <?php echo number_format($sumtotalc, 2, '.', ','); ?></td>
+								<td class="titulos2" style="width:15%; text-align:right">$ <?php echo number_format((float) ($sumtotalc ?? 0), 2, '.', ','); ?></td>
 								<td class="titulos2" style="width:20%"></td>
 							</tr>
 						</table>
@@ -3127,7 +3127,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$gas = $gas;
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
 								$_POST['cuentagas'] = $cuentagas;
 								$_POST['letras'] = convertir($cuentagas) . " PESOS";
 							}
@@ -3136,7 +3136,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                 <td></td>
                                 <td></td>
                                 <td style='text-align:right;'>TOTAL:</td>
-                                <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format($_POST['cuentagas'], 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
+                                <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format((float) ($_POST['cuentagas'] ?? 0), 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
                             </tr>";
 							echo "
                              <tr>
@@ -3532,15 +3532,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						<tr>
 							<td class="saludo1" style="width:5%">Valor Actividad:</td>
 							<td style="width:6%">
-								<input name="valacti" type="text" id="valacti" value="$ <?php echo number_format($_POST['valacti'], 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
+								<input name="valacti" type="text" id="valacti" value="$ <?php echo number_format((float) ($_POST['valacti'] ?? 0), 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
 							</td>
 							<td class="saludo1" style="width:5%">Aporte Convenio:</td>
 							<td style="width:10%">
-								<input name="aporconv" type="text" id="aporconv" value="$ <?php echo number_format($_POST['aporconv'], 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
+								<input name="aporconv" type="text" id="aporconv" value="$ <?php echo number_format((float) ($_POST['aporconv'] ?? 0), 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
 							</td>
 							<td class="saludo1" style="width:5%">Aporte Municipio:</td>
 							<td style="width:10%">
-								<input name="apormuni" type="text" id="apormuni" value="$ <?php echo number_format($_POST['apormuni'], 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
+								<input name="apormuni" type="text" id="apormuni" value="$ <?php echo number_format((float) ($_POST['apormuni'] ?? 0), 2, ',', '.'); ?>" style="width: 100%;text-align:right" readonly>
 							</td>
 
 						</tr>

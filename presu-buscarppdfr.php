@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -58,7 +58,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
@@ -124,11 +124,11 @@ EOD;
 	}
 	$sqlr="SELECT TB1.*,TB2.user,TB2.detalle FROM pptorp TB1, pptorp_cab_r TB2 WHERE TB1.estado='R' AND TB1.vigencia=TB2.vigencia AND TB1.consvigencia=TB2.consvigencia AND TB2.tipo_mov='02' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 	{
 		$sqlr1="SELECT sum(saldo) from pptorp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
 		$resp1 = mysqli_query($linkbd,$sqlr1);
-		$row1 =mysqli_fetch_row($resp1);
+		$row1 =$resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
 		$altura=6;
 		$altini=6;
 		$ancini=50;
@@ -146,7 +146,7 @@ EOD;
 		if($altaux>$altura){$altura=$altaux;}
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		
+
 		$pdf->Cell(20,$altura,$row[0],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(20,$altura,$row[1],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(35,$altura,"$ ".number_format((float)$row[6],2,",",".")." ",1,0,'R',true,0,0,false,'T','C');

@@ -74,8 +74,8 @@
 	$cont=1;
 	$sqlr="SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
 	$resp=mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
-	while ($row =mysqli_fetch_row($resp)) 
+	$row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", (float) $cont, DataType :: TYPE_NUMERIC)

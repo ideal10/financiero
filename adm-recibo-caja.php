@@ -297,10 +297,10 @@ $_POST['oculto2'] = $_GET['oculto2'];
 	                                <td style='width:4%;' id='2'>$estCaja</td>
 	                                <td style='width:32%;' id='3'>$row[2]</td>
 	                                <td style='width:7%;' id='4'>$row[3]</td>
-									<td style='text-align:right;width:3%;' id='5'>$" . number_format($row[4], 2, ',', '.') . "</td>
+									<td style='text-align:right;width:3%;' id='5'>$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>
 									
-									<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format($row[5], 2, ',', '.') . "</td>
-									<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format($row[6], 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format((float) ($row[5] ?? 0), 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format((float) ($row[6] ?? 0), 2, ',', '.') . "</td>
 								
 								</tr>";
 

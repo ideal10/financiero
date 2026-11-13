@@ -58,12 +58,12 @@
 						//sacar el consecutivo 
 						$sqlr="select *from terceros where terceros.estado='S' $crit1 $crit2 order by terceros.apellido1, terceros.apellido2, terceros.nombre1, terceros.nombre2";
 						$resp = mysqli_query($linkbd,$sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 						$con = 1;
 						echo "<table class='inicio' align='center' width='99%'><tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr><tr><td class='titulos2' width='2%'>Item</td><td class='titulos2' width='30%'>RAZON SOCIAL</td><td class='titulos2' width='10%'>PRIMER APELLIDO</td><td class='titulos2' width='10%'>SEGUNDO APELLIDO</td><td class='titulos2' width='10%'>PRIMER NOMBRE</td><td class='titulos2' width='10%'>SEGUNDO NOMBRE</td><td class='titulos2' width='4%'>DOCUMENTO</td></tr>";	
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						while ($row =mysqli_fetch_row($resp))
+						while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 						{
 							if ($row[11] == '31'){$ntercero = $row[5];}
 							else {$ntercero = "$row[3] $row[4] $row[1] $row[2]";}

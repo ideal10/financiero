@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -52,7 +52,7 @@
 			
             $consecutivo = $_POST["consec"];
             $sql_cab = "SELECT estado FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
-            $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+            $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if($row_cab["estado"] != "S"){
                 $img_file = "assets/img/reversado.png";
@@ -71,7 +71,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -90,14 +90,14 @@
             //Firmas
             if ($this->last_page_flag)  {
                 $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
-				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+				$row_firma = ($legacyQueryResult = mysqli_query($linkbd, $sql_firma)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$nombre = strtoupper($row_firma["funcionario"]);
 				$documento = strtoupper($row_firma["documento"]);
 
                 $consecutivo = $_POST["consec"];
                 $sql_cab = "SELECT tercero FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
-                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+                $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 $nombreTercero = buscatercero($row_cab["tercero"]);
 
@@ -202,13 +202,13 @@
     INNER JOIN almbodegas AS bodega ON det.bodega = bodega.id_cc
     INNER JOIN centrocosto AS cc ON det.cc = cc.id_cc
     WHERE codigo = $consecutivo AND tipomov = '$tipo_mov' AND tiporeg = '$tipo_reg'";
-    $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
    
     foreach ($row_det as $key => $det) {
         $grupo = substr($det["codigo_articulo"], 0, 4);
         $codigo = substr($det["codigo_articulo"], 4, 5);
         $sql_articulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-        $row_articulo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_articulo));
+        $row_articulo = ($legacyQueryResult = mysqli_query($linkbd, $sql_articulo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $row_det[$key]["nombre_articulo"] = strtoupper(replaceChar(strClean($row_articulo["nombre"])));
     }
 
@@ -222,11 +222,11 @@
     AND numerotipo = '$consecutivo' 
     GROUP BY cuenta";
 
-    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_cuenta = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuenta)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
@@ -242,7 +242,7 @@
     $pdf->MultiCell(30,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(30,5,"VALOR TOTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(50,5,"$" . number_format($valor_total, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(50,5,"$" . number_format((float) ($valor_total ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->MultiCell(30,12,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(160,12,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -279,9 +279,9 @@
             $pdf->MultiCell(20,$height,"$det[codigo_articulo]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(70,$height,"$det[nombre_articulo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,$height,"$det[nombre_bodega]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,$height,"$".number_format($det["valor_unitario"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,$height,"$".number_format((float) ($det["valor_unitario"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,"$det[cantidad]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,"$".number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format((float) ($det["valor_total"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
             $suma_articulos += $det["valor_total"];
@@ -289,7 +289,7 @@
 
         $pdf->SetFont('helvetica','B',8);
         $pdf->MultiCell(160,5,"TOTAL SALIDA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format((float) ($suma_articulos ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     }
 
     $pdf->ln();
@@ -328,8 +328,8 @@
             $height = $pdf->getNumLines($comprobante['nombre_cuenta'])*5;
             $pdf->MultiCell(40,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(70,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(40,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
-            $pdf->MultiCell(40,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(40,$height,"$".number_format((float) ($ValDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+            $pdf->MultiCell(40,$height,"$".number_format((float) ($ValCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
             $pdf->ln();
 
             $totalDebito += $ValDebito;
@@ -338,8 +338,8 @@
 
         $pdf->SetFont('helvetica','B',8);
         $pdf->MultiCell(110,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,5,"$".number_format((float) ($totalDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,5,"$".number_format((float) ($totalCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     }
 
     $pdf->Output("salida_directa_$consecutivo.pdf", 'I');

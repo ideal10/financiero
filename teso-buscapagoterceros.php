@@ -370,7 +370,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='conceptoE[]' value='" . $row[7] . "'>
 							<input type='hidden' name='fechaE[]' value='" . $row[10] . "'>
 							<input type='hidden' name='nContribuyenteE[]' value='" . $nter . "'>
-							<input type='hidden' name='valorE[]' value='" . number_format($r1[0], 2) . "'>
+							<input type='hidden' name='valorE[]' value='" . number_format((float) ($r1[0] ?? 0), 2) . "'>
 							";
 
 					if ($row[9] == 'S') {
@@ -392,7 +392,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[7]</td>
 								<td>$row[10]</td>
 								<td>$nter</td>
-								<td>" . number_format($r1[0], 2) . "</td>
+								<td>" . number_format((float) ($r1[0] ?? 0), 2) . "</td>
 								<td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
 					if ($row[9] == 'S') {
 						echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";

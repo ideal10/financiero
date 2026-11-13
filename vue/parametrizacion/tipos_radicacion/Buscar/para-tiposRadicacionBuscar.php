@@ -31,7 +31,7 @@
 		}
 		public function selectData() {
 			$sql = "SELECT codigo, nombre, descripcion, dias, tdias, adjunto, clasificacion, estado FROM plantiporadicacion ORDER BY codigo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			$total = count($request);
 			$tiposPQR = [ 
 				"N" => "N - Ninguno",

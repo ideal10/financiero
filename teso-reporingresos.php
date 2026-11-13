@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='$iter'>$row[11]</td>
 									<td class='$iter'>$row[2]</td>
 									<td class='$iter'>$row[12]</td>
-									<td class='$iter'>" . number_format($row[8], 2) . "</td>
+									<td class='$iter'>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 									<td class='$iter'>$row[4]</td>
 									<td class='$iter'>" . $tipos[$row[10] - 1] . "</td>
 									<td class='$iter'>$row[9]</td>
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					fputs($Descriptor1, $row[0] . ";" . $row[4] . ";" . $ingresos['codigo'] . ";" . $ingresos['nombre'] . ";" . $row[11] . ";" . $row[12] . ";" . $row[2] . ";" . number_format($row[8], 2, ",", "") . ";" . strtoupper($tipos[$row[10] - 1]) . ";" . strtoupper($row[9]) . "\r\n");
+					fputs($Descriptor1, $row[0] . ";" . $row[4] . ";" . $ingresos['codigo'] . ";" . $ingresos['nombre'] . ";" . $row[11] . ";" . $row[12] . ";" . $row[2] . ";" . number_format((float) ($row[8] ?? 0), 2, ",", "") . ";" . strtoupper($tipos[$row[10] - 1]) . ";" . strtoupper($row[9]) . "\r\n");
 				}
 				$sqlr = "SELECT * FROM tesosinreciboscaja WHERE estado <> '' $crit1 $crit2 AND fecha BETWEEN '$fechaf' AND '$fechaf2' ORDER BY id_recibos DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='$iter'>$row[11]</td>
 									<td class='$iter'>$row[2]</td>
 									<td class='$iter'>$row[12] $ntercero</td>
-									<td class='$iter'>" . number_format($row[8], 2) . "</td>
+									<td class='$iter'>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 									<td class='$iter'>$row[4]</td>
 									<td class='$iter'>INGRESOS PROPIOS</td>
 									<td class='$iter'>$row[9]</td>
@@ -353,7 +353,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					fputs($Descriptor1, $row[0] . ";" . $row[4] . ";" . $ingresos['codigo'] . ";" . $ingresos['nombre'] . ";" . $row[11] . ";" . $row[12] . ";" . $row[2] . ";" . number_format($row[8], 2, ",", "") . ";INGRESOS PROPIOS;" . strtoupper($row[9]) . "\r\n");
+					fputs($Descriptor1, $row[0] . ";" . $row[4] . ";" . $ingresos['codigo'] . ";" . $ingresos['nombre'] . ";" . $row[11] . ";" . $row[12] . ";" . $row[2] . ";" . number_format((float) ($row[8] ?? 0), 2, ",", "") . ";INGRESOS PROPIOS;" . strtoupper($row[9]) . "\r\n");
 				}
 				echo "
 						</table>

@@ -24,7 +24,7 @@
         $vigencia = vigencia_usuarios($_SESSION['cedulausu']);
         $sqlPlanes = "SELECT codplan, descripcion, codigosunspsc, clasificador FROM contraplancompras WHERE vigencia = '$vigencia' ORDER BY id ASC";
         $resPlanes = mysqli_query($linkbd, $sqlPlanes);
-        while ($rowPlanes = mysqli_fetch_row($resPlanes)) {
+        while ($rowPlanes = $resPlanes instanceof \mysqli_result ? mysqli_fetch_row($resPlanes) : null) {
             
             array_push($planes, $rowPlanes);
         }
@@ -43,7 +43,7 @@
 
             $sqlName = "SELECT nombre FROM productospaa WHERE codigo = '$cod' AND estado = 'S'";
             $resName = mysqli_query($linkbd, $sqlName);
-            $rowName = mysqli_fetch_row($resName);
+            $rowName = $resName instanceof \mysqli_result ? mysqli_fetch_row($resName) : null;
 
             $datosTemp['id'] = $cod;
             $datosTemp['nombre'] = $rowName[0];

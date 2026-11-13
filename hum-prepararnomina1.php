@@ -341,12 +341,12 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='pcesantias[]' value='$datos[24]'/>
 								<tr class='$iter' style='text-transform:uppercase'>
 									<td style='text-align:right;'>$row[0]&nbsp;</td>
-									<td style='text-align:right;'>" . number_format($datos[5], 0) . "&nbsp;</td>
+									<td style='text-align:right;'>" . number_format((float) ($datos[5] ?? 0), 0) . "&nbsp;</td>
 									<td>$datos[6]</td>
 									<td>$datos[1]</td>
 									<td>$datos[21] - $datos[22]</td>
 									<td>$verper</td>
-									<td style='text-align:right;'>$ " . number_format($datos[4], 0) . "&nbsp;</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($datos[4] ?? 0), 0) . "&nbsp;</td>
 									<td style='text-align:right;'><input type='text' name='diast[]' value='" . $_POST['diast'][$x] . "' style='text-align:right; width:100%' class='inpnovisibles' onChange=\"validadias($diasla,'" . $_POST['diast'][$x] . "',$x)\";/></td>
 									<td style='text-align:right;'>$diasinca&nbsp;</td>
 									<td style='text-align:right;'>$diasvaca&nbsp;</td>
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 									<td>$datos[3]</td>
 									<td>$datos[0]</td>
 									<td>$datos[4]</td>
-									<td style='text-align:right;'>$ " . number_format($datos[1], 0) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($datos[1] ?? 0), 0) . "</td>
 									<td></td>
 								</tr>";
 						$aux = $iter;

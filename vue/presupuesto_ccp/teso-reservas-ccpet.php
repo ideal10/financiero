@@ -19,7 +19,7 @@
         $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0 AND vigencia='".$_GET['vig']."'";  
         $res = mysqli_query($linkbd,$sqlr);
         
-        while($row=mysqli_fetch_row($res))
+        while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             array_push($acuerdos, $row);
         }
@@ -27,7 +27,7 @@
 
         $sqlConsecutivo = "SELECT MAX(id) FROM tesoreservas ";
         $resConsecutivo = mysqli_query($linkbd,$sqlConsecutivo);
-        $rowConsecutivo = mysqli_fetch_row($resConsecutivo);
+        $rowConsecutivo = $resConsecutivo instanceof \mysqli_result ? mysqli_fetch_row($resConsecutivo) : null;
 
         $consecutivo = $rowConsecutivo[0] + 1;
 
@@ -83,7 +83,7 @@
 
                 $sqlAdicion = "SELECT cuenta, fuente, codigo_vigenciag, medio_pago, valor FROM ccpet_adiciones WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia AND tipo_cuenta = 'I' ";    
                 $resAdicion = mysqli_query($linkbd, $sqlAdicion);
-                while($rowAdicion = mysqli_fetch_row($resAdicion))//2
+                while($rowAdicion = $resAdicion instanceof \mysqli_result ? mysqli_fetch_row($resAdicion) : null)//2
                 {
                     array_push($codigos, $rowAdicion);
                 }

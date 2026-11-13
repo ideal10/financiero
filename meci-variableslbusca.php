@@ -137,10 +137,10 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE mecivariables SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE mecivariables SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -217,7 +217,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 				}
 				$sqlr = "SELECT * FROM mecivariables WHERE clase='" . $_POST['proceso'] . "'  ORDER BY id ASC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				echo "
 							<table class='inicio' align='center' width='80%'>
@@ -234,7 +234,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 									<td class='titulos' style='width:40%;'>Descripci&oacute;n</td>
 									<td class='titulos' style='width:5%;'>Estado</td>
 								</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($row[3] == 'S') {
 						$coloracti = "#0F0";
 						$_POST['lswitch1'][$row[0]] = 0;

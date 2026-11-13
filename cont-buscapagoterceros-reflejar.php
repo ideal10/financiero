@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 					<td>$row[7]</td>
 					<td>$row[10]</td>
 					<td>$nter</td>
-					<td>" . number_format($row[5], 2) . "</td>
+					<td>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 					<td>$estado</td>";
 				if ($row[9] == 'S')
 					echo "<td style='text-align:center;'>

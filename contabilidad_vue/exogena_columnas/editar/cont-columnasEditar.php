@@ -70,7 +70,7 @@
         }
         public function insertData($id,$nombre){
             $sql = "SELECT * FROM contexogenacolumnas WHERE nombre = '$nombre' AND id != $id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql ="UPDATE contexogenacolumnas SET nombre='$nombre' WHERE id =$id";
                 $request = intval(mysqli_query($this->linkbd,$sql));

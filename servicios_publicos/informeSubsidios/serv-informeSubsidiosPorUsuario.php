@@ -35,7 +35,7 @@
 
         $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resp = mysqli_query($linkbd,$sqlr);
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             array_push($periodosLiquidados, $row);
         }
 
@@ -50,11 +50,11 @@
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
-        $estratos = mysqli_fetch_all($resEstratos, MYSQLI_ASSOC);
+        $estratos = $resEstratos instanceof \mysqli_result ? mysqli_fetch_all($resEstratos, MYSQLI_ASSOC) : null;
         
         $sqlFacturas = "SELECT numero_facturacion AS numFactura, id_cliente AS clienteId FROM srvcortes_detalle WHERE id_corte = $corteLiquidado ORDER BY numero_facturacion ASC";
         $resFacturas = mysqli_query($linkbd, $sqlFacturas);
-        $facturas = mysqli_fetch_all($resFacturas, MYSQLI_ASSOC);
+        $facturas = $resFacturas instanceof \mysqli_result ? mysqli_fetch_all($resFacturas, MYSQLI_ASSOC) : null;
 
         foreach ($facturas as $key => $factura) {
             
@@ -63,23 +63,23 @@
             $acueducto = $alcantarillado = $aseo = 0;
 
             $sqlCliente = "SELECT cod_usuario AS codUsuario, id_estrato AS estratoId FROM srvclientes WHERE id = $factura[clienteId]";
-            $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+            $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $codUsuario = $rowCliente["codUsuario"];
             $estrato = searchEstrato($estratos, $rowCliente["estratoId"]);
 
             $sqlFacturaAc = "SELECT subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs FROM srvfacturas WHERE num_factura = $factura[numFactura] AND id_servicio = 1";
-            $rowFacturaAc = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAc));
+            $rowFacturaAc = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAc)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $acueducto = $rowFacturaAc["subsidio_cf"] + $rowFacturaAc["subsidio_cb"] + $rowFacturaAc["subsidio_cc"] + $rowFacturaAc["subsidio_cs"] - $rowFacturaAc["contribucion_cf"] - $rowFacturaAc["contribucion_cb"] - $rowFacturaAc["contribucion_cc"] - $rowFacturaAc["contribucion_cs"];
 
             $sqlFacturaAlc = "SELECT subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs FROM srvfacturas WHERE num_factura = $factura[numFactura] AND id_servicio = 2";
-            $rowFacturaAlc = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAlc));
+            $rowFacturaAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAlc)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $alcantarillado = $rowFacturaAlc["subsidio_cf"] + $rowFacturaAlc["subsidio_cb"] + $rowFacturaAlc["subsidio_cc"] + $rowFacturaAlc["subsidio_cs"] - $rowFacturaAlc["contribucion_cf"] - $rowFacturaAlc["contribucion_cb"] - $rowFacturaAlc["contribucion_cc"] - $rowFacturaAlc["contribucion_cs"];
 
             $sqlFacturaAseo = "SELECT subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs FROM srvfacturas WHERE num_factura = $factura[numFactura] AND id_servicio = 3";
-            $rowFacturaAseo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAseo));
+            $rowFacturaAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAseo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $aseo = $rowFacturaAseo["subsidio_cf"] + $rowFacturaAseo["subsidio_cb"] + $rowFacturaAseo["subsidio_cc"] + $rowFacturaAseo["subsidio_cs"] - $rowFacturaAseo["contribucion_cf"] - $rowFacturaAseo["contribucion_cb"] - $rowFacturaAseo["contribucion_cc"] - $rowFacturaAseo["contribucion_cs"];
 

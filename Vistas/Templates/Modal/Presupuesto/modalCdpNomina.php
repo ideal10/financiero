@@ -34,6 +34,9 @@
                             </tr>
                         </thead>
                         <tbody>
+                            <tr v-if="arrData.length == 0">
+                                <td colspan="3" class="text-center">No hay CDPs de nómina disponibles</td>
+                            </tr>
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'cdps_nomina')">
                                 <td class="text-center">{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>

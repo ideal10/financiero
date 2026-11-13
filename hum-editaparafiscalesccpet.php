@@ -140,7 +140,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT nombre FROM conceptoscontables WHERE codigo = '$codi' AND modulo = '2' AND tipo = '$tipo'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$nombre = "$codi - $row[0] - $tipo";
 		return ($nombre);
 	}
@@ -208,22 +208,22 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<?php
 		$sqlr = "SELECT MIN(codigo), MAX(codigo) FROM humparafiscalesccpet ORDER BY codigo";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		$sqln = "SELECT codigo FROM humparafiscalesccpet WHERE codigo > '" . $_GET['idr'] . "' ORDER BY codigo ASC LIMIT 1"; //Siguiente
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 		$next = "'$row[0]'";
 		$sqlp = "SELECT codigo FROM humparafiscalesccpet WHERE codigo < '" . $_GET['idr'] . "' ORDER BY codigo DESC LIMIT 1"; //Anterior
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$prev = "'$row[0]'";
 		if (!$_POST['oculto']) {
 			$sqlr = "SELECT * FROM humparafiscalesccpet WHERE codigo = '" . $_GET['idr'] . "' ";
 			$cont = 0;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['codigo'] = $row[1];
 				$_POST['nombre'] = $row[2];
 				$_POST['tipo'] = $row[3];
@@ -246,7 +246,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM humparafiscalesccpet_det WHERE codigo = '" . $_GET['idr'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$cont = 0;
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['idfuncionamiento'][] = $row[2];
 				$_POST['nomfuncionamiento'][] = nomconceto($row[2], 'F');
 				$_POST['idfuncionamientotemp'][] = $row[3];
@@ -301,7 +301,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'F' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['funcionamiento']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['funcionamientonom'] = "$row[0] - $row[2] - $row[1]";
@@ -320,7 +320,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'FT' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['funtemporal']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['funtemporalnom'] = "$row[0] - $row[2] - $row[1]";
@@ -349,7 +349,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IN' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['inversion']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['inversionnom'] = "$row[0] - $row[2] - $row[1]";
@@ -368,7 +368,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IT' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['invtemporal']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['invtemporalnom'] = "$row[0] - $row[2] - $row[1]";
@@ -389,7 +389,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CP' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['gastoscomer']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['gastoscomernom'] = "$row[0] - $row[2] - $row[1]";
@@ -408,7 +408,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CT' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['gastoscomertem']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['gastoscomertemnom'] = "$row[0] - $row[2] - $row[1]";

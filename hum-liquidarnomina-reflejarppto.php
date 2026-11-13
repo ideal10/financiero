@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 						<td>
 							<input type='text' name='rp' id='rp' value='<?php echo $_POST['rp'] ?>'>
 							<input type="hidden" value="<?php echo $_POST['hvalorp'] ?>" name="hvalorp">
-							<input type="text" value="<?php echo number_format($_POST['valorp'], 2) ?>" name="valorp" size="14" readonly>
+							<input type="text" value="<?php echo number_format((float) ($_POST['valorp'] ?? 0), 2) ?>" name="valorp" size="14" readonly>
 						</td>
 						<td class="saludo1">CDP:</td>
 						<td>
@@ -483,7 +483,7 @@ date_default_timezone_set("America/Bogota");
 							$chk = 'checked';
 						}
 
-						echo "<tr  id='fila$row[1]' class='saludo3' $style><td ><input type='checkbox' name='empleados[]' value='" . $_POST['ccemp'][$con] . "'  onClick='marcar(" . $_POST['empleados'][$con] . ",$con);' $chk disabled><input name='vacacion' type='hidden' value='$row[20]'></td><td ><input type='hidden' name='nomemp[]' value='" . $_POST['nomemp'][$con] . "'>" . $_POST['nomemp'][$con] . "</td><td ><input type='hidden' name='ccemp[]' value='" . $_POST['ccemp'][$con] . "'>" . $_POST['ccemp'][$con] . "</td><td ><input type='text' name='centrocosto[]' value='" . $ccosto . "' size='8' readonly><input type='text' name='salbas[]' value='$salario' size='8' readonly> </td><td ><input type='text' size='2' name='diast[]' value='" . $_POST['diast'][$con] . "'  onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur='document.form2.submit()' readonly> </td><td ><input type='text' size='8' name='devengado[]' value='" . ($deven) . "' readonly> </td><td ><input type='text' size='5' name='ealim[]' value='" . ($auxalimtot) . "' readonly>  </td><td ><input type='text' size='5' name='etrans[]' value='" . ($auxtratot) . "' readonly>  </td><td ><input type='text' name='horaextra[]' value='$horaextra' size='8' readonly> </td><td ><input type='text' name='totaldev[]' value='$totdev' size='8' readonly><input type='hidden' name='ibc[]' value='$ibc' size='8' readonly></td><td ><input type='hidden' name='arpemp[]' value='$varp' ><input type='text' name='saludrete[]' value='$rsalud' size='8' readonly><input type='hidden' name='saludemprete[]' value='$rsaludemp' size='8' readonly><input type='hidden' name='totsaludrete[]' value='$valsaludtot' size='8' readonly></td><td ><input type='text' name='pensionrete[]' value='$rpension' size='8' readonly><input type='hidden' name='pensionemprete[]' value='$rpensionemp' size='8' readonly><input type='hidden' name='totpensionrete[]' value='$valpensiontot' size='8' readonly> </td><td ><input type='text' name='fondosols[]' value='$fondosol' size='8' readonly>  </td><td >$row2[2] </td><td ><input type='text' name='otrasretenciones[]' value='$otrasrete' size='8' readonly> </td><td ><input type='text' name='totalrete[]' value='$totalretenciones' size='8' readonly> </td><td ><input type='text' name='netopagof[]' value='" . number_format($totalneto, 0) . "' size='12' readonly><input type='hidden' name='netopago[]' value='$totalneto' > </td></tr>";
+						echo "<tr  id='fila$row[1]' class='saludo3' $style><td ><input type='checkbox' name='empleados[]' value='" . $_POST['ccemp'][$con] . "'  onClick='marcar(" . $_POST['empleados'][$con] . ",$con);' $chk disabled><input name='vacacion' type='hidden' value='$row[20]'></td><td ><input type='hidden' name='nomemp[]' value='" . $_POST['nomemp'][$con] . "'>" . $_POST['nomemp'][$con] . "</td><td ><input type='hidden' name='ccemp[]' value='" . $_POST['ccemp'][$con] . "'>" . $_POST['ccemp'][$con] . "</td><td ><input type='text' name='centrocosto[]' value='" . $ccosto . "' size='8' readonly><input type='text' name='salbas[]' value='$salario' size='8' readonly> </td><td ><input type='text' size='2' name='diast[]' value='" . $_POST['diast'][$con] . "'  onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur='document.form2.submit()' readonly> </td><td ><input type='text' size='8' name='devengado[]' value='" . ($deven) . "' readonly> </td><td ><input type='text' size='5' name='ealim[]' value='" . ($auxalimtot) . "' readonly>  </td><td ><input type='text' size='5' name='etrans[]' value='" . ($auxtratot) . "' readonly>  </td><td ><input type='text' name='horaextra[]' value='$horaextra' size='8' readonly> </td><td ><input type='text' name='totaldev[]' value='$totdev' size='8' readonly><input type='hidden' name='ibc[]' value='$ibc' size='8' readonly></td><td ><input type='hidden' name='arpemp[]' value='$varp' ><input type='text' name='saludrete[]' value='$rsalud' size='8' readonly><input type='hidden' name='saludemprete[]' value='$rsaludemp' size='8' readonly><input type='hidden' name='totsaludrete[]' value='$valsaludtot' size='8' readonly></td><td ><input type='text' name='pensionrete[]' value='$rpension' size='8' readonly><input type='hidden' name='pensionemprete[]' value='$rpensionemp' size='8' readonly><input type='hidden' name='totpensionrete[]' value='$valpensiontot' size='8' readonly> </td><td ><input type='text' name='fondosols[]' value='$fondosol' size='8' readonly>  </td><td >$row2[2] </td><td ><input type='text' name='otrasretenciones[]' value='$otrasrete' size='8' readonly> </td><td ><input type='text' name='totalrete[]' value='$totalretenciones' size='8' readonly> </td><td ><input type='text' name='netopagof[]' value='" . number_format((float) ($totalneto ?? 0), 0) . "' size='12' readonly><input type='hidden' name='netopago[]' value='$totalneto' > </td></tr>";
 						$_POST['totsaludtot'] += $valsaludtot;
 						$_POST['totpenstot'] += $valpensiontot;
 						$_POST['totaldevini'] += $deven;
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 						$iter = $iter2;
 						$iter2 = $aux;
 					}
-					echo "<tr class='saludo3'><td colspan='5'></td><td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format($_POST['totaldevini'], 2) . "</td><td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format($_POST['totalauxalim'], 2) . "</td><td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format($_POST['totalauxtra'], 2) . "</td><td><input type='hidden' name='totalhorex' value='$_POST[totalhorex]'>" . number_format($_POST['totalhorex'], 2) . "</td><td><input type='hidden' name='totaldevtot' value='$_POST[totaldevtot]'>" . number_format($_POST['totaldevtot'], 2) . "</td><td><input type='hidden' name='totalsalud' value='$_POST[totalsalud]'>" . number_format($_POST['totalsalud'], 2) . "</td><td><input type='hidden' name='totalpension' value='$_POST[totalpension]'>" . number_format($_POST['totalpension'], 2) . "</td><td><input type='hidden' name='totalfondosolida' value='$_POST[totalfondosolida]'>" . number_format($_POST['totalfondosolida'], 2) . "</td><td></td><td><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'>" . number_format($_POST['totalotrasreducciones'], 2) . "</td><td><input type='hidden' name='totaldeductot' value='$_POST[totaldeductot]'>" . number_format($_POST['totaldeductot'], 2) . "</td><td><input type='hidden' name='totalnetopago' value='$_POST[totalnetopago]'>" . number_format($_POST['totalnetopago'], 2) . "</td></tr>";
+					echo "<tr class='saludo3'><td colspan='5'></td><td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format((float) ($_POST['totaldevini'] ?? 0), 2) . "</td><td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format((float) ($_POST['totalauxalim'] ?? 0), 2) . "</td><td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format((float) ($_POST['totalauxtra'] ?? 0), 2) . "</td><td><input type='hidden' name='totalhorex' value='$_POST[totalhorex]'>" . number_format((float) ($_POST['totalhorex'] ?? 0), 2) . "</td><td><input type='hidden' name='totaldevtot' value='$_POST[totaldevtot]'>" . number_format((float) ($_POST['totaldevtot'] ?? 0), 2) . "</td><td><input type='hidden' name='totalsalud' value='$_POST[totalsalud]'>" . number_format((float) ($_POST['totalsalud'] ?? 0), 2) . "</td><td><input type='hidden' name='totalpension' value='$_POST[totalpension]'>" . number_format((float) ($_POST['totalpension'] ?? 0), 2) . "</td><td><input type='hidden' name='totalfondosolida' value='$_POST[totalfondosolida]'>" . number_format((float) ($_POST['totalfondosolida'] ?? 0), 2) . "</td><td></td><td><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'>" . number_format((float) ($_POST['totalotrasreducciones'] ?? 0), 2) . "</td><td><input type='hidden' name='totaldeductot' value='$_POST[totaldeductot]'>" . number_format((float) ($_POST['totaldeductot'] ?? 0), 2) . "</td><td><input type='hidden' name='totalnetopago' value='$_POST[totalnetopago]'>" . number_format((float) ($_POST['totalnetopago'] ?? 0), 2) . "</td></tr>";
 					echo "</table>";
 					?></div>
 				<table class="inicio">
@@ -534,15 +534,15 @@ date_default_timezone_set("America/Bogota");
 						$ncaja = buscaparafiscalnom($row2[1]);
 						$pcaja = round($row2[2], 2);
 						$vcaja = $row2[3];
-						echo "<td class='saludo3'><input name='codpara[]' type='hidden' value='$caja'> $caja </td><td class='saludo3'><input name='codnpara[]' type='hidden' value='$ncaja'>  $ncaja </td><td class='saludo3'><input name='porpara[]' type='hidden' value='$pcaja'> $pcaja %</td><td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format($vcaja, 0) . "</td>";
+						echo "<td class='saludo3'><input name='codpara[]' type='hidden' value='$caja'> $caja </td><td class='saludo3'><input name='codnpara[]' type='hidden' value='$ncaja'>  $ncaja </td><td class='saludo3'><input name='porpara[]' type='hidden' value='$pcaja'> $pcaja %</td><td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format((float) ($vcaja ?? 0), 0) . "</td>";
 						$co += 1;
 						if ($co == 3) {
 							echo "</tr>";
 							$co = 0;
 						}
 					}
-					echo "<tr><td>TOTAL SALUD</td><td class='saludo3'>" . number_format($_POST['totsaludtot'], 2) . "</td></tr>";
-					echo "<tr><td>TOTAL PENSION</td><td class='saludo3'>" . number_format($_POST['totpenstot'], 2) . "</td></tr>";
+					echo "<tr><td>TOTAL SALUD</td><td class='saludo3'>" . number_format((float) ($_POST['totsaludtot'] ?? 0), 2) . "</td></tr>";
+					echo "<tr><td>TOTAL PENSION</td><td class='saludo3'>" . number_format((float) ($_POST['totpenstot'] ?? 0), 2) . "</td></tr>";
 					?>
 				</table>
 				<table class="inicio">
@@ -560,14 +560,14 @@ date_default_timezone_set("America/Bogota");
 						$ncta = existecuentain($k);
 						$valrubros = $rp[2];
 						$ncta = existecuentain($k);
-						echo "<tr class='saludo3'><td ><input type='hidden' name='rubrosp[]' value='$k'>$k</td><td><input type='hidden' name='nrubrosp[]' value='" . strtoupper($ncta) . "'>" . strtoupper($ncta) . "</td><td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format($valrubros, 2) . "</td></tr>";
+						echo "<tr class='saludo3'><td ><input type='hidden' name='rubrosp[]' value='$k'>$k</td><td><input type='hidden' name='nrubrosp[]' value='" . strtoupper($ncta) . "'>" . strtoupper($ncta) . "</td><td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format((float) ($valrubros ?? 0), 2) . "</td></tr>";
 						$totalrubro += $valrubros;
 					}
 					?>
 					<tr class='saludo3'>
 						<td></td>
 						<td>Total:</td>
-						<td align='right'><?php echo number_format($totalrubro, 2) ?></td>
+						<td align='right'><?php echo number_format((float) ($totalrubro ?? 0), 2) ?></td>
 					</tr>
 				</table>
 				<?php

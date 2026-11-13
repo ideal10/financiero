@@ -15,7 +15,7 @@
         public function insertCabecera($intCodigo,$strNombre,$intRetencion,$strTipo,$strDestino,$isTerceros,$isIva,$isNomina,$strParticipacion){
             insertAuditoria("teso_auditoria","teso_funciones_id",2,"Crear",$intCodigo);
             $sql = "SELECT * FROM tesoretenciones WHERE nombre = '$strNombre'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql = "INSERT INTO tesoretenciones(codigo,nombre,tipo,estado,retencion,terceros,iva,destino,nomina,participacion)
                 VALUES('$intCodigo','$strNombre','$strTipo','S','$intRetencion','$isTerceros','$isIva','$strDestino','$isNomina', '$strParticipacion')";
@@ -76,7 +76,7 @@
         }
         public function selectConceptos(){
             $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='4' AND (tipo = 'RE' OR tipo='SR' OR tipo ='RI' ) ORDER BY CAST(codigo AS UNSIGNED)";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             return $request;
         }
@@ -90,31 +90,31 @@
                 FROM cuentasingresosccpet t1
                 INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
                 WHERE t1.version = $maxVersion";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectClasificadores(){
             $sql = "SELECT clasificadores,cuenta FROM ccpetprogramarclasificadores";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectServicios(){
             $sql = "SELECT grupo as codigo, titulo as nombre FROM ccpetservicios
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5
                     ORDER BY grupo ASC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectBienes(){
             $sql = "SELECT grupo as codigo, titulo as nombre FROM ccpetbienestransportables
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7
                     ORDER BY grupo ASC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectCuin(){
             $sql = "SELECT nombre,codigo_cuin as codigo FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin) ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectConsecutivo(){
@@ -124,7 +124,7 @@
         }
         public function selectConsecutivos(){
             $sql = "SELECT codigo as id FROM tesoretenciones";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectConsecutivoPresu(){
@@ -135,7 +135,7 @@
         public function selectData(){
             $arrDestino = ['M'=>"Municipal","D"=>"Departamental","N"=>"Nacional",""=>"Otros"];
             $sql = "SELECT id,codigo,nombre,tipo,estado,destino FROM tesoretenciones ORDER BY CAST(codigo AS UNSIGNED) ASC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $codigo = $request[$i]['codigo'];
@@ -144,7 +144,7 @@
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['tipo']= $request[$i]['tipo'] == "S" ? "Simple" :"Compuesto";
                 $request[$i]['destino'] = $arrDestino[$request[$i]['destino']];
-                $request[$i]['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+                $request[$i]['detalle'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             }
             return $request;
         }
@@ -169,7 +169,7 @@
                 FROM tesoretenciones_det  tr
                 INNER JOIN tesoretenciones_det_presu tp ON tr.codigo = tp.codigo AND tp.cod_presu = tr.cod_presu
                 WHERE tr.codigo = '$this->intId'";
-                $arrDet = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+                $arrDet = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $totalDet = count($arrDet);
                 for ($i=0; $i < $totalDet; $i++) {
                     $det = $arrDet[$i];
@@ -214,7 +214,7 @@
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
             WHERE version = '1' ORDER BY codigo_fuente ASC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
             return $request;
         }
     }

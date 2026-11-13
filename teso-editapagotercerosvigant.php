@@ -382,7 +382,7 @@ titlepag();
 						//echo $r[1]."-".$r[2]."-".$r[3]."-".$r[4]."<br>";
 						$_POST['dtdescuentos'][] = $r[2];
 						// $_POST[dndescuentos][]=$r[2].'-'.$r[1];
-						$_POST['dfvalores'][] = number_format($r[3], 2);
+						$_POST['dfvalores'][] = number_format((float) ($r[3] ?? 0), 2);
 						$_POST['dvalores'][] = $r[3];
 						$_POST['dcontable'][] = $r[4];
 						//mddescuentos		 
@@ -707,7 +707,7 @@ titlepag();
 						$_POST['ddescuentos'][] = $_POST['retencion'];
 						$_POST['dndescuentos'][] = $_POST['nretencion'];
 						$_POST['dvalores'][] = $_POST['valor'];
-						$_POST['dfvalores'][] = number_format($_POST['valor'], 2);
+						$_POST['dfvalores'][] = number_format((float) ($_POST['valor'] ?? 0), 2);
 						$_POST['agregadetdes'] = '0';
 					?>
 						<script>
@@ -798,7 +798,7 @@ titlepag();
 								<td>Total:</td>
 								<td class='saludo2'>
 									<input type='hidden' name='totalpago2' value='$totalpagar' >
-									<input type='text' name='totalpago' value='" . number_format($totalpagar, 2) . "' size='20' readonly>
+									<input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' size='20' readonly>
 								</td>
 							</tr>";
 					echo "<tr>

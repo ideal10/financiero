@@ -11,7 +11,7 @@
 		$conexion=conectar_v7();
 		$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base";
 		$resp = mysqli_query($conexion,$sqlr);
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		return $mx; 
 	}
@@ -19,7 +19,7 @@
 	{
 		$sqlr="SELECT MAX(id) FROM ccpproyectospresupuesto";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+		while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$mx=$row[0];}
 		$mx=$mx+1;
 		$out['numid']=$mx;
 	}
@@ -221,7 +221,7 @@
 				$sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo like '$grupo'";
 				$res = mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}
@@ -233,7 +233,7 @@
 				$sql = "SELECT titulo FROM ccpetservicios WHERE grupo like '$grupo'";
 				$res = mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}
@@ -253,12 +253,12 @@
 				else {$idt='';}
 				$sql="SELECT MAX(version) FROM ccpetbienestransportables";
 				$res = mysqli_query($linkbd,$sql);
-				$row=mysqli_fetch_row($res);
+				$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubproductos%' AND version='$maxversion' AND LENGTH(grupo) = '7' $idt";
 				$res = mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}
@@ -279,12 +279,12 @@
 					else {$idt='';}
 					$sql="SELECT MAX(version) FROM ccpetbienestransportables";
 					$res = mysqli_query($linkbd,$sql);
-					$row=mysqli_fetch_row($res);
+					$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
 					$codigos = [];
-					while($row=mysqli_fetch_row($res))
+					while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 					{
 						array_push($codigos, $row);
 					}
@@ -306,12 +306,12 @@
 					else {$idt='';}
 					$sql="SELECT MAX(version) FROM ccpetservicios";
 					$res = mysqli_query($linkbd,$sql);
-					$row=mysqli_fetch_row($res);
+					$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
 					$codigos = [];
-					while($row=mysqli_fetch_row($res))
+					while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 					{
 						array_push($codigos, $row);
 					}
@@ -333,12 +333,12 @@
 					else {$idt='';}
 					$sql="SELECT MAX(version) FROM ccpetbienestransportables";
 					$res = mysqli_query($linkbd,$sql);
-					$row=mysqli_fetch_row($res);
+					$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$maxversion=$row[0];
 					$sql = "SELECT titulo FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version='$maxversion' $idt";
 					$res = mysqli_query($linkbd,$sql);
 					$codigos = [];
-					while($row=mysqli_fetch_row($res))
+					while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 					{
 						array_push($codigos, $row);
 					}
@@ -359,12 +359,12 @@
 				else {$idt='';}
 				$sql="SELECT MAX(version) FROM ccpetbienestransportables";
 				$res = mysqli_query($linkbd,$sql);
-				$row=mysqli_fetch_row($res);
+				$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubclase%' AND version='$maxversion' AND LENGTH(grupo) = '5' $idt";
 				$res = mysqli_query($linkbd,$sql);
 				$subClases = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($subClases, $row);
 				}
@@ -384,12 +384,12 @@
 				else {$idt='';}
 				$sql="SELECT MAX(version) FROM ccpetservicios";
 				$res = mysqli_query($linkbd,$sql);
-				$row=mysqli_fetch_row($res);
+				$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$maxversion=$row[0];
 				$sql = "SELECT grupo, titulo, ciiu,'', cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubclase%' AND version='$maxversion' AND LENGTH(grupo) = '5' $idt";
 				$res = mysqli_query($linkbd,$sql);
 				$subClases = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($subClases, $row);
 				}
@@ -401,12 +401,12 @@
 				{
 					$sql="SELECT MAX(version) FROM ccpetbienestransportables";
 					$res = mysqli_query($linkbd,$sql);
-					$row=mysqli_fetch_row($res);
+					$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$maxversion=$row[0];
 					$sql = "SELECT indicador_producto,cod_producto,producto FROM ccpetproductos WHERE codigo_indicador = '".$_POST['codigo']."' AND version='$maxversion'";
 					$res = mysqli_query($linkbd,$sql);
 					$codigos = [];
-					while($row=mysqli_fetch_row($res))
+					while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 					{
 						array_push($codigos, $row);
 					}
@@ -417,12 +417,12 @@
 			{
 				$sql="SELECT MAX(version) FROM ccpetprogramas";
 				$res = mysqli_query($linkbd,$sql);
-				$row=mysqli_fetch_row($res);
+				$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$maxversion=$row[0];
 				$sqlr = "SELECT nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE codigo = '".$_GET['programa']."' AND version='$maxversion'";
 				$res=mysqli_query($linkbd,$sqlr);
 				$programas = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($programas, $row);
 				}
@@ -432,12 +432,12 @@
 			{
 				$sql = "SELECT MAX(version) FROM ccpetsectores";
 				$res = mysqli_query($linkbd,$sql);
-				$row=mysqli_fetch_row($res);
+				$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$maxversion=$row[0];
 				$sqlr="SELECT nombre FROM ccpetsectores WHERE codigo='".$_GET['sector']."' AND version='$maxversion'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$sectores = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($sectores, $row);
 				}
@@ -448,7 +448,7 @@
 				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$anio = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($anio, $row);
 				}
@@ -466,7 +466,7 @@
 				$sql="SELECT * FROM ccpet_metapdm ORDER BY id";
 				$res=mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}

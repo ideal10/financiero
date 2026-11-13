@@ -209,12 +209,12 @@ date_default_timezone_set("America/Bogota");
     if (!$_POST['oculto']) {
         $sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_POST['cuentatraslado'] = $row[0];
         }
         $sqlr = "SELECT MAX(id_consignacion), MIN(id_consignacion) FROM tesotraslados_cab";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $_POST['maximo'] = $row[0];
         $_POST['minimo'] = $row[1];
         if ($_GET['idr'] == '') {
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
         $_POST['unilocal'] = \App\TenantNetwork::members(['type' => 'internal'])[0]['codigo'] ?? null;
         $sqlr = "SELECT fecha, concepto, origen, estado FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['idcomp'] . "'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $_POST['fecha'] = date('d/m/Y', strtotime($row[0]));
         $_POST['concepto'] = $row[1];
         $_POST['dorigent'] = $row[2];
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
         $linkmulti->set_charset("utf8");
         $sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '" . $_POST['idcomp'] . "'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_POST['dtipotraslado'][] = $row[0];
             $_POST['ddestino'][] = $row[1];
             $rowdest = \App\TenantNetwork::members(['code' => (string) $row[1]])[0] ?? null;
@@ -265,17 +265,17 @@ date_default_timezone_set("America/Bogota");
             $_POST['dccs'][] = $row[3];
             $sqlcc1 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[3]'";
             $rescc1 = mysqli_query($linkmulti, $sqlcc1);
-            $rowcc1 = mysqli_fetch_row($rescc1);
+            $rowcc1 = $rescc1 instanceof \mysqli_result ? mysqli_fetch_row($rescc1) : null;
             $_POST['dccnombre'][] = $rowcc1[0];
             $_POST['dcbs'][] = $row[4];
             $sqlnumcuen1 = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row[4]'";
             $resnumcuen1 = mysqli_query($linkmulti, $sqlnumcuen1);
-            $rownumcuen1 = mysqli_fetch_row($resnumcuen1);
+            $rownumcuen1 = $resnumcuen1 instanceof \mysqli_result ? mysqli_fetch_row($resnumcuen1) : null;
             $_POST['dbancos'][] = $rownumcuen1[0];
             $_POST['dcts'][] = $row[5];
             $sqlcuen1 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[5]'";
             $rescuen1 = mysqli_query($linkmulti, $sqlcuen1);
-            $rowcuen1 = mysqli_fetch_row($rescuen1);
+            $rowcuen1 = $rescuen1 instanceof \mysqli_result ? mysqli_fetch_row($rescuen1) : null;
             $_POST['dnbancos'][] = $rowcuen1[0];
             $_POST['dccs2'][] = $row[6];
             $sqlcc2 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[6]'";
@@ -284,12 +284,12 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $rescc2 = mysqli_query($linkbd, $sqlcc2);
             }
-            $rowcc2 = mysqli_fetch_row($rescc2);
+            $rowcc2 = $rescc2 instanceof \mysqli_result ? mysqli_fetch_row($rescc2) : null;
             $_POST['dccnombre2'][] = $rowcc2[0];
             $_POST['dcbs2'][] = $row[7];
             $sqlnumcuen2 = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row[7]'";
             $resnumcuen2 = mysqli_query($linkmulti, $sqlnumcuen2);
-            $rownumcuen2 = mysqli_fetch_row($resnumcuen2);
+            $rownumcuen2 = $resnumcuen2 instanceof \mysqli_result ? mysqli_fetch_row($resnumcuen2) : null;
             $_POST['dbancos2'][] = $rownumcuen2[0];
             $_POST['dcts2'][] = $row[8];
             $sqlcuen2 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[8]'";
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $rescuen2 = mysqli_query($linkbd, $sqlcuen2);
             }
-            $rowcuen2 = mysqli_fetch_row($rescuen2);
+            $rowcuen2 = $rescuen2 instanceof \mysqli_result ? mysqli_fetch_row($rescuen2) : null;
             $_POST['dnbancos2'][] = $rowcuen2[0];
             $_POST['dvalores'][] = $row[9];
 
@@ -444,10 +444,10 @@ date_default_timezone_set("America/Bogota");
 								<td>$nomdestino</td>
 								<td>" . $_POST['dccs2'][$x] . " - " . $_POST['dccnombre2'][$x] . "</td>
 								<td>" . $_POST['dcbs2'][$x] . " - " . $_POST['dnbancos2'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0) . "&nbsp;</td>
 							</tr>";
                     $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                    $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                    $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                     $aux = $iter;
                     $iter = $iter2;
                     $iter2 = $aux;
@@ -534,7 +534,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $sqlcuentab = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '" . $_POST['dcbs2'][$x] . "'";
                         $rescuentab = mysqli_query($linkbd, $sqlcuentab);
-                        $rowcuentab = mysqli_fetch_row($rescuentab);
+                        $rowcuentab = $rescuentab instanceof \mysqli_result ? mysqli_fetch_row($rescuentab) : null;
                         if ($_POST['entradaosalida'] == "SALIDA") {
                             $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '',$debito1, $credito1, '1', '" . $_POST['vigencia'] . "')";
                         } else {

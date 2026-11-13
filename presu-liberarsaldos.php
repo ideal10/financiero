@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['valoregreso'] = $_POST['valor'];
 				$_POST['valorretencion'] = $_POST['totaldes'];
 				$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
-				$_POST['valorcheque'] = number_format($_POST['valorcheque'], 2);
+				$_POST['valorcheque'] = number_format((float) ($_POST['valorcheque'] ?? 0), 2);
 			} else {
 				$_POST['cdp'] = "";
 				$_POST['detallecdp'] = "";
@@ -464,13 +464,13 @@ date_default_timezone_set("America/Bogota");
 					$gas = $gas;
 					$cuentagas = $cuentagas + $gas;
 					$cuentasgas = $cuentasgas + $sgas;
-					$_POST['cuentacdp'] = number_format($cdp, 2, ".", ",");
-					$_POST['cuentascdp'] = number_format($scdp, 2, ".", ",");
+					$_POST['cuentacdp'] = number_format((float) ($cdp ?? 0), 2, ".", ",");
+					$_POST['cuentascdp'] = number_format((float) ($scdp ?? 0), 2, ".", ",");
 					$_POST['cuentagas2'] = $cuentagas;
 					$_POST['cuentasgas2'] = $cuentasgas;
-					$total = number_format($total, 2, ",", "");
-					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
-					$_POST['cuentasgas'] = number_format($cuentasgas, 2, ".", ",");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
+					$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
+					$_POST['cuentasgas'] = number_format((float) ($cuentasgas ?? 0), 2, ".", ",");
 					$resultado = convertir($_POST['cuentagas2']);
 					$_POST['letras'] = $resultado . " PESOS";
 				}

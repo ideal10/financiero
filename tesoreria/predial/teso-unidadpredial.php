@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT * FROM teso_tipos_unidad";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tiposDeUnidad, $row);
         }
 
@@ -35,7 +35,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT COUNT(*) FROM teso_unidades_predial WHERE vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         if($row[0] > 0){
             $existeVig = true;

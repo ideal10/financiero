@@ -116,7 +116,7 @@ if (!checkPermisoLegacy("w", "inve-buscagrupoinv.php")) {
 		<?php
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almgrupoinv";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			if ($row[0] == 0) {
 				$codigob = 1000;
 			} else {
@@ -151,7 +151,7 @@ if (!checkPermisoLegacy("w", "inve-buscagrupoinv.php")) {
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['concent']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 							} else {

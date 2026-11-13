@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 						<input type='hidden' name='conceptoE[]' value='" . $rowt[6] . "'>
 						<input type='hidden' name='fechaE[]' value='" . $row[2] . "'>
 						<input type='hidden' name='nomContribuyenteE[]' value='" . $row[15], " - ", $ntercero . "'>
-						<input type='hidden' name='valorE[]' value='" . number_format($row[8], 2) . "'>
+						<input type='hidden' name='valorE[]' value='" . number_format((float) ($row[8] ?? 0), 2) . "'>
 						<input type='hidden' name='nliquiE[]' value='" . $row[4] . "'>
 						<input type='hidden' name='tipoE[]' value='" . $tipos[$row[10] - 1] . "'>
 					";
@@ -397,7 +397,7 @@ date_default_timezone_set("America/Bogota");
 						<td>$rowt[6]</td>
 						<td>$row[2]</td>
 						<td>$row[15] $ntercero</td>
-						<td>" . number_format($row[8], 2) . "</td>
+						<td>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 						<td >$row[4]</td>
 						<td>" . $tipos[$row[10] - 1] . "</td>";
 					if ($row[9] == 'S') {

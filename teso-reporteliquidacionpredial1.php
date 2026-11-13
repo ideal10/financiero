@@ -286,7 +286,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			<td class='$iter'>" . $row['medioambiente'] . "</td>
 			<td class='$iter'>" . $row['intmedioambiente'] . "</td>
 			<td class='$iter'>" . $row['descuentos'] . "</td>
-			<td class='$iter'>$ " . number_format($row['totaliquidavig'], 2) . "</td>
+			<td class='$iter'>$ " . number_format((float) ($row['totaliquidavig'] ?? 0), 2) . "</td>
     	</tr>";
 				$con += 1;
 				$aux = $iter;

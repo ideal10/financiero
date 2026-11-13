@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 		while ($row2 = mysql_fetch_row($res2)) {
 			$_POST['tasa'] = $row2[5];
 			$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-			$_POST['predial'] = number_format($_POST['predial'], 2);
+			$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 		}
 		?>
 		<table class="inicio" align="center">
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dimpuesto2'][] = $valoringreso[1];
 								$_POST['dinteres2'][] = $intereses[1];
 								$_POST['ddescuentos'][] = $tdescuentos;
-								$_POST['davaluos'][] = number_format($totalpagar, 2);
+								$_POST['davaluos'][] = number_format((float) ($totalpagar ?? 0), 2);
 								$_POST['dhavaluos'][] = $totalpagar;
 								$_POST['dias'][] = $diasd;
 								$_POST['dselvigencias'][] = $r[0];

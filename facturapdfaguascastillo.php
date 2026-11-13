@@ -47,7 +47,7 @@
 	$numcorte = $_POST['idCorte'];
 	$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final,fecha_corte,version_tarifa,fecha_limite_pago FROM srvcortes WHERE numero_corte = '$numcorte'";
 	$rescorte = mysqli_query($linkbd,$sqlcorte);
-	$rowcorte = mysqli_fetch_row($rescorte);
+	$rowcorte = $rescorte instanceof \mysqli_result ? mysqli_fetch_row($rescorte) : null;
 	
 	$fechaimpresion = date('d/m/Y',strtotime($rowcorte[0]));
 	$fechainicial = date('d/m/Y',strtotime($rowcorte[1]));
@@ -65,60 +65,60 @@
 	$lista_facturas = implode(',', $facturas_limpias);
 
 	$sqlDatosUsuario = "SELECT DISTINCT num_factura, nombre_suscriptor, cod_usuario, id_ruta, cliente, estado FROM srvfacturas WHERE num_factura IN ($lista_facturas)";
-	$rowDatosUsuario = mysqli_fetch_all(mysqli_query($linkbd, $sqlDatosUsuario), MYSQLI_ASSOC);
+	$rowDatosUsuario = ($legacyQueryResult = mysqli_query($linkbd, $sqlDatosUsuario)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosUsuarios = array_column($rowDatosUsuario, null, 'num_factura');
 
 	$todosLosClientes = array_column($rowDatosUsuario, 'cliente');
 	$lista_clientes = implode(',', $todosLosClientes);
 	
 	$sqlclientes = "SELECT id, id_estrato, id_tercero, id_barrio, cod_catastral, estado FROM srvclientes WHERE id IN ($lista_clientes)";
-	$rowClientes = mysqli_fetch_all(mysqli_query($linkbd, $sqlclientes), MYSQLI_ASSOC);
+	$rowClientes = ($legacyQueryResult = mysqli_query($linkbd, $sqlclientes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosClientes = array_column($rowClientes, null, 'id');
 
 	$sqlBarrios = "SELECT id, nombre FROM srvbarrios ORDER BY id";
-	$rowBarrios = mysqli_fetch_all(mysqli_query($linkbd, $sqlBarrios), MYSQLI_ASSOC);
+	$rowBarrios = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosBarrios = array_column($rowBarrios, null, 'id');
 
 	$sqlDirecciones = "SELECT id_cliente, direccion FROM srvdireccion_cliente WHERE id_cliente IN ($lista_clientes)";
-	$rowDirecciones = mysqli_fetch_all(mysqli_query($linkbd, $sqlDirecciones), MYSQLI_ASSOC);
+	$rowDirecciones = ($legacyQueryResult = mysqli_query($linkbd, $sqlDirecciones)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosDirecciones = array_column($rowDirecciones, null, 'id_cliente');
 
 	$sqlEstratos = "SELECT id, descripcion, tipo, sub_contri FROM srvestratos ORDER BY id ASC";
-	$rowEstratos = mysqli_fetch_all(mysqli_query($linkbd, $sqlEstratos), MYSQLI_ASSOC);
+	$rowEstratos = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstratos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosEstratos = array_column($rowEstratos, null, 'id');
 
 	$sqlUsosDeSuelos = "SELECT id, nombre FROM srvtipo_uso ORDER BY id ASC";
-	$rowUsosDeSuelos = mysqli_fetch_all(mysqli_query($linkbd, $sqlUsosDeSuelos), MYSQLI_ASSOC);
+	$rowUsosDeSuelos = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsosDeSuelos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosUsosDeSuelos = array_column($rowUsosDeSuelos, null, 'id');
 
 	$sqlAsignaServicios = "SELECT id_clientes, id_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes IN ($lista_clientes) AND id_servicio = '1'";
-	$rowAsignaServicios = mysqli_fetch_all(mysqli_query($linkbd, $sqlAsignaServicios), MYSQLI_ASSOC);
+	$rowAsignaServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignaServicios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosAsignaServicios = array_column($rowAsignaServicios, null, 'id_clientes');
 
 	$sqlAcuerdosPago = "SELECT num_factura, SUM(acuerdo_pago) AS valor_acuerdo FROM srvfacturas WHERE num_factura IN ($lista_facturas) GROUP BY num_factura";
-	$rowAcuerdosPago = mysqli_fetch_all(mysqli_query($linkbd, $sqlAcuerdosPago), MYSQLI_ASSOC);
+	$rowAcuerdosPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdosPago)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosAcuerdosPago = array_column($rowAcuerdosPago, null, 'num_factura');
 
 	$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago), descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
 
 	$sqlOtrosCobrosAc = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 1";
-	$rowOtrosCobrosAc = mysqli_fetch_all(mysqli_query($linkbd, $sqlOtrosCobrosAc), MYSQLI_ASSOC);
+	$rowOtrosCobrosAc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosOtrosCobrosAc = array_column($rowOtrosCobrosAc, null, 'num_factura');
 
 	$sqlOtrosCobrosAlc = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 2";
-	$rowOtrosCobrosAlc = mysqli_fetch_all(mysqli_query($linkbd, $sqlOtrosCobrosAlc), MYSQLI_ASSOC);
+	$rowOtrosCobrosAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosOtrosCobrosAlc = array_column($rowOtrosCobrosAlc, null, 'num_factura');
 
 	$sqlOtrosCobrosAseo = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 3";
-	$rowOtrosCobrosAseo = mysqli_fetch_all(mysqli_query($linkbd, $sqlOtrosCobrosAseo), MYSQLI_ASSOC);
+	$rowOtrosCobrosAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosOtrosCobrosAseo = array_column($rowOtrosCobrosAseo, null, 'num_factura');
 	
 	$sqlLecturasAntAcu = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente IN ($lista_clientes) AND id_servicio = 1";
-	$rowLecturasAntAcu = mysqli_fetch_all(mysqli_query($linkbd, $sqlLecturasAntAcu), MYSQLI_ASSOC);
+	$rowLecturasAntAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasAntAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosLecturasAntAcu = array_column($rowLecturasAntAcu, null, 'id_cliente');
 
 	$sqlLecturasActAcu = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $numcorte AND id_cliente IN ($lista_clientes) AND id_servicio = 1";
-	$rowLecturasActAcu = mysqli_fetch_all(mysqli_query($linkbd, $sqlLecturasActAcu), MYSQLI_ASSOC);
+	$rowLecturasActAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosLecturasActAcu = array_column($rowLecturasActAcu, null, 'id_cliente');
 
 	/* $sqlLecturasAntAlc = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente IN ($lista_clientes) AND id_servicio = 2";
@@ -126,11 +126,11 @@
 	$datosLecturasAntAlc = array_column($rowLecturasAntAlc, null, 'id_cliente'); */
 
 	$sqlLecturasActAlc = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $numcorte AND id_cliente IN ($lista_clientes) AND id_servicio = 2";
-	$rowLecturasActAlc = mysqli_fetch_all(mysqli_query($linkbd, $sqlLecturasActAlc), MYSQLI_ASSOC);
+	$rowLecturasActAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosLecturasActAlc = array_column($rowLecturasActAlc, null, 'id_cliente');
 
 	$sqlTarifasAcu = "SELECT id_estrato, rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 1 AND version = $rowcorte[4] AND estado = 'S' ORDER BY id_estrato, rango_final ASC";
-	$rowTarifasAcu = mysqli_fetch_all(mysqli_query($linkbd, $sqlTarifasAcu), MYSQLI_ASSOC);
+	$rowTarifasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$tarifasPorEstratoAcu = [];
 	foreach ($rowTarifasAcu as $tarifa) {
 		$estrato = $tarifa['id_estrato'];
@@ -138,7 +138,7 @@
 	}
 
 	$sqlTarifasAlc = "SELECT id_estrato, rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 2 AND version = $rowcorte[4] AND estado = 'S' ORDER BY id_estrato, rango_final ASC";
-	$rowTarifasAlc = mysqli_fetch_all(mysqli_query($linkbd, $sqlTarifasAlc), MYSQLI_ASSOC);
+	$rowTarifasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$tarifasPorEstratoAlc = [];
 	foreach ($rowTarifasAlc as $tarifa) {
 		$estrato = $tarifa['id_estrato'];
@@ -146,15 +146,15 @@
 	}
 
 	$sqlFacturasAcu = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 1";
-	$rowFacturasAcu = mysqli_fetch_all(mysqli_query($linkbd, $sqlFacturasAcu), MYSQLI_ASSOC);
+	$rowFacturasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosFacturasAcu = array_column($rowFacturasAcu, null, 'num_factura');
 
 	$sqlFacturasAlc = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 2";
-	$rowFacturasAlc = mysqli_fetch_all(mysqli_query($linkbd, $sqlFacturasAlc), MYSQLI_ASSOC);
+	$rowFacturasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosFacturasAlc = array_column($rowFacturasAlc, null, 'num_factura');
 
 	$sqlFacturasAseo = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 3";
-	$rowFacturasAseo = mysqli_fetch_all(mysqli_query($linkbd, $sqlFacturasAseo), MYSQLI_ASSOC);
+	$rowFacturasAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 	$datosFacturasAseo = array_column($rowFacturasAseo, null, 'num_factura');
 
 	foreach($facturas as $numfac) {
@@ -225,7 +225,7 @@
 
 				if ($valor_ap > 0) {
 					$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_liquidado) FROM srv_acuerdo_cab WHERE id_cliente = '$idcliente' AND estado_acuerdo = 'Activo'";
-					$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
+					$rowAcuerdoSaldo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoSaldo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					if ($rowAcuerdoSaldo != null) {
 						$saldo_ap = $rowAcuerdoSaldo[0];
@@ -352,7 +352,7 @@
 			if ($datosOtrosCobrosAc[$numfac]["deuda_anterior"] > 0 || $datosOtrosCobrosAlc[$numfac]["deuda_anterior"] > 0 || $datosOtrosCobrosAseo[$numfac]["deuda_anterior"] > 0) {
 				$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idcliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
 				$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
-				while ($rowFacturasVencidas = mysqli_fetch_row($resFacturasVencidas)){
+				while ($rowFacturasVencidas = $resFacturasVencidas instanceof \mysqli_result ? mysqli_fetch_row($resFacturasVencidas) : null){
 	
 					if ($rowFacturasVencidas[0] == 'V') {
 						$FacturasVencidas += 1;
@@ -624,7 +624,7 @@
 			$consumo7 = $consumo6 = $consumo5 = $consumo4 = $consumo3 = $consumo2 = $consumo1 = 0;
 			$sqlconsumo = "SELECT GROUP_CONCAT(consumo ORDER BY corte DESC SEPARATOR '<->') FROM srvlectura WHERE id_servicio = 1 AND id_cliente = $idcliente AND corte <= $numcorte";
 			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
-			$rowconsumo = mysqli_fetch_row($resconsumo);
+			$rowconsumo = $resconsumo instanceof \mysqli_result ? mysqli_fetch_row($resconsumo) : null;
 
 			if ($rowconsumo != null) {
 				$consumott = explode('<->', $rowconsumo[0]);
@@ -659,9 +659,9 @@
 			$observacion = '';
 			$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$idcliente' AND corte = '$numcorte' AND estado = 'S' ";
 			$resobservacion = mysqli_query($linkbd,$sqlobservacion);
-			$rowobservacion = mysqli_fetch_row($resobservacion);
+			$rowobservacion = $resobservacion instanceof \mysqli_result ? mysqli_fetch_row($resobservacion) : null;
 			$sqlNovedadCab = "SELECT descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowobservacion[0]'";
-			$rowNovedadCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlNovedadCab));
+			$rowNovedadCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$observacion = $rowNovedadCab[0];
 
 			$frecuencu_rec = 2;
@@ -811,40 +811,40 @@
 				$pdf->Cell(15,0,'Valor','R',1,'C',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'Cargo Fijo','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cf_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($acu_cf_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cf_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'Consumo Básico','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cb_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cb_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($acu_cb_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cb_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'Consumo Complementario','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cc_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cc_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($acu_cc_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cc_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Consumo Suntuario','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($acu_cs_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($acu_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($acu_cs_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($acu_cs_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Tasa de Uso de Agua','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,$acu_tu_tarifa,'',0,'R',false,0,0,false,'T','C');
@@ -856,7 +856,7 @@
 				$pdf->Cell(15,0,$acu_tu_valor,'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(110,0,'Total Acueducto:','L',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(30,0,number_format($acu_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(30,0,number_format((float) ($acu_total ?? 0),2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
 			//ALCANTARILLADO
 			{
@@ -873,40 +873,40 @@
 				$pdf->Cell(15,0,'Valor','R',1,'C',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Cargo Fijo','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($alc_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cf_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($alc_cf_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cf_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'Consumo Básico','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($alc_cb_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cb_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($alc_cb_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cb_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'Consumo Complementario','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($alc_cc_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cc_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($alc_cc_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cc_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Consumo Suntuario','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($alc_cs_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($alc_cs_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($alc_cs_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($alc_cs_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Tasa Retributiva','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(15,0,"",'',0,'R',false,0,0,false,'T','C');
@@ -918,7 +918,7 @@
 				$pdf->Cell(15,0,"",'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(110,0,'Total Alcantarillado:','L',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(30,0,number_format($alc_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(30,0,number_format((float) ($alc_total ?? 0),2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
 			//ASEO
 			{
@@ -935,29 +935,29 @@
 				$pdf->Cell(15,0,'Valor','R',1,'C',false,0,0,false,'T','C');
 				
 				$pdf->Cell(31,0,'Cargo Fijo','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($ase_cf_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cf_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($ase_cf_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cf_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 
 				$pdf->Cell(31,0,'CVNA','L',0,'L',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_tarifa,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(19,0,number_format($ase_cv_subcont,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_vlrsub,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_vlrcontr,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_precio,2,".",","),'',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_cant,0,".",","),'',0,'C',false,0,0,false,'T','C');
-				$pdf->Cell(15,0,number_format($ase_cv_valor,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_tarifa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(19,0,number_format((float) ($ase_cv_subcont ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_vlrsub ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_vlrcontr ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_precio ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_cant ?? 0),0,".",","),'',0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(15,0,number_format((float) ($ase_cv_valor ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 				
 				$pdf->Cell(110,0,'Total Aseo:','L',0,'R',false,0,0,false,'T','C');
-				$pdf->Cell(30,0,number_format($ase_total,2,".",","),1,1,'R',false,0,0,false,'T','C');
+				$pdf->Cell(30,0,number_format((float) ($ase_total ?? 0),2,".",","),1,1,'R',false,0,0,false,'T','C');
 			}
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(110,0,'TOTAL:','LB',0,'R',false,0,0,false,'T','C');
-			$pdf->Cell(30,0,number_format($total_servicios,2,".",","),1,1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(30,0,number_format((float) ($total_servicios ?? 0),2,".",","),1,1,'R',false,0,0,false,'T','C');
 		}
 		//cuadro 5
 		{
@@ -1101,28 +1101,28 @@
 			$pdf->Cell(33,0,'Frecuencia Recolección:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(10,0,$frecuencu_rec,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'CFT:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_cft,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_cft ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'TRN:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_trn,5,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_trn ?? 0),5,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'TFA:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_tfa,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_tfa ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(24,0,'','',1,'L',false,0,0,false,'T','C');
 			
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(33,0,'Frecuencia Barrido:','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(10,0,$frecuencu_bar,'',0,'C',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'CVNA:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_cvna,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_cvna ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'TRA:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_tra,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_tra ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
 			
 			$pdf->SetX(55+$xx);
 			$pdf->Cell(43,0,'','',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'CVA:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_cva,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_cva ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(13,0,'TFN:','',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(15,0,number_format($val_tfn,2,".",","),'',0,'R',false,0,0,false,'T','C');
+			$pdf->Cell(15,0,number_format((float) ($val_tfn ?? 0),2,".",","),'',0,'R',false,0,0,false,'T','C');
 			$pdf->Cell(52,0,'','',1,'L',false,0,0,false,'T','C');
 			
 			$pdf->SetY(43.3+$yy);
@@ -1139,10 +1139,10 @@
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', '', 7);
 			$pdf->Cell(20,0,'Valor: ','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(46,0,number_format($valor_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(46,0,number_format((float) ($valor_ap ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(20,0,'Saldo: ',0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(46,0,number_format($saldo_ap,2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(46,0,number_format((float) ($saldo_ap ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(66,0,'','RB',1,'C',false,0,0,false,'T','C');
 			
@@ -1155,38 +1155,38 @@
 			$pdf->Cell(26,0,'VALOR','R',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[0],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[0],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[0] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[1],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[1],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[1] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[2],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[2],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[2] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[3],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[3],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[3] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[4],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[4],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[4] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[5],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[5],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[5] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[6],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[6],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[6] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[7],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[7],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[7] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[8],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[8],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[8] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->Cell(40,0,$concepto_otros[9],0,0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($valor_otros[9],2,".",","),'R',1,'R',false,0,0,false,'T','C');
+			$pdf->Cell(26,0,number_format((float) ($valor_otros[9] ?? 0),2,".",","),'R',1,'R',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 7);
 			$pdf->Cell(40,0,'Total Otros','B',0,'l',false,0,0,false,'T','C');
-			$pdf->Cell(26,0,number_format($saldosOtrosPagos,2,".",","),'RB',1,'R',false,0,0,false,'T','R');
+			$pdf->Cell(26,0,number_format((float) ($saldosOtrosPagos ?? 0),2,".",","),'RB',1,'R',false,0,0,false,'T','R');
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'PAGUE HASTA','RL',1,'C',false,0,0,false,'T','C');

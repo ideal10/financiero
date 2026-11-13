@@ -12,7 +12,7 @@
 	$linkbd = conectar_v7();
 	$sql="SELECT cpc.duracionest FROM contraplancompras cpc,contrasoladquisiciones csa WHERE csa.codplan=cpc.codplan AND csa.codsolicitud='".$_POST['codid']."' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row =mysqli_fetch_row($res);
+	$row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$arraytime=explode("/",$row[0]);
 	$dias=$arraytime[0];
 	$meses=$arraytime[1];
@@ -24,7 +24,7 @@
 	$duracion=convertir((int)$dias)."(".$dias.") DIAS O A LA ".mb_convert_encoding("TERMINACIÓN", 'ISO-8859-1')." DE LAS ACTIVIDADES";
 	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codid']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($res);
+	$row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$copi=$_GET['copi'];
 	if($copi!=1)
 	{
@@ -46,11 +46,11 @@
 	
 	$sql="SELECT MAX(cod_meta) FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]'";
 	$res=mysqli_query($linkbd,$sql);
-	$fila = mysqli_fetch_row($res);
+	$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	for($i=0;$i<$fila[0]+1;$i++){
 		$sql1="SELECT valor,nombre_valor FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' AND cod_meta='0' ORDER BY LENGTH(valor),cod_meta ASC ";
 		$res1=mysqli_query($linkbd,$sql1);
-		while($row1 = mysqli_fetch_row($res1)){
+		while($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null){
 			$_POST['tam'][$cont]=strlen($row1[0])+strlen(strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1')))+1;
 			$_POST['datoaux'][$cont]=' '.$row1[0].' '.strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1'));
 			$cont++;
@@ -65,7 +65,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{$nit=$row[0];$rs=$row[1];}
 			//Parte Izquierda
 			$this->Image('imagenes/eng.jpg',18,12,30,20);
@@ -166,13 +166,13 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$linkbd=conectar_v7();
 	$sqlr="SELECT codsolicitante FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codigot']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->SetFillColor(255,255,255);
-	$pdf->Cell(55,4,'  '.number_format($row[0].'    ',0,".",","),0,0,'L',TRUE);
+	$pdf->Cell(55,4,'  '.number_format((float) ($row[0] . '    '),0,".",","),0,0,'L',TRUE);
 	$nresul=buscatercerod($row[0]);
 	$sqlr2="SELECT nombre1, nombre2, apellido1,apellido2 FROM terceros WHERE cedulanit='".$row[0]."'";
 	$res2=mysqli_query($linkbd,$sqlr2);
-	$row2=mysqli_fetch_row($res2);
+	$row2=$res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 	$pdf->Cell(74,4,$row2[0].' '.$row2[1].' '.$row2[2].' '.$row2[3],0,0,'L');
 	$pdf->Cell(65,4,$nresul[1],0,0,'L');
 	$nombre=$row2[0].' '.$row2[1].' '.$row2[2].' '.$row2[3];
@@ -213,14 +213,14 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT planproyectos.nombre FROM contrasolicitudproyecto,planproyectos WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]' AND contrasolicitudproyecto.codproyecto=planproyectos.codigo ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila=mysqli_fetch_row($res);
+	$fila=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->MultiCell(147,6.5,' '.strtoupper(mb_convert_encoding($fila[0], 'UTF-8', 'ISO-8859-1')),'T',1,'L');
 	$pdf->RoundedRect(10, 66.5 ,197 , 26, 0,'1111','');
 	$pdf->line(60,72,60,92.2);
 	$posy=$pdf->GetY();
 	$sql="SELECT MAX(cod_meta) FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila = mysqli_fetch_row($res);
+	$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$numax=$fila[0]+1;
 	$pdf->SetFont('times','B',9);
 	for($x=0;$x<$numax; $x++){
@@ -228,7 +228,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		$resn=mysqli_query($linkbd,$sqln);
 		$n=0; $j=0;
 		$cont=0;
-		while($wres=mysqli_fetch_array($resn))
+		while($wres=$resn instanceof \mysqli_result ? mysqli_fetch_array($resn) : null)
 			{
 				 if (strcmp($wres[0],'INDICADORES')!=0)
 					{
@@ -267,12 +267,12 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT MAX(cod_meta) FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]'";
 	$res=mysqli_query($linkbd,$sql);
-	$fila = mysqli_fetch_row($res);
+	$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->SetFont('times','',9);
 	for($i=0;$i<$fila[0]+1;$i++){
 		$sql1="SELECT valor,nombre_valor FROM contrasolicitudproyecto_det WHERE codigosol='$_POST[codigot]' AND cod_meta='0' ORDER BY LENGTH(valor),cod_meta ASC ";
 		$res1=mysqli_query($linkbd,$sql1);
-		while($row1 = mysqli_fetch_row($res1)){
+		while($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null){
 			$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(mb_convert_encoding($_POST['datoaux'][$cont], 'ISO-8859-1')));
 			$tam=strlen($row1[0])+strlen(strtoupper(mb_convert_encoding($row1[1], 'ISO-8859-1')))+1;
 			$pdf->Cell(50.1);

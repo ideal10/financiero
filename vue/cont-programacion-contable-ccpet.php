@@ -33,11 +33,11 @@ if($action == 'show'){
     $valorPorCuenta = [];
     $valorPorCuentaNom = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_cuenta = "SELECT concepto_cont, concepto_nom FROM ccpetcuentas_concepto_contable WHERE estado='S' AND cuenta_p LIKE '%$row[0]%'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-        $row_cuenta = mysqli_fetch_row($res_cuenta);
+        $row_cuenta = $res_cuenta instanceof \mysqli_result ? mysqli_fetch_row($res_cuenta) : null;
         $valorPorCuenta[$row[0]] = $row_cuenta[0];
         $valorPorCuentaNom[$row[0]] = $row_cuenta[1];
 
@@ -139,7 +139,7 @@ if($action == 'buscarClasificadores'){
     $codigosDet = [];
 
 
-    while ($row1 = mysqli_fetch_row($res1)) 
+    while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) 
     {
         array_push($codigosDet, $row1);
     }
@@ -239,7 +239,7 @@ if($action == 'buscarClasificadoresNom'){
     $codigosDet = [];
 
 
-    while ($row1 = mysqli_fetch_row($res1)) 
+    while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) 
     {
         array_push($codigosDet, $row1);
     }
@@ -322,7 +322,7 @@ if($action=='searchFuente'){
     $res=mysqli_query($linkbd,$sql);//echo $sql;
     $codigosDet = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         //echo $row;
         array_push($codigosDet, $row);
@@ -468,12 +468,12 @@ if($action=='guardarTotal')
                     $sqlr = "SELECT concepto_cont FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo='".$tipoCuentaPresupuestal."' AND estado='S'";
                     $res = mysqli_query($linkbd, $sqlr);
 
-                    $conceptoContableRow = mysqli_fetch_row($res);
+                    $conceptoContableRow = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
                     $sqlr = "SELECT codigo FROM conceptoscontables WHERE codigo = '".$conceptoContable[$i][1]."' AND tipo = '".$tipoCuentaPresupuestal."'";
                     $res = mysqli_query($linkbd, $sqlr);
 
-                    $codigoRow = mysqli_fetch_row($res);
+                    $codigoRow = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
                     if($codigoRow[0] != null || $codigoRow[0] != "" || is_array($codigoRow) || $conceptoContable[$i][1] == null || $conceptoContable[$i][1] == "")
                     {

@@ -24,7 +24,7 @@
         
         $queryClientes = "SELECT id, id_tercero, cod_usuario, id_estrato FROM srvclientes WHERE estado = 'S'";
         $respClientes = mysqli_query($linkbd, $queryClientes);
-        while ($rowClientes = mysqli_fetch_row($respClientes))
+        while ($rowClientes = $respClientes instanceof \mysqli_result ? mysqli_fetch_row($respClientes) : null)
         {
             $datos = [];
 

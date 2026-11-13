@@ -327,7 +327,7 @@
             $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',9);
             $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-            $pdf->MultiCell(160,5,"$".number_format($arrSolicitud["total_vigencia_futura"],2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(160,5,"$".number_format((float) ($arrSolicitud["total_vigencia_futura"] ?? 0),2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
             $pdf->ln();
 
@@ -352,7 +352,7 @@
                 $pdf->MultiCell(38,$h,$det["sector"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(38,$h,"$".number_format((float) ($det["valor"] ?? 0),2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $getY = $pdf->getY();
                 if ($getY > 230) {

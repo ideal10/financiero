@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM almarticulos WHERE almarticulos.estado='S' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM almarticulos WHERE almarticulos.estado='S' $crit1 $crit2 ORDER BY length(almarticulos.grupoinven),almarticulos.grupoinven ASC, length(almarticulos.codigo),almarticulos.codigo ASC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -146,12 +146,12 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2'>Codigo UNSPSC</td>
 							<td class='titulos2' colspan='2' style='width:25%'>Grupo Inventario</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlr1 = "SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$codUNSPSC = "$row[2] - $row1[0]";
 				$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$grupinv = "$row2[0]";
 
 				echo "

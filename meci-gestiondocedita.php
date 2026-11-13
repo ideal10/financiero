@@ -214,18 +214,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.codigospid='" . $_GET['idproceso'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlr2 = "SELECT nombre FROM calprocesos WHERE id='" . $row[1] . "'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$_POST['procesos'] = $row2[0];
 				$sqlr2 = "SELECT nombre FROM caldocumentos WHERE id='" . $row[2] . "'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$_POST['tdocumento'] = $row2[0];
 				$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='" . $row[3] . "'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$_POST['politicas'] = $row2[0];
 				$_POST['codigospid'] = $_GET['idproceso'];
 				$_POST['titulofmt'] = $row[6];

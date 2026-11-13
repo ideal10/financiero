@@ -304,7 +304,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 					<td>$row5[1]</td>
 					<td>$row[3]</td>
 					<td>$row[17]</td>
-					<td>$ " . number_format($row1[0], 2) . "</td>
+					<td>$ " . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 					<td align='center'><img src='$p2luzcem1' width='16' height='16'><img src='$p2luzcem2' width='16' height='16'><img src='$p2luzcem3' width='16' height='16'></td>
 					<td><a href='teso-reportecitacionver.php?cod=$row5[1]&resolucion=$row[16]&codcatas=$row[3]'><center><img src='imagenes/buscarep.png'></center></a></td>
 				</tr>";

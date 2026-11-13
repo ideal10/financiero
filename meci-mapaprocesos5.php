@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 	$tprocesos[] = [];
 	$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' ORDER BY valor_final";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 		$tprocesos[$row[1]][0] = $row[0]; //Código desconocido por ahora
 		$tprocesos[$row[1]][1] = $row[1]; //Código proceso
 		$tprocesos[$row[1]][2] = $row[2]; //Nombre proceso
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '5'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo "
 								<legend class='titulo_2mp'>$row[0] </legend>";
 					}
@@ -199,10 +199,10 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '1'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$total = mysqli_num_rows($resp);
+					$total = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					if ($total > 5) {
 						$conta1 = 0;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$conta1++;
 							if ($conta1 == 1) {
 								echo "<div class='ventana_cen2'>";
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					} else {
 						echo "<div class='ventana_cen2'>";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<legend class='titulo_4mp' style='background-color:" . $_POST['colorprocesos1'] . "!important;'>$row[0]</legend>";
 						}
@@ -234,10 +234,10 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '2'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$total = mysqli_num_rows($resp);
+					$total = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					if ($total > 5) {
 						$conta1 = 0;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$conta1++;
 							if ($conta1 == 1) {
 								echo "<div class='ventana_cen2'>";
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					} else {
 						echo "<div class='ventana_cen2'>";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<legend class='titulo_4mp' style='background-color:" . $_POST['colorprocesos1'] . "!important;'>$row[0]</legend>";
 						}
@@ -269,10 +269,10 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '3'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$total = mysqli_num_rows($resp);
+					$total = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					if ($total > 5) {
 						$conta1 = 0;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$conta1++;
 							if ($conta1 == 1) {
 								echo "<div class='ventana_cen2'>";
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					} else {
 						echo "<div class='ventana_cen2'>";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<legend class='titulo_4mp' style='background-color:" . $_POST['colorprocesos1'] . "!important;'>$row[0]</legend>";
 						}
@@ -304,10 +304,10 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '4'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$total = mysqli_num_rows($resp);
+					$total = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					if ($total > 5) {
 						$conta1 = 0;
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$conta1++;
 							if ($conta1 == 1) {
 								echo "<div class='ventana_cen2'>";
@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					} else {
 						echo "<div class='ventana_cen2'>";
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<legend class='titulo_4mp' style='background-color:" . $_POST['colorprocesos1'] . "!important;'>$row[0]</legend>";
 						}
@@ -338,7 +338,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT nombre FROM calprocesos WHERE estado = 'S' AND clasificacion = '6'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo "
 								<legend class='titulo_2mp'>$row[0] </legend>";
 					}

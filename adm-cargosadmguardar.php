@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planaccargos WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['nombrepadre']) {
 								echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";
 							} else {
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacareas WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['nomdependencia']) {
 								echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";
 							} else {
@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT * FROM humnivelsalarial WHERE estado='S' ORDER BY nombre ASC";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						if ($row[0] == $_POST['tipocargo']) {
 							echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";
 						} else {

@@ -252,7 +252,7 @@ date_default_timezone_set("America/Bogota");
                             <td>$row[4]</td>
                             <td>$nomfun</td>
                             <td>$row[3]</td>
-                            <td style='text-align:right;'>$ " . number_format($row[5], 2, ",", ".") . "</td>
+                            <td style='text-align:right;'>$ " . number_format((float) ($row[5] ?? 0), 2, ",", ".") . "</td>
                         </tr>";
 				$aux = $co;
 				$co = $co2;

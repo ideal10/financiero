@@ -24,7 +24,7 @@
         $res = mysqli_query($linkbd, $sql);
         $clasificadores = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($clasificadores, $row);
         }
 
@@ -38,7 +38,7 @@
         $res = mysqli_query($linkbd, $sql);
         $clasificadores = [];
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($clasificadores, $row);
         }
     
@@ -52,7 +52,7 @@
         $res = mysqli_query($linkbd, $sqlr);
         $clasificadores_det = [];
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($clasificadores_det, $row);
         }
     
@@ -66,7 +66,7 @@
         $res = mysqli_query($linkbd, $sqlr);
         $clasificadores_det = [];
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $rubros = [];
             $rubrosParts = explode("-", $row[0]);
             array_push($clasificadores_det, $rubrosParts);

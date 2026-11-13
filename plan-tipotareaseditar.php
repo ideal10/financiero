@@ -269,8 +269,8 @@ $filtro = $_GET['filtro'];
 			$_POST['minimo'] = 1;
 			$sqlr = "SELECT codigo FROM plantiporadicacion WHERE radotar='TA' ORDER BY codigo";
 			$res = mysqli_query($linkbd, $sqlr);
-			$_POST['maximo'] = mysqli_num_rows($res);
-			while ($row = mysqli_fetch_row($res)) {
+			$_POST['maximo'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				echo "<input type='hidden' name='valorid[]' value='$row[0]'/>";
 				$conv++;
 				if ($_GET['idtradica'] == $row[0]) {
@@ -281,7 +281,7 @@ $filtro = $_GET['filtro'];
 		if (@$_POST['oculto'] == "") {
 			$sqlr = "SELECT * FROM plantiporadicacion WHERE codigo='" . $_POST['codrec'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['granombre'] = $row[1];
 			$_POST['gradescr'] = $row[2];
 			$_POST['gratiempo'] = $row[3];

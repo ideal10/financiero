@@ -316,7 +316,7 @@ $vigfin = $_GET['vigfin'];
 				$vsal = generaSaldo($_POST['cuenta'], $vigenciai, $vigusu);
 				//echo '------------->'.$vsal.'<br>';
 				$_POST['saldo'] = $vsal;
-				$_POST['calculado'] = "$" . number_format(generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
+				$_POST['calculado'] = "$" . number_format((float) generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
 				$ind = substr($_POST['cuenta'], 0, 1);
 				//$reg=substr($_POST[cuenta],0,1);					  	
 				$criterio = "and (pptocuentas.vigencia=" . $vigusu . " or  pptocuentas.vigenciaf=$vigusu) ";
@@ -422,7 +422,7 @@ $vigfin = $_GET['vigfin'];
 			$rowk = mysql_fetch_array($resk);
 			$_POST['vmetas'][$c] = $rowk[0];
 			echo "<td>
-					<input type='text' name='vmetas[]' value='" . number_format($_POST['vmetas'][$c], 2) . "' min=0  style='text-align:center;' readonly>
+					<input type='text' name='vmetas[]' value='" . number_format((float) ($_POST['vmetas'][$c] ?? 0), 2) . "' min=0  style='text-align:center;' readonly>
 				</td>";
 			$c += 1;
 		}
@@ -561,7 +561,7 @@ $vigfin = $_GET['vigfin'];
 							<td>" . $_POST['vigenciafun'][$x] . "</td>
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, '.', ',') . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, '.', ',') . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 								$aux = $co;
@@ -574,8 +574,8 @@ $vigfin = $_GET['vigfin'];
 								$gas = $gas;
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
-								$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
+								$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 								$resultado = convertir($_POST['cuentagas2']);
 								$_POST['letras'] = $resultado . " Pesos";
 							}
@@ -730,7 +730,7 @@ $vigfin = $_GET['vigfin'];
 							<td>" . $_POST['vigenciafun'][$x] . "</td>
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, '.', ',') . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, '.', ',') . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 								$aux = $co;
@@ -743,8 +743,8 @@ $vigfin = $_GET['vigfin'];
 								$gas = $gas;
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
-								$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
+								$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 								$resultado = convertir($_POST['cuentagas2']);
 								$_POST['letras'] = $resultado . " Pesos";
 							}
@@ -898,7 +898,7 @@ $vigfin = $_GET['vigfin'];
 							<td>" . $_POST['vigenciafun'][$x] . "</td>
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, '.', ',') . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, '.', ',') . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 								$aux = $co;
@@ -911,8 +911,8 @@ $vigfin = $_GET['vigfin'];
 								$gas = $gas;
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
-								$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
+								$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 								$resultado = convertir($_POST['cuentagas2']);
 								$_POST['letras'] = $resultado . " Pesos";
 							}
@@ -1065,7 +1065,7 @@ $vigfin = $_GET['vigfin'];
 							<td>" . $_POST['vigenciafun'][$x] . "</td>
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, '.', ',') . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, '.', ',') . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 								$aux = $co;
@@ -1078,8 +1078,8 @@ $vigfin = $_GET['vigfin'];
 								$gas = $gas;
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
-								$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
+								$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 								$resultado = convertir($_POST['cuentagas2']);
 								$_POST['letras'] = $resultado . " Pesos";
 							}

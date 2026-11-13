@@ -103,7 +103,7 @@
             INNER JOIN tesoliquidapredial_det td
             ON t.idpredial = td.idpredial
             WHERE t.codigocatastral = '$cedula'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {

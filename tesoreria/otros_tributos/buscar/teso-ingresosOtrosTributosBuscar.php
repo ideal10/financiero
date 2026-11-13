@@ -49,7 +49,7 @@
                     AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
                 ORDER BY CAST(i.codigo AS INT) ASC LIMIT $startRows, $perPage";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalCount = count($request);
             $opcionTercero = [
                 '' => 'OTROS',
@@ -90,7 +90,7 @@
         }
         public function validCuenta($cuenta){
             $sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $estado = 1;
             if(empty($request)) $estado = 2;
             return $estado;

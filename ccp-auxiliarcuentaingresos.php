@@ -347,9 +347,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' /> $row[1]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[1]-01-01' /> $row[1]-01-01</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Apropiacion Inicial' /> -</td>";
-				echo "<td id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format($row[0], 2, ',', '.') . "</td>";
+				echo "<td id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' /> $" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' />$" . number_format($row[0], 2, ',', '.') . "</td>";
+				echo "<td id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' />$" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 				$presuDefinitivo += $row[0];
 			}
 			echo "</tr>";
@@ -367,9 +367,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
 					echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 					echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Adicion' />-</td>";
-					echo "<td id='5' style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td id='5' style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td id='6' style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' /> $" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td id='7' style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' /> $" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td id='7' style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' /> $" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "</tr>";
 					$presuDefinitivo += $row[0];
 					$totentAdicion += $row[0];
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td></td><td colspan='3'><center><b>Subtotal Adiciones</b></center></td><td style='text-align:right'>$" . number_format($totentAdicion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalAdicion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentAdicion - $totsalAdicion, 2, ',', '.') . "</td>";
+			echo "<td></td><td colspan='3'><center><b>Subtotal Adiciones</b></center></td><td style='text-align:right'>$" . number_format((float) ($totentAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentAdicion - $totsalAdicion, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 			$queryAdiciones = "SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$_POST[cuenta]' AND pad.vigencia=$_POST[valor] AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND pad.tipomovimiento='S' AND   pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
@@ -394,9 +394,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
 					echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 					echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Adicion' />-</td>";
-					echo "<td id='5' style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td id='5' style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[0]' /> $" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td id='6' style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' /> $" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td id='7' style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' /> $" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td id='7' style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[0]' /> $" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "</tr>";
 					$presuDefinitivo += $row[0];
 					$totentAdicion += $row[0];
@@ -404,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td></td><td colspan='3'><center><b>Subtotal Disponibilidad Inicial</b></center></td><td style='text-align:right'>$" . number_format($totentAdicion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalAdicion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentAdicion - $totsalAdicion, 2, ',', '.') . "</td>";
+			echo "<td></td><td colspan='3'><center><b>Subtotal Disponibilidad Inicial</b></center></td><td style='text-align:right'>$" . number_format((float) ($totentAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentAdicion - $totsalAdicion, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 
@@ -424,7 +424,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 					echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Reduccion' />-</td>";
 					echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='$row[0]' />$" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='$row[0]' />$" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='" . (-1 * $row[0]) . "' /> $" . number_format(-1 * $row[0], 2, ',', '.') . "</td>";
 					echo "</tr>";
 					$presuDefinitivo -= $row[0];
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td></td><td colspan='3'><center><b>Subtotal Reducciones</b></center></td><td style='text-align:right'>$" . number_format($totentReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentReduccion - $totsalReduccion, 2, ',', '.') . "</td>";
+			echo "<td></td><td colspan='3'><center><b>Subtotal Reducciones</b></center></td><td style='text-align:right'>$" . number_format((float) ($totentReduccion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalReduccion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentReduccion - $totsalReduccion, 2, ',', '.') . "</td>";
 			echo "</tr>";
 			$queryTraslados = "SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$_POST[cuenta]' AND pt.vigencia=$_POST[valor] AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo";
 			$presuSalida = 0.0;
@@ -455,8 +455,8 @@ date_default_timezone_set("America/Bogota");
 						$entrada = 0.0;
 						$salida = $row[2];
 						$saldo = 0 - $row[2];
-						echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='0' />$" . number_format('0', 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='$row[2]' /> $" . number_format($row[2], 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='0' />$" . number_format((float) '0', 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='$row[2]' /> $" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
 						echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='-$row[2]' /> $" . number_format(0 - $row[2], 2, ',', '.') . "</td>";
 						$totsalTraslado += $row[2];
 					} else {
@@ -464,9 +464,9 @@ date_default_timezone_set("America/Bogota");
 						$entrada = $row[2];
 						$salida = 0.0;
 						$saldo = $row[2];
-						echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[2]' /> $" . number_format($row[2], 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format('0', 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[2]' />$" . number_format($row[2], 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[2]' /> $" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format((float) '0', 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[2]' />$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
 						$totentTraslado += $row[2];
 					}
 
@@ -474,11 +474,11 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td></td><td colspan='3'><center><b>Subtotal Traslados</b></center></td><td style='text-align:right'>$" . number_format($totentTraslado, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalTraslado, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentTraslado - $totsalTraslado, 2, ',', '.') . "</td>";
+			echo "<td></td><td colspan='3'><center><b>Subtotal Traslados</b></center></td><td style='text-align:right'>$" . number_format((float) ($totentTraslado ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalTraslado ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totentTraslado - $totsalTraslado, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 			echo "<tr class='saludo1'>";
-			echo "<td ></td><td colspan='3'><center><b><input type='hidden' name='tiporec[]' id='tiporec[]' value='PRESUPUESTO DEFINITIVO' /><input type='hidden' name='nrec[]' id='nrec[]' value='**' />PRESUPUESTO DEFINITIVO</b></center></td><td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$presuDefinitivo' />$" . number_format($presuDefinitivo, 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='$presuDefinitivoSalida' /> $" . number_format($presuDefinitivoSalida, 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='" . ($presuDefinitivo - $presuDefinitivoSalida) . "' />$" . number_format($presuDefinitivo - $presuDefinitivoSalida, 2, ',', '.') . "</td>";
+			echo "<td ></td><td colspan='3'><center><b><input type='hidden' name='tiporec[]' id='tiporec[]' value='PRESUPUESTO DEFINITIVO' /><input type='hidden' name='nrec[]' id='nrec[]' value='**' />PRESUPUESTO DEFINITIVO</b></center></td><td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$presuDefinitivo' />$" . number_format((float) ($presuDefinitivo ?? 0), 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='$presuDefinitivoSalida' /> $" . number_format((float) ($presuDefinitivoSalida ?? 0), 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='" . ($presuDefinitivo - $presuDefinitivoSalida) . "' />$" . number_format($presuDefinitivo - $presuDefinitivoSalida, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 			$queryreccaja = "SELECT trc.id_recibos,trc.id_recaudo,trc.vigencia,trc.fecha,SUM(prc.valor),trc.tipo FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY trc.id_recibos";
@@ -502,9 +502,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' /> $row[3]</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='$tipo' />$row[1] - $tipo</td>";
-				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='" . $row[4] . "' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='" . $row[4] . "' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' /> $" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -518,9 +518,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Sin recibo de caja' />$row[1] - SIN RECIBO DE CAJA</td>";
-				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -535,9 +535,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='regalias' />$row[1] - INGRESO DE REGALIAS</td>";
-				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -552,9 +552,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Sin recibo de caja sp' />$row[1] - SIN RECIBO DE CAJA SP</td>";
-				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='5'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right' id='6'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right' id='7'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -570,9 +570,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Ingreso SSF' />$row[1]</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -586,9 +586,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Nota Bancaria' />$row[1]</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -603,9 +603,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[3]' />$row[3]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='$row[1]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Recaudo transferencia' />$row[1]</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format($row[4], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[4]' />$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[4];
 			}
@@ -619,9 +619,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='tliq[]' id='tliq[]' value='Recaudo transferencia SGR' />$row[0] - RECAUDO TRANSFERENCIA SGR</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
@@ -636,9 +636,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Superavit' />-</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
@@ -652,9 +652,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Reserva' />-</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
@@ -667,9 +667,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Reserva' />-</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
@@ -682,9 +682,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='$row[0]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Egreso' />$row[0] - EGRESO</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
@@ -697,14 +697,14 @@ date_default_timezone_set("America/Bogota");
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
 				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
 				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='$row[0]' /><input type='hidden' name='tliq[]' id='tliq[]' value='Orden' />$row[0] - ORDEN</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format($row[3], 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$sumaTotal += $row[3];
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td></td><td colspan='3'><center><b><input type='hidden' name='tiporec[]' id='tiporec[]' value='RECAUDO TOTAL' /><input type='hidden' name='nrec[]' id='nrec[]' value='**' />Total</b></center></td><td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$sumaTotal' />$" . number_format($sumaTotal, 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0.0, 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$sumaTotal' />$" . number_format($sumaTotal, 2, ',', '.') . "</td>";
+			echo "<td></td><td colspan='3'><center><b><input type='hidden' name='tiporec[]' id='tiporec[]' value='RECAUDO TOTAL' /><input type='hidden' name='nrec[]' id='nrec[]' value='**' />Total</b></center></td><td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$sumaTotal' />$" . number_format((float) ($sumaTotal ?? 0), 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$" . number_format(0.0, 2, ',', '.') . "</td><td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$sumaTotal' />$" . number_format((float) ($sumaTotal ?? 0), 2, ',', '.') . "</td>";
 			echo "</tr>";
 			echo "</tbody></table></div>";
 		}

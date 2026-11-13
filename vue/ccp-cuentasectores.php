@@ -24,7 +24,7 @@ WHERE ccpet_cuentasectores.id_sector IS NULL";
     $res=mysqli_query($linkbd,$sql);
     $sectores = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($sectores, $row);
     }
@@ -37,7 +37,7 @@ if(isset($_GET['mostrar_cuentas'])){
     $res=mysqli_query($linkbd,$sql);
     $cuentas = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($cuentas, $row);
     }
@@ -52,7 +52,7 @@ if(isset($_GET['mostrar_cuentasectores'])){
     $res=mysqli_query($linkbd,$sql);
     $cuenta_sectores = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($cuenta_sectores, $row);
     }
@@ -71,7 +71,7 @@ if($action == 'validar_cuentasector'){
     //     array_push($validar, $row);
     // }
 
-	$out['validar'] = $row=mysqli_fetch_row($res);
+	$out['validar'] = $row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 }
 
 if($action == 'insert'){
@@ -97,7 +97,7 @@ if($action=='search'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }

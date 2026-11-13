@@ -185,8 +185,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td><input type='hidden' name='ccs[]' value='$row2[4]'>$row2[4]</td>
 			<td><input type='hidden' name='terceros[]' value='$row2[3]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
 			<td><input type='hidden' name='detalles[]' value='$row2[5]'>$row2[5]</td>
-			<td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row2[7]'>" . number_format($row2[7], 2) . "</td>
-			<td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row2[8]'>" . number_format($row2[8], 2) . "</td></tr>";
+			<td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row2[7]'>" . number_format((float) ($row2[7] ?? 0), 2) . "</td>
+			<td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row2[8]'>" . number_format((float) ($row2[8] ?? 0), 2) . "</td></tr>";
 						$sumad += $row2[7];
 						$sumac += $row2[8];
 						$saldant = $ns;
@@ -197,7 +197,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				}
 				$ns = $compinicial + $sumad - $sumac;
 				fclose($Descriptor1);
-				echo "<tr style='text-align:right;'><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td></tr>";
+				echo "<tr style='text-align:right;'><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr>";
 			}
 			?>
 		</div>

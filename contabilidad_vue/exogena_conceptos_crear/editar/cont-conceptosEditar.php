@@ -71,12 +71,12 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos WHERE estado = 'S' ORDER BY formato";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $arrData;
         }
         public function insertData($id,$formato,$codigo,$nombre){
             $sql = "SELECT * FROM contexogenaconceptos WHERE formato = '$formato' AND codigo = '$codigo' AND id!=$id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql ="UPDATE contexogenaconceptos SET formato='$formato',codigo='$codigo',nombre='$nombre'
                 WHERE id = $id";

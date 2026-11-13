@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 											$_POST['vigencia'] = $row[4];
 											$_POST['valorac'] = $row[$tv];
 											$_POST['valorac2'] = $row[$tv];
-											$_POST['valorac'] = number_format($_POST['valorac'], 2, '.', ',');
+											$_POST['valorac'] = number_format((float) ($_POST['valorac'] ?? 0), 2, '.', ',');
 											//******subrutina para cargar el detalle del acuerdo de adiciones
 											if ($_POST['chacuerdo'] == '2') {
 												$sqlr2 = "select *from pptotraslados where id_acuerdo='$i' and vigencia='$vigusu' order by id_traslados";
@@ -762,10 +762,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuentacreditos2'] = $cuentacred;
 					$_POST['cuentacontras2'] = $cuentacontras;
 					$diferencia = $cuentacred - $cuentacontras;
-					$total = number_format($total, 2, ",", "");
-					$_POST['diferencia'] = number_format($diferencia, 2, ".", ",");
-					$_POST['cuentacred'] = number_format($cuentacred, 2, ".", ",");
-					$_POST['cuentacontras'] = number_format($cuentacontras, 2, ".", ",");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
+					$_POST['diferencia'] = number_format((float) ($diferencia ?? 0), 2, ".", ",");
+					$_POST['cuentacred'] = number_format((float) ($cuentacred ?? 0), 2, ".", ",");
+					$_POST['cuentacontras'] = number_format((float) ($cuentacontras ?? 0), 2, ".", ",");
 				}
 				if ($_POST['import'] == 1) {
 					echo "<script>despliegamodalm('visible','2','Cuentas desplegadas','1'); </script>";

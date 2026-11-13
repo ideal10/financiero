@@ -189,14 +189,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				$_POST['detallegreso'] = $row[12];
 				$_POST['tercero'] = $row[13];
 				$_POST['ntercero'] = buscatercero($_POST['tercero']);
-				$_POST['valor'] = '$ ' . number_format($row[15], 2, ".", ",");
+				$_POST['valor'] = '$ ' . number_format((float) ($row[15] ?? 0), 2, ".", ",");
 
 				if ($_POST['tipoegreso'] == 'apertura') {
 					$_POST['acuerdo'] = $row[3];
-					$_POST['valorac'] = '$ ' . number_format($row[4], 2, ".", ",");
+					$_POST['valorac'] = '$ ' . number_format((float) ($row[4] ?? 0), 2, ".", ",");
 				} else {
 					$_POST['reintegro'] = $row[5];
-					$_POST['valorreintegro'] = '$ ' . number_format($row[6], 2, ".", ",");
+					$_POST['valorreintegro'] = '$ ' . number_format((float) ($row[6] ?? 0), 2, ".", ",");
 				}
 				if ($_POST['tipop'] == 'cheque') {
 					$sqlc = "SELECT TB3.nombre FROM terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' AND TB2.cuenta='$row[8]'";
@@ -371,7 +371,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							<tr class='$iter'>
 								<td>$row[0]</td>
 								<td>" . $nombreCc[$row[0]] . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[1], 2, ".", ",") . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[1] ?? 0), 2, ".", ",") . "</td>
 							</tr>";
 					$aux = $iter;
 					$iter = $iter2;
@@ -383,7 +383,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<tr>
 							<td></td>
 							<td class='saludo2' style='text-align:right;'>Total:</td>
-							<td class='saludo2' style='text-align:right;'>$ " . number_format($sumval, 2, ".", ",") . "</td>
+							<td class='saludo2' style='text-align:right;'>$ " . number_format((float) ($sumval ?? 0), 2, ".", ",") . "</td>
 						</tr>
 						<tr>
 							<td  class='saludo1'>Son:</td>

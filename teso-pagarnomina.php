@@ -257,7 +257,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$_POST['ntercero'] = buscatercero($_POST['tercero']);
 						$_POST['valororden'] = $row[10];
 						$_POST['retenciones'] = $row[12];
-						$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+						$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 						$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
 						$_POST['base'] = $row[14];
 						$_POST['iva'] = $row[15];
@@ -457,7 +457,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							//$_POST[dvalores][]=$row2[4];				
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $row2[2] . "' type='text' size='40'></td><td class='saludo2'><input name='dncuentas[]' value='" . $nombre . "' type='text' size='80'></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='text' ></td><td class='saludo2'><input name='dvalores[]' value='" . $row2[4] . "' type='text' size='20' onDblClick='llamarventanaegre(this,$x);'  readonly></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $row2[4];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";

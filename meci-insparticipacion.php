@@ -596,7 +596,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CCC' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo1']) {
@@ -684,7 +684,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CAD' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo2']) {
@@ -772,7 +772,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CEM' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo3']) {
@@ -852,7 +852,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CPE' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['protocolo']) {
@@ -941,7 +941,7 @@ date_default_timezone_set("America/Bogota");
 								$xconta = count((array) $_POST['lresponsablet1']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = ($legacyQueryResult = mysqli_query($linkbd, $sqlid)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','RCC', '" . $_POST['lresponsablet1'][$x] . "','" . $_POST['lcargo1'][$x] . "','" . $_POST['lfechai1'][$x] . "','" . $_POST['lfechar1'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -952,7 +952,7 @@ date_default_timezone_set("America/Bogota");
 								$xconta = count((array) $_POST['lresponsablet2']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = ($legacyQueryResult = mysqli_query($linkbd, $sqlid)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','RAD', '" . $_POST['lresponsablet2'][$x] . "','" . $_POST['lcargo2'][$x] . "','" . $_POST['lfechai2'][$x] . "','" . $_POST['lfechar2'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -963,7 +963,7 @@ date_default_timezone_set("America/Bogota");
 								$xconta = count((array) $_POST['lresponsablet3']);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = ($legacyQueryResult = mysqli_query($linkbd, $sqlid)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','REM', '" . $_POST['lresponsablet3'][$x] . "','" . $_POST['lcargo3'][$x] . "','" . $_POST['lfechai3'][$x] . "','" . $_POST['lfechar3'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -974,7 +974,7 @@ date_default_timezone_set("America/Bogota");
 							case 4: //*************************************************
 								for ($x = 0; $x < $_POST['banmlg']; $x++) {
 									$sqlidml = "SELECT MAX(id) FROM meciprotocoloseticos ";
-									$rowidml = mysqli_fetch_row(mysqli_query($linkbd, $sqlidml));
+									$rowidml = ($legacyQueryResult = mysqli_query($linkbd, $sqlidml)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciprotocoloseticos(id,idclase,fechaprotocolo,descripcion,adjunto,estado) VALUES ('$numidml','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S')";
 									mysqli_query($linkbd, $sqlmlg);

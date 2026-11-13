@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacareas WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[0]" == $_POST['dependencias']) {
 								echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
 								$_POST['nomdep'] = "Dependencia: $row[1]";
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC  ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['tradicacion'] == "$row[0]") {
 								echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
 								$_POST['nomtiporadica'] = $row[1];
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "$presqlr";
 				$res = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				$_POST['numtop'] = mysqli_num_rows($res);
+				$_POST['numtop'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 				$numcontrol = 1;
 				echo "
 					<table class='inicio'>
@@ -436,14 +436,14 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				$con = 0;
 				$c = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					if ($_POST['dependencias'] != '') {
 						$sqlt1 = "SELECT MAX(codigo) FROM planacresponsables WHERE codradicacion = '$row[1]'";
 						$rest1 = mysqli_query($linkbd, $sqlt1);
-						$rowt1 = mysqli_fetch_row($rest1);
+						$rowt1 = $rest1 instanceof \mysqli_result ? mysqli_fetch_row($rest1) : null;
 						$sqlt2 = "SELECT TB1.estado FROM planacresponsables TB1, planaccargos TB2 WHERE TB1.codigo = '$rowt1[0]' AND TB2.codcargo = TB1.codcargo AND TB1.tipot = 'RA' AND TB2.dependencia = '" . $_POST['dependencias'] . "'";
 						$rest2 = mysqli_query($linkbd, $sqlt2);
-						$rowt2 = mysqli_fetch_row($rest2);
+						$rowt2 = $rest2 instanceof \mysqli_result ? mysqli_fetch_row($rest2) : null;
 						if ($rowt2[0] != '') {
 							$bandera1 = 1;
 						} else {
@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sqlter = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '$row[1]'";
 							$rester = mysqli_query($linkbd, $sqlter);
-							$rowter = mysqli_fetch_row($rester);
+							$rowter = $rester instanceof \mysqli_result ? mysqli_fetch_row($rester) : null;
 							$tercero = $rowter[0];
 						}
 						$fechar = date("d-m-Y", strtotime($row[2]));
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 							case "AC":
 								if ($row[6] != "0000-00-00") {
 									$sqlac = "SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion = '$row[0]'";
-									$rowac = mysqli_fetch_row(mysqli_query($linkbd, $sqlac));
+									$rowac = ($legacyQueryResult = mysqli_query($linkbd, $sqlac)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$fechares = explode("-", date('d-m-Y', strtotime($rowac[0])));
 									if ($fcpv <= gregoriantojd($fechares[1], $fechares[0], $fechares[2])) {
 										$imgsem = "src='imagenes/sema_rojoON.jpg' title='Vencida'";

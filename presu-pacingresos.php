@@ -250,9 +250,9 @@ AND(pptocomprobante_cab.VIGENCIA=" . $pctasvig1[$pctas[$x]] . " or pptocomproban
 						$vitot = $row[1];
 						$tcta += $vitot;
 						$ingctas["$pctas[$x]"][$m] = $vitot + 0;
-						echo "<td>" . number_format($ingctas["$pctas[$x]"][$m], 2, ",", ".") . "</td>";
+						echo "<td>" . number_format((float) ($ingctas["$pctas[$x]"][$m] ?? 0), 2, ",", ".") . "</td>";
 					}
-					echo "<td>" . number_format($tcta) . "</td></tr>";
+					echo "<td>" . number_format((float) ($tcta ?? 0)) . "</td></tr>";
 				}
 				//**
 				/* for($x=0;$x<count($pctas);$x++) 
@@ -272,7 +272,7 @@ AND(pptocomprobante_cab.VIGENCIA=" . $pctasvig1[$pctas[$x]] . " or pptocomproban
 	$iter=$iter2;
 	$iter2=$aux;
  }*/
-				echo "<tr><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format($sumapi, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapad, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapred, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumai, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumareca, 2) . "</td><td class='saludo3' align='right'>" . number_format($vportot, 2) . "%</td></tr>";
+				echo "<tr><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format((float) ($sumapi ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapad ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapred ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumai ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumareca ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($vportot ?? 0), 2) . "%</td></tr>";
 				//} 
 			}
 			?>

@@ -668,11 +668,11 @@ date_default_timezone_set("America/Bogota");
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format($saldof, 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($saldebcien, 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($salcrecien, 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($saldebconver, 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($salcreconver, 2, ".", ",") . "</td>";
+							<td $negrilla align='right'>" . number_format((float) ($saldof ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($saldebcien ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($salcrecien ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($saldebconver ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($salcreconver ?? 0), 2, ".", ",") . "</td>";
 							if ($_POST['inserte'] == '1') {
 								echo "<!---datos excel --->
 								<input type='hidden' name='dexcelc[]' value= '" . $row[1] . "'>
@@ -685,9 +685,9 @@ date_default_timezone_set("America/Bogota");
 							}
 							if ($_POST['inserte'] == '1') {
 								echo "
-									<td $negrilla align='right'>" . number_format($saldeb, 2, ".", ",") . "</td>
-									<td $negrilla align='right'>" . number_format($salcred, 2, ".", ",") . "</td>
-									<td $negrilla align='right'>" . number_format($saldofinal1, 2, ".", ",") . "</td>
+									<td $negrilla align='right'>" . number_format((float) ($saldeb ?? 0), 2, ".", ",") . "</td>
+									<td $negrilla align='right'>" . number_format((float) ($salcred ?? 0), 2, ".", ",") . "</td>
+									<td $negrilla align='right'>" . number_format((float) ($saldofinal1 ?? 0), 2, ".", ",") . "</td>
 									<!---datos excel --->
 										<input type='hidden' name='dexcel4[]' value= '" . $saldeb . "'>
 										<input type='hidden' name='dexcel5[]' value= '" . $salcred . "'>
@@ -702,7 +702,7 @@ date_default_timezone_set("America/Bogota");
 								echo "
 									<td $negrilla align='right'></td>
 									<td $negrilla align='right'></td>
-									<td $negrilla align='right'>" . number_format($saldofinal1, 2, ".", ",") . "</td>
+									<td $negrilla align='right'>" . number_format((float) ($saldofinal1 ?? 0), 2, ".", ",") . "</td>
 									";
 							}
 							echo "
@@ -722,9 +722,9 @@ date_default_timezone_set("America/Bogota");
 								<td $negrilla align='right'></td>
 								<td $negrilla align='right'></td>
 								<td $negrilla align='right'></td>
-								<td $negrilla align='right'>" . number_format($salcred, 2, ".", ",") . "</td>
-								<td $negrilla align='right'>" . number_format($saldeb, 2, ".", ",") . "</td>
-								<td $negrilla align='right'>" . number_format($saldotot, 2, ".", ",") . "</td>
+								<td $negrilla align='right'>" . number_format((float) ($salcred ?? 0), 2, ".", ",") . "</td>
+								<td $negrilla align='right'>" . number_format((float) ($saldeb ?? 0), 2, ".", ",") . "</td>
+								<td $negrilla align='right'>" . number_format((float) ($saldotot ?? 0), 2, ".", ",") . "</td>
 								<td $negrilla align='center'><input type='text' name='cuentanicsp[]' id='cuentanicsp[]' value= ''> </td>
 								<td style='width:100%'><input type='text' style='width:100%' name='nomcuentanicsp[]' class='inpnovisibles' value= ''><input type='hidden' name='ccnicsp[]' value= '" . $_POST['ccnicsp'][$x] . "'> </td>
 								<!---datos excel --->
@@ -773,14 +773,14 @@ date_default_timezone_set("America/Bogota");
 				echo "<tr>
 						<td></td>
 						<td></td>
-						<td align='right'>" . number_format($suma, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumadebcien, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumacrecien, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumadebcover, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumacrecover, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumadeb, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumacre, 2, ".", ",") . "</td>
-						<td align='right'>" . number_format($sumafin, 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($suma ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumadebcien ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumacrecien ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumadebcover ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumacrecover ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumadeb ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumacre ?? 0), 2, ".", ",") . "</td>
+						<td align='right'>" . number_format((float) ($sumafin ?? 0), 2, ".", ",") . "</td>
 
 						</tr>
 					</table>";

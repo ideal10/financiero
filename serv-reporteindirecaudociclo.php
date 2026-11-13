@@ -103,7 +103,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM servliquidaciones_gen ORDER BY id_cab DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['numciclo']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								$_POST['vigencia'] = $row[1];
@@ -137,7 +137,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM servservicios";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['cdc']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -163,7 +163,7 @@ ini_set('display_errors', '1');
 				}
 				$sqlr = "SELECT MONTH(T1.fecha),T2.ingreso, T2.valor,YEAR(T1.fecha),T1.id_recaudo,T1.id_recibos FROM servreciboscaja T1, servreciboscaja_det T2 WHERE T1.id_recibos=T2.id_recibos AND T1.estado='S' AND (T1.tipo='4' OR T1.tipo='5') AND T1.id_recaudo BETWEEN $_POST[numeini] AND $_POST[numefin] $crips01 ORDER BY T1.id_recaudo,T1.id_recibos,T2.ingreso, CAST(MONTH(T1.fecha) as UNSIGNED)";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_num_rows($resp);
+				$row = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				echo "
 						<table class='inicio' align='center' width='99%'>
 							<tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -186,11 +186,11 @@ ini_set('display_errors', '1');
 				$ti01 = 0;
 				$ti02 = "";
 				$ti03 = "";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$sqlrsv = "SELECT nombre FROM servservicios WHERE codigo='$row[1]'";
-					$rowsv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrsv));
+					$rowsv = ($legacyQueryResult = mysqli_query($linkbd, $sqlrsv)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$sqlrvf = "SELECT valorliquidacion FROM servliquidaciones_det WHERE id_liquidacion='$row[4]' AND servicio='$row[1]'";
-					$rowvf = mysqli_fetch_row(mysqli_query($linkbd, $sqlrvf));
+					$rowvf = ($legacyQueryResult = mysqli_query($linkbd, $sqlrvf)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					if ($ti01 == 0) {
 						$ti01 = 1;
 						$ti02 = $row[4];
@@ -219,8 +219,8 @@ ini_set('display_errors', '1');
 							<input type='hidden' name='nfactuta[]' value='" . $row[4] . "'/>
 							<input type='hidden' name='nfrecaudo[]' value='" . $row[5] . "'/>
 							<input type='hidden' name='nservicio[]' value='" . $rowsv[0] . "'/>
-							<input type='hidden' name='nvalorfa[]' value='" . number_format($rowvf[0], 0, ',', '.') . "'/>
-							<input type='hidden' name='nvalorre[]' value='" . number_format($row[2], 0, ',', '.') . "'/>";
+							<input type='hidden' name='nvalorfa[]' value='" . number_format((float) ($rowvf[0] ?? 0), 0, ',', '.') . "'/>
+							<input type='hidden' name='nvalorre[]' value='" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "'/>";
 					if ($auxam == 0) {
 						echo "<tr class='$iter' style='text-transform:uppercase;'>";
 					} else {
@@ -232,15 +232,15 @@ ini_set('display_errors', '1');
 								<td>" . $row[4] . "</td>
 								<td>" . $row[5] . "</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format($rowvf[0], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[2], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($rowvf[0] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 				}
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='6'>Total:</td>
-								<td style='text-align:right;'>$ " . number_format($totalrec, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalrec ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 							</table>";

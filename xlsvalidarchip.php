@@ -39,7 +39,7 @@ echo'<table>
 	while ($con<count((array) $_POST['dcuentas']))
 	{	
 		$miles=$_POST['dsaldoant'][$con];
-		if((strlen($_POST['dcuentas'][$con])==6)&&(number_format($miles)!=number_format($_POST['dsaldochip'][$con]))){
+		if((strlen($_POST['dcuentas'][$con])==6)&&(number_format((float) ($miles ?? 0))!=number_format((float) ($_POST['dsaldochip'][$con] ?? 0)))){
 			$estilo='background-color:#FF9';
 		}
 		else{
@@ -48,8 +48,8 @@ echo'<table>
 		echo'<tr style="'.$estilo.'">
 			<td>'.$_POST['dcuentas'][$con].'</td>
 			<td>'.$_POST['dncuentas'][$con].'</td>
-			<td>'.number_format($miles,0,',','.').'</td>
-			<td>'.number_format($_POST['dsaldochip'][$con],0,',','.').'</td>
+			<td>'.number_format((float) ($miles ?? 0),0,',','.').'</td>
+			<td>'.number_format((float) ($_POST['dsaldochip'][$con] ?? 0),0,',','.').'</td>
 		</tr>';
 	$con=$con+1;
 	}

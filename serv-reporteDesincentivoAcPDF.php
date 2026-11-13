@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -77,7 +77,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -143,9 +143,9 @@
     
 			$this->Cell($w[0], 12, $data[0], '', 0, 'C', $fill);
 			$this->Cell($w[1], 12, strtoupper($data[1]), '', 0, 'C', $fill);
-			$this->Cell($w[2], 12, '$'.number_format($data[2]), '', 0, 'C', $fill);
-			$this->Cell($w[3], 12, '$'.number_format($data[3]), '', 0, 'C', $fill);
-			$this->Cell($w[4], 12, '$'.number_format($data[4]), '', 0, 'C', $fill);
+			$this->Cell($w[2], 12, '$'.number_format((float) ($data[2] ?? 0)), '', 0, 'C', $fill);
+			$this->Cell($w[3], 12, '$'.number_format((float) ($data[3] ?? 0)), '', 0, 'C', $fill);
+			$this->Cell($w[4], 12, '$'.number_format((float) ($data[4] ?? 0)), '', 0, 'C', $fill);
 			$this->Ln();
 			$fill=!$fill;
             

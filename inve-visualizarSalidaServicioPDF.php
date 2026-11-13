@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$nit = $row[0];
 			$this->rs = $row[1];
 			$consecutivo = $_POST['consecutivo'];
@@ -52,12 +52,12 @@
 			$linkbd -> set_charset("utf8");
 			$sql1="SELECT lema FROM interfaz01 ";
 			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$lema = $row1[0];
 
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$direcc = $row[0];
 			$telefonos = $row[1];
 			$dirweb = $row[3];
@@ -107,7 +107,7 @@ EOD;
 	$consecutivo = $_POST['consecutivo'];
 	$sql1 = "SELECT fecha, user, certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 	$dia1 = date('d',strtotime($row1[0]));
 	$dmes1 = date('m',strtotime($row1[0]));
 	$dmesl1 = mesletras((int)$dmes1);
@@ -123,28 +123,28 @@ EOD;
 	$idrp = $_POST['rp'];
 	$sql1 = "SELECT tercero, detalle, supervisor FROM  ccpetrp WHERE vigencia = '$vigenciarp' AND consvigencia='$idrp'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],2,',','.');
+	$documento2 = number_format((float) ($row1[0] ?? 0),2,',','.');
 	$detalle = strClean(replaceChar($row1[1]));
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$resAlmacen=mysqli_query($linkbd,$sqlAlmacen);
-	$rowAlmacen=mysqli_fetch_row($resAlmacen);
+	$rowAlmacen=$resAlmacen instanceof \mysqli_result ? mysqli_fetch_row($resAlmacen) : null;
 	$fulanito3 = $rowAlmacen[0];
 	$cargof3 = $rowAlmacen[1];
 
 	$sql1 = "SELECT nombrecargo FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 	$cargof1 = $row1[0];
 
 	$sql2 = "SELECT cod_articulo FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
 	$res2 = mysqli_query($linkbd,$sql2);
-	$totalarticulos = mysqli_num_rows($res2);
+	$totalarticulos = $res2 instanceof \mysqli_result ? mysqli_num_rows($res2) : null;
 
 	if($totalarticulos > 0){
 		$infoadicional = '<label> de la siguiente manera:</label>';
@@ -154,7 +154,7 @@ EOD;
 	$pdf->ln(6);
 	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 	$res = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$nit = $row[0];
 	$entidad = $row[1];
 
@@ -179,7 +179,7 @@ EOD;
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor, marca, modelo, serial FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
         
-		while($row1 = mysqli_fetch_row($res1)){
+		while($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null){
             $contador++;
 			$altura = 5;
 			$altini = 6;
@@ -215,7 +215,7 @@ EOD;
 			$pdf->MultiCell(40,$height,"$row1[5]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(33,$height,"$row1[6]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(20,$height,"$row1[2]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(41,$height,"$".number_format($row1[3], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(41,$height,"$".number_format((float) ($row1[3] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->Ln();
 
 			$total += $row1[3];
@@ -223,7 +223,7 @@ EOD;
 
 		$pdf->SetX(15);
 		$pdf->Cell(203,5,"TOTAL",1,0,'C',0,'',0);
-		$pdf->Cell(41,5,"$".number_format($total, 2),1,0,'R',0,'',0);
+		$pdf->Cell(41,5,"$".number_format((float) ($total ?? 0), 2),1,0,'R',0,'',0);
 	}
 	$pdf->ln();
 	$pdf->ln();
@@ -240,7 +240,7 @@ EOD;
 	}
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 
 	

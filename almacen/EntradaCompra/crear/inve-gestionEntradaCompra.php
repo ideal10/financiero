@@ -53,7 +53,7 @@
                     FROM almarticulos
                     WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%'
                     ORDER BY length(codigo),codigo DESC LIMIT $startRows, $perPage";
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $totalArticulos = count($request);
                     for ($i=0; $i < $totalArticulos; $i++) {
                         $strArticuloCod = $request[$i]['codigo_articulo'];
@@ -270,7 +270,7 @@
 
             $sql = "SELECT nombre, codunspsc, CONCAT(grupoinven,codigo) as codigo_articulo
             FROM almarticulos WHERE nombre !='' ORDER BY length(codigo),codigo DESC LIMIT 0, $perPage";
-            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalArticulos = count($articulos);
             for ($i=0; $i < $totalArticulos; $i++) {
                 $strArticuloCod = $articulos[$i]['codigo_articulo'];
@@ -289,22 +289,22 @@
             }
 
             $arrRegistros = [];
-            $requestRD = mysqli_fetch_all(mysqli_query(
+            $requestRD = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT idrp, SUM(valor) as total, vigencia,cuenta_debito as credito
                 FROM ccpetdc_detalle
-                WHERE vigencia='$this->strVigencia' AND destino_compra='01' GROUP BY idrp"),MYSQLI_ASSOC
-            );
+                WHERE vigencia='$this->strVigencia' AND destino_compra='01' GROUP BY idrp")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
+            ) : null;
             $totalResult = count($requestRD);
 
             for ($i=0; $i < $totalResult ; $i++) {
                 $idRp = $requestRD[$i]['idrp'];
                 $strVigencia = $requestRD[$i]['vigencia'];
                 $totalRp = 0;
-                $requestInve = mysqli_fetch_all(mysqli_query($this->linkbd,
+                $requestInve = ($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT consec, tiporeg FROM almginventario
-                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1' AND estado = 'S'")
-                ,MYSQLI_ASSOC);
+                WHERE codmov = '".$idRp."' AND fecha LIKE '%".$strVigencia."%' AND tipomov = '1' AND estado = 'S'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult
+                ,MYSQLI_ASSOC) : null;
                 $totalInve = count($requestInve);
                 for ($j=0; $j < $totalInve ; $j++) {
                     $intConsecutivo = $requestInve[$j]['consec'];
@@ -332,7 +332,7 @@
         }
         public function selectDocumentos(){
             $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='01' AND estado='S' ORDER BY consec DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(count($request)){
                 $totalDocs = count($request);
                 for ($i=0; $i < $totalDocs ; $i++) {
@@ -342,7 +342,7 @@
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='01' AND codigo = $idCodigo ORDER BY id_det DESC";
-                    $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
+                    $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlAr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $totalArt = count($articulos);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
@@ -360,12 +360,12 @@
         }
         public function selectBodegas(){
             $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql ),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectCentros(){
             $sql = "SELECT * FROM centrocosto WHERE estado='S' ORDER BY id_cc";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectTercero($vigencia, $rp){
@@ -449,7 +449,7 @@
                     AND cdp = $codigoCdp
             ";
 
-            $result = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sql));
+            $result = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if (!$result || $result['ingresa_almacen'] !== 'S') {
                 return false;
@@ -472,7 +472,7 @@
                     AND LENGTH(cod_articulo) = 9
             ";
 
-            $rows = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+            $rows = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
             if (empty($rows)) {
                 return [];

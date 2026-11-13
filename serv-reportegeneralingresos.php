@@ -231,9 +231,9 @@ date_default_timezone_set("America/Bogota");
 									<td>$_POST[vigencia]</td>
 									<td>" . mesletras($xm) . "</td>
 									<td>$rowsv[0]</td>
-									<td style='text-align:right;'>$ " . number_format(($vsubsi[$xs][$xm]), 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$ " . number_format(($vrecau[$xs][$xm]), 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$ " . number_format($totalmes, 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$ " . number_format(((float) ($vsubsi[$xs][$xm] ?? 0)), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$ " . number_format(((float) ($vrecau[$xs][$xm] ?? 0)), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($totalmes ?? 0), 0, ',', '.') . "</td>
 									
 									<td></td>
 								</tr>";
@@ -245,9 +245,9 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='3'>Totales :</td>
-								<td style='text-align:right;'>$ " . number_format($totalfac1, 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($totalrec, 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($totalingreso, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalfac1 ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalrec ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalingreso ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 							</table>";

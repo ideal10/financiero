@@ -185,7 +185,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 		if (!$_POST['oculto']) {
 			$sqlr = "select * from tesoabono ORDER BY id_abono DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['maximo'] = $r[0];
 			if ($_GET['idabono'] != '')
 				$_POST['ncomp'] = $_GET['idabono'];
@@ -196,7 +196,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 			$sqlr = "select * from tesoabono where id_abono=" . $_POST['ncomp'];
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['fecha'] = $r[2];
 				$_POST['compcont'] = $r[1];
 				$consec = $r[0];
@@ -210,7 +210,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 		$_POST['encontro'] = "";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['concepto'] = $row[5];
 			$_POST['valorecaudo'] = $row[4];
 			$_POST['totalc'] = $row[4];
@@ -247,7 +247,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 			case 3:
 				$check3 = 'checked';
 		}
-		$totalg = number_format($_POST['valorecaudo'], 2, '.', '');
+		$totalg = number_format((float) ($_POST['valorecaudo'] ?? 0), 2, '.', '');
 		$_POST['letras'] = convertirdecimal($totalg, '.');
 		echo "
                     <input type='hidden' name='letras' value='$_POST[letras]'/>";
@@ -305,7 +305,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
                                 <option value=''>Seleccione....</option>";
 				$sqlr = "select TB1.estado,TB1.cuenta,TB1.ncuentaban,TB1.tipo,TB2.razonsocial,TB1.tercero from tesobancosctas TB1,terceros TB2 where TB1.tercero=TB2.cedulanit and TB1.estado='S' ";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					if ("$row[1]" == $_POST['banco']) {
 						echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 						$_POST['nbanco'] = $row[4];
@@ -361,10 +361,10 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 					$infoDetalle = [];
 					$sqlr1 = "SELECT *from tesoabono_det WHERE id_abono='$_POST[idcomp]'";
 					$res1 = mysqli_query($linkbd, $sqlr1);
-					while ($row1 = mysqli_fetch_assoc($res1)) {
+					while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_assoc($res1) : null) {
 						$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[compcont]' AND estado='P' AND vigencia='" . $row1['vigencia'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_assoc($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
 						echo "
 							<input type='hidden' name='dvigencias[]' value='{$row['vigencia']}' />
 							<input type='hidden' name='davaluos[]' value='{$rw[0]}' />

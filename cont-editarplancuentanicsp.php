@@ -185,7 +185,7 @@ HTML;
 		}
 		$sqlr = "select * from  cuentasnicsp ORDER BY cuenta DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 		if ($_POST['oculto'] == "") {
 			if ($_POST['codrec'] != "" || $_GET['idtipocom'] != "") {
@@ -198,14 +198,14 @@ HTML;
 				$sqlr = "select * from  cuentasnicsp ORDER BY cuenta DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['idcomp'] = $row[0];
 			$_POST['cuenta'] = $row[0];
 		}
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "select * from cuentasnicsp where cuenta ='$_POST[idcomp]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['idcomp'] = $row[0];
 				$_POST['cuenta'] = $row[0];
 				$_POST['descripcion'] = $row[1];
@@ -216,12 +216,12 @@ HTML;
 		//NEXT
 		$sqln = "select *from cuentasnicsp where cuenta > '$_POST[idcomp]' ORDER BY cuenta ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 		$next = $row[0];
 		//PREV
 		$sqlp = "select *from cuentasnicsp where cuenta < '$_POST[idcomp]' ORDER BY cuenta DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$prev = $row[0];
 		?>
 		<table class="inicio" align="center">

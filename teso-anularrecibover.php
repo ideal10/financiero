@@ -721,10 +721,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<tr class='$iter'>
 								<td style='width:10%;'>$rowg[0]</td>
 								<td>$descrip</td>
-								<td style='width:20%;text-align:right;'>$ " . number_format($rowg[1], 2, ',', '.') . "</td></tr>";
+								<td style='width:20%;text-align:right;'>$ " . number_format((float) ($rowg[1] ?? 0), 2, ',', '.') . "</td></tr>";
 						$_POST['totalc'] = $_POST['totalc'] + $rowg[1];
-						$_POST['totalcf'] = number_format($_POST['totalc'], 2);
-						$totalg = number_format($_POST['totalc'], 2, '.', '');
+						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
+						$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
@@ -742,7 +742,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<input type='hidden' name='letras' value='" . $_POST['letras'] . "'>
 						<tr class='$iter' >
 							<td style='text-align:right;' colspan='2'>Total:</td>
-							<td style='text-align:right;'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "</td>
 						</tr>
 						<tr class='titulos2'>
 							<td>Son:</td>

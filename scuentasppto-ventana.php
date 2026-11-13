@@ -74,7 +74,7 @@
 						$co='saludo1';
 						$co2='saludo2';	
 						$i=1;
-						while ($r =mysqli_fetch_row($resp)){
+						while ($r =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 							echo"<tr class='$co'";
 							if ($r[2]=='Auxiliar'){
 								echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";

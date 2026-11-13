@@ -181,15 +181,15 @@ date_default_timezone_set("America/Bogota");
 										<td style='width:14%;'>$row[3]</td>
 										<td style='width:14.2%;'>$row[4]</td>
 										<td style='width:14.2%;'>$row[5]</td>
-										<td style='width:14.1%;text-align:right;'>$" . number_format($row[2], 2, ',', '.') . "</td>
-										<td style='width:14.5%;text-align:center;'>$" . number_format($dif, 2, ',', '.') . "</td>
+										<td style='width:14.1%;text-align:right;'>$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>
+										<td style='width:14.5%;text-align:center;'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
 									</tr>
 									<input type='hidden' name='concepto1[]' value='" . $row[1] . "'/>
 									<input type='hidden' name='concepto2[]' value='" . $row[3] . "'/>
-									<input type='hidden' name='concepto3[]' value='$" . number_format($val, 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto4[]' value='$" . number_format($row1[2], 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto5[]' value='$" . number_format($dif, 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto6[]' value='$" . number_format($saldoperant, 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto3[]' value='$" . number_format((float) ($val ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto4[]' value='$" . number_format((float) ($row1[2] ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto5[]' value='$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto6[]' value='$" . number_format((float) ($saldoperant ?? 0), 2, ',', '.') . "'/>
 									";
 						$cont += 1;
 					}

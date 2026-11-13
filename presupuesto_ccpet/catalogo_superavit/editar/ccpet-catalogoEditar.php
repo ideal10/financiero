@@ -61,7 +61,7 @@
             $this->strCodigo = $codigo;
             $this->strNombre = $nombre;
             $sql = "SELECT * FROM ccpet_catalogo_superavit  WHERE nombre = '$this->strNombre' AND codigo!='$this->strCodigo'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql = "UPDATE ccpet_catalogo_superavit SET nombre='$this->strNombre' WHERE codigo='$this->strCodigo'";
                 $request = intval(mysqli_query($this->linkbd,$sql));

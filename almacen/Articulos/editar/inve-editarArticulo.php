@@ -85,12 +85,12 @@
                     "SELECT titulo FROM ccpetbienestransportables 
                     WHERE grupo ='$this->strCodigoBien'"
                 )->fetch_assoc()['titulo'];
-                $request['grupos'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo"),MYSQLI_ASSOC);
-                $request['unidades'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor"),MYSQLI_ASSOC);
-                $request['bienes'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                $request['grupos'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request['unidades'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request['bienes'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                         "SELECT grupo, titulo 
                         FROM ccpetbienestransportables 
-                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $arrResponse = ["status"=>true,"data"=>$request];
             }else{
                 $arrResponse = ["status"=>false];
@@ -101,11 +101,11 @@
         public function search(string $option,string $search){
             if($search!=""){
                 if($option == "clasificacion"){
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
-                    ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                    ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 }else if($option=="cod_bien"){
                     $request = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 

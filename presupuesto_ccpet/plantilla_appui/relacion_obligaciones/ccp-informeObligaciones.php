@@ -67,7 +67,7 @@
             AND cab.estado != 'R' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY det.id_orden,det.cuentap, det.codigo_vigenciag
             ORDER BY det.id_orden DESC;";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
     }

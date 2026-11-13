@@ -36,7 +36,7 @@
 
         $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
-        while ($rowClase = mysqli_fetch_row($resClase)) {
+        while ($rowClase = $resClase instanceof \mysqli_result ? mysqli_fetch_row($resClase) : null) {
             
             array_push($clases, $rowClase);
         }
@@ -52,7 +52,7 @@
 
         $sqlr = "SELECT codigo, nombre FROM actipo WHERE niveluno='$clase' AND estado = 'S' ";
         $resp = mysqli_query($linkbd,$sqlr);
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             
             array_push($grupos, $row);
         }
@@ -68,7 +68,7 @@
         
         $sqlr = "SELECT codigo, nombre FROM actipo WHERE niveluno = '$grupo' AND niveldos = '$clase' AND estado = 'S' ";
 		$resp = mysqli_query($linkbd,$sqlr);
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             
             array_push($tipos, $row);
         }
@@ -136,7 +136,7 @@
 
         $sqlDep = "SELECT numacti, SUM(valcredito) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND valcredito != 0 AND cuenta != '' AND estado = '1' GROUP BY numacti";
         $resDep = mysqli_query($linkbd, $sqlDep);
-        while ($rowDep = mysqli_fetch_row($resDep)) {
+        while ($rowDep = $resDep instanceof \mysqli_result ? mysqli_fetch_row($resDep) : null) {
 
             array_push($depreciaciones, $rowDep);
         }
@@ -148,8 +148,8 @@
 
         $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, DET.area, DET.ubicacion FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S' $filtroFechas $filtroPlacas $filtroClase $filtroGrupo $filtroTipo ORDER BY DET.placa ASC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
-        $totalRespuesta = mysqli_num_rows($resActivos);
-        while ($rowActivos = mysqli_fetch_row($resActivos) ) {
+        $totalRespuesta = $resActivos instanceof \mysqli_result ? mysqli_num_rows($resActivos) : null;
+        while ($rowActivos = $resActivos instanceof \mysqli_result ? mysqli_fetch_row($resActivos) : null ) {
             
             $datosActi = [];
 
@@ -158,34 +158,34 @@
             $fechaActivacion = date("d/m/Y", strtotime($rowActivos[4]));
 
             $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[5]' AND niveluno = '0' AND estado = 'S'";
-            $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+            $rowClase = ($legacyQueryResult = mysqli_query($linkbd, $sqlClase)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $clase = $rowActivos[5] . " - " . $rowClase[0];
 
             $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[6]' AND niveluno='$rowActivos[5]' AND estado = 'S'";
-            $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+            $rowGrupo = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $grupo = $rowActivos[6] . " - " . $rowGrupo[0];
 
             $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[7]' AND niveluno = '$rowActivos[6]' AND niveldos = '$rowActivos[5]' AND estado = 'S'";
-            $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+            $rowTipo = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
             $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[9]'";
-            $rowDependencia = mysqli_fetch_row(mysqli_query($linkbd, $sqlDependencia));
+            $rowDependencia = ($legacyQueryResult = mysqli_query($linkbd, $sqlDependencia)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $dependencia = $rowActivos[9] . " - " . $rowDependencia[0];
 
             $sqlUbicaciones = "SELECT nombre FROM actiubicacion WHERE id_cc = '$rowActivos[10]' AND estado = 'S'";
             $resUbicaciones = mysqli_query($linkbd, $sqlUbicaciones);
-            $rowUbicaciones = mysqli_fetch_row($resUbicaciones);
+            $rowUbicaciones = $resUbicaciones instanceof \mysqli_result ? mysqli_fetch_row($resUbicaciones) : null;
 
             $ubicacion = $rowActivos[10] . " - " . $rowUbicaciones[0];
 
             $sqlValorActi = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '70' AND numacti LIKE '$rowActivos[0]' AND valdebito != 0 AND cuenta != '' AND estado = '1'";
             $resValorActi = mysqli_query($linkbd, $sqlValorActi);
-            $rowValorActi = mysqli_fetch_row($resValorActi);
+            $rowValorActi = $resValorActi instanceof \mysqli_result ? mysqli_fetch_row($resValorActi) : null;
 
             $valorActivo = $rowValorActi[0];
 
@@ -197,7 +197,7 @@
             $valorPorDepreciar = $valorActivo - $valorDepreciado + $valorCorrecion;
 
             $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$rowActivos[0]' AND estado = 'S'";
-            $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+            $rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $nombre = buscatercero($rowTercero[0]);
 

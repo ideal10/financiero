@@ -29,7 +29,7 @@
     
     $sqlr = "select *from configbasica where estado='S'";
     $res = mysqli_query($linkbd,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $nit = $row[0];
         $rs = $row[1];
@@ -90,9 +90,9 @@
         if ($_POST['proceso']!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
         $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
         $resp = mysqli_query($linkbd,$sqlr);
-        $ntr = mysqli_num_rows($resp);
+        $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
         $con=1;
-        while ($row =mysqli_fetch_row($resp)) 
+        while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
         {
             switch($row[1])
             {
@@ -127,9 +127,9 @@
 
         $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
         $resp = mysqli_query($linkbd,$sqlr);
-        $ntr = mysqli_num_rows($resp);
+        $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
         $con=1;
-        while ($row =mysqli_fetch_row($resp)) 
+        while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
         {
             switch($row[1])
             {

@@ -80,7 +80,7 @@ titlepag();
 		$angu = [];
 		$selregis = "SELECT id_comprobante,id_cargo FROM pptofirmas WHERE vigencia='$vigusu'";
 		$resul = mysqli_query($linkbd, $selregis);
-		while ($filas = mysqli_fetch_row($resul)) {
+		while ($filas = $resul instanceof \mysqli_result ? mysqli_fetch_row($resul) : null) {
 			$angu[] = "$filas[0]-$filas[1]";
 		}
 
@@ -97,7 +97,7 @@ titlepag();
 					$cont = count($angu);
 					$k = 0;
 					echo "<td class='titulos2' align='center'>BENEFICIARIO</td>";
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						echo "<td class='titulos2' align='center'>$row[0]</td>";
 					}
 					//seleccionael nombre y el id de cada comprobante de contabilidad
@@ -106,13 +106,13 @@ titlepag();
 					?>
 				</head>
 				<?php
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					echo "<tr>";
 					echo "<td class='saludo1'>$row[0]</td>";
 					//selecciona el codigo del cargo para crear los checkboxs
 					$sqlr1 = "select codcargo from planaccargos where estado='S' order by codcargo";
 					$res1 = mysqli_query($linkbd, $sqlr1);
-					while ($row1 = mysqli_fetch_row($res1)) {
+					while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 						$posCargo = $row1[0] - 1;
 						$pos = "$row[1]-$posCargo";
 						$check = "";

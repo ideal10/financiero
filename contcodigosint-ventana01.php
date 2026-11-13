@@ -51,7 +51,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$sqlr = "SELECT codigo,nombre FROM ccpethumvariables ORDER BY codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$numero = mysqli_num_rows($resp);
+			$numero = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
@@ -67,7 +67,7 @@ date_default_timezone_set("America/Bogota");
 							<td width='140' class='titulos2' >Descripci&oacute;n</td>
 							<td width='140' class='titulos2' >Concepto</td>
 						</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 						<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$r[2]')\">
 							<td>$i</td>

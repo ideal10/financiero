@@ -498,12 +498,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['tieneHijos'] = 0;
 		$sqlr = "SELECT principal, asociado_a FROM conceptoscontableshermanos WHERE codigo = '$_POST[numero]' AND tipo='GF'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 		if ($row[0] == 1) {
 			$sqlrh = "SELECT asociado_a FROM  conceptoscontableshermanos WHERE asociado_a='$_POST[numero]' AND tipo='GF'";
 			$resh = mysqli_query($linkbd_v7, $sqlrh);
-			$rowh = mysqli_fetch_row($resh);
+			$rowh = $resh instanceof \mysqli_result ? mysqli_fetch_row($resh) : null;
 			if ($rowh[0] != '') {
 				$_POST['tieneHijos'] = 1;
 			}

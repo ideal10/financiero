@@ -166,10 +166,10 @@ if (!checkPermisoLegacy("r", "plan-tipotareabuscar.php")) {
 		if (@$_POST['cambioestado'] != "") {
 			if (@$_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE plantiporadicacion SET estado='S' WHERE codigo='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysql_query($linkbd, $sqlr));
+				($legacyQueryResult = mysql_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE plantiporadicacion SET estado='N' WHERE codigo='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysql_query($linkbd, $sqlr));
+				($legacyQueryResult = mysql_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -216,7 +216,7 @@ if (!checkPermisoLegacy("r", "plan-tipotareabuscar.php")) {
 			}
 			$sqlr = "SELECT distinct * FROM plantiporadicacion WHERE radotar='TA' $cond";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if (@$_POST['numres'] != "-1") {
@@ -294,7 +294,7 @@ if (!checkPermisoLegacy("r", "plan-tipotareabuscar.php")) {
 			$modfictbl = 'tablamodificar';
 			$contador1 = 0;
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[7] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

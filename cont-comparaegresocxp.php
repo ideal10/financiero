@@ -198,22 +198,22 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 				$totdet = 0;
 				$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[1]' AND tipo_mov = '201' and valor > '0'";
 				$respdet = mysqli_query($linkbd, $sqldet);
-				$rowdet = mysqli_fetch_row($respdet);
+				$rowdet = $respdet instanceof \mysqli_result ? mysqli_fetch_row($respdet) : null;
 				$totdet = $rowdet[0];
 				$totdec = 0;
 				$totcontabilidad = 0;
 				$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
 				$rescuenta = mysqli_query($linkbd, $sqlcuenta);
-				while ($rowcuenta = mysqli_fetch_row($rescuenta)) {
+				while ($rowcuenta = $rescuenta instanceof \mysqli_result ? mysqli_fetch_row($rescuenta) : null) {
 					$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 					$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
-					$rowcomp1 = mysqli_fetch_row($rescomp1);
+					$rowcomp1 = $rescomp1 instanceof \mysqli_result ? mysqli_fetch_row($rescomp1) : null;
 					$totdec = $totdec + $rowcomp1[0];
 				}
 				/* $sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[1]'";
@@ -221,7 +221,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 							while ($rowcuenta = mysqli_fetch_row($rescuenta)){ */
 				$sqlcomp2 = "SELECT SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '6' AND numerotipo = '$row[0]' AND SUBSTRING(cuenta,1,4) = '1110'";
 				$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
-				$rowcomp2 = mysqli_fetch_row($rescomp2);
+				$rowcomp2 = $rescomp2 instanceof \mysqli_result ? mysqli_fetch_row($rescomp2) : null;
 				$totcontabilidad = round($row[7] - $rowcomp2[0], 2);
 				/* } */
 
@@ -242,7 +242,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				$medio_pago = $row[8] == 1 ? 'CSF' : 'SSF';
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=6";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[4]</td>

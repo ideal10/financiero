@@ -54,7 +54,7 @@
 	->setCellValue('A6', 'Valor en letras')
 	->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
 	->setCellValue('B4', $strDestino)
-	->setCellValue('B5', "$".number_format($arrData['total_valor'],0))
+	->setCellValue('B5', "$".number_format((float) ($arrData['total_valor'] ?? 0),0))
 	->setCellValue('B6', $arrData['total_valor_letras']);
 
 	$objPHPExcel-> getActiveSheet ()

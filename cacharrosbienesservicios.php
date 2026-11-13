@@ -110,7 +110,7 @@ date_default_timezone_set("America/Bogota");
 									//$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '41553001'";
 									$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '439090002'";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									if ($row[0] != '') {
 										$tercero = $row[0];
 										$valor1 = $row[1];
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 										//$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '41553002'";
 										$sql = "SELECT tercero, valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '480890002'";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 										$tercero = $row[0];
 										$valor1 = $row[1];
 										$ingreso = '02';
@@ -128,7 +128,7 @@ date_default_timezone_set("America/Bogota");
 									//$sql = "SELECT valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '24080501'";
 									$sql = "SELECT valcredito  FROM comprobante_det WHERE tipo_comp = '41' AND numerotipo = '$x' AND cuenta = '244502001'";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									$valoriva = $row[0];
 									if ($valor1 == '') {
 										$valor1 = 0;

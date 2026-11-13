@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM tesoingresos_ventas WHERE estado='S' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -172,18 +172,18 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$validacion = true;
 			$vrconcepto = '';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[4] == "") {
 					//Debe validar que tiene cuenta presupuestal
 					if ($row[2] == 'S') {
 
 						$sqlDetalle = "SELECT cuentapres,concepto FROM tesoingresos_ventas_det WHERE codigo = '$row[0]' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ventas_det WHERE codigo = '$row[0]')";
-						$rowDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalle));
+						$rowDetalle = ($legacyQueryResult = mysqli_query($linkbd, $sqlDetalle)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						$vrconcepto = $rowDetalle[1];
 
 						$sqlFuente = "SELECT fuente FROM tesoingresos_ventas_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
-						$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+						$rowFuente = ($legacyQueryResult = mysqli_query($linkbd, $sqlFuente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						if ($rowDetalle[0] == "" && $rowFuente[0] == "") {
 							$validacion = false;
@@ -194,14 +194,14 @@ date_default_timezone_set("America/Bogota");
 						$cont = 0;
 						$sqlDetalle = "SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = '$row[0]'";
 						$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-						while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+						while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_row($resDetalle) : null) {
 							$vrconcepto = $rowDetalle[1];
 							if ($rowDetalle[0] != "") {
 								$cont++;
 							}
 						}
 						$sqlFuente = "SELECT fuente FROM tesoingresos_ventas_fuentes WHERE codigo = '$row[0]' AND estado = 'S'";
-						$rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+						$rowFuente = ($legacyQueryResult = mysqli_query($linkbd, $sqlFuente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						if ($cont > 0 && $rowFuente[0] != "") {
 							$validacion = true;
 						} else if ($cont == 0 && $rowFuente[0] == "") {

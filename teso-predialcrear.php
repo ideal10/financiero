@@ -206,7 +206,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						$_POST['ha'] = $row[8];
 						$_POST['mt2'] = $row[9];
 						$_POST['areac'] = $row[10];
-						$_POST['avaluo'] = number_format($row[11], 2);
+						$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
 						$_POST['tipop'] = $row[14];
 						if ($_POST['tipop'] == 'urbano')
 							$_POST['estrato'] = $row[15];

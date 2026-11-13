@@ -256,7 +256,7 @@
         if (! $resCortes) {
             throw new RuntimeException('No se pudo consultar si hay cortes de facturación activos.');
         }
-        $rowCortes = mysqli_fetch_row($resCortes);
+        $rowCortes = $resCortes instanceof \mysqli_result ? mysqli_fetch_row($resCortes) : null;
 
         if($rowCortes[0] == 0)
         {
@@ -335,7 +335,7 @@
         if (! $res) {
             throw new RuntimeException('No se pudo calcular el siguiente corte de facturación.');
         }
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         $corte = $row[0] + 1;
 
@@ -975,7 +975,7 @@
         function insertFuncionesAuditoria($tabla,$funciones){
             $linkbd = conectar_v7();
             $sql = "SELECT nombre FROM $tabla";
-            $arrFunciones = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+            $arrFunciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count($arrFunciones);
             $totalNew = count($funciones);
             if($totalNew > 0){

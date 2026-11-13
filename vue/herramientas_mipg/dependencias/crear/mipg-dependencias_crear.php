@@ -57,7 +57,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM planacareas WHERE nombrearea = '{$this->arrData['nombrearea']}'"),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM planacareas WHERE nombrearea = '{$this->arrData['nombrearea']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "INSERT INTO planacareas(codarea, nombrearea, codpadrearea, estado) VALUES(
 					'{$this->arrData['codarea']}',
@@ -78,7 +78,7 @@
 		}
 		public function selectDependencias(){
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$arrData = array_values(array_filter($request,fn($e) => $e['estado'] == "S"));
 			return $arrData;
         }

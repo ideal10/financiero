@@ -154,8 +154,8 @@ date_default_timezone_set("America/Bogota");
 										<td>$row3[2]</td>
 										<td align='center'>$row[2]</td>
 										<td>$row[3]</td>
-										<td align='right'>$" . number_format($row3[1], 2) . "</td>
-										<td align='right'>$" . number_format($row3[0], 2) . "</td>
+										<td align='right'>$" . number_format((float) ($row3[1] ?? 0), 2) . "</td>
+										<td align='right'>$" . number_format((float) ($row3[0] ?? 0), 2) . "</td>
 										<td align='right'>$" . number_format($row3[1] - $row3[0], 2) . "</td>
 									</tr>";
 						$aux = $co;
@@ -168,8 +168,8 @@ date_default_timezone_set("America/Bogota");
 
 				echo "<tr>
 						 <td class='titulos2' align='center' colspan='5'>TOTALES:</td>
-						 <td class='titulos2' align='right'>$" . number_format($sumacredito, 2) . "</td>
-						 <td class='titulos2' align='right'>$" . number_format($sumadebito, 2) . "</td>
+						 <td class='titulos2' align='right'>$" . number_format((float) ($sumacredito ?? 0), 2) . "</td>
+						 <td class='titulos2' align='right'>$" . number_format((float) ($sumadebito ?? 0), 2) . "</td>
 						 <td class='titulos2' align='right'>$" . number_format($sumacredito - $sumadebito, 2) . "</td>
 						 </tr>
 						 </table>";

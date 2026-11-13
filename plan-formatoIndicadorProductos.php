@@ -24,19 +24,19 @@
         }
         public function indicadoresProducto() {
             $sql = "SELECT codigo_indicador, indicador_producto AS nombre_indicador FROM ccpetproductos ORDER BY codigo_indicador";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
         public function indicadoresResultado() {
             $sql = "SELECT PIR.id, PCIR.nombre_indicador FROM plan_indicador_resultado AS PIR INNER JOIN plan_catalogo_indicadores_resultado AS PCIR ON PIR.codigo_resultado_id = PCIR.id ORDER BY PIR.id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
         public function ejesEstrategicos() {
             $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE estado = 'S' ORDER BY id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
@@ -51,7 +51,7 @@
             INNER JOIN terceros AS T
             ON PT.cedulanit = T.cedulanit
             WHERE PT.estado = 'S'";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($data as $key => $d) {
                 $data[$key]["nombre"] = preg_replace("/\s+/", " ", trim($d["nombre"]));
             }

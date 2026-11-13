@@ -16,7 +16,7 @@
             $sqlr="select *from configbasica where estado='S' ";
             //echo $sqlr;
             $res=mysqli_query($linkbd, $sqlr);
-            while($row=mysqli_fetch_row($res))
+            while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
             {
                 $nit=$row[0];
                 $rs=$row[1];
@@ -82,7 +82,7 @@
             $fecha = date("Y-m-d H:i:s");
             $ip = $_SERVER['REMOTE_ADDR'];
             $useri = $_POST['user'];
-            while($row=mysqli_fetch_row($resp))
+            while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
             {
                 $direcc=strtoupper($row[0]);
                 $telefonos=$row[1];
@@ -160,7 +160,7 @@
                 $this->Cell($w[6], 6, $row['medio_pago'], '', 0, 'C', $fill);
                 $this->Cell($w[7], 6, strtoupper($row['realiza']), '', 0, 'C', $fill);
                 $this->Cell($w[8], 6, $row['estado'], '', 0, 'C', $fill);
-                $this->Cell($w[9], 6, '$'.number_format($row['valor_pago']), '', 0, 'R', $fill);
+                $this->Cell($w[9], 6, '$'.number_format((float) ($row['valor_pago'] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
                 $total += $row['valor_pago'];
                 $fill=!$fill;
@@ -170,7 +170,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[9], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'R');
         }
     }
     
@@ -290,7 +290,7 @@
                 $pdf->setY(185);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($request['valor_factura']), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format((float) ($request['valor_factura'] ?? 0)), '', 0, 'L', 0);
                 $pdf->SetFont('helvetica', 'B', 12);
                 $pdf->setY(195);
                 $pdf->setX(15);
@@ -298,7 +298,7 @@
                 $pdf->setY(195);
                 $pdf->setX(50);
                 $pdf->SetFont('helvetica', '', 12);
-                $pdf->Cell(36, 6, '$'.number_format($request['valor_pago']), '', 0, 'L', 0);
+                $pdf->Cell(36, 6, '$'.number_format((float) ($request['valor_pago'] ?? 0)), '', 0, 'L', 0);
                 $pdf->setY(215);
                 $pdf->Cell(190, 6, "", 'T', 0, 'C', 0);
                 $pdf->SetFont('helvetica', 'B', 12);

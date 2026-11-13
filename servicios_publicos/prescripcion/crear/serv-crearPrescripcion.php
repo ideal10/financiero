@@ -25,14 +25,14 @@
 
         $sqlClientes = "SELECT id, cod_usuario, cod_catastral, id_tercero, id_estrato, id_barrio FROM srvclientes WHERE estado = 'S' ORDER BY id ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
-        while ($rowClientes = mysqli_fetch_assoc($resClientes)) {
+        while ($rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_assoc($resClientes) : null) {
             $documento = $nombre = $barrio = $direccion = $estrato = "";
             $valorFactura = $numFactura = 0;
             $datosTemp = [];
 
             $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = $rowClientes[id_tercero]";
             $resTercero = mysqli_query($linkbd,$sqlTercero);
-            $rowTercero = mysqli_fetch_assoc($resTercero);
+            $rowTercero = $resTercero instanceof \mysqli_result ? mysqli_fetch_assoc($resTercero) : null;
 
             if($rowTercero['razonsocial'] == '')
             {
@@ -62,21 +62,21 @@
         $codUsuario = $_GET['cod'];
 
         $sqlCliente = "SELECT id, id_barrio, id_estrato FROM srvclientes WHERE cod_usuario = '$codUsuario'";
-        $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+        $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $barrio = buscaNombreBarrio($rowCliente['id_barrio']);
         $direccion = encuentraDireccionConIdCliente($rowCliente['id']);
         $estrato = buscarNombreEstrato($rowCliente['id_estrato']);
 
         $sqlCorteDet = "SELECT MAX(numero_facturacion) AS numFactura, estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[id]";
-        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $numFac = $rowCorteDet['numFactura'];
         $valorFac = consultaValorFactura($numFac);
         $totalFactura = ceil($valorFac / 100) * 100;
 
         $sql = "SELECT MAX(version) FROM srvcargo_fijo";
-        $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         
         $versionTarifas = $row[0];
 
@@ -84,7 +84,7 @@
 
         $sqlServicios = "SELECT id_servicio, id_estrato, cargo_fijo, consumo, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = $rowCliente[id] AND cargo_fijo = 'S' ORDER BY id_servicio ASC";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        while ($rowServicios = mysqli_fetch_assoc($resServicios)) {
+        while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_assoc($resServicios) : null) {
             
             $valorServicio = 0;
 
@@ -92,7 +92,7 @@
             if ($rowServicios['cargo_fijo'] == "S") {
 
                 $sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = $rowServicios[id_servicio] AND id_estrato = $rowServicios[id_estrato]";
-                $rowCargoFijo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCargoFijo));
+                $rowCargoFijo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCargoFijo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 if ($rowCargoFijo['subsidio'] > 0) {
 
@@ -118,7 +118,7 @@
                 }
                 else if ($rowServicios['tarifa_medidor'] == "N") {
                     $sqlCostosEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = $rowServicios[id_servicio] AND id_estrato = $rowServicios[id_estrato]";
-                    $rowCostosEstandar = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCostosEstandar));
+                    $rowCostosEstandar = ($legacyQueryResult = mysqli_query($linkbd, $sqlCostosEstandar)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                     if ($rowCostosEstandar['subsidio'] > 0) {
 
@@ -177,12 +177,12 @@
         $newFactura = selconsecutivo("srvcortes_detalle", "numero_facturacion");
 
         $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $corte = $rowCorte['numero_corte'];
 
         $sqlCliente = "SELECT id, id_tercero FROM srvclientes WHERE cod_usuario = '$codUsu'";
-        $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+        $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $clienteId = $rowCliente['id'];
         $terceroId = $rowCliente['id_tercero'];
@@ -200,7 +200,7 @@
         
         $sqlServ = "SELECT id_servicio, id_estrato, cargo_fijo, consumo, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = $clienteId AND cargo_fijo = 'S' ORDER BY id_servicio ASC";
         $resServ = mysqli_query($linkbd, $sqlServ);
-        while ($rowServ = mysqli_fetch_assoc($resServ)) {
+        while ($rowServ = $resServ instanceof \mysqli_result ? mysqli_fetch_assoc($resServ) : null) {
 
             $valorCf = $valorCs = 0;
 
@@ -211,7 +211,7 @@
             if ($rowServ['cargo_fijo'] == "S") {
 
                 $sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = $rowServ[id_servicio] AND id_estrato = $rowServ[id_estrato]";
-                $rowCargoFijo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCargoFijo));
+                $rowCargoFijo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCargoFijo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 if ($rowCargoFijo['subsidio'] > 0) {
 
@@ -245,7 +245,7 @@
                 }
                 else if ($rowServ['tarifa_medidor'] == "N") {
                     $sqlCostosEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = $rowServ[id_servicio] AND id_estrato = $rowServ[id_estrato]";
-                    $rowCostosEstandar = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCostosEstandar));
+                    $rowCostosEstandar = ($legacyQueryResult = mysqli_query($linkbd, $sqlCostosEstandar)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                     if ($rowCostosEstandar['subsidio'] > 0) {
 

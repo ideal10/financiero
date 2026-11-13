@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='$iter'>$row[1]</td>
 							<td class='$iter'>$row[2]</td>
 							<td class='$iter'>$row[3]</td>
-							<td class='$iter' align='right'>" . number_format($rowd[0], 2) . "</td>
+							<td class='$iter' align='right'>" . number_format((float) ($rowd[0] ?? 0), 2) . "</td>
 							<td class='$iter'>$estado</td>
 						</tr>
 						<tr>

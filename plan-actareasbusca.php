@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT TB1.*,TB2.numeror,TB2.fechalimite,TB2.descripcionr,TB2.codigobarras,TB2.estado,TB2.estado2 FROM planacresponsables TB1, planacradicacion TB2 WHERE TB1.codradicacion=TB2.numeror AND TB1.tipot=TB2.tipot AND TB1.usuariocon='" . $_SESSION['cedulausu'] . "' $crit1 $crit2 $crit3 $crit4";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nresul = buscaresponsable($row[4]);
 				if ($row[10] == '1') {
 					$paginar = "onClick='location.href=\"plan-tareasresponder.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";

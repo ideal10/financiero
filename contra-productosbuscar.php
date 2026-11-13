@@ -219,10 +219,10 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE productospaa SET estado='S' WHERE codigo='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE productospaa SET estado='N' WHERE codigo='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -257,10 +257,10 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 				$sqlt = "SELECT * FROM productospaa WHERE padre='$_POST[padreo]' ORDER BY codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$rest = mysqli_query($linkbd, $sqlt);
-				$rowt = mysqli_fetch_row($rest);
-				$ntr = mysqli_num_rows($resp);
+				$rowt = $rest instanceof \mysqli_result ? mysqli_fetch_row($rest) : null;
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$sqlp = "SELECT * FROM productospaa WHERE codigo='$rowt[3]'";
-				$rowp = mysqli_fetch_row(mysqli_query($linkbd, $sqlp));
+				$rowp = ($legacyQueryResult = mysqli_query($linkbd, $sqlp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$_POST['padrea'] = $rowp[3];
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
@@ -282,7 +282,7 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 							<td class='titulos2' style='width:5%; '>Modificar</td>
       					</tr>";
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($_POST['nivelo'] != "5") {
 						$tbusqueda = "onClick='buscarp(\"$row[3]\",\"$row[2]\",\"$row[0]\",\"$row[1]\",\"$filas\");'";
 					} else {

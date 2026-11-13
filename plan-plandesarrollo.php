@@ -207,7 +207,7 @@ while ($row =mysql_fetch_row($res))
 							echo '<tr>
 						<td>' . $wp[0] . '</td>
 						<td>' . $wp[1] . '</td>
-						<td align="center">' . number_format($wp[3], 0, ',', '.') . '</td>
+						<td align="center">' . number_format((float) ($wp[3] ?? 0), 0, ',', '.') . '</td>
 						<td>
 							<input type="text" id="mindi' . $i . '" name="mindi[' . $i . ']" style="text-align:center;" value="' . $_POST['mindi'][$i] . '" onkeyup="calPor(' . $i . ')" >
 							<input type="hidden" id="mmeta' . $i . '" name="mmeta[' . $i . ']" value="' . $wp[3] . '">

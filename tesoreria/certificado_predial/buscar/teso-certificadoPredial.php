@@ -57,7 +57,7 @@
         public function insertData(string $codigo){
             $usuario = $_SESSION['cedulausu'];
             $sql = "SELECT codigo_catastral FROM tesopredios_certificados WHERE codigo_catastral = '$codigo'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $ip = getRealIP();
                 $sql = "INSERT INTO tesopredios_certificados (codigo_catastral,usuario,ip) VALUES('$codigo','$usuario','$ip')";
@@ -85,7 +85,7 @@
             WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
             OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')
             ORDER BY p.id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(!empty($arrData)){
                 $total = count($arrData);
                 for ($i=0; $i < $total; $i++) {

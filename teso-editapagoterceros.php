@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 							<td>
 								<input type='hidden' name='totalpago2' value='" . round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' >
 				
-								<input type='text' name='totalpago' value='" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' style='width:100%;' readonly>
+								<input type='text' name='totalpago' value='" . number_format((float) (is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null), 0) . "' style='width:100%;' readonly>
 							</td>
 							</tr>";
 				echo "<tr>

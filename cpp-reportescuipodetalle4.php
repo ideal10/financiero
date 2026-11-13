@@ -41,7 +41,7 @@
 	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico2 = '$programatico' AND cpc2 = '$cpc' AND fuente2 = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 	{
 		$tabla.="<tr class='cssdeta'>
 			<td>$rowver[1]</td>
@@ -55,9 +55,9 @@
 			<td>$rowver[9]</td>
 			<td>$rowver[10]</td>
 			<td>$rowver[11]</td>
-			<td style='text-align:right;'>$".number_format($rowver[12],2,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[12] ?? 0),2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[13] ?? 0),2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[14] ?? 0),2,',','.')."</td>
 			<td>$rowver[15]</td>
 			<td>$rowver[19]</td>
 		</tr>";

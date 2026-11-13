@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 					<td>$row[2]</td>
 					<td >$ntr</td>
 					<td>$row[3]</td>
-					<td >" . number_format($row[7], 2) . "</td>
+					<td >" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 					<td>" . strtoupper($row[8]) . "</td>
 					<td>" . strtoupper($row[13]) . "</td>";
 						if ($row[13] == 'S')

@@ -9,7 +9,7 @@
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"] == '0')
 		{
@@ -20,7 +20,7 @@
 		{
 			$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][] = buscatercero($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
 		}
@@ -34,7 +34,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -94,7 +94,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -209,8 +209,8 @@
 		$pdf->MultiCell(36,$altura,$_POST['programatico'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(31,$altura,$_POST['cuenta'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(26,$altura,$_POST['fuente'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(25,$altura,"$".number_format($_POST['valorIngreso'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(23,$altura,"$ ".number_format($_POST['valorGasto'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(25,$altura,"$".number_format((float) ($_POST['valorIngreso'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(23,$altura,"$ ".number_format((float) ($_POST['valorGasto'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
     $pdf->ln(1);
@@ -219,11 +219,11 @@
     $pdf->SetFont('helvetica','B',7);
     $pdf->Cell(30,5,'Total:','T',0,'R');
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(25,5,"$".number_format($_POST['totalGasto'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
-	$pdf->Cell(23,5,"$".number_format($_POST['totalIngreso'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',1,'R');
+    $pdf->Cell(25,5,"$".number_format((float) ($_POST['totalGasto'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->Cell(23,5,"$".number_format((float) ($_POST['totalIngreso'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',1,'R');
     $sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     for($x=0;$x<count((array) $_POST['ppto']);$x++)
 	{
 		$pdf->ln(20);

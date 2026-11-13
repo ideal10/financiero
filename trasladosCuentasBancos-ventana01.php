@@ -106,7 +106,7 @@
 					$linkmulti->set_charset("utf8");
 					$resp = mysqli_query($linkmulti, $sqlr);
 				}
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				echo "
 				<table class='tablamv' >
@@ -125,7 +125,7 @@
 					<tbody style='max-height: 70vh;' id='divdet'>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_assoc($resp)){
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null){
 					$cuenta = $row['ncuentaban']." - Cuenta ".$row['tipo'];
 					$banco = $row['razonsocial'];
 					$tercero = $row['tercero'];

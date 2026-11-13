@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT codigo FROM almarticulos WHERE estado='S' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT codigo,grupoinven,nombre,codunspsc FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 							<td colspan='2'>nombre</td>
 						</tr>";
 			$cont = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$codart = $row[1] . $row[0];
 				echo "
 						<tr class='$co' onClick=\"ponprefijo('$codart','$row[2]','$row[3]')\" style='text-transform:uppercase'>

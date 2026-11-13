@@ -136,11 +136,11 @@ date_default_timezone_set("America/Bogota");
           $res2 = mysql_query($sqlr);
           $row2 = mysql_fetch_row($res2);
           $nt = buscatercero($row[13]);
-          echo "<tr><td class='saludo3'>$row[0]</td><td class='saludo3'>$row[3]</td><td class='saludo3'>$row[5]</td><td class='saludo3'>$row[6]</td><td class='saludo3'>$row[7]</td><td class='saludo3'>" . number_format($row[9], 2) . "</td><td class='saludo3'>" . number_format($row[10], 2) . "</td><td class='saludo3'>" . number_format($row[11], 2) . "</td></tr>";
+          echo "<tr><td class='saludo3'>$row[0]</td><td class='saludo3'>$row[3]</td><td class='saludo3'>$row[5]</td><td class='saludo3'>$row[6]</td><td class='saludo3'>$row[7]</td><td class='saludo3'>" . number_format((float) ($row[9] ?? 0), 2) . "</td><td class='saludo3'>" . number_format((float) ($row[10] ?? 0), 2) . "</td><td class='saludo3'>" . number_format((float) ($row[11] ?? 0), 2) . "</td></tr>";
           $sumad += $row[17];
           $sumac += $row[18];
         }
-        echo "<tr><td colspan='5'></td><td>Totales:</td><td class='saludo1'>$" . number_format($sumad, 2) . "</td><td class='saludo1'>$" . number_format($sumac, 2) . "</td></tr>";
+        echo "<tr><td colspan='5'></td><td>Totales:</td><td class='saludo1'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr>";
       }
       ?>
     </div>

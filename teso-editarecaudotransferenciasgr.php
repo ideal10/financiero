@@ -481,7 +481,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									echo "<tr class=$iter>
                                             <td>$rowd[2]</td>
                                             <td >$nresult</td>
-                                            <td >" . number_format($rowd[3], 2) . "</td>
+                                            <td >" . number_format((float) ($rowd[3] ?? 0), 2) . "</td>
                                         </tr>";
 									echo "<tr>
                                                 <td>
@@ -491,13 +491,13 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
                                                     <input name='ncuenta[]' value='$nresult' type='hidden'>
                                                 </td>
                                                 <td >
-                                                    <input name='rvalor[]' value='" . number_format($rowd[3], 2) . "' type='hidden'>
+                                                    <input name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "' type='hidden'>
                                                 </td>
                                             </tr>";
 									$var1 = $rowd[3];
 									$var1 = $var1;
 									$cuentavar1 = $cuentavar1 + $var1;
-									$_POST['varto'] = number_format($cuentavar1, 2, ".", ",");
+									$_POST['varto'] = number_format((float) ($cuentavar1 ?? 0), 2, ".", ",");
 								}
 								echo "<tr >
 											<td ></td>
@@ -549,18 +549,18 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
 										<input type='hidden' name='ncuenta[]' value='$nresult'/>
-										<input type='hidden' name='rvalor[]' value='" . number_format($rowd[3], 2) . "'/>
+										<input type='hidden' name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "'/>
 										<tr class=$iter>
 											<td class='icoop'>$rowd[1]</td>
 											<td class='icoop'>$nresult</td>
-											<td class='icoop' style='text-align:right;'>" . number_format($rowd[3], 2) . "</td>
+											<td class='icoop' style='text-align:right;'>" . number_format((float) ($rowd[3] ?? 0), 2) . "</td>
 											<td></td>
                                         </tr>";
 
 									$var2 = $rowd[3];
 									$var2 = $var2;
 									$cuentavar2 = $cuentavar2 + $var2;
-									$_POST['vartot'] = number_format($cuentavar2, 2, ".", ",");
+									$_POST['vartot'] = number_format((float) ($cuentavar2 ?? 0), 2, ".", ",");
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
@@ -657,7 +657,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
                                 
                             </tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;

@@ -290,7 +290,7 @@ ini_set('max_execution_time', 7200);
         }
         $sqlr1 = "select cuentant from tesobancosctas where cuenta='$_POST[cuenta]'";
         $res1 = mysqli_query($linkbd, $sqlr1);
-        $row1 = mysqli_fetch_row($res1);
+        $row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
         $cuenav = $row1[0];
         if ($_POST['bconc'] == '1') {
             if (strpos($_POST['fecha'], "/") === true) {
@@ -339,14 +339,14 @@ ini_set('max_execution_time', 7200);
             //echo $sqlr."<br>";
             $res = mysqli_query($linkbd, $sqlr);
             $saldoperant = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $_POST['extractofis'] = $row[1];
                 $_POST['difextracto'] = $row[3];
             }
             if ($fechaf <= $fechafa and $fechaf2 > $fechafa) {
                 $sqlr = "select comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' or comprobante_det.cuenta='$cuenav') and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7' AND comprobante_det.cuenta!='' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha ";
                 $res = mysqli_query($linkbd, $sqlr);
-                $row = mysqli_fetch_row($res);
+                $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                 //$compinicial=$row[1];
             }      //quitar comentario si desea saldo inicial
             //*****buscar periodo anterior al de consulta ******
@@ -360,7 +360,7 @@ ini_set('max_execution_time', 7200);
             }
             $res = mysqli_query($linkbd, $sqlr);
             $saldoperant = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $saldoperant = $row[1];
             }
 
@@ -376,7 +376,7 @@ ini_set('max_execution_time', 7200);
             //echo $sqlr;
             $acumd = 0;
             $acumc = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $acumd += $row[1];
                 $acumc += $row[2];
             }
@@ -427,7 +427,7 @@ ini_set('max_execution_time', 7200);
                         if ($fecha[1] > '2017') {
                             $sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                 if ($row[1] == $_POST['cuenta']) {
                                     echo "<option value=$row[1] SELECTED>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
                                     $_POST['nbanco'] = $row[4];
@@ -442,7 +442,7 @@ ini_set('max_execution_time', 7200);
                             $sqlr = "select tesobancosctas.estado,tesobancosctas.cuentant,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero from terceros,tesobancosctas where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuentant";
 
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                 if ($row[1] == $_POST['cuenta']) {
                                     echo "<option value=$row[1] SELECTED>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
                                     $_POST['nbanco'] = $row[4];
@@ -589,10 +589,10 @@ ini_set('max_execution_time', 7200);
                 $i = 0;
                 $iter = "zebra1";
                 $iter2 = "zebra2";
-                while ($row = mysqli_fetch_row($res)) {
+                while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                     $sqlr = "select *from tipo_comprobante where codigo=$row[2]";
                     $res2 = mysqli_query($linkbd, $sqlr);
-                    $row2 = mysqli_fetch_row($res2);
+                    $row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
                     $chk = "";
                     $fecon = "";
                     $concant = "";
@@ -613,7 +613,7 @@ ini_set('max_execution_time', 7200);
                     //$sqlr="select count(*),periodo2 from conciliacion where id_comp like '$row[2] $row[1]' and cuenta='$_POST[cuenta]' AND periodo2 between '$fechaf' and '$fechaf2'";
 
                     $res3 = mysqli_query($linkbd, $sqlr);
-                    $row3 = mysqli_fetch_row($res3);
+                    $row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
                     $vc = $row3[0];
                     $ncc = '';
                     if ($vc >= 1) {
@@ -634,7 +634,7 @@ ini_set('max_execution_time', 7200);
                         //$sqlr="select count(*),periodo2 from conciliacion where id_det=$row[5] and cuenta='$_POST[cuenta]' AND periodo2 between '' and '$fechaf'";
                         $sqlr = "select count(*),periodo2 from conciliacion where id_comp like '$row[2] $row[1]' and (cuenta='$_POST[cuenta]' or cuenta='$cuenav') AND periodo2 between '' and '$fechaf'";
                         $res4 = mysqli_query($linkbd, $sqlr);
-                        $row4 = mysqli_fetch_row($res4);
+                        $row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
                         if ($row4[0] > 0) {
                             $ncc = 'N';
                         }
@@ -651,8 +651,8 @@ ini_set('max_execution_time', 7200);
   								<td>" . substr($nt, 0, 50) . "<input type='hidden' name='dterceros[]' value='$nt'></td>
   								<td>" . substr($row[4], 0, 50) . "</td>
   								<td>$row[9]</td>
-  								<td style='text-align:right;'>" . number_format($row[10], 2) . " <input type='hidden' name='debitos[]' value='$row[10]'></td>
-  								<td style='text-align:right;'>" . number_format($row[11], 2) . " <input type='hidden' name='creditos[]' value='$row[11]'></td>
+  								<td style='text-align:right;'>" . number_format((float) ($row[10] ?? 0), 2) . " <input type='hidden' name='debitos[]' value='$row[10]'></td>
+  								<td style='text-align:right;'>" . number_format((float) ($row[11] ?? 0), 2) . " <input type='hidden' name='creditos[]' value='$row[11]'></td>
  								<td><input type='hidden' name='detalles[]' value='$row[5]'><input type='checkbox' name='conciliados[]' value='$row[5]' $chk onClick='marcar($row[5],$i);' class='defaultcheckbox'> ";
                         if ($chk != "" and $chk != NULL) {
                             echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon ";
@@ -675,7 +675,7 @@ ini_set('max_execution_time', 7200);
                     }
                 }
                 //}
-                echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format($sumad, 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format($sumac, 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr><script>document.getElementById('divcarga').style.display='none';</script>";
+                echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format((float) ($sumad ?? 0), 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format((float) ($sumac ?? 0), 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr><script>document.getElementById('divcarga').style.display='none';</script>";
                 echo "</table>";
                 echo "<script> sumarconc();</script>";
             }

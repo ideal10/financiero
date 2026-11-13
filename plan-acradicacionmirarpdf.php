@@ -11,19 +11,19 @@
 			$linkbd->set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
 			}
 			$sqlr="SELECT fechar,horar,tipor FROM planacradicacion WHERE numeror = '$_GET[iddoc]' AND tipot='0'";
 			$res=mysqli_query($linkbd,$sqlr);
-			$row=mysqli_fetch_row($res);
+			$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$fechaRad=date('d-m-Y',strtotime($row[0]));
 			$horarad=date("h:i:s a",strtotime($row[1]));
 			$sqltr="SELECT clasificacion FROM plantiporadicacion WHERE codigo='$row[2]'";
 			$restr=mysqli_query($linkbd,$sqltr);
-			$rowtr = mysqli_fetch_row($restr);
+			$rowtr = $restr instanceof \mysqli_result ? mysqli_fetch_row($restr) : null;
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
@@ -73,7 +73,7 @@
 			$linkbd->set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -121,11 +121,11 @@ EOD;
 	$linkbd->set_charset("utf8");
 	$sqlr="SELECT tipor,idtercero,descripcionr,tescrito,ttelefono,temail,direcciont,emailt,telefonot,celulart,usuarior FROM planacradicacion WHERE numeror = '$_GET[iddoc]'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->AddPage();
 	$sqltr="SELECT nombre,clasificacion FROM plantiporadicacion WHERE codigo='$row[0]'";
 	$restr=mysqli_query($linkbd,$sqltr);
-	$rowtr = mysqli_fetch_row($restr);
+	$rowtr = $restr instanceof \mysqli_result ? mysqli_fetch_row($restr) : null;
 	switch ($rowtr[1])
 	{
 		case "N":	$tipopqr="N - Ninguno";break;
@@ -200,12 +200,12 @@ EOD;
 	$nfechares='';
 	$sqlres="SELECT usuariocon,estado,respuesta,proceso,fechares FROM planacresponsables WHERE codradicacion = '$_GET[iddoc]' ORDER BY codigo ASC";
 	$resre=mysqli_query($linkbd,$sqlres);
-	while ($rowre = mysqli_fetch_row($resre))
+	while ($rowre = $resre instanceof \mysqli_result ? mysqli_fetch_row($resre) : null)
 	{
 		$nomfunc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscatercero($rowre[0]));
 		$sqlr1="SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$rowre[0]'";
 		$resp1=mysqli_query($linkbd,$sqlr1);
-		$row1 = mysqli_fetch_row($resp1);
+		$row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
 		$nomcargo=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row1[0]);
 		if($rowre[1]=='LS' || $rowre[1]=='LN') {$tipestado="Solo Lectura";}
 		else 
@@ -238,7 +238,7 @@ EOD;
 	$conta=1;
 	$sqlrar="SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '$_GET[iddoc]' ORDER BY idarchivoad ASC";
 	$resar=mysqli_query($linkbd,$sqlrar);
-	while ($rowar = mysqli_fetch_row($resar))
+	while ($rowar = $resar instanceof \mysqli_result ? mysqli_fetch_row($resar) : null)
 	{
 		$nomarchivo=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$rowar[0]);
 		$pdf->Cell(10,4,"$conta.",'LTB',0,'L',0);

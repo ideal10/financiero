@@ -45,7 +45,7 @@
 
         $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia, TB2.medio_pago, TB2.codigo_vigenciag, TB2.seccion_presupuestal FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -56,7 +56,7 @@
 
             $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkbd, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev);
+            $rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_assoc($resRev) : null;
 
             $valorRp = round($row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'] , 2);
 
@@ -66,12 +66,12 @@
 
             $sqrlSaldoCdp = "SELECT SUM(TB2.valor) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia $critFecha AND TB2.cuenta = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]' AND TB2.consvigencia = '$row[idcdp]' AND TB2.vigencia = '$row[vigencia]' AND SUBSTRING(TB2.tipo_mov, 1, 1) LIKE '2%' AND SUBSTRING(TB1.tipo_mov, 1, 1) LIKE '2%' GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
             $reslSaldoCdp = mysqli_query($linkbd, $sqrlSaldoCdp);
-            $rowlSaldoCdp = mysqli_fetch_assoc($reslSaldoCdp);
+            $rowlSaldoCdp = $reslSaldoCdp instanceof \mysqli_result ? mysqli_fetch_assoc($reslSaldoCdp) : null;
             $saldocdp = $rowlSaldoCdp['SUM(TB2.valor)'];
 
             $sqrlSaldoCdpRev = "SELECT SUM(TB2.valor) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia $critFecha AND TB2.cuenta = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]' AND TB2.consvigencia = '$row[idcdp]' AND TB2.vigencia = '$row[vigencia]' AND SUBSTRING(TB2.tipo_mov, 1, 1) LIKE '4%' AND SUBSTRING(TB1.tipo_mov, 1, 1) LIKE '4%' GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
             $reslSaldoCdpRev = mysqli_query($linkbd, $sqrlSaldoCdpRev);
-            $rowlSaldoCdpRev = mysqli_fetch_assoc($reslSaldoCdpRev);
+            $rowlSaldoCdpRev = $reslSaldoCdpRev instanceof \mysqli_result ? mysqli_fetch_assoc($reslSaldoCdpRev) : null;
             $saldocdpRev = $rowlSaldoCdpRev['SUM(TB2.valor)'];
 
             $saldocdpTotal = $saldocdp - $saldocdpRev;
@@ -80,12 +80,12 @@
 
             $sqlrPago = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = TB2.id_orden AND TB1.id_rp = '$row[consvigencia]' $critFecha AND TB1.vigencia = '$row[vigencia]' AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPago = mysqli_query($linkbd, $sqlrPago);
-            $rowPago = mysqli_fetch_assoc($resPago);
+            $rowPago = $resPago instanceof \mysqli_result ? mysqli_fetch_assoc($resPago) : null;
             $saldopago = $rowPago['SUM(TB2.valor)'];
 
             $sqlrPagoNom = "SELECT SUM(TB2.valordevengado) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'S' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPagoNom = mysqli_query($linkbd, $sqlrPagoNom);
-            $rowPagoNom = mysqli_fetch_assoc($resPagoNom);
+            $rowPagoNom = $resPagoNom instanceof \mysqli_result ? mysqli_fetch_assoc($resPagoNom) : null;
             $saldopagoNom = $rowPagoNom['SUM(TB2.valor)'];
 
 
@@ -104,7 +104,7 @@
 
             $sqlrFuentesF05 = "SELECT fuentef05 FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$row[fuente]'";
             $resFuentesF05 = mysqli_query($linkbd, $sqlrFuentesF05);
-            $rowFuentesF05 = mysqli_fetch_assoc($resFuentesF05);
+            $rowFuentesF05 = $resFuentesF05 instanceof \mysqli_result ? mysqli_fetch_assoc($resFuentesF05) : null;
 
             if($rowFuentesF05['fuentef05'] != ''){
                 $nombreFuente = $rowFuentesF05['fuentef05'];
@@ -116,7 +116,7 @@
 
             $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[idcdp]' AND vigencia = '$row[vigencia]' ";
             $resFecha = mysqli_query($linkbd, $sqlrFecha);
-            $rowFecha = mysqli_fetch_assoc($resFecha);
+            $rowFecha = $resFecha instanceof \mysqli_result ? mysqli_fetch_assoc($resFecha) : null;
             $fechaCdp = $rowFecha['fecha'];
 
             $det = [];
@@ -148,7 +148,7 @@
 
         $sqlr = "SELECT TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.idcdp, TB1.contrato, TB1.detalle, TB1.tercero, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' $crit1 $crit2 GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkmulti, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -159,7 +159,7 @@
 
             $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkmulti, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev);
+            $rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_assoc($resRev) : null;
 
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 
@@ -169,12 +169,12 @@
 
             $sqrlSaldoCdp = "SELECT SUM(TB2.valor) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia $critFecha AND TB2.cuenta = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]' AND TB2.consvigencia = '$row[idcdp]' AND TB2.vigencia = '$row[vigencia]' AND SUBSTRING(TB2.tipo_mov, 1, 1) LIKE '2%' AND SUBSTRING(TB1.tipo_mov, 1, 1) LIKE '2%' GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
             $reslSaldoCdp = mysqli_query($linkmulti, $sqrlSaldoCdp);
-            $rowlSaldoCdp = mysqli_fetch_assoc($reslSaldoCdp);
+            $rowlSaldoCdp = $reslSaldoCdp instanceof \mysqli_result ? mysqli_fetch_assoc($reslSaldoCdp) : null;
             $saldocdp = $rowlSaldoCdp['SUM(TB2.valor)'];
 
             $sqrlSaldoCdpRev = "SELECT SUM(TB2.valor) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia $critFecha AND TB2.cuenta = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]' AND TB2.consvigencia = '$row[idcdp]' AND TB2.vigencia = '$row[vigencia]' AND SUBSTRING(TB2.tipo_mov, 1, 1) LIKE '4%' AND SUBSTRING(TB1.tipo_mov, 1, 1) LIKE '4%' GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente";
             $reslSaldoCdpRev = mysqli_query($linkmulti, $sqrlSaldoCdpRev);
-            $rowlSaldoCdpRev = mysqli_fetch_assoc($reslSaldoCdpRev);
+            $rowlSaldoCdpRev = $reslSaldoCdpRev instanceof \mysqli_result ? mysqli_fetch_assoc($reslSaldoCdpRev) : null;
             $saldocdpRev = $rowlSaldoCdpRev['SUM(TB2.valor)'];
 
             $saldocdpTotal = $saldocdp - $saldocdpRev;
@@ -183,12 +183,12 @@
 
             $sqlrPago = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = TB2.id_orden AND TB1.id_rp = '$row[consvigencia]' $critFecha AND TB1.vigencia = '$row[vigencia]' AND TB1.estado = 'S' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpim = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPago = mysqli_query($linkmulti, $sqlrPago);
-            $rowPago = mysqli_fetch_assoc($resPago);
+            $rowPago = $resPago instanceof \mysqli_result ? mysqli_fetch_assoc($resPago) : null;
             $saldopago = $rowPago['SUM(TB2.valor)'];
 
             $sqlrPagoNom = "SELECT SUM(TB2.valordevengado) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE  TB1.id_egreso = TB2.id_egreso $critFecha AND TB1.estado = 'P' AND TB2.cuentap = '$row[cuenta]' AND TB2.indicador_producto = '$row[indicador_producto]' AND TB2.bpin = '$row[bpim]' AND TB2.fuente = '$row[fuente]'";
             $resPagoNom = mysqli_query($linkmulti, $sqlrPagoNom);
-            $rowPagoNom = mysqli_fetch_assoc($resPagoNom);
+            $rowPagoNom = $resPagoNom instanceof \mysqli_result ? mysqli_fetch_assoc($resPagoNom) : null;
             $saldopagoNom = $rowPagoNom['SUM(TB2.valor)'];
 
 
@@ -207,7 +207,7 @@
 
             $sqlrFuentesF05 = "SELECT fuentef05 FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$row[fuente]'";
             $resFuentesF05 = mysqli_query($linkmulti, $sqlrFuentesF05);
-            $rowFuentesF05 = mysqli_fetch_assoc($resFuentesF05);
+            $rowFuentesF05 = $resFuentesF05 instanceof \mysqli_result ? mysqli_fetch_assoc($resFuentesF05) : null;
 
             if($rowFuentesF05['fuentef05'] != ''){
                 $nombreFuente = $rowFuentesF05['fuentef05'];
@@ -219,7 +219,7 @@
 
             $sqlrFecha = "SELECT fecha FROM ccpetcdp WHERE consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' ";
             $resFecha = mysqli_query($linkmulti, $sqlrFecha);
-            $rowFecha = mysqli_fetch_assoc($resFecha);
+            $rowFecha = $resFecha instanceof \mysqli_result ? mysqli_fetch_assoc($resFecha) : null;
             $fechaCdp = $rowFecha['fecha'];
 
             $det = [];
@@ -252,7 +252,7 @@
         $res = mysqli_query($linkbd, $sql);
         $vigenciasDelGasto = [];
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($vigenciasDelGasto, $row);
         }
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;

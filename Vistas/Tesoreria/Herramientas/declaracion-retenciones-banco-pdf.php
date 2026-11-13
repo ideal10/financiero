@@ -145,7 +145,7 @@
 	$pdf->MultiCell(40,4,"Neto a pagar","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 	$pdf->SetFont('Helvetica','',9);
-	$pdf->MultiCell(150,4,"$".number_format($arrData["data"]['total_valor'],0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(150,4,"$".number_format((float) ($arrData["data"]['total_valor'] ?? 0),0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 
 	$pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
@@ -202,8 +202,8 @@
 				$pdf->MultiCell(48,$height,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(28,$height,$data['cuenta_banco'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(38,$height,$data['tercero_banco'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(38,$height,"$".number_format($data['cuentas']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(38,$height,"$".number_format($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(38,$height,"$".number_format((float) ($data['cuentas'] ?? 0)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(38,$height,"$".number_format((float) ($data['valor'] ?? 0)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
 
 				$retencion = $data['nombre_descuentos'];
@@ -230,8 +230,8 @@
 			$pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
 			$pdf->SetFont('helvetica','B',7);
 			$pdf->MultiCell(114,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(38,4,"$".number_format($arrData["data"]['total_cuentas']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(38,4,"$".number_format($arrData["data"]['total_valor']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(38,4,"$".number_format((float) ($arrData["data"]['total_cuentas'] ?? 0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(38,4,"$".number_format((float) ($arrData["data"]['total_valor'] ?? 0)),"",'R',true,0,'','',true,0,false,true,0,'M',true);
 		}else{
 			$arrDet = $data["banco_det"];
 

@@ -27,24 +27,24 @@
         $centroPoblado = "";
 
         $sqlBarrio = "SELECT nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE id = $codigoBarrio AND estado = 'S'";
-        $rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+        $rowBarrio = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $codDepartamento = substr($rowBarrio[1], 0, 2);
         $codMunicipio = substr($rowBarrio[1], 0, 5);
         $codCentroPoblado = $rowBarrio[1];
 
         $sqlDepartamento = "SELECT DISTINCT nombre_departamento FROM srv_centros_poblados WHERE codigo_departamento = '$codDepartamento'";
-        $rowDepartamento = mysqli_fetch_row(mysqli_query($linkbd, $sqlDepartamento));
+        $rowDepartamento = ($legacyQueryResult = mysqli_query($linkbd, $sqlDepartamento)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $departamento = $rowDepartamento[0];
 
         $sqlMunicipio = "SELECT DISTINCT nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio = $codMunicipio";
-        $rowMunicipio = mysqli_fetch_row(mysqli_query($linkbd, $sqlMunicipio));
+        $rowMunicipio = ($legacyQueryResult = mysqli_query($linkbd, $sqlMunicipio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $municipio = $rowMunicipio[0];
 
         $sqlCentroPoblado = "SELECT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = $codCentroPoblado";
-        $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
+        $rowCentroPoblado = ($legacyQueryResult = mysqli_query($linkbd, $sqlCentroPoblado)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $centroPoblado = $rowCentroPoblado[0];
 

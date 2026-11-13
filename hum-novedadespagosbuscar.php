@@ -178,9 +178,9 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['vardeshacer'] == "S") {
 			$sqlr = "DELETE FROM hum_novedadespagos_cab WHERE id = '" . $_POST['iddeshacer'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$sqlr = "DELETE FROM hum_novedadespagos WHERE codigo = '" . $_POST['iddeshacer'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['vardeshacer'] = "N";
 		}
 		?>
@@ -211,7 +211,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM hum_novedadespagos_cab GROUP BY codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				if ($row[5] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

@@ -11,7 +11,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -60,7 +60,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -88,7 +88,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -120,13 +120,13 @@
     }
 
     $sqlCliente = "SELECT id, id_tercero FROM srvclientes WHERE cod_usuario = $codigoUsuario";
-    $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+    $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $numeroDocumento = encuentraDocumentoTerceroConIdCliente($rowCliente['id_tercero']);
     $clienteId = $rowCliente['id'];
 
     $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $clienteId";
-    $rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+    $rowDireccion = ($legacyQueryResult = mysqli_query($linkbd, $sqlDireccion)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $direccion = $rowDireccion['direccion'];
     
@@ -214,7 +214,7 @@
 
     $pdf->SetFont('Helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(150,6,"$ " . number_format($valorPago, 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,6,"$ " . number_format((float) ($valorPago ?? 0), 2),"R",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 
     $pdf->ln();
@@ -233,7 +233,7 @@
         JOIN tesobancosctas AS banco
         ON anticipo.cuenta_banco = banco.cuenta
         WHERE anticipo.id = $consecutivoRecaudo";
-        $rowPago = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPago));
+        $rowPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlPago)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $cuentaBanco = $rowPago['ncuentaban'] . " - " . $rowPago['tipo'];
         $pdf->ln();

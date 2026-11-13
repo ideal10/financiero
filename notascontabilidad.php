@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 		$vigencia = $vigenciaNota == '' ? vigencia_usuarios($_SESSION['cedulausu']) : $vigenciaNota;
 		$sql = "SELECT notas FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
 		$resp = mysqli_query($linkbd_v7, $sql);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$_POST['nota1'] = $row[0];
 		$_POST['charCount'] = strlen($_POST['nota1']);
 
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == '2') {
 			$sqlr1 = "SELECT *FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
 			$res1 = mysqli_query($linkbd_v7, $sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			if ($row1[0] != '') {
 				$sqlr = "UPDATE conta_notas SET notas='$_POST[texta]', saldofinal='" . $saldo1 . "' WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";
 				mysqli_query($linkbd_v7, $sqlr);

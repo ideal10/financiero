@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -67,7 +67,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -95,7 +95,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -207,7 +207,7 @@
         $user = $_SESSION['nickusu'];
         $sqlrcc="SELECT nom_usu FROM `usuarios` WHERE `usu_usu` = '$user'";
         $respcc=mysqli_query($linkbd, $sqlrcc);
-        $rowcc=mysqli_fetch_row($respcc);
+        $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
         $pdf->cell(100,4,'Proyectó: '.$rowcc[0],'',0,'L',1);
 
         $pdf->Output('certificado_industria_y_comercio'.'.pdf', 'I');

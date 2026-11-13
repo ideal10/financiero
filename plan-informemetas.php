@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 						$sql1 = "SELECT IF(SUM(TB4.valortotal) IS NULL,0,SUM(TB4.valortotal)) FROM presucdpplandesarrollo AS TB1,pptorp AS TB2,tesoordenpago AS TB3,tesoegresos AS TB4,pptocdp AS TB5 WHERE TB1.codigo_meta='$row[0]' AND TB1.id_cdp=TB5.consvigencia AND  TB5.tipo_mov='201' AND TB1.vigencia='$i'  AND TB2.idcdp=TB1.id_cdp AND TB2.tipo_mov='201' AND TB2.vigencia='$i' AND TB3.id_rp=TB2.consvigencia AND TB3.tipo_mov='201' AND TB3.vigencia='$i'  AND TB4.id_orden=TB3.id_orden AND TB4.vigencia='$i' AND NOT EXISTS (SELECT 1 FROM tesoegresos AS TEGRE WHERE TEGRE.tipo_mov='401' AND TEGRE.id_orden=TB3.id_orden) ";
 						$resul = mysql_query($sql1, $linkbd);
 						$suma = mysql_fetch_row($resul);
-						echo "<td>$ " . number_format($suma[0], 2, ',', '.') . "</td>";
+						echo "<td>$ " . number_format((float) ($suma[0] ?? 0), 2, ',', '.') . "</td>";
 					}
 					echo "</tr>
 					<tr>

@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
                     }
                     $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 AND tipo_mov='201' ORDER BY TB1.consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center' width='80%'>
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
                                 </tr>";
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         switch ($row[3]) {
                             case "S":
                                 $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -220,10 +220,10 @@ date_default_timezone_set("America/Bogota");
                         $ntercero = buscatercero($row[5]);
                         $sqlr2 = "select ccpetcdp.objeto from ccpetcdp where ccpetcdp.consvigencia=$row[2] and ccpetcdp.vigencia=$row[0] and tipo_mov='201' ";
                         $resp2 = mysqli_query($linkbd, $sqlr2);
-                        $r2 = mysqli_fetch_row($resp2);
+                        $r2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
                         $sqlr3 = "select concepto from ccpet_comprobante_cab where tipo_comp='7' and vigencia='$row[0]' and numerotipo='$row[1]'";
                         $resp3 = mysqli_query($linkbd, $sqlr3);
-                        $r3 = mysqli_fetch_row($resp3);
+                        $r3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
                         echo "
                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$r2[0]</td>
 									<td>$row[5]</td>
 									<td>$ntercero</td>
-                                    <td style='text-align:right;'>" . number_format($row[6], 2) . "</td>
+                                    <td style='text-align:right;'>" . number_format((float) ($row[6] ?? 0), 2) . "</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>
                                     <td style='text-align:center;'><a href='ccp-rpver.php?is=$row[1]&vig=$row[0]'><img src='imagenes/lupa02.png' style='width:18px' class='icoop' title='Ver'></a></td>
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT TB1.*,(select valor FROM ccpetrp TB2 where TB2.consvigencia=TB1.consvigencia AND TB2.tipo_mov='201' AND TB2.vigencia = TB1.vigencia ) FROM ccpetrp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
                     // echo $sqlr;
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center'>
@@ -274,17 +274,17 @@ date_default_timezone_set("America/Bogota");
 								</tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         $sqlr1 = "SELECT sum(saldo) from ccpetrp_detalle where consvigencia='$row[1]' and vigencia='$row[0]' and tipo_mov like '4%' ";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[13], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[13] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
                                     <td>&nbsp;$row[12]</td>
                                     <td>$row[11]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
@@ -308,7 +308,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center'>
@@ -327,17 +327,17 @@ date_default_timezone_set("America/Bogota");
 								</tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         $sqlr1 = "SELECT sum(saldo) from ccp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
                                     <td>&nbsp;$row[12]</td>
                                     <td>$row[11]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>

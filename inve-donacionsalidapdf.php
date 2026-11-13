@@ -150,7 +150,7 @@ EOD;
 		$pdf->Cell(35,$altura,$_POST['agarticulo'][$con],1,0,'L',true,0,0,false,'T','C');
 		$pdf->MultiCell(52,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agnarticulo'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(35,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['agunimedida'][$con]),1,0,'L',true,0,0,false,'T','C');
-		$pdf->Cell(30,$altura,number_format($_POST['agcantidad'][$con],0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,number_format((float) ($_POST['agcantidad'][$con] ?? 0),0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(30,$altura,$mdestado,1,1,'L',true,0,0,false,'T','C');
 		$con++;
 	}

@@ -28,16 +28,16 @@
                 $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
             }
             $arrData = [];
-            $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,
+            $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
-                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
+                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(count($articulos)>0){
                 $total = count($articulos);
                 for ($i=0; $i < $total ; $i++) {
                     $cantidad = 0;
                     $valorTotal = 0;
                     $idArt = $articulos[$i]['codigo'];
-                    $movimientos = mysqli_fetch_all(mysqli_query(
+                    $movimientos = ($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT DATE_FORMAT(i.fecha,'%d/%m/%Y') as fecha,
                         DATE(i.fecha) as fechaorden ,
@@ -57,8 +57,8 @@
                         INNER JOIN centrocosto c ON c.id_cc = d.cc
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
-                        ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
-                    );
+                        ORDER BY fechaorden ASC;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
+                    ) : null;
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
                         $arrComprobantes = [

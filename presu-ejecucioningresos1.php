@@ -571,12 +571,12 @@ date_default_timezone_set("America/Bogota");
 					<td  $negrilla><input type='hidden' name='tcodcuenta[]' value='$tcta'><input type='hidden' name='codcuenta[]' value='$ctaniv'>" . $ctaniv . "</td>
 					<td  $negrilla><input type='hidden' name='nomcuenta[]' value='$nt'>" . strtoupper($nt) . "</td>
 					<td  $negrilla><input type='hidden' name='fuente[]' value='$fte'>" . strtoupper($fte) . "</td>
-					<td align='right' $negrilla><input type='hidden' name='picuenta[]' value='$pi'>" . number_format($pi, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='padcuenta[]' value='" . number_format($pad, 2, ",", "") . "'>" . number_format($pad, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='predcuenta[]' value='$pred'>" . number_format($pred, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='pdefcuenta[]' value='$pdef'>" . number_format($pdef, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='vicuenta[]' value='" . number_format($vitot, 2, ",", "") . "'>" . number_format($vitot, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='vipcuenta[]' value='$vporcentaje'>" . number_format($vporcentaje, 2) . "%</td>
+					<td align='right' $negrilla><input type='hidden' name='picuenta[]' value='$pi'>" . number_format((float) ($pi ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='padcuenta[]' value='" . number_format((float) ($pad ?? 0), 2, ",", "") . "'>" . number_format((float) ($pad ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='predcuenta[]' value='$pred'>" . number_format((float) ($pred ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='pdefcuenta[]' value='$pdef'>" . number_format((float) ($pdef ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='vicuenta[]' value='" . number_format((float) ($vitot ?? 0), 2, ",", "") . "'>" . number_format((float) ($vitot ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='vipcuenta[]' value='$vporcentaje'>" . number_format((float) ($vporcentaje ?? 0), 2) . "%</td>
 				</tr>";
 						$aux = $iter;
 						$iter = $iter2;
@@ -753,12 +753,12 @@ date_default_timezone_set("America/Bogota");
 					<td  $negrilla><input type='hidden' name='tcodcuenta[]' value='$tcta'><input type='hidden' name='codcuenta[]' value='$ctaniv'>" . $ctaniv . "</td>
 					<td  $negrilla><input type='hidden' name='nomcuenta[]' value='$nt'>" . strtoupper($nt) . "</td>
 					<td  $negrilla><input type='hidden' name='fuente[]' value='$fte'>" . strtoupper($fte) . "</td>
-					<td align='right' $negrilla><input type='hidden' name='picuenta[]' value='$pi'>" . number_format($pi, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='padcuenta[]' value='" . number_format($pad, 2, ",", "") . "'>" . number_format($pad, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='predcuenta[]' value='$pred'>" . number_format($pred, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='pdefcuenta[]' value='$pdef'>" . number_format($pdef, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='vicuenta[]' value='" . number_format($vitot, 2, ",", "") . "'>" . number_format($vitot, 2) . "</td>
-					<td  align='right' $negrilla><input type='hidden' name='vipcuenta[]' value='$vporcentaje'>" . number_format($vporcentaje, 2) . "%</td>
+					<td align='right' $negrilla><input type='hidden' name='picuenta[]' value='$pi'>" . number_format((float) ($pi ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='padcuenta[]' value='" . number_format((float) ($pad ?? 0), 2, ",", "") . "'>" . number_format((float) ($pad ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='predcuenta[]' value='$pred'>" . number_format((float) ($pred ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='pdefcuenta[]' value='$pdef'>" . number_format((float) ($pdef ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='vicuenta[]' value='" . number_format((float) ($vitot ?? 0), 2, ",", "") . "'>" . number_format((float) ($vitot ?? 0), 2) . "</td>
+					<td  align='right' $negrilla><input type='hidden' name='vipcuenta[]' value='$vporcentaje'>" . number_format((float) ($vporcentaje ?? 0), 2) . "%</td>
 				</tr>";
 						$aux = $iter;
 						$iter = $iter2;
@@ -766,7 +766,7 @@ date_default_timezone_set("America/Bogota");
 					} //fin for
 				}
 				$vportot = round(($sumareca / $sumai) * 100, 2);
-				echo "<tr><td ></td><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format($sumapi, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapad, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapred, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumai, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumareca, 2) . "</td><td class='saludo3' align='right'>" . number_format($vportot, 2) . "%</td></tr>";
+				echo "<tr><td ></td><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format((float) ($sumapi ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapad ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapred ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumai ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumareca ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($vportot ?? 0), 2) . "%</td></tr>";
 				//} 
 			}
 			?>

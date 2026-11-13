@@ -174,8 +174,8 @@
                     $request['usuario']['direccion']= mysqli_query($this->linkbd,
                     "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")->fetch_assoc()['direccion'];
                     //DATOS FACTURAS
-                    $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
-                    "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    $arrFacturas = ($legacyQueryResult = mysqli_query($this->linkbd,
+                    "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $rows = count($arrFacturas);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
@@ -190,13 +190,13 @@
                         $arrFacturas[$i]['valor_factura'] = $valorFactura;
                     }
                     $request['movimientos']['facturas'] = $arrFacturas;
-                    $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request['movimientos']['pagos'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT codigo_recaudo, valor_pago, fecha_recaudo as fecha 
-                    FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
-                    $request['movimientos']['acuerdos_pago'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request['movimientos']['acuerdos_pago'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT codigo_acuerdo, valor_abonado, fecha_acuerdo as fecha 
-                    FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     
                     $request['movimientos'] = $this->calcMovimientos($request['movimientos']);
                     return $request;

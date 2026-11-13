@@ -224,7 +224,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM admfiscales WHERE id='" . $_GET['idvig'] . "'";
 			$cont = 0;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['id'] = $row[0];
 				$_POST['vigencia'] = $row[1];
 				$_POST['uvt'] = $row[2];
@@ -250,7 +250,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlb = "SELECT MIN(id),MAX(id) FROM admfiscales";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = $resb instanceof \mysqli_result ? mysqli_fetch_array($resb) : null;
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 		}

@@ -120,7 +120,7 @@ date_default_timezone_set("America/Bogota");
 						<td>$r[1]</td>
 						<td>$r[0]</td>
 						<td>$nomcta</td>
-						<td>" . number_format($saldo, 2, ",", ".") . "</td>
+						<td>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>
 					</tr>";
 								fputs($Descriptor1, $i . ";" . $r[1] . ";" . $r[0] . ";" . $nomcta . ";" . $saldo . "\r\n");
 								$aux = $co;

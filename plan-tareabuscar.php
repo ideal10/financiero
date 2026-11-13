@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacareas WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[0]" == $_POST['dependencias']) {
 								echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
 								$_POST['nomdep'] = "Dependencia: $row[1]";
@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='TA' ORDER BY codigo ASC  ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['tradicacion'] == "$row[0]") {
 								echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
 								$_POST['nomtiporadica'] = $row[1];

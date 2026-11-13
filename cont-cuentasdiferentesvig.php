@@ -122,7 +122,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 			<?php
 			$sqlrDigitos = "SELECT SUM(digitos) FROM nivelesctas ";
 			$resDigitos = mysqli_query($linkbd, $sqlrDigitos);
-			$rowDigitos = mysqli_fetch_row($resDigitos);
+			$rowDigitos = $resDigitos instanceof \mysqli_result ? mysqli_fetch_row($resDigitos) : null;
 			$numdigitos = $rowDigitos[0];
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			if ($_POST['oculto']) {
@@ -153,10 +153,10 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr);
 				$co = "zebra1";
 				$co2 = "zebra2";
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					switch ($row[1]) {
 						case '5':
 							$linkreflejar = "cont-recibocaja-reflejar.php";
@@ -213,8 +213,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td align='center'>$row[2]</td>
 									<td>$row[3]</td>
 									<td>$row[4]</td>
-									<td  align='right'>$" . number_format($row[5], 2) . "</td>
-									<td  align='right'>$" . number_format($row[6], 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[2]');\"/></td>
 								</tr>";
 					$sumad += $row[5];
@@ -225,8 +225,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				}
 				echo "<tr>
 						<td class='titulos2' align='center' colspan='4' >TOTAL</td>
-						<td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
-						<td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 						</tr>";
 			}
 			?>

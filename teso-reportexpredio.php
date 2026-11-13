@@ -768,7 +768,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dimpuesto2'][] = $valoringreso[1];
 								$_POST['dinteres2'][] = $intereses[1];
 								$_POST['ddescuentos'][] = $tdescuentos;
-								$_POST['davaluos'][] = number_format($totalpagar, 2);
+								$_POST['davaluos'][] = number_format((float) ($totalpagar ?? 0), 2);
 								$_POST['dhavaluos'][] = $totalpagar;
 								$_POST['dias'][] = $diasd;
 								$_POST['dselvigencias'][] = $r[0];

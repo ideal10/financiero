@@ -279,11 +279,11 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "SELECT * FROM ccpetrp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp); {
+            $row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null; {
                 $idrp = $row[1];
                 $sqlr = "SELECT * FROM ccpetrp_detalle WHERE consvigencia='$_POST[iddesh]' AND vigencia='$vigusu'";
                 $resp2 = mysqli_query($linkbd, $sqlr);
-                while ($row2 = mysqli_fetch_row($resp2)) {
+                while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
                     $sqlr = "UPDATE ccpet_cuentasccpet_inicial SET saldos= saldos + $row2[5] WHERE cuenta='$row2[3]' AND vigencia='$vigusu'";
                     mysqli_query($linkbd, $sqlr);
 
@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
                     <?php
                     $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
                     $con = 1;
                     if ($_POST['iddeshff'] == 1) {
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
                     $filas = 1;
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         switch ($row[3]) {
                             case "S":
                                 $estado = 'Activo';
@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
-                                <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format((float) ($row[6] ?? 0), 2) . "' />
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='$estado' />
 
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 
                                 <td>$row[11]</td>
                                 <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                <td style='text-align:right;'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 
                                 <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                 <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.tipo_mov LIKE '4%' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     if ($_POST['iddeshff'] == 1) {
                         $tff01 = 11;
@@ -482,11 +482,11 @@ date_default_timezone_set("America/Bogota");
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         $sqlr1 = "SELECT sum(valor) from ccpetrp_detalle where consvigencia=$row[1] and vigencia=$row[0] AND (tipo_mov='401' OR tipo_mov='402')";
 
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
 
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[2]</td>
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
-                                <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format((float) ($row1[0] ?? 0), 2) . "' />
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='R' />
                                 ";

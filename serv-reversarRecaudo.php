@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 
         $sqlReciboCaja = "SELECT numero_factura FROM srvrecibo_caja WHERE consecutivo = '$_POST[consecutivo]'";
         $resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-        $rowReciboCaja = mysqli_fetch_row($resReciboCaja);
+        $rowReciboCaja = $resReciboCaja instanceof \mysqli_result ? mysqli_fetch_row($resReciboCaja) : null;
 
         $numero_factura = $rowReciboCaja[0];
         $movimiento_recaudo = '201';
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
         //reversa el kardex
         $sqlDetalleFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_factura' AND tipo_movimiento = '$movimiento_recaudo' ORDER BY id_tipo_cobro";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
-        while ($rowDetalleFacturacion = mysqli_fetch_assoc($resDetalleFacturacion)) {
+        while ($rowDetalleFacturacion = $resDetalleFacturacion instanceof \mysqli_result ? mysqli_fetch_assoc($resDetalleFacturacion) : null) {
             if ($rowDetalleFacturacion['credito'] > 0) {
                 $sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$rowDetalleFacturacion[id_cliente]', '$numero_factura', '$movimiento_reversion_recaudo', '$fecha', '$rowDetalleFacturacion[id_servicio]', '$rowDetalleFacturacion[id_tipo_cobro]', 0, '$rowDetalleFacturacion[credito]', 0, 'S')";
                 mysqli_query($linkbd, $sql);
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
         //reversion contabilidad
         $sql = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[consecutivo]' AND tipo_comp = '$comprobante_recaudo'";
         $res = mysqli_query($linkbd, $sql);
-        $row = mysqli_fetch_assoc($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
 
         $total = $row['total_debito'];
 
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
         //comprobante detalles
         $sql = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobante_recaudo $_POST[consecutivo]'";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_assoc($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
             $tercero = $row['tercero'];
             $cuenta[] = $row['cuenta'];
             $cc[] = $row['centrocosto'];

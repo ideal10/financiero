@@ -20,7 +20,7 @@ class PDF extends TCPDF
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$nit=$row[0];
 			$rs=$row[1];
@@ -90,10 +90,10 @@ class PDF extends TCPDF
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT planacareas_info.correo FROM planacareas_info,planacareas WHERE planacareas_info.codarea=planacareas.codarea AND planacareas.nombrearea LIKE '%SECRETARI_ DE HACIENDA%' AND planacareas.estado='S' ";
 		$res=mysqli_query($linkbd, $sql);
-		$correo=mysqli_fetch_row($res);
+		$correo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$sql="SELECT web,direccion,telefono,email FROM configbasica";
 		$res=mysqli_query($linkbd, $sql);
-		$datBasicos=mysqli_fetch_row($res);
+		$datBasicos=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	    $this->SetY(-17);
 		$this->SetFont('Arial','I',10);
 		$this->Cell(0,10,' URL '.$datBasicos[0].' / e-mail: '.$datBasicos[3],0,0,'C'); 
@@ -135,7 +135,7 @@ $totalpagar=[];
 $sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ";
 $result = mysqli_query($linkbd, $sql);
 $i=0;
-while($row=mysqli_fetch_array($result)){
+while($row=$result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 	$dvigencias[$i]=$row[2];
 	$dcodcatas[$i]=$row[3];
 	$dpredial[$i]=$row[4];
@@ -157,7 +157,7 @@ while($row=mysqli_fetch_array($result)){
 //$disc=0;
 $sqlr="select *from configbasica where estado='S'";
 $res=mysqli_query($linkbd, $sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 {
   $nit=$row[0];
   $rs=$row[1];
@@ -188,7 +188,7 @@ for($v=0;$v<$disc;$v++)
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$direccion=$row[7];
 			$tercero=$row[5];
@@ -220,7 +220,7 @@ for($v=0;$v<$disc;$v++)
     	$pdf->SetY($posy+10);
 		$pdf->Cell(1);
 		$pdf->SetFont('Times','',10);
-		$pdf->MultiCell(195,4,mb_convert_encoding("Por medio de la presente liquidación oficial se determina una obligación a favor del Municipio de Puerto Rico por valor de ($ ".number_format($totdeuda,2,',','.').") por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental más intereses a cargo del propietario o poseedor actual del predio con Cedula Catastral No. ".$dcodcatas[$v].", ubicado en la siguiente dirección ".$direccion.", que aparece actualmente en la base catastral del Instituto Geografico Agustin Codazzi como propiedad de: ".$ntercero.", en uso de las facultades legales y que le confiere el Art. 415 del Estatuto Rentas Municipal, acuerdo 026 de diciembre de 2016 al suscrito secretario de Hacienda Municipal, así:", 'ISO-8859-1'),0,'J');		
+		$pdf->MultiCell(195,4,mb_convert_encoding("Por medio de la presente liquidación oficial se determina una obligación a favor del Municipio de Puerto Rico por valor de ($ ".number_format((float) ($totdeuda ?? 0),2,',','.').") por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental más intereses a cargo del propietario o poseedor actual del predio con Cedula Catastral No. ".$dcodcatas[$v].", ubicado en la siguiente dirección ".$direccion.", que aparece actualmente en la base catastral del Instituto Geografico Agustin Codazzi como propiedad de: ".$ntercero.", en uso de las facultades legales y que le confiere el Art. 415 del Estatuto Rentas Municipal, acuerdo 026 de diciembre de 2016 al suscrito secretario de Hacienda Municipal, así:", 'ISO-8859-1'),0,'J');		
 		$pdf->Cell(1);
 		$pdf->SetFont('Times','B',10);
 		//$pdf->MultiCell(200,4,"CONSIDERANDO \n ",0,'C');	
@@ -268,16 +268,16 @@ for($v=0;$v<$disc;$v++)
 	 		if($dcodcatas[$v]==$dcodcatas[$cont])
 			{
 				$interes=$dinteres1[$cont]+$dipredial[$cont];
-				$pdf->Cell(25,4,''.number_format($dvaloravaluo[$cont],2),'LBR',0,'C');
+				$pdf->Cell(25,4,''.number_format((float) ($dvaloravaluo[$cont] ?? 0),2),'LBR',0,'C');
 				$pdf->Cell(10,4,''.$dvigencias[$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$dtasavig[$cont].' xmil','LBR',0,'C');
-				$pdf->Cell(22,4,''.number_format($dpredial[$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($dimpuesto2[$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($dinteres2[$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($dimpuesto1[$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($ddescuentos[$cont],2),'LBR',0,'R');
-				$pdf->Cell(26,4,''.number_format($totalpagar[$cont],2),'LBR',1,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dpredial[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($interes ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dimpuesto2[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($dinteres2[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dimpuesto1[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($ddescuentos[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(26,4,''.number_format((float) ($totalpagar[$cont] ?? 0),2),'LBR',1,'R');
 
 				$dvaloravaluo1=$dvaloravaluo[$cont];
 				$dvigencias1=$dvigencias[$cont];
@@ -302,7 +302,7 @@ for($v=0;$v<$disc;$v++)
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysqli_fetch_row($res))
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];

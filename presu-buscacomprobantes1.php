@@ -612,10 +612,10 @@ date_default_timezone_set("America/Bogota");
 										<input name='dpdetalles[]' value='" . ucfirst(strtolower($_POST['dpdetalles'][$x])) . "' type='text' size='35' onDblClick='llamarventana(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)'>
 									</td>
 									<td >
-										<input name='ddebitos[]' value='" . number_format($_POST['ddebitos'][$x], 2) . "' type='text' size='10' onDblClick='llamarventanadeb(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)'>
+										<input name='ddebitos[]' value='" . number_format((float) ($_POST['ddebitos'][$x] ?? 0), 2) . "' type='text' size='10' onDblClick='llamarventanadeb(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)'>
 									</td>
 									<td>
-										<input name='dcreditos[]' value='" . number_format($_POST['dcreditos'][$x], 2) . "' type='text' size='10' onDblClick='llamarventanacred(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)'>
+										<input name='dcreditos[]' value='" . number_format((float) ($_POST['dcreditos'][$x] ?? 0), 2) . "' type='text' size='10' onDblClick='llamarventanacred(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)'>
 									</td>
 								</tr>";
 					//		 $cred= $vc[$x]*1;
@@ -628,12 +628,12 @@ date_default_timezone_set("America/Bogota");
 					$cuentacred = $cuentacred + $cred;
 					$cuentadeb = $cuentadeb + $deb;
 					$diferencia = $cuentadeb - $cuentacred;
-					$total = number_format($total, 2, ",", "");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
 					$_POST['diferencia'] = $diferencia;
-					$_POST['diferencia2'] = number_format($diferencia, 2, ".", ",");
-					$_POST['cuentadeb'] = number_format($cuentadeb, 2, ".", ",");
+					$_POST['diferencia2'] = number_format((float) ($diferencia ?? 0), 2, ".", ",");
+					$_POST['cuentadeb'] = number_format((float) ($cuentadeb ?? 0), 2, ".", ",");
 					$_POST['cuentadeb2'] = $cuentadeb;
-					$_POST['cuentacred'] = number_format($cuentacred, 2, ".", ",");
+					$_POST['cuentacred'] = number_format((float) ($cuentacred ?? 0), 2, ".", ",");
 					$_POST['cuentacred2'] = $cuentacred;
 					$aux = $iter2;
 					$iter2 = $iter;

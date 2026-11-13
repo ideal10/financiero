@@ -169,10 +169,10 @@ titlepag();
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE almarticulos SET estado='S' WHERE codigo='$_POST[idestado]' AND grupoinven='$_POST[idestado2]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE almarticulos SET estado='N' WHERE codigo='$_POST[idestado]' AND grupoinven='$_POST[idestado2]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -215,7 +215,7 @@ titlepag();
 			}
 			$sqlr = "SELECT * FROM almarticulos $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -291,12 +291,12 @@ titlepag();
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlr1 = "SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$row[2]'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$codUNSPSC = "$row[2] - $row1[0]";
 				$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$grupinv = "$row[3] - $row2[0]";
 				$codac = $row[3] . $row[0];
 				if ($row[4] == 'S') {

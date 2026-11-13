@@ -1218,13 +1218,13 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							<input type='hidden' name='mdctas[]' value='" . $_POST['mdctas'][$x] . "'/>
 							<input type='hidden' name='centroCosto[]' value='" . $_POST['centroCosto'][$x] . "'/>
 							<input type='hidden' name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "'/>
-							<input type='hidden' name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "'/>
+							<input type='hidden' name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "'/>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>" . $_POST['consecutivo'][$x] . "</td>
 								<td>" . $_POST['mdndescuentos'][$x] . "</td>
 								<td>" . $_POST['mdctas'][$x] . "</td>
 								<td>" . $_POST['centroCosto'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['mddesvalores2'][$x], 0) . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "</td>
 							</tr>";
 					$aux = $co;
 					$co = $co2;
@@ -1240,11 +1240,11 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 				$_POST['letras'] = $resultado . " PESOS M/CTE";
 				echo "
 						<input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "'/>
-						<input type='hidden' name='totalpago' value='" . number_format($totalpagar, 0) . "'/>
+						<input type='hidden' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "'/>
 						<input type='hidden' name='letras' value='$_POST[letras]'/>
 						<tr class='$co' style='text-align:right;'>
 							<td colspan='4'>Total:</td>
-							<td>$ " . number_format($totalpagar, 0) . "</td>
+							<td>$ " . number_format((float) ($totalpagar ?? 0), 0) . "</td>
 						</tr>
 						<tr class='titulos2'><td colspan='5'>Son: $_POST[letras]</td>";
 				$dif = $vmil - $totalpagar;

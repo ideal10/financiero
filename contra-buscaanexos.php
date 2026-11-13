@@ -177,10 +177,10 @@ if (!checkPermisoLegacy("r", "contra-buscaanexos.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE contraanexos SET estado='S' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE contraanexos SET estado='N' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -225,7 +225,7 @@ if (!checkPermisoLegacy("r", "contra-buscaanexos.php")) {
 				}
 				$sqlr = "SELECT * FROM contraanexos $crit1 ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -300,11 +300,11 @@ if (!checkPermisoLegacy("r", "contra-buscaanexos.php")) {
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 					$sqlr = "SELECT * FROM dominios where nombre_dominio='CONTRATACION_ANEXOS' and valor_inicial='$row[4]'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$rowEmp = mysqli_fetch_row($res);
+					$rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$tipo = $rowEmp[1];
 					$abilitado = "";
 					if ($row[2] == 'S') {

@@ -296,8 +296,8 @@ date_default_timezone_set("America/Bogota");
 						$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
 						$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia, fecha, id_recaudo FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
-						while ($row = mysqli_fetch_row($resp)) {
+						$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$xy++;
 							$progress = ($xy / $ntr) * 100;
 							echo "<script>updateProgress($progress);</script>";
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 							usleep(10000);
 							$sql = "SELECT SUM(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]' AND cuenta <> '' AND valor > 0";
 							$rs = mysqli_query($linkbd_v7, $sql);
-							$rw = mysqli_fetch_row($rs);
+							$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 							if ($rw[0] != null) {
 								$dif = $row[1] - round($rw[0]);
 								$difround = round($dif, -1);
@@ -349,12 +349,12 @@ date_default_timezone_set("America/Bogota");
 							$intereses = $retenciones = $sanciones = $saldoafavor = $antivigac = $antivigant = $saldopagar = $descuentotal = $descuenindus = $descuenavisos = $descuenbomberil = 0;
 							$sqlr = "SELECT tipoingreso, vigencia FROM tesoindustria WHERE id_industria = '$numliquidacion'";
 							$res = mysqli_query($linkbd_v7, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$tipoingreso = $row[0];
 							$vigencia = $row[1];
 							$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria = '$numliquidacion'";
 							$res = mysqli_query($linkbd_v7, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$numrecibo = $_POST['recaudocc'][$k];
 							$industria = (float)$row[1] + (float)$row[31];
 							$avisos = $row[2];
@@ -544,9 +544,9 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd_v7, $sqlr);
                             $sqlr = "SELECT * FROM tesoingresos_ica_presupuesto WHERE codigo='$tipoingreso' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_presupuesto WHERE codigo = '$tipoingreso') ORDER BY concepto ASC";
                             $res = mysqli_query($linkbd_v7, $sqlr);
-                            $count = mysqli_num_rows($res);
+                            $count = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
                             if($count > 0){
-                                while ($row = mysqli_fetch_row($res)) {
+                                while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                     //echo $row[0]." - ".$row[1]." - ".$row[5]."<br>";
                                     switch ($row[2]) {
                                         case '00': {
@@ -622,7 +622,7 @@ date_default_timezone_set("America/Bogota");
                                 $sqlr = "SELECT concepto, cuentapres FROM tesoingresos_ica_det WHERE codigo = '$tipoingreso' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$tipoingreso') ORDER BY concepto";
                                 $res = mysqli_query($linkbd_v7, $sqlr);
                             
-                                while ($row = mysqli_fetch_row($res)) {
+                                while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                     switch ($row[0]) {
                                         case '00': {
                                                 if ($saldo_sanciones > 0) {
@@ -700,10 +700,10 @@ date_default_timezone_set("America/Bogota");
 											<td style='width:6%;text-align:center;'>" . $_POST['recaudocc'][$k] . "</td>
 											<td style='width:6%;text-align:center;'>" . $_POST['fechacc'][$k] . "</td>
 											<td style='width:51%;'>" . $_POST['conceptocc'][$k] . "</td>
-											<td style='text-align:right;width:10%;'>$" . number_format($_POST['valtotaltescc'][$k], 2, ',', '.') . "</td>
+											<td style='text-align:right;width:10%;'>$" . number_format((float) ($_POST['valtotaltescc'][$k] ?? 0), 2, ',', '.') . "</td>
 											<td style='width:4%;text-align:center;'>" . $_POST['estado2cc'][$k] . "</td>
-											<td style='text-align:right;width:10%;'>$" . number_format($_POST['valtotalcontcc'][$k], 2, ',', '.') . "</td>
-											<td  style='text-align:right;' >$" . number_format($_POST['diferenciacc'][$k], 2, ',', '.') . "</td>
+											<td style='text-align:right;width:10%;'>$" . number_format((float) ($_POST['valtotalcontcc'][$k] ?? 0), 2, ',', '.') . "</td>
+											<td  style='text-align:right;' >$" . number_format((float) ($_POST['diferenciacc'][$k] ?? 0), 2, ',', '.') . "</td>
 										</tr>";
 						$aux = $iter;
 						$iter = $iter2;

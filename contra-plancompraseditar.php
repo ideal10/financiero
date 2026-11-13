@@ -220,7 +220,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['codadq'] = str_replace("#", "", $_GET['codid']);
 			$_POST['vigencia01'] = str_replace("#", "", $_GET['vigen']);
 			$sqlr = "SELECT * FROM contraplancompras WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$fechaComoEntero = strtotime($row[2]);
 			$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
 			$fechaComoEntero2 = strtotime($row[6]);
@@ -251,7 +251,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$codunspsc = explode("-", $row[4]);
 			foreach ($codunspsc as &$valor) {
 				$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='" . $valor . "'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$_POST['dproductos'][] = $valor;
 				$_POST['dnproductos'][] = $row2[0];
 				$nt = buscaproductotipo($valor);
@@ -367,7 +367,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['modalidad']) {
@@ -390,7 +390,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['fuente']) {
@@ -421,7 +421,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='VIGENCIASF' ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['requierev']) {
@@ -440,7 +440,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios  WHERE nombre_dominio='ESTADO_VIGENCIASF' ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['estadorequierev']) {

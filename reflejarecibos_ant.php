@@ -78,7 +78,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT nombretercero FROM servclientes WHERE codigo = '$codigo'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$valor = $r[0];
 		}
 		return $valor;
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT cc FROM servservicios WHERE codigo = '$servicio' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$valor = $r[0];
 		}
 		return $valor;
@@ -113,7 +113,7 @@ date_default_timezone_set("America/Bogota");
 				break;
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$valor = $r[0];
 		}
 		return $valor;
@@ -180,12 +180,12 @@ date_default_timezone_set("America/Bogota");
 				$fecha_limite = strtotime("01-04-2022 21:00:00");
 				$sql = "SELECT MAX(id_liquidacion) FROM servliquidaciones";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$facfin = $row[0];
 				for ($xx = $facini; $xx <= $facfin; $xx++) {
 					$sql1 = "SELECT fecha, codusuario, vigencia FROM servliquidaciones WHERE id_liquidacion = '$xx' AND (estado <> 'N' AND estado <> 'R' ) ORDER BY id_liquidacion";
 					$res1 = mysqli_query($linkbd, $sql1);
-					$row1 = mysqli_fetch_row($res1);
+					$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 					$nomter = buscar_nomtercerospvi($row1[1]);
 					$fecha_recibo = strtotime($row1[0]);
 					if ($fecha_limite > $fecha_recibo) {
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sql2);
 					$sql3 = "SELECT servicio, cargofijo, tercero, tarifa, subsidio FROM servliquidaciones_det WHERE id_liquidacion = '$xx' ORDER BY servicio";
 					$res3 = mysqli_query($linkbd, $sql3);
-					while ($row3 = mysqli_fetch_row($res3)) {
+					while ($row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
 						//tarifas
 						$valortarcf = $row3[1] + $row3[3];
 						$centrocosto = buscaservicio_ccvi($row3[0]);

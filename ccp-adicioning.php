@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
 
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 			$_POST['dcuentas'][]  	  = $row[0];
 			$_POST['debcred'][]   	  = $row[2];
 			$_POST['dfuentes'][]  	  = $row[3];
@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "SELECT dominios.valor_final FROM usuarios,dominios WHERE usuarios.cc_usu=$sesion AND dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' AND dominios.valor_inicial=usuarios.cc_usu ";
 
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 		echo
 		"<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
@@ -514,7 +514,7 @@ date_default_timezone_set("America/Bogota");
 
 									$resp = mysqli_query($linkbd, $sqlr);
 
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										echo
 										"<option value = $row[0] ";
 
@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 											$_POST['vigencia'] = $row[4];
 											$_POST['valorac']  = $row[$tv];
 											$_POST['valorac2'] = $row[$tv];
-											$_POST['valorac']  = number_format($_POST['valorac'], 2, '.', ',');
+											$_POST['valorac']  = number_format((float) ($_POST['valorac'] ?? 0), 2, '.', ',');
 
 											//Subrutina para cargar el detalle del acuerdo de adiciones
 
@@ -541,7 +541,7 @@ date_default_timezone_set("America/Bogota");
 
 														$contador = 0;
 
-														while ($row2 = mysqli_fetch_row($resp2)) {
+														while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 															$_POST['dcuentas'][] = $row2[4];
 															$nresul = existecuentain($row2[4]);
 															$_POST['dncuentas'][] = $nresul;
@@ -549,7 +549,7 @@ date_default_timezone_set("America/Bogota");
 															$sqlrad = "SELECT clasificacion FROM pptocuentas WHERE estado='S' AND cuenta='" . $row2[4] . "' AND (vigencia='" . $vigusu . "' OR vigenciaf='$vigusu')";
 															$respc = mysqli_query($linkbd, $sqlrad);
 
-															while ($rowc = mysqli_fetch_row($respc)) {
+															while ($rowc = $respc instanceof \mysqli_result ? mysqli_fetch_row($respc) : null) {
 																$tipo = $rowc[0];
 															}
 
@@ -576,7 +576,7 @@ date_default_timezone_set("America/Bogota");
 
 														$resp2 = mysqli_query($linkbd, $sqlr2);
 
-														while ($row2 = mysqli_fetch_row($resp2)) {
+														while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 															$_POST['dcuentas'][] = $row2[4];
 															$nresul = existecuentain($row2[4]);
 															$_POST['dncuentas'][] = $nresul;
@@ -585,7 +585,7 @@ date_default_timezone_set("America/Bogota");
 
 															$respc = mysqli_query($linkbd, $sqlrad);
 
-															while ($rowc = mysqli_fetch_row($respc)) {
+															while ($rowc = $respc instanceof \mysqli_result ? mysqli_fetch_row($respc) : null) {
 																$tipo = $rowc[0];
 															}
 
@@ -676,7 +676,7 @@ date_default_timezone_set("America/Bogota");
 
 					$numeroClasificadorEncontrado = '';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if (isset($row[0])) {
 							$tieneClasificador = 'S';
 							if ($row[0] == '1') {
@@ -697,7 +697,7 @@ date_default_timezone_set("America/Bogota");
 
 					$numeroClasificadorEncontrado = '';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if (isset($row[0])) {
 							$tieneClasificador = 'S';
 
@@ -936,7 +936,7 @@ date_default_timezone_set("America/Bogota");
 
 								$result = mysqli_query($linkbd, $sqlr);
 
-								$row1 = mysqli_fetch_row($result);
+								$row1 = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 
 								if ($_POST['tipomov'] == 2) {
 									if ($_POST['dingresos'][$x] == 0) {   //GASTOS
@@ -1014,11 +1014,11 @@ date_default_timezone_set("America/Bogota");
 								$_POST['cuentaing2'] = $cuentaing;
 
 								$diferencia = $cuentaing - $cuentagas;
-								$total		= number_format($total, 2, ",", "");
+								$total		= number_format((float) ($total ?? 0), 2, ",", "");
 
-								$_POST['diferencia'] = number_format($diferencia, 2, ".", ",");
-								$_POST['cuentagas']  = number_format($cuentagas, 2, ".", ",");
-								$_POST['cuentaing']  = number_format($cuentaing, 2, ".", ",");
+								$_POST['diferencia'] = number_format((float) ($diferencia ?? 0), 2, ".", ",");
+								$_POST['cuentagas']  = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
+								$_POST['cuentaing']  = number_format((float) ($cuentaing ?? 0), 2, ".", ",");
 							}
 
 							echo

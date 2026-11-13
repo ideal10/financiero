@@ -25,11 +25,11 @@
         //bancos
         $bancos = [];
         $sqlBancos = "SELECT B.cuenta AS cuentaContable, B.ncuentaban AS cuentaBancaria, B.tipo AS tipo, T.razonsocial AS nombre FROM tesobancosctas B JOIN terceros T ON B.tercero = T.cedulanit";
-        $bancos = mysqli_fetch_all(mysqli_query($linkbd, $sqlBancos), MYSQLI_ASSOC);
+        $bancos = ($legacyQueryResult = mysqli_query($linkbd, $sqlBancos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
         //Porcentaje minimo de abono
         $sqlParametro = "SELECT porcentaje_acuerdo_pago AS porcentaje FROM srvparametros WHERE id = 1";
-        $rowParametro = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlParametro));
+        $rowParametro = ($legacyQueryResult = mysqli_query($linkbd, $sqlParametro)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $out["consecutivo"] = $consecutivo;
         $out["bancos"] = $bancos;
@@ -44,22 +44,22 @@
                 $name = $documento = $codUsuario = "";
 
                 $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-                $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+                $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 $sqlDataFactura = "SELECT id_cliente AS clienteId, estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-                $rowDataFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataFactura));
+                $rowDataFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlDataFactura)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 if ($rowCorte['numero_corte'] == $rowDataFactura['id_corte']) {
                     if ($rowDataFactura["estado_pago"] == 'S') {
     
                         $sqlAcuerdo = "SELECT * FROM srv_acuerdo_cab WHERE id_cliente = $rowDataFactura[clienteId] AND estado_acuerdo = 'Activo'";
                         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-                        $cantAcuerdo = mysqli_num_rows($resAcuerdo);
+                        $cantAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_num_rows($resAcuerdo) : null;
     
                         if ($cantAcuerdo == 0) {
                             
                             $sqlCliente = "SELECT id_tercero AS terceroId, cod_usuario AS codUsuario FROM srvclientes WHERE id = $rowDataFactura[clienteId] AND estado = 'S'";
-                            $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+                            $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                             
                             $valorFactura = searchValueFacturaTotal($factura);
                             $valorIntereses = searchValueIntereses($factura);
@@ -158,7 +158,7 @@
             //si el medio de pago es caja
             if ($medioPago == "caja") {
                 $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
-                $rowCuentaCaja = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCuentaCaja));
+                $rowCuentaCaja = ($legacyQueryResult = mysqli_query($linkbd,$sqlCuentaCaja)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $banco = $rowCuentaCaja["cuentacaja"];
             } 
 
@@ -170,7 +170,7 @@
                 //validacion de numero de factura no tenga acuerdo activo
                 $sqlValid01 = "SELECT * FROM srv_acuerdo_cab WHERE codigo_factura = $numFactura AND estado_acuerdo != 'Reversado'";
                 $rowValid01 = mysqli_query($linkbd, $sqlValid01);
-                $resultValid01 = mysqli_num_rows($resultValid01);
+                $resultValid01 = $resultValid01 instanceof \mysqli_result ? mysqli_num_rows($resultValid01) : null;
     
                 if ($resultValid01 == 0) {
                     //save srv
@@ -186,7 +186,7 @@
                     $sqlDetalle = "SELECT id_servicio AS servicioId, SUM(credito) AS valueCredito, SUM(debito) AS valueDebito FROM srvdetalles_facturacion WHERE numero_facturacion = $numFactura AND tipo_movimiento = '101' GROUP BY id_servicio;";
                     $resDetalle = mysqli_query($linkbd, $sqlDetalle);
                     $valorAbonadoSub = $valorAbonoSubAnt = 0;
-                    while ($rowDetalle = mysqli_fetch_assoc($resDetalle)) {
+                    while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_assoc($resDetalle) : null) {
                         $valorServicio = $abonoServicio = $valorCuotaServicio = 0;
                         $valorServicio = $rowDetalle["valueCredito"] - $rowDetalle["valueDebito"];
     
@@ -217,14 +217,14 @@
 
                         //save presupuesto
                         $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $rowDetalle[servicioId]";
-                        $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
     
                         $sqlRecaudoPresupuesto = "INSERT INTO srv_acuerdo_ppto (codigo_acuerdo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $rowDetalle[servicioId], $abonoValorServicio, '$vigencia', '$rowServicio[cuenta]', '$rowServicio[fuente]', '$rowServicio[productoservicio]', '$rowServicio[seccion_presupuestal]', 'CSF', '1')";
                         mysqli_query($linkbd, $sqlRecaudoPresupuesto);
     
                         $sql = "SELECT acuerdo_pago, cc FROM srvservicios WHERE id = $rowDetalle[servicioId]";
                         $res = mysqli_query($linkbd,$sql);
-                        $row = mysqli_fetch_row($res);
+                        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                     
                         $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fechaAcuerdo);
                     
@@ -249,7 +249,7 @@
                     
                     $sql = "SELECT numero_facturacion, estado_pago FROM srvcortes_detalle WHERE id_cliente = $clienteId AND numero_facturacion <= $numFactura ORDER BY numero_facturacion DESC";
                     $res = mysqli_query($linkbd, $sql);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         if ($row[1] == "S" OR $row[1] == "V") {
                             $facturas[] = $row[0];
                         }
@@ -263,7 +263,7 @@
                     foreach ($facturas as $key => $factura) {
                         $sqlDet = "SELECT id_servicio, id_tipo_cobro, COALESCE(credito,0), COALESCE(debito,0), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC, id_servicio ASC";
                         $resDet = mysqli_query($linkbd, $sqlDet);
-                        while ($rowDet = mysqli_fetch_row($resDet)) {
+                        while ($rowDet = $resDet instanceof \mysqli_result ? mysqli_fetch_row($resDet) : null) {
                             switch ($rowDet[1]) {
                                 case 1:
                                     $cargoFijo[$rowDet[0]] += $rowDet[2];
@@ -329,7 +329,7 @@
     
                         $sql = "SELECT acuerdo_pago, cc FROM srvservicios WHERE id = $i";
                         $res = mysqli_query($linkbd,$sql);
-                        $row = mysqli_fetch_row($res);
+                        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                     
                         $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fechaAcuerdo);
                     
@@ -341,7 +341,7 @@
                             
                             $sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $i";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                         
                             $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fechaAcuerdo);
                         
@@ -362,7 +362,7 @@
             
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
@@ -383,7 +383,7 @@
             
                             $sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
-                            $rowServicio = mysqli_fetch_row($resServicio);
+                            $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
             
                             $concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fechaAcuerdo);
             
@@ -417,7 +417,7 @@
     
                                 $sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = $i ";
                                 $resServicio = mysqli_query($linkbd,$sqlServicio);
-                                $rowServicio = mysqli_fetch_row($resServicio);
+                                $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
                 
                                 $concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fechaAcuerdo);
                 
@@ -455,7 +455,7 @@
             
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
@@ -480,7 +480,7 @@
                             
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
@@ -526,7 +526,7 @@
             $codAcuerdo = $_POST["codAcuerdo"];
     
             $sqlAcuerdo = "SELECT cod_usuario AS codUsuario, codigo_factura AS numFactura, valor_abonado AS valor, fecha_acuerdo AS fecha, cuotas_liquidadas AS cuotasFacturadas, estado_acuerdo AS estadoAcuerdo FROM srv_acuerdo_cab WHERE codigo_acuerdo = $codAcuerdo";
-            $rowAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAcuerdo));
+            $rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowAcuerdo["estadoAcuerdo"] == "Activo") {
                 if ($rowAcuerdo["cuotasFacturadas"] == 0) {
@@ -614,7 +614,7 @@
             $codAcuerdo = $_POST["codAcuerdo"];
 
             $sqlAcuerdo = "SELECT cod_usuario, codigo_factura, valor_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado, estado_acuerdo FROM srv_acuerdo_cab WHERE codigo_acuerdo = $codAcuerdo";
-            $rowAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAcuerdo));
+            $rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             
             if ($rowAcuerdo["cuotas_liquidadas"] >= 1) {
                 if ($rowAcuerdo["estado_acuerdo"] == 'Activo') {
@@ -626,12 +626,12 @@
         
                     $datosAcuerdo["codUsuario"] = $rowAcuerdo["cod_usuario"];
                     $datosAcuerdo["numFactura"] = $rowAcuerdo["codigo_factura"];
-                    $datosAcuerdo["valorAcuerdo"] = number_format($rowAcuerdo["valor_acuerdo"], 2);
+                    $datosAcuerdo["valorAcuerdo"] = number_format((float) ($rowAcuerdo["valor_acuerdo"] ?? 0), 2);
                     $datosAcuerdo["numCuotas"] = $rowAcuerdo["numero_cuotas"];
-                    $datosAcuerdo["valorCuota"] = number_format($rowAcuerdo["valor_cuota"], 2);
+                    $datosAcuerdo["valorCuota"] = number_format((float) ($rowAcuerdo["valor_cuota"] ?? 0), 2);
                     $datosAcuerdo["cuotasFacturadas"] = $rowAcuerdo["cuotas_liquidadas"];
                     $datosAcuerdo["cuotasPendientes"] = $cuotasPendientes;
-                    $datosAcuerdo["valorPendiente"] = number_format($valorPendiente, 2);
+                    $datosAcuerdo["valorPendiente"] = number_format((float) ($valorPendiente ?? 0), 2);
     
                     $out["datosAcuerdo"] = $datosAcuerdo;
                 }
@@ -669,18 +669,18 @@
 
             //ultimo corte activo
             $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S' LIMIT 1";
-            $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+            $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowCorte["numero_corte"] != ""){
 
                 //busca factura pendiente
                 $sqlFactura = "SELECT numero_facturacion AS numFactura, estado_pago FROM srvcortes_detalle WHERE id_corte = $rowCorte[numero_corte] AND id_cliente = $clienteId";
-                $rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
+                $rowFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlFactura)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 if ($rowFactura["estado_pago"] == 'S') {
                    
                     $sqlAcuerdoDet = "SELECT id_servicio AS servicioId, valor_cuota_servicio AS valorCuota FROM srv_acuerdo_det WHERE codigo_acuerdo = $codAcuerdo";
-                    $cuotasServicios = mysqli_fetch_all(mysqli_query($linkbd, $sqlAcuerdoDet), MYSQLI_ASSOC);
+                    $cuotasServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
                     
                     foreach ($cuotasServicios as $i => $cuotaServicio) {
                         $valueCuotaServicio = round(($cuotaServicio["valorCuota"] * $cuotasPendientes), 2);

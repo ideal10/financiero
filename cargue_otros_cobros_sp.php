@@ -16,12 +16,12 @@ $codigosUsuarios = [
 
 foreach ($codigosUsuarios as $codigo) {
     $sqlCliente = "SELECT id FROM srvclientes WHERE cod_usuario = '$codigo'";
-    $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+    $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $clienteId = $rowCliente['id'];
 
     $sqlCorteFactura = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = 26 AND id_cliente = $clienteId";
-    $rowCorteFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteFactura));
+    $rowCorteFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteFactura)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $numeroFactura = $rowCorteFactura['numero_facturacion'];
 

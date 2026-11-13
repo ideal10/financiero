@@ -168,19 +168,19 @@
 			$cuentas[$row[$con-1]['clasificacion']][2]=$row[$con-1]['cc'];
 			$sqlr = "Select id_cc,nombre from actiubicacion where id_cc='".$row[$con-1]['ubicacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$ubi = mysqli_fetch_row($resp);
+			$ubi = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			
 			$sqlr = "Select nombre from actipo where tipo='1' and codigo='".$row[$con-1]['clasificacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$cla = mysqli_fetch_row($resp);
+			$cla = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$sqlr = "Select nombre from actipo where tipo='2' and niveluno='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['grupo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$gru = mysqli_fetch_row($resp);
+			$gru = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		 
 			$sqlr = "Select nombre from actipo where tipo='3' and niveluno='".$row[$con-1]['grupo']."' and niveldos='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['tipo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$tip = mysqli_fetch_row($resp);
+			$tip = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		 
 			$agesdep=$row[$con-1]['nummesesdep'];
 			$fechacorte='2013-09-30';
@@ -227,10 +227,10 @@
 			else
 			{
 				$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "Subtotales ($sumsubtotal1) :")
-				->setCellValue('M'.$i, number_format($sumsubtotal2,2,',','.'))
-				->setCellValue('N'.$i, number_format($sumsubtotal3,2,',','.'))
-				->setCellValue('O'.$i, number_format($sumsubtotal4,2,',','.'))
-				->setCellValue('P'.$i, number_format($sumsubtotal5,2,',','.'));
+				->setCellValue('M'.$i, number_format((float) ($sumsubtotal2 ?? 0),2,',','.'))
+				->setCellValue('N'.$i, number_format((float) ($sumsubtotal3 ?? 0),2,',','.'))
+				->setCellValue('O'.$i, number_format((float) ($sumsubtotal4 ?? 0),2,',','.'))
+				->setCellValue('P'.$i, number_format((float) ($sumsubtotal5 ?? 0),2,',','.'));
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 				$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 				$sumsubtotal1=1;
@@ -256,18 +256,18 @@
 			$sumavalordepmen+=$valdepmen;
 		}
 		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "Subtotales ($sumsubtotal1) :")
-		->setCellValue('M'.$i, number_format($sumsubtotal2,2,',','.'))
-		->setCellValue('N'.$i, number_format($sumsubtotal3,2,',','.'))
-		->setCellValue('O'.$i, number_format($sumsubtotal4,2,',','.'))
-		->setCellValue('P'.$i, number_format($sumsubtotal5,2,',','.'));
+		->setCellValue('M'.$i, number_format((float) ($sumsubtotal2 ?? 0),2,',','.'))
+		->setCellValue('N'.$i, number_format((float) ($sumsubtotal3 ?? 0),2,',','.'))
+		->setCellValue('O'.$i, number_format((float) ($sumsubtotal4 ?? 0),2,',','.'))
+		->setCellValue('P'.$i, number_format((float) ($sumsubtotal5 ?? 0),2,',','.'));
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 		$i++;
 		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "TOTALES  (".($i-4).") :")
-		->setCellValue('M'.$i, number_format($sumavalor,2,',','.'))
-		->setCellValue('N'.$i, number_format($sumavalordep,2,',','.'))
-		->setCellValue('O'.$i, number_format($sumavalorcorrec,2,',','.'))
-		->setCellValue('P'.$i, number_format($sumaxvalordep,2,',','.'));
+		->setCellValue('M'.$i, number_format((float) ($sumavalor ?? 0),2,',','.'))
+		->setCellValue('N'.$i, number_format((float) ($sumavalordep ?? 0),2,',','.'))
+		->setCellValue('O'.$i, number_format((float) ($sumavalorcorrec ?? 0),2,',','.'))
+		->setCellValue('P'.$i, number_format((float) ($sumaxvalordep ?? 0),2,',','.'));
 		$objPHPExcel->getActiveSheet()->getStyle("L$i:P$i")->applyFromArray($borders);
 		$objPHPExcel-> getActiveSheet ()
 			-> getStyle ("L$i")

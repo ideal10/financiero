@@ -59,7 +59,7 @@ if (!isset($_SESSION["usuario"])) {
 
     $linksetpr[$x] = "";
     $res = mysqli_query($link, $sqlr);
-    while ($roww = mysqli_fetch_row($res)) {
+    while ($roww = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
       $_SESSION['linksetpr'][$roww[2]] .= '<li> <a href="' . $roww[1] . '" style="cursor:pointer;">' . $roww[0] . '  <span style="float:right">' . $roww[3] . '</span></a></li>';
     }
   }
@@ -72,7 +72,7 @@ if (!isset($_SESSION["usuario"])) {
   //echo "sql=".$sqlr;
   $linksetpr[$x] = "";
   $res = mysqli_query($link, $sqlr);
-  while ($roww = mysqli_fetch_row($res)) {
+  while ($roww = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
     $_SESSION['linksetpr'][$roww[2]] .= '<li> <a href="' . $roww[1] . '" style="cursor:pointer;">' . $roww[0] . '  <span style="float:right">' . $roww[3] . '</span></a></li>';
     //	 echo "<br>".$_SESSION[linkset][$roww[2]];
   }

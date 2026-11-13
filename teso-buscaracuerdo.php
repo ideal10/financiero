@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 			onMouseOut=\"this.style.backgroundColor=anterior\" $dblclic style='text-transform:uppercase; $estilo' >
 		<td >$row[1]</td>
 		<td >$row[2]</td>
-		<td >" . number_format(strtoupper($row[5]), 2) . "</td>
+		<td >" . number_format((float) strtoupper($row[5]), 2) . "</td>
 		<td>$row[3]</td>";
 				if ($row[6] == 'S') {
 					echo "<td>

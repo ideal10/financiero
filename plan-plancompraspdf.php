@@ -62,8 +62,8 @@
 					$pdf->MultiCell(15,$height,"$d[duracion_estimada] Meses y $d[dias] dias","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(20,$height,$d["nombre_modalidad"],"LRBT",'J',true,0,'','',true,0,false,true,0,'T',true);
 					$pdf->MultiCell(18,$height,$d["nombre_fuente"],"LRBT",'J',true,0,'','',true,0,false,true,0,'T',true);
-					$pdf->MultiCell(21,$height,"$".number_format($d["valor_estimado"], 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-					$pdf->MultiCell(21,$height,"$".number_format($d["valor_vigencia"], 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(21,$height,"$".number_format((float) ($d["valor_estimado"] ?? 0), 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+					$pdf->MultiCell(21,$height,"$".number_format((float) ($d["valor_vigencia"] ?? 0), 0),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(26,$height,$d["contacto_respon"],"LRBT",'J',true,1,'','',true,0,false,true,0,'T',true);
 
 					$getY = $pdf->getY();

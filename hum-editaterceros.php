@@ -360,7 +360,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$nsalarial = buscaescalas($row[7]);
 			$_POST['nivsal'] = $nsalarial[0];
 			$_POST['asigbas'] = $nsalarial[1];
-			$_POST['asigbas2'] = "$ " . number_format($nsalarial[1], 0, ',', '.');
+			$_POST['asigbas2'] = "$ " . number_format((float) ($nsalarial[1] ?? 0), 0, ',', '.');
 			$_POST['cc'] = $row[9];
 			$_POST['tipo'] = $row[11];
 			$_POST['pagces'] = $row[12];
@@ -692,7 +692,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<script>
 									document.getElementById('nivsal').value='$nresul[0]';
 									document.getElementById('asigbas').value='$nresul[1]';
-									document.getElementById('asigbas2').value='$ " . number_format($nresul[1], 0, ',', '.') . "';
+									document.getElementById('asigbas2').value='$ " . number_format((float) ($nresul[1] ?? 0), 0, ',', '.') . "';
 									document.getElementById('cc').focus();
 								</script>";
 					} else {

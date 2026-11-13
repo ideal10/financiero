@@ -242,10 +242,10 @@ date_default_timezone_set("America/Bogota");
 							<td>$concepto</td>
 							<td>$row[14] </td>
 							<td>$row[1]</td>
-							<td style='text-align:right'>$ " . number_format($row[3], 2) . "</td>
-							<td style='text-align:right'>$ " . number_format($row[6], 2) . "</td>
-							<td style='text-align:right'>$ " . number_format($row[8], 2) . "</td>
-							<td style='text-align:right'>$ " . number_format($row[11], 2) . "</td>";
+							<td style='text-align:right'>$ " . number_format((float) ($row[3] ?? 0), 2) . "</td>
+							<td style='text-align:right'>$ " . number_format((float) ($row[6] ?? 0), 2) . "</td>
+							<td style='text-align:right'>$ " . number_format((float) ($row[8] ?? 0), 2) . "</td>
+							<td style='text-align:right'>$ " . number_format((float) ($row[11] ?? 0), 2) . "</td>";
 				if ($row[15] == 'S') {
 					echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
 				}

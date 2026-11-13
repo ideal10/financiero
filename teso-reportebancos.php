@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[0]</td>
 								<td>RECIBOS DE CAJA</td>
 								<td>$row[1]</td>
-								<td style='text-align:right;'>$ " . number_format($row[3], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>
                                 </tr>";
                         $valortotal += $row[3];
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[0]</td>
 								<td>INGRESOS INTERNOS</td>
 								<td>$row[1]</td>
-								<td style='text-align:right;'>$ " . number_format($row[3], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>
                                 </tr>";
                         $valortotal += $row[3];
@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[0]</td>
 								<td>RECAUDO TRANSFERENCIA</td>
 								<td>$row[1]</td>
-								<td style='text-align:right;'>$ " . number_format($row[3], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>
                                 </tr>";
                         $valortotal += $row[3];
@@ -345,7 +345,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[0]</td>
 								<td>RECAUDO TRANSFERENCIA</td>
 								<td>$row[1]</td>
-								<td style='text-align:right;'>$ " . number_format($row[3], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>
                                 </tr>";
                         $valortotal += $row[3];
@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
 									<td >
 										Total:
 									</td>
-                                        <td style='text-align:right;'>$ " . number_format($valortotal, $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;
+                                        <td style='text-align:right;'>$ " . number_format((float) ($valortotal ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;
 										<input type='hidden' name='valtotal' value='$valortotal'></td>
 									<td>
                                     </td>

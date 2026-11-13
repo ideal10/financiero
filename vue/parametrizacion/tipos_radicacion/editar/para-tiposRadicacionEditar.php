@@ -49,7 +49,7 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM plantiporadicacion ORDER BY codigo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$data = array_first(array_filter($request,fn($e) => $e['codigo'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
@@ -89,7 +89,7 @@
 		public function updateData(array $data){
 			$this->arrData = $data;
 			$sql = "SELECT * FROM plantiporadicacion WHERE nombre = '{$this->arrData['nombre']}' AND codigo != {$this->arrData['codigo']}";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "UPDATE plantiporadicacion SET nombre = '{$this->arrData['nombre']}', descripcion = '{$this->arrData['descripcion']}', dias = '{$this->arrData['tiempo']}', tdias = '{$this->arrData['tipocalendario']}', slectura = '{$this->arrData['tiporespuesta']}', adjunto = '{$this->arrData['adjuntos']}', clasificacion = '{$this->arrData['tipopqr']}' WHERE codigo = {$this->arrData['codigo']}";
 				$request = intval(mysqli_query($this->linkbd,$sql));

@@ -12,7 +12,7 @@
 				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE vigencia ='".$_GET['vigencia']."' ORDER BY id DESC";
 				$res=mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}
@@ -28,7 +28,7 @@
 			$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE nombre like '%$keyword%' OR descripcion like '%$keyword%' OR codigo like '%$keyword%' ORDER BY id DESC";
 			$res=mysqli_query($linkbd,$sql);
 			$codigos = [];
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				array_push($codigos, $row);
 			}
@@ -55,7 +55,7 @@
 		{
 			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$_POST['bpim']."' AND TB1.vigencia = '".$_POST['vigencia']."' AND TB1.id = TB2.codproyecto";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			if($row[0] > 0 || $row[1] > 0){
 				$existe = true;
@@ -63,7 +63,7 @@
 
 			$sqlrAd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE bpim = '".$_POST['bpim']."' AND vigencia = '".$_POST['vigencia']."' ";
 			$respAd = mysqli_query($linkbd, $sqlrAd);
-			$rowAd = mysqli_fetch_row($respAd);
+			$rowAd = $respAd instanceof \mysqli_result ? mysqli_fetch_row($respAd) : null;
 
 			if($rowAd[0] > 0){
 				$existe = true;
@@ -71,7 +71,7 @@
 
 			$sqlrTraslado = "SELECT SUM(valor) FROM ccpet_traslados WHERE bpim = '".$_POST['bpim']."' AND vigencia = '".$_POST['vigencia']."' ";
 			$respTraslado = mysqli_query($linkbd, $sqlrTraslado);
-			$rowTraslado = mysqli_fetch_row($respTraslado);
+			$rowTraslado = $respTraslado instanceof \mysqli_result ? mysqli_fetch_row($respTraslado) : null;
 			
 			if($rowTraslado[0] > 0){
 				$existe = true;

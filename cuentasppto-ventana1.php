@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 					$i = 1;
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$action = "";
 						$stilos = "";
 						if ($r[2] == 'C') {

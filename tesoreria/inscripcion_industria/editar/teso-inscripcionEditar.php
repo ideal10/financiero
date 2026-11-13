@@ -134,14 +134,14 @@
             $request['contribuyente'] = mysqli_query($this->linkbd,$sql)->fetch_assoc();
 
             $request['contribuyente']['datos'] =  $this->selectDataRepresentante($request['contribuyente']['cedulanit']);
-            $representantes = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantesecundario WHERE representante_id = $id"),MYSQLI_ASSOC);
-            $actividades = mysqli_fetch_all(mysqli_query(
+            $representantes = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM tesorepresentantesecundario WHERE representante_id = $id")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $actividades = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
-                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesoestablecimientociiu WHERE idrepresentantelegal = $id"),MYSQLI_ASSOC);
-            $establecimientos = mysqli_fetch_all(mysqli_query($this->linkbd,
+                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesoestablecimientociiu WHERE idrepresentantelegal = $id")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $establecimientos = ($legacyQueryResult = mysqli_query($this->linkbd,
             "SELECT *,razonsocial as nombre, local as locales,valoractivos as activos,
             DATE_FORMAT(fechainicio,'%d/%m/%Y') as fecha_apertura FROM tesoestablecimiento WHERE representante_id = $id"
-            ),MYSQLI_ASSOC);
+            )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             if(!empty($representantes)){
                 $total = count($representantes);
@@ -196,7 +196,7 @@
             FROM tesoindustria
             WHERE tercero = '$cedula' AND ageliquidado >= '$año' AND ageliquidado <= '$this->strVigencia' AND estado != 'N'
             ORDER BY ageliquidado";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             //Obtengo la cantidad de años que se deben liquidar desde la fecha de registro
             for ($i=$año; $i <= $this->strVigencia; $i++) {
                 array_push($arrAños,$i);
@@ -233,7 +233,7 @@
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
             $sql = "SELECT * FROM tesorepresentantelegal WHERE id = $cabecera[consecutivo] AND cedulanit != $cabecera[representante]";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql = "UPDATE tesorepresentantelegal SET cedulanit=$cabecera[representante],
                 fecha_novedad='$cabecera[fecha_novedad]',
@@ -324,7 +324,7 @@
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM terceros $s")->fetch_assoc()['total'];
             return $request;
         }
@@ -334,7 +334,7 @@
                 $s="AND (nombre LIKE '$search%' OR codigo LIKE '$search%')";
             }
             $sql="SELECT * FROM codigosciiu WHERE porcentaje<>'' $s ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")->fetch_assoc()['total'];
             return $request;
         }

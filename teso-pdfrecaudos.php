@@ -14,7 +14,7 @@ class MYPDF extends TCPDF{
         $sqlr="select *from configbasica where estado='S'";
         //echo $sqlr;
         $res=mysqli_query($linkbd,$sqlr);
-        while($row=mysqli_fetch_row($res)){
+        while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $nit=$row[0];
         $rs=$row[1];
         }
@@ -78,7 +78,7 @@ class MYPDF extends TCPDF{
         $user = $_SESSION['nickusu'];
         $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             $direcc = strtoupper($row[0]);
             $telefonos = $row[1];
             $dirweb = strtoupper($row[3]);
@@ -191,7 +191,7 @@ while ($con<10){
     else {$pdf->SetFillColor(255,255,255); }
 	if ($_POST['dcoding'][$con]!='') {
         $pdf->Cell(156,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
-        $pdf->Cell(39,4,''.number_format($_POST['dvalores'][$con],2),0,0,'R',1);
+        $pdf->Cell(39,4,''.number_format((float) ($_POST['dvalores'][$con] ?? 0),2),0,0,'R',1);
 	}else {
 		$pdf->Cell(156,4,'',0,0,'L',1);//descrip
 	    $pdf->Cell(39,4,'',0,0,'L',1);

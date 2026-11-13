@@ -14,7 +14,7 @@
 				$datosfuncionarios = [];
 				$sql = "SELECT tipopago, detalle, cedulanit, idfuncionario, salud, saludemp, totalsalud, pension, pensionemp, totalpension, fondosolid, arp, cajacf, sena, icbf, instecnicos, esap, retefte, totaldeduc, netopagar, id FROM humnomina_det WHERE id_nom = '$numnomina' ORDER BY idfuncionario, tipopago";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_assoc($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
 					$datos = [];
 					$nombrefun = itemfuncionarios($row['idfuncionario'],'7');
 					array_push($datos, $row['tipopago']);
@@ -53,7 +53,7 @@
 				$pfcp = [];
 				$sqlrtp = "SELECT * FROM humparametrosliquida";
 				$resptp = mysqli_query($linkbd,$sqlrtp);
-				$rowtp = mysqli_fetch_row($resptp);
+				$rowtp = $resptp instanceof \mysqli_result ? mysqli_fetch_row($resptp) : null;
 				$tcajacomp = $rowtp[17];
 				$ticbf = $rowtp[18];
 				$tsena = $rowtp[19];
@@ -74,13 +74,13 @@
 				
 				$sqlrg = "SELECT * FROM humnomina WHERE id_nom = '$numnomina'";
 				$respg = mysqli_query($linkbd,$sqlrg);
-				$rowg = mysqli_fetch_row($respg);
+				$rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
 				$fecha = $rowg[1];
 				$vigencia = $rowg[7];
 				//Organizar información
 				$sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='$numnomina'";
 				$respt = mysqli_query($linkbd,$sqlrt);
-				while ($rowt = mysqli_fetch_row($respt)){
+				while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null){
 					$tipopresupuesto = buscartipovinculacion($rowt[0], $rowt[36], $rowt[38]);
 					$cuantapresu = $porcentaje = $secpresu =  $programaticopara = $proyectopara = $bpimpara = '';
 					$secpresu = itemfuncionarios($rowt[38],'42');
@@ -104,7 +104,7 @@
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$sqlrins="INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', 'SE', '$rowt[1]', '$doceps', '$rowt[34]', '$rowt[10]', 'S', '', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -119,7 +119,7 @@
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$sqlrins="INSERT INTO humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado, sector, id, cod_fun, cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina', 'PE', '$rowt[1]', '$docfp', '$rowt[34]', '$rowt[12]', 'S', 'PR', '$idsalud', '$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -134,7 +134,7 @@
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$sqlrins ="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id,cod_fun,cuenta_presu, tipopago, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal) VALUES ('$numnomina','FS','$rowt[1]','$docfp','$rowt[34]','$rowt[14]','S','PR','$idsalud','$rowt[38]', '$cuantapresu', '$rowt[36]', '$fuentepara', '$programaticopara', '$bpimpara', '', 'CSF', '1', '201', '$proyectopara', '$secpresu')";
@@ -149,7 +149,7 @@
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -166,7 +166,7 @@
 							$fuentepara = '';
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -182,7 +182,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -199,7 +199,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -216,7 +216,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -233,7 +233,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -250,7 +250,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -267,7 +267,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 						}
 						$cuentafuente = $secpresu.'<_>'.$cuantapresu.'<_>'.$fuentepara;
@@ -283,7 +283,7 @@
 							$fuentepara = 0;
 							$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuantapresu' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia'";
 							$res = mysqli_query($linkbd,$sql);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$fuentepara = $row[0];
 							$bpimpara = '';
 							$programaticopara ='';

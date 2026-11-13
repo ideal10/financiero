@@ -169,7 +169,7 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlr = "SELECT acuerdo,vigencia FROM ccpetreduccion GROUP BY acuerdo ORDER BY vigencia WHERE $crit1  ";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $ntr  = mysqli_num_rows($resp);
+                $ntr  = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
                 $_POST['numtop'] = $ntr;
                 $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -256,10 +256,10 @@ date_default_timezone_set("America/Bogota");
                 $iter2 = 'saludo2';
                 $filas = 1;
 
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                     $sqlAcuerdo = "SELECT numero_acuerdo,estado FROM ccpetacuerdos WHERE id_acuerdo = $row[0] ";
                     $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-                    $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+                    $rowAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdo) : null;
 
                     if ($gidcta != "") {
                         if ($gidcta == $row[0]) {

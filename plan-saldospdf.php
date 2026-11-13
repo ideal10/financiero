@@ -78,7 +78,7 @@ for($x=0;$x<count((array) $_POST['cuenta']);$x++)
 	$pdf->Cell(37,4,mb_convert_encoding($_POST['cuenta'][$x], 'ISO-8859-1'),0,0,'L');
 	$pdf->Cell(35,4,mb_convert_encoding(substr($_POST['nombre'][$x],0,20), 'ISO-8859-1'),0,0,'L');
 	$pdf->Cell(65,4,substr($_POST['fuente'][$x],0,20),0,0,'C');
-	$pdf->Cell(40,4,'$ '.number_format($_POST['saldos'][$x],2,',','.'),0,0,'R');
+	$pdf->Cell(40,4,'$ '.number_format((float) ($_POST['saldos'][$x] ?? 0),2,',','.'),0,0,'R');
 	$pdf->Ln();
 }
 
@@ -88,7 +88,7 @@ $pdf->SetFont('dejavusans','',7);
 $pdf->SetFillColor(150,150,150);
 $pdf->SetTextColor(255,255,255);
 $pdf->Cell(50,4,'TOTAL',0,0,'C',1);
-$pdf->Cell(20,4,number_format($sumasaldo,2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float) ($sumasaldo ?? 0),2,",","."),0,0,'R',1);
 
 $pdf->Output();
 

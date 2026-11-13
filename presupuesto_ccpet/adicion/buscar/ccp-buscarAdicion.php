@@ -36,7 +36,7 @@
 
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE valoradicion > 0 $critFecha $critNumAcuerdo ORDER BY fecha DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($adiciones, $row);
         }
         $out['adiciones'] = $adiciones;

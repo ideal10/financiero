@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 											$_POST['vigencia'] = $row[4];
 											$_POST['valorac'] = $row[$tv];
 											$_POST['valorac2'] = $row[$tv];
-											$_POST['valorac'] = number_format($_POST['valorac'], 2, '.', ',');
+											$_POST['valorac'] = number_format((float) ($_POST['valorac'] ?? 0), 2, '.', ',');
 
 											//******subrutina para cargar el detalle del acuerdo de adiciones
 											if ($_POST['chacuerdo'] == '2') {
@@ -602,11 +602,11 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuentagas2'] = $cuentagas;
 					$_POST['cuentaing2'] = $cuentaing;
 					$diferencia = $cuentaing - $cuentagas;
-					$total = number_format($total, 2, ",", "");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
 
-					$_POST['diferencia'] = number_format($diferencia, 2, ".", ",");
-					$_POST['cuentagas']  = number_format($cuentagas, 2, ".", ",");
-					$_POST['cuentaing']  = number_format($cuentaing, 2, ".", ",");
+					$_POST['diferencia'] = number_format((float) ($diferencia ?? 0), 2, ".", ",");
+					$_POST['cuentagas']  = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
+					$_POST['cuentaing']  = number_format((float) ($cuentaing ?? 0), 2, ".", ",");
 
 					$aux   = $iter;
 					$iter  = $iter2;

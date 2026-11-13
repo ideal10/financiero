@@ -15,7 +15,7 @@
 		public function Header(){
 			$linkbd=conectar_v7();
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$row=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$nit=$row[0];$rs=$row[1];
 			$this->Image('imagenes/escudo.jpg', 20, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
 			$this->SetFont('helvetica','B',10);
@@ -46,7 +46,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
 				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
@@ -102,7 +102,7 @@ EOD;
 	LEFT JOIN acti_prototipo AS pro_des ON acti.prototipo_des = pro_des.id
 	WHERE acti.id=".$_POST['idtras'];
 
-	$rowTraslado=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+	$rowTraslado=($legacyQueryResult = mysqli_query($linkbd,$sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 	//Cuerpo del documento
 	$txt = "Fecha, ".@$rowTraslado[0];

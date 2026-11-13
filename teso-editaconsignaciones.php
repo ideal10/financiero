@@ -387,11 +387,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<input type='hidden' name='dbancos[]' value='" . $_POST['dbancos'][$x] . "'  >
 								</td>
 								<td><input type='text' name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "' class='inpnovisibles' style='width:100%'/></td>
-								<td style='text-align:right;'><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "&nbsp;&nbsp;</td>
 								<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
                     $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                    $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                    $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                     $aux = $iter;
                     $iter = $iter2;
                     $iter2 = $aux;
@@ -402,7 +402,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<tr class='$iter'>
 							<td colspan='3'></td>
 							<td style='text-align:right;'>Total:</td>
-							<td style='text-align:right;'>" . number_format($_POST['totalc'], 2, ',', '.') . "&nbsp;&nbsp;
+							<td style='text-align:right;'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "&nbsp;&nbsp;
 								<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
 								<input type='hidden' name='totalc' value='$_POST[totalc]'/>
 							</td>

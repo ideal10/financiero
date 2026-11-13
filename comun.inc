@@ -111,7 +111,7 @@ function validasusuarioypass($usuario, $passw)
     $linkbd->set_charset('utf8');
     $sqlr = "SELECT us.nom_usu FROM usuarios us, roles ro WHERE us.usu_usu='$usuario' AND us.pass_usu='$passw' AND us.id_rol=ro.id_rol AND us.est_usu='1'";
     $res = mysqli_query($linkbd, $sqlr);
-    $r = mysqli_fetch_row($res);
+    $r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
     return $r[0];
 }
@@ -125,7 +125,7 @@ function view($sql, $return = '')
     } elseif ($return == 'confirm') {
         $data = $query;
     } else {
-        while ($row = mysqli_fetch_assoc($query)) {
+        while ($row = $query instanceof \mysqli_result ? mysqli_fetch_assoc($query) : null) {
             $data[] = $row;
         }
     }

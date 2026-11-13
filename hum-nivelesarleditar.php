@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['numid'] = $_GET['idnarl'];
 			$sqlr = "SELECT * FROM hum_nivelesarl WHERE id='$_GET[idnarl]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['codnarl'] = $row[1];
 			$_POST['nomacti'] = $row[3];
 			$_POST['tararl'] = $row[2];
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['validaco'] == "1") {
 			$sqlr = "SELECT codigo FROM hum_nivelesarl WHERE codigo='$_POST[codnarl]'";
 			$resultado = mysqli_query($linkbd, $sqlr);
-			if (mysqli_num_rows($resultado) > 0) {
+			if (($resultado instanceof \mysqli_result ? mysqli_num_rows($resultado) : null) > 0) {
 				echo "<script>despliegamodalm('visible','2','Ya existe este código ARL Nº $_POST[codnarl]');</script>";
 				$_POST['validaco'] = "0";
 				$_POST['codnarl'] = "";

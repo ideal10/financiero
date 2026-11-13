@@ -128,9 +128,9 @@ date_default_timezone_set("America/Bogota");
 			$_POST['valorecaudo'] = $rowCab[6];
 			$_POST['tercero'] = $rowCab[7];
 			$_POST['ntercero'] = buscatercero($rowCab[7]);
-			$_POST['total_retencion'] = number_format($rowCab[8], 2, ".", ",");
-			$_POST['total_iva'] = number_format($rowCab[9], 2, ".", ",");
-			$_POST['total_ingreso'] = number_format($rowCab[10], 2, ".", ",");
+			$_POST['total_retencion'] = number_format((float) ($rowCab[8] ?? 0), 2, ".", ",");
+			$_POST['total_iva'] = number_format((float) ($rowCab[9] ?? 0), 2, ".", ",");
+			$_POST['total_ingreso'] = number_format((float) ($rowCab[10] ?? 0), 2, ".", ",");
 			$resultado = convertir($rowCab[10]);
 			$_POST['letras'] = $resultado . " PESOS M/CTE";
 
@@ -341,13 +341,13 @@ date_default_timezone_set("America/Bogota");
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos'][$x] . "</td>
 												<td>" . $_POST['nombres'][$x] . "</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($_POST['valores'][$x], 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($_POST['valores'][$x] ?? 0), 2, ".", ",") . "</td>
 												<td style='width: 10%;text-align:center;''>" . $_POST['ccs'][$x] . "</td>
 												<td style='width: 15%;text-align:center;''>" . $_POST['fuentes'][$x] . "</td>
 											</tr>
 											<tr>
 												<td style='width: 8%;text-align:right;'>Total</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($total, 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($total ?? 0), 2, ".", ",") . "</td>
 											</tr>
 											";
 							}
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos2'][$x] . "</td>
 												<td>" . $_POST['nombres2'][$x] . "</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($_POST['valores2'][$x], 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($_POST['valores2'][$x] ?? 0), 2, ".", ",") . "</td>
 												<td style='width: 10%;text-align:center;''>" . $_POST['ccs2'][$x] . "</td>
 												<td style='width: 15%;text-align:center;''>" . $_POST['fuentes2'][$x] . "</td>
 											</tr>";
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 							echo "
 											<tr>
 												<td style='width: 8%;text-align:right;'>Total</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($total2, 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($total2 ?? 0), 2, ".", ",") . "</td>
 											</tr>";
 							?>
 						</tbody>
@@ -446,7 +446,7 @@ date_default_timezone_set("America/Bogota");
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos3'][$x] . "</td>
 												<td>" . $_POST['nombres3'][$x] . "</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($_POST['valores3'][$x], 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($_POST['valores3'][$x] ?? 0), 2, ".", ",") . "</td>
 												<td style='width: 10%;text-align:center;''>" . $_POST['ccs3'][$x] . "</td>
 												<td style='width: 15%;text-align:center;''>" . $_POST['fuentes3'][$x] . "</td>
 											</tr>";
@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 							echo "
 											<tr>
 												<td style='width: 8%;text-align:right;'>Total</td>
-												<td style='width: 15%;text-align:center;'>" . number_format($total3, 2, ".", ",") . "</td>
+												<td style='width: 15%;text-align:center;'>" . number_format((float) ($total3 ?? 0), 2, ".", ",") . "</td>
 											</tr>";
 							?>
 						</tbody>

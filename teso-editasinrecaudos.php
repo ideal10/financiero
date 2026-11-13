@@ -410,7 +410,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										" . $_POST['dfuente'][$x] . "
 									</td>
 
-									<td style='text-align:right; padding-right:10px'>$ " . number_format($_POST['dvalores'][$x], 2) . "</td>
+									<td style='text-align:right; padding-right:10px'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
 
 									<td>
 									</td>
@@ -420,7 +420,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$co = $co2;
 					$co2 = $aux;
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 
 				$resultado = convertir($_POST['totalc']);

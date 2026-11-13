@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[2]</td>
 								<td>$rowt[0]</td>
 								<td>$ntercero</td>
-								<td>" . number_format($row[8], 2) . "</td>
+								<td>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 								<td>$row[4]</td>
 								<td>" . $tipos[$row[10] - 1] . "</td>";
 					if ($row[9] == 'S')

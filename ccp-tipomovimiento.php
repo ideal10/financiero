@@ -111,7 +111,7 @@ $linkbd->set_charset("utf8");
 		<?php if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(id) FROM tipo_movdocumentos;";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			$mx = $mx + 1;

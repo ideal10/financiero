@@ -46,7 +46,7 @@ date_default_timezone_set("America/Bogota");
 		$i = 0;
 		$sqlr = "SELECT * FROM contrasolicanexos WHERE codsolicitud='$_GET[solicitud]' AND  tipo='previo' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nomarchivosest'][] = "Adjunto No. $i";
 			$_POST['rutarchivosest'][] = $row[2];
 			$_POST['descripest'][] = $row[3];
@@ -56,7 +56,7 @@ date_default_timezone_set("America/Bogota");
 		$i = 0;
 		$sqlr = "SELECT * FROM contrasolicanexos WHERE codsolicitud='$_GET[solicitud]' AND tipo='sector' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nomarchivossec'][] = "Adjunto No. $i";
 			$_POST['rutarchivossec'][] = $row[2];
 			$_POST['descripsec'][] = $row[3];

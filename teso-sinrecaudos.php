@@ -608,7 +608,7 @@ titlepag();
 								<td>" . $_POST['dncoding'][$x] . "</td>
 								<td>" . $_POST['dncc'][$x] . "</td>
 								<td>" . $_POST['dfuente'][$x] . "</td>
-								<td style='text-align:right; padding-right:10px'>$ " . number_format($_POST['dvalores'][$x], 2) . "</td>
+								<td style='text-align:right; padding-right:10px'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
 								<td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
 							</tr>";
 
@@ -619,7 +619,7 @@ titlepag();
 				}
 
 				$resultado = convertir($_POST['totalc']);
-				$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+				$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 				$_POST['letras'] = $resultado . " Pesos";
 
 				echo "

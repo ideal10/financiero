@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$_POST['rutaad'] = $ruta . "/";
 			$sqlr = "SELECT codigobarras,narchivosad,estado2 FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['oculrad'] = $row[0];
 			$_POST['mararcori'] = $row[1];
 			$_POST['estrad'] = $row[2];
@@ -327,7 +327,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 				$resfun = mysqli_query($linkbd, $sqlfun);
-				$numfun = mysqli_num_rows($resfun);
+				$numfun = $resfun instanceof \mysqli_result ? mysqli_num_rows($resfun) : null;
 				if ($numfun == 0) {
 					$_POST['estfun'][] = "N";
 				} else {
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['busquedas'] != "") {
 			$sqlid = "SELECT codigo FROM planacresponsables WHERE codradicacion='" . $_POST['oculid'] . "' AND usuariocon='" . $_POST['responsable'] . "'";
 			$resid = mysqli_query($linkbd, $sqlid);
-			if (mysqli_num_rows($resid) > 0) {
+			if (($resid instanceof \mysqli_result ? mysqli_num_rows($resid) : null) > 0) {
 				echo "<script>despliegamodalm('visible','2','El funcionario ya tiene una actividad asignada en esta Radicaci\xf3n ');</script>";
 			} else {
 				$nresul = buscaresponsable($_POST['responsable']);
@@ -394,14 +394,14 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacradicacion WHERE numeror='" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						$sqlr2 = "SELECT nombre FROM plantiporadicacion WHERE codigo = '$row[5]'";
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 						$trtipo = $row2[0];
 						$sqlr2 = "SELECT usuarioasig, usuariocon, fechasig, consulta, proceso FROM planacresponsables WHERE codigo = '" . $_POST['oculres'] . "'";
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 						$trasig = buscaresponsable($row2[0]);
 						$trcont = buscaresponsable($row2[1]);
 						$trtercero = buscatercero($row[7]);
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 													<option onChange='' value=''  >Seleccione....</option>";
 									$sqlr4 = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion='" . $_POST['oculid'] . "' ORDER BY nomarchivo ASC ";
 									$res4 = mysqli_query($linkbd, $sqlr4);
-									while ($row4 = mysqli_fetch_row($res4)) {
+									while ($row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null) {
 										if ("$row4[0]" == $_POST['archiad']) {
 											echo "<option value='$row4[0]' SELECTED> - $row4[0] </option>";
 										} else {
@@ -576,7 +576,7 @@ date_default_timezone_set("America/Bogota");
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
 						$iter3 = 'saludo12';
-						$ntr = mysqli_num_rows($res2);
+						$ntr = $res2 instanceof \mysqli_result ? mysqli_num_rows($res2) : null;
 						$cont = 1;
 						if ($ntr > 0) {
 							echo "
@@ -601,7 +601,7 @@ date_default_timezone_set("America/Bogota");
 											<td class='titulos2' style='width:7%'>Fecha</td>
 											<td class='titulos2' style='width:7%'>Hora</td>
 											</tr>";
-							while ($row2 = mysqli_fetch_row($res2)) {
+							while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 								$hisasig = buscaresponsable($row2[4]);
 								$hiscont = buscaresponsable($row2[5]);
 								if ($cont == 1) {
@@ -683,10 +683,10 @@ date_default_timezone_set("America/Bogota");
 												<select id='archiad$row2[0]' name='archiad$row2[0]' class='elementosmensaje' style='width:100%'  onKeyUp='return tabular(event,this)'  onChange='document.form2.submit();' $vardisable >";
 								$sqlr4 = "SELECT nomarchivo FROM planarchresponsables WHERE codresponsable='$row2[0]' ORDER BY nomarchivo ASC ";
 								$res4 = mysqli_query($linkbd, $sqlr4);
-								if (mysqli_num_rows($res4) > 0) {
+								if (($res4 instanceof \mysqli_result ? mysqli_num_rows($res4) : null) > 0) {
 									echo '<option onChange="" value=""  >Seleccione....</option>';
 									//cargarchivos();
-									while ($row4 = mysqli_fetch_row($res4)) {
+									while ($row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null) {
 										if ("$row4[0]" == $_POST["archiad$row2[0]"]) {
 											echo "<option value='$row4[0]' SELECTED> - $row4[0] </option>";
 										} else {

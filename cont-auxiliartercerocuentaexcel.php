@@ -14,7 +14,7 @@
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)){$nit=$row[0];$rs=$row[1];}
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){$nit=$row[0];$rs=$row[1];}
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")

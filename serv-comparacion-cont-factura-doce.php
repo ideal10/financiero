@@ -250,7 +250,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 				$codigoComprobante = 29;
 				$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-				$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+				$rowIdCat = ($legacyQueryResult = mysqli_query($linkbd, $sqlIdCat)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 
 				if ($_POST['fechaini'] != '') {
@@ -278,21 +278,21 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 				}
 
 				$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-				while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+				while ($rowReciboCaja = $resReciboCaja instanceof \mysqli_result ? mysqli_fetch_assoc($resReciboCaja) : null) {
 
 					$valorTotal += $rowReciboCaja['SUM(credito)'];
 					$valorTotal2 = $rowReciboCaja['SUM(credito)'];
 
 					$sqlComprobanteCab = "SELECT fecha FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[numero_facturacion]";
-					$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
+					$rowComprobanteCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteCab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[numero_facturacion] AND LEFT(cuenta,2)='13'";
-					$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+					$rowComprobanteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$valorBanco = $rowComprobanteDet['SUM(valdebito)'];
 
 					$sqlUsuario = "SELECT cod_usuario FROM srvclientes WHERE id = $rowReciboCaja[id_cliente]";
-					$rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
+					$rowUsuario = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsuario)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$diferencia = $rowReciboCaja['SUM(credito)'] - $valorBanco;
 
@@ -315,7 +315,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 						<td> <?php echo date('d-m-Y', strtotime($rowReciboCaja['fecha_movimiento'])) ?> </td>
 						<td> <?php echo $rowUsuario['cod_usuario'] ?> </td>
 						<td> $ <?php echo number_format(round($valorTotal2), 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($valorBanco, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($valorBanco ?? 0), 2, ',', '.') ?> </td>
 						<td style="<?php echo $estilo; ?>"> $ <?php echo number_format(round($diferencia), 2, ',', '.') ?> </td>
 						<td style='text-align:center;'>
 							<img src='imagenes/find02.png' class='icoop' title='Visualizar' onclick="direccionaComprobante(<?php echo $rowIdCat['id_cat'] ?>, <?php echo $codigoComprobante ?>, <?php echo $rowReciboCaja['numero_facturacion'] ?>);" />
@@ -352,13 +352,13 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 				$validacion01 = 1;
 
 				$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo) FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
-				$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
+				$rowsp = ($legacyQueryResult = mysqli_query($linkbd, $sqlsp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$vigencia = $rowsp['YEAR(fecha_recaudo)'];
 
 				$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
-				$rowcont = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlcont));
-				$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlcont));
+				$rowcont = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
+				$validacion01 = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_num_rows($legacyQueryResult) : null;
 
 				if ($validacion01 == 0) {
 
@@ -368,7 +368,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 				$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
 				$resServicio = mysqli_query($linkbd, $sqlServicio);
-				$rowServicio = mysqli_fetch_row($resServicio);
+				$rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
 				$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 
@@ -419,16 +419,16 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 			$sqlsp = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo, YEAR(fecha_recaudo), documento, concepto FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 			$ressp = mysqli_query($linkbd, $sqlsp);
-			while ($rowsp = mysqli_fetch_assoc($ressp)) {
+			while ($rowsp = $ressp instanceof \mysqli_result ? mysqli_fetch_assoc($ressp) : null) {
 
 				$diferencia = 0;
 				$validacion01 = 0;
 
 				$sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowsp[codigo_recaudo]";
-				$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlComprobanteCab));
+				$validacion01 = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteCab)) instanceof \mysqli_result ? mysqli_num_rows($legacyQueryResult) : null;
 
 				$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowsp[codigo_recaudo] AND LEFT(cuenta,2)='11'";
-				$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+				$rowComprobanteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];
 
@@ -447,7 +447,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 					$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
 					$resServicio = mysqli_query($linkbd, $sqlServicio);
-					$rowServicio = mysqli_fetch_row($resServicio);
+					$rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
 					$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 

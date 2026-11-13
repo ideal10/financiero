@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['proceso'] != "CPE") {
 					$sqlr = "SELECT * FROM mecinsparticipacion WHERE clase='" . $_POST['proceso'] . "'  ORDER BY id ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$con = 1;
 					$iter = 'saludo1';
 					$iter2 = 'saludo2';
@@ -126,7 +126,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos' style='width:6%;'>Estado</td>
 
 									</tr>";
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if ($row[6] == 'S') {
 							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						} else {
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 						$fechai = date("d-m-Y", strtotime($row[4]));
 						$fechar = date("d-m-Y", strtotime($row[5]));
 						$sqlrcg = "SELECT nombre FROM mecivariables WHERE id='" . $row[3] . "'";
-						$rowcg = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcg));
+						$rowcg = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcg)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						echo "
 									<tr class='$iter'>	
 										<td>$con</td>
@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlr = "SELECT * FROM meciprotocoloseticos ORDER BY id ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$contad = 0;
 					$con = 1;
 					$iter = 'saludo1';
@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:6%'>Estado</td>
 
 									</tr>";
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if ($row[5] == 'S') {
 							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						} else {

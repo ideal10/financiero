@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT version, orden FROM configbasica";
 						$resr = mysqli_query($linkbd, $sqlr);
-						$rowr = mysqli_fetch_assoc($resr);
+						$rowr = $resr instanceof \mysqli_result ? mysqli_fetch_assoc($resr) : null;
 						$orden = $rowr['orden'];
 						if ($orden == 'Dptal') {
 						?>

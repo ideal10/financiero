@@ -7,7 +7,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 				$nit = $row[0];
 				$rs = $row[1];
 			}

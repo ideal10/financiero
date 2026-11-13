@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
                 //sacar el consecutivo
                 $sqlr = "select *from terceros where terceros.estado='S' " . $crit1 . $crit2 . " order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $ntr = mysqli_num_rows($resp);
+                $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                 $con = 1;
                 echo "
 						<table class='inicio' align='center' width='99%'>
@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                     if ($row[11] == '31') {
                         $ntercero = $row[5];
                     } else {

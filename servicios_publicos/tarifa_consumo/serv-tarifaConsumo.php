@@ -24,19 +24,19 @@
 
         $sqlUbicacion = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S' ORDER BY id_ubicacion";
         $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
-        while ($rowUbicacion = mysqli_fetch_row($resUbicacion)) {
+        while ($rowUbicacion = $resUbicacion instanceof \mysqli_result ? mysqli_fetch_row($resUbicacion) : null) {
             
             //Recorre 3 veces
 
             $sqlRangoConsumo = "SELECT id, consumo FROM srv_rango_consumo ORDER BY id";
             $resRangoConsumo = mysqli_query($linkbd, $sqlRangoConsumo);
-            while ($rowRangoConsumo = mysqli_fetch_row($resRangoConsumo)) {
+            while ($rowRangoConsumo = $resRangoConsumo instanceof \mysqli_result ? mysqli_fetch_row($resRangoConsumo) : null) {
                 
                 $datos = [];
 
                 // Recorre 3 veces
                 $sqlTarifaConsumo = "SELECT valor, subsidio, contribucion FROM srv_tarifa_consumo WHERE id_servicio = $servicioId AND id_ubicacion = $rowUbicacion[0] AND id_clase = $claseId AND id_rango = $rowRangoConsumo[0]";
-                $rowTarifaConsumo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTarifaConsumo));
+                $rowTarifaConsumo = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifaConsumo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowTarifaConsumo == null) {
                     $valor = 0;

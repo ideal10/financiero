@@ -108,7 +108,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				$linkbd = conectar_v7();
 				$sqlr = "select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S' order by VALOR_INICIAL";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['vigenciai'] = $row[0];
 					$_POST['vigenciaf'] = $row[1];
 				}
@@ -166,7 +166,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($rv = mysqli_fetch_row($res)) {
+								while ($rv = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									echo "<td><input type='hidden' name='tipoind[]' value='" . $rv[6] . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
 									$c += 1;
 								}
@@ -190,7 +190,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							for ($x = $_POST['vigenciai']; $x <= $_POST['vigenciaf']; $x++) {
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($rv = mysqli_fetch_row($res)) {
+								while ($rv = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									$sqlr = "select distinct * from  pptocdp,pptocdp_detalle,presucdpplandesarrollo where presucdpplandesarrollo.codigo_meta='$_POST[meta]' and presucdpplandesarrollo.id_cdp =pptocdp_detalle.consvigencia and presucdpplandesarrollo.vigencia=$x and pptocdp_detalle.vigencia=$x and pptocdp_detalle.consvigencia=pptocdp.consvigencia and pptocdp.vigencia=$x";
 									echo "<br>" . $sqlr;
 									echo "<td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST['vmetaseje'][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";

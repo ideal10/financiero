@@ -599,9 +599,9 @@ date_default_timezone_set("America/Bogota");
 					echo "
 							<tr class='saludo3'>
 								<td colspan='6'></td>
-								<td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format($_POST['totaldevini'], 2) . "</td>
-								<td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format($_POST['totalauxalim'], 2) . "</td>
-								<td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format($_POST['totalauxtra'], 2) . "</td>
+								<td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format((float) ($_POST['totaldevini'] ?? 0), 2) . "</td>
+								<td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format((float) ($_POST['totalauxalim'] ?? 0), 2) . "</td>
+								<td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format((float) ($_POST['totalauxtra'] ?? 0), 2) . "</td>
 								<td><input type='hidden' name='totaldoceavaps' value='" . (is_array($_POST['doceavaps']) ? array_sum($_POST['doceavaps']) : null) . "'>" . (is_array($_POST['doceavaps']) ? array_sum($_POST['doceavaps']) : null) . "</td>
 								<td><input type='hidden' name='totaldoceavapn' value='" . (is_array($_POST['doceavapv']) ? array_sum($_POST['doceavapv']) : null) . "'>" . (is_array($_POST['doceavapv']) ? array_sum($_POST['doceavapv']) : null) . "</td>
 								<td><input type='hidden' name='totalnetopago' value='" . (is_array($_POST['totaldev']) ? array_sum($_POST['totaldev']) : null) . "'>" . (is_array($_POST['totaldev']) ? array_sum($_POST['totaldev']) : null) . "</td>
@@ -646,7 +646,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='saludo1'><input name='codpara[]' type='hidden' value='$caja'> $caja </td>
 									<td class='saludo3'><input name='codnpara[]' type='hidden' value='$ncaja'>  $ncaja </td>
 									<td class='saludo3'><input name='porpara[]' type='hidden' value='$pcaja'> $pcaja %</td>
-									<td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format($vcaja, 0) . "</td>";
+									<td class='saludo3'><input name='valpara[]' type='hidden' value='$vcaja'>" . number_format((float) ($vcaja ?? 0), 0) . "</td>";
 							$co += 1;
 							if ($co == 3) {
 								echo "</tr>";
@@ -654,8 +654,8 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 						echo "
-								<tr><td  class='saludo1'>TOTAL SALUD</td><td class='saludo3'>" . number_format($_POST['totsaludtot'], 2) . "</td></tr>
-								<tr><td  class='saludo1'>TOTAL PENSION</td><td class='saludo3'>" . number_format($_POST['totpenstot'], 2) . "</td></tr>";
+								<tr><td  class='saludo1'>TOTAL SALUD</td><td class='saludo3'>" . number_format((float) ($_POST['totsaludtot'] ?? 0), 2) . "</td></tr>
+								<tr><td  class='saludo1'>TOTAL PENSION</td><td class='saludo3'>" . number_format((float) ($_POST['totpenstot'] ?? 0), 2) . "</td></tr>";
 						?>
 					</table>
 				</div>
@@ -679,7 +679,7 @@ date_default_timezone_set("America/Bogota");
 										<tr class='saludo3'>
 											<td><input type='hidden' name='rubrosp[]' value='$k'>$k</td>
 											<td><input type='hidden' name='nrubrosp[]' value='" . strtoupper($ncta) . "'>" . strtoupper($ncta) . "</td>
-											<td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format($valrubros, 2) . "</td>
+											<td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format((float) ($valrubros ?? 0), 2) . "</td>
 										</tr>";
 								$totalrubro += $valrubros;
 							}
@@ -688,7 +688,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='saludo3'>
 							<td></td>
 							<td>Total:</td>
-							<td align='right'><?php echo number_format($totalrubro, 2) ?></td>
+							<td align='right'><?php echo number_format((float) ($totalrubro ?? 0), 2) ?></td>
 						</tr>
 					</table>
 				</div>
@@ -727,9 +727,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$con</td>
 												<td>$row2[1]</td>
 												<td>" . buscatercero($row2[1]) . "</td>
-												<td>" . number_format($row2[2], 2, ",", ".") . "</td>
-												<td>" . number_format($row2[4], 2, ",", ".") . "</td>
-												<td>" . number_format($row2[5], 2, ",", ".") . "</td>
+												<td>" . number_format((float) ($row2[2] ?? 0), 2, ",", ".") . "</td>
+												<td>" . number_format((float) ($row2[4] ?? 0), 2, ",", ".") . "</td>
+												<td>" . number_format((float) ($row2[5] ?? 0), 2, ",", ".") . "</td>
 												<td>$row2[9]</td>
 												<td>$row2[10]</td>
 												<td>$diasnov</td>

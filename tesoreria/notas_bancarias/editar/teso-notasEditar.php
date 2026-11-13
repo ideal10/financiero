@@ -107,7 +107,7 @@
             $nombre = strtoupper($cabecera['nombre']);
             $detalle= $this->arrData['detalle'];
             $sql = "SELECT * FROM tesogastosbancarios  WHERE codigo != '$cabecera[codigo]' AND nombre = '$cabecera[nombre]'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 //Cabecera
                 $sql = "UPDATE tesogastosbancarios SET nombre='$nombre',tipo='$cabecera[tipo]',estado='$cabecera[estado]' WHERE codigo = '$cabecera[codigo]'";
@@ -160,7 +160,7 @@
         }
         public function selectConceptos(){
             $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='4' AND tipo='GB' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectCuentas($search="",$flag = false){
@@ -171,7 +171,7 @@
             $sql = "SELECT codigo, nombre, tipo, nivel
             FROM cuentasingresosccpetseleccionadas
             WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -189,7 +189,7 @@
             WHERE version = '1' AND
             (codigo_fuente $tipoBusqueda OR nombre $tipoBusqueda)
             ORDER BY codigo_fuente ASC";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -220,7 +220,7 @@
                     AND LENGTH(grupo) = 5 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -242,7 +242,7 @@
                     AND LENGTH(grupo) = 7 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
@@ -262,7 +262,7 @@
             FROM ccpet_catalogocomp_ingresos
             WHERE codigo $tipoBusqueda OR nombre $tipoBusqueda
             ORDER BY codigo ASC";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $request['results'] = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total

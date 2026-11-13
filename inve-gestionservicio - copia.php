@@ -1008,7 +1008,7 @@ date_default_timezone_set("America/Bogota");
 							<td><input type="text" name="nregpresu" id="nregpresu" value="<?php echo $_POST['nregpresu']; ?>" style="width:85%" readonly></td>
 							<td class="saludo1">valor:</td>
 							<td>
-								<input type="text" name="vmregpresu" id="vmregpresu" value="<?php echo "$" . number_format($_POST['vregpresu'], 2); ?>" style="width:85%" readonly>
+								<input type="text" name="vmregpresu" id="vmregpresu" value="<?php echo "$" . number_format((float) ($_POST['vregpresu'] ?? 0), 2); ?>" style="width:85%" readonly>
 								<input type="hidden" name="vregpresu" id="vregpresu" value="<?php echo $_POST['vregpresu']; ?>" style="width:100%">
 							</td>
 							<td class="saludo1">Valor Anticipo:</td>
@@ -1077,7 +1077,7 @@ date_default_timezone_set("America/Bogota");
 
 						<tr class='saludo2a' style='text-align:right;font-weight:bold;'>
 							<td style="text-align: right">Total:</td>
-							<td style="text-align: center">$ <?php echo number_format($_POST['totapro']); ?></td>
+							<td style="text-align: center">$ <?php echo number_format((float) ($_POST['totapro'] ?? 0)); ?></td>
 							<td></td>
 
 						</tr>

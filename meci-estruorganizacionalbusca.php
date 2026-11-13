@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['normativa']) {
@@ -181,7 +181,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$sqlr = "SELECT * FROM meciestructuraorg WHERE estado<>'' " . $crit1 . $crit2 . " ORDER BY id DESC";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$ntr = mysqli_num_rows($resp);
+								$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 								$con = 1;
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:8%'>Estado</td>
 										<td class='titulos2' style='width:8%'>Mirar</td>
 									</tr>";
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									switch ($row[1]) {
 										case "VIS":
 											$clase = "Visi&oacute;n";
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$sqlr = "SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' " . $crit1 . " ORDER BY id DESC";
 								$resp = mysqli_query($linkbd, $sqlr);
-								$ntr = mysqli_num_rows($resp);
+								$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 								$con = 1;
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
@@ -280,11 +280,11 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:8%' colspan='3'>Documentos</td>
 										<td class='titulos2' style='width:4%'>Estado</td>
 									</tr>";
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									$sqlrdoc = "SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-									$rowdoc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrdoc));
+									$rowdoc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrdoc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$sqlrcate = "SELECT nombre FROM mecivariables WHERE id='$row[7]'";
-									$rowcate = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcate));
+									$rowcate = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcate)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									if ($row[5] != "") {
 										$bdescargar = '<a href="informacion/marco_legal/' . $row[5] . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[5] . '" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
 										$beliminar = '<a onClick="eliminar_arch(' . $row[0] . ',\'' . $row[5] . '\');"><img src="imagenes/cross.png" title="Eliminar Documento"></a>';

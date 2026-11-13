@@ -603,7 +603,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='PPTO INICIAL'>" . $tercero . " PPTO INICIAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pi += $row[1];
 						$aux = $iter;
@@ -620,7 +620,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$pi'>
 							</td>
 							<td colspan='1'>Subtotal Apropiacion Inicial</td>
-							<td align='right'>$" . number_format($pi, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pi ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $pi;
 
@@ -652,7 +652,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='ADICION PPTAL'>" . $tercero . "ADICION PPTAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pad += $row[1];
 						$aux = $iter;
@@ -668,7 +668,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL ADICIONES'>
 								<input type='hidden' name='valrec[]' value='$pad'>
 							</td>
-							<td align='right'>$" . number_format($pad, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pad ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $pad;
 
@@ -700,7 +700,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='REDUCCION PPTAL'>" . $tercero . "REDUCCION PPTAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[2]'>" . number_format($row[2], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[2]'>" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pred += $row[2];
 						$aux = $iter;
@@ -716,7 +716,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL REDUCCIONES'>
 								<input type='hidden' name='valrec[]' value='$pred'>Subtotal Reducciones
 							</td>
-							<td align='right'>$" . number_format($pred, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pred ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef -= $pred;
 
@@ -767,7 +767,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL TRASLADOS'>
 								<input type='hidden' name='valrec[]' value='$ptra'>Subtotal Traslado
 							</td>
-							<td align='right'>$" . number_format($ptra, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($ptra ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $ptra;
 					echo "<tr class='saludo2'>
@@ -779,7 +779,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='PRESUPUESTO DEFINITIVO'>
 								<input type='hidden' name='valrec[]' value='$pdef'>PRESUPUESTO DEFINITIVO
 							</td>
-							<td align='right'>$" . number_format($pdef, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pdef ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					//****ppto cdps
 					$valorlibcdp = 0;
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='terrec[]' value='$detalles'>" . $detalles . "</td>
 								<td align='right' >
 									<input type='hidden' name='valrec[]' value='" . ($row[1] - $row[2]) . "'>"
-							. number_format($row[1], 2, ',', '.') . " - " . number_format($row[2], 2, ',', '.') . "
+							. number_format((float) ($row[1] ?? 0), 2, ',', '.') . " - " . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>";
 						$cdps += $row[1];
@@ -832,7 +832,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$cdps'>Subtotal DISPONIBILIDADES
 							</td>
 							<td align='right'>
-								$" . number_format($cdps, 2, ',', '.') . " - $" . number_format($valorlibcdp, 2, ',', '.') . " = <br>$" . number_format($cdps - $valorlibcdp, 2, ',', '.') . "
+								$" . number_format((float) ($cdps ?? 0), 2, ',', '.') . " - $" . number_format((float) ($valorlibcdp ?? 0), 2, ',', '.') . " = <br>$" . number_format($cdps - $valorlibcdp, 2, ',', '.') . "
 							</td>
 						</tr>";
 
@@ -870,7 +870,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
 								<td align='right' >
 									<input type='hidden' name='valrec[]' value='" . ($row[1] - $row[2]) . "'>"
-							. number_format($row[1], 2, ',', '.') . " - " . number_format($row[2], 2, ',', '.') . "
+							. number_format((float) ($row[1] ?? 0), 2, ',', '.') . " - " . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>";
 						$rps += $row[1];
@@ -889,7 +889,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$rps'>Subtotal Registros Presupuestales
 							</td>
 							<td align='right'>
-								$" . number_format($rps, 2, ',', '.') . " - $" . number_format($valorlibrp, 2, ',', '.') . " = <br>$" . number_format($rps - $valorlibrp, 2, ',', '.') . "
+								$" . number_format((float) ($rps ?? 0), 2, ',', '.') . " - $" . number_format((float) ($valorlibrp ?? 0), 2, ',', '.') . " = <br>$" . number_format($rps - $valorlibrp, 2, ',', '.') . "
 							</td>
 						</tr>";
 
@@ -922,7 +922,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$cxp += $row[1];
 						$aux = $iter;
@@ -938,7 +938,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL CUENTAS POR PAGAR'>
 								<input type='hidden' name='valrec[]' value='$cxp'>Subtotal Cuentas Por Pagar
 							</td>
-							<td align='right'>$" . number_format($cxp, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($cxp ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					//****ppto pagos
 					$sqlr3 = "SELECT 
@@ -969,7 +969,7 @@ date_default_timezone_set("America/Bogota");
 							<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 							<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 							<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
-							<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format($row[1], 2, ',', '.') . "</td></tr>";
+							<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td></tr>";
 						$pagos += $row[1];
 						$aux = $iter;
 						$iter = $iter2;
@@ -983,7 +983,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='fecrec[]' value=''>
 								<input type='hidden' name='terrec[]' value='SUBTOTAL PAGOS'>
 								<input type='hidden' name='valrec[]' value='$pagos'>Subtotal Pagos</td>
-								<td align='right'>$" . number_format($pagos, 2, ',', '.') . "</td>
+								<td align='right'>$" . number_format((float) ($pagos ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					$aux = $iter;
 					$iter = $iter2;
@@ -998,7 +998,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='fecrec[]' value=''>
 								<input type='hidden' name='terrec[]' value='SALDO DISPONIBLE (Pres Def - CDP)'>
 								<input type='hidden' name='valrec[]' value='$saldo'>Saldo Disponible (Pres Def - CDP):</td>
-								<td align='right' >$" . number_format($saldo, 2, ',', '.') . "
+								<td align='right' >$" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "
 							</td>
 						</tr>";
 					//fin año nuevo
@@ -1058,7 +1058,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='PPTO INICIAL'>" . $tercero . " PPTO INICIAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pi += $row[1];
 						$aux = $iter;
@@ -1074,7 +1074,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$pi'>
 							</td>
 							<td colspan='1'>Subtotal Apropiacion Inicial</td>
-							<td align='right'>$" . number_format($pi, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pi ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $pi;
 
@@ -1106,7 +1106,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='ADICION PPTAL'>" . $tercero . "ADICION PPTAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pad += $row[1];
 						$aux = $iter;
@@ -1122,7 +1122,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL ADICIONES'>
 								<input type='hidden' name='valrec[]' value='$pad'>
 							</td>
-							<td align='right'>$" . number_format($pad, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pad ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $pad;
 
@@ -1154,7 +1154,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='REDUCCION PPTAL'>" . $tercero . "REDUCCION PPTAL</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='$row[2]'>" . number_format($row[2], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='$row[2]'>" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$pred += $row[2];
 						$aux = $iter;
@@ -1170,7 +1170,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL REDUCCIONES'>
 								<input type='hidden' name='valrec[]' value='$pred'>Subtotal Reducciones
 							</td>
-							<td align='right'>$" . number_format($pred, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pred ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef -= $pred;
 
@@ -1221,7 +1221,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL TRASLADOS'>
 								<input type='hidden' name='valrec[]' value='$ptra'>Subtotal Traslado
 							</td>
-							<td align='right'>$" . number_format($ptra, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($ptra ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					$pdef += $ptra;
 					echo "<tr class='saludo2'>
@@ -1233,7 +1233,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='PRESUPUESTO DEFINITIVO'>
 								<input type='hidden' name='valrec[]' value='$pdef'>PRESUPUESTO DEFINITIVO
 							</td>
-							<td align='right'>$" . number_format($pdef, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($pdef ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					//****ppto cdps
 					$valorlibcdp = 0;
@@ -1267,7 +1267,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='terrec[]' value='$detalles'>" . $detalles . "</td>
 								<td align='right' >
 									<input type='hidden' name='valrec[]' value='" . ($row[1] - $row[2]) . "'>"
-							. number_format($row[1], 2, ',', '.') . " - " . number_format($row[2], 2, ',', '.') . "
+							. number_format((float) ($row[1] ?? 0), 2, ',', '.') . " - " . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>";
 						$cdps += $row[1];
@@ -1286,7 +1286,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$cdps'>Subtotal DISPONIBILIDADES
 							</td>
 							<td align='right'>
-								$" . number_format($cdps, 2, ',', '.') . " - $" . number_format($valorlibcdp, 2, ',', '.') . " = <br>$" . number_format($cdps - $valorlibcdp, 2, ',', '.') . "
+								$" . number_format((float) ($cdps ?? 0), 2, ',', '.') . " - $" . number_format((float) ($valorlibcdp ?? 0), 2, ',', '.') . " = <br>$" . number_format($cdps - $valorlibcdp, 2, ',', '.') . "
 							</td>
 						</tr>";
 
@@ -1324,7 +1324,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
 								<td align='right' >
 									<input type='hidden' name='valrec[]' value='" . ($row[1] - $row[2]) . "'>"
-							. number_format($row[1], 2, ',', '.') . " - " . number_format($row[2], 2, ',', '.') . "
+							. number_format((float) ($row[1] ?? 0), 2, ',', '.') . " - " . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>";
 						$rps += $row[1];
@@ -1343,7 +1343,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='valrec[]' value='$rps'>Subtotal Registros Presupuestales
 							</td>
 							<td align='right'>
-								$" . number_format($rps, 2, ',', '.') . " - $" . number_format($valorlibrp, 2, ',', '.') . " = <br>$" . number_format($rps - $valorlibrp, 2, ',', '.') . "
+								$" . number_format((float) ($rps ?? 0), 2, ',', '.') . " - $" . number_format((float) ($valorlibrp ?? 0), 2, ',', '.') . " = <br>$" . number_format($rps - $valorlibrp, 2, ',', '.') . "
 							</td>
 						</tr>";
 
@@ -1376,7 +1376,7 @@ date_default_timezone_set("America/Bogota");
 								<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 								<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 								<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
-								<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format($row[1], 2, ',', '.') . "</td>
+								<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$cxp += $row[1];
 						$aux = $iter;
@@ -1392,7 +1392,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='terrec[]' value='SUBTOTAL CUENTAS POR PAGAR'>
 								<input type='hidden' name='valrec[]' value='$cxp'>Subtotal Cuentas Por Pagar
 							</td>
-							<td align='right'>$" . number_format($cxp, 2, ',', '.') . "</td>
+							<td align='right'>$" . number_format((float) ($cxp ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					//****ppto pagos
 					$sqlr3 = "SELECT 
@@ -1423,7 +1423,7 @@ date_default_timezone_set("America/Bogota");
 							<td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
 							<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 							<td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
-							<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format($row[1], 2, ',', '.') . "</td></tr>";
+							<td align='right' ><input type='hidden' name='valrec[]' value='" . $row[1] . "'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td></tr>";
 						$pagos += $row[1];
 						$aux = $iter;
 						$iter = $iter2;
@@ -1437,7 +1437,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='fecrec[]' value=''>
 								<input type='hidden' name='terrec[]' value='SUBTOTAL PAGOS'>
 								<input type='hidden' name='valrec[]' value='$pagos'>Subtotal Pagos</td>
-								<td align='right'>$" . number_format($pagos, 2, ',', '.') . "</td>
+								<td align='right'>$" . number_format((float) ($pagos ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					$aux = $iter;
 					$iter = $iter2;
@@ -1452,7 +1452,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='fecrec[]' value=''>
 								<input type='hidden' name='terrec[]' value='SALDO DISPONIBLE (Pres Def - CDP)'>
 								<input type='hidden' name='valrec[]' value='$saldo'>Saldo Disponible (Pres Def - CDP):</td>
-								<td align='right' >$" . number_format($saldo, 2, ',', '.') . "
+								<td align='right' >$" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "
 							</td>
 						</tr>";
 				}

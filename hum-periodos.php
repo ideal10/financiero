@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select max(id_periodo) from humperiodos  ";
 			$res = mysqli_query($linkbd, $sqlr);
 			$maximo = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$maximo = $r[0];
 			}
 			$maximo += 1;

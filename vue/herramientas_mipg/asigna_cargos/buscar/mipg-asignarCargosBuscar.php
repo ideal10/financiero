@@ -31,7 +31,7 @@
 		}
 		public function selectData(){
 			$sql = "SELECT codestter, codcargo, cedulanit, estado FROM planestructura_terceros ORDER BY codestter ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] == "S"? 1 : 0;
@@ -46,19 +46,19 @@
 		public function nombreCargo($codigo){
 			$sql = "SELECT nombrecargo, dependencia FROM planaccargos WHERE codcargo = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nompadre = mysqli_fetch_assoc($result);
+			$nompadre = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			return $nompadre;
 		}
 		public function nombreDependencia($codigo){
 			$sql = "SELECT nombrearea FROM planacareas WHERE  codarea = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nomarea = mysqli_fetch_assoc($result);
+			$nomarea = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			return $nomarea['nombrearea'];
 		}
 		public function nombreTercero($codigo){
 			$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nomarea = mysqli_fetch_assoc($result);
+			$nomarea = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			$nombreArray = array_filter([ 
 				$nomarea['nombre1'], 
 				$nomarea['nombre2'], 

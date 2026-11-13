@@ -102,7 +102,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 			if (!$_POST['oculto']) {
 				$sqlr = "SELECT valor_inicial,valor_final FROM dominios WHERE nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$fila = mysqli_fetch_row($resp);
+				$fila = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 				preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $fila[0], $fecha);
 				$fechaf = "$fecha[3]/$fecha[2]/$fecha[1]";
 				$_POST['nfecha1'] = $_POST['fecha'] = $fechaf;
@@ -111,7 +111,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 			}
 			$sqlr = "SELECT * FROM parametros WHERE estado = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['vigenciaact'] = $r[1];
 			}
 		?>
@@ -292,7 +292,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 				$idf = 1198971546;
 				$co = "saludo1";
 				$co2 = "saludo2";
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$idf += 1;
 					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $r[2], $fecha);
 					$fechab = "$fecha[3]/$fecha[2]/$fecha[1]";

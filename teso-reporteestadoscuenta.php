@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='$iter'>" . $row['medioambiente'] . "</td>
 										<td class='$iter'>" . $intambiental . "</td>
 										<td class='$iter'>" . $row['descuentos'] . "</td>
-										<td class='$iter'>$ " . number_format($row['totaliquidavig'], 2) . "</td>
+										<td class='$iter'>$ " . number_format((float) ($row['totaliquidavig'] ?? 0), 2) . "</td>
 										<td class='$iter'>" . $rowCaja[0] . "</td>
 										<td class='$iter'>" . $rowCaja[1] . "</td>
 									</tr>";

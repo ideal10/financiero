@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['periodo1']) {
@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
 						$respAnio = mysqli_query($linkbd, $sqlrAnio);
-						while ($rowAnio = mysqli_fetch_row($respAnio)) {
+						while ($rowAnio = $respAnio instanceof \mysqli_result ? mysqli_fetch_row($respAnio) : null) {
 							$i = $rowAnio[0];
 							echo "<option value=$rowAnio[0] ";
 							if ($i == $_POST['anio']) {
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios where nombre_dominio='ORDENA_LIBROS' order by valor_inicial ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['orden']) {
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;
@@ -298,8 +298,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td><input type='hidden' name='ccs[]' value='$row[8]'>$row[8]</td>
 			<td><input type='hidden' name='terceros[]' value='$row[7]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
 			<td><input type='hidden' name='detalles[]' value='$row[4]'>$row[4]</td>
-			<td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format($row[13], 2) . "</td>
-			<td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format($row[14], 2) . "</td>
+			<td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format((float) ($row[13] ?? 0), 2) . "</td>
+			<td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format((float) ($row[14] ?? 0), 2) . "</td>
 		</tr>";
 							$sumad += $row[13];
 							$sumac += $row[14];
@@ -310,7 +310,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						}
 						$ns = $compinicial + $sumad - $sumac;
 						fclose($Descriptor1);
-						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td></tr>";
+						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr>";
 
 						break;
 					case 2: //comprobantes
@@ -338,7 +338,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;
@@ -363,8 +363,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
   <td><input type='hidden' name='ccs[]' value='$row[8]'>$row[8]</td>
   <td><input type='hidden' name='terceros[]' value='$row[7]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
   <td><input type='hidden' name='detalles[]' value='$row[4]'>$row[4]</td>
-  <td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format($row[13], 2) . "</td>
-  <td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format($row[14], 2) . "</td></tr>";
+  <td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format((float) ($row[13] ?? 0), 2) . "</td>
+  <td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format((float) ($row[14] ?? 0), 2) . "</td></tr>";
 							$sumad += $row[17];
 							$sumac += $row[18];
 							$saldant = $ns;
@@ -374,7 +374,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						}
 						$ns = $compinicial + $sumad - $sumac;
 						fclose($Descriptor1);
-						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td></tr>";
+						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr>";
 
 						break;
 					case 3: //cuenta
@@ -402,7 +402,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;
@@ -429,15 +429,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
   <td><input type='hidden' name='ccs[]' value='$row[8]'>$row[8]</td>
   <td><input type='hidden' name='terceros[]' value='$row[7]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
   <td><input type='hidden' name='detalles[]' value='$row[4]'>$row[4]</td>
-  <td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format($row[13], 2) . "</td>
-  <td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format($row[14], 2) . "</td></tr>";
+  <td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>" . number_format((float) ($row[13] ?? 0), 2) . "</td>
+  <td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>" . number_format((float) ($row[14] ?? 0), 2) . "</td></tr>";
 							$sumad += $row[17];
 							$sumac += $row[18];
 							$saldant = $ns;
 						}
 						$ns = $compinicial + $sumad - $sumac;
 						fclose($Descriptor1);
-						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td></tr>";
+						echo "<tr><td colspan='6'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr>";
 						break;
 				}
 			}

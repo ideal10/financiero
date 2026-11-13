@@ -413,7 +413,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$ti = "INGRESOS PROPIOS";
 						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
-							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[6]</td><td class='$iter'>" . number_format($row[4], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[6]</td><td class='$iter'>" . number_format((float) ($row[4] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 							$detalles[$cd][0] = strtoupper($row[3]);
 							$detalles[$cd][2] = $row[4];
 							$detalles[$cd][1] = buscaingreso($row[3]);
@@ -440,7 +440,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 						$ti = "ABONOS";
 						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$caja = "caja";
-							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[5]</td><td class='$iter'>" . number_format($row[4], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>Banco</td></tr>";
+							echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[1]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[5]</td><td class='$iter'>" . number_format((float) ($row[4] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>Banco</td></tr>";
 							$detalles[$cd][0] = strtoupper($row[3]);
 							$detalles[$cd][2] = $row[4];
 							$detalles[$cd][1] = buscaingreso($row[3]);
@@ -488,7 +488,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 								//echo "   ".$row[0];
 								$res = mysqli_query($linkbd, $sqlr2);
 								while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
-									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($row2[2]) . "</td><td class='$iter'>" . number_format($row2[3], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($row2[2]) . "</td><td class='$iter'>" . number_format((float) ($row2[3] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									$detalles[$cd][0] = strtoupper($row2[2]);
 									$detalles[$cd][2] = $row2[3];
 									$detalles[$cd][1] = buscaingreso($row2[2]);
@@ -502,7 +502,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 									$detalles[$cd][0] = strtoupper($ingrc[0]);
 									$detalles[$cd][2] = $ingrc[1];
 									$detalles[$cd][1] = buscaingreso($ingrc[0]);
-									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($ingrc[0]) . "</td><td class='$iter'>" . number_format($ingrc[1], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($ingrc[0]) . "</td><td class='$iter'>" . number_format((float) ($ingrc[1] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									$cd += 1;
 								}
 								$sqlr2 = "Select *from tesoingresos_det,tesoindustria_det  where '02'=tesoingresos_det.codigo and tesoindustria_det.id_industria=$row[4] and tesoingresos_det.vigencia=$vigusu";
@@ -514,7 +514,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 										$detalles[$cd][2] = $nvdesc;
 										$detalles[$cd][1] = "INDUSTRIA Y COMERCIO";
 										$cd += 1;
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>INDUSTRIA Y COMERCIO $row2[8]</td><td class='$iter'>" . number_format($nvdesc, 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>INDUSTRIA Y COMERCIO $row2[8]</td><td class='$iter'>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									}
 									if ($row2[2] == '05') {
 										$nvdesc = $row2[11];
@@ -522,7 +522,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 										$detalles[$cd][2] = $nvdesc;
 										$detalles[$cd][1] = "AVISOS Y TABLEROS";
 										$cd += 1;
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>AVISOS Y TABLEROS $row2[8]</td><td class='$iter'>" . number_format($nvdesc, 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>AVISOS Y TABLEROS $row2[8]</td><td class='$iter'>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									}
 									if ($row2[2] == '06') {
 										$nvdesc = $row2[12];
@@ -530,7 +530,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 										$detalles[$cd][2] = $nvdesc;
 										$detalles[$cd][1] = "SOBRETASA BOMBERIL - ICA";
 										$cd += 1;
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA BOMBERIL - ICA $row2[8]</td><td class='$iter'>" . number_format($nvdesc, 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA BOMBERIL - ICA $row2[8]</td><td class='$iter'>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									}
 								}
 							}
@@ -542,7 +542,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 									$detalles[$cd][2] = $ingrc[1];
 									$detalles[$cd][1] = buscaingreso($ingrc[0]);
 									//echo "ing pr:".$ingrc[0];
-									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($ingrc[0]) . "</td><td class='$iter'>" . number_format($ingrc[1], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+									echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>" . buscaingreso($ingrc[0]) . "</td><td class='$iter'>" . number_format((float) ($ingrc[1] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 									$cd += 1;
 								}
 
@@ -557,20 +557,20 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 										$vdesc = $row2[19];
 										$pdesc = $vdesc / ($row2[13] + $row2[15]);
 										$nvdesc = $row2[13] - ($row2[13] * $pdesc);
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>IMPUESTO PREDIAL $row2[9]</td><td class='$iter'>" . number_format($nvdesc, 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>IMPUESTO PREDIAL $row2[9]</td><td class='$iter'>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 										$detalles[$cd][0] = '01-01';
 										$detalles[$cd][2] = $nvdesc;
 										$detalles[$cd][1] = "IMPUESTO PREDIAL";
 										$cd += 1;
 										$nvdesc = $row2[15] - ($row2[15] * $pdesc);
 										//$detalles[$row2[2]]=number_format($row2[7],2);
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA BOMBERIL $row2[9]</td><td class='$iter'>" . number_format($nvdesc, 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA BOMBERIL $row2[9]</td><td class='$iter'>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 										$detalles[$cd][0] = '01-02';
 										$detalles[$cd][2] = $nvdesc;
 										$detalles[$cd][1] = "SOBRETASA BOMBERIL ";
 										$cd += 1;
 
-										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA AMBIENTAL $row2[9]</td><td class='$iter'>" . number_format($row2[17], 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+										echo "<tr ><td class='$iter'>$row[0]</td><td class='$iter'>$row[2]</td><td class='$iter'>$row[4]</td><td class='$iter'>SOBRETASA AMBIENTAL $row2[9]</td><td class='$iter'>" . number_format((float) ($row2[17] ?? 0), 2) . "</td><td class='$iter'>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 										$detalles[$cd][0] = '01-03';
 										$detalles[$cd][2] = $row2[17];
 										$detalles[$cd][1] = "SOBRETASA AMBIENTAL";
@@ -635,31 +635,31 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 							$iter = $iter2;
 							$iter2 = $aux;
 						}
-						$_POST['totalresumen'] = number_format($totalr, 2);
+						$_POST['totalresumen'] = number_format((float) ($totalr ?? 0), 2);
 						$_POST['totalresumen2'] = $totalr;
 						$_POST['totalban2'] = $cuentaban;
-						$_POST['totalban'] = number_format($cuentaban, 2);
+						$_POST['totalban'] = number_format((float) ($cuentaban ?? 0), 2);
 						$_POST['totalefec2'] = $cuentaefe;
-						$_POST['totalefec'] = number_format($cuentaefe, 2);
+						$_POST['totalefec'] = number_format((float) ($cuentaefe ?? 0), 2);
 						$_POST['totalpredial2'] = $totalp;
-						$_POST['totalpredial'] = number_format($totalp, 2);
+						$_POST['totalpredial'] = number_format((float) ($totalp ?? 0), 2);
 						$_POST['totalpredialefe2'] = $cuentaefep;
-						$_POST['totalpredialefe'] = number_format($cuentaefep, 2);
+						$_POST['totalpredialefe'] = number_format((float) ($cuentaefep ?? 0), 2);
 						$_POST['totalpredialban2'] = $cuentabanp;
-						$_POST['totalpredialban'] = number_format($cuentabanp, 2);
+						$_POST['totalpredialban'] = number_format((float) ($cuentabanp ?? 0), 2);
 						$_POST['totalindustria2'] = $totalic;
-						$_POST['totalindustria'] = number_format($totalic, 2);
+						$_POST['totalindustria'] = number_format((float) ($totalic ?? 0), 2);
 						$_POST['totalindustriaefe2'] = $cuentaefeic;
-						$_POST['totalindustriaefe'] = number_format($cuentaefeic, 2);
+						$_POST['totalindustriaefe'] = number_format((float) ($cuentaefeic ?? 0), 2);
 						$_POST['totalindustriaban2'] = $cuentaefeic;
-						$_POST['totalindustriaban'] = number_format($cuentaefeic, 2);
+						$_POST['totalindustriaban'] = number_format((float) ($cuentaefeic ?? 0), 2);
 
 						$_POST['totalotros2'] = $totalor;
-						$_POST['totalotros'] = number_format($totalor, 2);
+						$_POST['totalotros'] = number_format((float) ($totalor ?? 0), 2);
 						$_POST['totalotrosefe2'] = $cuentaefeor;
-						$_POST['totalotrosefe'] = number_format($cuentaefeor, 2);
+						$_POST['totalotrosefe'] = number_format((float) ($cuentaefeor ?? 0), 2);
 						$_POST['totalotrosban2'] = $cuentabanor;
-						$_POST['totalotrosban'] = number_format($cuentabanor, 2);
+						$_POST['totalotrosban'] = number_format((float) ($cuentabanor ?? 0), 2);
 					}
 					?>
 				</table>
@@ -699,10 +699,10 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 				$cv = count(is_array($acumula ?? null) ? $acumula : []);
 				$suming = 0;
 				for ($y = 0; $y < $cv; $y++) {
-					echo "<tr><td class='saludo1'><input name='codigos[]' type='hidden' value='$acumula[$y]'>$acumula[$y]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$nombresi[$y]'>$nombresi[$y]</td><td class='saludo1' align='right' ><input type='hidden' name='valoresi[]' value='" . round($calculando[$y], 2) . "'>" . number_format($calculando[$y], 2, ",", ".") . "</td></tr>";
+					echo "<tr><td class='saludo1'><input name='codigos[]' type='hidden' value='$acumula[$y]'>$acumula[$y]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$nombresi[$y]'>$nombresi[$y]</td><td class='saludo1' align='right' ><input type='hidden' name='valoresi[]' value='" . round($calculando[$y], 2) . "'>" . number_format((float) ($calculando[$y] ?? 0), 2, ",", ".") . "</td></tr>";
 					$suming += $calculando[$y];
 				}
-				echo "<tr><td></td><td class='saludo1' >TOTAL:</td><td class='saludo1' align='right' >" . number_format($suming, 2, ".", ",") . "<input name='itotales' type='hidden' value='$suming'></td></tr>";
+				echo "<tr><td></td><td class='saludo1' >TOTAL:</td><td class='saludo1' align='right' >" . number_format((float) ($suming ?? 0), 2, ".", ",") . "<input name='itotales' type='hidden' value='$suming'></td></tr>";
 				?>
 			</table>
 			<?php

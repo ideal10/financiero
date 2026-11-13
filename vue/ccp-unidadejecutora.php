@@ -15,7 +15,7 @@ if($action == 'show'){
     $res=mysqli_query($linkbd,$sql);
     $unidades = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($unidades, $row);
     }
@@ -31,7 +31,7 @@ if($action=='searchUnidad'){
     $res=mysqli_query($linkbd,$sql);
     $unidades = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($unidades, $row);
     }

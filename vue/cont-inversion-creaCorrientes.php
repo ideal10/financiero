@@ -18,7 +18,7 @@
         if (! $res) {
             throw new RuntimeException('No se pudo calcular el código del nuevo concepto contable.');
         }
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         $tipo = $_GET['tipogf'];
         $conceptos = [];

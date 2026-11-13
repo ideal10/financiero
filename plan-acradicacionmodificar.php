@@ -347,14 +347,14 @@ date_default_timezone_set("America/Bogota");
 			$_POST['ban01'] = 0;
 			$_POST['banmlg'] = 0;
 			$sqlr = "SELECT * FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='RA'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['nradicado'] = $row[1];
 			$_POST['codbarras'] = $row[1];
 			$_POST['fecharad'] = date("d/m/Y", strtotime($row[2]));
 			$_POST['fecharado'] = date("Y/m/d");
 			$_POST['horarad'] = $row[3];
 			$sqlrtp = "SELECT * FROM plantiporadicacion WHERE codigo='$row[5]'";
-			$rowtp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrtp));
+			$rowtp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrtp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['tradicacion'] = "$rowtp[0]-$rowtp[4]$rowtp[3]-$rowtp[6]-$rowtp[4]";
 			$_POST['adjuntosn'] = $rowtp[6];
 			if ($row[6] == "0000-00-00") {
@@ -907,7 +907,7 @@ date_default_timezone_set("America/Bogota");
 						$vallecesc = $_POST['lecesc'][$x];
 					}
 					$sqlid = "SELECT MAX(codigo) FROM planacresponsables ";
-					$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+					$rowid = ($legacyQueryResult = mysqli_query($linkbd, $sqlid)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$numid = $rowid[0] + 1;
 					$pos = strpos($_POST['horres'], (string) $_POST['docres'][$x]);
 					if ($pos === false) {

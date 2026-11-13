@@ -153,7 +153,7 @@ $maxVersion = ultimaVersionGastosCCPET();
                             <?php
                             $sqlr = "select *from pptouniejecu where estado='S'";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                 echo "<option value=$row[0] ";
                                 $i = $row[0];
                                 if ($i == $_POST['unidadEjecutora']) {
@@ -226,7 +226,7 @@ $maxVersion = ultimaVersionGastosCCPET();
                     $res = mysqli_query($linkbd, $sql);
                     $i = 0;
 
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $recaudoPorCuenta = 0;
                         $totalRecaudoCuenta = 0;
                         $saldoPorRecaudar = 0;
@@ -310,15 +310,15 @@ $maxVersion = ultimaVersionGastosCCPET();
                                     </td>
                                     <td>$numeroCuenta</td>
                                     <td>$nombreCuenta</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoInicial, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($adicion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($reduccion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoDefinitivo, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($superavit, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($recaudosAnteriores, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($recaudoPorCuenta, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($totalRecaudo, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($saldo, 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($adicion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($reduccion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($superavit ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($recaudosAnteriores ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($recaudoPorCuenta ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($totalRecaudo ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "</td>
                                     <td style='width: 300px'>" . $enEjecucion . "%</td>
                                     
                                 </tr>

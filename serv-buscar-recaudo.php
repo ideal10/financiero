@@ -214,7 +214,7 @@ titlepag();
 		$sqlr = "SELECT RF.codigo_recaudo, RF.id_cliente, RF.cod_usuario, RF.suscriptor, RF.documento, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.valor_pago, RF.usuario, RF.estado FROM srv_recaudo_factura AS RF WHERE RF.codigo_recaudo != '' $crit1 $crit2 ORDER BY RF.codigo_recaudo DESC";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT RF.codigo_recaudo, RF.id_cliente, RF.cod_usuario, RF.suscriptor, RF.documento, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.valor_pago, RF.usuario, RF.estado FROM srv_recaudo_factura AS RF WHERE RF.codigo_recaudo != '' $crit1 $crit2 ORDER BY RF.codigo_recaudo DESC $cond2";
@@ -290,7 +290,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 
 					if ($row['estado'] == 'ACTIVO') {
@@ -321,7 +321,7 @@ titlepag();
 						<td> <?php echo $row['suscriptor'] ?> </td>
 						<td> <?php echo $row['numero_factura'] ?> </td>
 						<td> <?php echo $row['medio_pago'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_pago'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_pago'] ?? 0), 2) ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha_recaudo'])) ?> </td>
 						<td> <?php echo $row['usuario'] ?> </td>
 						<td style='text-align:center;'>

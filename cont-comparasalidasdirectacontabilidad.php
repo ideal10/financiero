@@ -160,17 +160,17 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$totalmacen = 0;
 			$totcontabilidad = 0;
 			$totdif = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 				$sqlalmacendet = "select sum(valortotal) from almginventario_det where codigo='$row[0]' and tipomov='2' and tiporeg='06'";
 				//echo $sqlalmacendet."<br>";
 				$resalmacendet = mysqli_query($linkbd, $sqlalmacendet);
-				$rowalmacendet = mysqli_fetch_row($resalmacendet);
+				$rowalmacendet = $resalmacendet instanceof \mysqli_result ? mysqli_fetch_row($resalmacendet) : null;
 
 				$sql = "select sum(valcredito) from comprobante_det where tipo_comp='65' and numerotipo='$row[0]' and valcredito>0 ";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 
 				$dif = round($rowalmacendet[0]) - round($rw[0]);
 				if ($row[2] == 'R') {
@@ -185,14 +185,14 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$rw[3]";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rw[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
                                         <td style='width:10%;' id='2'>$row[1]</td>
                                         <td id='2'>$row[2]</td>
 										<td style='text-align:right;width:10%;' id='3'>$" . number_format(round($rowalmacendet[0]), 2, ',', '.') . "</td>
 										<td  style='text-align:right;width:10%;' id='6'>$" . number_format(round($rw[0]), 2, ',', '.') . "</td>
-										<td  style='text-align:right;width:10%;' id='7'>$" . number_format($dif, 2, ',', '.') . "</td>
+										<td  style='text-align:right;width:10%;' id='7'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
 
 									</tr>";
 				$totalmacen += $rowalmacendet[0];

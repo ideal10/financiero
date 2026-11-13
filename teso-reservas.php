@@ -442,8 +442,8 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						$gas = $gas;
 						$cuentagas = $cuentagas + $gas;
 						$_POST['cuentagas2'] = $cuentagas;
-						$total = number_format($total, 2, ",", "");
-						$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+						$total = number_format((float) ($total ?? 0), 2, ",", "");
+						$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 						$resultado = convertir($_POST['cuentagas2']);
 						$_POST['letras'] = $resultado . " Pesos";
 					}

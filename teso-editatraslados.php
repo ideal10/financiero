@@ -578,7 +578,7 @@ $cont=$cont+1;
 						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							echo "<tr><td class='saludo2'><input name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "' type='text' size='40'></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST['dconsig'][$x] . "' type='text' ></td><td class='saludo2'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dbancos[]' value='" . $_POST['dbancos'][$x] . "' type='hidden' ><input name='dcts[]' value='" . $_POST['dcts'][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST['dcbs'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dccs2[]' value='" . $_POST['dccs2'][$x] . "' type='text' size='2' readonly></td><td class='saludo2'><input name='dcts2[]' value='" . $_POST['dcts2'][$x] . "' type='hidden' ><input name='dnbancos2[]' value='" . $_POST['dnbancos2'][$x] . "' type='hidden' ><input name='dbancos2[]' value='" . $_POST['dbancos2'][$x] . "' type='hidden' ><input name='dcbs2[]' value='" . $_POST['dcbs2'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " Pesos";

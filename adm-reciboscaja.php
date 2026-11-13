@@ -194,9 +194,9 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				echo "<tr class='$iter' style='text-transform:uppercase; $estilo; $stado' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:32%;' id='2'>$row[4]</td>
-									<td style='text-align:right;width:3%;' id='3'>$" . number_format($row[1], 2, ',', '.') . "</td>
-									<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format($rw[1], 2, ',', '.') . "</td>
-									<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format($difround, 2, ',', '.') . "</td>
+									<td style='text-align:right;width:3%;' id='3'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format((float) ($rw[1] ?? 0), 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format((float) ($difround ?? 0), 2, ',', '.') . "</td>
 								
 								</tr>";
 				$con += 1;

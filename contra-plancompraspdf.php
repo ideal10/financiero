@@ -143,10 +143,10 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		$pdf->MultiCell(30,4,''.$_POST['adqfuente2'][$k],'0','L');
 		$pdf->SetY($y+1);
 		$pdf->Cell(200);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST['adqvlrestimado'][$k],0),'0','R');
+		$pdf->MultiCell(30,4,'$'.number_format((float) ($_POST['adqvlrestimado'][$k] ?? 0),0),'0','R');
 		$pdf->SetY($y+1);
 		$pdf->Cell(231);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST['adqvlrvig'][$k],0),'0','R');				
+		$pdf->MultiCell(30,4,'$'.number_format((float) ($_POST['adqvlrvig'][$k] ?? 0),0),'0','R');				
 		$con=$con+1;
 		if($y1<$y2)
 		{

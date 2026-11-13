@@ -21,7 +21,7 @@ if($action=='show'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -67,7 +67,7 @@ if($action=='search'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -84,7 +84,7 @@ if($action=='searchCuin'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }

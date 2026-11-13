@@ -24,7 +24,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		ON T1.id_rol=T2.id_rol
 		WHERE T1.usu_usu='$users' AND T1.pass_usu='$pass' AND usuarios.est_usu='1'";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($r = mysqli_fetch_row($res)) {
+	while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		$user = $r[0];
 		$perf = $r[1];
 		$niv = $r[2];
@@ -54,7 +54,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		echo "Quepaso" . $sqlr;
 		$linksethu[$x] = "";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($roww = mysqli_fetch_row($res)) {
+		while ($roww = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_SESSION['linksettrans'][$roww[2]] .= '<li> <a onClick="location.href=\'' . $roww[1] . '\'" style="cursor:pointer;">' . $roww[0] . '</a></li>';
 		}
 	}
@@ -71,7 +71,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		ORDER BY T2.orden";
 	$linksethu[$x] = "";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($roww = mysqli_fetch_row($res)) {
+	while ($roww = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		$_SESSION['linksettrans'][$roww[2]] .= "<li> <a onClick=\"location.href='$roww[1]'\" style='cursor:pointer;'>$roww[0] <span style='float:right'>$roww[3]</span></a></li>";
 	}
 }

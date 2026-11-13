@@ -12,7 +12,7 @@
 				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto ORDER BY id DESC";
 				$res=mysqli_query($linkbd,$sql);
 				$codigos = [];
-				while($row=mysqli_fetch_row($res))
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 				{
 					array_push($codigos, $row);
 				}
@@ -28,7 +28,7 @@
 			$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE nombre like '%$keyword%' OR descripcion like '%$keyword%' OR codigo like '%$keyword%' ORDER BY id DESC";
 			$res=mysqli_query($linkbd,$sql);
 			$codigos = [];
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				array_push($codigos, $row);
 			}

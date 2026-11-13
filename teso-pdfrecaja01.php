@@ -68,7 +68,7 @@
 			$rs = '';
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 				$nit=$row[0];
 				$rs=strtoupper($row[1]);
 			}
@@ -136,7 +136,7 @@
 			$coemail = '';
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -270,7 +270,7 @@
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . mysqli_real_escape_string($linkbd, (string) ($_POST['fecha'] ?? '')) . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
 	$firmas = [];
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		$firmas[] = ['nombre' => $row[0], 'cargo' => $row[1]];
 	}
 	$pdf->SetDrawColor(0,0,0);

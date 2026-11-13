@@ -190,7 +190,7 @@
             if ($valor < 0) {
                 $this->SetTextColor(200, 30, 30);
             }
-            $this->Cell($ancho, $alto, number_format($valor, 2, '.', ','), $borde, 0, 'R', true);
+            $this->Cell($ancho, $alto, number_format((float) ($valor ?? 0), 2, '.', ','), $borde, 0, 'R', true);
             $this->SetTextColor(0, 0, 0);
         }
 

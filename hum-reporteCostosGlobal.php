@@ -182,11 +182,11 @@ date_default_timezone_set("America/Bogota");
 									FROM hum_contratos
 									ORDER BY tercero";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_assoc($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 
 								$sql1 = "SELECT nombrecargo, tipo, grado FROM planaccargos WHERE codcargo = {$row['cargo_id']}";
 								$res1 = mysqli_query($linkbd, $sql1);
-								$row1 = mysqli_fetch_assoc($res1);
+								$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_assoc($res1) : null;
 								$cargoId = $row['cargo_id'];
 								$datos[$cargoId]['nomCargo'] = $row1['nombrecargo'];
 								$datos[$cargoId]['tipoCargo'] = $row1['tipo'];
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 										AND cab.fecha BETWEEN '$f1' AND '$f2'
 										AND det.tipo NOT IN ('DS', 'F', 'SR', 'SE', 'PR', 'PE', 'FS')";
 								$res2 = mysqli_query($linkbd, $sql2);
-								while ($row2 = mysqli_fetch_assoc($res2)) {
+								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_assoc($res2) : null) {
 									$datos[$cargoId]['cc'] = $row2['cc'];
 									switch ($row2['tipo']) {
 										case '01':
@@ -475,7 +475,7 @@ date_default_timezone_set("America/Bogota");
 											<td style='width: 2cm;'>$totalCargo</td>
 											<td style='width: 2cm;'>$totalCargo</td>
 											<td style='width: 3cm;'></td>
-											<td style='text-align:right;width: 3cm;'>$" . number_format($salario, 0, ',', '.') . "</td>
+											<td style='text-align:right;width: 3cm;'>$" . number_format((float) ($salario ?? 0), 0, ',', '.') . "</td>
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>
@@ -483,16 +483,16 @@ date_default_timezone_set("America/Bogota");
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>
-											<td style='text-align:right;'>$" . number_format($subAlimentacion, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($subTransporte, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($subAlimentacion ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($subTransporte ?? 0), 0, ',', '.') . "</td>
 											<td style='text-align:right;'>0</td>
-											<td style='text-align:right;'>$" . number_format($boniDireccion, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($primaServicios, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($primaNavidad, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($boniServicios, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($boniEspecialRecre, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($boniGestionTerri, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($vacaciones, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($boniDireccion ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($primaServicios ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($primaNavidad ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($boniServicios ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($boniEspecialRecre ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($boniGestionTerri ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($vacaciones ?? 0), 0, ',', '.') . "</td>
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>
 											<td style='text-align:right;'>0</td>

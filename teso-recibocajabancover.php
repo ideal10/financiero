@@ -2154,12 +2154,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:10%;'>" . $_POST['dcoding'][$x] . "</td>
 								<td>" . $_POST['dncoding'][$x] . "</td>
-								<td style='width:20%;text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>
+								<td style='width:20%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					//fputs($Descriptor1,"".$_POST[dcoding][$x]".;;$row[2];$rowt[0];$ntercero;$row[8];$row[4];".$tipos[$row[10]-1].";$row[9]\r\n");
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
-					$totalg = number_format($_POST['totalc'], 2, '.', '');
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
+					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
@@ -2176,7 +2176,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<input type='hidden' name='letras' value='$_POST[letras]'>
 						<tr class='$iter' >
 							<td style='text-align:right;' colspan='2'>Total:</td>
-							<td style='text-align:right;'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "</td>
 						</tr>
 						<tr class='titulos2'>
 							<td>Son:</td>

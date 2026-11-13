@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
 
         $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resp = mysqli_query($linkbd,$sqlr);
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             array_push($periodosLiquidados, $row);
         }
 
@@ -44,7 +44,7 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
         
         $sqlServ = "SELECT id, nombre, tarifa_medidor FROM srvservicios WHERE estado = 'S'";
         $resServ = mysqli_query($linkbd, $sqlServ);
-        $servicios = mysqli_fetch_all($resServ);
+        $servicios = $resServ instanceof \mysqli_result ? mysqli_fetch_all($resServ) : null;
         
         $principal = [];
         
@@ -55,7 +55,7 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
 
             $sqlEstratos = "SELECT id, descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id ASC";
             $resEstratos = mysqli_query($linkbd, $sqlEstratos);
-            while ($rowEstratos = mysqli_fetch_row($resEstratos)) {
+            while ($rowEstratos = $resEstratos instanceof \mysqli_result ? mysqli_fetch_row($resEstratos) : null) {
                 
                 $datosTemp = [];
                 /*
@@ -71,23 +71,23 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
         
                 //Consumo m3
                 $sqlLectura = "SELECT COALESCE(SUM(consumo),0) FROM srvlectura AS SL, srvclientes AS SC WHERE SC.id = SL.id_cliente AND SL.corte = $corteLiquidado AND SL.id_servicio = $servicio[0] AND SC.id_estrato = $rowEstratos[0]";
-                $rowLectura = mysqli_fetch_row(mysqli_query($linkbd, $sqlLectura));
+                $rowLectura = ($legacyQueryResult = mysqli_query($linkbd, $sqlLectura)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         
                 //Cantidad de usuarios y cargo fijo       
                 $sqlCargoFijo = "SELECT COALESCE(COUNT(SF.id_cliente), 0), COALESCE(SUM(SF.credito), 0) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte = $corteLiquidado AND SF.id_servicio = $servicio[0] AND SC.id_estrato = $rowEstratos[0] AND SF.id_tipo_cobro = 1 AND SF.tipo_movimiento = '101'";
-                $rowCargoFijo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCargoFijo));
+                $rowCargoFijo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCargoFijo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         
                 //Consumo
                 $sqlConsumo = "SELECT COALESCE(SUM(SF.credito), 0) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte = $corteLiquidado AND SF.id_servicio = $servicio[0] AND SC.id_estrato = $rowEstratos[0] AND SF.id_tipo_cobro = 2 AND SF.tipo_movimiento = '101'";
-                $rowConsumo = mysqli_fetch_row(mysqli_query($linkbd, $sqlConsumo));
+                $rowConsumo = ($legacyQueryResult = mysqli_query($linkbd, $sqlConsumo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         
                 //subsidiado
                 $sqlSubsidiado = "SELECT COALESCE(SUM(SF.debito), 0) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte = $corteLiquidado AND SF.id_servicio = $servicio[0] AND SC.id_estrato = $rowEstratos[0] AND (SF.id_tipo_cobro = 3 OR SF.id_tipo_cobro = 4) AND SF.tipo_movimiento = '101'";
-                $rowSubsidiado = mysqli_fetch_row(mysqli_query($linkbd, $sqlSubsidiado));
+                $rowSubsidiado = ($legacyQueryResult = mysqli_query($linkbd, $sqlSubsidiado)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         
                 //Contribucion
                 $sqlContribucion = "SELECT COALESCE(SUM(SF.credito), 0) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte = $corteLiquidado AND SF.id_servicio = $servicio[0] AND SC.id_estrato = $rowEstratos[0] AND SF.id_tipo_cobro = 5 AND SF.tipo_movimiento = '101'";
-                $rowContribucion = mysqli_fetch_row(mysqli_query($linkbd, $sqlContribucion));
+                $rowContribucion = ($legacyQueryResult = mysqli_query($linkbd, $sqlContribucion)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $cantidadUsu += $rowCargoFijo[0];
                 $consumoM3 += $rowLectura[0];

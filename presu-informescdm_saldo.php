@@ -282,10 +282,10 @@ date_default_timezone_set("America/Bogota");
 										$fechaf = $fecha[1] . "/" . $fecha[2] . "/" . $fecha[3];
 										echo "<tr class='$iter'><td >$row[1]</td><td >$row[12]</td>
 		 	<td >" . str_replace(",", " ", $nrub) . "</td><td>" . $fechaf . "</td>
-		 	<td >" . number_format($row[16], 0) . "</td><td >$row[2]</td>
+		 	<td >" . number_format((float) ($row[16] ?? 0), 0) . "</td><td >$row[2]</td>
 		 	<td >" . $row[8] . "</td><td >" . str_replace(",", " ", $r2[0]) . "</td>
 		 	<td >$row[5]</td><td >" . str_replace(",", " ", $tercero) . "</td></tr>";
-										fputs($Descriptor1, $row[1] . "," . $row[12] . "," . $fechaf . "," . number_format($row[16], 2, ".", "") . "," .
+										fputs($Descriptor1, $row[1] . "," . $row[12] . "," . $fechaf . "," . number_format((float) ($row[16] ?? 0), 2, ".", "") . "," .
 											$row[2] . "," . $row[8] . "," . str_replace(",", " ", $r2[0]) . "," . str_replace(",", " ", $tercero) . "," . $row[5] . "\r\n");
 										$con += 1;
 										$aux = $iter;
@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<tr class='$iter'><td>" . $pctas[$x] . "</td><td>$nrub</td><td >$pi</td>
 	 <td >$pad</td><td>$pred</td><td>$pdef</td>
 	 <td>$vitot</td><td>$saldoporre</td><td>$porcentaje%</td></tr>";
-							fputs($Descriptor1, $pctas[$x] . ";" . $nrub . ";" . $pi . ";" . $pad . ";" . $pred . ";" . $pdef . ";" . $vitot . ";" . $saldoporre . ";" . number_format($porcentaje, 2, ",", "") . "%\r\n");
+							fputs($Descriptor1, $pctas[$x] . ";" . $nrub . ";" . $pi . ";" . $pad . ";" . $pred . ";" . $pdef . ";" . $vitot . ";" . $saldoporre . ";" . number_format((float) ($porcentaje ?? 0), 2, ",", "") . "%\r\n");
 							$con += 1;
 							$aux = $iter;
 							$iter = $iter2;
@@ -907,7 +907,7 @@ date_default_timezone_set("America/Bogota");
 								$valorpago = buscapagotercero_detalle($_POST['mddescuentos'][$x], $_POST['mdmes'][$x], $vigusu);
 
 								echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST['mdmes'][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td>";
-								echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly></td></tr>";
+								echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "' type='text' size='15' readonly></td></tr>";
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
@@ -920,7 +920,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$resultado = convertir(round($vmil, 0));
 							$_POST['letras'] = $resultado . " PESOS M/CTE";
-							echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+							echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "' size='15' readonly></td></tr>";
 							echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 							$dif = $vmil - $totalpagar;
 							?>

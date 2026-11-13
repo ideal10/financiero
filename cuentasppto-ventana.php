@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 					$co2  = 'saludo2';
 					$i = 1;
 
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo
 						"<tr class='$co'";
 						if ($r[3] == 'C') {

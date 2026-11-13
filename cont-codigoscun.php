@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sql = "select * from codigoscun order by id_entidad";
 						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_array($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_array($res) : null) {
 							echo "<tr  class='$iter'>
 
 									<td style='width:5%;'></td>

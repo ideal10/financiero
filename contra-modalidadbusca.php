@@ -189,10 +189,10 @@ if (!checkPermisoLegacy("r", "contra-modalidadbusca.php")) {
 			$iddivi = explode('_', $_POST['idestado2']);
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE dominios SET tipo='S' WHERE valor_inicial='$iddivi[0]' AND valor_final='$iddivi[1]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE dominios SET tipo='N' WHERE valor_inicial='$iddivi[0]' AND valor_final='$iddivi[1]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -249,7 +249,7 @@ if (!checkPermisoLegacy("r", "contra-modalidadbusca.php")) {
 				}
 				$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -329,13 +329,13 @@ if (!checkPermisoLegacy("r", "contra-modalidadbusca.php")) {
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 					$sqlr2 = "SELECT valor_inicial,valor_final, descripcion_valor, tipo,descripcion_dominio FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NOT NULL OR valor_final <> '0')  AND valor_final='$row[0]' ORDER BY valor_inicial";
 					//echo $sqlr2;
 					$resp2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($resp2);
-					$ntr2 = mysqli_num_rows($resp2);
+					$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
+					$ntr2 = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
 					$nomnum = "numero" . $con2;
 					$nommodalida = "modalidad" . $con2;
 					$posid1 = $row2[0] . "H" . $row2[1];
@@ -377,7 +377,7 @@ if (!checkPermisoLegacy("r", "contra-modalidadbusca.php")) {
 							</tr>";
 
 					if ($ntr2 != 1) {
-						while ($row2 = mysqli_fetch_row($resp2)) {
+						while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 							$posid1 = $row2[0] . "H" . $row2[1];
 							$posid2 = "$row2[0]_$row2[1]";
 							if ($row2[3] == 'S') {

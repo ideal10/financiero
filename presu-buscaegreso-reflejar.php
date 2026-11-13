@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota"); ?>
 					<td>" . strtoupper($row[3]) . "</td>
 					<td>" . strtoupper($row[4]) . "</td>
 					<td>" . strtoupper($row[7]) . "</td>
-					<td>" . number_format($row[10], 2) . "</td>
+					<td>" . number_format((float) ($row[10] ?? 0), 2) . "</td>
 					<td>" . $row[2] . "</td>
 					<td style='text-align:center;'><img $imagen style='width:16px'></td>";
 				if ($row[13] == 'S')

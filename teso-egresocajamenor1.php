@@ -361,7 +361,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								echo "SELECTED";
 								$_POST['valorac'] = $row[5];
 								$_POST['valorac2'] = $row[5];
-								$_POST['valorac'] = number_format($_POST['valorac'], 2, '.', ',');
+								$_POST['valorac'] = number_format((float) ($_POST['valorac'] ?? 0), 2, '.', ',');
 							}
 							echo ">" . $row[1] . "-" . $row[2] . "</option>";
 						}
@@ -398,7 +398,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 									echo "SELECTED";
 									$_POST['valorreintegro'] = $row[3];
 									$_POST['valorreintegro2'] = $row[3];
-									$_POST['valorreintegro'] = number_format($_POST['valorreintegro'], 2, '.', ',');
+									$_POST['valorreintegro'] = number_format((float) ($_POST['valorreintegro'] ?? 0), 2, '.', ',');
 								}
 								echo ">" . $row[0] . "-" . $row[1] . "</option>";
 							}
@@ -730,7 +730,7 @@ if ($_POST['oculto'] == '3') {
 		}
 		$resultado = convertir($_POST['totalc']);
 		$_POST['letras'] = $resultado . " PESOS M/CTE";
-		$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+		$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 		echo "<tr>
 										<td></td>
 										<td class='saludo2'>Total</td>

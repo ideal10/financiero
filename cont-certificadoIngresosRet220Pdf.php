@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -164,7 +164,7 @@
         //Tabla ingresos
         $pdf->SetFont('helvetica','',7);
         for ($i=0; $i < $totalIngresos ; $i++) {
-            $valor = "$".number_format($columnasIngresos[$i]['valor'],0,",",".");
+            $valor = "$".number_format((float) ($columnasIngresos[$i]['valor'] ?? 0),0,",",".");
             $pdf->Cell(140, $alturaFilas, $columnasIngresos[$i]['nombre'], 'LR', 0, 'L', $fill);
             $pdf->Cell(5, $alturaFilas, $columnasIngresos[$i]['renglon'], 'LR', 0, 'C', $fill);
             $pdf->Cell(45, $alturaFilas, $valor, 'LR', 0, 'R', $fill);
@@ -174,7 +174,7 @@
         $pdf->SetFont('helvetica','B',7);
         $pdf->Cell(140, $alturaFilas, 'Total de ingresos brutos (Sume '.$columnasIngresos[0]['renglon'].' a '.$columnasIngresos[$totalIngresos-1]['renglon'].')', 'LTRB', 0, 'L', true);
         $pdf->Cell(5, $alturaFilas, $arrTercero['renglon_ingreso'], 'LTRB', 0, 'L', true);
-        $pdf->Cell(45, $alturaFilas, "$".number_format($arrTercero['total_ingresos'],0,",","."), 'LTRB', 0, 'R', true);
+        $pdf->Cell(45, $alturaFilas, "$".number_format((float) ($arrTercero['total_ingresos'] ?? 0),0,",","."), 'LTRB', 0, 'R', true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(255, 255, 255);
@@ -190,7 +190,7 @@
             $pdf->SetFillColor(241, 244, 247);
             $pdf->SetTextColor(0,0,0);
             $borders ="LR";
-            $valor = "$".number_format($columnasAportes[$i]['valor'],0,",",".");
+            $valor = "$".number_format((float) ($columnasAportes[$i]['valor'] ?? 0),0,",",".");
             $linesNombre = $pdf->getNumLines($columnasAportes[$i]['nombre'], 30);
             $linesValor = $pdf->getNumLines($columnasAportes[$i]['valor'], 30);
             $linesRenglon = $pdf->getNumLines($columnasAportes[$i]['renglon'], 30);

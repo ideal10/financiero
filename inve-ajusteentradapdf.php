@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -51,7 +51,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=$row[0];
 				$telefonos=$row[1];
@@ -146,17 +146,17 @@ EOD;
 		$pdf->Cell(8,$altura,($con+1),1,0,'L',true,0,0,false,'T','C');
 		$pdf->MultiCell(56,$altura,$_POST['agdescripcion'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(32,$altura,$_POST['agunimedida'][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->Cell(18,$altura,number_format($_POST['agcantidad'][$con],0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
-		$pdf->Cell(26,$altura,"$ ".number_format($_POST['agvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
+		$pdf->Cell(18,$altura,number_format((float) ($_POST['agcantidad'][$con] ?? 0),0,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
+		$pdf->Cell(26,$altura,"$ ".number_format((float) ($_POST['agvalor'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
 		$total = $_POST['agvalor'][$con]*$_POST['agcantidad'][$con];
-		$pdf->Cell(28,$altura,"$ ".number_format($total,2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
+		$pdf->Cell(28,$altura,"$ ".number_format((float) ($total ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(26,$altura,$mdestado,1,1,'L',true,0,0,false,'T','C');
 		$totalc += $total;
 		$con++;
 	}
 	$pdf->Cell(140,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(28,6,"$ ".number_format($totalc,2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(28,6,"$ ".number_format((float) ($totalc ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(2);
 	$pdf->SetFont('helvetica','',12);
 	$infoadicional="Al respecto, se hace entrega en fotocopia de la documentación sustentatoria presentada, sobre la legalidad de los bienes, para su registro respectivo.";

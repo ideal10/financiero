@@ -51,7 +51,7 @@
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesoreciboscaja
             WHERE estado !='' $s
             ORDER BY id_recibos DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             $totalData = count($arrData);
             $tipos=['Predial','Industria y Comercio','Otros Recaudos'];
@@ -66,7 +66,7 @@
                     "nombre"=>$this->selectTercero($tercero)
                 ];
                 $arrData[$i]['tipo'] = $tipos[$arrData[$i]['tipo']-1];
-                $arrData[$i]['valor'] = '$'.number_format($arrData[$i]['valor'],0,",",".");
+                $arrData[$i]['valor'] = '$'.number_format((float) ($arrData[$i]['valor'] ?? 0),0,",",".");
             }
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesoreciboscaja WHERE estado !='' $s")->fetch_assoc()['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
@@ -90,7 +90,7 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recibos like '$search%'
             ORDER BY t.id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
             $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesoreciboscaja_banco t
             INNER JOIN usuarios u

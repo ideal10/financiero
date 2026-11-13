@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 			if (! $res) {
 				throw new RuntimeException('No se pudo calcular el consecutivo del CDP.');
 			}
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$maximo = $r[0];
 			}
 			if (!$maximo) {
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['mesliq'] = mesletras($row[2]);
 								if ($row[1] != '') {
 									$sqlrcc = "SELECT nombre FROM centrocosto where id_cc='$row[1]'";
-									$rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
+									$rowcc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$_POST['nombrecc'] = $rowcc[0];
 								} else {
 									$_POST['nombrecc'] = "TODOS";
@@ -528,7 +528,7 @@ date_default_timezone_set("America/Bogota");
 								<td>" . $_POST['dcuentas'][$x] . "&nbsp;</td>
 								<td>" . $_POST['dncuentas'][$x] . "</td>
 								<td>" . $_POST['dfuentes'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['dgastos'][$x], 2, ".", ",") . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, ".", ",") . "</td>
 								<td><img src='imagenes/del.png'/></td>
 							</tr>";
 					//$cred= $vc[$x]*1;
@@ -538,8 +538,8 @@ date_default_timezone_set("America/Bogota");
 					$gas = $gas;
 					$cuentagas = $cuentagas + $gas;
 					$_POST['cuentagas2'] = $cuentagas;
-					$total = number_format($total, 2, ",", "");
-					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
+					$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 					$resultado = convertir($_POST['cuentagas2']);
 					$_POST['letras'] = $resultado . " Pesos";
 					$aux = $iter;

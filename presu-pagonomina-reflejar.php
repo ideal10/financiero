@@ -706,7 +706,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ntercero'] = buscatercero($_POST['tercero']);
 				$_POST['valororden'] = $row[10];
 				$_POST['retenciones'] = $row[12];
-				$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+				$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 				$_POST['bop'] = "";
 				$_POST['vigencia'] = $row[7];
 			} else {
@@ -825,8 +825,8 @@ date_default_timezone_set("America/Bogota");
 		 								<td ><input name='drcuentas[]' value='" . $_POST['drcuentas'][$x] . "' type='hidden' size='40' readonly>" . $_POST['drcuentas'][$x] . "</td>
 		 								<td style='text-transform:uppercase'><input name='drncuentas[]' value='" . $_POST['drncuentas'][$x] . "' type='hidden' size='80' readonly>" . $_POST['drncuentas'][$x] . "</td>
 		 								<td style='text-transform:uppercase'><input name='drrecursos[]' value='" . $_POST['drrecursos'][$x] . "' type='hidden' ><input name='drnrecursos[]' value='" . $_POST['drnrecursos'][$x] . "' type='hidden' size='40' readonly>" . $_POST['drnrecursos'][$x] . "</td>
-		 								<td align='right'><input name='drvalores[]' value='" . $_POST['drvalores'][$x] . "' type='hidden' size='20' readonly>" . number_format($_POST['drvalores'][$x], 2, ".", ",") . "</td>
-		 								<td align='right'><input name='drsaldos[]' value='" . $_POST['drsaldos'][$x] . "' type='hidden' size='20'  readonly>" . number_format($_POST['drsaldos'][$x], 2, ".", ",") . "</td>
+		 								<td align='right'><input name='drvalores[]' value='" . $_POST['drvalores'][$x] . "' type='hidden' size='20' readonly>" . number_format((float) ($_POST['drvalores'][$x] ?? 0), 2, ".", ",") . "</td>
+		 								<td align='right'><input name='drsaldos[]' value='" . $_POST['drsaldos'][$x] . "' type='hidden' size='20'  readonly>" . number_format((float) ($_POST['drsaldos'][$x] ?? 0), 2, ".", ",") . "</td>
 									</tr>";
 							$aux = $iter2;
 							$iter2 = $iter;
@@ -834,8 +834,8 @@ date_default_timezone_set("America/Bogota");
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						$_POST['totalvf'] = number_format($_POST['totalv'], 2, ".", ",");
-						$_POST['totalsf'] = number_format($_POST['totals'], 2, ".", ",");
+						$_POST['totalvf'] = number_format((float) ($_POST['totalv'] ?? 0), 2, ".", ",");
+						$_POST['totalsf'] = number_format((float) ($_POST['totals'] ?? 0), 2, ".", ",");
 						echo "
 								<tr class='$iter'>
 									<td colspan='2'></td>
@@ -992,7 +992,7 @@ date_default_timezone_set("America/Bogota");
 								<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($row2[1],$i);'  $dsb  class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 							</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $row2[18];
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								$i += 1;
 								$aux = $iter;
 								$iter = $iter2;
@@ -1038,7 +1038,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
-									$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 									$i += 1;
 									$aux = $iter;
 									$iter = $iter2;
@@ -1085,7 +1085,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
-									$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 									$i += 1;
 									$aux = $iter;
 									$iter = $iter2;
@@ -1133,7 +1133,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
-									$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 									$i += 1;
 									$aux = $iter;
 									$iter = $iter2;
@@ -1179,7 +1179,7 @@ date_default_timezone_set("America/Bogota");
 		 							<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 								</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $valrubros;
-									$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 									$i += 1;
 									$aux = $iter;
 									$iter = $iter2;
@@ -1226,7 +1226,7 @@ date_default_timezone_set("America/Bogota");
 		 						<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);'   $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 							</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $valores;
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 								$i += 1;
 								$aux = $iter;
 								$iter = $iter2;
@@ -1292,7 +1292,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 		 									</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1333,7 +1333,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1374,7 +1374,7 @@ date_default_timezone_set("America/Bogota");
 												<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1415,7 +1415,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1456,7 +1456,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1497,7 +1497,7 @@ date_default_timezone_set("America/Bogota");
 		 										<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 											</tr>";
 										$_POST['totalc'] = $_POST['totalc'] + $valores;
-										$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+										$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 										$i += 1;
 										$aux = $iter;
 										$iter = $iter2;
@@ -1703,7 +1703,7 @@ date_default_timezone_set("America/Bogota");
 										<td>" . $_POST['dncuentas'][$jp] . "</td>
 										<td>" . $_POST['dccs'][$jp] . "</td>
 										<td>" . $_POST['drecursos'][$jp] . "</td>
-										<td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$jp], 2, '.', ',') . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$jp] ?? 0), 2, '.', ',') . "</td>
 									</tr>";
 							$totalpagos = $totalpagos + ($_POST['dvalores'][$jp]);
 							$aux = $iter2;
@@ -1721,7 +1721,7 @@ date_default_timezone_set("America/Bogota");
 						echo "
 								<tr class='$iter' style='text-align:right;font-weight:bold;'>
 									<td colspan='5'>Total:</td>
-									<td>$ " . number_format($totalpagos, 2, '.', ',') . "</td>
+									<td>$ " . number_format((float) ($totalpagos ?? 0), 2, '.', ',') . "</td>
 								</tr>
 								<input type='hidden' name='letrasegreso' value='$_POST[letrasegreso]'>
 								<tr class='titulos2'>

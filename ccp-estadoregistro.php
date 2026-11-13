@@ -378,8 +378,8 @@ date_default_timezone_set("America/Bogota");
 									<td style='text-align: center;'><input type='hidden' name='rec[]' value='$row[8]'>$row[8]</td>
 									<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 									<td ><input type='hidden' name='detalle[]' value='$row[6]'>$row[6]</td>
-									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[1]'>$" . number_format($row[1], 2) . "</td>
-									<td style='text-align: right;'><input type='hidden' name='credito[]' value='$row[2]'>$" . number_format($row[2], 2) . "</td></tr>";
+									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[1]'>$" . number_format((float) ($row[1] ?? 0), 2) . "</td>
+									<td style='text-align: right;'><input type='hidden' name='credito[]' value='$row[2]'>$" . number_format((float) ($row[2] ?? 0), 2) . "</td></tr>";
 							$pi += $row[1];
 							$aux = $iter;
 							$iter = $iter2;
@@ -390,8 +390,8 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='7' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
 							</tr>";
 					/*
 							echo "<table class='inicio' ><tr><td colspan='7' class='titulos'>Estado de Registro</td></tr>";
@@ -567,8 +567,8 @@ date_default_timezone_set("America/Bogota");
 									<td ><input type='hidden' name='cuentas[]' value='$row[2]'>$row[2]</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[3]'>$row[3]</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[4]'>$row[4]</td>
-									<td ><input type='hidden' name='cuentas[]' value='$row[5]'>$" . number_format($row[5], 2) . "</td>
-									<td ><input type='hidden' name='cuentas[]' value='$row[6]'>$" . number_format($row[6], 2) . "</td>
+									<td ><input type='hidden' name='cuentas[]' value='$row[5]'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td ><input type='hidden' name='cuentas[]' value='$row[6]'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[7]'>$row[7]</td>
 									<td ><input type='hidden' name='tiporec[]' value='$row[8]'>$row[8]</td>
 									<td ><input type='hidden' name='tiporec[]' value='$row[9]'>$row[9]</td>
@@ -584,8 +584,8 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='11' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
 							</tr>";
 				} else if ($_POST['tipoestado'] == '4') { // Vacio
 
@@ -622,9 +622,9 @@ date_default_timezone_set("America/Bogota");
 									<td style='text-align: center;'><input type='hidden' name='com[]' value='$row[2]'>$row[2]</td>
 									<td style='text-align: center;'><input type='hidden' name='mov[]' value='$row[3]'>$row[3]</td>
 									<td style='text-align: center;'><input type='hidden' name='rec[]' value='$row[4]'>$row[4]</td>
-									<td style='text-align: right;><input type='hidden' name='fecrec[]' value='$row[5]'>$" . number_format($row[5], 2) . "</td>
-									<td style='text-align: right;><input type='hidden' name='detalle[]' value='$row[6]'>$" . number_format($row[6], 2) . "</td>
-									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[7]'>$" . number_format($row[7], 2) . "</td>
+									<td style='text-align: right;><input type='hidden' name='fecrec[]' value='$row[5]'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td style='text-align: right;><input type='hidden' name='detalle[]' value='$row[6]'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[7]'>$" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 									</tr>";
 							$aux = $iter;
 							$iter = $iter2;
@@ -636,9 +636,9 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='5' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valdiferencia, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valdiferencia ?? 0), 2) . "</td>
 							</tr>";
 				}
 			}

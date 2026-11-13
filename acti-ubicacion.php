@@ -106,7 +106,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT MAX(CONVERT(id_cc, INT)) from actiubicacion  order by id_cc Desc";
 			// echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['codigo'] = $row[0] + 1;
 			if (strlen($_POST['codigo']) == 1) {
 				$_POST['codigo'] = '0' . $_POST['codigo'];

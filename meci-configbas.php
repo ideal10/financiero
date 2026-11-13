@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT * FROM configbasica";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['nit'] = $row[0];
 				$_POST['razon'] = $row[1];
 				$_POST['direccion'] = $row[2];
@@ -181,7 +181,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[1] == $_POST['dpto']) {
 								echo "<option value='$row[1]' SELECTED>$row[2]</option>";
 							} else {
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM danemnpio WHERE  danedpto='" . $_POST['dpto'] . "' ORDER BY nom_mnpio";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[2] == $_POST['mnpio']) {
 								echo "<option value='$row[2]' SELECTED>$row[3]</option>";
 							} else {

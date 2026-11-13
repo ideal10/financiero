@@ -407,7 +407,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select max(consvigencia) from ccpetcdp where vigencia=$_POST[vigencia] and tipo_mov='201'";
 
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$maximo = $r[0];
 		}
 		if (!$maximo) {
@@ -451,7 +451,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select * from ccpetinicialservicios where cuenta='$_POST[cuenta]'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
 						//$row = mysql_fetch_row($res);
-						if (mysqli_num_rows($res) != 0) {
+						if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 							$tieneServicios = 'S';
 							$nombreServicio = buscaservicioccpetgastos($_POST['servicio']);
 							if ($nombreServicio != '') {
@@ -463,9 +463,9 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "select * from ccpetinicialigastosbienestransportables where cuenta='$_POST[cuenta]'";
 						$res = mysqli_query($linkbd_v7, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
-						if (mysqli_num_rows($res) != 0) {
+						if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 							$tieneProductos = 'S'; //echo "gola";
 							$nombreProducto = buscaproductoccpetgastos($_POST['producto']);
 							if ($nombreProducto != '') {
@@ -477,9 +477,9 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "select * from ccpproyectospresupuesto_presupuesto where rubro='$_POST[cuenta]'";
 						$res = mysqli_query($linkbd_v7, $sqlr); //echo $sqlr;
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
-						if (mysqli_num_rows($res) != 0) {
+						if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 							$tieneInversion = 'S'; //echo "gola";
 							if ($row[11] != '') {
 								$tieneProductos = 'S';
@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
 								$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']);
 								//echo '------------->'.$vsal.'<br>';
 								$_POST['saldo'] = round($vsal, 2);
-								$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']), 2, ',', '.');
+								$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']), 2, ',', '.');
 								$ind = substr($_POST['Route::currentRouteAction();'], 0, 1);
 								//$reg=substr($_POST[cuenta],0,1);	
 							} else {
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 							$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']);
 							//echo '------------->'.$vsal.'<br>';
 							$_POST['saldo'] = round($vsal, 2);
-							$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']), 2, ',', '.');
+							$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']), 2, ',', '.');
 							$ind = substr($_POST['cuenta'], 0, 1);
 							//$reg=substr($_POST[cuenta],0,1);	
 						}
@@ -560,7 +560,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select * from ccpetinicialservicios where cuenta='$_POST[cuenta]'";
 					$res = mysqli_query($linkbd_v7, $sqlr);
 					//$row = mysql_fetch_row($res);
-					if (mysqli_num_rows($res) != 0) {
+					if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 						$tieneServicios = 'S';
 						$nombreServicio = buscaservicioccpetgastos($_POST['servicio']);
 						if ($nombreServicio != '') {
@@ -572,9 +572,9 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr = "select * from ccpetinicialigastosbienestransportables where cuenta='$_POST[cuenta]'";
 					$res = mysqli_query($linkbd_v7, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
-					if (mysqli_num_rows($res) != 0) {
+					if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 						$tieneProductos = 'S'; //echo "gola";
 						$nombreProducto = buscaproductoccpetgastos($_POST['producto']);
 						if ($nombreProducto != '') {
@@ -586,9 +586,9 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr = "select * from ccpproyectospresupuesto_presupuesto where rubro='$_POST[cuenta]'";
 					$res = mysqli_query($linkbd_v7, $sqlr); //echo $sqlr;
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
-					if (mysqli_num_rows($res) != 0) {
+					if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) != 0) {
 						$tieneInversion = 'S'; //echo "gola";
 						if ($row[11] != '') {
 							$tieneProductos = 'S';
@@ -621,7 +621,7 @@ date_default_timezone_set("America/Bogota");
 							$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']);
 							//echo '------------->'.$vsal.'<br>';
 							$_POST['saldo'] = round($vsal, 2);
-							$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']), 2, ',', '.');
+							$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']), 2, ',', '.');
 							$ind = substr($_POST['Route::currentRouteAction();'], 0, 1);
 							//$reg=substr($_POST[cuenta],0,1);	
 						} else {
@@ -633,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 						$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']);
 						//echo '------------->'.$vsal.'<br>';
 						$_POST['saldo'] = round($vsal, 2);
-						$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']), 2, ',', '.');
+						$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']), 2, ',', '.');
 						$ind = substr($_POST['cuenta'], 0, 1);
 						//$reg=substr($_POST[cuenta],0,1);	
 					}
@@ -660,7 +660,7 @@ date_default_timezone_set("America/Bogota");
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 		$resp = mysqli_query($linkbd_v7, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 		?>
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
@@ -676,11 +676,11 @@ date_default_timezone_set("America/Bogota");
 						$user = $_SESSION['cedulausu'];
 						$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 						$res = mysqli_query($linkbd_v7, $sql);
-						$num = mysqli_num_rows($res);
+						$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 						if ($num == 1) {
 							$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=3 AND (id='2' OR id='4')";
 							$resp = mysqli_query($linkbd_v7, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 									echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 								} else {
@@ -690,7 +690,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PGA' ";
 							$res = mysqli_query($linkbd_v7, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if ($_POST['tipomovimiento'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -992,7 +992,7 @@ date_default_timezone_set("America/Bogota");
                             <td>" . $_POST['dServProduct'][$x] . " - " . $_POST['dnServProduct'][$x] . "</td>
                             <td>" . $_POST['dindicadorProducto'][$x] . " - " . $_POST['dnindicadorProducto'][$x] . "</td>
 							<td>" . $_POST['medioDePago'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 					$aux = $co;
@@ -1009,7 +1009,7 @@ date_default_timezone_set("America/Bogota");
 					<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
                     <tr class='$iter' style='text-align:right;'>
                         <td colspan='6'>Total:</td>
-                        <td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                        <td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                     </tr>
                     <tr class='titulos2'>
 						<td>Son:</td>
@@ -1028,7 +1028,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 					$sqlr = "select count(*) from ccpetcdp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero]";
 					$res = mysqli_query($linkbd_v7, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$numerorecaudos = $r[0];
 					}
 					if ($numerorecaudos == 0) {

@@ -745,7 +745,7 @@ $check3='checked';
 				$_POST['ntercero']=buscatercero($_POST['tercero']);
 				$_POST['valororden']=$row[7];
 				$_POST['retenciones']=0;
-				$_POST['totaldes']=number_format($_POST['retenciones'],2);
+				$_POST['totaldes']=number_format((float) ($_POST['retenciones'] ?? 0),2);
 				$_POST['valorpagar']=$_POST['valororden']-$_POST['retenciones'];
 				$_POST['bop']="";
 				
@@ -915,7 +915,7 @@ $check3='checked';
 		 echo "<td class='saludo2'><input name='derecursos[]' value='".$row2[6]."' type='text' readonly></td>";
 		 echo "<td class='saludo2'><input name='devalores[]' value='".$row2[8]."' type='text' size='15' readonly></td></tr>";
 		 $_POST['totalc']=$_POST['totalc']+$row2[8];
-		 $_POST['totalcf']=number_format($_POST['totalc'],2,".",",");
+		 $_POST['totalcf']=number_format((float) ($_POST['totalc'] ?? 0),2,".",",");
 		 }
 		$resultado = convertir($_POST['valorpagar']);
 		$_POST['letras']=$resultado." PESOS M/CTE";

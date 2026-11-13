@@ -506,7 +506,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
                                         <td>$nombreTercero</td>
 										<td>$row[descripcion]</td>
 										<td>$row[liquidacion]</td>
-										<td>" . number_format($row['valor'], 0) . "</td>
+										<td>" . number_format((float) ($row['valor'] ?? 0), 0) . "</td>
 										<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
 									</tr>";
 							$valortotal += $row['valor'];
@@ -522,7 +522,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 										Total:
 									</td>
 									<td >
-										<input type='hidden' name='valtotal' value='$valortotal'>" . number_format($valortotal, 0) . "
+										<input type='hidden' name='valtotal' value='$valortotal'>" . number_format((float) ($valortotal ?? 0), 0) . "
 									</td>
 									<td >
 									</td>

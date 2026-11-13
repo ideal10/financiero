@@ -217,7 +217,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -252,7 +252,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		$cuentav = [];
 		$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna='$_POST[cuenta]'";
 		$rs = mysqli_query($linkbd, $sqlr1);
-		while ($row = mysqli_fetch_row($rs)) {
+		while ($row = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null) {
 			$cuentav[] = $row[0];
 		}
 		if ($_POST['bc'] == '1') {
@@ -284,7 +284,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					} else {
 						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 						$rescc = mysqli_query($linkbd, $sqlrcc);
-						while ($rowcc = mysqli_fetch_row($rescc)) {
+						while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 							$critcons2 .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
 						}
 					}
@@ -348,7 +348,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					$sqlr = "SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' AND comprobante_cab.tipo_comp='102' $condicioninic $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
 					//echo $sqlr;
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$compini = $row[1];
 				}
 
@@ -363,7 +363,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				$sqlr = "select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 				$res = mysqli_query($linkbd, $sqlr);
 				$saldoperant = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$saldoperant = $row[1];
 				}
 				//echo $saldoperant;
@@ -418,7 +418,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					} else {
 						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 						$rescc = mysqli_query($linkbd, $sqlrcc);
-						while ($rowcc = mysqli_fetch_row($rescc)) {
+						while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 							$critcons2 .= " and det.centrocosto <> '$rowcc[0]' ";
 						}
 					}
@@ -432,7 +432,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 
 					$sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
 					$resRev = mysqli_query($linkbd, $sqrlRev);
-					while ($rowRev = mysqli_fetch_row($resRev)) {
+					while ($rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_row($resRev) : null) {
 						array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
 						array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
 					}
@@ -450,10 +450,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 					$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$_POST[cuenta]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' $condicionRev $condicionIni AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2 $critconscierre AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
 				}
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$sqlr = "select *from tipo_comprobante where codigo=$row[1]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$nt = buscatercero($row[5]);
 					$ns = $saldant + $row[8] - $row[9];
 					$nc = buscacuenta($row[4]);
@@ -471,10 +471,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 								<td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[0]'>$row[0]</td>
 								<td class='saludo3'><input type='hidden' name='ccs[]' value='$row[6]'>$row[6]</td>
 								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[5]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-								<td class='saludo3'><input type='hidden' name='detalles[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>" . number_format($saldant, 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='debitos[]' value='$row[8]'>" . number_format($row[8], 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='creditos[]' value='$row[9]'>" . number_format($row[9], 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>" . number_format($ns, 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='detalles[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>" . number_format((float) ($saldant ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='debitos[]' value='$row[8]'>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='creditos[]' value='$row[9]'>" . number_format((float) ($row[9] ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>" . number_format((float) ($ns ?? 0), 2) . "</td>
 							</tr>";
 					$sumad += $row[8];
 					$sumac += $row[9];
@@ -485,10 +485,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 							<tr>
 								<td colspan='5'></td>
 								<td>Totales:</td>
-								<td class='saludo1'><input type='hidden' name='totiniciales' value='$compinicial'>$" . number_format($compinicial, 2) . "</td>
-								<td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td>
-								<td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td>
-								<td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format($ns, 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='totiniciales' value='$compinicial'>$" . number_format((float) ($compinicial ?? 0), 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format((float) ($ns ?? 0), 2) . "</td>
 							</tr>
 						</table>";
 			}

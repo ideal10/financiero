@@ -885,7 +885,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$gas = $gas;
 							$cuentagas = $cuentagas + $gas;
 							$_POST['cuentagas2'] = $cuentagas;
-							$total = number_format($total, 2, ",", "");
+							$total = number_format((float) ($total ?? 0), 2, ",", "");
 							$_POST['cuentagas'] = $cuentagas;
 							$_POST['letras'] = convertir($cuentagas) . " PESOS";
 						}
@@ -894,7 +894,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
                                             <td></td>
                                             <td></td>
                                             <td style='text-align:right;'>TOTAL:</td>
-                                            <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format($_POST['cuentagas'], 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
+                                            <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format((float) ($_POST['cuentagas'] ?? 0), 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
                                         </tr>
                                         <tr>
                                             <td class='saludo1'>Son:</td>
@@ -969,7 +969,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$gas = $gas;
 							$cuentagas = $cuentagas + $gas;
 							$_POST['cuentagas2'] = $cuentagas;
-							$total = number_format($total, 2, ",", "");
+							$total = number_format((float) ($total ?? 0), 2, ",", "");
 							$_POST['cuentagas'] = $cuentagas;
 							$_POST['letras'] = convertir($cuentagas) . " PESOS";
 						}
@@ -979,7 +979,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
                                         <tr>
                                             <td></td>
                                             <td style='text-align:right;'>TOTAL:</td>
-                                            <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format($_POST['cuentagas'], 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
+                                            <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format((float) ($_POST['cuentagas'] ?? 0), 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
                                         </tr>
                                         <tr>
                                             <td class='saludo1'>Son:</td>

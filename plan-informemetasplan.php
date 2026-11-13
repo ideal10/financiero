@@ -262,8 +262,8 @@ date_default_timezone_set("America/Bogota");
 						$sql1 = "SELECT SUM(valor) FROM planfuentes WHERE meta='$row[0]' AND vigencia='$i'  ";
 						$resul = mysql_query($sql1, $linkbd);
 						$sumaplani = mysql_fetch_row($resul);
-						echo "<td>$ " . number_format($sumaeje[0], 2, ',', '.') . "</td>";
-						echo "<td>$ " . number_format($sumaplani[0], 2, ',', '.') . "</td>";
+						echo "<td>$ " . number_format((float) ($sumaeje[0] ?? 0), 2, ',', '.') . "</td>";
+						echo "<td>$ " . number_format((float) ($sumaplani[0] ?? 0), 2, ',', '.') . "</td>";
 					}
 					echo "</tr>
 					<tr>

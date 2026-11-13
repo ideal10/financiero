@@ -67,7 +67,7 @@
 		public function updateData(array $data){
 			$this->arrData = $data;
 			$sql = "SELECT * FROM admareas WHERE nombre = '{$this->arrData['nombre']}' AND id_cc!={$this->arrData['codigo']}";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "UPDATE admareas SET nombre='{$this->arrData['nombre']}' WHERE id_cc = {$this->arrData['codigo']}";
 				$request = intval(mysqli_query($this->linkbd,$sql));
@@ -79,7 +79,7 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM admareas ORDER BY id_cc ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$data = array_first(array_filter($request,fn($e) => $e['id_cc'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}

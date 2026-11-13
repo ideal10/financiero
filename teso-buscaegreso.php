@@ -395,7 +395,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[4]</td>
 								<td >$row[6] - $ntr</td>
 								<td>$row[7]</td>
-								<td style='text-align:right;'>$ " . number_format($row[10], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[10] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td>" . date('d-m-Y', strtotime($row[2])) . "</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>";
 								echo "<td style='text-align:center;'>
@@ -574,7 +574,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[4]</td>
 								<td >$row[6] - $ntr</td>
 								<td>$row[7]</td>
-								<td style='text-align:right;'>$ " . number_format($row[10], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[10] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 								<td>" . date('d-m-Y', strtotime($row[2])) . "</td>
 								<td style='text-align:center;'><img $imagen style='width:18px'></td>";
 							echo "<td style='text-align:center;'>
@@ -823,8 +823,8 @@ date_default_timezone_set("America/Bogota");
 						 	<td>$row[2]</td>
 						 	<td>$row[3]</td>
 						 	<td>$row[4]</td>
-						 	<td style='text-align:right;'>$ " . number_format($row[7], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
-						 	<td style='text-align:right;'>$ " . number_format($row[5], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td style='text-align:right;'>$ " . number_format((float) ($row[7] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td style='text-align:right;'>$ " . number_format((float) ($row[5] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 						 	<td>" . $row[6] . "</td>
 						 	<td>" . date('d-m-Y', strtotime($row[1])) . "</td>
 						 	<td style='text-align:center;'><img $imagen style='width:18px'></td>";

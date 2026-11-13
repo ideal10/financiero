@@ -191,7 +191,7 @@ $arrDetalle = $data["arr_data"];
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
     $pdf->SetFont('Helvetica','',9);
-    $pdf->MultiCell(30,5,"$".number_format($dataCab['total_caja'], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(30,5,"$".number_format((float) ($dataCab['total_caja'] ?? 0), 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFillColor(51, 153, 204);
     $pdf->SetTextColor(255,255,255);
@@ -200,7 +200,7 @@ $arrDetalle = $data["arr_data"];
     $pdf->SetFillColor(255,255,255);
     $pdf->SetTextColor(0,0,0);
     $pdf->SetFont('Helvetica','',9);
-    $pdf->MultiCell(35,5,number_format($dataCab["total_banco"], 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(35,5,number_format((float) ($dataCab["total_banco"] ?? 0), 2),"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFillColor(51, 153, 204);
     $pdf->SetTextColor(255,255,255);

@@ -782,11 +782,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 										<td ><input name='mctanbancos[]' value='" . $_POST['mctanbancos'][$x] . "' type='text' size='35' readonly></td>
 										<td >
 											<input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='hidden' size='15' readonly class='inpnovisibles'>
-											<input name='mdctas2[]' value='" . number_format($_POST['mdctas'][$x], 0) . "' type='text' size='15' readonly class='inpnovisibles'>
+											<input name='mdctas2[]' value='" . number_format((float) ($_POST['mdctas'][$x] ?? 0), 0) . "' type='text' size='15' readonly class='inpnovisibles'>
 										</td>
 										<td >
 											<input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'>
-											<input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly>
+											<input name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "' type='text' size='15' readonly>
 										</td>
 									</tr>";
 							$aux = $iter;
@@ -795,7 +795,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						$resultado = convertir($totalpagar);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";
-						echo "<tr><td></td><td></td><td>Total:</td><td><input type='text' name='totalpagob' value='" . number_format(is_array($_POST['mdctas']) ? array_sum($_POST['mdctas']) : null, 0) . "' size='15' readonly class='inpnovisibles'></td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+						echo "<tr><td></td><td></td><td>Total:</td><td><input type='text' name='totalpagob' value='" . number_format((float) (is_array($_POST['mdctas']) ? array_sum($_POST['mdctas']) : null), 0) . "' size='15' readonly class='inpnovisibles'></td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "' size='15' readonly></td></tr>";
 						echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 						?>
 						<script>

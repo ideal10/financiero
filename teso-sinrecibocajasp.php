@@ -559,7 +559,7 @@ date_default_timezone_set("America/Bogota");
 									</td>
 								</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc'], "PESOS");
 						$_POST['letras'] = $resultado . " PESOS M/CTE";

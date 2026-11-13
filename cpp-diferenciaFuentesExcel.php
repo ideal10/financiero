@@ -75,9 +75,9 @@
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $d["codFuente"], DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $d["nombreFuente"], DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", "$".number_format($d["ingresos"], 2), DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", "$".number_format($d["gastos"], 2), DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", "$".number_format($d["diferencia"], 2), DataType :: TYPE_STRING);
+		->setCellValueExplicit ("C$i", "$".number_format((float) ($d["ingresos"] ?? 0), 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", "$".number_format((float) ($d["gastos"] ?? 0), 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", "$".number_format((float) ($d["diferencia"] ?? 0), 2), DataType :: TYPE_STRING);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 

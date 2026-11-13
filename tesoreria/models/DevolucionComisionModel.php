@@ -151,8 +151,8 @@
             $row_devolucion = $this->select($sql_devolucion);
             
             $row_devolucion["nombre_tercero"] = $row_devolucion["tercero"] . " - " . getNombreTercero($row_devolucion["tercero"]);
-            $row_devolucion["valor_obligacion"] = "$" . number_format($row_devolucion["valor_obligacion"], 2);
-            $row_devolucion["valor_devolucion"] = "$" . number_format($row_devolucion["valor_devolucion"], 2); 
+            $row_devolucion["valor_obligacion"] = "$" . number_format((float) ($row_devolucion["valor_obligacion"] ?? 0), 2);
+            $row_devolucion["valor_devolucion"] = "$" . number_format((float) ($row_devolucion["valor_devolucion"] ?? 0), 2); 
 
             $sql_banco = "SELECT tercero FROM tesobancosctas WHERE ncuentaban = '$row_devolucion[cuenta_bancaria]'";
             $row_banco = $this->select($sql_banco);

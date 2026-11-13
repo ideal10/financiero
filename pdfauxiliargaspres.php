@@ -84,7 +84,7 @@ while ($con<count((array) $_POST['nrec']))
 	$pdf->Cell(20,4,''.$_POST['nrec'][$con],0,0,'L',1);//descrip
 //	$pdf->Cell(90,4,''.buscatercero($_POST[terrec][$con]),0,0,'L',1);//descrip
 	$pdf->Cell(140,4,''.substr($_POST['terrec'][$con],0,90),0,0,'L',1);//descrip
-    $pdf->Cell(40,4,''.number_format($_POST['valrec'][$con],2,',','.'),0,0,'R',1);//descrip
+    $pdf->Cell(40,4,''.number_format((float) ($_POST['valrec'][$con] ?? 0),2,',','.'),0,0,'R',1);//descrip
 	$pdf->ln(4);	
 	$con=$con+1;
 	$ct=$ct+1;

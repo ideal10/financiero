@@ -277,7 +277,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -286,7 +286,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$_POST['codban'] = $row[0];
 			$_POST['nomban'] = $row[1];
@@ -331,7 +331,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$sqlTipoUso = "SELECT id,nombre FROM srvtipo_uso WHERE estado = 'S' ";
 						$resTipoUso = mysqli_query($linkbd, $sqlTipoUso);
 
-						while ($rowTipoUso = mysqli_fetch_row($resTipoUso)) {
+						while ($rowTipoUso = $resTipoUso instanceof \mysqli_result ? mysqli_fetch_row($resTipoUso) : null) {
 							if ($_POST['tipoUso'] == $rowTipoUso[0]) {
 								echo "<option value='$rowTipoUso[0]' SELECTED>$rowTipoUso[1]</option>";
 							} else {

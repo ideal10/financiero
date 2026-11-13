@@ -11,7 +11,7 @@
 				$keyword = $_POST['keywordCuenta'];
 				$sql = "SELECT * FROM (SELECT cn1.cuenta, cn1.nombre, cn1.naturaleza, cn1.centrocosto, cn1.tercero, cn1.tipo, cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON UCASE(cn2.tipo) = 'AUXILIAR' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE UCASE(cn1.tipo) = 'MAYOR' AND cn1.cuenta like '$keyword%' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE UCASE(tipo) = 'AUXILIAR' AND cuenta like '$keyword%') AS tabla ORDER BY 1";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infocuentas, $row);
 				}
 				$out['infocuentas'] = $infocuentas;
@@ -26,7 +26,7 @@
 				}
 				$sql = "SELECT razonSocial, apellido1, apellido2, nombre1, nombre2, cedulanit FROM terceros WHERE estado='S' $crit1  ORDER BY razonSocial, apellido1, apellido2, nombre1, nombre2";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infoterceros, $row);
 				}
 				$out['infoterceros'] = $infoterceros;
@@ -36,7 +36,7 @@
 				$keyword = $_GET['keywordCuenta'];
 				$sql = "SELECT cuenta, nombre FROM cuentasnicsp WHERE UCASE(tipo) = 'AUXILIAR' AND estado = 'S' AND cuenta = '$keyword'";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infocuentas, $row);
 				}
 				$out['infocuentas'] = $infocuentas;
@@ -46,7 +46,7 @@
 				$keyword = $_GET['keywordTercero'];
 				$sql = "SELECT razonSocial, apellido1, apellido2, nombre1, nombre2, cedulanit FROM terceros WHERE cedulanit = '$keyword'";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infoterceros, $row);
 				}
 				$out['infoterceros'] = $infoterceros;
@@ -56,7 +56,7 @@
 				if($_GET['idtipo'] == '1'){$sql = "SELECT * FROM tesomediodepago WHERE id = '".$_GET['idmedio']."'";}
 				else {$sql = "SELECT * FROM tesomediodepagossf WHERE id = '".$_GET['idmedio']."'";}
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infoinicial, $row);
 				}
 				$out['infoinicial'] = $infoinicial;
@@ -87,7 +87,7 @@
 				$keyword = $_POST['keywordCodigo'];
 				$sql = "SELECT * FROM tesomediodepago WHERE nombre LIKE '%$keyword%' ORDER BY id DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infocodigos, $row);
 				}
 				$out['infocodigos'] = $infocodigos;
@@ -97,7 +97,7 @@
 				$keyword = $_POST['keywordCodigo1'];
 				$sql = "SELECT * FROM tesomediodepagossf WHERE nombre LIKE '%$keyword%' ORDER BY id DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($infocodigos, $row);
 				}
 				$out['infocodigos'] = $infocodigos;

@@ -188,16 +188,16 @@ EOD;
 						$pdf->Cell(14,10,"$wkar[3]$wkar[4]",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$wkar[5],1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.5,10,"$".number_format($subtotala,2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.5,10,"$".number_format((float) ($subtotala ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(22.4,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(26.6,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$saldos,1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotalb,2,',','.'),1,1,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotalb ?? 0),2,',','.'),1,1,'R',true,0,0,false,'T','C');
 					}
 				}
 				elseif($wkar[8]=='2')
@@ -219,12 +219,12 @@ EOD;
 						$pdf->Cell(26.5,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,"$wkar[9]",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,"$wkar[6]",1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotala,2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotala ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$saldos,1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotalb,2,',','.'),1,1,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotalb ?? 0),2,',','.'),1,1,'R',true,0,0,false,'T','C');
 					}
 				}
 				if($fecha3g <= $fecha2g){$canbod=$saldos;$cansal=$saldos*$promedio;}
@@ -235,7 +235,7 @@ EOD;
 			$pdf->Cell(175,10,"Cantidad en Bodega:","LBT",0,'R',true,0,0,false,'T','C');
 			$pdf->Cell(26.6,10,$canbod,'RBT',0,'L',true,0,0,false,'T','C');
 			$pdf->Cell(15.4,10,"Valor:",'TB',0,'R',true,0,0,false,'T','C');
-			$pdf->Cell(63,10,"$".number_format($cansal,2,',','.'),'TRB',1,'L',true,0,0,false,'T','C');
+			$pdf->Cell(63,10,"$".number_format((float) ($cansal ?? 0),2,',','.'),'TRB',1,'L',true,0,0,false,'T','C');
 			$pdf->ln(2);
 		}
 		else {$pdf->AddPage();
@@ -315,16 +315,16 @@ EOD;
 						$pdf->Cell(14,10,"$wkar[3]$wkar[4]",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$wkar[5],1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.5,10,"$".number_format($subtotala,2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.5,10,"$".number_format((float) ($subtotala ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(22.4,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(26.6,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$saldos,1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotalb,2,',','.'),1,1,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotalb ?? 0),2,',','.'),1,1,'R',true,0,0,false,'T','C');
 					}
 				}
 				elseif($wkar[8]=='2')
@@ -346,12 +346,12 @@ EOD;
 						$pdf->Cell(26.5,10,"",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,"$wkar[5]",1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,"$wkar[6]",1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotala,2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotala ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
 						$pdf->Cell(15.4,10,$saldos,1,0,'C',true,0,0,false,'T','C');
 						$pdf->Cell(14,10,$wkar[6],1,0,'C',true,0,0,false,'T','C');
-						$pdf->Cell(22.4,10,"$".number_format($promedio,2,',','.'),1,0,'R',true,0,0,false,'T','C');
-						$pdf->Cell(26.6,10,"$".number_format($subtotalb,2,',','.'),1,1,'R',true,0,0,false,'T','C');
+						$pdf->Cell(22.4,10,"$".number_format((float) ($promedio ?? 0),2,',','.'),1,0,'R',true,0,0,false,'T','C');
+						$pdf->Cell(26.6,10,"$".number_format((float) ($subtotalb ?? 0),2,',','.'),1,1,'R',true,0,0,false,'T','C');
 					}
 				}
 				if($fecha3g <= $fecha2g){$canbod=$saldos;$cansal=$saldos*$promedio;}
@@ -362,7 +362,7 @@ EOD;
 			$pdf->Cell(175,10,"Cantidad en Bodega:","LBT",0,'R',true,0,0,false,'T','C');
 			$pdf->Cell(26.6,10,$canbod,'RBT',0,'L',true,0,0,false,'T','C');
 			$pdf->Cell(15.4,10,"Valor:",'TB',0,'R',true,0,0,false,'T','C');
-			$pdf->Cell(63,10,"$".number_format($cansal,2,',','.'),'TRB',1,'L',true,0,0,false,'T','C');
+			$pdf->Cell(63,10,"$".number_format((float) ($cansal ?? 0),2,',','.'),'TRB',1,'L',true,0,0,false,'T','C');
 			$pdf->ln(2);
 		}
 	}

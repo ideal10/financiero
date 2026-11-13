@@ -141,7 +141,7 @@
 
 	$sqlr="Select * from dominios  where nombre_dominio='ESTADO_VIGENCIASF'   order by valor_inicial asc";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 	{
 		$itera.=($row[2].",");
 	}
@@ -149,7 +149,7 @@
 	$sql="Select * from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio IS NOT NULL order by valor_inicial asc";
 	$res=mysqli_query($linkbd,$sql);
 	$itera1="";
-	while($row = mysqli_fetch_array($res)){
+	while($row = $res instanceof \mysqli_result ? mysqli_fetch_array($res) : null){
 		$itera1.=($row[5].",");
 	}
 	$arregloMod=[substr($itera1,0,strlen($itera1)-1)];
@@ -157,11 +157,11 @@
 
 	$sql="Select * from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND descripcion_dominio IS NOT NULL order by valor_inicial asc";
 	$res=mysqli_query($linkbd,$sql);
-	$numtotmod=mysqli_num_rows($res);
+	$numtotmod=$res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 	$numtotmod=$numtotmod+2;
 
 	$i=2;
-	while($row = mysqli_fetch_array($res)){
+	while($row = $res instanceof \mysqli_result ? mysqli_fetch_array($res) : null){
 		$objPHPExcel->getActiveSheet()->setCellValue('R'.($i+1), $row[0]);
 		$objPHPExcel->getActiveSheet()->setCellValue('S'.($i+1), $row[5]."-".$row[2]);
 		$objPHPExcel->getActiveSheet()->getStyle('R'.$i.':S'.$i)->applyFromArray($borders);
@@ -174,14 +174,14 @@
 	$arregloOpc=["SI,NO"];
 	$sql="Select codigo,nombre from pptofutfuentefunc UNION Select * from pptofutfuenteinv order by CAST(codigo AS SIGNED INTEGER) asc";
 	$rest=mysqli_query($linkbd,$sql);
-	$numtot=mysqli_num_rows($rest);
+	$numtot=$rest instanceof \mysqli_result ? mysqli_num_rows($rest) : null;
 	$numtot=$numtot+3;
 	$i=2;
 	$objPHPExcel->getActiveSheet()->setCellValue('O2', 'Codigo');
 	$objPHPExcel->getActiveSheet()->setCellValue('P2', 'Nombre');
 	$objPHPExcel->getActiveSheet()
 		->getProtection()->setSheet(true);
-	while($row = mysqli_fetch_array($rest)){
+	while($row = $rest instanceof \mysqli_result ? mysqli_fetch_array($rest) : null){
 		$objPHPExcel->getActiveSheet()->setCellValue('O'.($i+1), $row[0]);
 		$objPHPExcel->getActiveSheet()->setCellValue('P'.($i+1), $row[0]."-".$row[1]);
 		$objPHPExcel->getActiveSheet()->getStyle('O'.$i.':P'.$i)->applyFromArray($borders);

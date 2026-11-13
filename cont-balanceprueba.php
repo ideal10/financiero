@@ -154,7 +154,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						$niveles = [];
 						$sqlr = "Select * from nivelesctasant  where estado='S' order by id_nivel";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$niveles[] = $row[4];
 							if ($row[0] == $_POST['nivel']) {
 								echo "<option value=$row[0] SELECTED>$row[0]</option>";
@@ -190,7 +190,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['tipocc'] = $row[3];
@@ -224,7 +224,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					} else {
 						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 						$rescc = mysqli_query($linkbd, $sqlrcc);
-						while ($rowcc = mysqli_fetch_row($rescc)) {
+						while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 							$critcons .= " and comprobante_det.centrocosto <> '" . $rowcc[0] . "' ";
 						}
 					}
@@ -254,7 +254,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				//Borrar el balance de prueba anterior
 				$sqlr2 = "select distinct digitos, posiciones from nivelesctasant where estado='S' ORDER BY id_nivel DESC ";
 				$resn = mysqli_query($linkbd, $sqlr2);
-				$rown = mysqli_fetch_row($resn);
+				$rown = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//continuar**** creacion balance de prueba
@@ -277,14 +277,14 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				//echo $sqlr2;
 				$pctas = [];
 				$pctasb[] = [];
-				while ($row = mysqli_fetch_row($rescta)) {
+				while ($row = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = 0;
 					$pctasb["$row[0]"][2] = 0;
 					$pctasb["$row[0]"][3] = 0;
 				}
-				mysqli_free_result($rescta);
+				$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 				$tam = $niveles[$_POST['nivel'] - 1];
 				//echo "tc:".count($pctas);
 				//******MOVIMIENTOS PERIODO
@@ -307,7 +307,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				ORDER BY comprobante_det.cuenta";
 				$res = mysqli_query($linkbd, $sqlr3);
 				// echo $sqlr3;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][2] = $row[1];
 					$pctasb["$row[0]"][3] = $row[2];
@@ -331,7 +331,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				ORDER BY comprobante_det.cuenta";
 				$res = mysqli_query($linkbd, $sqlr3);
 				//echo $sqlr3;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = $row[1];
 				}
@@ -353,7 +353,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr3);
 				//echo $sqlr3;
 				//  sort($pctasb[]);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] += $row[1];
 				}
@@ -402,7 +402,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				$co = 'zebra1';
 				$co2 = 'zebra2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$negrilla = "style='font-weight:bold'";
 					$puntero = "";
 					$dobleclick = "";
@@ -425,20 +425,20 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					echo "<tr class='$co' $puntero text-rendering: optimizeLegibility; $dobleclick>
 							<td $negrilla >$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
-					echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> <input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'><input type='hidden' name='dsaldoant[]' value= '" . number_format($row[3], 2, ",", ".") . "'> <input type='hidden' name='ddebitos[]' value= '" . number_format($row[4], 2, ",", ".") . "'> <input type='hidden' name='dcreditos[]' value= '" . number_format($row[5], 2, ",", ".") . "'><input type='hidden' name='dsaldo[]' value= '" . number_format($row[6], 2, ",", ".") . "'></td>
+							<td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
+					echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> <input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'><input type='hidden' name='dsaldoant[]' value= '" . number_format((float) ($row[3] ?? 0), 2, ",", ".") . "'> <input type='hidden' name='ddebitos[]' value= '" . number_format((float) ($row[4] ?? 0), 2, ",", ".") . "'> <input type='hidden' name='dcreditos[]' value= '" . number_format((float) ($row[5] ?? 0), 2, ",", ".") . "'><input type='hidden' name='dsaldo[]' value= '" . number_format((float) ($row[6] ?? 0), 2, ",", ".") . "'></td>
 						</tr>";
-					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
 					$i = 1 + $i;
 				}
 				fclose($Descriptor1);
-				echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
+				echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
 				$horafin = date('h:i:s');
 				echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 			}

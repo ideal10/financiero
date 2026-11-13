@@ -37,7 +37,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sqlfactura = "SELECT nombre FROM srvarchivospdf WHERE id='1' ";
 		$resfactura = mysqli_query($linkbd, $sqlfactura);
-		$rowfactura = mysqli_fetch_row($resfactura);
+		$rowfactura = $resfactura instanceof \mysqli_result ? mysqli_fetch_row($resfactura) : null;
 		echo "
 				function pdf()
 				{
@@ -161,13 +161,13 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sql);
 						$sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 						$respCorte = mysqli_query($linkbd, $sqlCorte);
-						while ($rowCorte = mysqli_fetch_row($respCorte)) {
+						while ($rowCorte = $respCorte instanceof \mysqli_result ? mysqli_fetch_row($respCorte) : null) {
 							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowCorte[5]' ";
 							$respServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($respServicio);
+							$rowServicio = $respServicio instanceof \mysqli_result ? mysqli_fetch_row($respServicio) : null;
 							$sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' AND estado_pago <> 'N'";
 							$respCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-							$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
+							$rowCorteDetalles = $respCorteDetalles instanceof \mysqli_result ? mysqli_fetch_row($respCorteDetalles) : null;
 							if ($rowServicio[0] == 0) {
 								$rowServicio[0] = 'TODOS';
 							}
@@ -199,20 +199,20 @@ date_default_timezone_set("America/Bogota");
 			if (@$_POST['oculto'] == "2") {
 
 				$sqlDatosFactura = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = '$_POST[idCorte]'";
-				$rowDatosFactura = mysqli_fetch_row(mysqli_query($linkbd, $sqlDatosFactura));
+				$rowDatosFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlDatosFactura)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$sqlCorteDetalle = "SELECT numero_facturacion, id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[idCorte]' ORDER BY numero_facturacion ASC";
 				$resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
-				$totalClientes = mysqli_num_rows($resCorteDetalle); //total Clientes
+				$totalClientes = $resCorteDetalle instanceof \mysqli_result ? mysqli_num_rows($resCorteDetalle) : null; //total Clientes
 				$c = 0;
 
-				while ($rowCorteDetalle = mysqli_fetch_row($resCorteDetalle)) {
+				while ($rowCorteDetalle = $resCorteDetalle instanceof \mysqli_result ? mysqli_fetch_row($resCorteDetalle) : null) {
 					//tercero
 					$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $rowCorteDetalle[1]";
-					$rowCliente = mysqli_fetch_row(mysqli_query($linkbd, $sqlCliente));
+					$rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					$sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = $rowCliente[0]";
-					$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+					$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					$sqlBorrarCab = "DELETE FROM comprobante_cab WHERE tipo_comp = '29' AND numerotipo = '$rowCorteDetalle[0]'";
 					mysqli_query($linkbd, $sqlBorrarCab);
@@ -225,14 +225,14 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlFacturaUsuario = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowCorteDetalle[0]' AND tipo_movimiento = '101' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
 					$resFacturaUsuario = mysqli_query($linkbd, $sqlFacturaUsuario);
-					while ($rowFacturaUsuario = mysqli_fetch_row($resFacturaUsuario)) {
+					while ($rowFacturaUsuario = $resFacturaUsuario instanceof \mysqli_result ? mysqli_fetch_row($resFacturaUsuario) : null) {
 
 						switch ($rowFacturaUsuario[1]) {
 
 							//Cargo fijo
 							case 1:
 								$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowDatosFactura[0]);
 
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 							//Consumo
 							case 2:
 								$sqlServicio = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $rowDatosFactura[0]);
 
@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 							//subsidio cargo fijo
 							case 3:
 								$sqlServicio = "SELECT subsidio_cf_u, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SB', 10, $rowServicio[1], $rowDatosFactura[0]);
 
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 							//subsidio consumo
 							case 4:
 								$sqlServicio = "SELECT subsidio_cs_u, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SB', 10, $rowServicio[1], $rowDatosFactura[0]);
 
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 							//contribucion
 							case 5:
 								$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $rowDatosFactura[0]);
 
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 							//interes moratorios
 							case 10:
 								$sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = '$rowFacturaUsuario[0]' ";
-								$rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+								$rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SM', 10, $rowServicio[1], $rowDatosFactura[0]);
 

@@ -139,10 +139,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE contraprocesos SET estado='S' WHERE codsolicitud='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE contraprocesos SET estado='N' WHERE codsolicitud='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 			$_POST['cambioestado'] = '';
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM contraprocesos $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				switch ($row[11]) {
 					case 'S':
 						$tiest = 'Activo';
@@ -310,9 +310,9 @@ date_default_timezone_set("America/Bogota");
 				$modalidad = buscar_dominio('MODALIDAD_SELECCION', $row[4], '', 'S', 'DESCRIPCION_VALOR');
 				$smodalidad = buscar_dominio('MODALIDAD_SELECCION', $row[5], $row[4], 'S', 'DESCRIPCION_VALOR');
 				$sqlrcl = "SELECT nombre FROM contraclasecontratos where id='$row[6]'";
-				$rowcl = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcl));
+				$rowcl = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcl)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$sqlrsf = "SELECT * FROM contraestadosemf where idcontrato='$row[0]'";
-				$rowsf = mysqli_fetch_row(mysqli_query($linkbd, $sqlrsf));
+				$rowsf = ($legacyQueryResult = mysqli_query($linkbd, $sqlrsf)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$cmrojo = "src='imagenes/sema_rojoON.jpg'";
 				$cmamarillo = "src='imagenes/sema_amarilloON.jpg' title='Informaci&oacute;n Incompleta'";
 				$cmverde = "src='imagenes/sema_verdeON.jpg' title='Informaci&oacute;n Completa'";

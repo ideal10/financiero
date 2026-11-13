@@ -332,13 +332,13 @@ date_default_timezone_set("America/Bogota");
 										<input type='hidden' name='cheques[]' value='$row[14]'>$row[14]
 									</td>
 									<td align='right' >
-										<input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format($row[5], 2) . "
+										<input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format((float) ($row[5] ?? 0), 2) . "
 									</td>
 									<td align='right' >
-										<input type='hidden' name='valores[]' value='$row[7]'>" . number_format($row[7], 2) . "
+										<input type='hidden' name='valores[]' value='$row[7]'>" . number_format((float) ($row[7] ?? 0), 2) . "
 									</td>
 									<td align='right' >
-										<input type='hidden' name='retenciones[]' value='$row[6]'>" . number_format($row[6], 2) . "
+										<input type='hidden' name='retenciones[]' value='$row[6]'>" . number_format((float) ($row[6] ?? 0), 2) . "
 									</td>
 									<td >
 										<input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>" . strtoupper("EGRESOS " . $row[8]) . "
@@ -382,13 +382,13 @@ date_default_timezone_set("America/Bogota");
 										<input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Egresos Nomina
 									</td>
 									<td align='right' >
-										<input type='hidden' name='valoresb[]' value='$row2[5]'>" . number_format($row2[5], 2) . "
+										<input type='hidden' name='valoresb[]' value='$row2[5]'>" . number_format((float) ($row2[5] ?? 0), 2) . "
 									</td>
 									<td align='right' >
-										<input type='hidden' name='valores[]' value='$row2[7]'>" . number_format($row2[7], 2) . "
+										<input type='hidden' name='valores[]' value='$row2[7]'>" . number_format((float) ($row2[7] ?? 0), 2) . "
 									</td>
 									<td align='right' >
-										<input type='hidden' name='retenciones[]' value='$row2[6]'>" . number_format($row2[6], 2) . "
+										<input type='hidden' name='retenciones[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0), 2) . "
 									</td>
 									<td >
 										<input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "
@@ -436,13 +436,13 @@ date_default_timezone_set("America/Bogota");
                                             <input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Pago Terceros
                                         </td>
 										<td align='right' >
-											<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format($row3[5], 2) . "
+											<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format((float) ($row3[5] ?? 0), 2) . "
 										</td>
 										<td align='right' >
-											<input type='hidden' name='valores[]' value='$row3[5]'>" . number_format($row3[5], 2) . "
+											<input type='hidden' name='valores[]' value='$row3[5]'>" . number_format((float) ($row3[5] ?? 0), 2) . "
 										</td>
 										<td align='right' >
-											<input type='hidden' name='retenciones[]' value='0'>" . number_format('0', 2) . "
+											<input type='hidden' name='retenciones[]' value='0'>" . number_format((float) '0', 2) . "
 										</td>
 										<td >
 											<input type='hidden' name='conceptos[]' value='PAGO TERCEROS $row3[7]'>" . strtoupper("PAGO TERCEROS" . $row3[7]) . "
@@ -489,13 +489,13 @@ date_default_timezone_set("America/Bogota");
                                             <input type='hidden' name='tipo_comprobante[]' value='Egresos Normales'>Egresos no presupuestales
                                         </td>
 										<td align='right' >
-											<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format($row3[5], 2) . "
+											<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format((float) ($row3[5] ?? 0), 2) . "
 										</td>
 										<td align='right'>
-											<input type='hidden' name='valores[]' value='$row4[5]'>" . number_format($row4[5], 2) . "
+											<input type='hidden' name='valores[]' value='$row4[5]'>" . number_format((float) ($row4[5] ?? 0), 2) . "
 										</td>
 										<td align='right' >
-											<input type='hidden' name='retenciones[]' value='0'>" . number_format('0', 2) . "
+											<input type='hidden' name='retenciones[]' value='0'>" . number_format((float) '0', 2) . "
 										</td>
 										<td >
 											<input type='hidden' name='conceptos[]' value='PAGO VIG ANTERIOR $row4[7]'>" . strtoupper("PAGO VIG ANTERIOR" . $row4[7]) . "

@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$_POST[vigencia]</td>
 								<td>" . mesletras($row[0]) . "</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format($row[2], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 					$aux = $iter;
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='3'>Total:</td>
-								<td style='text-align:right;'>$ " . number_format($totalrec, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalrec ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 							</table>";

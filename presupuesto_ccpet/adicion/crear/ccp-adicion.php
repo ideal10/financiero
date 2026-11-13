@@ -20,14 +20,14 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT * FROM ccpet_catalogo_superavit";
-        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
         return $request;
     }
     function selectClasificadoresProgramados(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT * FROM ccpetprogramarclasificadores WHERE clasificadores = 5";
-        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
         return $request;
     }
     function selectOrden(){
@@ -41,7 +41,7 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetprogramas";
-        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
         return $request;
     }
 
@@ -56,7 +56,7 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetsectores";
-        $request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
         return $request;
     }
 
@@ -97,7 +97,7 @@
 
             $sqlr = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor,clasificador, area  FROM ccpet_adiciones WHERE  id_acuerdo = '".$_GET['idAcuerdo']."'";
             $res = mysqli_query($linkmulti, $sqlr);
-            while($row = mysqli_fetch_row($res)){
+            while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
                 $detallesAgregar = [];
                 array_push($detallesAgregar, $row[0]);
                 array_push($detallesAgregar, $row[1]);
@@ -105,7 +105,7 @@
 
                 $sqlrSec = "SELECT nombre FROM pptoseccion_presupuestal WHERE  id_seccion_presupuestal = '$row[2]'";
                 $resSec = mysqli_query($linkmulti, $sqlrSec);
-                $rowSec = mysqli_fetch_row($resSec);
+                $rowSec = $resSec instanceof \mysqli_result ? mysqli_fetch_row($resSec) : null;
 
                 array_push($detallesAgregar, $rowSec[0]);
                 array_push($detallesAgregar, $row[3]);
@@ -113,7 +113,7 @@
 
                 $sqlrVig = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$row[4]'";
                 $resVig = mysqli_query($linkbd, $sqlrVig);
-                $rowVig = mysqli_fetch_row($resVig);
+                $rowVig = $resVig instanceof \mysqli_result ? mysqli_fetch_row($resVig) : null;
 
                 array_push($detallesAgregar, $rowVig[0]);
 
@@ -121,7 +121,7 @@
 
                 $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$row[5]'";
                 $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
-                $rowProyecto = mysqli_fetch_row($resProyecto);
+                $rowProyecto = $resProyecto instanceof \mysqli_result ? mysqli_fetch_row($resProyecto) : null;
 
                 array_push($detallesAgregar, $rowProyecto[0]);
 
@@ -129,7 +129,7 @@
 
                 $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$row[6]'";
                 $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
-                $rowProgramatico = mysqli_fetch_row($resProgramatico);
+                $rowProgramatico = $resProgramatico instanceof \mysqli_result ? mysqli_fetch_row($resProgramatico) : null;
 
                 array_push($detallesAgregar, $rowProgramatico[0]);
 
@@ -148,7 +148,7 @@
                         ORDER BY t1.id ASC
                     ";
                     $resIng = mysqli_query($linkbd, $sqlrIng);//echo $sqlr;
-                    $rowIng = mysqli_fetch_row($resIng);
+                    $rowIng = $resIng instanceof \mysqli_result ? mysqli_fetch_row($resIng) : null;
 
                     array_push($detallesAgregar, $rowIng[0]);
 
@@ -158,7 +158,7 @@
                                     tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$row[7]%' ORDER BY id ASC";
                     //$sqlrGastos = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$row[7]' ORDER BY id ASC";
                     $resGastos = mysqli_query($linkbd, $sqlrGastos);
-                    $rowGastos = mysqli_fetch_row($resGastos);
+                    $rowGastos = $resGastos instanceof \mysqli_result ? mysqli_fetch_row($resGastos) : null;
                     array_push($detallesAgregar, $rowGastos[0]);
 
                 }
@@ -167,12 +167,12 @@
 
                 $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
                 $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
-                $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
+                $rowMaxFuente = $resMaxFuente instanceof \mysqli_result ? mysqli_fetch_row($resMaxFuente) : null;
                 //echo $_GET['programatico'];
 
                 $sqlFuente = "SELECT ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f WHERE ccp_f.version = '$rowMaxFuente[0]' AND ccp_f.codigo_fuente='$row[8]' AND  LENGTH(ccp_f.codigo_fuente) > 6";
                 $resFuente = mysqli_query($linkbd, $sqlFuente);
-                $rowFuente = mysqli_fetch_row($resFuente);
+                $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
 
                 array_push($detallesAgregar, $rowFuente[0]);
 
@@ -224,7 +224,7 @@
 
         //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCcpet, $row);
         }
 
@@ -253,7 +253,7 @@
 
         //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCcpet, $row);
         }
 
@@ -277,7 +277,7 @@
         ORDER BY codigoP ASC";
 
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCcpet, $row);
         }
         $out['cuentasCcpet'] = $cuentasCcpet;
@@ -288,7 +288,7 @@
         $actosAdm = [];
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$_GET['vig']."' AND tipo<>'I' AND valoradicion > 0";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($actosAdm, $row);
         }
 
@@ -323,7 +323,7 @@
             ORDER BY codigoP ASC
         ";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCcpet, $row);
         }
 
@@ -341,7 +341,7 @@
 
         //$sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasCcpet, $row);
         }
 
@@ -367,7 +367,7 @@
             ORDER BY codigoP ASC
         ";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($resultBusquedaCuenta, $row);
         }
 
@@ -384,7 +384,7 @@
 
         //$sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);//echo $sqlr;
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($resultBusquedaCuenta, $row);
         }
 
@@ -399,13 +399,13 @@
         $fuentes = [];
         $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
         $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
-        $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
+        $rowMaxFuente = $resMaxFuente instanceof \mysqli_result ? mysqli_fetch_row($resMaxFuente) : null;
         //echo $_GET['programatico'];
 
         $sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f WHERE ccp_f.version = '$rowMaxFuente[0]' AND  LENGTH(ccp_f.codigo_fuente) > 6";
         $res = mysqli_query($linkbd, $sql);
 
-        while($row = mysqli_fetch_row($res))
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
         {
             array_push($fuentes, $row);
         }
@@ -425,15 +425,15 @@
         $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
         $res = mysqli_query($linkbd, $sqlr);
 
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
             $resP = mysqli_query($linkbd, $sqlrP);
             $programatico = [];
-            while($rowP = mysqli_fetch_row($resP)){
+            while($rowP = $resP instanceof \mysqli_result ? mysqli_fetch_row($resP) : null){
                 $programatico = [];
                 $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
                 $resNom = mysqli_query($linkbd, $sqlrNom);
-                $rowNom = mysqli_fetch_row($resNom);
+                $rowNom = $resNom instanceof \mysqli_result ? mysqli_fetch_row($resNom) : null;
                 array_push($programatico, $rowP[0]);
                 array_push($programatico, $rowNom[0]);
 

@@ -125,7 +125,7 @@
 			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%'
 			AND codigo_recaudo LIKE '$intConsecutivo%' $dateRange ORDER BY id ASC
 	";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+	$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 	$rowExcel = 4;
 	
 	foreach ($request as $data) {

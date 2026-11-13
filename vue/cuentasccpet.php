@@ -32,7 +32,7 @@ if($action=='show')
 	else {$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' ORDER BY id";}
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = [];
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		array_push($codigos, $row);
 	}
@@ -43,7 +43,7 @@ if($action=='buscaclasificadores')
 	$sql="SELECT DISTINCT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '2.3%' ORDER BY clasificadores"; 
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = [];
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		array_push($codigos, $row);
 	}
@@ -55,7 +55,7 @@ if($action=='searchSector')
 	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND nombre like '%$keyword%' ";
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = [];
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		array_push($codigos, $row);
 	}
@@ -65,7 +65,7 @@ if($action=='buscaclasificador')
 {
 	$sql="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
 	$res=mysqli_query($linkbd,$sql);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$idclasificador = explode(",",$row[0]);
 	$numidecla=count($idclasificador);
 	if($numidecla > 0)
@@ -77,7 +77,7 @@ if($action=='buscaclasificador')
 			{
 				$sql2="SELECT id,nombre FROM ccpetclasificadores WHERE id='$idclasificador[$x]'";
 				$res2=mysqli_query($linkbd,$sql2);
-				$row2=mysqli_fetch_row($res2);
+				$row2=$res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				array_push($codigos, $row2);
 			}
 		}

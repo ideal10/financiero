@@ -155,7 +155,7 @@ $linkbd->set_charset("utf8");
                                 <td class='$iter'>" . $row[3] . "</td>
                                 <td class='$iter'>" . $nomter . "</td>
                                 <td class='$iter'>" . $row[7] . "</td>
-                                <td class='$iter'>$ " . number_format($row[10], 2) . "</td>
+                                <td class='$iter'>$ " . number_format((float) ($row[10] ?? 0), 2) . "</td>
                                 </tr>";
                 $con += 1;
                 $aux = $iter;

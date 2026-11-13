@@ -21,7 +21,7 @@
 			$res=mysqli_query($linkbd,$sqlr);
 			$row = $res ? mysqli_fetch_row($res) : null;
 			$sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '".$_POST['idcomp']."'";
-			$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
+			$rowcc = ($legacyQueryResult = mysqli_query($linkbd,$sqlrcc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$descrip = $rowcc[0];
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
@@ -154,7 +154,7 @@ EOD;
 		$desrubro=$_POST['nrubrosp'][$con];
 		$pdf->Cell(30,4,''.$_POST['rubrosp'][$con],0,0,'L',1);
 		$pdf->Cell(135,4,substr(''.$desrubro,0,80),0,0,'L',1);
-		$pdf->Cell(34,4,''.number_format($_POST['vrubrosp'][$con],2),0,0,'R',1);
+		$pdf->Cell(34,4,''.number_format((float) ($_POST['vrubrosp'][$con] ?? 0),2),0,0,'R',1);
 		$pdf->ln(4);
 		$con=$con+1;
 	}
@@ -163,7 +163,7 @@ EOD;
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(110,5,'','T',0,'R');
 	$pdf->cell(54,5,'Total','T',0,'R');
-	$pdf->cell(35,5,'$ '.number_format(is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null,2),'T',0,'R');
+	$pdf->cell(35,5,'$ '.number_format((float) (is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null),2),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	
 	$pdf->ln(10);

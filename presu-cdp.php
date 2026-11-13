@@ -332,7 +332,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['cadecimal'] = $_SESSION["spdecimal"];
 		$sqlr = "select max(consvigencia) from pptocdp where vigencia=$_POST[vigencia] and tipo_mov='201'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$maximo = $r[0];
 		}
 		if (!$maximo) {
@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 			//$sqlr="select *from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and vigencia=".$_POST[vigencia];
 			$sqlr = "select *from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or   vigenciaf=$vigusu)";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['valor'] = 0;
 			//$_POST[saldo]=$row[6];	
 			$vigenciai = $row[25];
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 			$vsal = generaSaldo($_POST['cuenta'], $vigenciai, $vigusu);
 			//echo '------------->'.$vsal.'<br>';
 			$_POST['saldo'] = round($vsal, 2);
-			$_POST['calculado'] = "$" . number_format(generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
+			$_POST['calculado'] = "$" . number_format((float) generaSaldo($_POST['cuenta'], $vigenciai, $vigusu), 2, ',', '.');
 			$ind = substr($_POST['cuenta'], 0, 1);
 			//$reg=substr($_POST[cuenta],0,1);					  	
 			$criterio = "and (pptocuentas.vigencia=" . $vigusu . " or  pptocuentas.vigenciaf=$vigusu) ";
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if ($row[1] != '' || $row[1] != 0) {
 				$_POST['cfuente'] = $row[0];
 				$_POST['fuente'] = buscafuenteppto($_POST['cuenta'], $vigusu);
@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 
 	$sqlv = "select *from dominios where nombre_dominio='VIGENCIA_PD' and tipo='S'";
 	$resv = mysqli_query($linkbd, $sqlv);
-	$wv = mysqli_fetch_row($resv);
+	$wv = $resv instanceof \mysqli_result ? mysqli_fetch_row($resv) : null;
 	$_POST['vigenciaini'] = $wv[0];
 	$_POST['vigenciafin'] = $wv[1];
 	?>
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 		?>
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
@@ -426,11 +426,11 @@ date_default_timezone_set("America/Bogota");
 						$user = $_SESSION['cedulausu'];
 						$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 						$res = mysqli_query($linkbd, $sql);
-						$num = mysqli_num_rows($res);
+						$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 						if ($num == 1) {
 							$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=3 AND (id='2' OR id='4')";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 									echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 								} else {
@@ -440,7 +440,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PGA' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if ($_POST['tipomovimiento'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 					$resn = mysqli_query($linkbd, $sqln);
 					$n = 0;
 					$j = 0;
-					while ($wres = mysqli_fetch_array($resn)) {
+					while ($wres = $resn instanceof \mysqli_result ? mysqli_fetch_array($resn) : null) {
 						if (strcmp($wres[0], 'INDICADORES') != 0) {
 							if ($wres[1] == 1) $buspad = '';
 							elseif ($_POST['arrpad'][($j - 1)] != "")
@@ -540,7 +540,7 @@ date_default_timezone_set("America/Bogota");
 										<option value=''>Seleccione....</option>";
 							$sqlr = "SELECT * FROM presuplandesarrollo WHERE padre='$buspad' AND vigencia='$_POST[vigenciaini]' AND vigenciaf='$_POST[vigenciafin]' ORDER BY codigo";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if ($row[0] == $_POST['niveles'][$j]) {
 									$_POST['arrpad'][$j] = $row[0];
 									$_POST['codmet'] = $row[0];
@@ -684,7 +684,7 @@ date_default_timezone_set("America/Bogota");
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
                             <td>" . $_POST['dnmetas'][$x] . "</td>
-						<td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+						<td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 					$aux = $co;
@@ -701,7 +701,7 @@ date_default_timezone_set("America/Bogota");
 					<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
                     <tr class='$iter' style='text-align:right;'>
                         <td colspan='4'>Total:</td>
-                        <td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                        <td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                     </tr>
                     <tr class='titulos2'>
 						<td>Son:</td>
@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 					$sqlr = "select count(*) from pptocdp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero]";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$numerorecaudos = $r[0];
 					}
 					if ($numerorecaudos == 0) {

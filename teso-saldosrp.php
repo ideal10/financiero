@@ -161,7 +161,7 @@ $linkbd->set_charset("utf8");
                                     <td class='$iter'>" . $row[2] . "</td>
                                     <td class='$iter'>" . $row[8] . " - " . buscatercero($row[8]) . "</td></td>
                                     <td class='$iter'>" . $row[3] . "</td>
-                                    <td class='$iter'>$ " . number_format($row[7], 2) . "</td>
+                                    <td class='$iter'>$ " . number_format((float) ($row[7] ?? 0), 2) . "</td>
                                     </tr>";
                     $con += 1;
                     $aux = $iter;

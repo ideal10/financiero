@@ -220,12 +220,12 @@ $filtro = "'" . $_GET['clase'] . "'";
 		<?php
 		$sqlr = "SELECT * from  acti_montajes ORDER BY orden DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 
 		$sqlr = "SELECT * FROM acti_montajes WHERE orden=$_GET[clase]";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['codigo'] = $row[0];
 		$_POST['fecha'] = date("d/m/Y", strtotime($row[1]));
 		$_POST['descrip'] = $row[2];
@@ -235,7 +235,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		$_POST['cuenta'] = $row[10];
 
 		$sqlCuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$_POST[cuenta]'";
-		$rowCuenta = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuenta));
+		$rowCuenta = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuenta)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 		$_POST['nombreCuenta'] = $rowCuenta[0];
 		?>
@@ -286,7 +286,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from acti_tipo_cab where estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -303,7 +303,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from acti_disposicionactivos where estado='S' AND id='4'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['dispactivos']) {
@@ -323,7 +323,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "Select * from actiubicacion where estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['ubicacion']) {

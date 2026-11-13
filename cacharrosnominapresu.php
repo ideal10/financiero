@@ -113,7 +113,7 @@ date_default_timezone_set("America/Bogota"); //prueba
 							if ($_POST['varini'] == 'SI') {
 								$sql01 = "SELECT cuentap, id_det FROM tesoegresosnomina_det WHERE cuentap LIKE '%<_>%' ORDER BY id_egreso DESC";
 								$res01 = mysqli_query($linkbd, $sql01);
-								while ($row01 = mysqli_fetch_row($res01)) {
+								while ($row01 = $res01 instanceof \mysqli_result ? mysqli_fetch_row($res01) : null) {
 									$egrenomi = explode("<_>", $row01[0]);
 									$sql02 = "UPDATE tesoegresosnomina_det SET cuentap = '$egrenomi[0]', proyecto = '$egrenomi[1]' WHERE id_det = '$row01[1]'";
 									mysqli_query($linkbd, $sql02);
@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota"); //prueba
 								}
 								$sql01 = "SELECT cuentap, id_det FROM tesoegresosnomina_det WHERE cuentap LIKE '%<_>%' ORDER BY id_egreso DESC";
 								$res01 = mysqli_query($linkbd, $sql01);
-								while ($row01 = mysqli_fetch_row($res01)) {
+								while ($row01 = $res01 instanceof \mysqli_result ? mysqli_fetch_row($res01) : null) {
 									$egrenomi = explode("<_>", $row01[0]);
 									$sql02 = "UPDATE tesoegresosnomina_det SET cuentap = '$egrenomi[0]', proyecto = '$egrenomi[1]' WHERE id_det = '$row01[1]'";
 									mysqli_query($linkbd, $sql02);
@@ -135,18 +135,18 @@ date_default_timezone_set("America/Bogota"); //prueba
 							if ($_POST['varini'] == 'SI') {
 								$sql01 = "SELECT proyecto, cuenta, id FROM humnom_presupuestal ORDER BY id_nom DESC";
 								$res01 = mysqli_query($linkbd, $sql01);
-								while ($row01 = mysqli_fetch_row($res01)) {
+								while ($row01 = $res01 instanceof \mysqli_result ? mysqli_fetch_row($res01) : null) {
 									if ($row01[0] <> '') {
 										$sql02 = "SELECT codigo FROM ccpproyectospresupuesto WHERE id = '$row01[0]'";
 										$res02 = mysqli_query($linkbd, $sql02);
-										$row02 = mysqli_fetch_row($res02);
+										$row02 = $res02 instanceof \mysqli_result ? mysqli_fetch_row($res02) : null;
 
 										$sql03 = "UPDATE humnom_presupuestal SET bpin = '$row02[0]' WHERE id = '$row01[2]'";
 										mysqli_query($linkbd, $sql03);
 
 										$sql02 = "SELECT indicador_producto, id_fuente FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row01[0]' AND rubro = '$row01[1]'";
 										$res02 = mysqli_query($linkbd, $sql02);
-										$row02 = mysqli_fetch_row($res02);
+										$row02 = $res02 instanceof \mysqli_result ? mysqli_fetch_row($res02) : null;
 
 										$sql03 = "UPDATE humnom_presupuestal SET indicador = '$row02[0]' WHERE id = '$row01[2]'";
 										mysqli_query($linkbd, $sql03);
@@ -158,10 +158,10 @@ date_default_timezone_set("America/Bogota"); //prueba
 
 								$sql01 = "SELECT nomina, cdp, rp FROM hum_nom_cdp_rp WHERE vigencia = '2021' ORDER BY id DESC";
 								$res01 = mysqli_query($linkbd, $sql01);
-								while ($row01 = mysqli_fetch_row($res01)) {
+								while ($row01 = $res01 instanceof \mysqli_result ? mysqli_fetch_row($res01) : null) {
 									$sql02 = "SELECT cuenta, fuente, indicador, bpin, proyecto FROM humnom_presupuestal WHERE id_nom = '$row01[0]' ORDER BY id_nom DESC";
 									$res02 = mysqli_query($linkbd, $sql02);
-									while ($row02 = mysqli_fetch_row($res02)) {
+									while ($row02 = $res02 instanceof \mysqli_result ? mysqli_fetch_row($res02) : null) {
 										$sql03 = "UPDATE ccpetcdp_detalle SET indicador_producto = '$row02[2]', bpim = '$row02[3]' WHERE vigencia = '2021' AND consvigencia  = '$row01[1]' AND cuenta = '$row02[0]' AND fuente = '$row02[1]'";
 										mysqli_query($linkbd, $sql03);
 
@@ -184,11 +184,11 @@ date_default_timezone_set("America/Bogota"); //prueba
 								for ($x = $_POST['varini']; $x <= $_POST['varfin']; $x++) {
 									$sql01 = "SELECT cuentap, id_det, fuente FROM tesoegresosnomina_det WHERE id_egreso = '$x'";
 									$res01 = mysqli_query($linkbd, $sql01);
-									while ($row01 = mysqli_fetch_row($res01)) {
+									while ($row01 = $res01 instanceof \mysqli_result ? mysqli_fetch_row($res01) : null) {
 										if ($row01[2] == '') {
 											$sql02 = "SELECT fuente FROM ccpetinicialvalorgastos WHERE cuenta = '$row01[0]' AND vigencia = '2021'";
 											$res02 = mysqli_query($linkbd, $sql02);
-											$row02 = mysqli_fetch_row($res02);
+											$row02 = $res02 instanceof \mysqli_result ? mysqli_fetch_row($res02) : null;
 											$sql03 = "UPDATE tesoegresosnomina_det SET fuente = '$row02[0]' WHERE id_det = '$row01[1]'";
 											mysqli_query($linkbd, $sql03);
 											echo "$x-";

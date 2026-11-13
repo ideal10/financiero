@@ -13,7 +13,7 @@
 				$keyword3 = $_POST['keywordDirecc'];
 				$sql = "SELECT cedulacatastral, ord, tot, documento, nombrepropietario, direccion, avaluo FROM tesopredios WHERE estado = 'S' AND cedulacatastral like '$keyword1%' AND nombrepropietario like '%$keyword2%' AND direccion like '%$keyword3%' ORDER BY cedulacatastral DESC"; 
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$datos = [];
 					array_push($datos, $row[0]);
 					array_push($datos, $row[1]);

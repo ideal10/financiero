@@ -551,7 +551,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$sql = "SELECT codigossol,$columna FROM contrasolicitudpaa WHERE codsolicitud='$solicitud' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$arreglo = explode("-", $row[0]);
 			$arreglores = explode("-", $row[1]);
 			$posicion = array_search($producto, $arreglo);
@@ -565,7 +565,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			for ($i = 0; $i < count($registros); $i++) {
 				$sql = "SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
 				$result = mysqli_query($linkbd, $sql);
-				$num = mysqli_num_rows($result);
+				$num = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 				if ($num == 0) {
 					$retorno = false;
 					break;
@@ -586,7 +586,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$sql = "SELECT codsolicitud,fecha,estado,observaciones,vigencia,descripcion,codigosaprob,codplan,fecha_certi,codigossol FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 			//echo $sql;
 			$res = mysqli_query($linkbd, $sql);
-			$registro = mysqli_fetch_row($res);
+			$registro = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			if (!empty($registro[8])) {
 				$_POST['fecha'] = $registro[8];
 			} else {
@@ -631,7 +631,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$_POST['nadquisicion'] = 'SOLICITUD DE PRODUCTOS A ALMACEN';
 			$sql = "SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solproyec]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$fila = mysqli_fetch_row($res);
+			$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['esliberado'] = $fila[0];
 		}
 
@@ -674,7 +674,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 							<?php
 							$sql = "SELECT csp.codigo,csp.codsolicitud,csp.descripcion,csa.vigencia FROM contrasolicitudpaa AS csp,contrasoladquisiciones AS csa WHERE csp.codsolicitud=csa.codsolicitud AND csp.codsolicitud='$_POST[solproyec]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if ($_POST['solproyec'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[1] - " . substr($row[2], 0, 88) . "...</option>";
 									$_POST['codigo'] = $row[0];
@@ -762,7 +762,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 								if ($_POST['oculgen'] != "2") {
 									$sql = "SELECT codigosaprob,codplan,valoresunit FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									$codigosres = "";
 									$planes = "";
 									if (!empty($fila[0])) {
@@ -772,7 +772,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 									} else {
 										$sql = "SELECT codigossol,codplan,valoresunit FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 										$res = mysqli_query($linkbd, $sql);
-										$fila1 = mysqli_fetch_row($res);
+										$fila1 = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 										$codigosres = $fila1[0];
 										$planes = $fila1[1];
 										$valores = $fila1[2];
@@ -786,7 +786,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 									for ($i = 0; $resultante != null && $i < count($resultante); $i++) {
 										$sql = "SELECT cp.* FROM contraplancompras cp WHERE cp.codplan='" . $resplanes[$i] . "' AND cp.estado='S' ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 										$modalidad = $row[8];
 										$contacto = $row[15];
 										$duracion = explode("/", $row[7]);
@@ -794,10 +794,10 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 
 										$sqlr = "Select descripcion_valor from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND valor_inicial='$modalidad' LIMIT 0,1";
 										$re = mysqli_query($linkbd, $sqlr);
-										$rmod = mysqli_fetch_row($re);
+										$rmod = $re instanceof \mysqli_result ? mysqli_fetch_row($re) : null;
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultante[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
 										$dura = $duracion[0] + ($duracion[1] * 30);
 										echo "<tr class='$co' >";
 										echo "<td><input type='checkbox' name='acepta[$i]' id='acepta[$i]' onChange='comprueba($arreglouns[$i],this)' CHECKED/></td>";
@@ -835,7 +835,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 								if ($_POST['tipo'] == 1) {
 									$sql = "SELECT codigossol FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 								} else {
 									$fila[0] = $_POST['codigos'];
 								}
@@ -844,7 +844,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 									for ($i = 0; $i < count($resultado); $i++) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultado[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
 										echo "<tr class='$co' id='$i'>";
 										echo "<td>$resultado[$i] </td>";
 										echo "<td>$ro[0]</td>";
@@ -911,7 +911,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 				if ($_POST['tipo'] == 1) {
 					$sql = "SELECT codproductos,numproductos,valunitariop FROM contrasoladquisiciones WHERE codsolicitud='$solicitud' ";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$totprod = "";
 					$totval = "";
 					$totnum = "";

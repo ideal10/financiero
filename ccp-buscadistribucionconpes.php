@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from presuconpes where presuconpes.estado='S' " . $crit1 . $crit2 . " order by presuconpes.id_conpes desc";
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			echo "<table class='inicio' align='center' width='80%'>
 					<tr>
@@ -154,7 +154,7 @@ date_default_timezone_set("America/Bogota");
 
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "<tr class='$iter' onDblClick=\"location.href='ccp-editadistribucionconpes.php?is=$row[0]'\">
 					<td>" . strtoupper($row[0]) . "</td>
 					<td>" . strtoupper($row[1]) . "</td>

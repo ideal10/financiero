@@ -89,13 +89,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlTerceros = "SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY id_tercero DESC";
 				$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-				$encontrados = mysqli_num_rows($resTerceros);
+				$encontrados = $resTerceros instanceof \mysqli_result ? mysqli_num_rows($resTerceros) : null;
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowTerceros = mysqli_fetch_row($resTerceros)) {
+				while ($rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null) {
 					if ($rowTerceros[5] == '') {
 						$nombreTercero = $rowTerceros[1] . ' ' . $rowTerceros[2] . ' ' . $rowTerceros[3] . ' ' . $rowTerceros[4];
 					} else {

@@ -291,7 +291,7 @@ titlepag();
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -300,7 +300,7 @@ titlepag();
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$_POST['direccion']  = $row[2];
 			$_POST['direccion_actual'] = $row[2];
@@ -310,7 +310,7 @@ titlepag();
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['catastral']   = $row['cod_catastral'];
 			$_POST['id_barrio']   = $row['id_barrio'];
@@ -337,7 +337,7 @@ titlepag();
 
 			$sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = '$row[id_estrato]' ";
 			$resEstrato = mysqli_query($linkbd, $sqlEstrato);
-			$rowEstrato = mysqli_fetch_row($resEstrato);
+			$rowEstrato = $resEstrato instanceof \mysqli_result ? mysqli_fetch_row($resEstrato) : null;
 
 			$_POST['nombreEstrato'] = $rowEstrato[0];
 
@@ -345,7 +345,7 @@ titlepag();
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$nombreCompleto = $row['nombre1'] . ' ' . $row['nombre2'] . ' ' . $row['apellido1'] . ' ' . $row['apellido2'];
 
@@ -358,35 +358,35 @@ titlepag();
 
 			$sqlr = "SELECT nombre FROM srvbarrios WHERE id = '" . $_POST['id_barrio'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['barrio'] = $row['nombre'];
 
 
 			$sqlr = "SELECT nombre FROM srvveredas WHERE id = '" . $_POST['id_vereda'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['vereda'] = $row['nombre'];
 
 
 			$sqlr = "SELECT nombre FROM srvzonas WHERE id='" . $_POST['id_zona'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['zona'] = $row['nombre'];
 
 
 			$sqlr = "SELECT nombre FROM srvlados WHERE id='" . $_POST['id_lado'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['lado'] = $row['nombre'];
 
 
 			$sqlr = "SELECT nombre FROM srvrutas WHERE id='" . $_POST['id_ruta'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_assoc($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null;
 
 			$_POST['ruta'] = $row['nombre'];
 		}
@@ -495,7 +495,7 @@ titlepag();
 						<?php
 						$sqlr 		= "SELECT depto,mnpio FROM terceros WHERE id_tercero='$_POST[id_tercero]'";
 						$resp 		= mysqli_query($linkbd, $sqlr);
-						$row 		= mysqli_fetch_row($resp);
+						$row 		= $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 						$prefijo 	= $row[0] . $row[1];
 						?>
 						<input type="text" name="codprefijo" id="codprefijo" value="<?php echo $prefijo; ?>" style="width:100%;height:30px;" readonly />
@@ -617,7 +617,7 @@ titlepag();
 
 							$sqlHistorial = "SELECT HC.id_tercero, HC.cod_usuario, HC.direccion, E.descripcion, Z.nombre, L.nombre, R.nombre, HC.fecha_cambio, HC.usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srv_historial_clientes AS HC INNER JOIN terceros AS T ON HC.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON HC.id_estrato = E.id INNER JOIN srvzonas AS Z ON HC.id_zona = Z.id INNER JOIN srvlados AS L ON HC.id_lado = L.id INNER JOIN srvrutas AS R ON HC.id_ruta = R.id WHERE id_cliente = '$_POST[codban]'";
 							$resp = mysqli_query($linkbd, $sqlHistorial);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								if ($row[13] != '') {
 									$nombreUsuario = $row[13];
 								} else {
@@ -672,10 +672,10 @@ titlepag();
 
 							$sqlCambioTercero = "SELECT id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, usuario FROM srvcambio_tercero WHERE id_cliente = '$_POST[codban]'";
 							$res = mysqli_query($linkbd, $sqlCambioTercero);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$sql1 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[0]";
 								$res1 = mysqli_query($linkbd, $sql1);
-								$row1 = mysqli_fetch_row($res1);
+								$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 
 								if ($row1[4] != '') {
 									$nombreUsuarioAnterior = $row1[4];
@@ -685,7 +685,7 @@ titlepag();
 
 								$sql2 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[1]";
 								$res2 = mysqli_query($linkbd, $sql2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 								if ($row2[4] != '') {
 									$nombreUsuarioNuevo = $row2[4];

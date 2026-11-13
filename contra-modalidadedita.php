@@ -236,7 +236,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) ORDER BY valor_inicial DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['maximo'] = $r[0];
 		if ($_POST['oculto'] == "") {
 			if ($_POST['codrec'] != "" || $_GET['idproceso'] != "") {
@@ -249,7 +249,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) ORDER BY valor_inicial DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['codigo'] = $row[0];
 		}
 		$_POST['cambioestado'] = "";
@@ -260,7 +260,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM dominios WHERE valor_inicial=$_POST[codigo] AND nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) ORDER BY valor_inicial";
 			//ECHO $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = strtoupper($row[2]);
 				$_POST['estado'] = $row[4];
@@ -273,7 +273,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		unset($_POST['dadjs']);
 		$sqlr2 = "SELECT * FROM dominios WHERE nombre_dominio='MODALIDAD_SELECCION' AND valor_final IS NOT NULL AND valor_final=" . $_POST['codigo'] . " ORDER BY valor_inicial";
 		$resp2 = mysqli_query($linkbd, $sqlr2);
-		while ($row2 = mysqli_fetch_row($resp2)) {
+		while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 			$_POST['dids'][] = $row2[0];
 			$_POST['dnvars'][] = $row2[2];
 			$_POST['dadjs'][] = $row2[1];
@@ -284,10 +284,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE dominios SET tipo='S' WHERE valor_inicial='$_POST[idestado]' AND valor_final='$_POST[codigo]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE dominios SET tipo='N' WHERE valor_inicial='$_POST[idestado]' AND valor_final='$_POST[codigo]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value='';document.form2.submit();</script>";
 		}
@@ -303,12 +303,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "SELECT * FROM dominios WHERE valor_inicial > $_POST[codigo] AND nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) ORDER BY valor_inicial ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 		$next = $row[0];
 		//PREV
 		$sqlp = "SELECT * FROM dominios WHERE valor_inicial < $_POST[codigo] AND nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL OR valor_final='' ) ORDER BY valor_inicial DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$prev = $row[0];
 		?>
 		<table class="inicio">

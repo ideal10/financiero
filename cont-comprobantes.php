@@ -318,11 +318,11 @@ date_default_timezone_set("America/Bogota");
     if ($_POST['oculto'] == '6') {
         $sqlr = "select fijo,nombre from tipo_comprobante where codigo='$_POST[tipocomprobante]'";
         $res2 = mysqli_query($linkbd, $sqlr);
-        $rt = mysqli_fetch_row($res2);
+        $rt = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
         if ($rt[0] == 'N') {
             $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=$_POST[tipocomprobante] ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $maximo = $r[0];
             }
             if (!$maximo) {
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
             $valorCredito = round($hojaDatos->getCell("F$i")->getValue(), 2); //redondear a dos cifras
 
             $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta' AND tipo = 'Auxiliar'";
-            $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+            $row_cuenta = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuenta)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             if ($row_cuenta["nombre"] == "" || $row_cuenta["nombre"] == null) {
                 $error = "Cuenta contable no encontrada en la posicion $i";
                 $status = false;
@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 
             $sql_tercero = "SELECT COUNT(*) AS total_row
             FROM terceros WHERE cedulanit LIKE '$tercero'";
-            $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+            $row_tercero = ($legacyQueryResult = mysqli_query($linkbd, $sql_tercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($row_tercero["total_row"] == 0 || $row_tercero["total_row"] == null) {
                 $error = "Tercero no encontrado en la posicion $i";
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
             }
 
             $sql_cc = "SELECT COUNT(*) AS total_row FROM centrocosto WHERE id_cc = '$centroCostos'";
-            $row_cc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cc));
+            $row_cc = ($legacyQueryResult = mysqli_query($linkbd, $sql_cc)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($row_cc["total_row"] == 0 || $row_cc["total_row"] == null) {
                 $error = "Centro de costos no encontrado en la posicion $i";
@@ -418,7 +418,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $sqlr = "Select * from tipo_comprobante  where estado='S' AND fijo='N' order by nombre";
                         $resp = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
+                        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                             if ($row[3] == $_POST['tipocomprobante']) {
                                 $_POST['ntipocomp'] = $row[1];
                                 echo "<option value=$row[3] SELECTED>$row[1]</option>";
@@ -714,7 +714,7 @@ date_default_timezone_set("America/Bogota");
             if ($bloq >= 1) {
                 $sqlr = "select count(*) from comprobante_cab where tipo_comp=$_POST[tipocomprobante] and numerotipo=$_POST[ncomp]";
                 $res = mysqli_query($linkbd, $sqlr);
-                $nc = mysqli_fetch_row($resp);
+                $nc = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
                 if ($nc[0] > 0) {
                     $sqlr = "update comprobante_cab set numerotipo=$_POST[ncomp],tipo_comp=$_POST[tipocomprobante],fecha='$fechaf',concepto='$_POST[concepto]',total=0,total_debito=$_POST[cuentadeb2],total_credito=$_POST[cuentadeb2],diferencia=$_POST[diferencia] where tipo_comp='$_POST[tipocomprobante]' and numerotipo='$_POST[ncomp]'";
                 } else {

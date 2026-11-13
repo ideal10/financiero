@@ -60,7 +60,7 @@
 						$linkbd -> set_charset("utf8");
 						$sql="SELECT nombre FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
 						$res=mysqli_query($linkbd,$sql);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						return $row[0];
 					}
 					$oculto=$_POST['oculto'];
@@ -76,7 +76,7 @@
 							$resp = mysqli_query($linkbd,$sqlr);
 						
 						
-							$ntr = mysqli_num_rows($resp);
+							$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 							$con=1;
 							echo "
 							<table class='inicio' align='center' width='99%'>
@@ -94,7 +94,7 @@
 								</tr>";	
 							$iter='zebra1';
 							$iter2='zebra2';
-							while ($row =mysqli_fetch_row($resp)){
+							while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 								echo"
 								<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' style='text-transform:uppercase'>
 									<td>$con</td>

@@ -20,66 +20,66 @@
         $placa = $_POST['placa'];
 
         $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.referencia, DET.modelo, DET.serial, DET.prototipo, DET.area, DET.ubicacion, DET.cc, DET.dispoact, DET.estadoactivo, DET.foto FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.placa = '$placa' AND DET.estado='S'";
-        $rowActivos = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlActivos));
+        $rowActivos = ($legacyQueryResult = mysqli_query($linkbd, $sqlActivos)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $fechaRegistro = date("d/m/Y", strtotime($rowActivos['fechareg']));
         $fechaCompra = date("d/m/Y", strtotime($rowActivos['fechacom']));
         $fechaActivacion = date("d/m/Y", strtotime($rowActivos['fechact']));
 
         $sqlValorActi = "SELECT COALESCE(SUM(valdebito),0) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[placa]'";
-        $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
+        $rowValorActi = ($legacyQueryResult = mysqli_query($linkbd, $sqlValorActi)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $valorActivo = $rowValorActi[0];
 
         $sqlDep = "SELECT COALESCE(SUM(valcredito),0) FROM comprobante_det WHERE tipo_comp = '78' AND numacti = '$rowActivos[placa]'";
-        $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
+        $rowDep = ($legacyQueryResult = mysqli_query($linkbd, $sqlDep)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $valorDepreciado = $rowDep[0];
 
         $valorCorreccion = 0;
 
         $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[clasificacion]' AND niveluno = '0' AND estado = 'S'";
-        $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+        $rowClase = ($legacyQueryResult = mysqli_query($linkbd, $sqlClase)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $clase = $rowActivos['clasificacion'] . " - " . $rowClase[0];
 
         $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[grupo]' AND niveluno='$rowActivos[clasificacion]' AND estado = 'S'";
-        $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+        $rowGrupo = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $grupo = $rowActivos['grupo'] . " - " . $rowGrupo[0];
 
         $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[tipo]' AND niveluno = '$rowActivos[grupo]' AND niveldos = '$rowActivos[clasificacion]' AND estado = 'S'";
-        $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+        $rowTipo = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $tipo = $rowActivos['tipo'] . " - " . $rowTipo[0];
 
         $sqlPrototipo = "SELECT nombre FROM acti_prototipo WHERE estado = 'S' AND id = '$rowActivos[prototipo]'";
-        $rowPrototipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrototipo));
+        $rowPrototipo = ($legacyQueryResult = mysqli_query($linkbd, $sqlPrototipo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $prototipo = $rowActivos['prototipo'] . " - " . $rowPrototipo[0];
 
         $sqlArea = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[area]'";
-        $rowArea = mysqli_fetch_row(mysqli_query($linkbd, $sqlArea));
+        $rowArea = ($legacyQueryResult = mysqli_query($linkbd, $sqlArea)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $area = $rowActivos['area'] . " - " . $rowArea[0];
 
         $sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE estado = 'S' AND id_cc = '$rowActivos[ubicacion]'";
-        $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
+        $rowUbicacion = ($legacyQueryResult = mysqli_query($linkbd, $sqlUbicacion)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $ubicacion = $rowActivos['ubicacion'] . " - " . $rowUbicacion[0];
 
         $sqlCentroCosto = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$rowActivos[cc]'";
-        $rowCentroCosto = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCosto));
+        $rowCentroCosto = ($legacyQueryResult = mysqli_query($linkbd, $sqlCentroCosto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $cc = $rowActivos['cc'] . " - " . $rowCentroCosto[0];
 
         $sqlDisposicion = "SELECT nombre FROM acti_disposicionactivos WHERE estado = 'S' AND id = '$rowActivos[dispoact]'";
-        $rowDisposicion = mysqli_fetch_row(mysqli_query($linkbd, $sqlDisposicion));
+        $rowDisposicion = ($legacyQueryResult = mysqli_query($linkbd, $sqlDisposicion)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $disposicion = $rowActivos['dispoact'] . " - " . $rowDisposicion[0];
 
         $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$placa'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($link,$sqlrTercero));
+        $rowTercero = ($legacyQueryResult = mysqli_query($link,$sqlrTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $responsable = buscatercero($rowTercero[0]);
         $responsable = $rowTercero[0] . " - " . $responsable;

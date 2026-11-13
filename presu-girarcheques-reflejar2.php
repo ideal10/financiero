@@ -313,7 +313,7 @@ session_start();
 					$_POST['base'] = $row[10];
 					$_POST['iva'] = $row[12];
 					$_POST['vigenciadoc'] = $row[3];
-					$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+					$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 					$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
 					$_POST['bop'] = "";
 				} else {
@@ -459,26 +459,26 @@ session_start();
 								<tr>
 									<td class="saludo1">Valor Orden:</td>
 									<td>
-										<input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valororden'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+										<input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valororden'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 									</td>
 									<td class="saludo1">Retenciones:</td>
 									<td>
-										<input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['retenciones'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+										<input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['retenciones'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 									</td>
 									<td class="saludo1">Valor a Pagar:</td>
 									<td>
-										<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valorpagar'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+										<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valorpagar'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 										<input type="hidden" value="<?php $_POST['oculto'] ?>" name="oculto">
 									</td>
 								</tr>
 								<tr>
 									<td class="saludo1">Base:</td>
 									<td>
-										<input type="text" id="base" name="base" value="<?php echo number_format($_POST['base'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+										<input type="text" id="base" name="base" value="<?php echo number_format((float) ($_POST['base'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 									</td>
 									<td class="saludo1">Iva:</td>
 									<td>
-										<input type="text" id="iva" name="iva" value="<?php echo number_format($_POST['iva'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" onChange='' readonly>
+										<input type="text" id="iva" name="iva" value="<?php echo number_format((float) ($_POST['iva'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" onChange='' readonly>
 										<input type="hidden" id="regimen" name="regimen" value="<?php echo $_POST['regimen'] ?>">
 										<input type="hidden" id="cc" name="cc" value="<?php echo $_POST['cc'] ?>">
 									</td>
@@ -587,11 +587,11 @@ session_start();
 					<input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='hidden'>" . $_POST['drecursos'][$x] . "
 				</td>
 				<td align='right'>
-					<input name='dvalores[]' value='" . $row2[4] . "' type='hidden'>" . number_format($row2[4], 2, ',', '.') . "
+					<input name='dvalores[]' value='" . $row2[4] . "' type='hidden'>" . number_format((float) ($row2[4] ?? 0), 2, ',', '.') . "
 				</td>
 			</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $row2[4];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
@@ -603,7 +603,7 @@ session_start();
 			<td>Total</td>
 			<td align='right'>
 				<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
-				<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format($_POST['totalc'], 2, ',', '.') . "
+				<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 			</td>
 		</tr>
 		<tr class='titulos2'>

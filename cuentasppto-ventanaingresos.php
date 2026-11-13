@@ -107,11 +107,11 @@ date_default_timezone_set("America/Bogota");
 					$co2 = 'saludo2';
 					$i = 1;
 
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if (isset($r[0])) {
 							$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $r[0] . "' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 							$cuentaClasificadora;
 

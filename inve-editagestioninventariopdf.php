@@ -15,7 +15,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -113,7 +113,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -140,12 +140,12 @@
 
             $sqlru="SELECT * FROM almginventario WHERE tipomov = '".$_POST['movr']."' AND tiporeg = '".$_POST['entr']."' AND consec = '".$_POST['numero']."'";
             $respo=mysqli_query($linkbd, $sqlru);
-            $rowu=mysqli_fetch_row($respo);
+            $rowu=$respo instanceof \mysqli_result ? mysqli_fetch_row($respo) : null;
             //echo $rowu[6];
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$rowu[6]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -239,7 +239,7 @@
     $res=mysqli_query($linkbd, $sql);
     $cant=0;
     $cont=1;
-    while ($row =mysqli_fetch_row($res)) 
+    while ($row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) 
 	{
         if($vv>=170)
         { 
@@ -271,8 +271,8 @@
         $pdf->MultiCell(66,$alturas,$row[2],0,'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,$alturas,$cant,0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,$alturas,$row[7],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[5]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($row[6]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($row[5] ?? 0)),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($row[6] ?? 0)),0,'R',true,1,'','',true,0,false,true,0,'M',true);
         $total=$total+$row[6];		
         $con=$con+1;
 	    $cont+=1;
@@ -288,14 +288,14 @@
     $pdf->SetFont('helvetica','B',7);
     $pdf->SetX(248);
     $pdf->Cell(20,3,'Total',0,0,'C');
-    $pdf->Cell(20,3,'$ '.number_format($total),0,1,'C');
+    $pdf->Cell(20,3,'$ '.number_format((float) ($total ?? 0)),0,1,'C');
   
 	$pdf->ln(5);
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
-    $rowCargo=mysqli_fetch_row($res);
+    $rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     $pdf->SetX(25);
     $v=$pdf->gety();
     if($_POST['tipomov']==1)

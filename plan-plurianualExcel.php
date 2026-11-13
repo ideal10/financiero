@@ -26,7 +26,7 @@
         public function vigencias() {
             $vigencias = [];
             $sql_pdt = "SELECT PG.vigencia_inicial, PG.vigencia_final FROM plan_pdt AS PDT INNER JOIN para_periodos_gobierno AS PG ON PDT.periodo_gobierno_id = PG.id LIMIT 1";
-            $pdt = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_pdt),MYSQLI_ASSOC);
+            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $i = $pdt[0]["vigencia_inicial"];
             for ($i; $i <= $pdt[0]["vigencia_final"] ; $i++) { 
                 $vigencias[] = $i;
@@ -48,11 +48,11 @@
             INNER JOIN plan_pdt AS PDT
             ON PP.pdt_id = PDT.id
             WHERE PP.estado = 'S'";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($data as $key => $d) {
                 $sectorCod = substr($d["programaCod"], 0, 2);
                 $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$sectorCod'";
-                $sector = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_sector),MYSQLI_ASSOC);
+                $sector = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_sector)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $data[$key]["sectorCod"] = $sectorCod;
                 $data[$key]["sectorName"] = $sector[0]["nombre"];
             }
@@ -72,7 +72,7 @@
             INNER JOIN plan_fuentes_ppi AS PFP
             ON PPD.id_fuente = PFP.id
             ORDER BY PPD.plurianual_id, PPD.id_fuente";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
     }

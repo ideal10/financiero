@@ -65,7 +65,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM plantiporadicacion WHERE nombre = '{$this->arrData['nombre']}'"),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM plantiporadicacion WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "INSERT INTO plantiporadicacion(codigo, nombre, descripcion, dias, tdias, slectura, adjunto, estado, radotar,  clasificacion) VALUES (
 					'{$this->arrData['codigo']}',

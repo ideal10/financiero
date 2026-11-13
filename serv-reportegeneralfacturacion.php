@@ -221,9 +221,9 @@ date_default_timezone_set("America/Bogota");
 								<td>$mesfac</td>
 								<td>$row[3]</td>
 								<td>$rowsv[0]</td>
-								<td style='text-align:right;'>$ " . number_format(($row[5] - $row[6] + $row[7]), 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[9], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[2], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format(((float) ($row[5] - $row[6] + $row[7])), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[9] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>";
 					$aux = $iter;
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='4'>Totales :</td>
-								<td style='text-align:right;'>$ " . number_format($totalfacg, 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($totalfacg ?? 0), 0, ',', '.') . "</td>
 								
 								<td colspan='3'></td>
 							</tr>

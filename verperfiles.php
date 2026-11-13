@@ -104,7 +104,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == "") {
 		$sqlr = "select * from roles where id_rol=$_POST[codigo]";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fila = mysqli_fetch_row($resp);
+		$fila = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		// $fila = oci_fetch_array($resp,OCI_BOTH);
 		$cr = $fila[0];
 		$nombre = $fila[1];
@@ -172,7 +172,7 @@ date_default_timezone_set("America/Bogota");
 				//$resp = oci_parse ($linkbd, $sqlr2);
 				//oci_execute ($resp);
 				$i = 0;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$_SESSION['idexacli'][$i] = $row[0];
 					$_SESSION['valexacli'][$i] = $row[1];
 					$i += 1;
@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 				//$resp = oci_parse ($linkbd, $sqlr);
 				//oci_execute ($resp);
 				$i = 1;
-				while ($row =  mysqli_fetch_row($resp)) {
+				while ($row =  $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					echo "
 							<tr class='$iter'>
 								<td>$i</td>
@@ -236,7 +236,7 @@ $i+=1;
 			$statement = mysqli_query($linkbd, $sqlr);
 			$nr = 0;
 			//while ($row = oci_fetch_array ($statement, OCI_BOTH))
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$nr = $row[0] + 1;
 			}
 			if ($nr == 0) {

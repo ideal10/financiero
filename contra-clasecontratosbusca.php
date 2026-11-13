@@ -183,10 +183,10 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE contraclasecontratos SET estado='S' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE contraclasecontratos SET estado='N' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -238,7 +238,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 			{
 				$sqlr = "SELECT adjunto FROM contraclasecontratos";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$archad[] = $row[0];
 				}
 				if (in_array($_FILES['upload']['name'][$_POST['contador']], $archad)) {
@@ -259,7 +259,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 				}
 				$sqlr = "SELECT * FROM contraclasecontratos $crit1 ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -337,7 +337,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 				$iter = "saludo1a";
 				$iter2 = "saludo2";
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 					if ($row[4] != "") {
 						$bdescargar = "<a href='informacion/plantillas_contratacion/$row[4]' download><img src='imagenes/descargar.png' alt='(Descargar)' title='(Descargar)' ></a>";

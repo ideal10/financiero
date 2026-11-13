@@ -92,7 +92,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					echo "<tr class='$iter' align='center'>
 	                                <td style='width:7%;'>$row[0]</td>
 									<td style='width:7%;' style='text-align:right;'>" . $row[1] . "</td>
-									<td style='width:7%;' style='text-align:right;'>" . number_format($row1[0]) . "</td>
+									<td style='width:7%;' style='text-align:right;'>" . number_format((float) ($row1[0] ?? 0)) . "</td>
 								</tr>";
 					$aux = $iter;
 					$iter = $iter2;

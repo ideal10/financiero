@@ -127,21 +127,21 @@ date_default_timezone_set("America/Bogota");
 			$_POST['idcomp'] = $_GET['idpre'];
 			$sql = "SELECT fecha,mes,vigencia FROM hum_prenomina WHERE codigo='$_GET[idpre]'";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['fecha'] = date('d/m/Y', strtotime($row[0]));
 			$_POST['periodo'] = $row[1];
 			$_POST['vigencia'] = $row[2];
 			$_POST['tiponum'] = $_POST['tiponom'] = $_POST['funcionarios01'] = "";
 			$sqlr = "SELECT 1 FROM hum_prenomina_det WHERE codigo='$_POST[idcomp]' LIMIT 1";
 			$res = mysqli_query($linkbd, $sqlr);
-			if (mysqli_num_rows($res) > 0) {
+			if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) > 0) {
 				$_POST['tiponum'] = '01';
 				$_POST['tiponom'] = "01 - " . nombrevariblespagonomina('01');
 				$_POST['tpcheck'] = '01';
 			}
 			$sql = "SELECT DISTINCT codpag FROM hum_otrospagos WHERE codpre='$_GET[idpre]' ORDER BY codpag";
 			$res = mysqli_query($linkbd, $sql);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				if ($_POST['tiponum'] == '') {
 					$_POST['tiponum'] = (string)$row[0];
 					$_POST['tiponom'] = "$row[0] - " . nombrevariblespagonomina($row[0]);
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 			//carga parametros admfiscales
 			$sqlr = "SELECT transporte,alimentacion,balimentacion,btransporte,anauxalim,anauxtrans FROM admfiscales WHERE vigencia='$_POST[vigencia]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['transp'] = $row[0];
 			$_POST['alim'] = $row[1];
 			$_POST['balim'] = $row[2];
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2b';
 					$sqlf = "SELECT codigofun,documefun,nombrefun,cargofun,ccfun,perliq,salarifun,diast,diasi,diasv,devengado,psal,peps, ppen,parl,ppar,retiro FROM hum_prenomina_det WHERE codigo='$_POST[idcomp]'";
 					$resf = mysqli_query($linkbd, $sqlf);
-					while ($rowf = mysqli_fetch_row($resf)) {
+					while ($rowf = $resf instanceof \mysqli_result ? mysqli_fetch_row($resf) : null) {
 						$nomcargo = cargofuncionarioid($rowf[3]);
 						$nombrecc = nombrecentrocosto($rowf[4]);
 						$nombrefun = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $rowf[2]);
@@ -341,16 +341,16 @@ date_default_timezone_set("America/Bogota");
 						echo "
 										<tr class='$iter' style='text-transform:uppercase'>
 											<td class='icoop2' style='text-align:right;'>$rowf[0]&nbsp;</td>
-											<td class='icoop2' style='text-align:right;'>" . number_format($rowf[1], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>" . number_format((float) ($rowf[1] ?? 0), 0) . "&nbsp;</td>
 											<td class='icoop2'>$nombrefun</td>
 											<td class='icoop2'>$nomcargo</td>
 											<td class='icoop2'>$rowf[4] - $nombrecc</td>
 											<td class='icoop2'>$verper</td>
-											<td class='icoop2' style='text-align:right;'>$ " . number_format($rowf[6], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>$ " . number_format((float) ($rowf[6] ?? 0), 0) . "&nbsp;</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[7]</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[8]</td>
 											<td class='icoop2' style='text-align:right;'>$rowf[9]</td>
-											<td class='icoop2' style='text-align:right;'>$ " . number_format($rowf[10], 0) . "&nbsp;</td>
+											<td class='icoop2' style='text-align:right;'>$ " . number_format((float) ($rowf[10] ?? 0), 0) . "&nbsp;</td>
 											<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal01','$x');\"/></td>
 											<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps01','$x');\"/></td>
 											<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen01','$x');\"/></td>
@@ -413,10 +413,10 @@ date_default_timezone_set("America/Bogota");
 												</tr>";
 						$sqlf = "SELECT codigofun,documefun,nombrefun,ccfun,salarifun,horasdias,valpago,psal,peps,ppen,parl,ppar FROM hum_otrospagos WHERE codpre='$_POST[idcomp]' AND codpag='$vtiponum[$xtipos]' ORDER BY codigofun";
 						$resf = mysqli_query($linkbd, $sqlf);
-						while ($rowf = mysqli_fetch_row($resf)) {
+						while ($rowf = $resf instanceof \mysqli_result ? mysqli_fetch_row($resf) : null) {
 							$sqlcf = "SELECT cargofun FROM hum_prenomina_det WHERE codigo='$_POST[idcomp]' AND codigofun='$rowf[0]'";
 							$rescf = mysqli_query($linkbd, $sqlcf);
-							$rowcf = mysqli_fetch_row($rescf);
+							$rowcf = $rescf instanceof \mysqli_result ? mysqli_fetch_row($rescf) : null;
 							if ($rowcf[0] != '') {
 								$nomcargo = cargofuncionarioid($rowcf[0]);
 							} else {
@@ -455,9 +455,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$rowf[2]</td>
 												<td>$nomcargo</td>
 												<td>$nombrecc</td>
-												<td style='text-align:right;'>$ " . number_format($rowf[4], 0) . "</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($rowf[4] ?? 0), 0) . "</td>
 												<td style='text-align:right;'>$rowf[5]</td>
-												<td style='text-align:right;'>$ " . number_format($rowf[6]) . "</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($rowf[6] ?? 0)) . "</td>
 												<td style='text-align:center;'><img class='icoop' $imgsema/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc/></td>

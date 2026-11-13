@@ -211,7 +211,7 @@ date_default_timezone_set("America/Bogota");
 		if (@$_POST['cambioestado'] != "") {
 			$sqlAsignacion = "SELECT id_estrato = FROM srvclientes WHERE id_estrato = '$_POST[idestado]' ";
 			$resAsignacion = mysqli_query($linkbd, $sqlAsignacion);
-			$rowAsignacion = mysqli_fetch_row($resAsignacion);
+			$rowAsignacion = $resAsignacion instanceof \mysqli_result ? mysqli_fetch_row($resAsignacion) : null;
 
 			if ($rowAsignacion[0] == '') {
 				if (@$_POST['cambioestado'] == "1") {
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$filas = 1;
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				if ($row[4] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr2 = "SELECT nombre FROM srvtipo_uso WHERE id = $row[2]";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 
 				echo "
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo; text-align:center;'>

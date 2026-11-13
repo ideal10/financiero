@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
         $_POST['valor'] = 0;
         $sqlr = "SELECT MAX(codigo) FROM conceptoscontables WHERE modulo=10 AND tipo='AL' ORDER BY codigo DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         $_POST['numero'] = $row[0] + 1;
 
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlr = "select *from centrocosto where estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                             echo "<option value=$row[0] ";
                             $i = $row[0];
                             if ($i == $_POST['cc']) {

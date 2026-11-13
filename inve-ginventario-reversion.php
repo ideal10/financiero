@@ -87,7 +87,7 @@ $tipoentra = $_GET['tipoentra'];
 			}
 			$sqlr = "SELECT codigo, nombre FROM almginventario WHERE tipomov='$tipomov' AND tiporeg='$tipoentra'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT consec, nombre, fecha FROM almginventario WHERE tipomov='$tipomov' AND tiporeg='$tipoentra' $crit1 $crit2 ORDER BY fecha DESC, codigo DESC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -146,7 +146,7 @@ $tipoentra = $_GET['tipoentra'];
 							<td class='titulos2'>Nombre</td>
 							<td class='titulos2' colspan='2' style='width:25%'>Fecha Registro</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "<tr class='$co' onClick=\"ponprefijo('$row[0]', '$row[1]')\" style='text-transform:uppercase'>
 								<td>$row[0]</td>
 								<td>$row[1]</td>

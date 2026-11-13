@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT MAX(id) FROM teso_clasificacion";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $consecutivo = $row[0] + 1;
         
         $out['consecutivo'] = $consecutivo;
@@ -36,7 +36,7 @@
         $consecutivo = 0;
         $sqlr = "SELECT MAX(id) FROM teso_clasificacion";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $consecutivo = $row[0] + 1;
 
         $sqlrI = "INSERT INTO teso_clasificacion (id, nombre, estado, user) VALUES (".$consecutivo.", '".$nombreClasificador."', 'S', '".$user."')";

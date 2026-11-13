@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT T1.id,T1.nombre FROM srvbarrios AS T1 LEFT JOIN srvrutas_barrios AS T2 ON T1.id=T2.id_barrio AND T2.estado ='S' WHERE T2.id_barrio IS null AND T1.estado = 'S' ORDER BY T1.nombre;";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['idbarrio'] == $row[0]) {
 								echo "<option value = '$row[0]' SELECTED>$row[1]</option>";
 								$_POST['nombarrio'] = $row[1];

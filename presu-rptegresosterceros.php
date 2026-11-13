@@ -276,13 +276,13 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<input type='hidden' name='fechas[]' value='$row3[3]'>$row3[3]
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format($row3[5], 2) . "
+		<input type='hidden' name='valoresb[]' value='$row3[5]'>" . number_format((float) ($row3[5] ?? 0), 2) . "
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='valores[]' value='$row3[5]'>" . number_format($row3[5], 2) . "
+		<input type='hidden' name='valores[]' value='$row3[5]'>" . number_format((float) ($row3[5] ?? 0), 2) . "
 	  </td>
 	  <td align='right' >
-		<input type='hidden' name='retenciones[]' value='0'>" . number_format('0', 2) . "
+		<input type='hidden' name='retenciones[]' value='0'>" . number_format((float) '0', 2) . "
 	  </td>
 	  <td >
 		<input type='hidden' name='conceptos[]' value='PAGO TERCEROS $row3[7]'>" . strtoupper("PAGO TERCEROS" . $row3[7]) . "

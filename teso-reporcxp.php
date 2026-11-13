@@ -232,12 +232,12 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$iter2 = 'saludo2';
 						while ($row = mysql_fetch_row($resp)) {
 							$ntr = buscatercero($row[11]);
-							echo "<tr class='$iter'><td ><input type='hidden' name='egresos[]' value='$row[0]'>$row[0]</td><td ><input type='hidden' name='ordenes[]' value='$row[2]'>$row[2]</td><td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td><td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td><td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td><td ><input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format($row[5], 2) . "</td><td ><input type='hidden' name='valores[]' value='$row[7]'>" . number_format($row[7], 2) . "</td><td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>" . strtoupper("EGRESOS " . $row[8]) . "</td><td ><input type='hidden' name='estados[]' value='$row[13]'>" . strtoupper($row[13]) . "</td></tr>";
+							echo "<tr class='$iter'><td ><input type='hidden' name='egresos[]' value='$row[0]'>$row[0]</td><td ><input type='hidden' name='ordenes[]' value='$row[2]'>$row[2]</td><td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td><td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td><td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td><td ><input type='hidden' name='valoresb[]' value='$row[5]'>" . number_format((float) ($row[5] ?? 0), 2) . "</td><td ><input type='hidden' name='valores[]' value='$row[7]'>" . number_format((float) ($row[7] ?? 0), 2) . "</td><td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>" . strtoupper("EGRESOS " . $row[8]) . "</td><td ><input type='hidden' name='estados[]' value='$row[13]'>" . strtoupper($row[13]) . "</td></tr>";
 							$con += 1;
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
-							fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format($row[5], 2, ".", "") . ";" . number_format($row[7], 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+							fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format((float) ($row[5] ?? 0), 2, ".", "") . ";" . number_format((float) ($row[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 						}
 
 						fclose($Descriptor1);

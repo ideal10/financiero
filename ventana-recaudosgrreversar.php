@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 					<td>$row[1]</td>
 					<td>$nomter</td>
 					<td>$row[3]</td>
-					<td style='text-align:left;'>$" . number_format($row[4]) . "</td></tr>";
+					<td style='text-align:left;'>$" . number_format((float) ($row[4] ?? 0)) . "</td></tr>";
 
 				$con += 1;
 				$aux = $iter;

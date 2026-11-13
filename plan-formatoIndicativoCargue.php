@@ -21,7 +21,7 @@
         }
         public function fuentes() {
             $sql = "SELECT id, nombre FROM plan_fuentes_ppi ORDER BY id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $data;
         }
 
@@ -36,7 +36,7 @@
             INNER JOIN terceros AS T ON IP.tercero_id = T.id_tercero
             WHERE IP.pdt_id = $pdtId AND IP.estado = 'S'
             ORDER BY IP.id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($data as $key => $d) {
                 $data[$key]["nombre_funcionario"] = preg_replace("/\s+/", " ", trim($d["nombre_funcionario"]));
             }
@@ -46,7 +46,7 @@
         public function vigencias($pdtId) {
             $vigencias = [];
             $sql_pdt = "SELECT PG.vigencia_inicial, PG.vigencia_final FROM plan_pdt AS PDT INNER JOIN para_periodos_gobierno AS PG ON PDT.periodo_gobierno_id = PG.id WHERE PDT.id = $pdtId";
-            $pdt = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_pdt),MYSQLI_ASSOC);
+            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $i = $pdt[0]["vigencia_inicial"];
             for ($i; $i <= $pdt[0]["vigencia_final"] ; $i++) { 
                 $vigencias[] = $i;

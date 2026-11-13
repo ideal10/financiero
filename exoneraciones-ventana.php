@@ -87,14 +87,14 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$sqlConceptoContable = "SELECT nombre FROM conceptoscontables WHERE codigo = '$row[2]' AND tipo = 'SE' ";
 						$respConceptoContable = mysqli_query($link, $sqlConceptoContable);
-						$rowConceptoContable = mysqli_fetch_row($respConceptoContable);
+						$rowConceptoContable = $respConceptoContable instanceof \mysqli_result ? mysqli_fetch_row($respConceptoContable) : null;
 
 						$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$row[3]' ";
 						$respServicio = mysqli_query($link, $sqlServicio);
-						$rowServicio = mysqli_fetch_row($respServicio);
+						$rowServicio = $respServicio instanceof \mysqli_result ? mysqli_fetch_row($respServicio) : null;
 
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";

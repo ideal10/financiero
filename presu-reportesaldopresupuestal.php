@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					//echo $sqlv;
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -232,14 +232,14 @@ date_default_timezone_set("America/Bogota");
 						$vigenciarg = $fecha1[3] . ' - ' . $fecha2[3];
 						$sqlv2 = "SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
 						$resv2 = mysqli_query($linkbd, $sqlv2);
-						if (mysqli_num_rows($resv2) != 0) {
+						if (($resv2 instanceof \mysqli_result ? mysqli_num_rows($resv2) : null) != 0) {
 							$correcto = 1;
 							if ($numvig > 0) {
 								$todos = 1;
 							} else {
 								$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 								$resv = mysqli_query($linkbd, $sqlv);
-								if (mysqli_num_rows($resv) != 0) {
+								if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 									$todos = 1;
 								} else {
 									$todos = 0;
@@ -290,7 +290,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sq = "select vigencia from pptocuentas where regalias='S'";
 				$r = mysqli_query($linkbd, $sq);
-				$row = mysqli_fetch_array($r);
+				$row = $r instanceof \mysqli_result ? mysqli_fetch_array($r) : null;
 				$vigusu1 = $row[0];
 				$cond1 = "and regalias='S' and vigencia='$vigusu1'";
 			}
@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['vereg'] == '2') {
 					$sq = "select vigencia,vigenciaf from pptocuentas where regalias='S' and (vigencia=$vigusu or vigenciaf=$vigusu)";
 					$r = mysqli_query($linkbd, $sq);
-					$row = mysqli_fetch_array($r);
+					$row = $r instanceof \mysqli_result ? mysqli_fetch_array($r) : null;
 					$vigreg = $row[0];
 					$vigregf = $row[1];
 					$cond1 = "and regalias='S' and vigencia='$vigusu1'";
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 				// echo $sqlr;
 				$vigusu = "and p1.vigencia=" . $_POST['vigencia'] . "";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$var1[] = $row[0];
 					$var2[] = $row[1];
 					$tipo[] = $row[2];
@@ -420,7 +420,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr1 = "SELECT p1.cuenta,sum(p1.valdebito),sum(p1.valcredito), p1.tipo_comp FROM pptocomprobante_det p1, pptocomprobante_cab p2 WHERE p1.tipo_comp=1 and p1.cuenta like '2%' and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4) and p1.fecha>='$f1' and p1.fecha<='$f2'	$vigusu	GROUP BY tipo_comp,cuenta ORDER BY CUENTA ASC";
 				//echo $sqlr1;
 				$res1 = mysqli_query($linkbd, $sqlr1);
-				while ($row1 = mysqli_fetch_row($res1)) {
+				while ($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 					$c1[] = $row1[0];
 					$var3[] = $row1[1];
 					$var4[] = $row1[2];
@@ -431,7 +431,7 @@ date_default_timezone_set("America/Bogota");
 				$totalad = 0;
 				$sqlr2 = "SELECT p1.cuenta,sum(p1.valdebito),sum(p1.valcredito), p1.tipo_comp FROM pptocomprobante_det p1, pptocomprobante_cab p2 WHERE p1.tipo_comp=2 and p1.cuenta like '2%' and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado=1 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu GROUP BY tipo_comp,cuenta ORDER BY CUENTA ASC";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				while ($row2 = mysqli_fetch_row($res2)) {
+				while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 					$c2[] = $row2[0];
 					$var5[] = $row2[1];
 					$totalad += $row2[1];
@@ -440,7 +440,7 @@ date_default_timezone_set("America/Bogota");
 				$totalred = 0;
 				$sqlr3 = "SELECT p1.cuenta,sum(p1.valdebito),sum(p1.valcredito), p1.tipo_comp FROM pptocomprobante_det p1, pptocomprobante_cab p2 WHERE p1.tipo_comp=3 and p1.cuenta like '2%' and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado=1 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu GROUP BY tipo_comp,cuenta ORDER BY CUENTA ASC";
 				$res3 = mysqli_query($linkbd, $sqlr3);
-				while ($row3 = mysqli_fetch_row($res3)) {
+				while ($row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
 					$c3[] = $row3[0];
 					$var6[] = $row3[2];
 					$totalred += $row3[2];
@@ -450,7 +450,7 @@ date_default_timezone_set("America/Bogota");
 				$totalcontra = 0;
 				$sqlr8 = "SELECT p1.cuenta,sum(p1.valdebito),sum(p1.valcredito), p1.tipo_comp FROM pptocomprobante_det p1, pptocomprobante_cab p2 WHERE p1.tipo_comp=5 and p1.cuenta like '2%' and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado=1 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu GROUP BY tipo_comp,cuenta ORDER BY CUENTA ASC";
 				$res8 = mysqli_query($linkbd, $sqlr8);
-				while ($row8 = mysqli_fetch_row($res8)) {
+				while ($row8 = $res8 instanceof \mysqli_result ? mysqli_fetch_row($res8) : null) {
 					$c8[] = $row8[0];
 					$var15[] = $row8[1];
 					$var16[] = $row8[2];
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 					if ($var1[$x] == $c1[$cont1]) {
 						$sqlrr = "select sum(valdebito) from pptocomprobante_det p1 where tipo_comp=1 and cuenta=$var1[$x] and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 $vigusu";
 						$resr = mysqli_query($linkbd, $sqlrr);
-						$rr = mysqli_fetch_row($resr);
+						$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 						$s1 = $var3[$cont1];
 						$s2 = $var4[$cont1] - $rr[0];
 						$_POST['pid'][] = $var3[$cont1];
@@ -497,11 +497,11 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlrr = "select sum(valdebito) from pptocomprobante_det p1 where tipo_comp=1 and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 $vigusu";
 						$resr = mysqli_query($linkbd, $sqlrr);
-						$rr = mysqli_fetch_row($resr);
+						$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=1 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4) $vigusu";
 						//echo $sqlr."</br>";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						if ($row[0] == 0) {
 							$row[0] = 0;
 						}
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=2 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4)";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						if ($row[0] == 0) {
 							$row[0] = 0;
 						}
@@ -534,7 +534,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=3 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4) $vigusu";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						if ($row[1] == 0) {
 							$row[1] = 0;
 						}
@@ -549,7 +549,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=5 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado=1 $vigusu";
 						//echo $sqlr."</br>";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						if ($row[0] == 0) {
 							$row[0] = 0;
 						}
@@ -560,23 +560,23 @@ date_default_timezone_set("America/Bogota");
 					$pptocre = $_POST['pic'][$x];
 					$pptodif = $pptodef - $pptocre;
 					$_POST['ppto'][] = $pptodef;
-					echo "<td>" . number_format($pptodef, 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($pptodef ?? 0), 2, ",", ".") . "</td>";
 					if ($pptodif < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($pptodif, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($pptodif ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($pptodif, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($pptodif ?? 0), 2, ",", ".") . "</td>";
 					}
 					//-------------------------------------------------------------------------------------------
 
 					//CDP
 					$sqlrr = "select sum(valdebito),sum(valcredito) from pptocomprobante_det p1 where tipo_comp=6 and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					$resr = mysqli_query($linkbd, $sqlrr);
-					$rr = mysqli_fetch_row($resr);
+					$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 					// echo $sqlrr;
 					$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=6 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado!=0 and p2.estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					// echo $sqlr."</br>";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					if ($row[0] == 0) {
 						$row[0] = 0;
 					}
@@ -593,18 +593,18 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cdpc'][] = ($row[1] - $rr[0]);
 					$difcdp = $_POST['cdpd'][$x] - $_POST['cdpc'][$x];
 					if ($difcdp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difcdp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difcdp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difcdp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difcdp ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					//RP
 					$sqlrr = "select sum(valdebito),sum(valcredito) from pptocomprobante_det p1 where tipo_comp=7 and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 $vigusu";
 					$resr = mysqli_query($linkbd, $sqlrr);
-					$rr = mysqli_fetch_row($resr);
+					$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 					$sqlr = "select DISTINCT sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and p1.tipo_comp=7 and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and p1.estado!=0 and p2.estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2'  $vigusu";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					if ($row[0] == 0) {
 						$row[0] = 0;
 					}
@@ -622,17 +622,17 @@ date_default_timezone_set("America/Bogota");
 					$_POST['rpc'][] = $row[1] - $rr[0];
 					$difrp = $_POST['rpd'][$x] - $_POST['rpc'][$x];
 					if ($difrp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difrp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difrp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difrp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difrp ?? 0), 2, ",", ".") . "</td>";
 					}
 					//CxP
 					$sqlrr = "select sum(valdebito),sum(valcredito) from pptocomprobante_det p1 where (tipo_comp=8 or tipo_comp=9) and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					$resr = mysqli_query($linkbd, $sqlrr);
-					$rr = mysqli_fetch_row($resr);
+					$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 					$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and (p1.tipo_comp=8 or p1.tipo_comp=9) and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4) and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					if ($row[0] == 0) {
 						$row[0] = 0;
 					}
@@ -649,18 +649,18 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cxpc'][] = ($row[1] - $rr[1]);
 					$difcxp = $_POST['cxpd'][$x] - $_POST['cxpc'][$x];
 					if ($difcxp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difcxp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difcxp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difcxp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difcxp ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					//Egreso
 					$sqlrr = "select sum(valdebito),sum(valcredito) from pptocomprobante_det p1 where (tipo_comp=10 or tipo_comp=11) and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					$resr = mysqli_query($linkbd, $sqlrr);
-					$rr = mysqli_fetch_row($resr);
+					$rr = $resr instanceof \mysqli_result ? mysqli_fetch_row($resr) : null;
 					$sqlr = "select sum(p1.valdebito),sum(p1.valcredito) from pptocomprobante_det p1, pptocomprobante_cab p2 where p1.cuenta like '" . $var1[$x] . "%' and (p1.tipo_comp=11 or p1.tipo_comp=10) and p1.numerotipo=p2.numerotipo and p1.tipo_comp=p2.tipo_comp and p2.fecha>='$f1' and p2.fecha<='$f2' and p1.tipomovimiento='201' and (p1.estado=1 or p1.estado=4) and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					if ($row[0] == 0) {
 						$row[0] = 0;
 					}
@@ -678,18 +678,18 @@ date_default_timezone_set("America/Bogota");
 					$difeg = $_POST['egd'][$x] - $_POST['egc'][$x];
 
 					if ($difeg < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difeg, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difeg ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difeg, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difeg ?? 0), 2, ",", ".") . "</td>";
 					}
 					//-------------------------------------------------------------------------------------------------
 					$sal = $difcdp + $difrp + $difcxp + $difeg + $pptodif;
 					if ($sal != $pptodef or $sal < 0) {
 						echo "
-				<td style='color:#FF0000'>" . number_format($sal, 2, ",", ".") . "</td>";
+				<td style='color:#FF0000'>" . number_format((float) ($sal ?? 0), 2, ",", ".") . "</td>";
 					} else {
 						echo "
-				<td>" . number_format($sal, 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($sal ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					echo "</tr>";

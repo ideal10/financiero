@@ -523,19 +523,19 @@ ini_set('max_execution_time', 5000);
 							echo "
 									<tr class='$varcol' $clihis $titvig>
 										<td>$codcatastral</td>
-										<td>$ " . number_format($avaluo, 2) . "</td>
+										<td>$ " . number_format((float) ($avaluo ?? 0), 2) . "</td>
 										<td>" . $rowcon[7] . "</td>
 										<td>$idtercero</td>
 										<td>$ntercero</td>
-										<td style='text-align:right;'>$ " . number_format($sumapredial, 2) . "</td>  
-										<td style='text-align:right;'>$ " . number_format($sumapredialint, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumapredial ?? 0), 2) . "</td>  
+										<td style='text-align:right;'>$ " . number_format((float) ($sumapredialint ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$ " . number_format(0, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumabomb, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumabombint, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumaamb, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumaambint, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumadesc, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($valtotal, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumabomb ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumabombint ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumaamb ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumaambint ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumadesc ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($valtotal ?? 0), 2) . "</td>
 									</tr>
 									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='" . $codcatastral . "'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='" . $avaluo . "'>
@@ -582,19 +582,19 @@ ini_set('max_execution_time', 5000);
 							echo "
 									<tr class='$varcol' $clihis $titvig>
 										<td>$codcatastral</td>
-										<td>$ " . number_format($avaluo, 2) . "</td>
+										<td>$ " . number_format((float) ($avaluo ?? 0), 2) . "</td>
 										<td>" . $rowcon[7] . "</td>
 										<td>$idtercero</td>
 										<td>$ntercero</td>
-										<td style='text-align:right;'>$ " . number_format($sumapredial, 2) . "</td>  
-										<td style='text-align:right;'>$ " . number_format($sumapredialint, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumapredial ?? 0), 2) . "</td>  
+										<td style='text-align:right;'>$ " . number_format((float) ($sumapredialint ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$ " . number_format(0, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumabomb, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumabombint, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumaamb, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumaambint, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($sumadesc, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($valtotal, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumabomb ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumabombint ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumaamb ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumaambint ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($sumadesc ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($valtotal ?? 0), 2) . "</td>
 									</tr>
 									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='" . $codcatastral . "'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='" . $avaluo . "'>
@@ -683,7 +683,7 @@ ini_set('max_execution_time', 5000);
 							$_POST['ntercero'] = $row[6];
 							$_POST['tercero'] = $row[5];
 							$_POST['direccion'] = $row[7];
-							$_POST['avaluo2'] = number_format($row[11], 2);
+							$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 							$_POST['vavaluo'] = $row[11];
 							$_POST['tipop'] = $row[14];
 							if ($_POST['tipop'] == 'urbano') {
@@ -702,7 +702,7 @@ ini_set('max_execution_time', 5000);
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								$_POST['tasa'] = $row2[5];
 								$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-								$_POST['predial'] = number_format($_POST['predial'], 2);
+								$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 							}
 						}
 					}
@@ -1408,20 +1408,20 @@ ini_set('max_execution_time', 5000);
 							echo "
 									<tr class='$varcol'  $clihis $titvig>
 										<td>$r[1]</td>
-										<td>$ " . number_format($r[2], 2) . "</td>
+										<td>$ " . number_format((float) ($r[2] ?? 0), 2) . "</td>
 										<td>$r[0]</td>
 										<td>$_POST[tercero]</td>
 										<td>$_POST[ntercero]</td>
-										<td style='text-align:right;'>$ " . number_format($predial, 2) . "</td>  
-										<td style='text-align:right;'>$ " . number_format($ipredial, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($descipred, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format(($valoringreso[0] + 0), 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format(($intereses[0] + 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($predial ?? 0), 2) . "</td>  
+										<td style='text-align:right;'>$ " . number_format((float) ($ipredial ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($descipred ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[0] + 0)), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format(((float) ($intereses[0] + 0)), 2) . "</td>
 
-										<td style='text-align:right;'>$ " . number_format(($valoringreso[1] + 0), 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format(($intereses[1] + 0), 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($tdescuentos, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($totalpagar, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[1] + 0)), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format(((float) ($intereses[1] + 0)), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($tdescuentos ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($totalpagar ?? 0), 2) . "</td>
 									</tr>
 									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='" . $r[1] . "'>
 									<input type='hidden' name='avaluo[]' id='avaluo[]' value='" . $r[2] . "'>
@@ -1452,7 +1452,7 @@ ini_set('max_execution_time', 5000);
 		<table class="inicio">
 			<tr>
 				<td class="saludo1">Total Liquidaci&oacute;n:</td>
-				<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly>
+				<td><input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida2'] ?? 0), 2) ?>" size="12" readonly>
 					<input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly>
 				</td>
 				<td class="saludo1">Total Predial:</td>

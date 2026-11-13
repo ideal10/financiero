@@ -179,12 +179,12 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				echo "<tr class='$iter' style='$stilo; $stado;' >
 	                                <td id='1' style='width:5%;'>$row[0]</td>
 	                                <td id='2' style='width:33%;'>$row[1]</td>
-									<td id='3' style='text-align:right;width:3%;'>$" . number_format($row[2], 2, ',', '.') . "</td>
-									<td id='6' style='text-align:right;width:5%;'>$" . number_format($row[6], 2, ',', '.') . "</td>
-									<td id='5' style='text-align:right;width:3%;'>$" . number_format($totalteso, 2, ',', '.') . "</td>
-									<td id='7' style='text-align:right;width:5%;'>$" . number_format($row[5], 2, ',', '.') . "</td>
-									<td id='8' style='text-align:right;width:5%;'>$" . number_format($ro[0], 2, ',', '.') . "</td>
-									<td id='9' style='text-align:right;width:5%;'>$" . number_format($totalpresu, 2, ',', '.') . "</td>
+									<td id='3' style='text-align:right;width:3%;'>$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>
+									<td id='6' style='text-align:right;width:5%;'>$" . number_format((float) ($row[6] ?? 0), 2, ',', '.') . "</td>
+									<td id='5' style='text-align:right;width:3%;'>$" . number_format((float) ($totalteso ?? 0), 2, ',', '.') . "</td>
+									<td id='7' style='text-align:right;width:5%;'>$" . number_format((float) ($row[5] ?? 0), 2, ',', '.') . "</td>
+									<td id='8' style='text-align:right;width:5%;'>$" . number_format((float) ($ro[0] ?? 0), 2, ',', '.') . "</td>
+									<td id='9' style='text-align:right;width:5%;'>$" . number_format((float) ($totalpresu ?? 0), 2, ',', '.') . "</td>
 									<td id='9' style='text-align:right;width:5%;'>$" . number_format($totalteso - $totalpresu, 2, ',', '.') . "</td>
 								
 								</tr>";

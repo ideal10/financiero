@@ -163,12 +163,12 @@ $altura = $_GET['altura'];
 		<?php
 		$sql = "select * from categoria_compro";
 		$result = mysqli_query($linkbd, $sql);
-		$max = mysqli_num_rows($result);
+		$max = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 		$_POST['maximo'] = $max;
 		if (!$_POST['oculto'] || $_POST['oculto'] == "3") {
 			$sqlr = "Select *from categoria_compro where id=$_GET[idtipocom]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['idcomp'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];
