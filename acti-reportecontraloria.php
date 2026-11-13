@@ -111,7 +111,7 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 		$vact = $vigusu;
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -144,11 +144,11 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 				$con = 1;
 				$co = "zebra1";
 				$co2 = 'zebra2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$rest = substr($row[1], 0, -4);
 
 					$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
-					$rowDebito = mysqli_fetch_row(mysqli_query($linkbd, $sqlDebito));
+					$rowDebito = ($legacyQueryResult = mysqli_query($linkbd, $sqlDebito)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td class='centrartext'>$con</td>
 							<td class='centrartext'>" . $row[8] . "</td>

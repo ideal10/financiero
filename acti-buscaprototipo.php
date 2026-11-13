@@ -143,10 +143,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE acti_prototipo SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE acti_prototipo SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 				$crit1 = "where concat_ws(' ', id, nombre) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT * from acti_prototipo " . $crit1 . " order by id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * from acti_prototipo " . $crit1 . " order by id " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[2] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

@@ -168,19 +168,19 @@
 			$cuentas[$row[$con-1]['clasificacion']][2]=$row[$con-1]['cc'];
 			$sqlr = "Select id_cc,nombre from actiubicacion where id_cc='".$row[$con-1]['ubicacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$ubi = mysqli_fetch_row($resp);
+			$ubi = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			
 			$sqlr = "Select nombre from actipo where tipo='1' and codigo='".$row[$con-1]['clasificacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$cla = mysqli_fetch_row($resp);
+			$cla = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$sqlr = "Select nombre from actipo where tipo='2' and niveluno='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['grupo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$gru = mysqli_fetch_row($resp);
+			$gru = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		 
 			$sqlr = "Select nombre from actipo where tipo='3' and niveluno='".$row[$con-1]['grupo']."' and niveldos='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['tipo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$tip = mysqli_fetch_row($resp);
+			$tip = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		 
 			$agesdep=$row[$con-1]['nummesesdep'];
 			$fechacorte='2013-09-30';

@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 	if (!$_POST['oculto']) {
 		$sqlr = "SELECT MAX(id_dep),MIN(id_dep) FROM actidepactivo_cab";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['valmax'] = $row[0];
 		$_POST['valmin'] = $row[1];
 		if ($_GET['iddepre'] != "") {
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT mes,vigencia,fecha,tipo_mov FROM actidepactivo_cab WHERE id_dep='$_POST[codigo]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['fecha'] = date('d-m-Y', strtotime($row[2]));
 		$_POST['periodo'] = $row[0];
 		$_POST['vigencia'] = $row[1];
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							}
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$sqlr = "SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			echo "
 					<table class='inicio' id='tabact'>
 						<tr><td class='titulos' colspan='11'>Listado de Activos - Depreciar</td></tr>
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'zebra2';
 			$cont = 1;
 			$sumatotdep = $sumvalxdep = $sumvalordep = $sumvaloract = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 						<tr class='$iter'>
 							<td>$cont</td>

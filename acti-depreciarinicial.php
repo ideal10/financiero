@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "SELECT MAX(codigo) FROM acti_deprecia_inicial";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['codigo'] = $row[0] + 1;
 		$_POST['valor'] = 0;
 		$vs = " style=visibility:visible";
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
 					//$cuentas[]=array();
 					$x = 0;
 					$result = 0;
-					while ($row = mysqli_fetch_assoc($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 						$nivel1 = '';
 						$nivel2 = '';
 						$codplaca = '';
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 						if ($row["bloque"] == '1') {
 							$sqlr1 = "SELECT * FROM actipo WHERE codigo='$nivel2' AND niveluno='$nivel1' AND niveldos='$codplaca'";
 							$res1 = mysqli_query($linkbd, $sqlr1);
-							$row1 = mysqli_fetch_assoc($res1);
+							$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_assoc($res1) : null;
 							$mesesdeptot = $row1["deprecia"];
 						} else {
 							$mesesdeptot = $row["nummesesdep"];
@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
 						//arreglo
 						$sqlrConsultar = "SELECT numerotipo FROM comprobante_det WHERE numacti='" . $row['placa'] . "' AND tipo_comp='22'";
 						$resConsultar = mysqli_query($linkbd, $sqlrConsultar);
-						$rowConsultar = mysqli_fetch_assoc($resConsultar);
+						$rowConsultar = $resConsultar instanceof \mysqli_result ? mysqli_fetch_assoc($resConsultar) : null;
 						if ($rowConsultar['numerotipo'] != '') {
 							$result += 1;
 						} else {
@@ -397,7 +397,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$srl = "SELECT nit FROM configbasica";
 				$rs = mysqli_query($linkbd, $srl);
-				$ro = mysqli_fetch_row($rs);
+				$ro = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 				$tercero = substr($ro[0], 0, 9);
 				/*$srl="SELECT max(numerotipo) FROM comprobante_cab WHERE tipo_comp='100'";
 				$rs=mysql_query($srl,$linkbd);
@@ -413,7 +413,7 @@ date_default_timezone_set("America/Bogota");
 					$consec = $_POST['codigo'];
 					$sqlValidacion = "SELECT fecha FROM acti_deprecia_inicial WHERE codigo = $consec-1";
 					$resValidacion = mysqli_query($linkbd, $sqlValidacion);
-					$rowValidacion = mysqli_fetch_row($resValidacion);
+					$rowValidacion = $resValidacion instanceof \mysqli_result ? mysqli_fetch_row($resValidacion) : null;
 
 					if ($rowValidacion[0] == '') {
 						$rowValidacion[0] = $fechaG;
@@ -432,7 +432,7 @@ date_default_timezone_set("America/Bogota");
 							$tipo = substr($_POST['dplaca'][$x], 0, 6);
 							$sqlr = "SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_assoc($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
 							if ($row["cuenta_debito"] != '') {
 								$sqlr3 = "INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('" . $_POST['codigo'] . "', '" . $_POST['dplaca'][$x] . "','" . $_POST['dnombre'][$x] . "', '" . cambiar_fecha($_POST['dfecact'][$x]) . "', '" . $_POST['dvalact'][$x] . "','" . $_POST['dmesesdept'][$x] . "', '" . $_POST['dvalordepm'][$x] . "', '" . $_POST['dmesesdic'][$x] . "', " . $_POST['dvalordic'][$x] . "," . $_POST['dsaldo'][$x] . ",'S')";
 								mysqli_query($linkbd, $sqlr3);

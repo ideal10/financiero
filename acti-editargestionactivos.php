@@ -992,8 +992,8 @@ $filtro = "'" . $_GET['clase'] . "'";
 								if (! $respl) {
 									throw new RuntimeException('No se pudo calcular la placa del nuevo activo.');
 								}
-								$rpn = mysqli_num_rows($respl);
-								$rpl = mysqli_fetch_row($respl);
+								$rpn = $respl instanceof \mysqli_result ? mysqli_num_rows($respl) : null;
+								$rpl = $respl instanceof \mysqli_result ? mysqli_fetch_row($respl) : null;
 								$nconsec = $rpl[0] + 1;
 								$contadorcons = $nconsec;
 								$precon = $auxil . substr("000" . $contadorcons, -4);

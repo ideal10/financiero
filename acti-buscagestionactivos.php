@@ -157,7 +157,7 @@ ini_set('max_execution_time', 3600);
 			$crit2 = " ";
 			$sqlr = "SELECT T1.codigo FROM acticrearact_det T1 INNER JOIN acticrearact T2 ON T1.codigo = T2.codigo AND T2.tipo_mov='101'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -227,7 +227,7 @@ ini_set('max_execution_time', 3600);
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo2 = "";
 				if ($_GET['idcta'] == $row[0]) {
 					$estilo2 = "background-color: yellow;";
@@ -237,20 +237,20 @@ ini_set('max_execution_time', 3600);
 				$fecha01 = date('d-m-Y', strtotime($row[1]));
 				$sqlb = "Select nombre from acti_tipomov where estado='S' and codigo='$row[2]' and tipom=1 ";
 				$resb = mysqli_query($linkbd, $sqlb);
-				$worg = mysqli_fetch_row($resb);
+				$worg = $resb instanceof \mysqli_result ? mysqli_fetch_row($resb) : null;
 				$origen = "$row[2] $worg[0]";
 				$clase = substr($row[4], 0, 1);
 				$nivel1 = substr($row[4], 1, 2);
 				$nivel2 = substr($row[4], 3, 3);
 				$sqlclase = "SELECT nombre FROM actipo where codigo='$clase' ";
 				$resclase = mysqli_query($linkbd, $sqlclase);
-				$rwclase = mysqli_fetch_row($resclase);
+				$rwclase = $resclase instanceof \mysqli_result ? mysqli_fetch_row($resclase) : null;
 				$sqlgrupo = "SELECT nombre FROM actipo where codigo='$nivel1' and niveluno='$clase' ";
 				$resgrupo = mysqli_query($linkbd, $sqlgrupo);
-				$rwgrupo = mysqli_fetch_row($resgrupo);
+				$rwgrupo = $resgrupo instanceof \mysqli_result ? mysqli_fetch_row($resgrupo) : null;
 				$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
 				$restipo = mysqli_query($linkbd, $sqltipo);
-				$rwtipo = mysqli_fetch_row($restipo);
+				$rwtipo = $restipo instanceof \mysqli_result ? mysqli_fetch_row($restipo) : null;
 				$valor = number_format($row[6], 2, ',', '.');
 				echo "
 					<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
