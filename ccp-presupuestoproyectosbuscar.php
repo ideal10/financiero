@@ -128,7 +128,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT id FROM ccpproyectospresupuesto $crit1 ORDER BY id DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {
 						$estilo = 'background-color:yellow';
@@ -219,13 +219,13 @@ date_default_timezone_set("America/Bogota");
 				$filtro = "'" . $_POST['nombre'] . "'";
 				$sql2 = "SELECT SUM(valorcsf), SUM(valorssf) FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='$row[0]'";
 				$res2 = mysqli_query($linkbd, $sql2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				echo "<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[3]</td>
 								<td>$row[0]</td>
 								<td>$row[1] - $row[2]</td>
-								<td style='text-align:right;'>$" . number_format($row2[0], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($row2[1], 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($row2[0] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($row2[1] ?? 0), 0) . "</td>
 								<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>

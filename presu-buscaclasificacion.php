@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 			//sacar el consecutivo 
 			$sqlr = "select *from pptosidefclas where pptosidefclas.nivel<>''" . $crit1 . " order by pptosidefclas.codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM pptosidefclas where pptosidefclas.nivel<>''" . $crit1 . " ORDER BY pptosidefclas.codigo " . $cond2;
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[3] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

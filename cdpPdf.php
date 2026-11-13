@@ -33,7 +33,7 @@
 			$nit = '';
 			$rs  = '';
 			if ($res) {
-				while($row=mysqli_fetch_row($res)) {
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$nit = $row[0];
 					$rs  = $row[1];
 				}
@@ -95,7 +95,7 @@
 			$ip = $_SERVER['REMOTE_ADDR'] ?? '';
 			$direcc = $telefonos = $dirweb = $coemail = '';
 			if ($resp) {
-				while($row=mysqli_fetch_row($resp))
+				while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 				{
 					$direcc=strtoupper($row[0] ?? '');
 					$telefonos=$row[1] ?? '';

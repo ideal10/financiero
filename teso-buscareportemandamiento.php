@@ -276,7 +276,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						<td>$row[0]</td>
 						<td>$row[2]</td>
 						<td>$row[13]</td>
-						<td>$ " . number_format($row1[0], 2) . "</td>
+						<td>$ " . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 						<td align='center'><img src='$p2luzcem1' width='16' height='16'><img src='$p2luzcem2' width='16' height='16'><img src='$p2luzcem3' width='16' height='16'></td>
 						<td><a href='teso-reportemandamientover.php?cod=$row[9]&proceso=$row[1]&codcatas=$row[2]'><center><img src='imagenes/buscarep.png'></center></a></td>
 					</tr>";

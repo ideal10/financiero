@@ -22,7 +22,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null) {
             
             $temporal = [];
 
@@ -46,7 +46,7 @@
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = $resDependencia instanceof \mysqli_result ? mysqli_fetch_row($resDependencia) : null) {
             
             array_push($dependencias, $rowDependencia);
         }
@@ -71,7 +71,7 @@
 
         $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' AND estado = 'S' ORDER BY placa ASC";
         $resPlacas = mysqli_query($linkbd, $sqlPlacas);
-        $placas = mysqli_fetch_all($resPlacas);
+        $placas = $resPlacas instanceof \mysqli_result ? mysqli_fetch_all($resPlacas) : null;
         
         foreach ($placas as $key => $placa) {
             
@@ -80,16 +80,16 @@
 
             $sqlInfo = "SELECT nombre, fechacom, estadoactivo, ubicacion, area, referencia, modelo, serial, valor FROM acticrearact_det WHERE placa = '$placa[0]' $filtro";
             $resInfo = mysqli_query($linkbd, $sqlInfo);
-            $rowInfo = mysqli_fetch_row($resInfo);
+            $rowInfo = $resInfo instanceof \mysqli_result ? mysqli_fetch_row($resInfo) : null;
 
             if ($rowInfo != "") {
                 $sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE estado = 'S' AND id_cc = '$rowInfo[3]'";
                 $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
-                $rowUbicacion = mysqli_fetch_row($resUbicacion);
+                $rowUbicacion = $resUbicacion instanceof \mysqli_result ? mysqli_fetch_row($resUbicacion) : null;
                 
                 $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = '$rowInfo[4]'";
                 $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-                $rowDependencia = mysqli_fetch_row($resDependencia);
+                $rowDependencia = $resDependencia instanceof \mysqli_result ? mysqli_fetch_row($resDependencia) : null;
     
                 $nombre = $rowInfo[0];
                 $fechaCompra = date("d/m/Y", strtotime($rowInfo[1]));

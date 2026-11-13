@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dcuentatras'] = [];
 			$sqlr = "SELECT * FROM contparametroscierrecostos";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['dcuentacerrar'][] = $row[0];
 				$_POST['dcuentacierre'][] = $row[1];
 				$_POST['dcuentatras'][] = $row[2];

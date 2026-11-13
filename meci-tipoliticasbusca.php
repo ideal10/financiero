@@ -186,10 +186,10 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE dominios SET tipo='S' WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE dominios SET tipo='N' WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -240,7 +240,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 				$crit1 = "and concat_ws(' ', valor_inicial, descripcion_valor) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT valor_inicial, descripcion_valor, tipo FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND tipo<>'' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -314,7 +314,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				if ($row[2] == 'S') {
 					$coloracti = "#0F0";

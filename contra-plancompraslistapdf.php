@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');}
 			$this->Image('imagenes/eng.jpg', 25, 10, 25, 25, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
@@ -52,13 +52,13 @@
 			$this->MultiCell(30, 9, 'Valor Estimado Vigente Actual', 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 			$this->Cell(15,9,'Estado',1,1,'C',true,1,0,false,'T','C');
 		}
-		
+
 		public function Footer() 
 		{
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];
@@ -92,14 +92,14 @@
 	$linkbd=conectar_v7();
 	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY length(codplan), codplan";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 	{
 		$comcodigo=str_replace("-"," ",$row[4]);
 		$clasificadores=str_replace("-"," ",$row[16]);
 		$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
-		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+		$row2 =($legacyQueryResult = mysqli_query($linkbd,$sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		$sqlr3="SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
-		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
+		$row3 =($legacyQueryResult = mysqli_query($linkbd,$sqlr3)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 		switch($row[14])
 		{
 			case 'S':	$estados='Activo';break;
@@ -137,12 +137,12 @@
 		$pdf->Cell(18,$altura,"$row[7] meses",1,0,'C',true,0,1,false,'T','C');
 		$pdf->MultiCell(30, $altura, $termul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 		$pdf->MultiCell(30, $altura, $cuamul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->Cell(30,$altura,'$'.number_format($row[10],2),1,0,'C',true,0,0,false,'T','C');
-		$pdf->Cell(30,$altura,'$'.number_format($row[11],2),1,0,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,'$'.number_format((float) ($row[10] ?? 0),2),1,0,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,'$'.number_format((float) ($row[11] ?? 0),2),1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(15,$altura,$estados,1,1,'C',true,1,0,false,'T','C');
 	}
-	
-	
+
+
 	$pdf->Output('Radicacion.pdf', 'I');//Close and output PDF document
-	
+
 ?>

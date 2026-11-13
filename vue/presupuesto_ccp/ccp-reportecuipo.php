@@ -10,7 +10,7 @@
 				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 				$res = mysqli_query($linkbd,$sqlr);
 				$anio = [];
-				while($row=mysqli_fetch_row($res)){
+				while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($anio, $row);
 				}
 				$out['anio'] = $anio;
@@ -35,7 +35,7 @@
 				$detSector = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '1' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($detSector, $row);
 				}
 				$out['detSector'] = $detSector;
@@ -44,7 +44,7 @@
 				$dettNorma = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '2' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($dettNorma, $row);
 				}
 				$out['dettNorma'] = $dettNorma;
@@ -53,7 +53,7 @@
 				$detfuente = [];
 				$sql = "SELECT codigo, nombre FROM ccpparametroscuipo WHERE tipo = '3' AND estado = 'S'";
                 $res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					array_push($detfuente, $row);
 				}
 				$out['detfuente'] = $detfuente;

@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 						 	<td>$row[0]</td>
 						 	<td>" . date('d-m-Y', strtotime($row[2])) . "</td>
 						 	<td>$row[1]</td>
-						 	<td style='text-align:right;'>$ " . number_format($row[3], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td style='text-align:right;'>$ " . number_format((float) ($row[3] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
 						 	<td style='text-align:center;'><img $imagen style='width:18px'></td>";
 						echo "<td style='text-align:center;'>
 								<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>

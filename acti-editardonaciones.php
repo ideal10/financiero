@@ -742,7 +742,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td colspan='9'>TOTAL ACTIVOS ($)</td>
-				<td style='width:2%'><input name='totact' value='" . number_format($gtotal, 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
+				<td style='width:2%'><input name='totact' value='" . number_format((float) ($gtotal ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
 			</tr>";
 				?>
 			</table>

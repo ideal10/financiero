@@ -329,7 +329,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 					$_POST['base'] = $row[10];
 					$_POST['iva'] = $row[12];
 					$_POST['vigenciadoc'] = $row[3];
-					$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+					$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 					$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
 					$_POST['bop'] = "";
 				} else {
@@ -542,7 +542,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 							//$_POST[dvalores][]=$row2[4];				
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $row2[2] . "' type='text' size='40'></td><td class='saludo2'><input name='dncuentas[]' value='" . $nombre . "' type='text' size='80'></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='text' ></td><td class='saludo2'><input name='dvalores[]' value='" . $row2[4] . "' type='text' size='20'   readonly></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $row2[4];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						}
 						$resultado = convertir($_POST['valorpagar']);
 						$_POST['letras'] = $resultado . " PESOS M/CTE";

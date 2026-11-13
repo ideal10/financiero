@@ -264,11 +264,11 @@ date_default_timezone_set("America/Bogota");
 										<td class='$iter'>" . $row[6] . "</td>
 										<td class='$iter'>" . $row[1] . "</td>
 										<td class='$iter'>" . $row[7] . "</td>
-										<td class='$iter'>" . number_format($rowPredialAvaluo[0], 2) . "</td>
-										<td class='$iter'>" . number_format($predial, 2) . "</td>
-										<td class='$iter'>" . number_format($bomberil, 2) . "</td>
+										<td class='$iter'>" . number_format((float) ($rowPredialAvaluo[0] ?? 0), 2) . "</td>
+										<td class='$iter'>" . number_format((float) ($predial ?? 0), 2) . "</td>
+										<td class='$iter'>" . number_format((float) ($bomberil ?? 0), 2) . "</td>
 										<td class='$iter'>0</td>
-										<td class='$iter'>$ " . number_format($total, 2) . "</td>
+										<td class='$iter'>$ " . number_format((float) ($total ?? 0), 2) . "</td>
 									</tr>";
 				$con += 1;
 				$aux = $iter;

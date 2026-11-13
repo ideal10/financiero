@@ -34,7 +34,7 @@
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			while($row = mysqli_fetch_assoc($res)){
+			while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
 
 				array_push($ingresos, $row);
 

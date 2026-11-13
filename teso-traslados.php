@@ -874,11 +874,11 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 											<td style='width:16%;'>{$_POST['dcbs'][$x]} - {$_POST['dnbancos'][$x]}</td>
 											<td style='width:16%;'>{$_POST['dccs2'][$x]} - {$_POST['dccnombre2'][$x]}</td>
 											<td style='width:16%;'>{$_POST['dcbs2'][$x]} - {$_POST['dnbancos2'][$x]}</td>
-											<td style='width:11%;text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 0) . "&nbsp;</td>
+											<td style='width:11%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0) . "&nbsp;</td>
 											<td style='width:4%;text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
 						$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-						$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;

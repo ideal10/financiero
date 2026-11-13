@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 					<td>$row[1]</td>
 					<td>$row[5]</td>
 					<td>$row[2]</td>
-					<td style='text-align:right;'>" . number_format($row[3], 2) . "</td>
+					<td style='text-align:right;'>" . number_format((float) ($row[3] ?? 0), 2) . "</td>
 					<td style='text-align:center;'><img $imgsem style='width:18px'/></td>
 					<td><a href='teso-reservasver.php?id=$row[1]'><center><img src='imagenes/buscarep.png'></center></a></td>
 				</tr>";

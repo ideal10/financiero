@@ -266,8 +266,8 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[3]</td>
 								<td>" . mb_convert_encoding($row[4], 'ISO-8859-1') . "</td>
 								<td>" . mb_convert_encoding($row[5], 'ISO-8859-1') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[6], 2, '.', ',') . "</td>
-								<td style='text-align:right;'>$ " . number_format($row[7], 2, '.', ',') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[6] ?? 0), 2, '.', ',') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($row[7] ?? 0), 2, '.', ',') . "</td>
 								<td style='text-align:right;'>$ " . number_format(($row[6] - $row[7]), 2, '.', ',') . "</td>
 								<td>&nbsp;$row[8]&nbsp;</td>
 								<td>&nbsp;$row[9]</td>
@@ -283,8 +283,8 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='titulos2'>
 								<td style='text-align:right;' colspan='8'>Total Subsidiado::</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['tosubsid'], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['tosubsid'], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['tosubsid'] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['tosubsid'] ?? 0), 0, ',', '.') . "</td>
 								<td></td>
 							</tr>
 						</table>";

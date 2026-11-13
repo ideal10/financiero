@@ -413,8 +413,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['ha'] = $row[8];
 					$_POST['mt2'] = $row[9];
 					$_POST['areac'] = $row[10];
-					$_POST['avaluo'] = number_format($row[11], 2);
-					$_POST['avaluo2'] = number_format($row[11], 2);
+					$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+					$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 					$_POST['vavaluo'] = $row[11];
 					$_POST['tipop'] = $row[14];
 					if ($_POST['tipop'] == 'urbano') {
@@ -434,7 +434,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 						$_POST['tasa'] = $row2[0];
 						$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
-						$_POST['predial'] = number_format($_POST['predial'], 2);
+						$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 					}
 				}
 				// echo "dc:".$_POST[dcuentas];
@@ -725,7 +725,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							//*************	
 							echo "<tr><td class='saludo1'><input name='dvigencias[]' value='" . $r3[1] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dcodcatas[]' value='" . $_POST['codcat'] . "' type='text' size='16' readonly><input name='dvaloravaluo[]' value='" . $r3[2] . "' type='hidden' ><input name='dtasavig[]' value='" . $r3[3] . "' type='hidden' ></td><td class='saludo1'><input name='dpredial[]' value='" . $r3[4] . "' type='text' size='12' ></td><td class='saludo1'><input name='tasas[]' value='" . $r3[3] . "' type='text' size='12' ></td><td class='saludo1'><input name='dipredial[]' value='" . $r3[5] . "' type='text' size='7' ></td><td class='saludo1'><input name='dimpuesto1[]' value='" . $r3[6] . "' type='text'  size='12' ></td><td class='saludo1'><input name='dinteres1[]' value='" . $r3[7] . "' type='text' size='7' ></td><td class='saludo1'><input name='dimpuesto2[]' value='" . $r3[8] . "' type='text'  size='12' ></td><td class='saludo1'><input name='dinteres2[]' value='" . $r3[9] . "' type='text' size='7' ></td><td class='saludo1'><input type='text' name='ddescuentos[]' value='$r3[10]' size='6' ></td><td class='saludo1'><input name='davaluos[]' value='" . $r3[11] . "' type='text' size='10' ><input name='dhavaluos[]' value='" . $r3[11] . "' type='hidden' ></td><td class='saludo1'><input type='text' name='dias[]' value='$diasd' size='4' readonly></td><td class='saludo1'><input type='hidden' name='dselvigencias[]' value='$r3[1]' onClick='buscavigencias(this)' >Ok</td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $r3[11];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$_POST['totliquida2'] = $_POST['totalcf'];
 							$_POST['totliquida'] = $_POST['totalc'];
 						?>

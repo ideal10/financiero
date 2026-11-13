@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2		  
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['pasos'] > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$_POST['periodo'] = $row[1];
 							$_POST['cperiodo'] = $row[2];
 						}
@@ -229,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from chip_periodos  where estado='A' order by id";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								if ($row[0] == $_POST['periodos']) {
 									echo "<option value=$row[0] SELECTED>$row[2]</option>";
 									$_POST['periodo'] = $row[1];
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 					$rescc = mysqli_query($linkbd, $sqlrcc);
-					while ($rowcc = mysqli_fetch_row($rescc)) {
+					while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 						$critcons2 .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
 					}
 
@@ -307,7 +307,7 @@ date_default_timezone_set("America/Bogota");
 					$niveles = [];
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$niveles[] = $row[4];
 					}
 					/*
@@ -343,7 +343,7 @@ date_default_timezone_set("America/Bogota");
 					//Borrar el balance de prueba anterior
 					$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 					$resn = mysqli_query($linkbd, $sqlr2);
-					$rown = mysqli_fetch_row($resn);
+					$rown = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 					$nivmax = $rown[0];
 					$dignivmax = $rown[1];
 					//continuar**** creacion balance de prueba
@@ -370,14 +370,14 @@ date_default_timezone_set("America/Bogota");
 					//echo $sqlr2;
 					$pctas = [];
 					$pctasb[] = [];
-					while ($row = mysqli_fetch_row($rescta)) {
+					while ($row = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 						$pctas[] = $row[0];
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] = 0;
 						$pctasb["$row[0]"][2] = 0;
 						$pctasb["$row[0]"][3] = 0;
 					}
-					mysqli_free_result($rescta);
+					$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 					$tam = $niveles[$_POST['nivel'] - 1];
 					//echo "tc:".count($pctas);
 					//******MOVIMIENTOS PERIODO
@@ -403,7 +403,7 @@ date_default_timezone_set("America/Bogota");
 						$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 						$linkmulti->set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][2] += $row[1];
 							$pctasb["$row[0]"][3] += $row[2];
@@ -432,7 +432,7 @@ date_default_timezone_set("America/Bogota");
 						$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 						$linkmulti->set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][1] += $row[1];
 						}
@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 							$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 							$linkmulti->set_charset("utf8");
 							$res = mysqli_query($linkmulti, $sqlr3);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$pctasb["$row[0]"][0] = $row[0];
 								$pctasb["$row[0]"][1] += $row[1];
 							}
@@ -546,11 +546,11 @@ date_default_timezone_set("America/Bogota");
 					/* fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n"); */
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						if (strlen($row[1]) == 6) {
 							$sqlrchip = "select count(*) from chipcuentas where cuenta=$row[1]";
 							$reschip = mysqli_query($linkbd, $sqlrchip);
-							$rowchip = mysqli_fetch_row($reschip);
+							$rowchip = $reschip instanceof \mysqli_result ? mysqli_fetch_row($reschip) : null;
 							if ($rowchip[0] == 0) {
 								$cuentachipno[] = $row[1];
 								// $ncuentachipno[]=buscacuenta($row[1]);		 
@@ -574,10 +574,10 @@ date_default_timezone_set("America/Bogota");
 		onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td $negrilla>$row[1]</td>
 			<td $negrilla>$row[2]</td>
-			<td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td>
-			<td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td>
-			<td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td>
-			<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
+			<td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td>
+			<td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td>
+			<td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td>
+			<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 						echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> 
 				<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>
 				<input type='hidden' name='dsaldoant[]' value= '" . round($row[3], 2) . "'> 
@@ -586,7 +586,7 @@ date_default_timezone_set("America/Bogota");
 				<input type='hidden' name='dsaldo[]' value= '" . round($row[6], 2) . "'>
 			</td>
 		</tr>";
-						fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+						fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 						$aux = $co;
 						$co = $co2;
 						$co2 = $aux;
@@ -596,16 +596,16 @@ date_default_timezone_set("America/Bogota");
 					echo "<tr class='$co'>
 			<td colspan='2'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "
 				<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "
 				<input type='hidden' name='tdebito' value= '$_POST[tdebito]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "
 				<input type='hidden' name='tcredito' value= '$_POST[tcredito]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "
 				<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 			</td>
 			</tr>";
@@ -685,7 +685,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlrc = "select distinct cuenta, sum(saldoinicial),sum(debitos), sum(creditos), sum(saldofinal) from chipcarga_det where vigencia=$_POST[vigencias] and periodo=$_POST[periodo] group by cuenta";
 							$resc = mysqli_query($linkbd, $sqlrc);
 
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 								$ncta = existecuentanicsp($rowc[0]);
 								$nomCuenta = str_replace(",", "", $ncta);
 								echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[0]'>$rowc[0]</td><td >$nomCuenta</td><td><input type='hidden' name='saldoinic[]' value='$rowc[1]'>$rowc[1]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[2]'>$rowc[2]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[3]'>$rowc[3]</td><td ><input type='hidden' name='saldofinc[]' value='$rowc[4]'>$rowc[4]</td>";
@@ -753,7 +753,7 @@ date_default_timezone_set("America/Bogota");
 								$ch = esta_en_array($_POST['ctes'], $_POST['cuentac'][$x]);
 								$sq = "SELECT nombre FROM cuentasnicsp WHERE cuenta='" . $_POST['cuentac'][$x] . "'";
 								$resc = mysqli_query($linkbd, $sq);
-								$rowc = mysqli_fetch_row($resc);
+								$rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null;
 								$saldoinicial = $_POST['saldoinic'][$x];
 								$debitos = $_POST['debitosc'][$x];
 								$creditos = $_POST['creditosc'][$x];

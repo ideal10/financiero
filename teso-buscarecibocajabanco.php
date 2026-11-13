@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[2]</td>
 							<td>$rowt[0]</td>
 							<td>$ntercero</td>
-							<td style='text-align:right'>$ " . number_format($row[8], 2) . "</td>
+							<td style='text-align:right'>$ " . number_format((float) ($row[8] ?? 0), 2) . "</td>
 							<td style='text-align:center'>$row[4]</td>
 							<td>&nbsp;" . $tipos[$row[10] - 1] . "</td>";
 						if ($row[9] == 'S') {
@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[2]</td>
 							<td>$row[16]</td>
 							<td>$row[17]</td>
-							<td style='text-align:right'>$ " . number_format($row[8], 2) . "</td>
+							<td style='text-align:right'>$ " . number_format((float) ($row[8] ?? 0), 2) . "</td>
 							<td style='text-align:center'>$row[4]</td>
 							<td>&nbsp;" . $tipos[$row[10] - 1] . "</td>";
 						if ($row[9] == 'S') {

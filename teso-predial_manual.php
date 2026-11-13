@@ -440,8 +440,8 @@ date_default_timezone_set("America/Bogota");
 						$_POST['ha'] = $row[8];
 						$_POST['mt2'] = $row[9];
 						$_POST['areac'] = $row[10];
-						$_POST['avaluo'] = number_format($row[11], 2);
-						$_POST['avaluo2'] = number_format($row[11], 2);
+						$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+						$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 						$_POST['vavaluo'] = $row[11];
 						$_POST['tipop'] = $row[14];
 						if ($_POST['tipop'] == 'urbano') {
@@ -461,7 +461,7 @@ date_default_timezone_set("America/Bogota");
 						while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 							$_POST['tasa'] = $row2[5];
 							$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-							$_POST['predial'] = number_format($_POST['predial'], 2);
+							$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 						}
 					}
 					// echo "dc:".$_POST[dcuentas];
@@ -654,7 +654,7 @@ date_default_timezone_set("America/Bogota");
 							//*************	
 							echo "<tr class='$co'><td ><input name='dvigencias[]' value='" . $r[0] . "' type='text' size='4' readonly></td><td><input name='dcodcatas[]' value='" . $r[1] . "' type='text' size='16' readonly><input name='dvaloravaluo[]' value='" . $base . "' type='hidden' ><input name='dtasavig[]' value='" . $tasav . "' type='hidden' ></td><td ><input name='dpredial[]' value='" . $_POST['dpredial'][$cont] . "' type='text' size='12' onBlur='totalesvig()' ></td><td ><input name='dipredial[]' value='" . $_POST['dipredial'][$cont] . "' type='text' size='7'  onBlur='totalesvig()'  ></td><td ><input name='dimpuesto1[]' value='" . $_POST['dimpuesto1'][$cont] . "' type='text'  size='12'  onBlur='totalesvig()' ></td><td ><input name='dinteres1[]' value='" . $_POST['dinteres1'][$cont] . "' type='text' size='7'  onBlur='totalesvig()' ></td><td ><input name='dimpuesto2[]' value='" . $_POST['dimpuesto2'][$cont] . "' type='text'  size='12' onBlur='totalesvig()'  ></td><td ><input name='dinteres2[]' value='" . $_POST['dinteres2'][$cont] . "' type='text' size='7'  onBlur='totalesvig()' ></td><td><input type='text' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$cont] . "' size='6'  onBlur='totalesvig()' ></td><td ><input name='davaluos[]' value='" . $_POST['davaluos'][$cont] . "' type='text' size='10' ><input name='dhavaluos[]' value='" . $_POST['davaluos'][$cont] . "' type='hidden' ></td><td ><input type='text' name='dias[]' value='$diasd' size='4' ></td><td><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
@@ -669,7 +669,7 @@ date_default_timezone_set("America/Bogota");
 				<table class="inicio">
 					<tr>
 						<td class="saludo1">Total Liquidacion:</td>
-						<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
+						<td><input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida2'] ?? 0), 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
 						<td class="saludo1">Total Predial:</td>
 						<td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial'] ?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial'] ?>" size="9" readonly></td>
 						<td class="saludo1">Total Sobret Bomberil:</td>

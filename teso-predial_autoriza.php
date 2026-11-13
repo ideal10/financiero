@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 										<input name='dimpuesto2[]' value='" . $r['medioambiente'] . "' type='hidden' class='inpnovisibles' readonly>
 										<input name='dinteres2[]' value='" . $r['intmedioambiente'] . "' type='hidden' class='inpnovisibles' readonly>
 										<input type='hidden' class='inpnovisibles' name='ddescuentos[]' value='" . $r['descuentos'] . "' readonly>
-										<input name='davaluos[]' class='inpnovisibles' value='" . number_format($r['totaliquidavig'], 2) . "' type='hidden' readonly>
+										<input name='davaluos[]' class='inpnovisibles' value='" . number_format((float) ($r['totaliquidavig'] ?? 0), 2) . "' type='hidden' readonly>
 										<input name='dhavaluos[]'  value='" . $r['totaliquidavig'] . "' type='hidden' >
 
 
@@ -550,14 +550,14 @@ date_default_timezone_set("America/Bogota");
 									<td>" . $r['medioambiente'] . "</td>
 									<td >" . $r['intmedioambiente'] . "</td>
 									<td>" . $r['descuentos'] . "</td>
-									<td>" . number_format($r['totaliquidavig'], 2) . "</td>
+									<td>" . number_format((float) ($r['totaliquidavig'] ?? 0), 2) . "</td>
 									
 								</tr>";
 
 							$ageliqui = $ageliqui . " " . $r['vigliquidada'];
 
 							$_POST['totalc'] = $_POST['totalc'] + $r['totaliquidavig'];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 
 							$_POST['intpredial'] += $r['intpredial'];
 							$_POST['totpredial'] += $r['predial'];
@@ -581,7 +581,7 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1">Total:</td>
 						<td>
-							<input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida'], 2) ?>" size="12" readonly>
+							<input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida'] ?? 0), 2) ?>" size="12" readonly>
 							<input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly>
 						</td>
 						<td class="saludo1">Total Predial:</td>

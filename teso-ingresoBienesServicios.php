@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['concepto'] = $row[0];
 			$_POST['fecha'] = date('d/m/Y', strtotime($row[1]));
 			$_POST['vigencia'] = $row[2];
-			$_POST['valorecaudo'] = number_format($row[4], 2, ".", ",");
+			$_POST['valorecaudo'] = number_format((float) ($row[4] ?? 0), 2, ".", ",");
 			$_POST['valorecaudo1'] = $row[4];
 			$_POST['tercero'] = $row[3];
 			echo "<script>document.form2.vcambios.value = '0';</script>";
@@ -540,10 +540,10 @@ date_default_timezone_set("America/Bogota");
 											<td>" . $_POST['dncoding'][$x] . "</td>
 											<td style='width: 10%;text-align:center;''>" . $_POST['dncc'][$x] . "</td>
 											<td style='width: 15%;text-align:center;''>" . $_POST['dfuente'][$x] . "</td>
-											<td style='width: 15%;text-align:right;'>" . number_format($_POST['dvalorestt'][$x], 2, ".", ",") . "</td>
+											<td style='width: 15%;text-align:right;'>" . number_format((float) ($_POST['dvalorestt'][$x] ?? 0), 2, ".", ",") . "</td>
 										</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalorestt'][$x];
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							}
 							$resultado = convertir($_POST['totalc'], "PESOS");
 							$_POST['letras'] = $resultado . " PESOS M/CTE";
@@ -676,7 +676,7 @@ date_default_timezone_set("America/Bogota");
 											<tr class='$iter'>
 												<td>" . $_POST['dndescuentos'][$x] . "</td>
 												<td style='text-align:center;width:10%;'>" . $_POST['dporcentajes'][$x] . "</td>
-												<td style='text-align:right;width:20%;'>" . number_format($_POST['ddesvalores'][$x], 2, ".", ",") . "</td>";
+												<td style='text-align:right;width:20%;'>" . number_format((float) ($_POST['ddesvalores'][$x] ?? 0), 2, ".", ",") . "</td>";
 									if ($_POST['ddestipo'][$x] == 'N') {
 										echo "
 													<td style='width:5%;text-align:center;'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
@@ -697,7 +697,7 @@ date_default_timezone_set("America/Bogota");
 
 								echo "
 										<script>
-											document.form2.total_retencion.value = '$" . number_format($totaldes, 2, ".", ",") . "';
+											document.form2.total_retencion.value = '$" . number_format((float) ($totaldes ?? 0), 2, ".", ",") . "';
 											document.form2.total_retencion1.value ='$totaldes';
 											document.form2.total_ingreso1.value = Number(document.form2.valorecaudo1.value) - Number(document.form2.total_retencion1.value) + Number(document.form2.total_iva1.value);
 											document.form2.total_ingreso.value = formatonumero(document.form2.total_ingreso1.value);
@@ -757,7 +757,7 @@ date_default_timezone_set("America/Bogota");
 												<input type='hidden' name='dporiva[]' value='$porceniva'>
 												<tr class='$iter'>
 													<td>$rowiva[1]</td>
-													<td style='text-align:right;width:20%'>$" . number_format($valtotaliva, 2, ".", ",") . "</td>
+													<td style='text-align:right;width:20%'>$" . number_format((float) ($valtotaliva ?? 0), 2, ".", ",") . "</td>
 												</tr>";
 										$aux = $iter;
 										$iter = $iter2;
@@ -768,13 +768,13 @@ date_default_timezone_set("America/Bogota");
 							echo "
 									<script>
 										document.form2.total_iva1.value ='$granvalortotal';
-										document.form2.total_iva.value ='$" . number_format($granvalortotal, 2, ".", ",") . "';
+										document.form2.total_iva.value ='$" . number_format((float) ($granvalortotal ?? 0), 2, ".", ",") . "';
 										document.form2.total_ingreso1.value = Number(document.form2.valorecaudo1.value) - Number(document.form2.total_retencion1.value) + Number(document.form2.total_iva1.value);
 										document.form2.total_ingreso.value = formatonumero(document.form2.total_ingreso1.value);
 									</script>
 									<tr class='$iter'>
 										<td style='text-align:right;font-weight:bold;'>TOTAL:</td>
-										<td style='text-align:right;font-weight:bold;width:20%'>$" . number_format($granvalortotal, 2, ".", ",") . "</td>
+										<td style='text-align:right;font-weight:bold;width:20%'>$" . number_format((float) ($granvalortotal ?? 0), 2, ".", ",") . "</td>
 									</tr>";
 							?>
 						</tbody>

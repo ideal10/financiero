@@ -236,7 +236,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 
 				$sqlr = "SELECT * FROM acti_construccion WHERE estado='S'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -302,7 +302,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$estilo2 = "";
 					if ($_GET['idcta'] == $row[0]) {
 						$estilo2 = "background-color: yellow;";

@@ -106,17 +106,17 @@
 							<td class='titulos2' style='width:8%'>Bodega</td>
 							<td class='titulos2' style='width:5%'>CC</td>
 						</tr>";
-					while($row = mysqli_fetch_row($resp))
+					while($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 					{
 						$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-						$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+						$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						$grupinv = "$row2[0]";
 						$codart = "$row[3]$row[0]";
 						$unprinart = almconculta_um_principal($codart);
 						$nombreBodega = '';
 						$sqlrBodegas = "SELECT * FROM almbodegas WHERE estado='S' AND id_cc = '".$_POST['bodega']."' ORDER BY id_cc";
 						$respBodegas = mysqli_query($linkbd, $sqlrBodegas);
-						$rowBodegas = mysqli_fetch_row($respBodegas);
+						$rowBodegas = $respBodegas instanceof \mysqli_result ? mysqli_fetch_row($respBodegas) : null;
 						$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];
 						$totalreserva = 0;
 						$disponible = totalinventarioConRutina($codart,$_POST['bodega'],$_POST['cc']);
@@ -129,7 +129,7 @@
 								<td>$row[3]$row[0]</td>
 								<td>$row[1]</td>
 								<td>$grupinv</td>
-								<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+								<td style='text-align:right;'>".number_format((float) ($disponible ?? 0),2,'.',',')."</td>
 								<td>$unprinart</td>
 								<td>".$_POST['bodega']."</td>
 								<td>".$_POST['cc']."</td>

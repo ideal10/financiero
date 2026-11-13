@@ -484,14 +484,14 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 								<td>" . $_POST['nompag'][$x] . "</td>
 								<td style='text-align:center;'>" . $_POST['codliq'][$x] . "</td>
 								<td style='text-align:center;'>" . $_POST['ref2'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valliq'][$x], 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valliq'][$x] ?? 0), 2, ',', '.') . "</td>
 								<td style='text-align:center;'>$egresn</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['valrec'][$x], 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valrec'][$x] ?? 0), 2, ',', '.') . "</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['valrec'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
-					$totalg = number_format($_POST['totalc'], 2, '.', '');
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
+					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;

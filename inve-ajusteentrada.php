@@ -287,7 +287,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE requiereacto='2' AND estado='S' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[1]$row[0]" == $_POST['tipoentra']) {
 								$_POST['tipoentra'] = "$row[1]$row[0]";
 								$_POST['ntipoentra'] = $row[2];
@@ -538,7 +538,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							echo "<tr class='saludo2'>
 										<td colspan='6'></td>
-										<td style='text-align:right; font-weight: bold'>$ " . number_format($total, 2) . "</td>
+										<td style='text-align:right; font-weight: bold'>$ " . number_format((float) ($total ?? 0), 2) . "</td>
 										<td colspan='2'></td>
 									</tr>";
 							echo "<script>document.getElementById('valortotal').value = $total; </script>";

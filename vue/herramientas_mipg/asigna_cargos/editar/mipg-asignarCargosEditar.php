@@ -50,7 +50,7 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM planestructura_terceros ORDER BY codestter ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['nomfuncionario'] = $this->nombreTercero($request[$i]['cedulanit']);
@@ -61,7 +61,7 @@
 		public function nombreTercero($codigo){
 			$sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$codigo'";
 			$result = mysqli_query($this->linkbd, $sql);
-			$nomarea = mysqli_fetch_assoc($result);
+			$nomarea = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null;
 			$nombreArray = array_filter([ 
 				$nomarea['nombre1'], 
 				$nomarea['nombre2'], 
@@ -79,7 +79,7 @@
 		}
 		public function selectCargo(){
 			$sql = "SELECT codcargo, nombrecargo FROM planaccargos ORDER BY codcargo ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function iniTerceros(){
@@ -94,7 +94,7 @@
 		public function selectTerceros(){
 			$sql = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre, cedulanit as documento
 			FROM terceros WHERE estado = 'S' AND empleado = '1'";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function save(){
@@ -116,7 +116,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM planestructura_terceros WHERE codcargo = '{$this->arrData['cargo']}' AND cedulanit = '{$this->arrData['documento']}'"),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM planestructura_terceros WHERE codcargo = '{$this->arrData['cargo']}' AND cedulanit = '{$this->arrData['documento']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "UPDATE planestructura_terceros SET codcargo = '{$this->arrData['cargo']}', cedulanit = '{$this->arrData['documento']}' WHERE codestter = '{$this->arrData['codigo']}'";
 				$request = intval(mysqli_query($this->linkbd,$sql));

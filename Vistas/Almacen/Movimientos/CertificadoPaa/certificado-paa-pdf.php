@@ -218,9 +218,9 @@ $pdf->ln();
 $pdf->MultiCell(30,5,"Código plan anual:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->MultiCell(25,5,$dataCab['codigo_paa'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->MultiCell(30,5,"Valor plan anual:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-$pdf->MultiCell(35,5,"$".number_format($dataCab['valor_paa'], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+$pdf->MultiCell(35,5,"$".number_format((float) ($dataCab['valor_paa'] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->MultiCell(30,5,"Valor solicitado:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-$pdf->MultiCell(40,5,"$".number_format($dataCab['valor_solicitado'], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+$pdf->MultiCell(40,5,"$".number_format((float) ($dataCab['valor_solicitado'] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
 $pdf->ln();
 

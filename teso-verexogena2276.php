@@ -323,9 +323,9 @@ date_default_timezone_set("America/Bogota");
 							<td ><input type='hidden' name='terceros[]' value='" . $_POST['terceros'][$x] . "'>" . $_POST['terceros'][$x] . "</td>
 							<td ><input type='hidden' name='nterceros[]' value='" . $_POST['nterceros'][$x] . "'>" . $_POST['nterceros'][$x] . "</td>
 							<td ><input type='hidden' name='fechas[]' value='" . $_POST['fechas'][$x] . "'>" . $_POST['fechas'][$x] . "</td>
-							<td ><input type='hidden' name='valoresb[]' value='" . $_POST['valoresb'][$x] . "'>" . number_format($_POST['valoresb'][$x], 2) . "</td>
-							<td ><input type='hidden' name='valores[]' value='" . $_POST['valores'][$x] . "'>" . number_format($_POST['valores'][$x], 2) . "</td>
-							<td ><input type='hidden' name='valoresiv[]' value='" . $_POST['valoresiv'][$x] . "'>" . number_format($_POST['valoresiv'][$x], 2) . "</td>
+							<td ><input type='hidden' name='valoresb[]' value='" . $_POST['valoresb'][$x] . "'>" . number_format((float) ($_POST['valoresb'][$x] ?? 0), 2) . "</td>
+							<td ><input type='hidden' name='valores[]' value='" . $_POST['valores'][$x] . "'>" . number_format((float) ($_POST['valores'][$x] ?? 0), 2) . "</td>
+							<td ><input type='hidden' name='valoresiv[]' value='" . $_POST['valoresiv'][$x] . "'>" . number_format((float) ($_POST['valoresiv'][$x] ?? 0), 2) . "</td>
 							<td ><input type='hidden' name='conceptos[]' value='" . $_POST['conceptos'][$x] . "'>" . strtoupper($_POST['conceptos'][$x]) . "</td>
 							<td ><input type='hidden' name='estados[]' value='" . $_POST['estados'][$x] . "'>" . strtoupper($_POST['estados'][$x]) . "</td>
 						</tr>";

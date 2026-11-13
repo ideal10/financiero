@@ -64,7 +64,7 @@
 				if ($_POST['nombre'] != ""){$crit2 = "AND nombrecargo LIKE '%".$_POST['nombre']."%'";}
 				$sqlr = "SELECT codcargo, nombrecargo, clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 				$sqlr = "SELECT codcargo, nombrecargo, clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2 ORDER BY codcargo LIMIT ".$_POST['numpos'].",".$_POST['numres'];
 				$resp = mysqli_query($linkbd,$sqlr);
@@ -112,18 +112,18 @@
 				</tr>";	
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($row = mysqli_fetch_row($resp)) 
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 				{
 					$ncc=$row[1];
 					$sqlrns="SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row[2]'";
 					$respns = mysqli_query($linkbd,$sqlrns);
-					$rowns = mysqli_fetch_row($respns);
+					$rowns = $respns instanceof \mysqli_result ? mysqli_fetch_row($respns) : null;
 					$nombreca = $row[1];
 	 				echo" 
 					<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$nombreca','$row[2]','$rowns[0]','$rowns[1]')\" >
 						<td>$row[0]</td>
 						<td>".strtoupper($nombreca)."</td>
-						<td style='text-align:right;'>$&nbsp;".number_format($rowns[1], 2, ',', '.')."</td>
+						<td style='text-align:right;'>$&nbsp;".number_format((float) ($rowns[1] ?? 0), 2, ',', '.')."</td>
 					</tr>";
 	 				$aux=$iter;
 	 				$iter=$iter2;

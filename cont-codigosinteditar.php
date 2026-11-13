@@ -207,7 +207,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "SELECT MIN(idnum), MAX(idnum) FROM contcodigosinternos ORDER BY idnum";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -221,7 +221,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM contcodigosinternos ORDER BY idnum DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['idnum'] = $row[0];
 		$_POST['codigo'] = $row[1];
 		$_POST['nombre'] = $row[2];
@@ -232,7 +232,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			unset($_POST['dncuentas']);
 			unset($_POST['dconceptos']);
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['dcodigo'][$cont] = $row[2];
 				$_POST['dncuentas'][$cont] = $row[3];
 				$_POST['dconceptos'][$cont] = $row[4];
@@ -240,7 +240,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlr = "SELECT * FROM contcodigosinternos WHERE idnum='" . $_POST['idnum'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['codigo'] = $row[1];
 				$_POST['nombre'] = $row[2];
 			}

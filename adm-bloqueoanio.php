@@ -99,7 +99,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 			//$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			$sqlr = "select count(anio) from admbloqueoanio";
 			$r = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($r);
+			$row = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
 			$ntr = $row[0];
 
 			echo mb_convert_encoding("
@@ -120,7 +120,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 
 			$sqlr = "select * from admbloqueoanio ORDER BY anio DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[1] == "N") {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

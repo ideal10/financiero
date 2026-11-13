@@ -55,7 +55,7 @@
                     ->setCellValue('A4', 'NETO A PAGAR')
                     ->setCellValue('A5', 'VALOR EN LETRAS')
                     ->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
-                    ->setCellValue('B4', "$".number_format($arrData['total_valor'],0))
+                    ->setCellValue('B4', "$".number_format((float) ($arrData['total_valor'] ?? 0),0))
                     ->setCellValue('B5', $arrData['total_valor_letras']);
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
@@ -274,7 +274,7 @@
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(150,4,"$".number_format($arrData['total_valor'],0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,"$".number_format((float) ($arrData['total_valor'] ?? 0),0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
@@ -336,8 +336,8 @@
                             $pdf->MultiCell(15,$height,$data['bancos'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(15,$height,$data['cuenta_bancos'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(25,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,"$".number_format($data['cuentas']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,"$".number_format($data['valor']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$height,"$".number_format((float) ($data['cuentas'] ?? 0)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$height,"$".number_format((float) ($data['valor'] ?? 0)),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
 
                             $retencion = $data['nombre_descuentos'];
@@ -368,8 +368,8 @@
 
                         $pdf->SetFillColor(255,255,255);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(20,4,"$".number_format($arrData['total_cuentas']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,4,"$".number_format($arrData['total_valor']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"$".number_format((float) ($arrData['total_cuentas'] ?? 0)),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"$".number_format((float) ($arrData['total_valor'] ?? 0)),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
                     $pdf->ln();

@@ -10,7 +10,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit = $row[0];
 				$rs = $row[1];
 				$nalca = $row[6];
@@ -80,7 +80,7 @@
 	$pdf->SetFont('Times','B',10);
 	$pdf->MultiCell(200,4,"CONSIDERANDO \n ",0,'C');	
 	$pdf->SetFont('Times','',10);
-	$pdf->MultiCell(195,4,"Que conforme a la liquidación que se detalla en la parte resolutiva de esta resolución, el propietario o poseedor del predio identificado con la cedula catastral No. ". $_POST['codcat'].", adeuda al Municipio de Cubarral (Meta) por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, la suma de $".number_format($_POST['totliquida'],2,",",".").", correspondiente al capital de las vigencias que se detallan, mas los intereses que se causen hasta el momento en que se haga efectivo el pago total de la obligación.
+	$pdf->MultiCell(195,4,"Que conforme a la liquidación que se detalla en la parte resolutiva de esta resolución, el propietario o poseedor del predio identificado con la cedula catastral No. ". $_POST['codcat'].", adeuda al Municipio de Cubarral (Meta) por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, la suma de $".number_format((float) ($_POST['totliquida'] ?? 0),2,",",".").", correspondiente al capital de las vigencias que se detallan, mas los intereses que se causen hasta el momento en que se haga efectivo el pago total de la obligación.
 	Que el Articulo 49 del Acuerdo 024 de 2010, establece: \"CAUSACIÓN DEL IMPUESTO PREDIAL.  El impuesto predial se causa el primero (1) de enero del respectivo período fiscal. En el Municipio de Cubarral su liquidación será anual y vencidos los plazos establecidos en el presente Estatuto, se empezará a cobrar el interés moratorio diario legal vigente, estipulado por  la Superintendencia Financiera, en cumplimiento de la Ley 1066 de 2006, o las normas que la modifiquen o adicionen\". \n",0,'J');	
 	$pdf->MultiCell(195,4,"Que la administración Municipal estableció los plazos para pagar las vigencias antes señaladas, y el contribuyente incumplió con su obligación tributaria de hacerlo.
 	Que de conformidad con lo anterior, las vigencias antes indicadas son exigibles por parte de la administración.
@@ -91,7 +91,7 @@
 	$pdf->SetFont('Times','B',10);
 	$pdf->MultiCell(195,4,"\nRESUELVE  \n",0,'L');	
 	$pdf->SetFont('Times','',10);
-	$pdf->MultiCell(195,4,"\nPRIMERO - DETERMINAR a cargo de ".$_POST['ntercero'].", o de quien sea que ostente a la fecha la calidad propietario o poseedor este o no inscrito en la base catastral del Instituto Geografico Agustin Codazzi, y por ende sujeta pasivo del Impuesto Predial, del Predio identificado con referencia catastral No ". $_POST['codcat'].", la obligación de pagar a favor del Municipio de Cubarral (Meta), la suma de $ ".number_format($_POST['totliquida'],2,",",".").", correspondiente al capital adeudado por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, según liquidación que se detalla a continuación, mas los intereses que se causen desde que se hizo exigible hasta el momento en que se haga efectivo el pago total de la obligación: \n",0,'J');
+	$pdf->MultiCell(195,4,"\nPRIMERO - DETERMINAR a cargo de ".$_POST['ntercero'].", o de quien sea que ostente a la fecha la calidad propietario o poseedor este o no inscrito en la base catastral del Instituto Geografico Agustin Codazzi, y por ende sujeta pasivo del Impuesto Predial, del Predio identificado con referencia catastral No ". $_POST['codcat'].", la obligación de pagar a favor del Municipio de Cubarral (Meta), la suma de $ ".number_format((float) ($_POST['totliquida'] ?? 0),2,",",".").", correspondiente al capital adeudado por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, según liquidación que se detalla a continuación, mas los intereses que se causen desde que se hizo exigible hasta el momento en que se haga efectivo el pago total de la obligación: \n",0,'J');
 	$pdf->SetFont('Times','B',10);
 	$pdf->MultiCell(195,4,"\nTABLA DEUDA  \n",0,'L');	
 	$posy=$pdf->GetY();
@@ -122,13 +122,13 @@
 				$pdf->Cell(25,4,''.$_POST['dvaloravaluo'][$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$_POST['dvigencias'][$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');
-				$pdf->Cell(22,4,''.number_format($_POST['dpredial'][$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($_POST['dimpuesto2'][$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($_POST['dinteres2'][$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($_POST['dimpuesto1'][$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($_POST['ddescuentos'][$cont],2),'LBR',0,'R');
-				$pdf->Cell(26,4,''.number_format($_POST['dhavaluos'][$x],2),'LBR',1,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($interes ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($_POST['dimpuesto2'][$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($_POST['dinteres2'][$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($_POST['dimpuesto1'][$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($_POST['ddescuentos'][$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(26,4,''.number_format((float) ($_POST['dhavaluos'][$x] ?? 0),2),'LBR',1,'R');
 			}
 			$cont = $cont +1;
 		}

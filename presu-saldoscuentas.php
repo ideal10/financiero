@@ -573,11 +573,11 @@ error_reporting(0);
 						$totSaldos += $cuentas[$key]['saldo'];
 
 						echo "<tr style='font-size:9px; text-rendering: optimizeLegibility;$style' class='$iter'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>";
 						echo "</tr>";
 					} else {
 						echo "<tr style='font-weight:bold; font-size:9px; text-rendering: optimizeLegibility' class='$iter'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>";
 						echo "</tr>";
 					}
 
@@ -599,7 +599,7 @@ error_reporting(0);
 		</div>";
 			echo "<div class='subpantallac5' style='height:20%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>";
 			echo "<table class='inicio' align='center' id='valores' >
-					<tr><td style='width:6%;text-align:right'>$" . number_format($totSaldos) . "</td></tr>
+					<tr><td style='width:6%;text-align:right'>$" . number_format((float) ($totSaldos ?? 0)) . "</td></tr>
 					</table>";
 			echo "</div>";
 

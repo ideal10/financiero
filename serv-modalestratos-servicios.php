@@ -53,13 +53,13 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$sqlEstrato = "SELECT * FROM srv_clases WHERE estado = 'S'";
 				$resEstrato = mysqli_query($linkbd, $sqlEstrato);
-				$encontrados = mysqli_num_rows($resEstrato);
+				$encontrados = $resEstrato instanceof \mysqli_result ? mysqli_num_rows($resEstrato) : null;
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowEstrato = mysqli_fetch_row($resEstrato)) {
+				while ($rowEstrato = $resEstrato instanceof \mysqli_result ? mysqli_fetch_row($resEstrato) : null) {
 				?>
 					<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $rowEstrato[0]; ?>', '<?php echo $rowEstrato[1]; ?>', '<?php echo $_POST['posicion']; ?>')">
 						<td><?php echo $rowEstrato[0] ?></td>

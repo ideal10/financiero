@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							echo "<tr class='saludo2'>
 										<td colspan='6'></td>
-										<td style='text-align:right; font-weight: bold'>$ " . number_format($total, 2) . "</td>
+										<td style='text-align:right; font-weight: bold'>$ " . number_format((float) ($total ?? 0), 2) . "</td>
 										<td colspan='2'></td>
 									</tr>";
 							echo "<script>document.getElementById('valortotal').value = $total; </script>";

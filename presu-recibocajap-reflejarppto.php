@@ -602,11 +602,11 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' size='90'>" . $_POST['dncoding'][$x] . "
 						</td>
 						<td align='right' style='width:20%;'>
-							<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' size='15'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
+							<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' size='15'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
 						</td>
 					</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
@@ -618,7 +618,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<td align='right'>Total</td>
 					<td align='right'>
 						<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
-						<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "
+						<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 					</td>
 				</tr>
 				<tr class='titulos2'>

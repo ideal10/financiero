@@ -70,7 +70,7 @@ $linkbd = conectar_v7();
 			$sqlr = "select *from tesoingresos where tesoingresos.estado='S'" . $crit1 . $crit2 . "  order by tesoingresos.codigo";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			echo "<table class='inicio' align='center' width='99%'>
 						<tr>	
@@ -90,7 +90,7 @@ $linkbd = conectar_v7();
 			//echo "nr:".$nr;
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
 				echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\">
 							<td>$con</td>
