@@ -74,19 +74,6 @@ titlepag();
 	</script>
 	<?php
 
-	function eliminarDir()
-	{
-		$usersave = $_SESSION['cedulausu'];
-		$carpeta = "informacion/temp/us$usersave";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -132,14 +119,8 @@ titlepag();
 		<input type="hidden" name="dirimag8" id="dirimag8" value="<?php echo $_POST['dirimag8']; ?>" onChange="document.form2.submit();" />
 		<?php
 		if ($_POST['oculto'] == "") {
-			$usersave = $_SESSION['cedulausu'];
-			$rutaad = "informacion/temp/us$usersave/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			$usersave = basename((string) $_SESSION['cedulausu']);
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/temp/us$usersave"));
 			$sqlr = "SELECT razonsocial FROM configbasica";
 			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['entidad'] = $row[0];
@@ -213,12 +194,14 @@ titlepag();
 				$_POST['nimagen2'] = "";
 			}
 			if ($_POST['nimagen1'] != "") {
-				echo "<script>document.getElementById('dirimag1').value='imagenes/$_POST[nimagen1]';</script>";
+				$dirimag = 'imagenes/' . basename($_POST['nimagen1']);
+				echo "<script>document.getElementById('dirimag1').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 			} else {
 				echo "<script>document.getElementById('dirimag1').value='imagenes/photo01.png';</script>";
 			}
 			if ($_POST['nimagen2'] != "") {
-				echo "<script>document.getElementById('dirimag2').value='imagenes/$_POST[nimagen2]';</script>";
+				$dirimag = 'imagenes/' . basename($_POST['nimagen2']);
+				echo "<script>document.getElementById('dirimag2').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 			} else {
 				echo "<script>document.getElementById('dirimag2').value='imagenes/photo01.png';</script>";
 			}
@@ -234,7 +217,8 @@ titlepag();
 				$_POST[$nomimagenes3] = "0";
 				if ($row[0] != 0) {
 					$_POST[$nomimagenes2] = $row[1];
-					echo "<script>document.getElementById('$nomimagenes1').value='imagenes/$_POST[$nomimagenes2]';</script>";
+					$dirimag = 'imagenes/' . basename($_POST[$nomimagenes2]);
+					echo "<script>document.getElementById('$nomimagenes1').value=" . json_encode(App\Storage::assets()->urlIfExists($dirimag) ?? $dirimag) . ";</script>";
 				} else {
 					$_POST[$nomimagenes2] = "";
 					echo "<script>document.getElementById('$nomimagenes1').value='imagenes/photo01.png';</script>";
@@ -506,14 +490,14 @@ titlepag();
 			function preloader() {
 				if (document.getElementById) {
 
-					document.getElementById('imagencm1').src = document.getElementById('dirimag1').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm2').src = document.getElementById('dirimag2').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm3').src = document.getElementById('dirimag3').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm4').src = document.getElementById('dirimag4').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm5').src = document.getElementById('dirimag5').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm6').src = document.getElementById('dirimag6').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm7').src = document.getElementById('dirimag7').value + "?=<?php echo Date('U'); ?>";
-					document.getElementById('imagencm8').src = document.getElementById('dirimag8').value + "?=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm1').src = document.getElementById('dirimag1').value + (document.getElementById('dirimag1').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm2').src = document.getElementById('dirimag2').value + (document.getElementById('dirimag2').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm3').src = document.getElementById('dirimag3').value + (document.getElementById('dirimag3').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm4').src = document.getElementById('dirimag4').value + (document.getElementById('dirimag4').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm5').src = document.getElementById('dirimag5').value + (document.getElementById('dirimag5').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm6').src = document.getElementById('dirimag6').value + (document.getElementById('dirimag6').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm7').src = document.getElementById('dirimag7').value + (document.getElementById('dirimag7').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
+					document.getElementById('imagencm8').src = document.getElementById('dirimag8').value + (document.getElementById('dirimag8').value.indexOf('?') < 0 ? "?" : "&") + "=<?php echo Date('U'); ?>";
 
 				}
 			}
@@ -536,146 +520,154 @@ titlepag();
 		<?php
 		if ($_POST['tabgroup1'] == "1") {
 			if (is_uploaded_file($_FILES['adnimagen1']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen1']['name'];
 				$tipo = $_FILES['adnimagen1']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen1']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen1'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen1').value='" . $_FILES['adnimagen1']['name'] . "';
+								document.getElementById('nimagen1').value='$archivo';
 								document.getElementById('dirimag1').value='$destino';
 								document.getElementById('dirimag1').scr='$destino';
 								document.getElementById('imaini1').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen1').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen2']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen2']['name'];
 				$tipo = $_FILES['adnimagen2']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen2']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen2'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen2').value='" . $_FILES['adnimagen2']['name'] . "';
+								document.getElementById('nimagen2').value='$archivo';
 								document.getElementById('dirimag2').value='$destino';
 								document.getElementById('dirimag2').scr='$destino';
 								document.getElementById('imaini2').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen1').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 		} else {
 			if (is_uploaded_file($_FILES['adnimagen3']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen3']['name'];
 				$tipo = $_FILES['adnimagen3']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen3']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen3'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen3').value='" . $_FILES['adnimagen3']['name'] . "';
+								document.getElementById('nimagen3').value='$archivo';
 								document.getElementById('dirimag3').value='$destino';
 								document.getElementById('dirimag3').scr='$destino';
 								document.getElementById('imaini3').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen3').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen4']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen4']['name'];
 				$tipo = $_FILES['adnimagen4']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen4']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen4'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen4').value='" . $_FILES['adnimagen4']['name'] . "';
+								document.getElementById('nimagen4').value='$archivo';
 								document.getElementById('dirimag4').value='$destino';
 								document.getElementById('dirimag4').scr='$destino';
 								document.getElementById('imaini4').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen4').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen5']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen5']['name'];
 				$tipo = $_FILES['adnimagen5']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen5']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen5'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen5').value='" . $_FILES['adnimagen5']['name'] . "';
+								document.getElementById('nimagen5').value='$archivo';
 								document.getElementById('dirimag5').value='$destino';
 								document.getElementById('dirimag5').scr='$destino';
 								document.getElementById('imaini5').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen5').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen6']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen6']['name'];
 				$tipo = $_FILES['adnimagen6']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen6']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen6'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen6').value='" . $_FILES['adnimagen6']['name'] . "';
+								document.getElementById('nimagen6').value='$archivo';
 								document.getElementById('dirimag6').value='$destino';
 								document.getElementById('dirimag6').scr='$destino';
 								document.getElementById('imaini6').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen6').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen7']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen7']['name'];
 				$tipo = $_FILES['adnimagen7']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen7']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen7'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen7').value='" . $_FILES['adnimagen7']['name'] . "';
+								document.getElementById('nimagen7').value='$archivo';
 								document.getElementById('dirimag7').value='$destino';
 								document.getElementById('dirimag7').scr='$destino';
 								document.getElementById('imaini7').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen7').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
 			}
 			if (is_uploaded_file($_FILES['adnimagen8']['tmp_name'])) {
-				$archivo = $_FILES['adnimagen8']['name'];
 				$tipo = $_FILES['adnimagen8']['type'];
 				$usersave = $_SESSION['cedulausu'];
-				$destino = "informacion/temp/us$usersave/" . $archivo;
-				if (copy($_FILES['adnimagen8']['tmp_name'], $destino)) {
+				try {
+					$destino = App\Storage::uploads()->storeUpload($_FILES['adnimagen8'], "informacion/temp/us$usersave/", overwrite: true);
+					$archivo = basename($destino);
+					$destino = App\Storage::uploads()->url($destino);
 					echo "
 							<script>
-								document.getElementById('nimagen8').value='" . $_FILES['adnimagen8']['name'] . "';
+								document.getElementById('nimagen8').value='$archivo';
 								document.getElementById('dirimag8').value='$destino';
 								document.getElementById('dirimag8').scr='$destino';
 								document.getElementById('imaini8').value='2';
 							</script>";
-				} else {
+				} catch (App\Storage\StorageException) {
 					echo "<script>document.getElementById('nimagen8').value='';
 							despliegamodalm('visible','2','Error Al Cargar el Archivo');</script>";
 				}
@@ -687,17 +679,24 @@ titlepag();
 				if ($_POST['imaini1'] == "2" && $_POST['nimagen1'] != "") {
 					$camarchi1 = "escudo.jpg";
 					$usersave = $_SESSION['cedulausu'];
-					$temarchivo = "informacion/temp/us$usersave/$_POST[nimagen1]";
-					copy($temarchivo, "imagenes/escudo.jpg");
-					copy($temarchivo, "imagenes/eng.jpg");
+					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen1']); // @storage-path
+					try {
+						$contenido = App\Storage::uploads()->get($temarchivo);
+						App\Storage::assets()->put('imagenes/escudo.jpg', $contenido);
+						App\Storage::assets()->put('imagenes/eng.jpg', $contenido);
+					} catch (App\Storage\StorageException) {
+					}
 					echo "<script>document.getElementById('imaini1').value='0';</script>";
 				}
 				$camarchi2 = $_POST['nimagen2'];
 				if ($_POST['imaini2'] == "2" && $_POST['nimagen2'] != "") {
 					$camarchi2 = "logoentidad.jpg";
 					$usersave = $_SESSION['cedulausu'];
-					$temarchivo = "informacion/temp/us$usersave/$_POST[nimagen2]";
-					copy($temarchivo, "imagenes/logoentidad.jpg");
+					$temarchivo = "informacion/temp/us$usersave/" . basename($_POST['nimagen2']); // @storage-path
+					try {
+						App\Storage::assets()->put('imagenes/logoentidad.jpg', App\Storage::uploads()->get($temarchivo));
+					} catch (App\Storage\StorageException) {
+					}
 					echo "<script>document.getElementById('imaini2').value='0';</script>";
 				}
 				$_POST['oculto'] = "1";
@@ -719,8 +718,11 @@ titlepag();
 					if ($_POST[$nomimagenes2] == "2" && $_POST[$nomimagenes1] != "") {
 						$camarchi1 = "escudo.jpg";
 						$usersave = $_SESSION['cedulausu'];
-						$temarchivo = "informacion/temp/us$usersave/$_POST[$nomimagenes1]";
-						copy($temarchivo, "imagenes/photo_$contfotos.jpg");
+						$temarchivo = "informacion/temp/us$usersave/" . basename($_POST[$nomimagenes1]); // @storage-path
+						try {
+							App\Storage::assets()->put("imagenes/photo_$contfotos.jpg", App\Storage::uploads()->get($temarchivo));
+						} catch (App\Storage\StorageException) {
+						}
 						echo "<script>document.getElementById('$nomimagenes2').value='0';</script>";
 						$sqlr = "UPDATE dominios SET valor_final='1' WHERE valor_inicial='$i' AND nombre_dominio='FOTOS_PORTADA'";
 						($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;

@@ -2143,8 +2143,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
-				$Descriptor1 = fopen($namearch, "w+");
+				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
+				$Descriptor1 = fopen('php://temp', 'w+');
 				fputs($Descriptor1, "CODIGO;VALOR\r\n");
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
@@ -2164,6 +2164,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$iter = $iter2;
 					$iter2 = $aux;
 				}
+				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+				fclose($Descriptor1);
 				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {

@@ -101,18 +101,17 @@ date_default_timezone_set("America/Bogota");
 		<input type='hidden' name='oculto' id='oculto' value='1' />
 		<?php
 		if (@is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-			unlink("files/" . $_FILES['plantillaad']['name']);
-			copy($_FILES['plantillaad']['tmp_name'], "files/" . $_FILES['plantillaad']['name']);
-			if (file_exists("files/" . $_FILES['plantillaad']['name'])) {
-				echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-			} else {
+			try {
+				$nomarchPlantilla = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], 'files', overwrite: true));
+				echo "<script>document.getElementById('nomarch').value='" . $nomarchPlantilla . "';</script>";
+			} catch (App\Storage\StorageException) {
 				echo "<script>despliegamodalm('visible','2','No Se pudo cargar el archivo, favor intentar de nuevo');</script>";
 			}
 		}
 		if ($_POST['oculto'] == '3') {
 			if ($_POST['nomarch'] != '') {
 				$c = 0;
-				$archivo = fopen("files/" . $_POST['nomarch'], "r");
+				$archivo = App\Storage::uploads()->readStream('files/' . basename((string) $_POST['nomarch']));
 				unset($contenido);
 				while (!feof($archivo)) {
 					$traer = fgets($archivo);
@@ -144,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				fclose($archivo);
-				unlink("files/" . $_POST['nomarch']);
+				App\Storage::uploads()->delete('files/' . basename((string) $_POST['nomarch']));
 				switch ($_POST['tipodoc']) {
 					case "1": {
 							$sqlmax = "SELECT MAX(version) FROM ccpetproductos";

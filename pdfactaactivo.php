@@ -20,7 +20,7 @@ class PDF extends TCPDF{
   			$rs=$row[1];
  		}
 	  	//Parte Izquierda
-    	$this->Image('imagenes/eng.jpg',23,10,25,25);
+    	$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),23,10,25,25);
 		$this->SetFont('Arial','B',10);
 		$this->SetY(10);
 		$this->RoundedRect(10, 10, 260, 38, 5,'1111','');

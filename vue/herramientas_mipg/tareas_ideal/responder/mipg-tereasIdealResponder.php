@@ -252,35 +252,30 @@
 			die();
 		}
 		public function uploadFiles($txtRadicado, $files) {
-			$uploadDir = '../../../../informacion/documentosradicados/RP/' . $txtRadicado . '/'; 
-			$zipDir = '../../../../informacion/documentosradicados/RP/zip/'; 
-			if (!file_exists($uploadDir)) { 
-				mkdir($uploadDir, 0777, true); 
-			}
-			if (!file_exists($zipDir)) { 
-				mkdir($zipDir, 0777, true); 
-			}
+			$disco = App\Storage::uploads();
+			$uploadDir = 'informacion/documentosradicados/RP/' . basename((string) $txtRadicado) . '/'; // @storage-path
+			$zipFile = tempnam(sys_get_temp_dir(), 'radicado');
 			$zip = new ZipArchive();
-			$zipFile = $zipDir . $txtRadicado . '.zip';
 			if ($zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
 				foreach ($files['name'] as $key => $name) { 
-					$tmpName = $files['tmp_name'][$key]; 
-					$destino = $uploadDir . $name; 
-					
-					// Mover archivo a la carpeta correspondiente
-					if (move_uploaded_file($tmpName, $destino)) { 
+					try {
+						// Guardar archivo en la carpeta correspondiente
+						$destino = $disco->storeUpload(array_map(fn ($campo) => $campo[$key], $files), $uploadDir, overwrite: true);
+						$name = basename($destino);
 						// Agregar archivo al ZIP
-						if ($zip->addFile($destino, $name)) {
-							// Archivo agregado al ZIP exitosamente
-						} else {
+						if (!$zip->addFromString($name, $disco->get($destino))) {
 							echo 'Error al agregar el archivo: ' . $name;
 						}
 						$this->saveFileNameToDatabase($this->getNextArchivoId(), $txtRadicado, $name);
-					} else {
+					} catch (App\Storage\StorageException) {
 						echo 'Error al mover el archivo: ' . $name;
 					}
 				}
 				$zip->close();
+				if (is_file($zipFile) && filesize($zipFile) > 0) {
+					App\Storage::attempt(fn () => $disco->putLocalFile($zipFile, 'informacion/documentosradicados/RP/zip/' . basename((string) $txtRadicado) . '.zip'));
+				}
+				@unlink($zipFile);
 			} else {
 				echo 'Error al crear el archivo ZIP';
 			}
