@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 			$row = $res ? mysqli_fetch_row($res) : null;
 
 			$sqlCab = "SELECT nombre, descripcion, id FROM ccpproyectospresupuesto WHERE codigo = '$row[0]' AND vigencia = '$row[1]'";
-			$rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+			$rowCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$fechaComoEntero = strtotime($row[6]);
 			$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
@@ -267,27 +267,27 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ccs'][] = $rowProyectosProductos[1];
 
 				$sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$rowProyectosProductos[0]' AND version = (SELECT MAX(version) FROM ccpetsectores)";
-				$rowSector = mysqli_fetch_row(mysqli_query($linkbd, $sqlSector));
+				$rowSector = ($legacyQueryResult = mysqli_query($linkbd, $sqlSector)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['sectores'][] = $rowProyectosProductos[0] . " - " . $rowSector[0];
 
 				$sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo = '$rowProyectosProductos[1]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrograma));
+				$rowPrograma = ($legacyQueryResult = mysqli_query($linkbd, $sqlPrograma)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['programas'][] = $rowProyectosProductos[1] . " - " . $rowPrograma[0];
 
 				$sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma = '$rowProyectosProductos[2]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowSubPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlSubPrograma));
+				$rowSubPrograma = ($legacyQueryResult = mysqli_query($linkbd, $sqlSubPrograma)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['subProgramas'][] = $rowProyectosProductos[2] . " - " . $rowSubPrograma[0];
 
 				$sqlProducto = "SELECT producto FROM ccpetproductos WHERE cod_producto = '$rowProyectosProductos[3]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlProducto));
+				$rowProducto = ($legacyQueryResult = mysqli_query($linkbd, $sqlProducto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['productos'][] = $rowProyectosProductos[3] . " - " . $rowProducto[0];
 
 				$sqlIndicadorProducto = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowProyectosProductos[4]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowIndicadorProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlIndicadorProducto));
+				$rowIndicadorProducto = ($legacyQueryResult = mysqli_query($linkbd, $sqlIndicadorProducto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['indicadorProductos'][] = $rowProyectosProductos[4] . " - " . $rowIndicadorProducto[0];
 			}

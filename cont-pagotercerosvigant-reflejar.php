@@ -231,7 +231,7 @@
 
 					$sqlr = "SELECT * FROM cuentapagar WHERE estado='S' ";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$_POST['cuentapagar'] = $row[1];
 					}
 
@@ -239,7 +239,7 @@
 					$res = mysqli_query($linkbd, $sqlr);
 					$_POST['anio'] = [];
 					$_POST['bloqueo'] = [];
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$_POST['anio'][] = $row[0];
 						$_POST['bloqueo'][] = $row[1];
 					}
@@ -253,12 +253,12 @@
 						if ($v_idpago == '' && $v_consecutvo == '') {
 							$sqlr = "SELECT max(id_pago) FROM tesopagotercerosvigant";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$v_idpago = $row[0];
 						}
 						$sqlr = "SELECT max(id_pago) FROM tesopagotercerosvigant";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 						$_POST['maximo'] = $row[0];
 						$_POST['idcomp'] = $_POST['maximo'];
 						if ($v_idpago != "") {
@@ -279,14 +279,14 @@
 							$sqlr = "SELECT * FROM tesopagotercerosvigant ORDER BY id_pago DESC";
 						}
 						$res = mysqli_query($linkbd, $sqlr);
-						$r = mysqli_fetch_row($res);
+						$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						$_POST['ncomp'] = $r[0];
 						$_POST['idcomp'] = $r[0];
 						$check1 = "checked";
 
 						$sqlr = "SELECT * FROM cuentamiles WHERE estado='S' ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$_POST['cuentamiles'] = $row[1];
 						}
 					}
@@ -294,7 +294,7 @@
 
 					$res = mysqli_query($linkbd, $sqlr);
 					$consec = 0;
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$consec = $r[0];
 						$_POST['orden'] = $r[2];
 						$_POST['tipop'] = $r[14];
@@ -332,7 +332,7 @@
 							$sqlr = "SELECT * FROM tesopagotercerosvigant WHERE id_pago=$v_idpago";
 						$res = mysqli_query($linkbd, $sqlr);
 						$consec = 0;
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$consec = $r[0];
 							$fec = $r[10];
 							preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $r[10], $fecha);
@@ -383,7 +383,7 @@
 						$_POST['dvalores'] = [];
 						$_POST['dcontable'] = [];
 
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							$_POST['dtdescuentos'][] = $r[2];
 							$_POST['dfvalores'][] = $r[3];
 							$_POST['dvalores'][] = $r[3];
@@ -478,7 +478,7 @@
 													<?php
 														$sqlr = "SELECT cu.estado,cu.cuenta,cu.ncuentaban,cu.tipo,te.razonsocial,cu.tercero FROM tesobancosctas AS cu, terceros AS te WHERE cu.tercero=te.cedulanit AND cu.estado='S' ";
 														$res = mysqli_query($linkbd, $sqlr);
-														while ($row = mysqli_fetch_row($res)) {
+														while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 															$i = $row[1];
 															if ($i == $_POST['banco']) {
 																$_POST['nbanco'] = $row[4];
@@ -492,7 +492,7 @@
 												<?php
 													$sqlr = "SELECT count(*) FROM tesochequeras WHERE banco='$_POST[ter]' AND cuentabancaria='$_POST[cb]' AND estado='S' ";
 													$res2 = mysqli_query($linkbd, $sqlr);
-													$row2 = mysqli_fetch_row($res2);
+													$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 													if ($row2[0] <= 0 && $_POST['oculto'] != '') {//NO EXISTE CHEQUERA ACTIVA
 														$_POST['nbanco'] = "";
@@ -500,7 +500,7 @@
 													} else {
 														$sqlr = "SELECT * FROM tesochequeras WHERE banco='$_POST[ter]' AND cuentabancaria='$_POST[cb]' AND estado='S' ";
 														$res2 = mysqli_query($linkbd, $sqlr);
-														$row2 = mysqli_fetch_row($res2);
+														$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 													}
 												?>
 												<input name="cb" type="hidden" value="<?php echo $_POST['cb'] ?>">
@@ -530,7 +530,7 @@
 													<?php
 													$sqlr = "SELECT cu.estado,cu.cuenta,cu.ncuentaban,cu.tipo,te.razonsocial,cu.tercero FROM tesobancosctas AS cu,terceros AS te WHERE cu.tercero=te.cedulanit AND cu.estado='S' ";
 													$res = mysqli_query($linkbd, $sqlr);
-													while ($row = mysqli_fetch_row($res)) {
+													while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 														$i = $row[1];
 														if ($i == $_POST['banco']) {
 															$_POST['nbanco'] = $row[4];
@@ -557,7 +557,7 @@
 									else {
 										$sqlr = "SELECT cuentacaja FROM tesoparametros";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 											$_POST['banco'] = $row[0];
 											$_POST['nbanco'] = buscacuenta($row[0]);
 										}
@@ -588,7 +588,7 @@
 												<?php
 												$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 												$res = mysqli_query($linkbd, $sqlr);
-												while ($row = mysqli_fetch_row($res)) {
+												while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 													$i = $row[0];
 													if ($i == $_POST['cc']) {
 														echo "<option value=$row[0] SELECTED >" . $row[0] . " - " . $row[1] . "</option>";
@@ -606,7 +606,7 @@
 										</td>
 										<td class="saludo1">Valor a Pagar:</td>
 										<td>
-											<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo number_format($_POST['valorpagar'], 2) ?>" readonly>
+											<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo number_format((float) ($_POST['valorpagar'] ?? 0), 2) ?>" readonly>
 										</td>
 									</tr>
 								</table>
@@ -626,10 +626,10 @@
 									$totaldes = 0;
 									$sqlr = "SELECT * FROM tesopagotercerosvigant_retenciones WHERE id_egreso='$_POST[idcomp]'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$sqlr = "SELECT * FROM tesoretenciones WHERE id='$row[1]'";
 										$res2 = mysqli_query($linkbd, $sqlr);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 										echo "
 											<tr>
 												<td class='saludo2'>
@@ -678,7 +678,7 @@
 							$_POST['ddescuentos'][] = $_POST['retencion'];
 							$_POST['dndescuentos'][] = $_POST['nretencion'];
 							$_POST['dvalores'][] = $_POST['valor'];
-							$_POST['dfvalores'][] = number_format($_POST['valor'], 2);
+							$_POST['dfvalores'][] = number_format((float) ($_POST['valor'] ?? 0), 2);
 							$_POST['agregadetdes'] = '0';
 						?>
 							<script>
@@ -705,16 +705,16 @@
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
 								$sqlr = "SELECT * FROM tesoretenciones_det AS det INNER JOIN tesoretenciones AS cab ON det.codigo = cab.codigo WHERE cab.codigo = '$v_descuento'"; 
 								$res2 = mysqli_query($linkbd, $sqlr);
-								while ($row2 = mysqli_fetch_row($res2)) {
+								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									$rest = substr($row2[6], -2);
 									$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$row2[4]' AND modulo='$row2[5]' AND tipo='$rest' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 									$re = mysqli_query($linkbd, $sq);
-									while ($ro = mysqli_fetch_assoc($re)) {
+									while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
 										$_POST['fechacausa'] = $ro["fechainicial"];
 									}
 									$sqlr = "SELECT * FROM conceptoscontables_det WHERE codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'"; 
 									$rst = mysqli_query($linkbd, $sqlr);
-									$row1 = mysqli_fetch_assoc($rst);
+									$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 									$vcont = $row1['cuenta'];
 								}
 							}
@@ -722,10 +722,10 @@
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
 								$sqlr = "SELECT * FROM  tesoingresos_det WHERE codigo = '$v_descuento'";
 								$res2 = mysqli_query($linkbd, $sqlr);
-								while ($row2 = mysqli_fetch_row($res2)) {
+								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									$sqlr = "SELECT * FROM  conceptoscontables_det WHERE codigo='$row2[2]' AND modulo='4' AND tipo='C' ";
 									$res3 = mysqli_query($linkbd, $sqlr);
-									while ($row3 = mysqli_fetch_row($res3)) {
+									while ($row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
 										//if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '1') {
 										if (str_starts_with($row3[4], '2')) {
 											$vpor = $row2[5];
@@ -755,7 +755,7 @@
 								<td>Total:</td>
 								<td class='saludo2'>
 									<input type='hidden' name='totalpago2' value='$totalpagar' >
-									<input type='text' name='totalpago' value='" . number_format($totalpagar, 2) . "' size='20' readonly>
+									<input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' size='20' readonly>
 								</td>
 							</tr>";
 						echo "<tr>
@@ -841,7 +841,7 @@
 								$valorProcentaje = 0;
 								$idRetencion = '';
 
-								while ($rowdes = mysqli_fetch_assoc($resdes)) {
+								while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_assoc($resdes) : null) {
 									$valordes = 0;
 									$rest = '';
 									if ($idRetencion == $rowdes['codigo']) {
@@ -868,14 +868,14 @@
 
 									$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 									$re = mysqli_query($linkbd, $sq);
-									while ($ro = mysqli_fetch_assoc($re)) {
+									while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
 										$_POST['fechacausa'] = $ro["fechainicial"];
 									}
 
 									$sqlr = "select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'";
 									//echo $sqlr."<br>";
 									$rst = mysqli_query($linkbd, $sqlr);
-									$row1 = mysqli_fetch_assoc($rst);
+									$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 
 									if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 										if ($valorProcentaje <= 100) {

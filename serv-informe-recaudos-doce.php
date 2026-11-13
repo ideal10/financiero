@@ -217,7 +217,7 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 							FROM srvrecibo_caja caja 
 							INNER JOIN srvclientes cliente ON caja.id_cliente = cliente.id
 							WHERE caja.estado = 'S' AND caja.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchCaja ORDER BY caja.consecutivo ASC";
-					$row_recaudos = mysqli_fetch_all(mysqli_query($linkbd, $sql_recaudos), MYSQLI_ASSOC);
+					$row_recaudos = ($legacyQueryResult = mysqli_query($linkbd, $sql_recaudos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
 					$sql_acuerdos = "SELECT acuerdo.id, acuerdo.fecha, acuerdo.medio_pago, acuerdo.valor_abono, cliente.cod_usuario, acuerdo.numero_factura
 							FROM srvacuerdos_pago acuerdo
@@ -225,18 +225,18 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 							WHERE (acuerdo.estado = 'S' OR acuerdo.estado = 'F') AND acuerdo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAcuerdo 
 							ORDER BY acuerdo.id ASC";
 
-					$row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
+					$row_acuerdos = ($legacyQueryResult = mysqli_query($linkbd, $sql_acuerdos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
 					$sql_anticipos = "SELECT anticipo.id, anticipo.fecha, anticipo.recaudo_en, anticipo.valor_total, cliente.cod_usuario
 							FROM srvrecaudo_anticipo anticipo
 							INNER JOIN srvclientes cliente ON anticipo.id_cliente = cliente.id 
 							WHERE (anticipo.estado = 'S' OR anticipo.estado = 'F') AND anticipo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAnticipo ORDER BY anticipo.id ASC";
-					$row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
+					$row_anticipos = ($legacyQueryResult = mysqli_query($linkbd, $sql_anticipos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 				}
 
 				foreach ($row_recaudos as $recaudo) {
 					$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $recaudo[consecutivo] AND tipo_comp = 30 AND cuenta LIKE '11%'";
-					$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+					$rowComprobante = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobante)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 					$diferencia = $recaudo["valor_pago"] - $rowComprobante["valor_total"];
 				?>
 					<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
@@ -246,9 +246,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $recaudo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($recaudo['fecha'])) ?> </td>
 						<td> <?php echo $recaudo['tipo_pago'] ?> </td>
-						<td> $ <?php echo number_format($recaudo['valor_pago'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($recaudo['valor_pago'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $recaudo["valor_pago"];
@@ -259,7 +259,7 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 
 				foreach ($row_acuerdos as $acuerdo) {
 					$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $acuerdo[id] AND tipo_comp = 39 AND cuenta LIKE '11%'";
-					$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+					$rowComprobante = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobante)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 					$diferencia = $acuerdo["valor_abono"] - $rowComprobante["valor_total"];
 				?>
 					<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
@@ -269,9 +269,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $acuerdo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($acuerdo['fecha'])) ?> </td>
 						<td> <?php echo $acuerdo['medio_pago'] ?> </td>
-						<td> $ <?php echo number_format($acuerdo['valor_abono'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($acuerdo['valor_abono'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $acuerdo["valor_abono"];
@@ -282,7 +282,7 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 
 				foreach ($row_anticipos as $anticipo) {
 					$sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $anticipo[id] AND tipo_comp = 40 AND cuenta LIKE '11%'";
-					$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+					$rowComprobante = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobante)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 					$diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
 				?>
 					<tr class='<?php echo $co ?>' style="text-transform:uppercase; text-align:center;">
@@ -292,9 +292,9 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 						<td> <?php echo $anticipo['cod_usuario'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($anticipo['fecha'])) ?> </td>
 						<td> <?php echo $anticipo['recaudo_en'] ?> </td>
-						<td> $ <?php echo number_format($anticipo['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($rowComprobante['valor_total'], 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($diferencia, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($anticipo['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($rowComprobante['valor_total'] ?? 0), 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($diferencia ?? 0), 2, ',', '.') ?> </td>
 					</tr>
 				<?php
 					$valorTotal += $anticipo["valor_total"];

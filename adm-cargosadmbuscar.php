@@ -179,11 +179,11 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE planaccargos SET estado='S' WHERE codcargo='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE planaccargos SET estado='N' WHERE codcargo='$_POST[idestado]'";
 
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 			$crit1 = "WHERE concat_ws(' ', codcargo, nombrecargo) LIKE '%$_POST[nombre]%'";
 		$sqlr = "SELECT distinct * FROM planaccargos $crit1";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 		$cond2 = "";
 		if ($_POST['numres'] != "-1") {
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:5%;'>Estado</td>
 							</tr>";
 		$filas = 1;
-		while ($rowEmp = mysqli_fetch_assoc($resp)) {
+		while ($rowEmp = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 			if ($rowEmp['estado'] == 'S') {
 				$coloracti = "#0F0";
 				$_POST['lswitch1'][$rowEmp['codcargo']] = 0;
@@ -312,16 +312,16 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$sqlr2 = "SELECT * FROM planaccargos WHERE  codcargo = " . $rowEmp['codpadre'];
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$rowEmp2 = mysqli_fetch_assoc($res2);
+				$rowEmp2 = $res2 instanceof \mysqli_result ? mysqli_fetch_assoc($res2) : null;
 				$nompadre = $rowEmp2['nombrecargo'];
 			}
 			$sqlr2 = "SELECT * FROM planacareas WHERE  codarea = " . $rowEmp['dependencia'];
 			$res2 = mysqli_query($linkbd, $sqlr2);
-			$rowEmp2 = mysqli_fetch_assoc($res2);
+			$rowEmp2 = $res2 instanceof \mysqli_result ? mysqli_fetch_assoc($res2) : null;
 			$nomdependencia = $rowEmp2['nombrearea'];
 			$sqlr2 = "SELECT * FROM humnivelsalarial WHERE id_nivel = " . $rowEmp['clasificacion'];
 			$res2 = mysqli_query($linkbd, $sqlr2);
-			$rowEmp2 = mysqli_fetch_assoc($res2);
+			$rowEmp2 = $res2 instanceof \mysqli_result ? mysqli_fetch_assoc($res2) : null;
 			$nomtipo = $rowEmp2['nombre'];
 			if ($gidcta != "") {
 				if ($gidcta == $rowEmp['codcargo']) {

@@ -214,7 +214,7 @@ class PDF extends FPDF{
 		$resd=mysql_query($sqld, $linkbd);
 		$rowd =mysql_fetch_row($resd);
 		
-		$pdf->Row(['',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format($rowd[0],2)],$cont);
+		$pdf->Row(['',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format((float) ($rowd[0] ?? 0),2)],$cont);
 		$cont=$cont+1;
 	}
 		

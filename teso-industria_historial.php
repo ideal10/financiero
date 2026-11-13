@@ -743,9 +743,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										<tr class='$iter'>
 											<td style='width:10.2%'>" . $_POST['dciiu'][$x] . "</td>
 											<td>" . $_POST['dnciiu'][$x] . "</td>
-											<td style='text-align:right;width:15%'>$ " . number_format($_POST['dingresoact'][$x], 0, ',', '.') . "&nbsp;</td>
+											<td style='text-align:right;width:15%'>$ " . number_format((float) ($_POST['dingresoact'][$x] ?? 0), 0, ',', '.') . "&nbsp;</td>
 											<td style='text-align:right;width:12.5%'>" . $_POST['dtarifas'][$x] . "&nbsp;</td>	 
-											<td style='text-align:right;width:15%'>$ " . number_format($_POST['dvalores'][$x], 0, ',', '.') . "&nbsp;</td>		 
+											<td style='text-align:right;width:15%'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0, ',', '.') . "&nbsp;</td>		 
 											<td style='width:4%'><a href='#' onclick='eliminardact($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
 								$aux = $iter;
@@ -758,14 +758,14 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								$tituro = "";
 							} else {
 								$colort = "style='background-color:#ED0000;text-align:right;'";
-								$tituro = "title='Total Ingresos Gravables $ " . number_format($_POST['id16'], 0, ',', '.') . "'";
+								$tituro = "title='Total Ingresos Gravables $ " . number_format((float) ($_POST['id16'] ?? 0), 0, ',', '.') . "'";
 							}
 							echo "
 										<tr class='titulos2'>
 											<td colspan='2' style='text-align:right;'>TOTAL INGRESO</td>
-											<td $colort $tituro>$ " . number_format(is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null, 0, ',', '.') . "&nbsp;</td>
+											<td $colort $tituro>$ " . number_format((float) (is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null), 0, ',', '.') . "&nbsp;</td>
 											<td style='text-align:right;'>.: TOTAL IMPUESTO:</td>
-											<td style='text-align:right;'>$ " . number_format($totaldes, 0, ',', '.') . "&nbsp;</td>
+											<td style='text-align:right;'>$ " . number_format((float) ($totaldes ?? 0), 0, ',', '.') . "&nbsp;</td>
 										</tr>";
 							?>
 							<input type="hidden" name="id17" id="id17" style="width:100%;" value="<?php echo $totaldes ?>" onKeyUp="return tabular(event,this)" readonly />
@@ -1199,33 +1199,33 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			<input type="hidden" name="descuenaviso" id="descuenaviso" value="<?php echo $_POST['descuenaviso'] ?>" />
 			<tr>
 				<td class="tamano01">Industria y Comercio</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['industria'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['industria'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Avisos y Tableros</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['avisos'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['avisos'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Anticipo Vigencia Actual</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['antivigact'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['antivigact'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Anticipo Vigencia Anterior</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['antivigant'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['antivigant'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 			</tr>
 			<tr>
 				<td class="tamano01">Retenciones</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['retenciones'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['retenciones'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Sanciones</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['sanciones'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['sanciones'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Recargo Bomberil</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['bomberil'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['bomberil'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Valor Total</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['valortotal'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['valortotal'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 			</tr>
 			<tr>
 				<td class="tamano01">Intereses</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['intereses'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['intereses'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Descuento (%)</td>
 				<td class="saludo2" style="text-align:right;"><?php echo $_POST['descuento']; ?>%&nbsp;&nbsp;</td>
 				<td class="tamano01">Saldo a Pagar</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['saldopagar'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['saldopagar'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 				<td class="tamano01">Saldo a Favor</td>
-				<td class="saludo2" style="text-align:right;">$<?php echo number_format($_POST['saldofavor'], 0, ',', '.'); ?>&nbsp;&nbsp;</td>
+				<td class="saludo2" style="text-align:right;">$<?php echo number_format((float) ($_POST['saldofavor'] ?? 0), 0, ',', '.'); ?>&nbsp;&nbsp;</td>
 			</tr>
 			<?php
 			$resultado = convertir($_POST['saldopagar']);

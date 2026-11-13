@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT MAX(id) FROM teso_tipos_unidad";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
         $consecutivo = $row[0] + 1;
         
         $out['consecutivo'] = $consecutivo;

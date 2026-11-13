@@ -363,7 +363,7 @@ AND(pptocomprobante_cab.VIGENCIA=" . $pctasvig1[$pctas[$x]] . " or pptocomproban
 					$tercero = $rowt[5];
 
 					//$codigo=$rowt[1];						
-					echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$situacion</td><td >1</td><td >$tercero</td><td >1</td><td >" . number_format($vitot, "2", ",", ".") . "</td><td >0</td><td >0</td><td>0</td><td >0</td></tr>";
+					echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$situacion</td><td >1</td><td >$tercero</td><td >1</td><td >" . number_format((float) ($vitot ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td >0</td><td>0</td><td >0</td></tr>";
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;

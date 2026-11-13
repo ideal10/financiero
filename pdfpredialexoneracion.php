@@ -15,7 +15,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -259,7 +259,7 @@
 	{	
 		//$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
 		$pdf->Cell(20,4,''.$_POST['pvigencias'][$x],'BR',0,'C');
-		$pdf->Cell(35,4,''.number_format($_POST['pavaluo'][$x],2),'LBR',0,'C');
+		$pdf->Cell(35,4,''.number_format((float) ($_POST['pavaluo'][$x] ?? 0),2),'LBR',0,'C');
 		if($_POST['tipoex']=='exoneracion'){
 			$pdf->Cell(144,4,'VIGENCIA EXONERADA','LB',1,'C');
 		}

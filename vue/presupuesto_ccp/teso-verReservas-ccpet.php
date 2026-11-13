@@ -17,11 +17,11 @@
 
         $sqlCabecera = "SELECT id_acuerdo,concepto,fecha,vigencia,valor FROM tesoreservas WHERE id = $id ";
         $resCabecera = mysqli_query($linkbd,$sqlCabecera);
-        $rowCabecera = mysqli_fetch_row($resCabecera);
+        $rowCabecera = $resCabecera instanceof \mysqli_result ? mysqli_fetch_row($resCabecera) : null;
 
         $sqlAcuerdo = "SELECT numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowCabecera[0]";
         $resAcuerdo = mysqli_query($linkbd,$sqlAcuerdo);
-        $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+        $rowAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdo) : null;
 
         $acuerdo    = $rowCabecera[0]. ' - '.$rowAcuerdo[0];
         $concepto   = $rowCabecera[1];
@@ -33,7 +33,7 @@
         $resDetalles = mysqli_query($linkbd,$sqlDetalles);
         $detalles = [];
 
-        while($rowDetalles = mysqli_fetch_row($resDetalles))
+        while($rowDetalles = $resDetalles instanceof \mysqli_result ? mysqli_fetch_row($resDetalles) : null)
         {
             array_push($detalles,$rowDetalles);
         }

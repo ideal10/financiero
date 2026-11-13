@@ -213,7 +213,7 @@ while ($rowg =mysql_fetch_row($respg)){
 	$pdf->cell(125);
 	$pdf->cell(27,8,'TOTAL A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 39+$intervmaes ,48, 6, 1,'');
-	$pdf->cell(45,8,'$'.number_format($rowg[3],2),0,0,'R',0);
+	$pdf->cell(45,8,'$'.number_format((float) ($rowg[3] ?? 0),2),0,0,'R',0);
 	$pdf->ln(9);
 		
 	$pdf->SetFillColor(255,255,255);
@@ -267,11 +267,11 @@ while ($rowg =mysql_fetch_row($respg)){
 	$suming=0;
 	$sumegr=0;
 
-		$pdf->Row(['','Salario Básico','$'.number_format($rowg[10],2),'$'.number_format(0,2)],0);
-		$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format($rowg[12],2)],5);
-		$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format($rowg[13],2)],6);
-		$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($rowg[14],2)],7);
-		$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($rowg[15],2)],8);
+		$pdf->Row(['','Salario Básico','$'.number_format((float) ($rowg[10] ?? 0),2),'$'.number_format(0,2)],0);
+		$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format((float) ($rowg[12] ?? 0),2)],5);
+		$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format((float) ($rowg[13] ?? 0),2)],6);
+		$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format((float) ($rowg[14] ?? 0),2)],7);
+		$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format((float) ($rowg[15] ?? 0),2)],8);
 		$suming=$rowg[5]+$rowg[6]+$rowg[7]+$rowg[11];
 		$sumegr=$rowg[12]+$rowg[13]+$rowg[14]+$rowg[15];
 		$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$rowg[0]' AND hp.cedulanit='$rowg[16]' AND hr.id=hp.id ORDER BY hr.id";
@@ -282,7 +282,7 @@ while ($rowg =mysql_fetch_row($respg)){
 			$sumegr+=$row[3];
 			if ($cont%2==0){$pdf->SetFillColor(245,245,245);}
 			else{$pdf->SetFillColor(255,255,255);}
-			$pdf->Row(['',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format($row[3],2)],$cont);
+			$pdf->Row(['',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format((float) ($row[3] ?? 0),2)],$cont);
 			$cont=$cont+1;
 			$interv=$interv+4.5;
 		}
@@ -294,7 +294,7 @@ while ($rowg =mysql_fetch_row($respg)){
 //		$pdf->SetY(109+$intervmaes+$interv);
 //		$pdf->Cell(0.2);
 //		$pdf->cell(100,5,'Elaborado por: '.$jnomina,0,0,'L',1);	
-		$pdf->Row(['','','$'.number_format($suming,2),'$'.number_format($sumegr,2)],1);
+		$pdf->Row(['','','$'.number_format((float) ($suming ?? 0),2),'$'.number_format((float) ($sumegr ?? 0),2)],1);
 
 		if($intervmaes!=0){$pdf->AddPage();}
 	}

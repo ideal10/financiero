@@ -51,7 +51,7 @@
 						if ($_POST['numero']!=""){$crit1=" and (id_nom like '%".$_POST['numero']."%') ";}
 						$sqlr="SELECT id_nom, id_rp, fecha, estado FROM humnomina_aprobado WHERE estado = 'S' AND id_solicitud = 0 $crit1 $crit2 ORDER BY id_nom DESC";
 						$resp = mysqli_query($linkbd,$sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 						$con=1;
 						echo "
 						<table class='inicio' align='center' width='99%'>
@@ -66,7 +66,7 @@
 						</tr>";	
 						$iter='saludo1a';
 						$iter2='saludo2';
-						while ($row =mysqli_fetch_row($resp)){
+						while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 							$detalle=$row[2];
 							echo"<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]')\">
 							<td>$con</td>

@@ -149,12 +149,12 @@ date_default_timezone_set("America/Bogota");
 					case "1": {
 							$sqlmax = "SELECT MAX(version) FROM ccpetproductos";
 							$resmax = mysqli_query($linkbd, $sqlmax);
-							$rowmax = mysqli_fetch_row($resmax);
+							$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 							$maxVersion = $rowmax[0];
 							$sql = "SELECT cod_producto,id FROM ccpetproductos WHERE version = '$maxVersion' ORDER BY id";
 							$res = mysqli_query($linkbd, $sql);
-							$totalcli = mysqli_num_rows($res);
-							while ($row = mysqli_fetch_row($res)) {
+							$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$c++;
 								$numcod = substr($row[0], 0, 4);
 								$sqlup = "UPDATE ccpetproductos SET concuipom1 = '" . $contenido[$numcod] . "' WHERE id = '$row[1]'";
@@ -173,12 +173,12 @@ date_default_timezone_set("America/Bogota");
 					case "2": {
 							$sqlmax = "SELECT MAX(version) FROM ccpetproductos";
 							$resmax = mysqli_query($linkbd, $sqlmax);
-							$rowmax = mysqli_fetch_row($resmax);
+							$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 							$maxVersion = $rowmax[0];
 							$sql = "SELECT cod_producto,id FROM ccpetproductos WHERE version = '$maxVersion' ORDER BY id";
 							$res = mysqli_query($linkbd, $sql);
-							$totalcli = mysqli_num_rows($res);
-							while ($row = mysqli_fetch_row($res)) {
+							$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$c++;
 								$sqlup = "UPDATE ccpetproductos SET concuipom2 = '" . $contenido[$row[0]] . "' WHERE id = '$row[1]'";
 								$resup = mysqli_query($linkbd, $sqlup);
@@ -196,12 +196,12 @@ date_default_timezone_set("America/Bogota");
 					case "3": {
 							$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 							$resmax = mysqli_query($linkbd, $sqlmax);
-							$rowmax = mysqli_fetch_row($resmax);
+							$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 							$maxVersion = $rowmax[0];
 							$sql = "SELECT cpc,id FROM ccpetbienestransportables WHERE version = '$maxVersion' AND cpc <> '' ORDER BY id";
 							$res = mysqli_query($linkbd, $sql);
-							$totalcli = mysqli_num_rows($res);
-							while ($row = mysqli_fetch_row($res)) {
+							$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$c++;
 								$sqlup = "UPDATE ccpetbienestransportables SET concuipocpc = '" . $contenido[$row[0]] . "' WHERE id = '$row[1]'";
 								$resup = mysqli_query($linkbd, $sqlup);
@@ -217,12 +217,12 @@ date_default_timezone_set("America/Bogota");
 							$c = 0;
 							$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 							$resmax = mysqli_query($linkbd, $sqlmax);
-							$rowmax = mysqli_fetch_row($resmax);
+							$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 							$maxVersion = $rowmax[0];
 							$sql = "SELECT cpc,id FROM ccpetservicios WHERE version = '$maxVersion' AND cpc <> '' ORDER BY id";
 							$res = mysqli_query($linkbd, $sql);
-							$totalcli = mysqli_num_rows($res);
-							while ($row = mysqli_fetch_row($res)) {
+							$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$c++;
 								$sqlup = "UPDATE ccpetservicios SET concuipocpc = '" . $contenido[$row[0]] . "' WHERE id = '$row[1]'";
 								$resup = mysqli_query($linkbd, $sqlup);
@@ -240,12 +240,12 @@ date_default_timezone_set("America/Bogota");
 					case "4": {
 							$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 							$resmax = mysqli_query($linkbd, $sqlmax);
-							$rowmax = mysqli_fetch_row($resmax);
+							$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 							$maxVersion = $rowmax[0];
 							$sql = "SELECT codigo_fuente,id FROM ccpet_fuentes_cuipo WHERE version = '$maxVersion' AND  LENGTH(codigo_fuente) > 6 ORDER BY id";
 							$res = mysqli_query($linkbd, $sql);
-							$totalcli = mysqli_num_rows($res);
-							while ($row = mysqli_fetch_row($res)) {
+							$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$c++;
 								$sqlup = "UPDATE ccpet_fuentes_cuipo SET concuipocpc = '" . $contenido[$row[0]] . "' WHERE id = '$row[1]'";
 								$resup = mysqli_query($linkbd, $sqlup);

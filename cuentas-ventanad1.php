@@ -82,12 +82,12 @@ date_default_timezone_set("America/Bogota");
 						//sacar el consecutivo 
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 						$i = 1;
 						//echo "nr:".$nr;
 						$co = 'saludo1a';
 						$co2 = 'saludo2';
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<tr class='$co' style='text-transform:uppercase'";
 							if ($r[5] == 'Auxiliar') {
@@ -113,12 +113,12 @@ date_default_timezone_set("America/Bogota");
 						//sacar el consecutivo 
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 						$i = 1;
 						//echo "nr:".$nr;
 						$co = 'saludo1a';
 						$co2 = 'saludo2';
-						while ($r = mysqli_fetch_row($resp)) {
+						while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "
 									<tr class='$co' style='text-transform:uppercase'";
 							if ($r[5] == 'Auxiliar') {

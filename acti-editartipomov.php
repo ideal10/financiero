@@ -237,7 +237,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select * from acti_tipomov where acti_tipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['tipom'] = $row[1];
 			$_POST['nombre'] = $row[2];
 			$_POST['numero'] = $row[0];
@@ -250,7 +250,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select *from acti_tipomov where acti_tipomov.codigo='$_POST[numero]' and tipom='$_POST[tmov]'  ";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['tipom'] = $row[1];
 			$_POST['numero'] = $row[0];
 			$_POST['numrev'] = $row[0];

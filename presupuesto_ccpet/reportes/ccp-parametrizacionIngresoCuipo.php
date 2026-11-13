@@ -32,7 +32,7 @@
 
         $sqlrIni = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal FROM ccpetinicialing WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
-        while($rowIni = mysqli_fetch_row($resIni)){
+        while($rowIni = $resIni instanceof \mysqli_result ? mysqli_fetch_row($resIni) : null){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowIni[0]."_".$rowIni[1]."_".$rowIni[2];
@@ -43,7 +43,7 @@
 
         $sqlrAd = "SELECT DISTINCT cuenta, fuente, seccion_presupuestal FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' AND cuenta != '' AND tipo_cuenta = 'I'";
         $respAd = mysqli_query($linkbd, $sqlrAd);
-        while($rowAd = mysqli_fetch_row($respAd)){
+        while($rowAd = $respAd instanceof \mysqli_result ? mysqli_fetch_row($respAd) : null){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowAd[0]."_".$rowAd[1]."_".$rowAd[2];
@@ -55,7 +55,7 @@
         $sqlrEjecucion = "SELECT tsad.rubro, tsad.fuente, tsad.clasificacion FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = '".$vigencia."' AND tsad.clasificacion = '".$seccion."' UNION SELECT tsad.rubro, tsad.fuente, tsad.seccion_presupuestal FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = '".$vigencia."' AND tsad.seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM pptorecibocajappto WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM pptosinrecibocajappto WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM pptonotasbanppto WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM pptoingtranppto WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM pptoretencionpago WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."' UNION SELECT cuenta, fuente, seccion_presupuestal FROM srv_recaudo_factura_ppto WHERE vigencia = '".$vigencia."' AND seccion_presupuestal = '".$seccion."'";
 
         $respEjecucion = mysqli_query($linkbd, $sqlrEjecucion);
-        while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
+        while($rowEjecucion = $respEjecucion instanceof \mysqli_result ? mysqli_fetch_row($respEjecucion) : null){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowEjecucion[0]."_".$rowEjecucion[1]."_".$rowEjecucion[2];
@@ -69,25 +69,25 @@
                         IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                         tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
-        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+        while($rowAccounts = $respAccounts instanceof \mysqli_result ? mysqli_fetch_row($respAccounts) : null){
             array_push($accounts, $rowAccounts);
         }
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+        while($rowFuentes = $respFuentes instanceof \mysqli_result ? mysqli_fetch_row($respFuentes) : null){
             array_push($fuentes, $rowFuentes);
         }
 
         $sqlrSecciones = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal";
         $respSecciones = mysqli_query($linkbd, $sqlrSecciones);
-        while($rowSecciones = mysqli_fetch_row($respSecciones)){
+        while($rowSecciones = $respSecciones instanceof \mysqli_result ? mysqli_fetch_row($respSecciones) : null){
             array_push($fuentes, $rowSecciones);
         }
 
         $sqlrSGR = "SELECT rubro, cuenta FROM rubros_cuentasing";
         $respSGR = mysqli_query($linkbd, $sqlrSGR);
-        while($rowSGR = mysqli_fetch_row($respSGR)){
+        while($rowSGR = $respSGR instanceof \mysqli_result ? mysqli_fetch_row($respSGR) : null){
             $cuentaSelSGR[$rowSGR[0]] = $rowSGR[1];
         }
 
@@ -107,7 +107,7 @@
             $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadorgastos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
             $res = mysqli_query($linkbd, $sqlr);
         
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 array_push($clasificadorSelDet, $row);
             }
         }
@@ -119,7 +119,7 @@
         $cuentasSGR = [];
         $sqlr = "SELECT * FROM cuentassgr ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasSGR, $row);
         }
 
@@ -136,7 +136,7 @@
 
         $sqlr = "SELECT * FROM cuentassgr WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($cuentasSGR, $row);
         }
 
@@ -148,7 +148,7 @@
         $tiposRecursosSGR = [];
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE tipo = '1' AND estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tiposRecursosSGR, $row);
         }
 
@@ -164,7 +164,7 @@
 
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTipoRecurso%' AND tipo = '1' AND estado = 'S' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tiposRecursosSGR, $row);
         }
 
@@ -176,7 +176,7 @@
         $tercerosSGR = [];
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE tipo = '2' AND estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tercerosSGR, $row);
         }
 
@@ -192,7 +192,7 @@
 
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordTercero%' AND tipo = '2' AND estado = 'S' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($tercerosSGR, $row);
         }
 
@@ -204,7 +204,7 @@
         $politicasPublicasSGR = [];
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE tipo = '3' AND estado = 'S' ORDER BY codigo ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($politicasPublicasSGR, $row);
         }
 
@@ -220,7 +220,7 @@
 
         $sqlr = "SELECT * FROM ccpparametroscuipo WHERE concat_ws(' ', codigo, nombre) LIKE '%$keywordPoliticaPublica%' AND tipo = '3' AND estado = 'S' ORDER BY codigo ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($politicasPublicasSGR, $row);
         }
 
@@ -285,7 +285,7 @@
         $Secpre = [];
         $sqlr = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S' ORDER BY id_seccion_presupuestal ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($Secpre, $row);
         }
         $out['Secpre'] = $Secpre;

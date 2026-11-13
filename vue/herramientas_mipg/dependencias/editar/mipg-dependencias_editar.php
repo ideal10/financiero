@@ -69,7 +69,7 @@
 		public function updateData(array $data){
 			$this->arrData = $data;
 			$sql = "SELECT * FROM planacareas WHERE nombrearea = '{$this->arrData['nombre']}' AND codarea!={$this->arrData['codigo']}";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			if(empty($request)){
 				$sql = "UPDATE planacareas SET nombrearea = '{$this->arrData['nombre']}', codpadrearea = '{$this->arrData['codpadrearea']}' WHERE codarea = {$this->arrData['codigo']}";
 				$request = intval(mysqli_query($this->linkbd,$sql));
@@ -81,7 +81,7 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$data = array_first(array_filter($request,fn($e) => $e['codarea'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
@@ -92,7 +92,7 @@
 		}
 		public function selectDependencias(){
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$arrData = array_values(array_filter($request,fn($e) => $e['estado'] == "S"));
 			return $arrData;
         }

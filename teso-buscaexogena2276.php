@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 			while ($row1 = ($resp1 ? mysqli_fetch_row($resp1) : null)) {
 				$ntercero = buscatercero($row1[4]);
 				unset($lista);
-				$lista = [$row1[0], $row1[6], $row1[2], $row1[4], $ntercero, number_format($row1[5], 2, ",", ""), $row1[7]];
+				$lista = [$row1[0], $row1[6], $row1[2], $row1[4], $ntercero, number_format((float) ($row1[5] ?? 0), 2, ",", ""), $row1[7]];
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
 			fclose($Descriptor1);

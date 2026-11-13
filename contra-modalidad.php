@@ -150,7 +150,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 			$_POST['contdet'] = 0;
 			$sqlr = "SELECT MAX(CONVERT(VALOR_INICIAL, SIGNED INTEGER)) FROM dominios WHERE NOMBRE_DOMINIO='MODALIDAD_SELECCION' AND (VALOR_FINAL IS NULL or valor_final ='')";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			$_POST['codigo'] = $mx + 1;

@@ -237,10 +237,10 @@ date_default_timezone_set("America/Bogota");
 
             if ($_POST['cambioestado'] == "1") {
                 $sqlr = "UPDATE tipo_comprobante SET estado='S' WHERE id_tipo='" . $_POST['idestado'] . "'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
             } else {
                 $sqlr = "UPDATE tipo_comprobante SET estado='N' WHERE id_tipo='" . $_POST['idestado'] . "'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
             }
             echo "<script>document.form2.cambioestado.value=''</script>";
         }
@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
                         $cedula = $_SESSION['cedulausu'];
                         $sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
                         $result = mysqli_query($linkbd, $sql);
-                        $user = mysqli_fetch_row($result);
+                        $user = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 
                         //if($_POST[oculto])
                         {
@@ -329,7 +329,7 @@ date_default_timezone_set("America/Bogota");
 
                             $sqlr = "SELECT * FROM tipo_comprobante WHERE CONVERT(codigo, SIGNED INTEGER) < 2000 $crit1";
                             $resp = mysqli_query($linkbd, $sqlr);
-                            $_POST['numtop'] = mysqli_num_rows($resp);
+                            $_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
                             $cond2 = "";
@@ -423,7 +423,7 @@ date_default_timezone_set("America/Bogota");
                             $iter2 = 'saludo2';
                             $filas = 1;
 
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                                 $con2 = $con + $_POST['numpos'];
 
                                 if ($row[4] == 'N') {
@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
                         $cedula = $_SESSION['cedulausu'];
                         $sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
                         $result = mysqli_query($linkbd, $sql);
-                        $user = mysqli_fetch_row($result);
+                        $user = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 
                         //if($_POST[oculto])
                         {
@@ -600,7 +600,7 @@ date_default_timezone_set("America/Bogota");
 
                             $sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) >= 2000 $crit1";
                             $resp = mysqli_query($linkbd, $sqlr);
-                            $_POST['numtopRev'] = mysqli_num_rows($resp);
+                            $_POST['numtopRev'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                             $nuncilumnasRev = ceil($_POST['numtopRev'] / $_POST['numresRev']);
 
                             $cond2 = "";
@@ -695,7 +695,7 @@ date_default_timezone_set("America/Bogota");
                             $iter2 = 'saludo2';
                             $filas = 1;
 
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                                 $con2 = $con + $_POST['numposRev'];
 
                                 if ($row[4] == 'N') {

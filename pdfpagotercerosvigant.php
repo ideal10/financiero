@@ -19,7 +19,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -94,7 +94,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -147,7 +147,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
+$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,'C');
 
 $pdf->ln(10);
 
@@ -204,15 +204,15 @@ $pdf->SetFont('helvetica','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'Valor Pago:','LB',0,'L',1);
 $pdf->SetFont('helvetica','',10);
-$pdf->cell(40,5,'$'.number_format($_POST['valorpagar'],2),'B',0,'L',1);
+$pdf->cell(40,5,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'B',0,'L',1);
 $pdf->SetFont('helvetica','B',10);
 $pdf->cell(25,5,'Retenciones: ','B',0,'L',1);
 $pdf->SetFont('helvetica','',10);
-$pdf->cell(35,5,'$'.number_format($_POST['retenciones'],2),'B',0,'L',1);
+$pdf->cell(35,5,'$'.number_format((float) ($_POST['retenciones'] ?? 0),2),'B',0,'L',1);
 $pdf->SetFont('helvetica','B',10);
 $pdf->cell(25,5,'Neto a Pagar:','B',0,'L',1);
 $pdf->SetFont('helvetica','',10);
-$pdf->cell(39,5,'$'.number_format($_POST['valorpagar'],2),'BR',1,'L',1);
+$pdf->cell(39,5,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'BR',1,'L',1);
 $pdf->ln(6);
 $y=$pdf->GetY();
 $pdf->SetY($y);
@@ -246,7 +246,7 @@ $pdf->ln(8);
 	$linkbd -> set_charset("utf8");
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='24' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -257,7 +257,7 @@ $pdf->ln(8);
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd, $sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}

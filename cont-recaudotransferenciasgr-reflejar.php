@@ -214,7 +214,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['vigencia'] = $vigencia;
                 $sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($row = mysqli_fetch_row($res)) {
+                while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                     $_POST['cuentacaja'] = $row[1];
                 }
                 switch ($_POST['tabgroup1']) {
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
                 if ($_GET['idrecaudo'] == '' && $_POST['idcomp'] == '') {
                     $sqlr = "SELECT * FROM tesorecaudotransferenciasgr WHERE 1 ORDER BY id_recaudo DESC";
                     $res = mysqli_query($linkbd, $sqlr);
-                    $row = mysqli_fetch_row($res);
+                    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                     $_POST['idcomp'] = $row[0];
                 }
                 if (!$_POST['oculto']) {
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
                     $cont = 0;
 
                     $total = 0;
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $_POST['tipomovimiento'] = $row[11];
                         $p1 = substr($row[1], 0, 4);
                         $p2 = substr($row[1], 5, 2);
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
                         $_POST['dnbanco'] = buscatercero($row[4]);
                         $sqlNomCod = "SELECT nombre FROM tesomediodepago WHERE id = '$row[15]' AND estado = 'S'";
                         $resNomCod = mysqli_query($linkbd, $sqlNomCod);
-                        $rowNomCod = mysqli_fetch_row($resNomCod);
+                        $rowNomCod = $resNomCod instanceof \mysqli_result ? mysqli_fetch_row($resNomCod) : null;
                         $_POST['dncoding'][$cont] = $rowNomCod[0];
                         $_POST['tercero'] = $row[7];
                         $_POST['ntercero'] = buscatercero($row[7]);
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
                     //echo $sqlr;
                     //$_POST[idcomp]=$_GET[idrecaudo];
                     //$total=0;
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         /*$p1=substr($row[2],0,4);
                             $p2=substr($row[2],5,2);
                             $p3=substr($row[2],8,2);
@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
                 <?php
                 $sql = "SELECT id_recaudo FROM `tesorecaudotransferenciasgr` where 1 order by id_recaudo desc";
                 $res = mysqli_query($linkbd, $sql);
-                $row = mysqli_fetch_row($res);
+                $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                 $_POST['maximo'] = $row[0];
                 //echo $_POST[maximo];
                 //***** busca tercero
@@ -413,7 +413,7 @@ date_default_timezone_set("America/Bogota");
                                             <?php
                                             $sqlr = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
                                             $res = mysqli_query($linkbd, $sqlr);
-                                            while ($row = mysqli_fetch_row($res)) {
+                                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                                 echo "<option value=$row[1] ";
                                                 $i = $row[1];
                                                 $ncb = buscacuenta($row[1]);
@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
                                             <?php
                                             $sqlr = "select *from centrocosto where estado='S'";
                                             $res = mysqli_query($linkbd, $sqlr);
-                                            while ($row = mysqli_fetch_row($res)) {
+                                            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                                                 echo "<option value=$row[0] ";
                                                 $i = $row[0];
                                                 if ($i == $_POST['cc']) {
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
                                 $iter2 = 'saludo2';
                                 $cr = 0;
 
-                                while ($rowd = mysqli_fetch_row($resd)) {
+                                while ($rowd = $resd instanceof \mysqli_result ? mysqli_fetch_row($resd) : null) {
                                     $_POST['tiporet'] = "M";
                                     $nresult = buscaretencion($rowd[2]);
 
@@ -516,13 +516,13 @@ date_default_timezone_set("America/Bogota");
                                         <tr class=$iter>
                                             <td>$rowd[2]</td>
                                             <td >$nresult</td>
-                                            <td >" . number_format($rowd[3], 2) . "</td>
+                                            <td >" . number_format((float) ($rowd[3] ?? 0), 2) . "</td>
                                         </tr>";
 
                                     $var1 = $rowd[3];
                                     $var1 = $var1;
                                     $cuentavar1 = $cuentavar1 + $var1;
-                                    $_POST['varto'] = number_format($cuentavar1, 2, ".", ",");
+                                    $_POST['varto'] = number_format((float) ($cuentavar1 ?? 0), 2, ".", ",");
                                     $cr++;
                                 }
                                 echo "<tr >
@@ -568,23 +568,23 @@ date_default_timezone_set("America/Bogota");
                                 $iter = 'saludo1a';
                                 $iter2 = 'saludo2';
                                 $var2 = 0;
-                                while ($rowd = mysqli_fetch_row($resd)) {
+                                while ($rowd = $resd instanceof \mysqli_result ? mysqli_fetch_row($resd) : null) {
                                     $nresult = buscacuentapres($rowd[1], $rowd[4]);
                                     echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
 										<input type='hidden' name='ncuenta[]' value='$nresult'/>
-										<input type='hidden' name='rvalor[]' value='" . number_format($rowd[3], 2) . "'/>
+										<input type='hidden' name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "'/>
 										<tr class=$iter>
 											<td class='icoop'>$rowd[1]</td>
 											<td class='icoop'>$nresult</td>
-											<td class='icoop' style='text-align:right;'>" . number_format($rowd[3], 2) . "</td>
+											<td class='icoop' style='text-align:right;'>" . number_format((float) ($rowd[3] ?? 0), 2) . "</td>
 											<td></td>
                                         </tr>";
 
                                     $var2 = $rowd[3];
                                     $var2 = $var2;
                                     $cuentavar2 = $cuentavar2 + $var2;
-                                    $_POST['vartot'] = number_format($cuentavar2, 2, ".", ",");
+                                    $_POST['vartot'] = number_format((float) ($cuentavar2 ?? 0), 2, ".", ",");
                                     $aux = $iter;
                                     $iter = $iter2;
                                     $iter2 = $aux;
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
 
                                 </tr>";
                             $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                            $_POST['totalcf'] = number_format($_POST['totalc'], 2);
+                            $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
                             $aux = $iter;
                             $iter = $iter2;
                             $iter2 = $aux;
@@ -729,7 +729,7 @@ date_default_timezone_set("America/Bogota");
                         for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             $selectCuenta = "SELECT cuentacontable FROM tesomediodepago WHERE id = '" . $_POST['dcoding'][$x] . "' AND estado = 'S' LIMIT 1";
                             $resCuenta = mysqli_query($linkbd, $selectCuenta);
-                            $rowCuenta = mysqli_fetch_row($resCuenta);
+                            $rowCuenta = $resCuenta instanceof \mysqli_result ? mysqli_fetch_row($resCuenta) : null;
                             $valorcred = $_POST['dvalores'][$x];
                             $valordeb = 0;
                             $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','" . $rowCuenta[0] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
@@ -826,19 +826,19 @@ date_default_timezone_set("America/Bogota");
                             $resdes = mysqli_query($linkbd, $sqlr);
                             $valordes = 0;
 
-                            while ($rowdes = mysqli_fetch_row($resdes)) {
+                            while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null) {
                                 /* if($rowdes[10]!='D' && $rowdes[10]!='N')
                                     { */
                                 $nomDescuento = $_POST['dndescuentos'][$x];
                                 $valordes = $_POST['ddesvalores'][$x];
                                 $sq = "select fechainicial from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                 $re = mysqli_query($linkbd, $sq);
-                                while ($ro = mysqli_fetch_assoc($re)) {
+                                while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
                                     $_POST['fechacausa'] = $ro["fechainicial"];
                                 }
                                 $sqlr = "select * from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and cc='" . $_POST['cc'] . "' and tipo='RE' and fechainicial='" . $_POST['fechacausa'] . "'";
                                 $rst = mysqli_query($linkbd, $sqlr);
-                                $row1 = mysqli_fetch_assoc($rst);
+                                $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $_POST['cc'] . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
@@ -847,12 +847,12 @@ date_default_timezone_set("America/Bogota");
 
                                 $sq = "select fechainicial from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
                                 $re = mysqli_query($linkbd, $sq);
-                                while ($ro = mysqli_fetch_assoc($re)) {
+                                while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
                                     $_POST['fechacausa'] = $ro["fechainicial"];
                                 }
                                 $sqlr = "select * from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and cc='" . $_POST['cc'] . "' and tipo='SR' and fechainicial='" . $_POST['fechacausa'] . "'";
                                 $rst = mysqli_query($linkbd, $sqlr);
-                                $row2 = mysqli_fetch_assoc($rst);
+                                $row2 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row2['cuenta'] != '' && $valordes > 0) {
                                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','" . $row2['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $_POST['cc'] . "' , 'Descuento " . $nomDescuento . "',''," . $valordes . ",0,'1' ,'" . $_POST['vigencia'] . "')";
@@ -862,7 +862,7 @@ date_default_timezone_set("America/Bogota");
 
                                 $sqlr3 = "SELECT *FROM tesoretenciones_det_presu WHERE codigo='" . $rowdes[1] . "' ORDER BY vigencia DESC"; //echo $sqlr3;
                                 $res3 = mysqli_query($linkbd, $sqlr3);
-                                $row3 = mysqli_fetch_assoc($res3);
+                                $row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_assoc($res3) : null;
 
                                 $sqlr = "insert into pptoingtranpptosgr (cuenta,idrecibo,valor,vigencia) values('" . $row3['cuentapres'] . "',$consec,'" . $_POST['ddesvalores'][$x] . "','" . $_POST['vigencia'] . "')";
                                 mysqli_query($linkbd, $sqlr);

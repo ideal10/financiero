@@ -10,7 +10,7 @@
 
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
     $_POST['ppto'][] = $rowCargo[0];
     $_POST['nomcargo'][] = $rowCargo[1];
@@ -24,7 +24,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -108,7 +108,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -263,8 +263,8 @@
         $pdf->MultiCell(46,$alturas,$_POST['unidad'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(36,$alturas,$_POST['estado'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(33,$alturas,$_POST['cantidad'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($_POST['valorUnitario'][$con], 2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,$alturas,'$ '.number_format($_POST['valorTotal'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($_POST['valorUnitario'][$con] ?? 0), 2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,$alturas,'$ '.number_format((float) ($_POST['valorTotal'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
         $total=$total+$_POST['valorTotal'][$con];		
 		$con++;
 
@@ -279,7 +279,7 @@
     $pdf->SetFont('helvetica','B',7);
     $pdf->SetX(248);
     $pdf->Cell(20,3,'Total',0,0,'C');
-    $pdf->Cell(20,3,'$ '.number_format($total, 2),0,1,'C');
+    $pdf->Cell(20,3,'$ '.number_format((float) ($total ?? 0), 2),0,1,'C');
   
 	$pdf->ln(5);
 

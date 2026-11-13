@@ -331,7 +331,7 @@ ini_set('max_execution_time', 3600);
 							</tr>
 						</table>";
 			} else {
-				while (@$row = mysqli_fetch_row(@$resp)) {
+				while (@$row = ($legacyQueryResult = @$resp) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null) {
 					$ntr2 = $ntr;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos encontrados: $ntr2'</script>";

@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == '1') {
 				$idNomina = $_POST['nnomina'];
 				$sqlfc = "SELECT fecha FROM humnomina WHERE id_nom = '$idNomina'";
-				$rowfc = mysqli_fetch_row(mysqli_query($linkbd, $sqlfc));
+				$rowfc = ($legacyQueryResult = mysqli_query($linkbd, $sqlfc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$fecha = $rowfc[0];
 				echo "<input type='hidden' name='fecha' value='$rowfc[0]'/>";
 				$con = 1;
@@ -176,13 +176,13 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totaldeductot'] = $_POST['totalnetopago'] = $_POST['totalretef'] = 0;
 				$sqlr = "SELECT * FROM humnomina WHERE id_nom = '$idNomina'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row1 = mysqli_fetch_row($resp)) {
+				while ($row1 = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					echo "<script> document.form2.vigencias.value = $row1[7]; </script>";
 				}
 				//$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias), SUM(ibc), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
 				$sqlrt = "SELECT id_nom, cedulanit, MAX(salbas) , diaslab, SUM(devendias) as devendias, SUM(CASE WHEN salud != 0 OR saludemp != 0 OR pension != 0 OR pensionemp != 0 THEN ibc ELSE 0 END) as ibc, SUM(auxalim) as auxalim, SUM(auxtran) as auxtran, SUM(valhorex) as valhorex, SUM(totaldev) as totaldev, SUM(salud) as salud, SUM(saludemp) as saludemp, SUM(pension) as pension, SUM(pensionemp) as pensionemp, SUM(fondosolid) as fondosolid, SUM(retefte) as retefte, SUM(otrasdeduc) as otrasdeduc, SUM(totaldeduc) as totaldeduc, SUM(netopagar) as netopagar, idfuncionario FROM humnomina_det WHERE id_nom = '$idNomina' GROUP BY idfuncionario";
 				$respt = mysqli_query($linkbd, $sqlrt);
-				$ntr = mysqli_num_rows($respt);
+				$ntr = $respt instanceof \mysqli_result ? mysqli_num_rows($respt) : null;
 				echo "
 						<table class='inicio' align='center' width='99%'>
 							<tr><td colspan='19' class='titulos'>.: Resultados Busqueda: $ntr Empleados</td></tr>
@@ -207,13 +207,13 @@ date_default_timezone_set("America/Bogota");
 								<td class='titulos2' >TOT DEDUC</td>
 								<td class='titulos2' >NETO PAG</td>
 							</tr>";
-				while ($rowt = mysqli_fetch_row($respt)) {
+				while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
 					$empleado = buscatercero($rowt[1]);
 					$diasla = $diasnov = $pagosubali = 0;
 					$devenfun = $rowt[4];
 					$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 					$resdl = mysqli_query($linkbd, $sqldl);
-					while ($rowdl = mysqli_fetch_row($resdl)) {
+					while ($rowdl = $resdl instanceof \mysqli_result ? mysqli_fetch_row($resdl) : null) {
 						if ($rowdl[1] == 'nomina') {
 							$diasla = $diasla + $rowdl[0];
 						} else {
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 					
 					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND (tipopago = '04' OR tipopago = '50')";
 					$ressub = mysqli_query($linkbd, $sqlsub);
-					$rowsub = mysqli_fetch_row($ressub);
+					$rowsub = $ressub instanceof \mysqli_result ? mysqli_fetch_row($ressub) : null;
 					if (@$rowsub[0] != '') {
 						$pagosubali = $rowsub[0];
 						$devenfun = $devenfun - $rowsub[0];
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND (tipopago = '05' OR tipopago = '51')";
 					/* $sqlsub="SELECT devendias FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'"; */
 					$ressub = mysqli_query($linkbd, $sqlsub);
-					$rowsub = mysqli_fetch_row($ressub);
+					$rowsub = $ressub instanceof \mysqli_result ? mysqli_fetch_row($ressub) : null;
 					if (@$rowsub[0] != '') {
 						$pagosubtrans = $rowsub[0];
 						$devenfun = $devenfun - $rowsub[0];
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlsub = "SELECT SUM(netopagar) FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'";
 					/* $sqlsub="SELECT SUM(devendias) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ; */
 					$ressub = mysqli_query($linkbd, $sqlsub);
-					$rowsub = mysqli_fetch_row($ressub);
+					$rowsub = $ressub instanceof \mysqli_result ? mysqli_fetch_row($ressub) : null;
 					if (@$rowsub[0] != '') {
 						$pagosotros = $rowsub[0];
 						$devenfun = $devenfun - $rowsub[0];
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 						$pagosotros = $rowt[6];
 					}
 					$sqlrn = "select fondopensionestipo from terceros_nomina where cedulanit='$rowt[1]' ";
-					$rown = mysqli_fetch_row(mysqli_query($linkbd, $sqlrn));
+					$rown = ($legacyQueryResult = mysqli_query($linkbd, $sqlrn)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$tipofondopension = $rown[0];
 					if ($rowt[9] == 0) {
 						$totaldv = $pagosotros + $pagosubtrans + $pagosubali + $devenfun;
@@ -264,21 +264,21 @@ date_default_timezone_set("America/Bogota");
 								<td style='font-size:10px;'>$tipofondopension</td>
 								<td style='font-size:10px;'>$empleado</td>
 								<td style='font-size:10px;'>$rowt[1]</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[2], 0) . " </td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[2] ?? 0), 0) . " </td>
 								<td style='font-size:10px;'>$diasla</td>
 								<td style='font-size:10px;'>$diasnov</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[4], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosubali, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosubtrans, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosotros, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($totaldv, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[10], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[12], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[14], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[15], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[16], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[17], 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[18], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[4] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($pagosubali ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($pagosubtrans ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($pagosotros ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($totaldv ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[10] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[12] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[14] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[15] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[16] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[17] ?? 0), 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format((float) ($rowt[18] ?? 0), 0) . "</td>
 								<input type='hidden' name='cont[]' value='$con'/>
 								<input type='hidden' name='empleados[]' value='$empleado'/>
 								<input type='hidden' name='docempleados[]' value='$rowt[1]'/>
@@ -321,18 +321,18 @@ date_default_timezone_set("America/Bogota");
 				echo "
 							<tr class='saludo3'>
 								<td colspan='7'></td>
-								<td style='text-align:right;'>$" . number_format($_POST['totaldevini'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalauxalim'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalauxtra'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalhorex'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totaldevtot'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalsalud'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalpension'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalfondosolida'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalretef'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalotrasreducciones'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totaldeductot'], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($_POST['totalnetopago'], 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldevini'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalauxalim'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalauxtra'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalhorex'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldevtot'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalsalud'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalpension'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalfondosolida'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalretef'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalotrasreducciones'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totaldeductot'] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($_POST['totalnetopago'] ?? 0), 0) . "</td>
 								<input type='hidden' name='totaldevini' value='" . @$_POST['totaldevini'] . "'>
 								<input type='hidden' name='totalauxalim' value='" . @$_POST['totalauxalim'] . "'>
 								<input type='hidden' name='totalauxtra' value='" . @$_POST['totalauxtra'] . "'>

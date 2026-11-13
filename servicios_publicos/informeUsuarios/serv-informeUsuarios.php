@@ -23,14 +23,14 @@
 
         $sqlClientes = "SELECT id, cod_usuario, id_tercero, cod_catastral, id_barrio, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
-        while ($rowClientes = mysqli_fetch_assoc($resClientes)) {
+        while ($rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_assoc($resClientes) : null) {
             
             $datosTemp = [];
             $nombreSuscriptor = "";
 
             //Datos tercero
             $sqlTercero = "SELECT persona, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = '$rowClientes[id_tercero]'";
-            $rowTercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTercero));
+            $rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowTercero['persona'] == 1) {
 
@@ -43,25 +43,25 @@
 
             //Dirección
             $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowClientes[id]";
-            $rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+            $rowDireccion = ($legacyQueryResult = mysqli_query($linkbd, $sqlDireccion)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             //Barrio
             $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowClientes[id_barrio]";
-            $rowBarrio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBarrio));
+            $rowBarrio = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             //Estrato
             $sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = $rowClientes[id_estrato]";
-            $rowEstrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstrato));
+            $rowEstrato = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstrato)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             //Servicios prestados
             $sql_acueducto = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 1 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_acueducto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_acueducto));
+            $row_acueducto = ($legacyQueryResult = mysqli_query($linkbd, $sql_acueducto)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $sql_alcantarillado = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 2 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_alcantarillado = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_alcantarillado));
+            $row_alcantarillado = ($legacyQueryResult = mysqli_query($linkbd, $sql_alcantarillado)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $sql_aseo = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 3 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_aseo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_aseo));
+            $row_aseo = ($legacyQueryResult = mysqli_query($linkbd, $sql_aseo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $ac = $row_acueducto["total_row"] > 0 ? "Activo" : "No activo";
             $alc = $row_alcantarillado["total_row"] > 0 ? "Activo" : "No activo";

@@ -74,7 +74,7 @@
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$con=mysqli_num_rows($resp);
+					$con=$resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -90,7 +90,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$conta=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 					{
 						$datos = explode('<->',$row[1]);
 						if(@$datos[4]=="S")
@@ -99,9 +99,9 @@
 							<tr class='$iter' onClick=\"javascript:fagregar('$datos[1]','$row[0]')\">
 								<td>$conta</td>
 								<td>$row[0]</td>
-								<td style='text-align:right;'>".number_format($datos[1],0,'','.')."</td>
+								<td style='text-align:right;'>".number_format((float) ($datos[1] ?? 0),0,'','.')."</td>
 								<td>$datos[2]</td>
-								<td style='text-align:right;'>$ ".number_format($datos[0],0,'','.')."</td>
+								<td style='text-align:right;'>$ ".number_format((float) ($datos[0] ?? 0),0,'','.')."</td>
 								<td>$datos[3]</td>
 							</tr>
 							";

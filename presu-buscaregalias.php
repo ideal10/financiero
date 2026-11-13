@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[0]</td>
 									<td>$row[3]</td>
 									<td style='text-align:center;'>" . date('d-m-Y', strtotime($row[1])) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[5], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 									<td style='text-align:right;'>$row[7]</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
 
@@ -397,7 +397,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[0]</td>
 									<td>$row[3]</td>
 									<td style='text-align:center;'>" . date('d-m-Y', strtotime($row[1])) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row[5], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 									<td style='text-align:right;'>$row[7]</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
 

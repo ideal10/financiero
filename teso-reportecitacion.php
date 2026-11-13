@@ -523,7 +523,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							</td>
 							<td style="width:10%;" class="saludo1">Total a pagar ($)</td>
 							<td style="width:10%;">
-								<input type="text" id="total" name="total" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['total'], 2) ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
+								<input type="text" id="total" name="total" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['total'] ?? 0), 2) ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
 							</td>
 							<td class="saludo1" style="width:2cm;">Fecha inicio proceso:</td>
 							<td colspan="1">
@@ -605,14 +605,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							echo "<tr class='$iter'>
 								<td><input name='vigencia[]' value='" . $_POST['vigencia'][$x] . "' type='text' style='width:100%;' readonly></td>
 								<td><input name='codigocatastral[]' value='" . $_POST['codigocatastral'] . "'  style='width:100%;' readonly></td>
-								<td><input name='predial[]' value='" . number_format($_POST['predial'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='interesespredial[]' value='" . number_format($_POST['interesespredial'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='sobretasabombe[]' value='" . number_format($_POST['sobretasabombe'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='intsobretasabombe[]' value='" . number_format($_POST['intsobretasabombe'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='sobretasamb[]' value='" . number_format($_POST['sobretasamb'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='intsobretasamb[]' value='" . number_format($_POST['intsobretasamb'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='descuento[]' value='" . number_format($_POST['descuento'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='valortotal[]' value='" . number_format($_POST['valortotal'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='predial[]' value='" . number_format((float) ($_POST['predial'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='interesespredial[]' value='" . number_format((float) ($_POST['interesespredial'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='sobretasabombe[]' value='" . number_format((float) ($_POST['sobretasabombe'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='intsobretasabombe[]' value='" . number_format((float) ($_POST['intsobretasabombe'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='sobretasamb[]' value='" . number_format((float) ($_POST['sobretasamb'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='intsobretasamb[]' value='" . number_format((float) ($_POST['intsobretasamb'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='descuento[]' value='" . number_format((float) ($_POST['descuento'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='valortotal[]' value='" . number_format((float) ($_POST['valortotal'][$x] ?? 0), 2) . "' type='text' style='width:100%;' readonly></td>
 								<td><input name='diasmora[]' value='" . $_POST['diasmora'][$x] . "' type='text' style='width:100%;' readonly></td>
 							</tr>";
 							$aux = $iter;
