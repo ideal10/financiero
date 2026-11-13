@@ -145,20 +145,20 @@ date_default_timezone_set("America/Bogota");
         $stesap = $stinstec = $sticbf = $stsena = $stccf = $stvneto = $sttdescu = $stodescu = $strete = $stfsol = $stpent = $stpemr = $stpfun = $stsalt = $stsemr = $stsfun = $starl = $sttdev = $stotp = $stauxt = $stauxa = $stdeven = 0;
         $sqlrg = "SELECT * FROM humnomina WHERE id_nom = '" . $_POST['idcomp'] . "'";
         $respg = mysqli_query($linkbd, $sqlrg);
-        $rowg = mysqli_fetch_row($respg);
+        $rowg = $respg instanceof \mysqli_result ? mysqli_fetch_row($respg) : null;
         $_POST['fecha'] = $rowg[1];
         $_POST['vigencia'] = $rowg[7];
         //*****************************************
         $_POST['diast'] = [];
         $sqlrp = "SELECT * FROM humperiodos WHERE id_periodo = '$rowg[2]'";
-        $rowp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+        $rowp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         $_POST['tperiodo'] = $rowg[2];
         $_POST['tperiodov'] = $rowg[2] . " - " . $rowp[1];
         $_POST['tperiodonom'] = $rowp[1];
         $_POST['diasperiodo'] = $rowp[2];
         if ($rowg[6] != '') {
             $sqlrcc = "SELECT * FROM centrocosto WHERE id_cc = '$rowg[6]'";
-            $rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
+            $rowcc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
             $_POST['ccv'] = $rowcc[0] . " - " . $rowcc[1];
             $_POST['cc'] = $rowcc[0];
         } else {
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['cc'] = '';
         }
         $sqlrm = "SELECT * FROM meses WHERE id = '$rowg[3]'";
-        $rowm = mysqli_fetch_row(mysqli_query($linkbd, $sqlrm));
+        $rowm = ($legacyQueryResult = mysqli_query($linkbd, $sqlrm)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         $_POST['periodov'] = $rowm[1];
         $_POST['periodo'] = $rowm[0];
         $_POST['periodonom'] = $rowm[1];
@@ -303,14 +303,14 @@ date_default_timezone_set("America/Bogota");
                     //$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['idcomp']."' ORDER BY idfuncionario, tipopago";
                     $sqlrt = "SELECT * FROM humnomina_det WHERE id_nom='" . $_POST['idcomp'] . "' ORDER BY cedulanit, tipopago";
                     $respt = mysqli_query($linkbd, $sqlrt);
-                    while ($rowt = mysqli_fetch_row($respt)) {
+                    while ($rowt = $respt instanceof \mysqli_result ? mysqli_fetch_row($respt) : null) {
                         if ($numtervar == "") {
                             $numtervar = $rowt[1];
                         }
                         if ($numtervar != $rowt[1]) {
                             $sqlnet = "SELECT SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(ibc), SUM(basepara), SUM(basearp), SUM(arp), SUM(salud), SUM(saludemp), SUM(totalsalud), SUM(pension), SUM(pensionemp), SUM(totalpension), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap) FROM humnomina_det WHERE id_nom = '" . $_POST['idcomp'] . "' AND cedulanit = '$numtervar'";
                             $resnet = mysqli_query($linkbd, $sqlnet);
-                            $rownet = mysqli_fetch_row($resnet);
+                            $rownet = $resnet instanceof \mysqli_result ? mysqli_fetch_row($resnet) : null;
                             $empleado = buscatercero($numtervar);
                             echo "
 									<tr  class='$iter' style='font-weight:bold;'>
@@ -507,7 +507,7 @@ date_default_timezone_set("America/Bogota");
                     }
                     $sqlnet = "SELECT SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(valhorex),SUM(totaldev),SUM(ibc),SUM(basepara), SUM(basearp),SUM(arp),SUM(salud),SUM(saludemp),SUM(totalsalud),SUM(pension),SUM(pensionemp),SUM(totalpension),SUM(fondosolid),SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap) FROM humnomina_det WHERE id_nom='" . $_POST['idcomp'] . "' AND cedulanit='$ultimocc'";
                     $resnet = mysqli_query($linkbd, $sqlnet);
-                    $rownet = mysqli_fetch_row($resnet);
+                    $rownet = $resnet instanceof \mysqli_result ? mysqli_fetch_row($resnet) : null;
                     $empleado = buscatercero($numtervar);
                     echo "
 							<tr  class='$iter' style='font-weight:bold;'>
@@ -700,10 +700,10 @@ date_default_timezone_set("America/Bogota");
                         $resp2 = mysqli_query($linkbd, $sqlr);
                         $iter = "zebra1";
                         $iter2 = "zebra2";
-                        while ($row2 = mysqli_fetch_row($resp2)) {
+                        while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
                             $sqlrtipo = "SELECT tipo, nombre FROM humparafiscalesccpet WHERE codigo = '$row2[0]'";
                             $resptipo = mysqli_query($linkbd, $sqlrtipo);
-                            $rowtipo = mysqli_fetch_row($resptipo);
+                            $rowtipo = $resptipo instanceof \mysqli_result ? mysqli_fetch_row($resptipo) : null;
 
                             echo "
 									<tr class='$iter'>
@@ -760,7 +760,7 @@ date_default_timezone_set("America/Bogota");
                         $resp2 = mysqli_query($linkbd, $sqlr);
                         $co = 0;
                         $totalrubro = 0;
-                        while ($row2 = mysqli_fetch_row($resp2)) {
+                        while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
                             $valrubros = $row2[1];
                             if ($valrubros > 0) {
                                 $ncta = nombrecuentapresu($row2[0]);

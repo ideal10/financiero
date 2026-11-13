@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM hum_incapacidades $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
@@ -331,12 +331,12 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$filas = 1;
 			$filtro = $_POST['nombrefun'];
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$numfil = $filas;
 				$idcta = $row[0];
 				$sqlrti = "SELECT valor_inicial FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS' AND valor_final = '$row[10]'";
 				$respti = mysqli_query($linkbd, $sqlrti);
-				$rowti = mysqli_fetch_row($respti);
+				$rowti = $respti instanceof \mysqli_result ? mysqli_fetch_row($respti) : null;
 				if ($row[17] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activa'";
 					$coloracti = "#0F0";

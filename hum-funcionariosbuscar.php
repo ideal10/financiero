@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
@@ -338,7 +338,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$cont = $filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$idcta = $row[0];
 				$numfil = $filas;
 				$filtro = $_POST['numero'];

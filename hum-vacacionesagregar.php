@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigenciat'] = $vigusu;
 			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '$vigusu'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['salmin'] = $row[0];
 			}
 			$_POST['swibc'] = 'S';
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 						WHERE (item = 'VALESCALA') AND codfun=(SELECT codfun FROM hum_funcionarios WHERE descripcion='" . $_POST['tercero'] . "' AND estado='S') AND estado='S'
 						GROUP BY codfun";
 				$resp2 = mysqli_query($linkbd, $sqlr);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 				$_POST['salbas'] = $row2[1];
 				$_POST['codfun'] = $row2[0];
 			} else {
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];

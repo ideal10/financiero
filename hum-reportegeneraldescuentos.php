@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM vistadescuentosempleados WHERE tipo_des='DS' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				if ($_POST['numres'] != "-1") {
 					$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
@@ -335,7 +335,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$nomdescr = $row[4];
 					$nomfunci = $row[23];
 					echo "

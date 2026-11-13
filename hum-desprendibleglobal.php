@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$auxalimen = $salabasico = 0;
 					$vmes = mesletras($row[1]);
 
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlax = "SELECT netopagar FROM humnomina_det WHERE id_nom='$row[0]' AND cedulanit = '" . $_POST['tercero'] . "' AND tipopago='07'";
 						$resax = mysqli_query($linkbd, $sqlax);
-						while ($rowax = mysqli_fetch_row($resax)) {
+						while ($rowax = $resax instanceof \mysqli_result ? mysqli_fetch_row($resax) : null) {
 							$auxalimen = $rowax[0];
 							$salabasico = $row[5] - $rowax[0];
 						}

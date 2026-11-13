@@ -248,7 +248,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<?php
 		$sqlr = "select MIN(codfun), MAX(codfun) from hum_funcionarios";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -348,7 +348,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT id_tercero FROM terceros where cedulanit = '$datos[5]' AND estado = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['idterc'] = $r[0];
 		}
 		switch ($_POST['tabgroup1']) {
@@ -368,7 +368,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['vbuscar'] == "1") {
 			$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero FROM terceros WHERE cedulanit = '" . $_POST['tercero'] . "' AND estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				if ($r[3] != "" && $r[1] != "") {
 					$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";
 				} elseif ($r[3] != "") {
@@ -402,10 +402,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlr00 = "SELECT T1.codcargo, T1.nombrecargo, T1.clasificacion FROM planaccargos T1 INNER JOIN planestructura_terceros T2 ON T1.codcargo = T2.codcargo WHERE T1.estado = 'S' AND T2.cedulanit = '" . $_POST['tercero'] . "' AND T1.estado = 'S' AND T2.estado = 'S'";
 			$resp00 = mysqli_query($linkbd, $sqlr00);
-			$row00 = mysqli_fetch_row($resp00);
+			$row00 = $resp00 instanceof \mysqli_result ? mysqli_fetch_row($resp00) : null;
 			$sqlr01 = "SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row00[2]'";
 			$resp01 = mysqli_query($linkbd, $sqlr01);
-			$row01 = mysqli_fetch_row($resp01);
+			$row01 = $resp01 instanceof \mysqli_result ? mysqli_fetch_row($resp01) : null;
 			$_POST['idcargoad'] = $row00[0];
 			$_POST['nomcargoad'] = $row00[1];
 			$_POST['cargo'] = $row00[2];
@@ -493,7 +493,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sqlr = "SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($row[0] == $_POST['bancocta']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
@@ -525,7 +525,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										if ($row[0] == $_POST['uniejecutora']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
@@ -556,7 +556,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sql = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '" . $_POST['uniejecutora'] . "' ORDER BY id_seccion_presupuestal ASC";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										if ($row[0] == $_POST['secpresupuestal']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
@@ -601,7 +601,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 											INNER JOIN pptoseccion_presupuestal AS T3 ON T3.id_seccion_presupuestal = T2.id_sp
 											WHERE T1.estado = 'S' AND T3.id_seccion_presupuestal = '" . $_POST['secpresupuestal'] . "' ORDER BY CONVERT(T1.id_cc, SIGNED INTEGER)";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($row[0] == $_POST['numcc']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 											$_POST['nomcc'] = $row[1];
@@ -699,7 +699,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sqlr = "SELECT id,codigo,tarifa,detalle FROM hum_nivelesarl WHERE estado='S' ORDER BY id";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($row[0] == $_POST['nivelarl']) {
 											echo "<option value='$row[0]' SELECTED>Nivel $row[1] ($row[2]) - $row[3]</option>";
 										} else {

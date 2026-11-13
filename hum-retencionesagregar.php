@@ -286,7 +286,7 @@ date_default_timezone_set("America/Bogota");
 						WHERE (item = 'VALESCALA') AND codfun=(SELECT codfun FROM hum_funcionarios WHERE descripcion='" . $_POST['tercero'] . "' AND estado='S') AND estado='S'
 						GROUP BY codfun";
 				$resp2 = mysqli_query($linkbd, $sqlr);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 				$_POST['salbas'] = $row2[1];
 			} else {
 				$_POST['ntercero'] = "";
@@ -308,7 +308,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id, codigo, nombre FROM tesoretenciones WHERE estado = 'S' AND nomina = '1' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['tiporete'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 								$_POST['ntiporete'] = $row[1];
@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {
@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id, nombre FROM meses ORDER BY id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['periodo'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['nmes'] = $row[1];
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 			for ($x = 0; $x < count((array) $_POST['tfecha']); $x++) {
 				$sqlr = "SELECT MAX(id) FROM hum_retencionesfun";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$numid = $row[0] + 1;
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['tfecha'][$x], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
