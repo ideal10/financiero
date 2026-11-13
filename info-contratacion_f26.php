@@ -248,7 +248,7 @@ session_start();
                         $co2 = $aux;
                         $sumavalor += $row['valor'];
                     }
-                    echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format($sumavalor, 2, ',', '.') . "</td></tr>";
+                    echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format((float) ($sumavalor ?? 0), 2, ',', '.') . "</td></tr>";
                     ?>
                 </table>
             </div>

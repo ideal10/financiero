@@ -316,26 +316,26 @@
 				$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 				$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 				$pdf->Cell(15,4,'PREDIAL',0,0,'L');
-				$pdf->Cell($avaluoi,4,number_format($_POST['dvaloravaluo'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($avaluoi,4,number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,0,'R');
 				$pdf->Cell($tasai,4,''.$_POST['dtasavig'][$cont].' xmil',0,0,'C');
-				$pdf->Cell($impuestoi,4,''.number_format($_POST['dpredial'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($impuestoi,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,0,'R');
-				$pdf->Cell($interesi,4,''.number_format($interes,2,',','.'),0,0,'R');
+				$pdf->Cell($interesi,4,''.number_format((float) ($interes ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($impuestoAmbi,4,''.number_format($_POST['dimpuesto2'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($impuestoAmbi,4,''.number_format((float) ($_POST['dimpuesto2'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($interesesAmbi,4,''.number_format($_POST['dinteres2'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($interesesAmbi,4,''.number_format((float) ($_POST['dinteres2'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($bombei,4,''.number_format((float) ($_POST['dimpuesto1'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
 				if(count((array) $_POST['dvalorAlumbrado'])>0){
-					$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell(15,4,''.number_format((float) ($_POST['dvalorAlumbrado'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
 				}
-				$pdf->Cell($descuentoi,4,''.number_format($_POST['ddescipredial'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($descuentoi,4,''.number_format((float) ($_POST['ddescipredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($totali,4,''.number_format($_POST['dhavaluos'][$x],2,',','.'),0,0,'R');
+				$pdf->Cell($totali,4,''.number_format((float) ($_POST['dhavaluos'][$x] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,1,'R');
 			}
 			$cont=$cont +1;
@@ -358,7 +358,7 @@
 
 	$pdf->SetFont('dejavusans','',7);
 	$pdf->Cell(15,4,$fecha,0,0,'C');
-	$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
+	$pdf->Cell(25,4,number_format((float) ($_POST['totliquida'] ?? 0),2,',','.'),0,0,'R');	
 
 	$pdf->SetY(132);
 	$pdf->SetX(135);
@@ -422,7 +422,7 @@
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
 	$pdf->Cell(40,4,$fecha,0,0,'C');
-	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
+	$pdf->Cell(40,4,number_format((float) ($_POST['totliquida'] ?? 0),2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 	$pdf->ln(4);
@@ -467,7 +467,7 @@
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
 	$pdf->Cell(40,4,$fecha,0,0,'C');
-	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
+	$pdf->Cell(40,4,number_format((float) ($_POST['totliquida'] ?? 0),2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 	$pdf->Line(10,215,200,215);
@@ -605,26 +605,26 @@
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 					$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 					$pdf->Cell(15,4,'PREDIAL',0,0,'L');
-					$pdf->Cell($avaluoi,4,number_format($_POST['dvaloravaluo'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($avaluoi,4,number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,0,'R');
 					$pdf->Cell($tasai,4,''.$_POST['dtasavig'][$cont].' xmil',0,0,'C');
-					$pdf->Cell($impuestoi,4,''.number_format($_POST['dpredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($impuestoi,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,0,'R');
-					$pdf->Cell($interesi,4,''.number_format($interes,2,',','.'),0,0,'R');
+					$pdf->Cell($interesi,4,''.number_format((float) ($interes ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($impuestoAmbi,4,''.number_format($_POST['dimpuesto2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($impuestoAmbi,4,''.number_format((float) ($_POST['dimpuesto2'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($interesesAmbi,4,''.number_format($_POST['dinteres2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($interesesAmbi,4,''.number_format((float) ($_POST['dinteres2'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($bombei,4,''.number_format((float) ($_POST['dimpuesto1'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
 					if(count((array) $_POST['dvalorAlumbrado'])>0){
-						$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
+						$pdf->Cell(15,4,''.number_format((float) ($_POST['dvalorAlumbrado'][$cont] ?? 0),2,',','.'),0,0,'R');
 						$pdf->Cell(1,4,'',0,0,'R');
 					}
-					$pdf->Cell($descuentoi,4,''.number_format($_POST['ddescipredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($descuentoi,4,''.number_format((float) ($_POST['ddescipredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($totali,4,''.number_format($_POST['dhavaluos'][$x],2,',','.'),0,0,'R');
+					$pdf->Cell($totali,4,''.number_format((float) ($_POST['dhavaluos'][$x] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,1,'R');
 				}
 				$cont=$cont +1;
@@ -647,7 +647,7 @@
 
 		$pdf->SetFont('dejavusans','',7);
 		$pdf->Cell(15,4,$fecha,0,0,'C');
-		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
+		$pdf->Cell(25,4,number_format((float) ($_POST['totliquida'] ?? 0),2,',','.'),0,0,'R');	
 
 		$pdf->SetY(204);
 		$pdf->SetX(135);

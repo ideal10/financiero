@@ -79,15 +79,15 @@
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
-                        <td class="cssdeta" >'.number_format($arregloGastos[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($arregloGastos[1], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($arregloGastos[2], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($arregloGastos[3], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($arregloGastos[0] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($arregloGastos[1] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($arregloGastos[2] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($arregloGastos[3] ?? 0), 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($recaudoPorCuenta, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalRecaudoCuenta, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($saldoPorRecaudar, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($recaudoPorCuenta ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalRecaudoCuenta ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($saldoPorRecaudar ?? 0), 2, ',', '.').'</td>
                         <td class="cssdeta" >'.$enEjecucion.'%</td>
                     </tr>
                     ';

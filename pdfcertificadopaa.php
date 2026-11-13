@@ -215,7 +215,7 @@
     $pdf->MultiCell(25,5,"CODIGO PAA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(15,5,CODPAA,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(25,5,"VALOR ESTIMADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-	$pdf->MultiCell(40,5,"$".number_format($valorEstimado, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(40,5,"$".number_format((float) ($valorEstimado ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 	$pdf->MultiCell(35,5,"MODALIDAD SELECCIÓN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(55,5,$nombreModalidad,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

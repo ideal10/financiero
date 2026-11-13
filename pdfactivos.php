@@ -100,7 +100,7 @@ for ($x=0;$x< count((array) $_POST['dclase']);$x++)
 	$pdf->cell(125);
 	$pdf->cell(27,8,'VALOR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'1111','');
-	$pdf->cell(45,8,'$'.number_format($_POST['dvalor'][$x],2),0,0,'R');
+	$pdf->cell(45,8,'$'.number_format((float) ($_POST['dvalor'][$x] ?? 0),2),0,0,'R');
 
 	$pdf->ln(15);
 

@@ -227,7 +227,7 @@ EOD;
 		$pdf->MultiCell(40,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dServProduct'][$con].' - '.$_POST['dnServProduct'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dindicador'][$con].' - '.$_POST['dnindicador'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
         $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['codPoliticap'][$con].' - '.$_POST['nomPoliticap'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dgastos'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format((float) ($_POST['dgastos'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 
         
@@ -237,7 +237,7 @@ EOD;
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(186.8,5,'','T',0,'R');
 	$pdf->cell(57,5,'Total','T',0,0,'R');
-	$pdf->cell(35,5,'$'.number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->cell(35,5,'$'.number_format((float) ($_POST['cuentagas'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	$pdf->ln(10);
 	$v=$pdf->gety();

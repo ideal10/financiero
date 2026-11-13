@@ -143,8 +143,8 @@
 		$pdf->Cell(5,4,''.$_POST['dccs'][$con],'LR',0,'R',1);//descrip
 		$pdf->Cell(37,4,''.substr(ucfirst(strtolower($_POST['ddetalles'][$con])),0,25),'LR',0,'L',1);//descrip
 
-		$pdf->Cell(31,4,''.number_format($_POST['ddebitos'][$con],2,".",","),'LR',0,'R',1);
-		$pdf->Cell(31,4,''.number_format($_POST['dcreditos'][$con],2,".","."),'LR',0,'R',1);
+		$pdf->Cell(31,4,''.number_format((float) ($_POST['ddebitos'][$con] ?? 0),2,".",","),'LR',0,'R',1);
+		$pdf->Cell(31,4,''.number_format((float) ($_POST['dcreditos'][$con] ?? 0),2,".","."),'LR',0,'R',1);
 		$pdf->ln(4);	
 		$con=$con+1;	
 		$ct=$ct+1;

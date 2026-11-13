@@ -74,7 +74,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'NETO A PAGAR:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) ($_POST['valorcheque'] ?? 0),2),0,0,'R');
 
 			/*
 			$this->SetFont('helvetica','B',10);
@@ -208,19 +208,19 @@
 	$pdf->cell(0.2);
 	$pdf->cell(25,4,'Valor Pago:','LB',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['valor'],2),'BR',0,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float) ($_POST['valor'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(30,4,'Retenciones: ','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(40,4,'$'.number_format($_POST['valorretencion'],2),'BR',0,'L',0);
+	$pdf->cell(40,4,'$'.number_format((float) ($_POST['valorretencion'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Base Ret:','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['base'],2),'BR',0,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float) ($_POST['base'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(22,4,'Iva:','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['iva'],2),'BR',1,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float) ($_POST['iva'] ?? 0),2),'BR',1,'L',0);
 
 	$pdf->ln(2);
 	$y=$pdf->GetY();
@@ -306,7 +306,7 @@
 			$pdf->MultiCell(30,$altura,$dfuente,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dCPC,0,'L',true,0,'','',true,0,false,true,0,'B',false);
 			//$pdf->MultiCell(36,10,'$'.number_format($_POST['dvalores'][$x],2),'0',1,'R',true,0,false,true,'T','0' );
-			$pdf->MultiCell(36,$altura,'$'.number_format($_POST['dvalores'][$x],2),0,'R',true,1,'','',true,0,false,true,0,'M',false);
+			$pdf->MultiCell(36,$altura,'$'.number_format((float) ($_POST['dvalores'][$x] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',false);
 			$con=$con+1;
 		}
 	}
@@ -341,7 +341,7 @@
 			$pdf->Cell(41,3,''.$_POST['ddescuentos'][$x],'',0,'C',1);
 			$pdf->Cell(141,3,''.$_POST['dndescuentos'][$x],'',0,'L',1);
 			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);
-			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);
+			$pdf->Cell(60,3,'$'.number_format((float) ($_POST['ddesvalores'][$x] ?? 0),2),'',0,'R',1);
 			$con=$con+1;
 		}
 	}
@@ -373,7 +373,7 @@
 			if($niy >= 275.5) $ltrb = 'T';
 			$pdf->Cell(44,3,''.$val[0],'L'.$ltrb,0,'C',true,'',1,false,'T','C');
 			$pdf->Cell(115,3,''.$val[1],'L'.$ltrb,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(40,3,''.number_format($val[2],2,".",","),'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(40,3,''.number_format((float) ($val[2] ?? 0),2,".",","),'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}

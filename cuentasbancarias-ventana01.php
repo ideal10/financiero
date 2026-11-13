@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 					 	<td>$row[2]</td>
 					 	<td>$row[3]</td>
 					 	<td>$row[4]</td>
-					 	<td style='text-align:right;'>$ ".number_format($rowSaldo[0], 2, ',', '.')."</td>
+					 	<td style='text-align:right;'>$ ".number_format((float) ($rowSaldo[0] ?? 0), 2, ',', '.')."</td>
 					</tr>";
 				$con += 1;
 				$aux = $iter;

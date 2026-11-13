@@ -115,7 +115,7 @@ EOD;
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
+	$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,'C');
 	$pdf->ln(10);
 	$meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 	
@@ -131,11 +131,11 @@ EOD;
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
+	$pdf->cell(40,5,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(30,5,'Neto a Pagar:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(45.5,5,'$'.number_format($_POST['valorpagar'],2),0,1,'L',1);
+	$pdf->cell(45.5,5,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,1,'L',1);
 	$pdf->RoundedRect(10, 55 ,199 , 7, 2,'');
 	$pdf->ln(6);
 	$y=$pdf->GetY();
@@ -175,7 +175,7 @@ EOD;
 			if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 			else  {$pdf->SetFillColor(245,245,245);}
 			$pdf->Cell(160,4,'Total de retencion '.$retencion,'',0,'L',1);
-			$pdf->Cell(29,4,'$'.number_format($acumulador,0),'',1,'R',1);
+			$pdf->Cell(29,4,'$'.number_format((float) ($acumulador ?? 0),0),'',1,'R',1);
 			$con=$con+1;
 			$acumulador = 0;
 		}
@@ -197,7 +197,7 @@ EOD;
 			if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 			else  {$pdf->SetFillColor(245,245,245);}
 			$pdf->Cell(160,4,'Total de retencion '.$retencion,'',0,'L',1);
-			$pdf->Cell(29,4,'$'.number_format($acumulador,0),'',1,'R',1);
+			$pdf->Cell(29,4,'$'.number_format((float) ($acumulador ?? 0),0),'',1,'R',1);
 			$con=$con+1;
 			$acumulador = 0;
 		}

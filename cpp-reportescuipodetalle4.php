@@ -55,9 +55,9 @@
 			<td>$rowver[9]</td>
 			<td>$rowver[10]</td>
 			<td>$rowver[11]</td>
-			<td style='text-align:right;'>$".number_format($rowver[12],2,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[12] ?? 0),2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[13] ?? 0),2,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[14] ?? 0),2,',','.')."</td>
 			<td>$rowver[15]</td>
 			<td>$rowver[19]</td>
 		</tr>";

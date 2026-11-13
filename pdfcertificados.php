@@ -117,7 +117,7 @@
 		$pdf->Cell(24,4,''.$_POST['codigo'][$con],0,0,'C',0);
 		$pdf->Cell(95,4,substr(''.$_POST['nombres'][$con],0,50),0,0,'L',0);
 		$pdf->Cell(40,4,$_POST['valoresret'][$con],0,0,'R',0);
-		$pdf->Cell(40,4,''.number_format($_POST['valores'][$con],2),0,0,'R',0);
+		$pdf->Cell(40,4,''.number_format((float) ($_POST['valores'][$con] ?? 0),2),0,0,'R',0);
 		$pdf->ln(4);	
 		$con=$con+1;
 		$total+=$_POST['valores'][$con];
@@ -127,7 +127,7 @@
 		$pdf->SetLineWidth(0.5);
 		$pdf->cell(110,5,'','T',0,'R');
 		$pdf->cell(55,5,'Total','T',0,'R');
-		$pdf->cell(34,5,''.number_format($total,2),'T',0,'R');
+		$pdf->cell(34,5,''.number_format((float) ($total ?? 0),2),'T',0,'R');
 		$pdf->SetLineWidth(0.2);
 		$pdf->ln(10);
 		$v=$pdf->gety();

@@ -283,7 +283,7 @@
         $pdf->MultiCell(25,5,"REGISTRO PRESUPUESTAL:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,$codRp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"VALOR A PAGAR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(35,5,"$".number_format($valorAPagar, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(35,5,"$".number_format((float) ($valorAPagar ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
@@ -366,13 +366,13 @@
         $pdf->MultiCell(160,16,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(20,5,"VALOR PAGO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(28,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(28,5,"$".number_format((float) ($valorTotal ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"RETENCIONES:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(28,5,"$".number_format($valorRetencion, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(28,5,"$".number_format((float) ($valorRetencion ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"BASE RET:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(28,5,"$".number_format($valorBase, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(28,5,"$".number_format((float) ($valorBase ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(18,5,"IVA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(28,5,"$".number_format($valorIva, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(28,5,"$".number_format((float) ($valorIva ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         if (!empty($arrRetenciones)) {
@@ -390,9 +390,9 @@
             foreach ($arrRetenciones as $retencion) {
                 $height = $pdf->getNumLines($retencion["nombre"])*5;
                 $pdf->MultiCell(80,$height,"$retencion[codigo] - $retencion[nombre]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"$".number_format($retencion["base"], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format((float) ($retencion["base"] ?? 0), 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$retencion[porcentaje]%","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(40,$height,"$".number_format($retencion["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(40,$height,"$".number_format((float) ($retencion["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
                 $getY = $pdf->getY();
@@ -447,7 +447,7 @@
                 $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(25,18,"$".number_format((float) ($fun["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $fill = !$fill;
 
@@ -517,7 +517,7 @@
                 $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFont('helvetica','',7);
                 $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(23,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(23,18,"$".number_format((float) ($inv["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                 $pdf->ln();
                 $fill = !$fill;
@@ -556,8 +556,8 @@
                 $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format((float) ($ValDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(30,$height,"$".number_format((float) ($ValCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                 $totalDebito += $ValDebito;
                 $totalCredito += $ValCredito;
@@ -570,8 +570,8 @@
 
             $pdf->SetFont('helvetica','B',8);
             $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,"$".number_format((float) ($totalDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,"$".number_format((float) ($totalCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         }
 
         $firmas = [];

@@ -123,7 +123,7 @@
 					<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$nombreca','$row[2]','$rowns[0]','$rowns[1]')\" >
 						<td>$row[0]</td>
 						<td>".strtoupper($nombreca)."</td>
-						<td style='text-align:right;'>$&nbsp;".number_format($rowns[1], 2, ',', '.')."</td>
+						<td style='text-align:right;'>$&nbsp;".number_format((float) ($rowns[1] ?? 0), 2, ',', '.')."</td>
 					</tr>";
 	 				$aux=$iter;
 	 				$iter=$iter2;

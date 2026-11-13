@@ -161,9 +161,9 @@ while ($con < count((array) $_POST['dcuentas'])) {
     $miles = $_POST['dsaldoant'][$con];
     $pdf->MultiCell(26, $alturas, $_POST['dcuentas'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(46, $alturas, $_POST['dncuentas'][$con], 0, 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(41, $alturas, '$' . number_format($miles, 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(41, $alturas, '$' . number_format($_POST['dsaldochip'][$con], 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(36, $alturas, '$' . number_format($_POST['dsaldif'][$con], 0, ',', '.'), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format((float) ($miles ?? 0), 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format((float) ($_POST['dsaldochip'][$con] ?? 0), 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(36, $alturas, '$' . number_format((float) ($_POST['dsaldif'][$con] ?? 0), 0, ',', '.'), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
     $con++;
 }
 $pdf->Output();

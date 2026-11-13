@@ -180,8 +180,8 @@
 		$pdf->MultiCell(26,$altura,''.substr(ucfirst(strtolower($_POST['dterceros'][$con])),0,25),0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(11,$altura,''.$_POST['dccs'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(36,$altura,''.substr(ucfirst(strtolower($_POST['ddetalles'][$con])),0,25),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,$altura,'$'.number_format($_POST['ddebitos'][$con],2,".",","),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,$altura,'$'.number_format($_POST['dcreditos'][$con],2,".","."),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,$altura,'$'.number_format((float) ($_POST['ddebitos'][$con] ?? 0),2,".",","),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,$altura,'$'.number_format((float) ($_POST['dcreditos'][$con] ?? 0),2,".","."),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con++;
 	}
 	//termina tabla

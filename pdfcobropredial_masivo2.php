@@ -284,7 +284,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.date('Y'),0,'C'); 
 		$pdf->MultiCell(195,8,mb_convert_encoding('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs), 'ISO-8859-1'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,mb_convert_encoding('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'),0,'J');	
+		$pdf->MultiCell(195,4,mb_convert_encoding('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format((float) ($totdeuda ?? 0)).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:', 'ISO-8859-1'),0,'J');	
 
 		//********************************************************************************************************************************
 
@@ -375,15 +375,15 @@ for($v=0;$v<$disc;$v++)
 				$interes=$dinteres1[$cont]+$dipredial[$cont];
 				$pdf->Cell(10,4,''.$dvigencias[$cont],'RL',0,'C'); //1
 				$pdf->Cell(15,4,mb_convert_encoding('PREDIAL', 'UTF-8', 'ISO-8859-1'),'R',0,'C'); //2
-				$pdf->Cell(25,4,''.number_format($dvaloravaluo[$cont],2),'R',0,'C'); //3
+				$pdf->Cell(25,4,''.number_format((float) ($dvaloravaluo[$cont] ?? 0),2),'R',0,'C'); //3
 				$pdf->Cell(10,4,''.$dtasavig[$cont].' xmil','R',0,'C');//4
-				$pdf->Cell(24,4,''.number_format($dpredial[$cont],2),'R',0,'C');//CAPITAL
-				$pdf->Cell(18,4,''.number_format($interes,2),'R',0,'C');//6
-				$pdf->Cell(14,4,''.number_format($dimpuesto2[$cont],2),'R',0,'C');//7
-				$pdf->Cell(18,4,''.number_format($dinteres2[$cont],2),'R',0,'C');//8
-				$pdf->Cell(14,4,''.number_format($dimpuesto1[$cont],2),'R',0,'C');//9
-				$pdf->Cell(17,4,''.number_format($ddescuentos[$cont],2),'R',0,'C');//11
-				$pdf->Cell(34,4,''.number_format($totalpagar[$cont],2),'R',1,'C');//12
+				$pdf->Cell(24,4,''.number_format((float) ($dpredial[$cont] ?? 0),2),'R',0,'C');//CAPITAL
+				$pdf->Cell(18,4,''.number_format((float) ($interes ?? 0),2),'R',0,'C');//6
+				$pdf->Cell(14,4,''.number_format((float) ($dimpuesto2[$cont] ?? 0),2),'R',0,'C');//7
+				$pdf->Cell(18,4,''.number_format((float) ($dinteres2[$cont] ?? 0),2),'R',0,'C');//8
+				$pdf->Cell(14,4,''.number_format((float) ($dimpuesto1[$cont] ?? 0),2),'R',0,'C');//9
+				$pdf->Cell(17,4,''.number_format((float) ($ddescuentos[$cont] ?? 0),2),'R',0,'C');//11
+				$pdf->Cell(34,4,''.number_format((float) ($totalpagar[$cont] ?? 0),2),'R',1,'C');//12
 
 				$dvaloravaluo1=$dvaloravaluo[$cont];
 				$dvigencias1=$dvigencias[$cont];

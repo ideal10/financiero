@@ -153,10 +153,10 @@
 		$pdf->Cell(38, 5, $ajustar($tipo . '-' . ($_POST['ncomps'][$con] ?? ''), 36), 'LR', 0, 'L', true);
 		$pdf->Cell(66, 5, $ajustar($tercero, 64), 'LR', 0, 'L', true);
 		$pdf->Cell(12, 5, '' . ($_POST['ccs'][$con] ?? ''), 'LR', 0, 'C', true);
-		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['saldanteriores'][$con] ?? 0), 2), 'LR', 0, 'R', true);
-		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['debitos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
-		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['creditos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
-		$pdf->Cell(31, 5, number_format(valorNumericoPdf($_POST['nuevosaldos'][$con] ?? 0), 2), 'LR', 1, 'R', true);
+		$pdf->Cell(31, 5, number_format((float) valorNumericoPdf($_POST['saldanteriores'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format((float) valorNumericoPdf($_POST['debitos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format((float) valorNumericoPdf($_POST['creditos'][$con] ?? 0), 2), 'LR', 0, 'R', true);
+		$pdf->Cell(31, 5, number_format((float) valorNumericoPdf($_POST['nuevosaldos'][$con] ?? 0), 2), 'LR', 1, 'R', true);
 	}
 
 	//Totales
@@ -164,9 +164,9 @@
 	$pdf->SetFillColor(153, 221, 255);
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->Cell(136, 6, 'TOTAL', 1, 0, 'R', true);
-	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['totiniciales'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
-	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['sumadebitos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
-	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['sumacreditos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
-	$pdf->Cell(31, 6, number_format(valorNumericoPdf($_POST['totnuevosaldos'] ?? 0), 2, ".", ","), 1, 1, 'R', true);
+	$pdf->Cell(31, 6, number_format((float) valorNumericoPdf($_POST['totiniciales'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format((float) valorNumericoPdf($_POST['sumadebitos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format((float) valorNumericoPdf($_POST['sumacreditos'] ?? 0), 2, ".", ","), 1, 0, 'R', true);
+	$pdf->Cell(31, 6, number_format((float) valorNumericoPdf($_POST['totnuevosaldos'] ?? 0), 2, ".", ","), 1, 1, 'R', true);
 
 	$pdf->Output('auxiliar_cuenta_contable.pdf', 'I');

@@ -47,7 +47,7 @@ $tabla='<table width="100%" class="titulos2" >
 				<td class="cssdeta">'.$row[0].'</td>
 				<td class="cssdeta">'.$fila[0].'</td>
 				<td class="cssdeta">'.$filafu[0].'-'.$filafu[1].'</td>';
-			$tabla.='<td class="cssdeta">$ '.number_format($arreglo[$j],2,',','.').'</td><td class="cssdeta">$ '.number_format($arregloplan[$j],2,',','.').'</td><td class="cssdeta">$ '.number_format($arreglo[$j+1],2,',','.').'</td><td class="cssdeta">$ '.number_format($arregloplan[$j+1],2,',','.').'</td><td class="cssdeta">$ '.number_format($arreglo[$j+2],2,',','.').'</td><td class="cssdeta">$ '.number_format($arregloplan[$j+2],2,',','.').'</td><td class="cssdeta">$ '.number_format($arreglo[$j+3],2,',','.').'</td><td class="cssdeta">$ '.number_format($arregloplan[$j+3],2,',','.').'</td>';
+			$tabla.='<td class="cssdeta">$ '.number_format((float) ($arreglo[$j] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arregloplan[$j] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arreglo[$j+1] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arregloplan[$j+1] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arreglo[$j+2] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arregloplan[$j+2] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arreglo[$j+3] ?? 0),2,',','.').'</td><td class="cssdeta">$ '.number_format((float) ($arregloplan[$j+3] ?? 0),2,',','.').'</td>';
 			
 			$tabla.='<tr>';
 		  }

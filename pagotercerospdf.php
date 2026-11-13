@@ -63,7 +63,7 @@
 
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagarmil'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) ($_POST['valorpagarmil'] ?? 0),2),0,0,'R');
 			}
 		public function Footer()
 		{
@@ -193,18 +193,18 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Ajuste Miles: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(141,4,'$'.number_format($_POST['diferencia'],2),'R',1,'L',1);
+	$pdf->cell(141,4,'$'.number_format((float) ($_POST['diferencia'] ?? 0),2),'R',1,'L',1);
 
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(254,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -241,7 +241,7 @@
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(187,4,''.$_POST['mddescuentos'][$x].' '.$_POST['mdndescuentos'][$x],'',0,'L',1);
-		$pdf->Cell(90,4,'$'.number_format($_POST['mddesvalores2'][$x],2),'0',1,'R',1);
+		$pdf->Cell(90,4,'$'.number_format((float) ($_POST['mddesvalores2'][$x] ?? 0),2),'0',1,'R',1);
 		$con=$con+1;
 	}
 	if(count((array) $_POST['dcuenta'])>0)
@@ -279,7 +279,7 @@
 			$pdf->Cell(1);
 			$pdf->Cell(160,4,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(1);
-			$pdf->Cell(55,4,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(55,4,'$'.number_format((float) ($val[2] ?? 0),2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}

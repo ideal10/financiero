@@ -99,7 +99,7 @@
 						echo "
 						<tr class='$iter' onClick=\"javascript:fagregar('$row[0]','$nombre')\">
 							<td>$conta</td>
-							<td style='text-align:right;'>".number_format($row[0],0,'','.')."</td>
+							<td style='text-align:right;'>".number_format((float) ($row[0] ?? 0),0,'','.')."</td>
 							<td >$nombre</td>
 							<td>$row[1]</td>
 						</tr>

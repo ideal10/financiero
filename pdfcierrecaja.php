@@ -157,7 +157,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(27.1);
-	$pdf->Cell(73,4,''.number_format($_POST['totconteo'],2),'B',1,'R');
+	$pdf->Cell(73,4,''.number_format((float) ($_POST['totconteo'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -167,7 +167,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(122.1);
-	$pdf->Cell(77,4,''.number_format($_POST['monedas'],2),'B',1,'R');
+	$pdf->Cell(77,4,''.number_format((float) ($_POST['monedas'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -177,7 +177,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(38.1);
-	$pdf->Cell(62,4,''.number_format($_POST['billetes'],2),'B',1,'R');
+	$pdf->Cell(62,4,''.number_format((float) ($_POST['billetes'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -187,7 +187,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(117.1);
-	$pdf->Cell(82,4,''.number_format($_POST['cheques'],2),'B',1,'R');
+	$pdf->Cell(82,4,''.number_format((float) ($_POST['cheques'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -197,7 +197,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['consignaciones'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float) ($_POST['consignaciones'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -237,7 +237,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalresumen2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float) ($_POST['totalresumen2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
@@ -247,7 +247,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalefec2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float) ($_POST['totalefec2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -257,7 +257,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalban2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float) ($_POST['totalban2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -267,7 +267,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalpredial2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float) ($_POST['totalpredial2'] ?? 0),2),'B',1,'R');
 
 
 	$pdf->SetFont('times','B',9);
@@ -278,7 +278,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalindustria2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float) ($_POST['totalindustria2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(67.7);
@@ -288,7 +288,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalotros2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float) ($_POST['totalotros2'] ?? 0),2),'B',1,'R');
 
 	$pdf->ln(6);
 
@@ -296,7 +296,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->Cell(20,4,'TOTAL RECAUDO',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(52);
-	$pdf->Cell(55,4,'$'.number_format($_POST['totalresumen2'],2),0,1,'L');
+	$pdf->Cell(55,4,'$'.number_format((float) ($_POST['totalresumen2'] ?? 0),2),0,1,'L');
 
 	$pdf->RoundedRect(10, 43, 199, 40, 1.2,'1111','');
 
@@ -353,7 +353,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFillColor(245,245,245);
 	$pdf->Cell(125);
 	$pdf->Cell(15,4,'TOTAL:','',0,'R',1);
-	$pdf->Cell(54,4,''.number_format($_POST['itotales'],2),'',1,'R',1);
+	$pdf->Cell(54,4,''.number_format((float) ($_POST['itotales'] ?? 0),2),'',1,'R',1);
 
 	$pdf->ln(6);
 
@@ -410,7 +410,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			$pdf->Cell(23,4,''.$row[0],0,0,'L',1);//descrip
 			$pdf->Cell(35,4,substr(''.$row[2],0,25),0,0,'C',1);//descrip
 			$pdf->Cell(27,4,substr(''.$row[4],0,25),0,0,'C',1);//descrip
-			$pdf->Cell(46,4,substr(''.number_format($row[8],2),0,25),0,0,'R',1);//descrip
+			$pdf->Cell(46,4,substr(''.number_format((float) ($row[8] ?? 0),2),0,25),0,0,'R',1);//descrip
 			$pdf->Cell(31,4,substr(''.$tipos[$row[10]-1],0,25),0,0,'',1);//descrip
 			$pdf->Cell(32,4,substr(''.$row[5],0,25),0,0,'C',1);//descrip
 			$pdf->ln(4);
@@ -475,7 +475,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		$pdf->Cell(23,4,''.$row[0],0,0,'L',1);//descrip
 		$pdf->Cell(35,4,substr(''.$row[2],0,25),0,0,'C',1);//descrip
 		$pdf->Cell(27,4,substr(''.$row[4],0,25),0,0,'C',1);//descrip
-		$pdf->Cell(46,4,substr(''.number_format($row[8],2),0,25),0,0,'R',1);//descrip
+		$pdf->Cell(46,4,substr(''.number_format((float) ($row[8] ?? 0),2),0,25),0,0,'R',1);//descrip
 		$pdf->Cell(31,4,substr(''.$tipos[$row[10]-1],0,25),0,0,'',1);//descrip
 		$pdf->Cell(32,4,substr(''.$row[5],0,25),0,0,'C',1);//descrip
 		$pdf->ln(4);

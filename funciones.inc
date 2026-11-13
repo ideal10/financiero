@@ -870,8 +870,8 @@
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11],2);
-				$_POST['avaluo2'] = number_format($row[11],2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0),2);
+				$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0),2);
 				$_POST['vavaluo'] = $row[11];
 				$_POST['tipop'] = $row[15];
 				$_POST['rangos'] = $row[16];
@@ -884,7 +884,7 @@
 				while($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null){
 					$_POST['tasa'] = $row2[0];
 					$_POST['predial'] = ($row2[0]/1000)*$_POST['vavaluo'];
-					$_POST['predial'] = number_format($_POST['predial'],2);
+					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0),2);
 				}
 			}
 		}

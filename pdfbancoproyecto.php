@@ -168,7 +168,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$res=mysqli_query($linkbd,$sqlr);
 	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->SetFillColor(255,255,255);
-	$pdf->Cell(55,4,'  '.number_format($row[0].'    ',0,".",","),0,0,'L',TRUE);
+	$pdf->Cell(55,4,'  '.number_format((float) ($row[0] . '    '),0,".",","),0,0,'L',TRUE);
 	$nresul=buscatercerod($row[0]);
 	$sqlr2="SELECT nombre1, nombre2, apellido1,apellido2 FROM terceros WHERE cedulanit='".$row[0]."'";
 	$res2=mysqli_query($linkbd,$sqlr2);

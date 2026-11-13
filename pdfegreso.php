@@ -67,7 +67,7 @@
 
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0,'R');
 		}
 		public function Footer(){
 			$linkbd=conectar_v7();
@@ -208,21 +208,21 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',8);
-	$pdf->cell(90,4,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float) ($_POST['valororden'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',8);
-	$pdf->cell(48,4,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
+	$pdf->cell(48,4,'$'.number_format((float) ($_POST['retenciones'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(16,4,'Iva: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',8);
-	$pdf->cell(77,4,'$'.number_format($_POST['iva'],2),'R',1,'L',1);
+	$pdf->cell(77,4,'$'.number_format((float) ($_POST['iva'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',8);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(254,4,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->cell(0.2);
@@ -260,7 +260,7 @@
 		$pdf->Cell(46,4,''.$_POST['ddescuentos'][$x],'',0,'C',1);
 		$pdf->Cell(141,4,''.$_POST['dndescuentos'][$x],'',0,'L',1);
 		$pdf->Cell(46,4,''.$_POST['dporcentajes'][$x].'%','',0,'R',1);
-		$pdf->Cell(44,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);
+		$pdf->Cell(44,4,'$'.number_format((float) ($_POST['ddesvalores'][$x] ?? 0),2),'',1,'R',1);
 		$con=$con+1;
 	}
 	if(count((array) $_POST['dcuenta'])>0){
@@ -291,7 +291,7 @@
 			$pdf->Cell(1);
 			$pdf->Cell(160,4,''.$val[1],''.$ltrb,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(1);
-			$pdf->Cell(55,4,'$'.number_format($val[2],2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(55,4,'$'.number_format((float) ($val[2] ?? 0),2,".",","),''.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}

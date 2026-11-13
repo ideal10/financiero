@@ -133,8 +133,8 @@ switch($_POST['orden'])
 	$pdf->Cell(8,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
     $pdf->Cell(60,4,$_POST['cuentas'][$con].' '.$_POST['ncuentas'][$con],0,0,'L',1);//descrip
     $pdf->Cell(75,4,''.substr($_POST['detalles'][$con],0,65),0,0,'L',1);//descrip
-    $pdf->Cell(20,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
-  $pdf->Cell(20,4,''.number_format($_POST['creditos'][$con],2),0,0,'R',1);
+    $pdf->Cell(20,4,''.number_format((float) ($_POST['debitos'][$con] ?? 0),2),0,0,'R',1);//descrip
+  $pdf->Cell(20,4,''.number_format((float) ($_POST['creditos'][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 $con=$con+1;
 	}
@@ -144,8 +144,8 @@ $con=$con+1;
 $pdf->SetFont('Times','B',8);
 $pdf->Cell(200,5,'Total','T',0,'R');
 /* $pdf->Cell(30,5,''.number_format($_POST['totiniciales'],2,".",","),'T',0,'R'); */
-$pdf->Cell(31,5,''.number_format($_POST['sumadebitos'],2,".",","),'T',0,'R');
-$pdf->Cell(25,5,''.number_format($_POST['sumacreditos'],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float) ($_POST['sumadebitos'] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(25,5,''.number_format((float) ($_POST['sumacreditos'] ?? 0),2,".",","),'T',0,'R');
 /* $pdf->Cell(31,5,''.number_format($_POST['totnuevosaldos'],2,".",","),'T',0,'R'); */
 
 $pdf->Output();

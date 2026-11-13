@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 						<td>$row[16]</td>
 						<td>$row[3]</td>
 						<td>$row[17]</td>
-						<td>$ " . number_format($row1[0], 2) . "</td>
+						<td>$ " . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 					</tr>";
 					$con += 1;
 					$aux = $iter;

@@ -350,7 +350,7 @@
 		/*$pdf->MultiCell(20,$altura,$_POST['ddivipola'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['dchip'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);*/	
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format((float) ($_POST['dvalor'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
 		$con++;
 
 	}	
@@ -360,7 +360,7 @@
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(186.8,5,'','T',0,'R');
 	$pdf->cell(57,5,'Total','T',0,0,'R');
-	$pdf->cell(35,5,'$'.number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->cell(35,5,'$'.number_format((float) ($_POST['cuentagas2'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	$pdf->ln(10);
 

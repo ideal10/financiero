@@ -53,8 +53,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>$rowver[6]</td>
 			<td>$rowver[7]</td>
 			<td>$rowver[10]</td>
-			<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[8] ?? 0),0,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[9] ?? 0),0,',','.')."</td>
 		</tr>";
 	}
 $tabla.='</table>';

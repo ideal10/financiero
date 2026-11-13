@@ -134,9 +134,9 @@ ini_set('display_errors', '1');
 							<tr class='$iter' onClick=\"javascript:fagregar('$datos[1]','$row[0]','$datos[2]')\">
 								<td>$conta</td>
 								<td>$row[0]</td>
-								<td style='text-align:right;'>" . number_format($datos[1], 0, '', '.') . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($datos[1] ?? 0), 0, '', '.') . "</td>
 								<td>$datos[2]</td>
-								<td style='text-align:right;'>$ " . number_format($datos[0], 0, '', '.') . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($datos[0] ?? 0), 0, '', '.') . "</td>
 								<td>$datos[3]</td>
 							</tr>
 							";

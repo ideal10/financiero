@@ -154,7 +154,7 @@ EOD;
 		$desrubro=$_POST['nrubrosp'][$con];
 		$pdf->Cell(30,4,''.$_POST['rubrosp'][$con],0,0,'L',1);
 		$pdf->Cell(135,4,substr(''.$desrubro,0,80),0,0,'L',1);
-		$pdf->Cell(34,4,''.number_format($_POST['vrubrosp'][$con],2),0,0,'R',1);
+		$pdf->Cell(34,4,''.number_format((float) ($_POST['vrubrosp'][$con] ?? 0),2),0,0,'R',1);
 		$pdf->ln(4);
 		$con=$con+1;
 	}
@@ -163,7 +163,7 @@ EOD;
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(110,5,'','T',0,'R');
 	$pdf->cell(54,5,'Total','T',0,'R');
-	$pdf->cell(35,5,'$ '.number_format(is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null,2),'T',0,'R');
+	$pdf->cell(35,5,'$ '.number_format((float) (is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null),2),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	
 	$pdf->ln(10);

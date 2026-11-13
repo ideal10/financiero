@@ -158,7 +158,7 @@ for($x=0; $x<count((array) $_POST['dplaca']); $x++)
     $w=$pdf->gety();
     $pdf->SetY($v);
     $pdf->SetX(155);
-    $pdf->Cell(58,4,number_format($row[1]),0,1,'R',1);//descrip
+    $pdf->Cell(58,4,number_format((float) ($row[1] ?? 0)),0,1,'R',1);//descrip
     $total=$total+$row[1];		
     $con=$con+1;
     $cont+=1;
@@ -173,7 +173,7 @@ $pdf->line(10.1,$v-2,269,$v-2);
 $pdf->Cell(155);
 $pdf->SetFont('Arial','B',9);
 $pdf->Cell(30,4,'Total',0,0,'C');
-$pdf->Cell(26,4,''.number_format($total),0,1,'C');
+$pdf->Cell(26,4,''.number_format((float) ($total ?? 0)),0,1,'C');
 $pdf->ln(3);
 
 if($_POST['tipomov']==101)

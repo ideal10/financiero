@@ -221,7 +221,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('Times','B',10);
 		$pdf->MultiCell(200,4,"CONSIDERANDO \n ",0,'C');	
 		$pdf->SetFont('Times','',10);
-		$pdf->MultiCell(195,4,mb_convert_encoding('Que conforme a la liquidación que se detalla en la parte resolutiva de esta resolución, el propietario o poseedor del predio identificado con la cedula catastral No. '.$dcodcatas[$v].', adeuda al '.$rs.' (Meta) por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, la suma de ($'.number_format($totdeuda,2,",",".").'), correspondiente al capital de las vigencias que se detallan, mas los intereses que se causen hasta el momento en que se haga efectivo el pago total de la obligación.', 'ISO-8859-1'),0,'J');	
+		$pdf->MultiCell(195,4,mb_convert_encoding('Que conforme a la liquidación que se detalla en la parte resolutiva de esta resolución, el propietario o poseedor del predio identificado con la cedula catastral No. '.$dcodcatas[$v].', adeuda al '.$rs.' (Meta) por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, la suma de ($'.number_format((float) ($totdeuda ?? 0),2,",",".").'), correspondiente al capital de las vigencias que se detallan, mas los intereses que se causen hasta el momento en que se haga efectivo el pago total de la obligación.', 'ISO-8859-1'),0,'J');	
 		$pdf->MultiCell(195,4,mb_convert_encoding('Que el Articulo 34 del Acuerdo 018 de 2016, establece: "CAUSACIÓN DEL IMPUESTO PREDIAL.  El impuesto predial se causa el primero (1) de enero del respectivo período fiscal. En el '.$rs.' (Meta) su liquidación será anual y vencidos los plazos establecidos en el presente Estatuto, se empezará a cobrar el interés moratorio diario legal vigente, estipulado por  la Superintendencia Financiera, en cumplimiento de la Ley 1066 de 2006 o las normas que la modifiquen o adicionen".', 'ISO-8859-1'),0,'J');	
 		$pdf->MultiCell(195,4,mb_convert_encoding("Que la administración Municipal estableció los plazos para pagar las vigencias antes señaladas, y el contribuyente incumplió con su obligación tributaria de hacerlo.", 'ISO-8859-1'),0,'J');
 		$pdf->Cell(195,4,mb_convert_encoding("Que de conformidad con lo anterior, las vigencias antes indicadas son exigibles por parte de la administración.", 'ISO-8859-1'),0,1); 
@@ -231,7 +231,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('Times','B',10);
 		$pdf->MultiCell(195,4,"\nRESUELVE  \n",0,'L');	
 		$pdf->SetFont('Times','',10);
-		$pdf->MultiCell(195,4,mb_convert_encoding("\nPRIMERO - DETERMINAR a cargo de ".$ntercero.", o de quien sea que ostente a la fecha la calidad propietario o poseedor este o no inscrito en la base catastral del Instituto Geografico Agustin Codazzi, y por ende sujeta pasivo del Impuesto Predial, del Predio identificado con referencia catastral No ".$dcodcatas[$v].", la obligación de pagar a favor del ".$rs." (Meta), la suma de ($ ".number_format($totdeuda,2,',','.')."), correspondiente al capital adeudado por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, según liquidación que se detalla a continuación, mas los intereses que se causen desde que se hizo exigible hasta el momento en que se haga efectivo el pago total de la obligación:", 'ISO-8859-1'),0,'J');
+		$pdf->MultiCell(195,4,mb_convert_encoding("\nPRIMERO - DETERMINAR a cargo de ".$ntercero.", o de quien sea que ostente a la fecha la calidad propietario o poseedor este o no inscrito en la base catastral del Instituto Geografico Agustin Codazzi, y por ende sujeta pasivo del Impuesto Predial, del Predio identificado con referencia catastral No ".$dcodcatas[$v].", la obligación de pagar a favor del ".$rs." (Meta), la suma de ($ ".number_format((float) ($totdeuda ?? 0),2,',','.')."), correspondiente al capital adeudado por concepto de Impuesto Predial Unificado, Sobretasa Bomberil y Sobretasa Ambiental, según liquidación que se detalla a continuación, mas los intereses que se causen desde que se hizo exigible hasta el momento en que se haga efectivo el pago total de la obligación:", 'ISO-8859-1'),0,'J');
 		$dcodcatas1=$dcodcatas[$v];
 		$cont=$v;
 
@@ -265,16 +265,16 @@ for($v=0;$v<$disc;$v++)
 	 		if($dcodcatas[$v]==$dcodcatas[$cont])
 			{
 				$interes=$dinteres1[$cont]+$dipredial[$cont];
-				$pdf->Cell(25,4,''.number_format($dvaloravaluo[$cont],2),'LBR',0,'C');
+				$pdf->Cell(25,4,''.number_format((float) ($dvaloravaluo[$cont] ?? 0),2),'LBR',0,'C');
 				$pdf->Cell(10,4,''.$dvigencias[$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$dtasavig[$cont].' xmil','LBR',0,'C');
-				$pdf->Cell(22,4,''.number_format($dpredial[$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($dimpuesto2[$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($dinteres2[$cont],2),'LBR',0,'R');
-				$pdf->Cell(22,4,''.number_format($dimpuesto1[$cont],2),'LBR',0,'R');
-				$pdf->Cell(20,4,''.number_format($ddescuentos[$cont],2),'LBR',0,'R');
-				$pdf->Cell(26,4,''.number_format($totalpagar[$cont],2),'LBR',1,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dpredial[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($interes ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dimpuesto2[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($dinteres2[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(22,4,''.number_format((float) ($dimpuesto1[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(20,4,''.number_format((float) ($ddescuentos[$cont] ?? 0),2),'LBR',0,'R');
+				$pdf->Cell(26,4,''.number_format((float) ($totalpagar[$cont] ?? 0),2),'LBR',1,'R');
 
 				$dvaloravaluo1=$dvaloravaluo[$cont];
 				$dvigencias1=$dvigencias[$cont];

@@ -266,40 +266,40 @@ date_default_timezone_set("America/Bogota");
 												<td>07</td>
 												<td>SALUD EMPLEADOR</td>
 												<td>8.50000 %</td>
-												<td style='text-align:right;'>$ " . number_format($sumasaludem, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumasaludem ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra2'>
 												<td>08</td>
 												<td>SALUD EMPLEADO</td>
 												<td>4.00000 %</td>
-												<td style='text-align:right;'>$ " . number_format($sumasaludfu, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumasaludfu ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPLEADO</td>
 											</tr>
 											<tr class='zebra1'>
 												<td>09</td>
 												<td>PENSION EMPLEADOR</td>
 												<td>12.00000 %</td>
-												<td style='text-align:right;'>$ " . number_format($sumapensionem, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumapensionem ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra2'>
 												<td>10</td>
 												<td>PENSION EMPLEADO</td>
 												<td>4.00000 %</td>
-												<td style='text-align:right;'>$ " . number_format($sumapensionfu, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumapensionfu ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPLEADO</td>
 											</tr>
 											<tr class='zebra1'>
 												<td>10</td>
 												<td>FONDO SOLIDARIDAD</td>
 												<td>Ind/Fu</td>
-												<td style='text-align:right;'>$ " . number_format($sumafondosol, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumafondosol ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPLEADO</td>
 											</tr>
 											<tr class='titulos'>
 												<td colspan='3' style='text-align:right;'>TOTAL :</td>
-												<td style='text-align:right;'>$ " . number_format($sumatotal, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumatotal ?? 0), 0) . "&nbsp;</td>
 												<td></td>
 											</tr>";
 							} else {
@@ -464,47 +464,47 @@ date_default_timezone_set("America/Bogota");
 												<td>$tcajacomp</td>
 												<td>CAJAS DE COMPENSACION FAMILIAR</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumaccf, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumaccf ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra2'>
 												<td>$ticbf</td>
 												<td>ICBF</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumaicbf, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumaicbf ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra1'>
 												<td>$tsena</td>
 												<td>SENA</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumasena, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumasena ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra2'>
 												<td>$titi</td>
 												<td>INSTITUTOS TECNICOS</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumaintec, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumaintec ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra1'>
 												<td>$tesap</td>
 												<td>ESAP</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumaesap, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumaesap ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='zebra2'>
 												<td>$tarp</td>
 												<td>ARL</td>
 												<td>Ind/Fun</td>
-												<td style='text-align:right;'>$ " . number_format($sumaarl, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumaarl ?? 0), 0) . "&nbsp;</td>
 												<td>APORTES EMPRESA</td>
 											</tr>
 											<tr class='titulos'>
 												<td colspan='3' style='text-align:right;'>TOTAL :</td>
-												<td style='text-align:right;'>$ " . number_format($sumatotal, 0) . "&nbsp;</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($sumatotal ?? 0), 0) . "&nbsp;</td>
 												<td></td>
 											</tr>";
 							} else {
@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 											<td>" . strtoupper($ncta) . "</td>
 											<td>$datoscuenta[2]</td>
 											<td>$numbpim</td>
-											<td style='text-align:right;'>" . number_format($valfuente, 0) . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($valfuente ?? 0), 0) . "</td>
 											<td $color>" . $saldo . "</td>
 										</tr>";
 										$totalrubro += $valfuente;
@@ -758,7 +758,7 @@ date_default_timezone_set("America/Bogota");
 								echo "
 										<tr class='$iter'>
 											<td style='text-align:right;' colspan='10'>Total:</td>
-											<td style='text-align:right;'>" . number_format($totalrubro, 2) . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($totalrubro ?? 0), 2) . "</td>
 										</tr>
 									</tabla>
 								</div>";

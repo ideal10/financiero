@@ -177,13 +177,13 @@ while ($con < count((array) $_POST['rubrosp'])) {
     $desrubro = $_POST['nrubrosp'][$con];
     $pdf->MultiCell(31, 4, '' . $_POST['rubrosp'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(131, 4, substr('' . $desrubro, 0, 80), 0, 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(28, 4, '' . number_format($_POST['vrubrosp'][$con], 2), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(28, 4, '' . number_format((float) ($_POST['vrubrosp'][$con] ?? 0), 2), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
     $con = $con + 1;
 }
 $pdf->ln(2);
 $pdf->Cell(162, 5, 'Total', 'T', 0, 'R');
 $pdf->SetX(172);
-$pdf->Cell(28, 5, '$ ' . number_format(is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null, 2), 'T', 0, 'R');
+$pdf->Cell(28, 5, '$ ' . number_format((float) (is_array($_POST['vrubrosp']) ? array_sum($_POST['vrubrosp']) : null), 2), 'T', 0, 'R');
 $pdf->ln(10);
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");

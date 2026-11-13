@@ -231,10 +231,10 @@ $totalSinIva=0;
 			$pdf->Cell(15,10,$_POST['dcan'][$i],0,1,'C');//cant
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(145);
-			$pdf->Cell(25,10,number_format($_POST['dvalores'][$i],2,",","."),0,1,'R');//v/u
+			$pdf->Cell(25,10,number_format((float) ($_POST['dvalores'][$i] ?? 0),2,",","."),0,1,'R');//v/u
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(170);
-			$pdf->Cell(25,10,number_format($_POST['dvalores'][$i],2,",","."),0,1,'R');//v/tot
+			$pdf->Cell(25,10,number_format((float) ($_POST['dvalores'][$i] ?? 0),2,",","."),0,1,'R');//v/tot
 			$totalSinIva += $_POST['dvalores'][$i];
 		  }
 		 else
@@ -264,10 +264,10 @@ $totalSinIva=0;
 		$pdf->SetFont('Arial','B',11);
 	$pdf->SetY(205); //****SUBTOTAL
 	$pdf->Cell(165);
-	$pdf->Cell(30,6,'$ '.number_format($totalSinIva,1,",","."),1,0,'R');
+	$pdf->Cell(30,6,'$ '.number_format((float) ($totalSinIva ?? 0),1,",","."),1,0,'R');
 	$pdf->SetY(211); //****IVA
 	$pdf->Cell(165);
-	$pdf->Cell(30,6,'$ '.number_format($totaliva,1,",","."),1,0,'R');
+	$pdf->Cell(30,6,'$ '.number_format((float) ($totaliva ?? 0),1,",","."),1,0,'R');
 	$pdf->SetFont('Arial','B',12);
 	$pdf->SetY(217); //***TOTAL
 	$pdf->Cell(165);

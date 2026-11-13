@@ -314,17 +314,17 @@
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($row[3] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($adicion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($reduccion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($credito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($contracredito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCDPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalRPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCxPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalEgresoEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($saldo ?? 0), 2, ',', '.').'</td>
                     </tr>
                     ';
         }
@@ -607,17 +607,17 @@
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($row[4] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($adicion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($reduccion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($credito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($contracredito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCDPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalRPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCxPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalEgresoEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($saldo ?? 0), 2, ',', '.').'</td>
                     </tr>
                     ';
         }
@@ -901,17 +901,17 @@
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($row[4] ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($adicion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($reduccion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($credito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($contracredito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCDPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalRPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCxPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalEgresoEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($saldo ?? 0), 2, ',', '.').'</td>
                     </tr>
                     ';
         }
@@ -1240,17 +1240,17 @@
                         <td class="cssdeta" >'.$row[9].' - '.$row_metapdm[0].'</td>
                         <td class="cssdeta" >'.$_POST['unidadEjecutora'].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_cuin[0].'</td>
-                        <td class="cssdeta" >'.number_format($valor, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($valor ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($adicion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($reduccion ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($credito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($contracredito ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCDPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalRPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalCxPEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($totalEgresoEnt ?? 0), 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format((float) ($saldo ?? 0), 2, ',', '.').'</td>
                     </tr>
                     ';
         }
