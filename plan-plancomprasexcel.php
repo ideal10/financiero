@@ -116,8 +116,8 @@
 		->setCellValueExplicit ("C$rowExcel", $duracion, DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$rowExcel", "$value[modalidad] - $modalidad", DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$rowExcel", "$value[fuente] - $fuente", DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$rowExcel", number_format($value['valortotalest'], 2), DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$rowExcel", number_format($value['valorestvigactual'], 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$rowExcel", number_format((float) ($value['valortotalest'] ?? 0), 2), DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$rowExcel", number_format((float) ($value['valorestvigactual'] ?? 0), 2), DataType :: TYPE_STRING)
 		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$value['codigosunspsc']), DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I$rowExcel", $responsable, DataType :: TYPE_STRING);
 

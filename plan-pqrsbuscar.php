@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 						$numradi = substr($row[3], 4);
 						if ($row[4] != '') {
 							$nomsoli = buscatercero($row[4]);
-							$nundocu = number_format($row[4], 0, '', '.');
+							$nundocu = number_format((float) ($row[4] ?? 0), 0, '', '.');
 						} else {
 							$sqlter = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '$row[3]'";
 							$rester = mysqli_query($linkbd, $sqlter);

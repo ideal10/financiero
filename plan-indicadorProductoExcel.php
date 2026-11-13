@@ -179,7 +179,7 @@
             ->setCellValue("D$row", $data[$i]['codigo_producto'])
             ->setCellValue("E$row", $dataEje)
             ->setCellValue("F$row", "IR".$data[$i]['indicador_resultado_id'])
-            ->setCellValue("G$row", "$".number_format($data[$i]['valor_cuatrienio'], 2))
+            ->setCellValue("G$row", "$".number_format((float) ($data[$i]['valor_cuatrienio'] ?? 0), 2))
             ->setCellValue("H$row", $data[$i]['meta_cuatrienio'])
             ->setCellValue("I$row", $data[$i]['linea_base'])
             ->setCellValue("J$row", $data[$i]['funcionario']);

@@ -187,7 +187,7 @@
             ->setCellValue("D$row", $data[$i]['tipo'])
             ->setCellValue("E$row", $data[$i]['codigo_sector'])
             ->setCellValue("F$row", $dataEje)
-            ->setCellValue("G$row", "$".number_format($data[$i]['recurso_indicativo'], 2))
+            ->setCellValue("G$row", "$".number_format((float) ($data[$i]['recurso_indicativo'] ?? 0), 2))
             ->setCellValue("H$row", $data[$i]['funcionario'])
             ->setCellValue("I$row", $dataBpin);
             $row++;

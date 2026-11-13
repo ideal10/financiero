@@ -769,7 +769,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			$total = $valorMunicipio + $valorConvenio;
 			$_POST['valactiu'] = $total;
 			$_POST['valacti'] = $total;
-			$_POST['valorproyecto'] = number_format($total, 2);
+			$_POST['valorproyecto'] = number_format((float) ($total ?? 0), 2);
 			$_POST['valorproyectosinformato'] = $total;
 		}
 
