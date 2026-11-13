@@ -601,20 +601,6 @@ date_default_timezone_set("America/Bogota");
 				else{$val01="disabled";} */
 		return $val01;
 	}
-	function eliminarDir($carpeta)
-	{
-		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$carpeta2 = "informacion/gestion_contratos/" . $vigusu . "/" . $carpeta;
-		foreach (glob($carpeta2 . "/*") as $archivos_carpeta) {
-			//echo $archivos_carpeta;
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta2);
-	}
 	?>
 </head>
 
@@ -733,22 +719,11 @@ date_default_timezone_set("America/Bogota");
 			$_POST['blgeneral1'] = "";
 			$_POST['blgeneral2'] = "";
 			$_POST['botguardar'] = "1";
-			$rutax = "informacion/gestion_contratos/" . $vigusu;
-			$ruta = "informacion/gestion_contratos/" . $vigusu . "/" . $_POST['nproceso'];
-
-			if (($vigusu != "") && ($_POST['nproceso'] != "")) {
-				if (!file_exists($ruta)) {
-					if (!file_exists($ruta)) {
-						mkdir($rutax);
-					}
-					mkdir($ruta);
-				} //Se ha creado el directorio en la ruta
-				else {
-					eliminarDir($_POST['nproceso']);
-					mkdir($ruta);
-				} // " ya existe el directorio en la ruta ";
+			$vigenciaCarpeta = basename((string) $vigusu);
+			$procesoCarpeta = basename((string) $_POST['nproceso']);
+			if (! in_array($vigenciaCarpeta, ['', '.', '..'], true) && ! in_array($procesoCarpeta, ['', '.', '..'], true)) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/gestion_contratos/$vigenciaCarpeta/$procesoCarpeta"));
 			}
-			$_POST['rutaad'] = $ruta . "/";
 			$_POST['oculto'] = "0";
 		} else {
 			if ($_POST['estsemaforo1'] == "0") {
@@ -1244,7 +1219,7 @@ date_default_timezone_set("America/Bogota");
 							<td colspan="3">
 								<?php
 								if ($_POST['fmtmoda'] != "") {
-									$ruta = "informacion/plantillas_contratacion/$_POST[fmtmoda]";
+									$ruta = htmlspecialchars(App\Storage::uploads()->url("informacion/plantillas_contratacion/" . basename($_POST['fmtmoda']), download: true));
 									$nomdesc = $ruta;
 								} else {
 									$ruta = "#";
@@ -1378,13 +1353,16 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					//************************************************************************************************
 					if (is_uploaded_file($_FILES['uploads']['tmp_name'][$_POST['actachivo']])) {
+						$rutaad = "informacion/gestion_contratos/" . vigencia_usuarios($_SESSION['cedulausu']) . "/" . basename($_POST['nproceso']) . "/"; // @storage-path
 						if ($_POST['namearc'][$_POST['actachivo']] != "") {
-							$nomar = $_POST['rutaad'] . $_POST['namearc'][$_POST['actachivo']];
-							unlink($nomar);
+							$nomar = $rutaad . basename($_POST['namearc'][$_POST['actachivo']]);
+							App\Storage::attempt(fn () => App\Storage::uploads()->delete($nomar));
 						}
-						$_POST['namearc'][$_POST['actachivo']] = $_FILES['uploads']['name'][$_POST['actachivo']];
-						$nomar = $_FILES['uploads']['name'][$_POST['actachivo']];
-						copy($_FILES['uploads']['tmp_name'][$_POST['actachivo']], $_POST['rutaad'] . $nomar);
+						try {
+							$_POST['namearc'][$_POST['actachivo']] = basename(App\Storage::uploads()->storeUpload(array_map(fn ($campo) => $campo[$_POST['actachivo']], $_FILES['uploads']), $rutaad, overwrite: true));
+						} catch (App\Storage\StorageException) {
+							$_POST['namearc'][$_POST['actachivo']] = "";
+						}
 					}
 					//**************************************************************************************
 					if ($_POST['ocultoa1'] == "2") {
@@ -1730,13 +1708,16 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					//************************************************************************************************
 					if (is_uploaded_file($_FILES['uploads2']['tmp_name'][$_POST['actachivo']])) {
+						$rutaad = "informacion/gestion_contratos/" . vigencia_usuarios($_SESSION['cedulausu']) . "/" . basename($_POST['nproceso']) . "/"; // @storage-path
 						if ($_POST['namearc2'][$_POST['actachivo']] != "") {
-							$nomar = $_POST['rutaad'] . $_POST['namearc2'][$_POST['actachivo']];
-							unlink($nomar);
+							$nomar = $rutaad . basename($_POST['namearc2'][$_POST['actachivo']]);
+							App\Storage::attempt(fn () => App\Storage::uploads()->delete($nomar));
 						}
-						$_POST['namearc2'][$_POST['actachivo']] = $_FILES['uploads2']['name'][$_POST['actachivo']];
-						$nomar = $_FILES['uploads2']['name'][$_POST['actachivo']];
-						copy($_FILES['uploads2']['tmp_name'][$_POST['actachivo']], $_POST['rutaad'] . $nomar);
+						try {
+							$_POST['namearc2'][$_POST['actachivo']] = basename(App\Storage::uploads()->storeUpload(array_map(fn ($campo) => $campo[$_POST['actachivo']], $_FILES['uploads2']), $rutaad, overwrite: true));
+						} catch (App\Storage\StorageException) {
+							$_POST['namearc2'][$_POST['actachivo']] = "";
+						}
 					}
 					//**************************************************************************************
 					if ($_POST['ocultoa1'] == "2") {
@@ -1842,7 +1823,6 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<input type="hidden" name="valacti" id="valacti" value="<?php echo $_POST['valacti']; ?>">
-		<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad']; ?>">
 		<input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST['pesactiva']; ?>">
 		<input type="hidden" name="bctercero" id="bctercero" value="0">
 		<input type="hidden" name="bcrealizado" id="bcrealizado" value="0">

@@ -76,7 +76,6 @@
 					$contad=0;
 					$crit1=" ";
 					$crit2=" ";
-					$namearch="informacion/temp/documentos_en_mejora.csv";
 					if ($_POST['procesos']!=""){$crit1=" AND proceso='".$_POST['procesos']."' ";}
 					if ($_POST['documento']!=""){$crit2=" AND codigospid LIKE '%$_POST[documento]%' ";}
 					$sqlr="SELECT distinct proceso FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY proceso, id";
@@ -120,7 +119,7 @@
 						$politicas=$row3[0];
 						if($politicas==""){$nombredel=strtoupper($documentos);}
 						else{$nombredel=strtoupper($politicas);}
-						$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+						$bdescargar='<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row2[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 						$nresul=buscaresponsable($row2[14]);
 						echo "
 							<tr class='$iter'>
@@ -148,7 +147,7 @@
 									$politicas=$row3[0];
 									if($politicas==""){$nombredel=strtoupper($documentos);}
 									else{$nombredel=strtoupper($politicas);}
-									$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+									$bdescargar='<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row2[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 									$nresul=buscaresponsable($row2[14]);
 									echo"
 										<tr class='$iter'>

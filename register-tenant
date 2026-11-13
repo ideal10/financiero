@@ -1,0 +1,54 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Registers a tenant in the central `tenants` table under a new ULID id,
+ * which also names its storage root (storage/<id>/). Needs
+ * TENANCY_ENABLED=true: it connects with DB_*, which then point at the
+ * central DB.
+ *
+ * Usage:
+ *   php register-tenant --name=<name> --domain=<subdomain> --db-database=<db>
+ *       --db-username=<user> --db-password=<password>
+ *       [--db-host=<host>] [--db-port=<port>] [--legacy-domain-code=<code>]
+ *
+ * Prints the new tenant's id. Exit code: 0 registered, 1 error.
+ */
+
+use App\CentralDatabase;
+use Symfony\Component\Uid\Ulid;
+
+require __DIR__.'/vendor/autoload.php';
+
+$options = getopt('', ['name:', 'domain:', 'db-host:', 'db-port:', 'db-database:', 'db-username:', 'db-password:', 'legacy-domain-code:']);
+
+$missing = array_diff(['name', 'domain', 'db-database', 'db-username', 'db-password'], array_keys($options));
+if ($missing !== []) {
+    fwrite(STDERR, 'Missing: --'.implode(', --', $missing)."\n");
+    fwrite(STDERR, "Usage: php register-tenant --name=<name> --domain=<subdomain> --db-database=<db> --db-username=<user> --db-password=<password> [--db-host=<host>] [--db-port=<port>] [--legacy-domain-code=<code>]\n");
+    exit(1);
+}
+
+$id = (string) new Ulid;
+
+try {
+    CentralDatabase::connection()->prepare('INSERT INTO tenants
+        (id, name, domain, legacy_domain_code, db_host, db_port, db_database, db_username, db_password, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())')
+        ->execute([
+            $id,
+            $options['name'],
+            $options['domain'],
+            $options['legacy-domain-code'] ?? null,
+            $options['db-host'] ?? '127.0.0.1',
+            (int) ($options['db-port'] ?? 3306),
+            $options['db-database'],
+            $options['db-username'],
+            $options['db-password'],
+        ]);
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage()."\n");
+    exit(1);
+}
+
+echo $id."\n";

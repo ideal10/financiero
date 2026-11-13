@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 						$nombre = buscaresponsable($row[2]);
 						$fecha = date("d-m-Y", strtotime($row[2]));
 						if ($row[4] != "") {
-							$bdescargar = '<a href="informacion/protocolos_eticos/' . $row[4] . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[4] . '" ></a>';
+							$bdescargar = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/protocolos_eticos/" . basename($row[4]))) . '" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: ' . $row[4] . '" ></a>';
 						} else {
 							$bdescargar = '<img src="imagenes/del4.png" title="Sin Archivo" >';
 						}

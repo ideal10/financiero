@@ -4,14 +4,7 @@
 	require('funciones.inc');
 	session_start();	
 	date_default_timezone_set("America/Bogota");
-	$codigo_dominio = $_SESSION['codigo_dominio'];
-
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-		
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-	}
+	$logo1 = App\Storage\Branding::logoPath();
     class MYPDF extends TCPDF {
         public function Header() {
 			global $logo1;

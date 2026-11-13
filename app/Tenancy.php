@@ -16,7 +16,7 @@ use RuntimeException;
  */
 class Tenancy
 {
-    /** @var array{id: int, base: string, host: string, port: string, user: string, password: string}|null */
+    /** @var array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string}|null */
     private static ?array $current = null;
 
     /**
@@ -36,13 +36,40 @@ class Tenancy
     }
 
     /**
-     * @return array{id: int, base: string, host: string, port: string, user: string, password: string}
+     * @return array{id: string, legacy_domain_code: string|null, base: string, host: string, port: string, user: string, password: string}
      */
     public static function current(): array
     {
         self::$current ??= self::resolve();
 
         return self::$current;
+    }
+
+    /**
+     * Binds the active session to the request's tenant: every tenant shares
+     * one session store, so a session ID copied from one tenant's host must
+     * not log anyone in on another's. An unbound session is bound to the
+     * current tenant; one bound to another tenant is emptied and given a new
+     * ID. A no-op with tenancy off, on the CLI, or before session_start().
+     */
+    public static function guardSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE || Request::host() === '' || ! self::isEnabled()) {
+            return;
+        }
+
+        $tenantId = self::current()['id'];
+
+        if (($_SESSION['tenant_id'] ?? null) === $tenantId) {
+            return;
+        }
+
+        if (isset($_SESSION['tenant_id'])) {
+            $_SESSION = [];
+            session_regenerate_id(true);
+        }
+
+        $_SESSION['tenant_id'] = $tenantId;
     }
 
     private static function resolve(): array
@@ -60,7 +87,8 @@ class Tenancy
         }
 
         return [
-            'id' => (int) $tenant['id'],
+            'id' => (string) $tenant['id'],
+            'legacy_domain_code' => $tenant['legacy_domain_code'],
             'base' => $tenant['db_database'],
             'host' => $tenant['db_host'],
             'port' => (string) $tenant['db_port'],

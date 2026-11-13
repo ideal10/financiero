@@ -65,7 +65,7 @@ if (!isset($_SESSION['usuario'])) {
         if ($dirfoto == "") {
             $_SESSION['fotousuario'] = "imagenes/usuario_on.png";
         } else {
-            $_SESSION["fotousuario"] = "informacion/fotos_usuarios/$dirfoto";
+            $_SESSION["fotousuario"] = App\Storage::uploads()->url("informacion/fotos_usuarios/" . basename($dirfoto));
         }
         $corresmensaje = "1";
         $sqlr = "SELECT * FROM usuarios_privilegios WHERE id_usu='$idusu'";

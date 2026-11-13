@@ -110,16 +110,16 @@
     if ($action == 'cargaImagen') {
 
         $placa = $_POST['placa'];
-        $foto = $_FILES['imagen']['name'];    
-        $direccion = "../../informacion/proyectos/temp/";
-        $targetFile = $direccion.basename($foto);
+        try {
+            $foto = basename(App\Storage::uploads()->storeUpload($_FILES['imagen'], "informacion/proyectos/temp/", overwrite: true));
 
-        move_uploaded_file($_FILES['imagen']['tmp_name'], $targetFile);
+            $query = "UPDATE acticrearact_det SET foto = '$foto' WHERE placa = '$placa'";
+            mysqli_query($linkbd, $query);
 
-        $query = "UPDATE acticrearact_det SET foto = '$foto' WHERE placa = '$placa'";
-        mysqli_query($linkbd, $query);
-
-        $out['insertaBien'] = true;
+            $out['insertaBien'] = true;
+        } catch (App\Storage\StorageException) {
+            $out['insertaBien'] = false;
+        }
     }
 
     header("Content-type: application/json");

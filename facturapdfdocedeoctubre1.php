@@ -286,7 +286,7 @@
 		}
 		//cuadro 1 
 		{
-			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
+			$pdf->Image(App\Storage\Branding::path('imagenes/eng.jpg'),158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'JUNTA COMUNITARIA DE ACUEDUCTO',0,1,'C',false,0,0,false,'T','C');
@@ -719,7 +719,6 @@
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta méritoejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
-			// $pdf->Image('imagenes/firma.png',150,174,40,18);
 			$pdf->SetY(188 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);

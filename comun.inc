@@ -7,6 +7,7 @@ require_once __DIR__.'/vendor/autoload.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+App\Tenancy::guardSession();
 
 // PHP 8.1 made mysqli throw mysqli_sql_exception by default; the legacy
 // pages check for false instead (if (!$res), or die(...)). Restore the
@@ -53,6 +54,7 @@ function sesion()
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    App\Tenancy::guardSession();
 }
 function conectar_v7()
 {

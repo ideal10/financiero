@@ -76,6 +76,7 @@
             FROM usuarios WHERE id_usu = $this->intConsecutivo";
             $request = $this->select($sql);
             if($request['img'] ==""){ $request['img'] = "usuario_defecto.png";}
+            $request['url'] = \App\Storage::uploads()->urlIfExists("assets/img/".$request['img']) ?? media()."/img/".$request['img'];
             return $request;
         }
 

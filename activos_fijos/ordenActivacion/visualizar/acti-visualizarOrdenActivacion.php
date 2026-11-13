@@ -107,8 +107,8 @@
                 $bloque = "No";
             }
 
-            $rutaFoto = "informacion/proyectos/temp/" . $rowActivos[23];
-            $rutaFicha = "informacion/proyectos/temp/" . $rowActivos[24];
+            $rutaFoto = App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($rowActivos[23]));
+            $rutaFicha = App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($rowActivos[24]));
 
             if ($rowActivos[23] != "") {
 

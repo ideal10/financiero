@@ -67,7 +67,7 @@ function guardar()
 <body>
 <table>
 <tr><td>
-<img src="imagenes/logoadmin.png"></td><td><img src="imagenes/entidad.png"></td><td>
+<img src="<?php echo htmlspecialchars(App\Storage::assets()->urlIfExists('imagenes/logoadmin.png') ?? 'imagenes/logoadmin.png'); ?>"></td><td><img src="imagenes/entidad.png"></td><td>
 		<table class="inicio">
 		<tr><td  class="saludo1" >Usuario: </td><td><?php echo $_SESSION['usuario']?></td>
 		<td class="saludo1">Perfil: </td><td><?php echo $_SESSION["perfil"];?></td></tr>

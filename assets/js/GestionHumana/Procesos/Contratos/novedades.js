@@ -70,6 +70,7 @@ var app = new Vue({
         }
     },
     methods: {
+        storageUrl: (...args) => window.storageUrl(...args),
         getData:async function(){
             let formData = new FormData();
             formData.append("action","get");

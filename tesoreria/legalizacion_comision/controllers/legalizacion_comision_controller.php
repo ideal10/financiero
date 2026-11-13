@@ -52,33 +52,27 @@
                 $result = $this->insert_cab($form);
                 if ($result["id"] > 0) {
                     $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario, $form["codObligacion"]);
-                    //Realizar guardado de anexos
-                    // Guardar archivos en carpeta /anexos/legalizaciones
-                    $baseAnexos = __DIR__ . '/../../../anexos';
-                    $destDir = $baseAnexos . '/legalizaciones';
-                    if (!is_dir($baseAnexos)) {
-                        mkdir($baseAnexos, 0755, true);
-                    }
-                    if (!is_dir($destDir)) {
-                        mkdir($destDir, 0755, true);
-                    }
-
+                    //Realizar guardado de anexos en la carpeta de legalizaciones (App\Storage)
                     if (!empty($_FILES['pdf_files']) && isset($_FILES['pdf_files']['name']) && is_array($_FILES['pdf_files']['name'])) {
                         $files = $_FILES['pdf_files'];
                         $nombresArr = $_POST['nombres'] ?? [];
                         foreach ($files['name'] as $i => $origName) {
                             if ($files['error'][$i] === UPLOAD_ERR_OK) {
-                                $tmpName = $files['tmp_name'][$i];
-                                if (is_uploaded_file($tmpName)) {
-                                    $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($origName));
-                                    $newName = $result["consecutivo"] . '_' . time() . '_' . $i . '_' . $safeName;
-                                    $targetPath = $destDir . '/' . $newName;
-                                    if (move_uploaded_file($tmpName, $targetPath)) {
-                                        // Guardar registro en la BD con la ruta relativa
-                                        $relativePath = 'anexos/legalizaciones/' . $newName;
-                                        $docNombre = $nombresArr[$i] ?? $safeName;
-                                        $this->insertAnexos($result["consecutivo"], $docNombre, $relativePath);
-                                    }
+                                $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($origName));
+                                $newName = $result["consecutivo"] . '_' . time() . '_' . $i . '_' . $safeName;
+                                $archivo = [
+                                    'name' => $origName,
+                                    'tmp_name' => $files['tmp_name'][$i],
+                                    'error' => $files['error'][$i],
+                                    'size' => $files['size'][$i],
+                                ];
+                                try {
+                                    // Guardar registro en la BD con la ruta relativa
+                                    $relativePath = \App\Storage::uploads()->storeUpload($archivo, 'anexos/legalizaciones', $newName);
+                                    $docNombre = $nombresArr[$i] ?? $safeName;
+                                    $this->insertAnexos($result["consecutivo"], $docNombre, $relativePath);
+                                } catch (\App\Storage\StorageException) {
+                                    // El anexo rechazado o fallido queda registrado en el log de storage
                                 }
                             }
                         }
@@ -152,12 +146,28 @@
                 $arrResponse = [
                     "data" => $this->get_data_visualizar($consectivo),
                     "items" => $this->get_data_visualizar_items($consectivo),
-                    "anexos" => $this->get_data_anexos($consectivo),
+                    "anexos" => array_map([$this, 'withAnexoUrl'], $this->get_data_anexos($consectivo) ?: []),
                     "consecutivos" => getConsecutivos('teso_legalizacion', 'consecutivo')
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();
+        }
+
+        /**
+         * $anexo with the file.php link of its stored file as anexo_url ("" when
+         * the stored path is not a valid upload path).
+         *
+         * @param  array{nombre_documento: string, anexo: string}  $anexo
+         * @return array{nombre_documento: string, anexo: string, anexo_url: string}
+         */
+        private function withAnexoUrl(array $anexo): array {
+            try {
+                $anexo['anexo_url'] = \App\Storage::uploads()->url((string) $anexo['anexo']);
+            } catch (\App\Storage\StorageException) {
+                $anexo['anexo_url'] = "";
+            }
+            return $anexo;
         }
     }
 

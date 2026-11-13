@@ -42,7 +42,7 @@
 
         public function Header(): void
         {
-            $escudo = __DIR__.'/../../imagenes/escudo.jpg';
+            $escudo = App\Storage\Branding::logoPath();
             if (is_file($escudo)) {
                 $this->Image($escudo, 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
             }

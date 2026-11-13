@@ -20,7 +20,7 @@
                     if($modulo['r']){
             ?>
                 <a href="<?=$modulo['full_ruta']?>" class="card position-relative m-3">
-                    <img class="img-cover" src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
+                    <img class="img-cover" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
                     <div class="card-body text-center">
                         <div class="card-description">
                             <div>
@@ -35,7 +35,7 @@
                 </a>
             <?php  }else{ ?>
                 <div class="card position-relative m-3">
-                    <img class="img-cover img-disabled" src="<?=media()."/img/".$modulo['img']?>" alt="<?=$modulo['nombre']?>" >
+                    <img class="img-cover img-disabled" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
                     <div class="card-body text-center">
                         <div class="card-description disabled">
                             <div>
@@ -107,7 +107,7 @@
                             $titulo = ucfirst(strtolower($publicacion['titulos']));
                             $fecha = $publicacion['fecha_inicio'];
                             $fecha = date_format(date_create($fecha),"d/m/Y");
-                            $imgUrl = URL."/informacion/imagenes/".$publicacion['imgnombre'];
+                            $imgUrl = App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']));
                             $url = "plan-mostrainformacion.php?idinfo=".$publicacion['indices'];
                             $html='
                             <li class="d-flex align-items-center gap-2">

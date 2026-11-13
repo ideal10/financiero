@@ -378,19 +378,14 @@
 
             if (!empty($data["factura_compra"])) {
                 if (!empty($row_automotor["factura_compra"])) {
-                    $archivo = '../../informacion/proyectos/temp/' . $row_automotor["factura_compra"];
-                    if (file_exists($archivo)) {
-                        unlink($archivo);
-                    }
+                    App\Storage::attempt(fn () => App\Storage::uploads()->delete('informacion/proyectos/temp/' . basename($row_automotor["factura_compra"])));
                 }
 
                 $factura_compra = $data["factura_compra"];
                 $arr_type = explode("/", $factura_compra["type"]);
                 $type = $arr_type[1];
-                $tmp_name = $data["factura_compra"]["tmp_name"];
                 $name = "factura_compra_placa_".$data["placa"].".".$type;
-                $destino = '../../informacion/proyectos/temp/'.$name;
-                move_uploaded_file($tmp_name, $destino);
+                App\Storage::attempt(fn () => App\Storage::uploads()->storeUpload($data["factura_compra"], 'informacion/proyectos/temp', $name, overwrite: true));
             }
 
             $sql_delete = "DELETE FROM trans_automotores WHERE id = $data[id]";

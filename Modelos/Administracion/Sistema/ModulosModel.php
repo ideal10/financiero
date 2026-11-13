@@ -25,7 +25,7 @@
             $request = $this->select_all($sql);
 
             foreach ($request as &$data) {
-                $data['url'] = media()."/img/".$data['img'];
+                $data['url'] = \App\Storage::uploads()->urlIfExists("assets/img/".$data['img']) ?? media()."/img/".$data['img'];
             }
             $totalRecords = $this->select($sqlTotal)['total'];
 
@@ -45,6 +45,7 @@
             $sql = "SELECT * FROM modulos WHERE id = $this->intConsecutivo";
             $request = $this->select($sql);
             if($request['img'] ==""){ $request['img'] = "imagen_defecto.png";}
+            $request['url'] = \App\Storage::uploads()->urlIfExists("assets/img/".$request['img']) ?? media()."/img/".$request['img'];
             return $request;
         }
         public function insertDatos($strNombre,$strDescripcion,$intOrden,$intEstado,$strImagen){

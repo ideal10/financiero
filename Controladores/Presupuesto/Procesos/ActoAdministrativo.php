@@ -203,7 +203,7 @@
                             }
     
                             if($request > 0){
-                                if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");}
+                                if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");} // @storage-path
                                 if($opcion == 1){
                                     $arrResponse = [ "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request];
                                     insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Crear",$request,"Acto administrativo",$tipoActo['funciones']);
@@ -239,6 +239,10 @@
                     $strBuscar = replaceChar(strClean($_POST['buscar']));
                     $intTipo = intval($_POST['tipo_acto_administrativo']);
                     $request = $this->model->selectDatos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipo);
+                    foreach ($request['data'] as &$acto) {
+                        $acto['archivo_url'] = $this->archivoUrl((string) $acto['archivo']);
+                    }
+                    unset($acto);
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -260,6 +264,7 @@
 
                     $request = $this->model->selectDato($id,$intTipo);
                     if(!empty($request)){
+                        $request['archivo_url'] = $this->archivoUrl((string) $request['archivo']);
                         $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
@@ -299,6 +304,21 @@
                 } 
             }
             die();
+        }
+
+        /**
+         * The file.php link of an acto's document (stored in the assets
+         * files folder of the tenant's uploads), or "" when it has none.
+         */
+        private function archivoUrl(string $strArchivo): string{
+            if($strArchivo == ""){
+                return "";
+            }
+            try {
+                return \App\Storage::uploads()->url("assets/files/".$strArchivo);
+            } catch (\App\Storage\StorageException) {
+                return "";
+            }
         }
     }
 ?>

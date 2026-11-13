@@ -20,7 +20,7 @@
 			}
 
 			//Marco, escudo y datos de la entidad
-			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+			$this->Image(App\Storage\Branding::logoPath(), 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
 			$this->SetDrawColor(0, 0, 0);
 			$this->RoundedRect(10, 10, 196, 29, 1, '1111');
 			$this->Line(40, 10, 40, 39);

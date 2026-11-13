@@ -1,16 +1,8 @@
 <?php
 	$arrData = $data['data'];
 	$intTipoEgreso = $data['tipo_egreso'];
-	$codigo_dominio = $_SESSION['codigo_dominio'];
-	if ($codigo_dominio) {
-		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
-	} else {
-		$logo1 = 'imagenes/escudo.jpg';
-        $firma_digital = "imagenes/";
-	}
+	$logo1 = App\Storage\Branding::logoPath();
     $GLOBALS['logo1'] = $logo1;
-    $GLOBALS['firmas'] = $firma_digital;
 	if(!empty($arrData)){
 		class MYPDF extends TCPDF {
 			private $intConsecutivo;
@@ -31,7 +23,7 @@
 
 				//Parte Izquierda
 				$logo1 = $GLOBALS['logo1'];
-				$this->Image(URL.'/imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+				$this->Image(App\Storage\Branding::logoPath(),  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 				$this->SetFont('helvetica','B',8);
 				$this->SetY(10);
 				$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -366,7 +358,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->cell(85,15,'','LRTB',0,'L',1);
 				if($bloque['nombre'] == 'BRAYHANN CAMILO VELASQUEZ SUAREZ'){
-					$pdf->Image($firma_digital."firma_alcalde.png", 125, 245, 50, 12, 'PNG');
+					$pdf->Image(App\Storage\Branding::signaturePath('firma_alcalde.png'), 125, 245, 50, 12, 'PNG');
 				}
 				
 				$pdf->ln();	

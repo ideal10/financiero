@@ -12,7 +12,7 @@ class PDF extends TCPDF
 public function Header()
 {	
     //Logo
-    $this->Image('imagenes/eng.jpg',18,12,38,20);
+    $this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),18,12,38,20);
 
 				$this->SetFont('Arial','B',10);
 	$this->SetY(10);

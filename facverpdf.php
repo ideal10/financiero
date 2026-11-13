@@ -54,7 +54,7 @@
 		{
 			//Logo
 			$razon ='';
-			$this->Image('imagenes/eng.jpg',25,10,25,25);
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),25,10,25,25);
 			$this->SetFont('Arial','B',18);
 			$this->SetY(5);
 			$this->Cell(180,20,''.$razon,0,0,'C');

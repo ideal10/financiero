@@ -111,7 +111,7 @@ const app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
                             setTimeout(function(){
-                                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.id;
+                                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.id; // @storage-path not-storage: route URL, not a file path
                             },1500);
                         }
                     }else{
@@ -173,7 +173,7 @@ const app = {
                 this.arrFuentes = objData.fuentes;
                 this.selectFuentes = objData.data.fuentes;
             }else{
-                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.consecutivo; // @storage-path not-storage: route URL, not a file path
             }
         },
 
@@ -227,7 +227,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id
+            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id // @storage-path not-storage: route URL, not a file path
         },
 
         selectItem:function(data,type=""){
@@ -254,7 +254,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id;
+            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id; // @storage-path not-storage: route URL, not a file path
         },
 
         delItem:function(id){

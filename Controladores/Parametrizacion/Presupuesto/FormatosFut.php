@@ -163,8 +163,8 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"], // @storage-path not-storage: route URL, not a file path
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"], // @storage-path not-storage: route URL, not a file path
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
@@ -184,10 +184,10 @@
         public function verFormato($params){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"], // @storage-path not-storage: route URL, not a file path
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/ver/$params"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"], // @storage-path not-storage: route URL, not a file path
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/ver/$params"], // @storage-path not-storage: route URL, not a file path
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
@@ -208,8 +208,8 @@
         public function buscarFormato(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"], // @storage-path not-storage: route URL, not a file path
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"], // @storage-path not-storage: route URL, not a file path
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 

@@ -29,7 +29,7 @@ class PDF extends TCPDF
 			//Parte Izquierda
 		$this->Image('imagenes/marca1.jpg' , 18 ,70, 180 , 240,'JPG');
 		$this->Image('imagenes/marca2.jpg' , 2 ,305, 213 ,20,'JPG');
-		$this->Image('imagenes/eng.jpg',23,13,25,25);
+		$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),23,13,25,25);
 		$this->SetFont('Arial','B',10);
 		$this->SetY(10);
 		$this->RoundedRect(10, 10, 199, 31, 1.5,'1111','');

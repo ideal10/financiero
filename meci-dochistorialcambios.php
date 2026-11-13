@@ -51,7 +51,7 @@ date_default_timezone_set("America/Bogota");
 				</svg>
 			</button>
 			<?php if ($_POST['menubotones'] != "") { ?>
-			<button type="button" onclick="window.open('informacion/calidad_documental/temp/historial_cambios.csv','_blank')" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="window.open(<?php echo htmlspecialchars(json_encode(App\Storage::uploads()->url("informacion/calidad_documental/temp/historial_cambios.csv", download: true))); ?>,'_blank')" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Exportar CSV</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
@@ -125,8 +125,8 @@ date_default_timezone_set("America/Bogota");
 							$crit1 = " ";
 							$crit2 = " ";
 							$crit3 = " ";
-							$namearch = "informacion/calidad_documental/temp/historial_cambios.csv";
-							$Descriptor1 = fopen($namearch, "w+");
+							$namearch = "informacion/calidad_documental/temp/historial_cambios.csv"; // @storage-path
+							$Descriptor1 = fopen('php://temp', 'w+');
 							if ($_POST['nombre'] != "") {
 								$crit1 = " AND cgd.proceso= ANY (SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%') ";
 							}
@@ -175,8 +175,8 @@ date_default_timezone_set("America/Bogota");
 								$res2 = mysqli_query($linkbd, $sqlr2);
 								$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 								$politicas = $row2[0];
-								$bdescargar = '<a href="informacion/calidad_documental/documentos/' . $row[15] . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
-								$bdescrip = '<a href="informacion/calidad_documental/cambios/' . $row[18] . '" target="_blank" ><img src="imagenes/stock_task.png" style="width:20px; height:20px" title="(Mejoras o cambios)"></a>';
+								$bdescargar = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+								$bdescrip = '<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/cambios/" . basename($row[18]))) . '" target="_blank" ><img src="imagenes/stock_task.png" style="width:20px; height:20px" title="(Mejoras o cambios)"></a>';
 								$contad++;
 								if ($politicas == "") {
 									$nprocesos = $procesos . " - " . $documentos;
@@ -194,11 +194,7 @@ date_default_timezone_set("America/Bogota");
 							<td align=\"middle\">" . $row[11] . "</td>
 							<td align=\"middle\">" . $row[13] . "</td>
 						</tr>";
-								$archivo = "informacion/calidad_documental/cambios/" . $row[18];
-								$handle = fopen($archivo, "r"); // Abris el archivo
-								$contenido = fread($handle, filesize($archivo)); //Lees el archivo
-								$_POST['conarch'] = ""; //trim($contenido,"[\n|\r|\n\r]");
-								fclose($archivo);
+								$_POST['conarch'] = "";
 								fputs($Descriptor1, $con . ";" . $row[4] . ";" . strtoupper($procesos) . "-" . strtoupper($documentos) . "-" . strtoupper($politicas) . ";" . $row[15] . ";" . $_POST['conarch'] . ";" . $row[11] . ";" . $row[13] . "\r\n");
 								$con += 1;
 								$aux = $iter;
@@ -206,6 +202,7 @@ date_default_timezone_set("America/Bogota");
 								$iter2 = $aux;
 							}
 							echo "</table>";
+							App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 							fclose($Descriptor1);
 						}
 							?>

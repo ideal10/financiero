@@ -12,8 +12,8 @@ return new class extends CentralMigration
     {
         $db->exec("CREATE TABLE tenant_network_members (
             id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            tenant_id BIGINT UNSIGNED NOT NULL,
-            member_tenant_id BIGINT UNSIGNED NOT NULL,
+            tenant_id CHAR(26) NOT NULL,
+            member_tenant_id CHAR(26) NOT NULL,
             code VARCHAR(255) NOT NULL,
             name VARCHAR(255) NOT NULL,
             type ENUM('internal', 'external') NOT NULL,

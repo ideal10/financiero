@@ -281,9 +281,9 @@ date_default_timezone_set("America/Bogota");
 							$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 
 							if ($codigo_dominio) {
-								$ruta_descarga = "informacion/extractos/" . $codigo_dominio . "/" . $nomarchivo;
+								$ruta_descarga = htmlspecialchars(App\Storage::uploads()->url("informacion/extractos/" . $codigo_dominio . "/" . basename($nomarchivo)));
 							} else {
-								$ruta_descarga = "informacion/extractos/" . $nomarchivo;
+								$ruta_descarga = htmlspecialchars(App\Storage::uploads()->url("informacion/extractos/" . basename($nomarchivo)));
 							}
 
 							$imgdescarga = "<a href='$ruta_descarga' target='_blank'><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";

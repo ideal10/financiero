@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 				</svg>
 			</button>
 			<?php if ($_POST['gchip'] == '1') { ?>
-			<button type="button" onclick="window.open('<?php echo "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; ?>','_blank')" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="window.open('<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv", download: true)); ?>','_blank')" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Exportar CSV</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
@@ -338,8 +338,6 @@ date_default_timezone_set("America/Bogota");
 					$nivmax = $rown[0];
 					$dignivmax = $rown[1];
 					//continuar**** creacion balance de prueba
-					//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
-					//$Descriptor1 = fopen($namearch,"w+"); 
 					//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 					echo "<table class='inicio' >
 								<tr>
@@ -519,8 +517,8 @@ date_default_timezone_set("America/Bogota");
 					$_POST['tcredito'] = 0;
 					$_POST['tsaldofinal'] = 0;
 					$cuentachipno = [];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
-					$Descriptor1 = fopen($namearch, "w+");
+					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv"; // @storage-path
+					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
@@ -569,6 +567,7 @@ date_default_timezone_set("America/Bogota");
 						$co2 = $aux;
 						$i = 1 + $i;
 					}
+					App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 					fclose($Descriptor1);
 					echo "<tr class='$co'>
 									<td colspan='2'>
@@ -699,8 +698,8 @@ date_default_timezone_set("America/Bogota");
 					<!-- <div class='inicio'>Guardar y Finalizar Consolidado <input name="finalizar" type="button" value="Finalizar" onClick="guardarchip()" ></div>      -->
 					<?php
 					if ($_POST['gchip'] == '1') {
-						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
-						$Descriptor1 = fopen($namearch, "w+");
+						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; // @storage-path
+						$Descriptor1 = fopen('php://temp', 'w+');
 						fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2005_001_SALDOS_Y_MOVIMIENTOS\r\n");
 						for ($x = 0; $x < count((array) $_POST['cuentac']); $x++) {
 							$signo = cuenta_colocar_signo($_POST['cuentac'][$x]);
@@ -734,10 +733,11 @@ date_default_timezone_set("America/Bogota");
 									//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
 								}
 							}
-							fclose($namearch);
 						}
+						App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+						fclose($Descriptor1);
 					?>
-						<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a> </div>
+						<div class='inicio'>Formato CHIP da Click <a href="<?php echo htmlspecialchars(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv", download: true)); ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a> </div>
 				<?php
 					}
 				}

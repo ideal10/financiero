@@ -25,10 +25,17 @@
 	log
 
 	# Not part of the site: dotfiles (.env, .git), the .inc includes (Apache
-	# served them as plain-text source) and logs/, which Apache hid with the
-	# .htaccess index.php writes there (Caddy ignores .htaccess files).
-	@private path /.* */.* *.inc /logs/*
+	# served them as plain-text source), logs/, which Apache hid with the
+	# .htaccess index.php writes there (Caddy ignores .htaccess files), and
+	# the tenant file storage, served only through file.php.
+	@private path /.* */.* *.inc /logs/* /storage/*
 	error @private 404
+
+	# The legacy tenant data folders in the web root (single-tenant clones
+	# keep their files there): also served only through file.php. formatos/
+	# stays open for the shipped templates. Keep in sync with .htaccess.
+	@tenantdata path_regexp ^/((informacion|archivos|files|fotos|anexos|backups|archivosfacsp|almacen/archivos|assets/files|assets/img/(tinymce|logos|firmas))(/|$)|assets/img/(perfil_|modulo_[0-9a-f]{12}\.)|imagenes/(escudo|eng|firma|logo))
+	error @tenantdata 404
 
 	# Extensionless URLs: /foo -> /foo.php, and AMS's /api/foo -> /api/foo.php.
 	@extensionless {

@@ -72,7 +72,7 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <app-button v-if="data.archivo != ''" btn="archivo" @click="view('buscar','',data.archivo)"></app-button>
+                        <app-button v-if="data.archivo != ''" btn="archivo" @click="view('buscar','',data.archivo_url)"></app-button>
                         <app-button btn="editar" @click="view('',data.id)"></app-button>
                         <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="changeStatus(data.id)"></app-button> <?php }?>
                    </div> 

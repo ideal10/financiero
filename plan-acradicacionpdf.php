@@ -47,7 +47,7 @@
 	else {$marca3="";}
 	$styleline = ['width' => 0.3, 'cap' => 'butt', 'join' => 'miter', 'dash' => '10,5', 'phase' => 0, 'color' => [0, 0, 0]];
 	//------------PRIMER COMPROVANTE------------------------	
-	$pdf->Image('imagenes/eng.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+	$pdf->Image(App\Storage\Branding::path('imagenes/eng.jpg'), 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetY(10);
 	$pdf->RoundedRect(10, 10, 190, 31, 2.5,''); //Borde del encabezado
@@ -151,7 +151,7 @@ Email:$dirweb, Pagina Web: $coemail
 EOD;
 	$pdf->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
 	//------------SEGUNDO COMPROVANTE------------------------	
-	$pdf->Image('imagenes/eng.jpg', 25, 130, 25, 23.9, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
+	$pdf->Image(App\Storage\Branding::path('imagenes/eng.jpg'), 25, 130, 25, 23.9, 'JPG', '', 'T', false, 300, '', false, false, 0, false, false, false);// Logo
 	$pdf->SetFont('helvetica','B',8);
 	$pdf->SetY(130);
 	$pdf->RoundedRect(10, 130, 190, 31, 2.5,''); //Borde del encabezado

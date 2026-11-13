@@ -44,11 +44,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function archivocsv() {
-			document.form2.action = "archivos/<?php echo $_SESSION['usuario']; ?>-reporterecaudos.csv";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
-			document.form2.action = "";
-			document.form2.target = "";
+			window.open(<?php echo json_encode(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv", download: true)); ?>, '_blank');
 		}
 
 		function crearexcel() {
@@ -300,8 +296,8 @@ date_default_timezone_set("America/Bogota");
 
 			$con = 1;
 
-			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv";
-			$Descriptor1 = fopen($namearch, "w+");
+			$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecaudos.csv"; // @storage-path
+			$Descriptor1 = fopen('php://temp', 'w+');
 			$lista = ['ID_RECAUDO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO'];
 			fputcsv($Descriptor1, $lista, ";", escape: '\\');
 
@@ -421,6 +417,7 @@ date_default_timezone_set("America/Bogota");
 				$filas++;
 			}
 
+			App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 			fclose($Descriptor1);
 
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";

@@ -62,7 +62,7 @@
 			if($dirfoto == ""){
 				$_SESSION['fotousuario'] = "imagenes/usuario_on.png";
 			}else{
-				$_SESSION["fotousuario"] = "informacion/fotos_usuarios/$dirfoto";
+				$_SESSION["fotousuario"] = App\Storage::uploads()->url("informacion/fotos_usuarios/" . basename($dirfoto));
 			}
 			$corresmensaje = "1";
 			$sqlr = "SELECT * FROM usuarios_privilegios WHERE id_usu='$idusu'";
@@ -238,7 +238,7 @@
 										$fecha = date_format(date_create($fecha),"d/m/Y");
 										$html = '
 											<div class="d-flex gap-2 w-100 cursor-pointer"  @click="loadContentIntoModal('.$publicacion['indices'].')">
-												<img height= "200" class="img-cover"src="informacion/imagenes/'.$publicacion['imgnombre'].'">
+												<img height= "200" class="img-cover"src="'.htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']))).'">
 												<div class="d-flex flex-column justify-between">
 													<div>
 														<p>'.$fecha.'</p>

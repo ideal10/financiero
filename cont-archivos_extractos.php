@@ -82,6 +82,11 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form name="form2" id="form2" method="post" enctype="multipart/form-data">
 		<?php
+		$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+		$ruta_temporal = "informacion/extractos/temp/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
+		$ruta_extractos = "informacion/extractos/" . ($codigo_dominio ? $codigo_dominio . "/" : ""); // @storage-path
+		// Older saves skipped the <codigo>/ folder: fall back to the extractos root.
+		$ruta_extracto = fn ($nombre) => App\Storage::uploads()->exists($ruta_extractos . basename($nombre)) ? $ruta_extractos . basename($nombre) : "informacion/extractos/" . basename($nombre);
 		if ($_POST['oculto'] == '') {
 			$_POST['bandera'] = '0';
 			$_POST['cuenta'] = $_GET['cuenta'];
@@ -97,26 +102,9 @@ date_default_timezone_set("America/Bogota");
 				$_POST['saldoext'] = 0;
 			}
 
-			$codigo_dominio = $_SESSION['codigo_dominio'];
-			$ruta_base = "informacion/extractos/temp";
-
-			// Crear directorio base
-			if (!file_exists($ruta_base)) {
-				mkdir($ruta_base, 0777, true);
-			}
-
-			// Definir ruta completa
-			$ruta = $codigo_dominio ? $ruta_base . "/" . $codigo_dominio : $ruta_base;
-			$_POST['rutaad'] = $codigo_dominio ? $ruta : $ruta_base . "/";
-
-			// Manejar el directorio
-			if (!file_exists($ruta)) {
-				mkdir($ruta, 0777, true);
-			} else {
-				// Limpiar solo archivos, no subdirectorios
-				foreach (glob($ruta . "/*") as $archivo) {
-					if (is_file($archivo)) unlink($archivo);
-				}
+			// Limpiar solo archivos, no subdirectorios
+			foreach (App\Storage::uploads()->files($ruta_temporal) as $archivo) {
+				App\Storage::attempt(fn () => App\Storage::uploads()->delete($archivo));
 			}
 		}
 		?>
@@ -143,7 +131,6 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta']; ?>">
 				<input type="hidden" name="fechaini" id="fechaini" value="<?php echo $_POST['fechaini']; ?>">
 				<input type="hidden" name="fechafin" id="fechafin" value="<?php echo $_POST['fechafin']; ?>">
-				<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
 				<input type="hidden" name="bandera" id="bandera" value="<?php echo $_POST['bandera'] ?>">
 				<input type="hidden" name="saldocal" id="saldocal" value="<?php echo $_POST['saldocal'] ?>">
 				<input type="hidden" name="diferencia" id="diferencia" value="<?php echo $_POST['diferencia'] ?>">
@@ -167,17 +154,10 @@ date_default_timezone_set("America/Bogota");
 					$sql = "INSERT INTO cont_extractos_conciliacion (id, cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES ('$consec', '" . $_POST['cuenta'] . "', '$nomarchivo', '" . $_POST['saldoext'] . "', '$fecha1', '$fecha2', '" . $_SESSION['cedulausu'] . "', '$fechahoy', 'S')";
 					mysqli_query($linkbd, $sql);
 
-					$dirorigen = $_POST['rutaad'] . $_POST['nomarch'];
-					// Construir destino
-					$destino_base = "informacion/extractos/";
-					if ($codigo_dominio) {
-						$destino_base .= $codigo_dominio . "/";
-						if (!file_exists($destino_base)) mkdir($destino_base, 0777, true);
-					}
+					$dirorigen = $ruta_temporal . basename($_POST['nomarch']);
+					$dirdestino = $ruta_extractos . $nomarchivo;
 
-					$dirdestino = $destino_base . $nomarchivo;
-
-					copy($dirorigen, $dirdestino);
+					App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirorigen, $dirdestino));
 
 					$sql = "DELETE FROM conciliacion_cab WHERE cuenta = '" . $_POST['cuenta'] . "' AND periodo1 ='$fecha1' AND periodo2 = '$fecha2'";
 					mysqli_query($linkbd, $sql);
@@ -198,15 +178,10 @@ date_default_timezone_set("America/Bogota");
 							";
 				}
 				if ($_POST['oculto'] == '3' && !empty($_POST['archivo_elimina'])) {
-					$archivo = basename($_POST['archivo_elimina']);
-					$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+					$ruta = $ruta_extracto($_POST['archivo_elimina']);
 
-					$ruta = "informacion/extractos/";
-					if ($codigo_dominio) $ruta .= $codigo_dominio . "/";
-					$ruta .= $archivo;
-
-					if (file_exists($ruta)) {
-						unlink($ruta) ? print("Archivo eliminado") : print("Error al eliminar");
+					if (App\Storage::uploads()->exists($ruta)) {
+						App\Storage::attempt(fn () => App\Storage::uploads()->delete($ruta)) ? print("Archivo eliminado") : print("Error al eliminar");
 						$sqldel = "DELETE FROM cont_extractos_conciliacion WHERE id = '" . $_POST['id_elimina'] . "'";
 						mysqli_query($linkbd, $sqldel);
 					} else {
@@ -243,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 							<tr >
 								<td class='$iter' style='width:5.2%;'>$row[0]</td>
 								<td class='$iter' style='width:25.5%;'>$row[2]</td>
-								<td class='$iter' style='width:8.1%;text-align:center;'><a href='informacion/extractos/$row[2]' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a></td>
+								<td class='$iter' style='width:8.1%;text-align:center;'><a href='" . htmlspecialchars(App\Storage::uploads()->url($ruta_extracto($row[2]), download: true)) . "' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a></td>
 								<td class='$iter' style='width:10.5%;text-align:right;'>$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>
 								<td class='$iter' style='width:40%;text-align:center;'>$rowuser[0]</td>
 								<td class='$iter' style='text-align:center;'>$row[7]</td>
@@ -262,10 +237,10 @@ date_default_timezone_set("America/Bogota");
 				}
 				//archivos
 				if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
-					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
-					if (file_exists($_POST['rutaad'] . $_FILES['plantillaad']['name'])) {
-						echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
-					} else {
+					try {
+						$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $ruta_temporal, overwrite: true));
+						echo "<script>document.getElementById('nomarch').value='$archivoSubido';</script>";
+					} catch (App\Storage\StorageException) {
 						echo "
 								<script>
 									Swal.fire({

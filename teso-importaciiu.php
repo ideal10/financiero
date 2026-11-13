@@ -161,11 +161,13 @@ date_default_timezone_set("America/Bogota");
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto'] == '3') {
 				if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
-					$archivo = $_FILES['archivotexto']['name'];
-					$archivoF = "./archivos/$archivo";
-					echo "<script>document.getElementById('nomarch').value='$archivo';</script>";
-					if (move_uploaded_file($_FILES['archivotexto']['tmp_name'], $archivoF)) {
-						//echo "El archivo se subio correctamente";
+					try {
+						$rutaArchivo = App\Storage::uploads()->storeUpload($_FILES['archivotexto'], 'archivos', overwrite: true);
+						$archivo = basename($rutaArchivo);
+						echo "<script>document.getElementById('nomarch').value=" . json_encode($archivo, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ";</script>";
+						$archivoF = App\Storage::uploads()->localPath($rutaArchivo);
+					} catch (App\Storage\StorageException) {
+						$archivoF = '';
 					}
 				}
 				$fich = $archivoF;
@@ -215,8 +217,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 			}
 			if ($_POST['oculto'] == '2') {
-				$fich = "./archivos/" . $_POST['nomarch'];
-				$contenido = fopen($fich, "r+");
+				$contenido = App\Storage::uploads()->readStream('archivos/' . basename((string) $_POST['nomarch']));
 				$lineas = 0;
 				$exito = 0;
 				$errores = 0;

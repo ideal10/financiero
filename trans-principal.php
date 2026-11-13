@@ -47,7 +47,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 		if ($dirfoto == "") {
 			$dirfoto = "blanco.png";
 		}
-		$_SESSION["fotousuario"] = "fotos/" . $dirfoto;
+		$_SESSION["fotousuario"] = App\Storage::uploads()->url("fotos/" . basename($dirfoto));
 		//******************* menuss ************************
 		$sqlr = "Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion from rol_priv, opciones where rol_priv.id_rol=$niv
             and opciones.id_opcion=rol_priv.id_opcion group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion order by opciones.orden";

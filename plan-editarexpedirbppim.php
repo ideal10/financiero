@@ -161,11 +161,6 @@ date_default_timezone_set("America/Bogota");
 			document.form2.action = "";
 			document.form2.target = "";
 		}
-
-		function direcciona() {
-			var nombre = document.form2.nomarchadj.value;
-			window.location.href = 'informacion/proyectos/temp/' + nombre;
-		}
 	</script>
 </head>
 
@@ -346,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 								</select>
 
 								<span style="text-decoration: underline; cursor:pointer"><b><a <?php if (!empty($_POST['codsol'])) {
-																									echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";
+																									echo "href='" . htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/solicitudbanco" . basename($_POST['codsol']) . ".pdf")) . "' target='_blank' ";
 																								}  ?>>VER</a></b></span>
 							</td>
 							<td rowspan="2" width="10%" style="border: 1px dashed gray">
@@ -583,7 +578,7 @@ date_default_timezone_set("America/Bogota");
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
 					for ($x = 0; $_POST['nomarchivos'] != null && $x < count((array) $_POST['nomarchivos']); $x++) {
-						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
+						$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['patharchivos'][$x])));
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
                                     <input type='hidden' name='rutarchivos[]' value='" . $_POST['rutarchivos'][$x] . "'/>

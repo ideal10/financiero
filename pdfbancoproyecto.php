@@ -68,7 +68,7 @@
 			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{$nit=$row[0];$rs=$row[1];}
 			//Parte Izquierda
-			$this->Image('imagenes/eng.jpg',18,12,30,20);
+			$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),18,12,30,20);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 1,'1111','');
@@ -290,11 +290,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->SetFont('arial','',10);
 	$pdf->Cell(60,5.5,$cargo,0,'C');
 	$cod=$_POST['codigot'];
-	if(!file_exists("informacion/proyectos/temp")){
-		mkdir("informacion/proyectos/temp",0777);
-	}
-	$filename="informacion/proyectos/temp/solicitudbanco$cod.pdf";
-	$pdf->Output($filename,'F');
+	$filename=App\Storage::uploads()->put("informacion/proyectos/temp/solicitudbanco".basename($cod).".pdf", $pdf->Output('', 'S'));
 	$host=$_SERVER['REQUEST_URI'];
-	echo "<meta http-equiv=\"refresh\" content=\"0;URL='/financiero/informacion/proyectos/temp/solicitudbanco$cod.pdf' \" />";
+	echo "<meta http-equiv=\"refresh\" content=\"0;URL='".htmlspecialchars(App\Storage::uploads()->url($filename))."' \" />";
 ?> 

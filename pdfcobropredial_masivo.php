@@ -26,7 +26,7 @@ class PDF extends TCPDF
 			$nalca=$row[6];
 		}
 		//Parte Izquierda
-		$this->Image('imagenes/eng.jpg',23,10,25,25);
+		$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),23,10,25,25);
 		$this->SetFont('Arial','B',10);
 		$this->SetY(10);
 		$this->RoundedRect(10, 10, 199, 31, 1.5,'1111','');
@@ -317,7 +317,7 @@ QUINTO: NOTIFICASE de conformidad con lo dispuesto en los artículos 431 y subsi
 		//$pdf->ln(4);
 		$pdf->SetFont('times','',8);
 		$posy3=$pdf->GetY();
-		$pdf->Image('imagenes/firma_jein.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
+		$pdf->Image(App\Storage\Branding::path('imagenes/firma_jein.jpg'), 80 ,$posy3-40, 60 ,30,'jpg');
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 
 

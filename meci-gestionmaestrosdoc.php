@@ -77,7 +77,6 @@
 					$contad=0;
 					$crit1=" ";
 					$crit2=" ";
-					$namearch="informacion/temp/documentos_en_mejora.csv";
 					if ($_POST['tdocumento']!=""){$crit1=" AND documento='".$_POST['tdocumento']."' ";}
 					if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
 					$sqlr="SELECT distinct documento FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY documento, id";
@@ -120,7 +119,7 @@
 						$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 						$politicas=$row3[0];
 						$nombredel=strtoupper($documentos);
-						$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+						$bdescargar='<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row2[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 						$nresul=buscaresponsable($row2[14]);
 						echo "
 							<tr class='$iter'>
@@ -147,7 +146,7 @@
 									$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 									$politicas=$row3[0];
 									$nombredel=strtoupper($documentos);
-									$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+									$bdescargar='<a href="' . htmlspecialchars(App\Storage::uploads()->url("informacion/calidad_documental/documentos/" . basename($row2[15]))) . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 									$nresul=buscaresponsable($row2[14]);
 									echo"
 										<tr class='$iter'>

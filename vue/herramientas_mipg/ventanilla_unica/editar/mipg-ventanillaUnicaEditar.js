@@ -108,7 +108,7 @@ var app = new Vue({
 					let archivo = { 
 						name: planacarchivosad[i].nomarchivo, 
 						size: planacarchivosad[i].tamano || 0, 
-						path: `informacion/documentosradicados/RA/${planacarchivosad[i].idradicacion}/${planacarchivosad[i].nomarchivo}` 
+						path: storageUrl('uploads', `informacion/documentosradicados/RA/${planacarchivosad[i].idradicacion}/${planacarchivosad[i].nomarchivo}`) 
 					}; 
 					this.listaArchivos.push(archivo);
 				}

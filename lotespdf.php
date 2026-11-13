@@ -13,7 +13,6 @@ class PDF extends FPDF
 public function Header()
 {
     //Logo
- //   $this->Image('imagenes/logo-web.jpg',21,12,58,18);
 
 				$this->SetFont('Arial','B',10);
 	$this->SetY(10);

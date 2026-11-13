@@ -180,18 +180,6 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<?php
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/marco_legal/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -332,13 +320,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['ocumlg'] == "") //marco legal
 		{
-			$rutaad = "informacion/marco_legal/temp/";
-			if (!file_exists($rutaad)) {
-				mkdir($rutaad);
-			} else {
-				eliminarDir();
-				mkdir($rutaad);
-			}
+			App\Storage::attempt(fn () => App\Storage::uploads()->deleteDirectory("informacion/marco_legal/temp"));
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
 				$xx = count((array) $_POST['marcla']);
 				for ($posi = 0; $posi < $xx; $posi++) {
@@ -432,7 +414,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['vision']; ?></textarea></td>
@@ -460,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['mision']; ?></textarea></td>
@@ -488,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-							<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							<td rowspan="2" style="text-align:center;"><img src="<?php echo htmlspecialchars(App\Storage\Branding::logoUrl()); ?>" style="width:74%"></td>
 						</tr>
 						<tr>
 							<td colspan="4"><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST['policalidad']; ?></textarea></td>
@@ -692,11 +674,15 @@ date_default_timezone_set("America/Bogota");
 			if (in_array($_FILES['plantillaad']['name'], $archad)) { ?><script>
 					despliegamodalm('visible', '2', 'Ya existe un Documento en el Marco Legal con este nombre');
 				</script><?php } else {
-							$rutaad = "informacion/marco_legal/temp/";
+							$rutaad = "informacion/marco_legal/temp/"; // @storage-path
+							try {
+								$archivoSubido = basename(App\Storage::uploads()->storeUpload($_FILES['plantillaad'], $rutaad, overwrite: true));
+							} catch (App\Storage\StorageException) {
+								$archivoSubido = '';
+							}
 							?><script>
-					document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
+					document.getElementById('nomarch').value = '<?php echo $archivoSubido; ?>';
 				</script><?php
-							copy($_FILES['plantillaad']['tmp_name'], $rutaad . $_FILES['plantillaad']['name']);
 						}
 					}
 					if ($_POST['oculto'] == "1") //********guardar
@@ -760,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciestructuraorg_marcolegal (id,id_det,idnormativa,fechanorma,descripcion,adjunto,estado,idcatenormativa) VALUES ('$numidml','','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S','" . $_POST['marcate'][$x] . "')";
 									mysqli_query($linkbd, $sqlmlg);
-									copy("informacion/marco_legal/temp/" . $_POST['maradj'][$x], ("informacion/marco_legal/" . $_POST['maradj'][$x]));
+									App\Storage::attempt(fn () => App\Storage::uploads()->copy("informacion/marco_legal/temp/" . basename($_POST['maradj'][$x]), "informacion/marco_legal/" . basename($_POST['maradj'][$x])));
 								}
 								break;
 							case 5:

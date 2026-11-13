@@ -27,7 +27,7 @@ class PDF extends TCPDF
 			$nalca=$row[6];
 		}
 			//Parte Izquierda
-		$this->Image('imagenes/eng.jpg',23,10,25,25);
+		$this->Image(App\Storage\Branding::path('imagenes/eng.jpg'),23,10,25,25);
 		$this->SetFont('Arial','B',10);
 		$this->SetY(10);
 		$this->RoundedRect(10, 10, 199, 31, 1.5,'1111','');
@@ -328,7 +328,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->ln(20);
 		$pdf->MultiCell(200,4," \n ".strtoupper($teso)." \n SECRETARIA HACIENDA MUNICIPAL",0,'C');			
 		$posy3=$pdf->GetY();
-		$pdf->Image('imagenes/firma_hernan.jpg' , 75 ,$posy3-40, 50 ,30,'jpg');
+		$pdf->Image(App\Storage\Branding::path('imagenes/firma_hernan.jpg'), 75 ,$posy3-40, 50 ,30,'jpg');
 	$nr=$nr+1;
 	}//fin de if
 
