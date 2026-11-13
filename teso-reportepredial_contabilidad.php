@@ -452,8 +452,8 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									$_POST['ha'] = $row[8];
 									$_POST['mt2'] = $row[9];
 									$_POST['areac'] = $row[10];
-									$_POST['avaluo'] = number_format($row[11], 2);
-									$_POST['avaluo2'] = number_format($row[11], 2);
+									$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+									$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 									$_POST['vavaluo'] = $row[11];
 									$_POST['tipop'] = $row[14];
 									if ($_POST['tipop'] == 'urbano') {
@@ -473,7 +473,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 									while ($row2 = mysql_fetch_row($res2)) {
 										$_POST['tasa'] = $row2[5];
 										$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-										$_POST['predial'] = number_format($_POST['predial'], 2);
+										$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 									}
 								}
 								// echo "dc:".$_POST[dcuentas];
@@ -580,10 +580,10 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 										$chk = "checked";
 									}
 									//*************	
-									echo "<tr><td class='saludo1'><input name='dvigencias[]' value='" . $r[0] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['tercero'] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['ntercero'] . "' type='text' size='10' readonly></td><td class='saludo1'><input name='dcodcatas[]' value='" . $r[1] . "' type='text' size='16' readonly><input name='dvaloravaluo[]' value='" . $base . "' type='hidden' ><input name='dtasavig[]' value='" . $tasav . "' type='hidden' ></td><td class='saludo1'><input name='dvaloravaluo[]' value='" . $base . "' type='text' size='8' readonly ></td><td class='saludo1'><input name='dpredial[]' value='" . $predial . "' type='text' size='12' readonly></td><td class='saludo1'><input name='dipredial[]' value='" . $ipredial . "' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto1[]' value='" . $valoringreso[0] . "' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres1[]' value='" . $intereses[0] . "' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto2[]' value='" . $valoringreso[1] . "' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres2[]' value='" . $intereses[1] . "' type='text' size='7' readonly></td><td class='saludo1'><input type='text' name='ddescuentos[]' value='$tdescuentos' size='6' readonly></td><td class='saludo1'><input name='davaluos[]' value='" . number_format($totalpagar, 2) . "' type='text' size='10' readonly><input name='dhavaluos[]' value='" . $totalpagar . "' type='hidden' ></td><td class='saludo1'><input type='text' name='dias[]' value='$diasd' size='4' readonly></td><td class='saludo1'><input type='text' name='pagos[]' value='$pagosnp' size='4' readonly> </td><td class='saludo1'><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
+									echo "<tr><td class='saludo1'><input name='dvigencias[]' value='" . $r[0] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['tercero'] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['ntercero'] . "' type='text' size='10' readonly></td><td class='saludo1'><input name='dcodcatas[]' value='" . $r[1] . "' type='text' size='16' readonly><input name='dvaloravaluo[]' value='" . $base . "' type='hidden' ><input name='dtasavig[]' value='" . $tasav . "' type='hidden' ></td><td class='saludo1'><input name='dvaloravaluo[]' value='" . $base . "' type='text' size='8' readonly ></td><td class='saludo1'><input name='dpredial[]' value='" . $predial . "' type='text' size='12' readonly></td><td class='saludo1'><input name='dipredial[]' value='" . $ipredial . "' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto1[]' value='" . $valoringreso[0] . "' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres1[]' value='" . $intereses[0] . "' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto2[]' value='" . $valoringreso[1] . "' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres2[]' value='" . $intereses[1] . "' type='text' size='7' readonly></td><td class='saludo1'><input type='text' name='ddescuentos[]' value='$tdescuentos' size='6' readonly></td><td class='saludo1'><input name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' type='text' size='10' readonly><input name='dhavaluos[]' value='" . $totalpagar . "' type='hidden' ></td><td class='saludo1'><input type='text' name='dias[]' value='$diasd' size='4' readonly></td><td class='saludo1'><input type='text' name='pagos[]' value='$pagosnp' size='4' readonly> </td><td class='saludo1'><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
 									$_POST['totliquida2'] = $_POST['totliquida2'] + $totalpagar;
-									$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 									fputs($Descriptor1, $r[0] . ";" . $_POST['tercero'] . ";" . $_POST['ntercero'] . ";Cod: " . $r[1] . ";" . $_POST['direccion'] . ";" . $base . ";" . $predial . ";" . $ipredial . ";" . $valoringreso[0] . ";" . $intereses[0] . ";" . $valoringreso[1] . ";" . $intereses[1] . ";" . $totalpagar . ";" . $pagosnp . "\r\n");
 									//$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 								}
@@ -604,7 +604,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 				<table class="inicio">
 					<tr>
 						<td class="saludo1">Total Liquidacion:</td>
-						<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
+						<td><input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida2'] ?? 0), 2) ?>" size="12" readonly><input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly></td>
 						<td class="saludo1">Total Predial:</td>
 						<td><input type="hidden" name="intpredial" value="<?php echo $_POST['intpredial'] ?>"><input type="text" name="totpredial" value="<?php echo $_POST['totpredial'] ?>" size="9" readonly></td>
 						<td class="saludo1">Total Sobret Bomberil:</td>

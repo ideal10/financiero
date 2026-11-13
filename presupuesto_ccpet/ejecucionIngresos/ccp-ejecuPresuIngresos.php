@@ -215,7 +215,7 @@
                             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo
                             FROM cuentasingresosccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasingresosccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
         $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo); //echo $sqlrMaxLargo;
-        $rowMaxLargo = mysqli_fetch_row($respMaxLargo);
+        $rowMaxLargo = $respMaxLargo instanceof \mysqli_result ? mysqli_fetch_row($respMaxLargo) : null;
         $cuentaMaxLargo = $rowMaxLargo[0];
 
         $out['cuentas'] = $cuentas;

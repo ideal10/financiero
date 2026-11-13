@@ -87,7 +87,7 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 $sqlr="SELECT TB1.* FROM ccpetcdp TB1 WHERE TB1.estado!='A' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia";
 $resp = mysqli_query($linkbd,$sqlr);
 $i=3;
-while ($row =mysqli_fetch_row($resp)){
+while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
 	if($row[5]=="S"){
 		$estado="Activo";
 	}else if($row[5]=="N"){

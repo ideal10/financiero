@@ -30,7 +30,7 @@
 
         $sqlr = "SELECT TB1.consvigencia, TB1.detalle, TB1.idcdp, TB1.fecha, TB1.tercero, TB1.contrato, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB2.seccion_presupuestal, TB2.codigo_vigenciag, TB2.medio_pago, SUM(TB2.valor), TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia $critFecha AND TB1.tipo_mov = TB2.tipo_mov AND TB1.tipo_mov = '201' GROUP BY TB1.consvigencia, TB2.cuenta, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB2.seccion_presupuestal, TB2.codigo_vigenciag, TB2.medio_pago";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -39,7 +39,7 @@
 
             $sqlrRev = "SELECT SUM(valor) FROM ccpetrp_detalle WHERE cuenta = '$row[cuenta]' AND indicador_producto = '$row[indicador_producto]' AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' AND seccion_presupuestal = '$row[seccion_presupuestal]' AND codigo_vigenciag = '$row[codigo_vigenciag]' AND medio_pago = '$row[medio_pago]' AND consvigencia = '$row[consvigencia]' AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
             $resRev = mysqli_query($linkbd, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev);
+            $rowRev = $resRev instanceof \mysqli_result ? mysqli_fetch_assoc($resRev) : null;
 
             $valorRp = $row['SUM(TB2.valor)'] - $rowRev['SUM(valor)'];
 

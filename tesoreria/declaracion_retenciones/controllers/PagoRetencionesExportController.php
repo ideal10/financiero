@@ -55,7 +55,7 @@
                     ->setCellValue('A4', 'NETO A PAGAR')
                     ->setCellValue('A5', 'VALOR EN LETRAS')
                     ->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
-                    ->setCellValue('B4', "$".number_format($arrData['total_valor'],2))
+                    ->setCellValue('B4', "$".number_format((float) ($arrData['total_valor'] ?? 0),2))
                     ->setCellValue('B5', $arrData['total_valor_letras']);
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A3")
@@ -181,7 +181,7 @@
                             $objPHPExcel->setActiveSheetIndex(0)
                             ->mergeCells("A$row:F$row")
                             ->setCellValue("A$row", "Total de retencion/ingreso ".$retencion)
-                            ->setCellValue("G$row", number_format($acumulador,2));
+                            ->setCellValue("G$row", number_format((float) ($acumulador ?? 0),2));
                             $acumulador = 0;
                             $baseTotalRete = 0;
                             $objPHPExcel-> getActiveSheet ()
@@ -197,7 +197,7 @@
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->mergeCells("A$row:F$row")
                     ->setCellValue("A$row", "Total")
-                    ->setCellValue("G$row", number_format($arrData['total_valor'],2));
+                    ->setCellValue("G$row", number_format((float) ($arrData['total_valor'] ?? 0),2));
                     $objPHPExcel-> getActiveSheet ()
                     -> getStyle ("A$row:F$row")
                     -> getFill ()
@@ -268,7 +268,7 @@
                     $pdf->SetFillColor(255,255,255);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
-                    $pdf->MultiCell(150,4,"$".number_format($arrData['total_valor'],2),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(150,4,"$".number_format((float) ($arrData['total_valor'] ?? 0),2),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(51, 153, 204);
                     $pdf->SetTextColor(255,255,255);
@@ -327,7 +327,7 @@
                             $pdf->MultiCell(15,$height,$data['consecutivo'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(15,$height,$data['documento'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->MultiCell(45,$height,$data['concepto'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                            $pdf->MultiCell(20,$height,"$".number_format($data['valor'],2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                            $pdf->MultiCell(20,$height,"$".number_format((float) ($data['valor'] ?? 0),2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                             $pdf->ln();
 
                             $retencion = $data['nombre_descuentos'];
@@ -356,7 +356,7 @@
 
                         $pdf->SetFillColor(255,255,255);
                         $pdf->SetTextColor(0,0,0);
-                        $pdf->MultiCell(20,4,"$".number_format($arrData['total_valor'], 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,4,"$".number_format((float) ($arrData['total_valor'] ?? 0), 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
                     }
                     $pdf->ln();
                     $pdf->ln();

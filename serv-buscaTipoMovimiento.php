@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 								WHEN codigo='$_POST[idestado]' AND tipo_movimiento='$reverso' THEN 'S'
 							END
 							WHERE tipo_movimiento IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				if ($_POST['tipo_movimiento'] > 2) {
 					$normal = $_POST['tipo_movimiento'] - 2;
@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 								WHEN codigo='$_POST[idestado]' AND tipo_movimiento='$reverso' THEN 'N'
 							END
 							WHERE tipo_movimiento IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM srvtipo_movimiento $crit1 ORDER BY tipo_movimiento " . $cond2;
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[3] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

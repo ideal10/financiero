@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 	 					<td>$con2</td>
 						<td>" . strtoupper($row[0]) . "</td>
 						<td>" . strtoupper($row[1]) . "</td>
-						<td style='text-align:right;'>$&nbsp;" . number_format($row[2], 2, ',', '.') . "</td>
+						<td style='text-align:right;'>$&nbsp;" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>
 					</tr>";
 			$con += 1;
 			$aux = $iter;

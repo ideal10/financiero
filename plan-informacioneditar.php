@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM infor_interes WHERE indices='$_POST[codigo]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['gratitulo'] = $row[2];
 				$_POST['fechaini'] = $row[7];
 				$_POST['fechafin'] = $row[8];
@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if ($row[0] == $_POST['tple01']) {
 							echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 							$_POST['tletra1'] = $row[2];
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT * from dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if ($row[0] == $_POST['tple02']) {
 							echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 							$_POST['tletra2'] = $row[2];

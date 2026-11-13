@@ -419,14 +419,14 @@ ini_set('max_execution_time', 720);
 					<td>$destino</td>
 					<td >$situacion</td>
 					<td >1</td>
-					<td >" . number_format($pi, "2", ",", ".") . "</td>
-					<td >" . number_format($adicion, "2", ",", ".") . "</td>
-					<td>" . number_format($reduccion, "2", ",", ".") . "</td>
-					<td >" . number_format($tipo, "2", ",", ".") . "</td>
-					<td>" . number_format($tipo1, "2", ",", ".") . "</td>
+					<td >" . number_format((float) ($pi ?? 0), (int) "2", ",", ".") . "</td>
+					<td >" . number_format((float) ($adicion ?? 0), (int) "2", ",", ".") . "</td>
+					<td>" . number_format((float) ($reduccion ?? 0), (int) "2", ",", ".") . "</td>
+					<td >" . number_format((float) ($tipo ?? 0), (int) "2", ",", ".") . "</td>
+					<td>" . number_format((float) ($tipo1 ?? 0), (int) "2", ",", ".") . "</td>
 					<td >0</td>
 					<td>0</td>
-					<td >" . number_format($definitivo, "2", ",", ".") . "</td>
+					<td >" . number_format((float) ($definitivo ?? 0), (int) "2", ",", ".") . "</td>
 				</tr>";
                                 $aux = $iter;
                                 $iter = $iter2;
@@ -576,7 +576,7 @@ ini_set('max_execution_time', 720);
                                 $tercero = '000000000000000';
                             }
                             if ($codigo != '' && $vitot != '0' && $codigo != '-1' && $recurso != '-1') {
-                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$situacion</td><td >1</td><td >$tercero</td><td >1</td><td >" . number_format($vitot, "2", ",", ".") . "</td><td >0</td><td >0</td><td>0</td><td >0</td></tr>";
+                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$situacion</td><td >1</td><td >$tercero</td><td >1</td><td >" . number_format((float) ($vitot ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td >0</td><td>0</td><td >0</td></tr>";
                                 $aux = $iter;
                                 $iter = $iter2;
                                 $iter2 = $aux;
@@ -768,7 +768,7 @@ ini_set('max_execution_time', 720);
                             $disp = $rowt[12];
                             //$codigo=$rowt[1];
                             if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1') {
-                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format($pi, "2", ",", ".") . "</td><td >" . number_format($adicion, "2", ",", ".") . "</td><td>" . number_format($reduccion, "2", ",", ".") . "</td><td >0</td><td >" . number_format($credito, "2", ",", ".") . "</td><td>" . number_format($contracredito, "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format($definitivo, "2", ",", ".") . "</td><td >" . number_format($disp, "2", ",", ".") . "</td></tr>";
+                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format((float) ($pi ?? 0), (int) "2", ",", ".") . "</td><td >" . number_format((float) ($adicion ?? 0), (int) "2", ",", ".") . "</td><td>" . number_format((float) ($reduccion ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td >" . number_format((float) ($credito ?? 0), (int) "2", ",", ".") . "</td><td>" . number_format((float) ($contracredito ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format((float) ($definitivo ?? 0), (int) "2", ",", ".") . "</td><td >" . number_format((float) ($disp ?? 0), (int) "2", ",", ".") . "</td></tr>";
 
                                 $aux = $iter;
                                 $iter = $iter2;
@@ -941,7 +941,7 @@ ini_set('max_execution_time', 720);
                             $disp = $rowt[12];
                             //$codigo=$rowt[1];
                             if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1') {
-                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format($pi, "2", ",", ".") . "</td><td >" . number_format($adicion, "2", ",", ".") . "</td><td>" . number_format($reduccion, "2", ",", ".") . "</td><td >0</td><td >" . number_format($credito, "2", ",", ".") . "</td><td>" . number_format($contracredito, "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format($definitivo, "2", ",", ".") . "</td><td >" . number_format($disp, "2", ",", ".") . "</td></tr>";
+                                echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format((float) ($pi ?? 0), (int) "2", ",", ".") . "</td><td >" . number_format((float) ($adicion ?? 0), (int) "2", ",", ".") . "</td><td>" . number_format((float) ($reduccion ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td >" . number_format((float) ($credito ?? 0), (int) "2", ",", ".") . "</td><td>" . number_format((float) ($contracredito ?? 0), (int) "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format((float) ($definitivo ?? 0), (int) "2", ",", ".") . "</td><td >" . number_format((float) ($disp ?? 0), (int) "2", ",", ".") . "</td></tr>";
 
                                 $aux = $iter;
                                 $iter = $iter2;
@@ -1115,16 +1115,16 @@ ini_set('max_execution_time', 720);
 				<td >1</td>
 				<td >1</td>
 				<td >$tercero</td>
-				<td >" . number_format($rpsc, "2", ",", ".") . "</td>
-				<td >" . number_format($rp, "2", ",", ".") . "</td>
-				<td>" . number_format($revrp, "2", ",", ".") . "</td>
-				<td >" . number_format($obliga, "2", ",", ".") . "</td>
-				<td>" . number_format($revobliga, "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($rpsc ?? 0), (int) "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($rp ?? 0), (int) "2", ",", ".") . "</td>
+				<td>" . number_format((float) ($revrp ?? 0), (int) "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($obliga ?? 0), (int) "2", ",", ".") . "</td>
+				<td>" . number_format((float) ($revobliga ?? 0), (int) "2", ",", ".") . "</td>
 				<td >$pag</td>
 				<td>$anpag</td>
-				<td >" . number_format($rese, "2", ",", ".") . "</td>
-				<td >" . number_format($cx, "2", ",", ".") . "</td>
-				<td >" . number_format($oxe, "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($rese ?? 0), (int) "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($cx ?? 0), (int) "2", ",", ".") . "</td>
+				<td >" . number_format((float) ($oxe ?? 0), (int) "2", ",", ".") . "</td>
 		</tr>";
                                 $aux = $iter;
                                 $iter = $iter2;

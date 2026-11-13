@@ -21,14 +21,14 @@
         
         $sqlClientes = "SELECT id, cod_usuario, id_tercero, cod_catastral FROM srvclientes WHERE estado = 'S' ORDER BY id ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
-        while ($rowClientes = mysqli_fetch_assoc($resClientes)) {
+        while ($rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_assoc($resClientes) : null) {
             
             $datosTemp = [];
             $nombreSuscriptor = "";
 
             //Datos tercero
             $sqlTercero = "SELECT persona, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = '$rowClientes[id_tercero]'";
-            $rowTercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTercero));
+            $rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if ($rowTercero['persona'] == 1) {
 
@@ -55,13 +55,13 @@
         $codUsuario = $_GET["cod"];
 
         $sqlCorte = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $sqlCliente = "SELECT id FROM srvclientes WHERE cod_usuario = '$codUsuario' AND estado = 'S'";
-        $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+        $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $sqlEstado = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[id] AND id_corte = $rowCorte[numero_corte] AND estado_pago != 'R' AND estado_pago != 'PC'";
-        $rowEstado = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstado));
+        $rowEstado = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstado)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $out["estadoPago"] = $rowEstado["estado_pago"];
     }

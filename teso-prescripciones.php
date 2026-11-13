@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['ha'] = $row[8];
 						$_POST['mt2'] = $row[9];
 						$_POST['areac'] = $row[10];
-						$_POST['avaluo'] = number_format($row[11], 2);
+						$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
 						$_POST['codigo'] = $row[15];
 						$_POST['tipop'] = $row[15];
 						$_POST['nestrato'] = $row[16];
@@ -467,7 +467,7 @@ date_default_timezone_set("America/Bogota");
 						$cuentavigencias = ($res ? mysqli_num_rows($res) : 0);
 						$cv = 0;
 						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
-							echo "<tr><td class='saludo1'><input name='vigencias[]' type='text' value='$r[0]' size='4' readonly></td><td class='saludo1'><input name='avaluos[]' type='text' value='" . number_format($r[2], 0) . "' readonly><input name='avaluosh[]' type='hidden' value='" . $r[2] . "' ></td><td class='saludo1'><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
+							echo "<tr><td class='saludo1'><input name='vigencias[]' type='text' value='$r[0]' size='4' readonly></td><td class='saludo1'><input name='avaluos[]' type='text' value='" . number_format((float) ($r[2] ?? 0), 0) . "' readonly><input name='avaluosh[]' type='hidden' value='" . $r[2] . "' ></td><td class='saludo1'><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
 						}
 						?>
 					</table>

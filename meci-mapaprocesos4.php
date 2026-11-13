@@ -32,7 +32,7 @@ date_default_timezone_set("America/Bogota");
 	$tprocesos[] = [];
 	$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' ORDER BY valor_final";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 		$tprocesos[$row[1]][0] = $row[0]; //Código desconocido por ahora
 		$tprocesos[$row[1]][1] = $row[1]; //Código proceso
 		$tprocesos[$row[1]][2] = $row[2]; //Nombre proceso
@@ -40,7 +40,7 @@ date_default_timezone_set("America/Bogota");
 	}
 	$sqlr = "SELECT T1.id, T1.nombre, T2.tipo, T1.clasificacion, T1.prefijo FROM calprocesos AS  T1 INNER JOIN dominios AS T2 ON T1.clasificacion = T2.valor_final WHERE T2.nombre_dominio = 'PROCESOS_CALIDAD' AND T1.estado='S'";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 		$procesos[$row[0]][0] = $row[0]; //id
 		$procesos[$row[0]][2] = $row[2]; //tipo
 		$procesos[$row[0]][1] = $row[1]; //nombre

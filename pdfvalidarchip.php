@@ -11,7 +11,7 @@ class MYPDF extends TCPDF
         $linkbd->set_charset("utf8");
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $nit = $row[0];
             $rs = $row[1];
             $nalca = $row[6];
@@ -52,7 +52,7 @@ class MYPDF extends TCPDF
         $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
         $useri = $_POST['user'];
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             $direcc = strtoupper($row[0]);
             $telefonos = $row[1];
             $dirweb = strtoupper($row[3]);
@@ -161,9 +161,9 @@ while ($con < count((array) $_POST['dcuentas'])) {
     $miles = $_POST['dsaldoant'][$con];
     $pdf->MultiCell(26, $alturas, $_POST['dcuentas'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(46, $alturas, $_POST['dncuentas'][$con], 0, 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(41, $alturas, '$' . number_format($miles, 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(41, $alturas, '$' . number_format($_POST['dsaldochip'][$con], 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(36, $alturas, '$' . number_format($_POST['dsaldif'][$con], 0, ',', '.'), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format((float) ($miles ?? 0), 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(41, $alturas, '$' . number_format((float) ($_POST['dsaldochip'][$con] ?? 0), 0, ',', '.'), 0, 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(36, $alturas, '$' . number_format((float) ($_POST['dsaldif'][$con] ?? 0), 0, ',', '.'), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
     $con++;
 }
 $pdf->Output();

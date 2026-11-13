@@ -20,7 +20,7 @@ $tabla='<table width="70%">
 		$tabla.='<tr>
 			<td class="cssdeta">'.$row[0].'</td>
 			<td class="cssdeta">'.$row[1].'</td>
-			<td class="cssdeta" align="right">'.number_format($row[2],2).'</td>
+			<td class="cssdeta" align="right">'.number_format((float) ($row[2] ?? 0),2).'</td>
 			<td class="cssdeta">'.$tipomov.'</td>
 		</tr>';
 	}

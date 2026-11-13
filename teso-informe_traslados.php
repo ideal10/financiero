@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='fechaE[]' value='" . $row[2] . "'>
 							<input type='hidden' name='conceptoTrasladoE[]' value='" . $row2[0] . "'>
 							<input type='hidden' name='destino[]' value='$destino'>
-							<input type='hidden' name='valorE[]' value='" . number_format($row2[0], 2, ',', '.') . "'>
+							<input type='hidden' name='valorE[]' value='" . number_format((float) ($row2[0] ?? 0), 2, ',', '.') . "'>
 							";
 
 					echo "
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:center; width:8%'>$CuentaDestino</td>
 								<td style='text-align:center; width:8%'>$row[9]</td>
 								<td style='text-align:center; width:8%'>$destino</td>
-								<td style='text-align:right;width:16%'>" . number_format($row[10], 2, ",", ".") . "</td>
+								<td style='text-align:right;width:16%'>" . number_format((float) ($row[10] ?? 0), 2, ",", ".") . "</td>
 							</tr>";
 					$con += 1;
 					$aux = $iter;

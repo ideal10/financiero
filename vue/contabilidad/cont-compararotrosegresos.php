@@ -11,7 +11,7 @@
 				$datosproceso1 = [];
 				$sql = "SELECT T1.id_trasladocab, T1.fecha, T1.ncuentaban1, T1.tipo_traslado, SUM(T1.valor), T2.concepto, T2.origen, T2.estado  FROM tesotraslados AS T1 INNER JOIN tesotraslados_cab AS T2 ON T1.id_trasladocab = T2.id_consignacion WHERE T1.fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."'GROUP BY T1.id_trasladocab ORDER BY T1.id_trasladocab DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					if($row[6] != ''){
 						$tipomoviento = $diferencia = $varcuenta = $vardebito = $varcredito = '';
 						$datos = [];
@@ -19,12 +19,12 @@
 						$varcuenta = '1110';
 						$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '10' AND numerotipo = '$row[0]'";
 						$rescab = mysqli_query($linkbd,$sqlcab);
-						$rowcab = mysqli_fetch_row($rescab);
+						$rowcab = $rescab instanceof \mysqli_result ? mysqli_fetch_row($rescab) : null;
 						if($rowcab[0] == 0){$varestadocab = 'N';}
 						else{$varestadocab = 'S';}
 						$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '10' AND numerotipo = '$row[0]' AND cuenta LIKE '$varcuenta%'";
 						$rescomp = mysqli_query($linkbd,$sqlcomp);
-						$rowcomp = mysqli_fetch_row($rescomp);
+						$rowcomp = $rescomp instanceof \mysqli_result ? mysqli_fetch_row($rescomp) : null;
 						if($rowcomp[0] != ''){$vardebito = $rowcomp[0];}
 						else{$vardebito = 0;}
 						if($rowcomp[1] != ''){$varcredito = $rowcomp[1];}
@@ -60,18 +60,18 @@
 				$datosproceso1 = [];
 				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado, ajuste FROM tesopagoterceros WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$diferencia = $vardebito = $varcredito = '';
 					$datos = [];
 					$fechaorden = date('d/m/Y',strtotime($row[1]));
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '12' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);
-					$rowcab = mysqli_fetch_row($rescab);
+					$rowcab = $rescab instanceof \mysqli_result ? mysqli_fetch_row($rescab) : null;
 					if($rowcab[0] == 0){$varestadocab = 'N';}
 					else{$varestadocab = 'S';}
 					$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '12' AND numerotipo = '$row[0]' AND cuenta = '$row[2]'";
 					$rescomp = mysqli_query($linkbd,$sqlcomp);
-					$rowcomp = mysqli_fetch_row($rescomp);
+					$rowcomp = $rescomp instanceof \mysqli_result ? mysqli_fetch_row($rescomp) : null;
 					if($row[7] == ''){
 						$valortercero = $row[4];
 					}else{//$valortercero = $row[4];
@@ -102,18 +102,18 @@
 				$datosproceso1 = [];
 				$sql = "SELECT id_pago, fecha, banco, cc, valor, concepto, estado FROM tesopagotercerosvigant WHERE fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."' ORDER BY id_pago DESC";
 				$res = mysqli_query($linkbd,$sql);
-				while($row = mysqli_fetch_row($res)){
+				while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 					$diferencia = $vardebito = $varcredito = '';
 					$datos = [];
 					$fechaorden = date('d/m/Y',strtotime($row[1]));
 					$sqlcab = "SELECT estado FROM comprobante_cab WHERE tipo_comp = '15' AND numerotipo = '$row[0]'";
 					$rescab = mysqli_query($linkbd,$sqlcab);
-					$rowcab = mysqli_fetch_row($rescab);
+					$rowcab = $rescab instanceof \mysqli_result ? mysqli_fetch_row($rescab) : null;
 					if($rowcab[0] == 0){$varestadocab = 'N';}
 					else{$varestadocab = 'S';}
 					$sqlcomp = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = '15' AND numerotipo = '$row[0]' AND cuenta = '$row[2]'";
 					$rescomp = mysqli_query($linkbd,$sqlcomp);
-					$rowcomp = mysqli_fetch_row($rescomp);
+					$rowcomp = $rescomp instanceof \mysqli_result ? mysqli_fetch_row($rescomp) : null;
 					if($rowcomp[0] != ''){$vardebito = $rowcomp[0];}
 					else{$vardebito = 0;}
 					if($rowcomp[1] != ''){$varcredito = $rowcomp[1];}

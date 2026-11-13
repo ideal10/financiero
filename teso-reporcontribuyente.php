@@ -268,22 +268,22 @@ date_default_timezone_set("America/Bogota");
 					//**** egresos
 					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr = buscatercero($row[11]);
-						echo "<tr class='$iter'><td >EGRESOS</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format($row[7], 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
+						echo "<tr class='$iter'><td >EGRESOS</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format((float) ($row[7] ?? 0), 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
 						$con += 1;
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, "EGRESOS;" . $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format($row[7], 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+						fputs($Descriptor1, "EGRESOS;" . $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format((float) ($row[7] ?? 0), 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					}
 					//**** egresos nomina
 					while ($row = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 						$ntr = buscatercero($row[11]);
-						echo "<tr class='$iter'><td >EGRESOS NOMINA</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format($row[7], 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
+						echo "<tr class='$iter'><td >EGRESOS NOMINA</td><td >$row[0]</td><td >$row[2]</td><td >$row[11]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format((float) ($row[7] ?? 0), 2) . "</td><td >" . strtoupper($row[8]) . "</td><td >" . strtoupper($row[13]) . "</td></tr>";
 						$con += 1;
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, "EGRESOS NOMINA;" . $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format($row[7], 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+						fputs($Descriptor1, "EGRESOS NOMINA;" . $row[0] . ";" . $row[2] . ";" . $row[11] . ";" . $ntr . ";" . $row[3] . ";" . number_format((float) ($row[7] ?? 0), 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					}
 
 					fclose($Descriptor1);

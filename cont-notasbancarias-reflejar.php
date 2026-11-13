@@ -524,11 +524,11 @@ $_POST[ids]=$_GET[is];
 					<input name='dngbancarios[]' value='" . $_POST['dngbancarios'][$x] . "' type='text' size='50' readonly class='inpnovisibles'>
 					<input name='dgbancarios[]' value='" . $_POST['dgbancarios'][$x] . "' type='hidden' >
 				</td>
-				<td>" . number_format($_POST['dvalores'][$x], 2, ".", ",") . "</td>
+				<td>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ".", ",") . "</td>
 				<td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 			</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;

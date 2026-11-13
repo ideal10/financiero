@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
 				//sacar el consecutivo 
 				$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cld.estado='N' " . $crit1 . $crit2 . " ORDER BY cgd.proceso, cgd.id";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				echo "
 					<table class='inicio' align='center' width='80%'>
@@ -123,18 +123,18 @@ date_default_timezone_set("America/Bogota");
 				fputs($Descriptor1, "ITEM;CODIGO SPID;PROCESOS;DOCUMENTOS;POLITICAS;ARCHIVO;VERSION;FECHA EN MEJORA\r\n");
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$sqlr2 = "SELECT nombre FROM calprocesos WHERE id='" . $row[1] . "'";
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$procesos = $row2[0];
 					$sqlr2 = "SELECT nombre FROM caldocumentos WHERE id='" . $row[2] . "'";
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$documentos = $row2[0];
 					$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='" . $row[3] . "'";
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					$politicas = $row2[0];
 					$bdescargar = '<a href="informacion/calidad_documental/documentos/' . $row[15] . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 					$contad++;

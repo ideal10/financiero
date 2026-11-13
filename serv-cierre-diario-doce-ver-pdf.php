@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -77,7 +77,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -259,7 +259,7 @@
             $pdf->MultiCell(30,$height,$data[0],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(65,$height,$data[1],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,$data[4],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(35,$height,"$".number_format($data[2], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(35,$height,"$".number_format((float) ($data[2] ?? 0), 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
             
             $pdf->ln();
             $fill = !$fill;

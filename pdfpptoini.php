@@ -128,8 +128,8 @@ while ($con<count((array) $_POST['dcuentas']))
 
    // $pdf->Cell(32,4,substr(''.$_POST[balan][3],0,28),0,0,'L',1);//descrip
 
-    $pdf->Cell(38,4,''.number_format($_POST['dingresos'][$con],2),0,0,'R',1);//descrip
-  $pdf->Cell(38,4,''.number_format($_POST['dgastos'][$con],2),0,0,'R',1);
+    $pdf->Cell(38,4,''.number_format((float) ($_POST['dingresos'][$con] ?? 0),2),0,0,'R',1);//descrip
+  $pdf->Cell(38,4,''.number_format((float) ($_POST['dgastos'][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;

@@ -36,7 +36,7 @@
 
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE valorreduccion > 0 $critFecha $critNumAcuerdo";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($reducciones, $row);
         }
         $out['reducciones'] = $reducciones;

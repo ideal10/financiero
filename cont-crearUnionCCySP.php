@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
         if (@$_POST['oculto'] == "") {
             $sql = "SELECT CS.id, CS.id_sp, SP.nombre, CS.id_cc, CC.nombre FROM centrocostos_seccionpresupuestal AS CS INNER JOIN pptoseccion_presupuestal AS SP ON CS.id_sp = SP.id_seccion_presupuestal INNER JOIN centrocosto AS CC ON CS.id_cc = CC.id_cc";
             $res = mysqli_query($linkbd, $sql);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $_POST['id'][] = $row[0];
                 $_POST['codeSP'][] = $row[1];
                 $_POST['nameSP'][] = $row[2];
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $query = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
                             $resp = mysqli_query($linkbd, $query);
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 
                                 if (@$_POST['seccionPresupuestal'] == $row[0]) {
                                     echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $query = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
                             $resp = mysqli_query($linkbd, $query);
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 
                                 if (@$_POST['centroCosto'] == $row[0]) {
                                     echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";

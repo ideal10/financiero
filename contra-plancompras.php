@@ -327,7 +327,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$_POST[fuente]' AND version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
 			$resFuente = mysqli_query($linkbd, $sqlFuente);
-			$cantidad = mysqli_num_rows($resFuente);
+			$cantidad = $resFuente instanceof \mysqli_result ? mysqli_num_rows($resFuente) : null;
 
 			if ($cantidad > 0) {
 			} else {
@@ -392,10 +392,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['agregadetadq'] = 0;
 			$_POST['codigoadqisicion'][] = "";
 			$sqlr = "SELECT valor_inicial FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='" . $_POST['modalidad'] . "'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['adqmodalidad2'][] = $row[0];
 			$sqlr2 = "SELECT nombre FROM pptosidefrecursos WHERE codigo='" . $_POST['fuente'] . "'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['adqfuente2'][] = $row2[0];
 
 			for ($i = 0; $i < count((array) $_POST['dproductos']); $i++) {
@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id, modalidad FROM contramodalidad WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['modalidad']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -494,7 +494,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios  where nombre_dominio='VIGENCIASF' order by valor_inicial asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['requierev']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 							} else {
@@ -511,7 +511,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios  where nombre_dominio='ESTADO_VIGENCIASF'   order by valor_inicial asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['estadorequierev']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 							} else {
@@ -716,8 +716,8 @@ date_default_timezone_set("America/Bogota");
 							</td>
                             <td><input name='adqmodalidad[]' value='" . $_POST['adqmodalidad'][$k] . "' type='hidden' >" . $_POST['adqmodalidad'][$k] . "</td>
                             <td><input name='adqfuente[]' value='" . $_POST['adqfuente'][$k] . "' type='hidden' >" . $_POST['adqfuente'][$k] . "</td>
-                            <td style='text-align:right'><input name='adqvlrestimado[]' value='" . $_POST['adqvlrestimado'][$k] . "' type='hidden' >\$" . number_format($_POST['adqvlrestimado'][$k], 2) . "</td>
-                            <td style='text-align:right'><input name='adqvlrvig[]' value='" . $_POST['adqvlrvig'][$k] . "' type='hidden' >\$" . number_format($_POST['adqvlrvig'][$k], 2) . "</td>
+                            <td style='text-align:right'><input name='adqvlrestimado[]' value='" . $_POST['adqvlrestimado'][$k] . "' type='hidden' >\$" . number_format((float) ($_POST['adqvlrestimado'][$k] ?? 0), 2) . "</td>
+                            <td style='text-align:right'><input name='adqvlrvig[]' value='" . $_POST['adqvlrvig'][$k] . "' type='hidden' >\$" . number_format((float) ($_POST['adqvlrvig'][$k] ?? 0), 2) . "</td>
                             <td align=\"middle\"><a href='#' onclick='eliminarlist($k)'><img src='imagenes/del.png'></a></td>
                             <input name='adqfecha[]' value='" . $_POST['adqfecha'][$k] . "' type='hidden' >
                             <input name='adqprodtodosg[]' value='" . $_POST['adqprodtodosg'][$k] . "' type='hidden' >
@@ -740,7 +740,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculgen'] == "2") {
 			$sqlr = "SELECT MAX(CONVERT(codplan, SIGNED INTEGER)) FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$codplan = $row[0] + 1;
 
 			for ($k = 0; $k < count((array) $_POST['adqdescripcion']); $k++) {

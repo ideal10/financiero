@@ -89,7 +89,7 @@
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre, codigo as concepto FROM ccpethumvariables ORDER BY codigo" ;
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             array_push($request,["codigo"=>"SR","nombre"=>"SALUD EMPLEADOR","concepto"=>"07"]);
             array_push($request,["codigo"=>"SE","nombre"=>"SALUD EMPLEADO","concepto"=>"08"]);
             array_push($request,["codigo"=>"PR","nombre"=>"PENSION EMPLEADOR","concepto"=>"09"]);

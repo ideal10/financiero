@@ -405,7 +405,7 @@ $_POST['oculto'] = "2";
 										<input type='hidden' name='nombreE[]' value='" . $row[6] . "'>
 										<input type='hidden' name='fechaE[]' value='" . $row[2] . "'>
 										<input type='hidden' name='nomContribuyenteE[]' value='" . $nter . "'>
-										<input type='hidden' name='valorE[]' value='" . number_format($row[9], 2) . "'>
+										<input type='hidden' name='valorE[]' value='" . number_format((float) ($row[9] ?? 0), 2) . "'>
 										";
 						if ($row[10] == 'S') {
 							echo "
@@ -439,7 +439,7 @@ $_POST['oculto'] = "2";
 											<td>$row[6]</td>
 											<td>$row[2]</td>
 											<td>$nter</td>
-											<td>" . number_format($row[9], 2) . "</td>
+											<td>" . number_format((float) ($row[9] ?? 0), 2) . "</td>
 											<td style='text-align:center;'><img $imgsem style='width:18px' ></td>
 											<td style='font: 110% sans-serif; display: flex; justify-content: center;' $opcionAnular><div class='$clase' title='$titulo'></td>
 											<td><a href='teso-editaidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>

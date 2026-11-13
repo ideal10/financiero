@@ -117,10 +117,10 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
             $tipomov = $_GET['mov'];
 
             $sqlInventario = "SELECT consec, fecha, nombre, usuario, vigenciadoc, tipomov, tiporeg FROM almginventario WHERE consec = $consecutivo AND tipomov = '$tipomov' AND tiporeg = '06' AND estado = 'S' ";
-            $rowInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlInventario));
+            $rowInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$rowInventario[3]'";
-            $rowUsuarios = mysqli_fetch_row(mysqli_query($linkbd, $sqlUsuarios));
+            $rowUsuarios = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsuarios)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $_POST['tipoMov'] = $rowInventario[5] . $rowInventario[6];
             $_POST['consec'] = $rowInventario[0];
@@ -202,16 +202,16 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
                     $iter2 = 'saludo2';
                     $total = 0;
 
-                    while ($rowInventarioDet = mysqli_fetch_row($resInventarioDet)) {
+                    while ($rowInventarioDet = $resInventarioDet instanceof \mysqli_result ? mysqli_fetch_row($resInventarioDet) : null) {
 
                         $sqlArticulos = "SELECT nombre FROM almarticulos WHERE codigo = $rowInventarioDet[10] AND grupoinven = $rowInventarioDet[9]";
-                        $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+                        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = $rowInventarioDet[4]";
-                        $rowBodegas = mysqli_fetch_row(mysqli_query($linkbd, $sqlBodegas));
+                        $rowBodegas = ($legacyQueryResult = mysqli_query($linkbd, $sqlBodegas)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $sqlCuentaCre = "SELECT nombre FROM cuentasnicsp WHERE cuenta = $rowInventarioDet[6]";
-                        $rowCuentaCre = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCre));
+                        $rowCuentaCre = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaCre)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                         $total += round($rowInventarioDet[8], 2);
 
@@ -237,8 +237,8 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
                             <td> <?php echo $rowInventarioDet[6] ?> </td>
                             <td> <?php echo $rowCuentaCre[0] ?> </td>
                             <td> <?php echo $rowInventarioDet[5] ?> </td>
-                            <td> <?php echo "$" . number_format($rowInventarioDet[7], 2) ?> </td>
-                            <td> <?php echo "$" . number_format($rowInventarioDet[8], 2) ?> </td>
+                            <td> <?php echo "$" . number_format((float) ($rowInventarioDet[7] ?? 0), 2) ?> </td>
+                            <td> <?php echo "$" . number_format((float) ($rowInventarioDet[8] ?? 0), 2) ?> </td>
                         </tr>
                     <?php
                         echo "

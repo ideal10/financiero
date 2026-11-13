@@ -127,13 +127,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlUsuarios = "SELECT CD.id_cliente, CD.numero_facturacion, C.cod_usuario, C.id_tercero FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id WHERE CD.id_corte = $corteActual AND CD.estado_pago = 'S' $crit1 ORDER BY CD.numero_facturacion ASC $cond2";
 				$resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-				$encontrados = mysqli_num_rows($resUsuarios);
+				$encontrados = $resUsuarios instanceof \mysqli_result ? mysqli_num_rows($resUsuarios) : null;
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowUsuarios = mysqli_fetch_row($resUsuarios)) {
+				while ($rowUsuarios = $resUsuarios instanceof \mysqli_result ? mysqli_fetch_row($resUsuarios) : null) {
 					$nombreSuscriptor = buscaNombreTerceroConId($rowUsuarios[3]);
 					$documentoSuscriptor = buscaDocumentoTerceroConId($rowUsuarios[3]);
 					$valor = consultaValorTotalSRVFACTURAS($rowUsuarios[1]);
@@ -141,12 +141,12 @@ date_default_timezone_set("America/Bogota");
 					$valor = ceil($valor);
 					$valor = $valor * 100;
 					$valor2 = $valor;
-					$valor = number_format($valor, 2, '.', ',');
+					$valor = number_format((float) ($valor ?? 0), 2, '.', ',');
 
 					$acuerdoPago = "N";
 
 					$sqlBuscaAcuerdo = "SELECT estado_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = $rowUsuarios[0] AND estado_acuerdo = 'Activo'";
-					$rowBuscaAcuerdo = mysqli_num_rows(mysqli_query($linkbd, $sqlBuscaAcuerdo));
+					$rowBuscaAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlBuscaAcuerdo)) instanceof \mysqli_result ? mysqli_num_rows($legacyQueryResult) : null;
 
 					if ($rowBuscaAcuerdo != 0) {
 						$acuerdoPago = "S";

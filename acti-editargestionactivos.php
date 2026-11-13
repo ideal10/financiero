@@ -992,8 +992,8 @@ $filtro = "'" . $_GET['clase'] . "'";
 								if (! $respl) {
 									throw new RuntimeException('No se pudo calcular la placa del nuevo activo.');
 								}
-								$rpn = mysqli_num_rows($respl);
-								$rpl = mysqli_fetch_row($respl);
+								$rpn = $respl instanceof \mysqli_result ? mysqli_num_rows($respl) : null;
+								$rpl = $respl instanceof \mysqli_result ? mysqli_fetch_row($respl) : null;
 								$nconsec = $rpl[0] + 1;
 								$contadorcons = $nconsec;
 								$precon = $auxil . substr("000" . $contadorcons, -4);
@@ -1215,7 +1215,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td colspan='18'>TOTAL ACTIVOS ($)</td>
-				<td style='width:2%'><input name='totact' id='totact' value='" . number_format($gtotal, 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
+				<td style='width:2%'><input name='totact' id='totact' value='" . number_format((float) ($gtotal ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
 			</tr>";
 				?>
 			</table>

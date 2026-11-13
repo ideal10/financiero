@@ -228,14 +228,14 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$_POST['idarchivo'] = selconsecutivo('callistadoc', 'id');
 			$sqlr = "SELECT depto,mnpio FROM configbasica";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['coddane'] = $row[0] . $row[1];
 		}
 		if ($_POST['ocul2'] == "") {
 			$mx = 0;
 			$sqlr = "SELECT MAX(id) FROM calgestiondoc where proceso='$_POST[preprocesoid]' AND documento='$_POST[predocumentoid]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			$mx++;
@@ -271,9 +271,9 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM calgestiondoc where estado='S' AND proceso='$_POST[preprocesoid]' AND documento='$_POST[predocumentoid]' AND politicas='$_POST[politicas]'";
 				}
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				if ($ntr >= 1) {
-					$row = mysqli_fetch_row($resp);
+					$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 					$nresul = buscaresponsable($_POST['responsable']);
 					if ($nresul != '') {
 						$_POST['nresponsable'] = $nresul;
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT MAX(idarchivo) FROM calgestiondoc where proceso='$_POST[preprocesoid]' AND documento='$_POST[predocumentoid]' AND politicas='$_POST[politicas]'";
 					}
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						if ($row[0] == "") {
 							$mxa = 0;
 						} else {
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 					if ($mxa != 0) {
 						$sqlr2 = "SELECT * FROM callistadoc where id='$mxa'";
 						$resp2 = mysqli_query($linkbd, $sqlr2);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
 						$versat = explode(".", $row2[2]);
 						$nresul = buscaresponsable($row2[5]);
 						if ($nresul != '') {
@@ -343,7 +343,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM calprocesos ORDER BY id ASC  ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_assoc($res)) {
+						while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 							if ($_POST['procesos'] == "$rowEmp[id]-$rowEmp[prefijo]") {
 								echo "<option style='text-transform:uppercase;' value='$rowEmp[id]-$rowEmp[prefijo]' SELECTED>$rowEmp[id] - $rowEmp[nombre]</option>";
 								$_POST['octradicacion'] = $rowEmp['nombre'];
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM caldocumentos ORDER BY id ASC  ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_assoc($res)) {
+						while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 							if ($_POST['tdocumento'] == "$rowEmp[id]-$rowEmp[prefijo]") {
 								echo "<option style='text-transform:uppercase;' value='$rowEmp[id]-$rowEmp[prefijo]' SELECTED>$rowEmp[id] - $rowEmp[nombre]</option>";
 								$_POST['octradicacion'] = $rowEmp['nombre'];
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' ORDER BY length(valor_inicial),valor_inicial ASC  ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_assoc($res)) {
+						while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
 							if ($rowEmp['valor_inicial'] == $_POST['politicas']) {
 								echo "<option style='text-transform:uppercase;' value='$rowEmp[valor_inicial]' SELECTED>$rowEmp[valor_inicial] - $rowEmp[descripcion_valor]</option>";
 								$_POST['octradicacion'] = $rowEmp['descripcion_valor'];

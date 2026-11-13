@@ -27,7 +27,7 @@ if ($action == 'get_codigos') {
     $res = mysqli_query($linkbd, $sql);
     $codes = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($codes, $row);
     }
 
@@ -39,7 +39,7 @@ if ($action == 'show') {
     $res = mysqli_query($linkbd, $sql);
     $clasificadores = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($clasificadores, $row);
     }
 
@@ -70,7 +70,7 @@ if ($action == 'search') {
     $res = mysqli_query($linkbd, $sql);
     $clasificadores = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($clasificadores, $row);
     }
 
@@ -84,7 +84,7 @@ if ($action == 'search_clasificador_det') {
     $res = mysqli_query($linkbd, $sql);
     $clasificadores_det = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($clasificadores_det, $row);
     }
 

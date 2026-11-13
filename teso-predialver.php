@@ -354,8 +354,8 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			$_POST['ha'] = $row[8];
 			$_POST['mt2'] = $row[9];
 			$_POST['areac'] = $row[10];
-			$_POST['avaluo'] = number_format($row[11], 2);
-			$_POST['avaluo2'] = number_format($row[11], 2);
+			$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+			$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 			$_POST['vavaluo'] = $row[11];
 			$_POST['tipop'] = $row[14];
 			if ($_POST['tipop'] == 'urbano') {
@@ -374,7 +374,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 				$_POST['tasa'] = $row2[5];
 				$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
-				$_POST['predial'] = number_format($_POST['predial'], 2);
+				$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 			}
 		}
 		// echo "dc:".$_POST[dcuentas];
@@ -730,7 +730,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 									<input type='text' name='ddescipredial[]' value='$descuentoPredial' size='6' readonly>
 								</td>
 								<td class='saludo1'>
-									<input name='davaluos[]' value='" . number_format($totalDeudaPotVigencia, 2) . "' type='text' size='10' readonly>
+									<input name='davaluos[]' value='" . number_format((float) ($totalDeudaPotVigencia ?? 0), 2) . "' type='text' size='10' readonly>
 									<input name='dhavaluos[]' value='" . $totalDeudaPotVigencia . "' type='hidden' >
 								</td>
 								<td class='saludo1'>
@@ -740,7 +740,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 									<input type='hidden' name='dselvigencias[]' value='$r3[1]' onClick='buscavigencias(this)' >Ok</td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $totalDeudaPotVigencia;
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 					$_POST['totliquida2'] = $_POST['totalcf'];
 					$_POST['totliquida'] = $_POST['totalc'];
 					$_POST['totpredial'] += $r3[4];

@@ -254,15 +254,15 @@ date_default_timezone_set("America/Bogota");
 									<td>$tercero</td>
 									<td>$ntercero</td>
 									<td>$tipo</td>
-									<td>$" . number_format($predial, 2, ',', '.') . "</td>
-									<td>$" . number_format($ipredial, 2, ',', '.') . "</td>
-									<td>$" . number_format($descipred, 2, ',', '.') . "</td>
-									<td>$" . number_format($bomberil, 2, ',', '.') . "</td>
-									<td>$" . number_format($ibomberil, 2, ',', '.') . "</td>
-									<td>$" . number_format($ambiental, 2, ',', '.') . "</td>
-									<td>$" . number_format($iambiental, 2, ',', '.') . "</td>
-									<td>$" . number_format($descuentos, 2, ',', '.') . "</td>
-									<td>$" . number_format($total, 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($predial ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($ipredial ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($descipred ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($bomberil ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($ibomberil ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($ambiental ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($iambiental ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($descuentos ?? 0), 2, ',', '.') . "</td>
+									<td>$" . number_format((float) ($total ?? 0), 2, ',', '.') . "</td>
 								</tr>
 								<tr>
 									<td align='center'></td>

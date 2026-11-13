@@ -39,7 +39,7 @@
 			$fechaF = date('Y-m-d', strtotime(str_replace('/', '-', $_POST['FechaF'])));
 			$cargoUsuario = $_POST['Cargo'];
 			$sql = "SELECT TB1.*, TB2.numeror, TB2.fechalimite, TB2.descripcionr, TB2.codigobarras, TB2.estado2, TB2.usuarior FROM planacresponsables TB1 JOIN planacradicacion TB2 ON TB1.codradicacion = TB2.numeror AND TB1.tipot = TB2.tipot WHERE TB1.codcargo = '$cargoUsuario' AND TB2.fechar BETWEEN '$fechaI' AND '$fechaF' ORDER BY TB1.codradicacion DESC;";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
 
@@ -59,7 +59,7 @@
 
 				if($request[$i]['usuarior'] != ''){
 					$sqlt = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) AS nombre FROM terceros WHERE cedulanit = '".$request[$i]['usuarior']."'";
-					$infoTerc = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlt),MYSQLI_ASSOC);
+					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 					$request[$i]['nomtercero'] = $infoTerc[0]['nombre'];
 				} else {
 					$request[$i]['nomtercero'] = '';

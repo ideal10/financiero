@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 		<td>$row[2]</td>
 		<td>$row[6] - $nter</td>
 		<td>$row[7]</td>
-		<td>" . number_format($row[10], 2, ",", ".") . "</td>
+		<td>" . number_format((float) ($row[10] ?? 0), 2, ",", ".") . "</td>
 		<td >$row[3]</td>
 		<td style='text-align:center;'>
 		<img $imgsem style='width:18px'/>$estado</td>";

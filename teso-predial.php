@@ -519,8 +519,8 @@ setlocale(LC_ALL, "es_ES");
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11], 2);
-				$_POST['avaluo2'] = number_format($row[11], 2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
+				$_POST['avaluo2'] = number_format((float) ($row[11] ?? 0), 2);
 				$_POST['vavaluo'] = $row[11];
 				$_POST['tipop'] = $row[14];
 				$_POST['rangos'] = $row[16];
@@ -535,7 +535,7 @@ setlocale(LC_ALL, "es_ES");
 				while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 					$_POST['tasa'] = $row2[0];
 					$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
-					$_POST['predial'] = number_format($_POST['predial'], 2);
+					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
 		}
@@ -1512,33 +1512,33 @@ setlocale(LC_ALL, "es_ES");
 							}
 							echo "
 									<input type='hidden' name='ddescuentos[]' value='$tdescuentos'/>
-									<input type='hidden' name='davaluos[]' value='" . number_format($totalpagar, 2) . "'/>
+									<input type='hidden' name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "'/>
 									<input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
 									<input type='hidden' name='dias[]' value='$diasd'/>
 									<tr class='$varcol' $clihis $titvig>
 										<td>$r[0]</td>
 										<td>$r[1]</td>
-										<td style='text-align:right;'>$ " . number_format($predial, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($ipredial, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($descipred, 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($predial ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($ipredial ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($descipred ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$ " . number_format(($ipredial - $descipred), 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format(($valoringreso[0] + 0), 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format(($intereses[0] + 0), 2) . "</td>";
+										<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[0] + 0)), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format(((float) ($intereses[0] + 0)), 2) . "</td>";
 							if ($_POST['cobro_ambiental'] != 'S') {
-								echo "<td style='text-align:right;'>$ " . number_format(($valoringreso[1] + 0), 2) . "</td>
-													<td style='text-align:right;'>$ " . number_format(($intereses[1] + 0), 2) . "</td>";
+								echo "<td style='text-align:right;'>$ " . number_format(((float) ($valoringreso[1] + 0)), 2) . "</td>
+													<td style='text-align:right;'>$ " . number_format(((float) ($intereses[1] + 0)), 2) . "</td>";
 							}
 							if ($alumbrado > 0) {
-								echo "<td style='text-align:right;'>$ " . number_format($valorAlumbrado, 2) . "</td>";
+								echo "<td style='text-align:right;'>$ " . number_format((float) ($valorAlumbrado ?? 0), 2) . "</td>";
 							}
 							echo "
-										<td style='text-align:right;'>$ " . number_format($tdescuentos, 2) . "</td>
-										<td style='text-align:right;'>$ " . number_format($totalpagar, 2) . "</td>
-										<td style='text-align:right;'>" . number_format($diasd, 0) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($tdescuentos ?? 0), 2) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($totalpagar ?? 0), 2) . "</td>
+										<td style='text-align:right;'>" . number_format((float) ($diasd ?? 0), 0) . "</td>
 										<td><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this,$xpm)' $chk></td>
 									</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;

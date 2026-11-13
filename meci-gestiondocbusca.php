@@ -247,10 +247,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE calgestiondoc SET estado='S' WHERE  codigospid = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE calgestiondoc SET estado='N' WHERE codigospid = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value = ''</script>";
 		}
@@ -333,7 +333,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['nombre'] != "") {
 				$sqlr2 = "SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$proceso = $row2[0];
 				$crit1 = " AND (cgd.proceso='$proceso') ";
 			}
@@ -342,11 +342,11 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo = cld.id $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo = cld.id  $crit1 $crit2 ORDER BY cgd.proceso, cgd.id LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -414,18 +414,18 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlr2 = "SELECT nombre FROM calprocesos WHERE id = '$row[1]'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$procesos = $row2[0];
 				$sqlr2 = "SELECT nombre FROM caldocumentos WHERE id = '$row[2]'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$documentos = $row2[0];
 				$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' AND valor_inicial = '$row[3]'";
 				$res2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				$politicas = $row2[0];
 				if ($row[8] == 'S') {
 					$coloracti = "#0F0";

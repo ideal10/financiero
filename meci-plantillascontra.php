@@ -80,7 +80,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contraclasecontratos WHERE estado='S' " . $crit1 . $crit2 . " ORDER BY id";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				echo "
 					<table class='inicio' align='center' width='80%'>
@@ -103,7 +103,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($row[4] != "") {
 						$descargas = '<a href="informacion/plantillas_contratacion/' . $row[4] . '" target="_blank" ><img src="imagenes/descargar.png" title="(Descargar)" ></a>';
 					} else {

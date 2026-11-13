@@ -64,7 +64,7 @@ $linkbd = conectar_v7();
 
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
@@ -116,10 +116,10 @@ $linkbd = conectar_v7();
       							<td class='titulos2'>Descripcion</td>
       							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
     						</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlrN = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$r[0]'";
 				$resN = mysqli_query($linkbd, $sqlrN);
-				$rowN = mysqli_fetch_row($resN);
+				$rowN = $resN instanceof \mysqli_result ? mysqli_fetch_row($resN) : null;
 
 				echo "
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";

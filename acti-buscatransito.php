@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM conceptoscontables WHERE conceptoscontables.tipo='$vtipo' AND conceptoscontables.modulo='5' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM conceptoscontables WHERE conceptoscontables.tipo='$vtipo' AND conceptoscontables.modulo='5' $crit1 " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -216,10 +216,10 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sq = "select fechainicial from conceptoscontables_det where codigo='$row[0]' and modulo='$row[2]' and tipo='$row[3]'";
 				$rs = mysqli_query($linkbd, $sq);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {
 						$estilo = 'background-color:yellow';

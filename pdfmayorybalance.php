@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -120,17 +120,17 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 
 		$pdf->Cell(53,4,substr(''.$_POST['dncuentas'][$con],0,25),0,0,'L',1);//descrip
 
-		$pdf->Cell(30,4,''.number_format($_POST['dsaldoantdeb'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(30,4,''.number_format((float) ($_POST['dsaldoantdeb'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-		$pdf->Cell(30,4,''.number_format($_POST['dsaldoantcred'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(30,4,''.number_format((float) ($_POST['dsaldoantcred'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-		$pdf->Cell(30,4,''.number_format($_POST['ddebitos'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(30,4,''.number_format((float) ($_POST['ddebitos'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-		$pdf->Cell(30,4,''.number_format($_POST['dcreditos'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(30,4,''.number_format((float) ($_POST['dcreditos'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-    	$pdf->Cell(30,4,''.number_format($_POST['dsaldodeb'][$con],2),0,0,'R',1);//descrip
+    	$pdf->Cell(30,4,''.number_format((float) ($_POST['dsaldodeb'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-    	$pdf->Cell(35,4,''.number_format($_POST['dsaldocred'][$con],2),0,0,'R',1);//descrip
+    	$pdf->Cell(35,4,''.number_format((float) ($_POST['dsaldocred'][$con] ?? 0),2),0,0,'R',1);//descrip
 
   		/* $pdf->Cell(31,4,''.number_format($_POST['dsaldo'][$con],2),0,0,'R',1); */
 		$pdf->ln(4);	
@@ -142,12 +142,12 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 
 	$pdf->Cell(50,5,'Total','T',0,'R');
 	$pdf->Cell(25,5,'','T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['tsaldoantdeb'],2,".",","),'T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['tsaldoantcred'],2,".",","),'T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['tdebito'],2,".",","),'T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['tcredito'],2,".",","),'T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['tsaldofinaldeb'],2,".",","),'T',0,'R');
-	$pdf->Cell(35,5,''.number_format($_POST['tsaldofinalcred'],2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float) ($_POST['tsaldoantdeb'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float) ($_POST['tsaldoantcred'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float) ($_POST['tdebito'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float) ($_POST['tcredito'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float) ($_POST['tsaldofinaldeb'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(35,5,''.number_format((float) ($_POST['tsaldofinalcred'] ?? 0),2,".",","),'T',0,'R');
 
 	$pdf->Output();
 ?> 

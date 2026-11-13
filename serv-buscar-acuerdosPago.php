@@ -214,7 +214,7 @@ titlepag();
 		$sqlr = "SELECT AC.codigo_acuerdo, AC.id_cliente, AC.cod_usuario, AC.documento, AC.nombre_suscriptor, AC.fecha_acuerdo, AC.codigo_factura, AC.valor_factura, AC.valor_abonado, AC.valor_acuerdo, AC.valor_cuota, AC.numero_cuotas, AC.cuotas_liquidadas, AC.estado_acuerdo FROM srv_acuerdo_cab AS AC WHERE AC.codigo_acuerdo != '' $crit1 $crit2 ORDER BY AC.codigo_acuerdo DESC";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT AC.codigo_acuerdo, AC.id_cliente, AC.cod_usuario, AC.documento, AC.nombre_suscriptor, AC.fecha_acuerdo, AC.codigo_factura, AC.valor_factura, AC.valor_abonado, AC.valor_acuerdo, AC.valor_cuota, AC.numero_cuotas, AC.cuotas_liquidadas, AC.estado_acuerdo FROM srv_acuerdo_cab AS AC WHERE AC.codigo_acuerdo != '' $crit1 $crit2 ORDER BY AC.codigo_acuerdo DESC $cond2";
@@ -293,7 +293,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 
 					switch ($row['estado_acuerdo']) {
@@ -340,11 +340,11 @@ titlepag();
 						<td> <?php echo $row['documento'] ?> </td>
 						<td> <?php echo $row['nombre_suscriptor'] ?> </td>
 						<td> <?php echo $row['codigo_factura'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_factura'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_abonado'], 2) ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_acuerdo'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_factura'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_abonado'] ?? 0), 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_acuerdo'] ?? 0), 2) ?> </td>
 						<td> <?php echo $row['numero_cuotas'] ?> </td>
-						<td> <?php echo "$" . number_format($row['valor_cuota'], 2) ?> </td>
+						<td> <?php echo "$" . number_format((float) ($row['valor_cuota'] ?? 0), 2) ?> </td>
 						<td> <?php echo $row['cuotas_liquidadas'] ?> </td>
 						<td> <?php echo date('d-m-Y', strtotime($row['fecha_acuerdo'])) ?> </td>
 						<td style='text-align:center;'>

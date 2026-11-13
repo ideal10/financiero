@@ -53,7 +53,7 @@ date_default_timezone_set("America/Bogota");
 			$linkbd->set_charset("utf8");
 			$sql = "SELECT planproyectos_det.cod_meta FROM planproyectos_det WHERE planproyectos_det.codigo='$proyecto' AND planproyectos_det.valor='$meta' ";
 			$res = mysqli_query($linkbd, $sql);
-			$fila = mysqli_fetch_row($res);
+			$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			return $fila[0];
 		}
 		?>
@@ -61,14 +61,14 @@ date_default_timezone_set("America/Bogota");
 		$_POST['codigot'] = $_GET['solicitud'];
 		$sqlr = "SELECT codproyecto FROM contrasoladquisicionesgastos WHERE codsolicitud='$_GET[solicitud]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$rowc = mysqli_fetch_row($res);
+		$rowc = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$codigo = $rowc[0];
 		$_POST['codigoproy'] = $codigo;
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$_POST['vigencia'] = $vigusu;
 		$sqlr = "SELECT codproyecto FROM contrasolicitudproyecto WHERE codsolicitud='$_GET[solicitud]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$rowc = mysqli_fetch_row($res);
+		$rowc = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$codigo = $rowc[0];
 		$_POST['codigoproy'] = $codigo;
 		$_POST['codigo'] = $codigo;
@@ -83,13 +83,13 @@ date_default_timezone_set("America/Bogota");
 
 		$sql = "SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$_POST[codigoproy]' ";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['contador'] = $row[0];
 
 
 		$sql = "SELECT contrasolicitudproyecto.metascert FROM contrasolicitudproyecto WHERE contrasolicitudproyecto.codsolicitud='$_GET[solicitud]'  ";
 		$res = mysqli_query($linkbd, $sql);
-		$fila = mysqli_fetch_row($res);
+		$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$arreglo = explode("-", $fila[0]);
 		$cantidad = count($arreglo);
 
@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 			$sql = "SELECT valor,nombre_valor,cod_meta FROM planproyectos_det WHERE codigo='$_POST[codigoproy]' AND cod_meta='$nummeta'  ORDER BY LENGTH(valor),cod_meta ASC ";
 			$res = mysqli_query($linkbd, $sql);
 			$cont = 0;
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$j = $row[2];
 				$_POST["matmetas$j"][] = $row[0];
 				$_POST["matmetasnom$j"][] = $row[1];
@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 			$conta = 0;
 			$sqln = "SELECT nombre, orden FROM plannivelespd WHERE estado='S' AND nombre NOT LIKE '%INDICADORES%' ORDER BY orden";
 			$resn = mysqli_query($linkbd, $sqln);
-			$num = mysqli_num_rows($resn);
+			$num = $resn instanceof \mysqli_result ? mysqli_num_rows($resn) : null;
 			echo "
                                 <div class='subpantalla' style='height:70%; width:99.5%; margin-top:0px; overflow-x:hidden'>
                                         <table class='inicio' width='99%'>
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 			$resn = mysqli_query($linkbd, $sqln);
 			$n = 0;
 			$j = 0;
-			while ($wres = mysqli_fetch_array($resn)) {
+			while ($wres = $resn instanceof \mysqli_result ? mysqli_fetch_array($resn) : null) {
 				if (strcmp($wres[0], 'INDICADORES') != 0) {
 					$conta++;
 					echo "<td class='titulos2' style='width: 18% !important'>" . strtoupper($wres[0]) . "</td>";

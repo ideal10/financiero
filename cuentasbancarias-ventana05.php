@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['tipo'] == "C") {
 				$sqlr = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo FROM terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$sqlr = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo, TB1.cedulanit FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1 ORDER BY TB3.cuenta, TB1.cedulanit LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			} else {
@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 				for ($i = 0; $i < count($fuentes); $i++) {
 					$sql = "SELECT * FROM teso_banco_fuente WHERE fuente = '$fuentes[$i]'";
 					$res = mysqli_query($linkbd, $sql);
-					$cont += mysqli_num_rows($res);
+					$cont += $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 				}
 				if ($cont > 0) {
 					for ($i = 0; $i < count($fuentes); $i++) {
@@ -105,13 +105,13 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3, teso_banco_fuente TB4 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB4.banco = TB2.cuenta $crit1";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$sqlr = "SELECT TB1.razonsocial, TB3.nombre, TB2.cuenta, TB2.ncuentaban, TB2.tipo, TB1.cedulanit FROM terceros TB1, tesobancosctas TB2, cuentasnicsp TB3, teso_banco_fuente TB4 WHERE TB2.cuenta = TB4.banco AND TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB4.fuente IN ($fuentesComas) $crit1 ORDER BY TB3.cuenta, TB1.cedulanit LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 				} else {
 					$sqlr = "SELECT TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo FROM terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$sqlr = "select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1 ORDER BY TB3.cuenta,TB1.cedulanit LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 				}
@@ -178,12 +178,12 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				if ($_POST['tipo'] == "C") {
 					$sqlrft = "SELECT COUNT(*) FROM tesochequeras WHERE banco='$row[5]' AND cuentabancaria='$row[3]' AND estado='S'";
 					$resft = mysqli_query($linkbd, $sqlrft);
-					$rowft = mysqli_fetch_row($resft);
+					$rowft = $resft instanceof \mysqli_result ? mysqli_fetch_row($resft) : null;
 					if ($rowft[0] <= 0) {
 						$varcol = $iter;
 					} else {
