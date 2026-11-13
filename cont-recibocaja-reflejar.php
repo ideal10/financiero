@@ -2476,17 +2476,17 @@ date_default_timezone_set("America/Bogota");
 
 				//************** AUDITORIA ************** 
 				$infoDetalle = [];
-				foreach ($_POST['dcoding'] as $i => $codigoDetalle) {
-					$nombreDetalle = $_POST['dncoding'][$i];
-					$valoresDetalle = number_format($_POST['dvalores'][$i], 2, ',', '.');
+				foreach (($_POST['dcoding'] ?? []) as $i => $codigoDetalle) {
+					$nombreDetalle = $_POST['dncoding'][$i] ?? '';
+					$valoresDetalle = number_format((float) ($_POST['dvalores'][$i] ?? 0), 2, ',', '.');
 
 					$infoDetalle[] = "$codigoDetalle
 						|$nombreDetalle
 						|$valoresDetalle";
 				}
 
-				$numeroRecibo = $_POST['idcomp'];
-				$vigenciaRecibo = $_POST['vigencia'];
+				$numeroRecibo = $_POST['idcomp'] ?? '';
+				$vigenciaRecibo = $_POST['vigencia'] ?? '';
 
 				$tiposRecaudo = [
 					'1' => 'Predial',
@@ -2494,35 +2494,35 @@ date_default_timezone_set("America/Bogota");
 					'3' => 'Otros Recaudos',
 				];
 
-				$tipoRecaudo = $tiposRecaudo[$_POST['tiporec']] ?? null;
-				
+				$tipoRecaudo = $tiposRecaudo[$_POST['tiporec'] ?? ''] ?? null;
+
 				$tiposPredial = [
 					'' => 'Sin Especificar',
 					'1' => 'Por Acuerdo',
 					'2' => 'Por Liquidacion',
 				];
-				
-				$tipoPredial = $tiposPredial [$_POST['tipo']] ?? '-';
+
+				$tipoPredial = $tiposPredial[$_POST['tipo'] ?? ''] ?? '-';
 					
 				$nombreTipo = ($_POST['tipo'] ?? null) === '1'
 					? 'No. Acuerdo:'
 					: 'No Liquidación:';
 
-				$numeroLiquidacion = $_POST['idrecaudo'];
+				$numeroLiquidacion = $_POST['idrecaudo'] ?? '';
 
 				$formaRecaudo = ($_POST['modorec'] ?? null) === 'banco'
 					? 'banco'
 					: 'caja';
-				
+
 				$numeroCuenta = $_POST['cb'] ?? '-';
 				$nombreBanco = $_POST['nbanco'] ?? '-';
 
-				$conceptoRecaudo = $_POST['concepto'];
+				$conceptoRecaudo = $_POST['concepto'] ?? '';
 
-				$documentoTercero = $_POST['tercero'];
-				$nombreTercero = $_POST['ntercero'];
+				$documentoTercero = $_POST['tercero'] ?? '';
+				$nombreTercero = $_POST['ntercero'] ?? '';
 
-				$valorRecaudo = $_POST['valorecaudo'];
+				$valorRecaudo = $_POST['valorecaudo'] ?? '';
 				
 				$cabecera = [
 					"Recibo|$numeroRecibo",
