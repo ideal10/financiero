@@ -949,7 +949,7 @@ var app = new Vue({
             if (!number) return ""; // Si no hay entrada, retorna vacío
 
             // Elimina caracteres no válidos (excepto números y el punto decimal)
-            number = number.replace(/[^0-9.]/g, "");
+            number = String(number).replace(/[^0-9.]/g, "");
 
             // Divide la parte entera y decimal
             const [integerPart, decimalPart] = number.split(".");
