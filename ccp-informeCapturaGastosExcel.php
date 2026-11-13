@@ -19,7 +19,7 @@
 	$servicio = $_POST["servicio"];
 
 	$objPHPExcel = new Spreadsheet();
-	$total = number_format($_POST["total"], 2);
+	$total = number_format((float) ($_POST["total"] ?? 0), 2);
 
 	$objPHPExcel->getProperties()
 		->setCreator("IDEAL10")
@@ -96,7 +96,7 @@
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$i", $d["rubro"], DataType :: TYPE_STRING)
             ->setCellValueExplicit ("B$i", $d["nombre"], DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("C$i", "$".number_format($d["gastos"], 2), DataType :: TYPE_STRING);
+            ->setCellValueExplicit ("C$i", "$".number_format((float) ($d["gastos"] ?? 0), 2), DataType :: TYPE_STRING);
 
             $objPHPExcel->getActiveSheet()->getStyle("A$i:C$i")->applyFromArray($borders);
             // Aplicar negrilla a la celda A$i
@@ -111,7 +111,7 @@
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$i", $d["rubro"], DataType :: TYPE_STRING)
             ->setCellValueExplicit ("B$i", $d["nombre"], DataType :: TYPE_STRING)
-            ->setCellValueExplicit ("C$i", "$".number_format($d["gastos"], 2), DataType :: TYPE_STRING);
+            ->setCellValueExplicit ("C$i", "$".number_format((float) ($d["gastos"] ?? 0), 2), DataType :: TYPE_STRING);
         }
 
         $i++;

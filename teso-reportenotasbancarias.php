@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:5%;'>$row[1]</td>
 								<td style='width:8%;text-align:center;'>$row[2]</td>
 								<td style='width:20.2%;'>$row[5]</td>
-								<td style='width:8.3%;text-align:right;'>" . number_format($rn[0], 0) . "</td>
+								<td style='width:8.3%;text-align:right;'>" . number_format((float) ($rn[0] ?? 0), 0) . "</td>
 								<td style='width:10%;text-align:center;'>" . $rn1["ncuentaban"] . "</td>
 								<td style='width:30.5%;'>" . $rn1["nombre"] . "</td>
 								<td style='width:5%;text-align:center;' title='$rowtn[0]'>$row[14]</td>

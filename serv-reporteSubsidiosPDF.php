@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -77,7 +77,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -150,11 +150,11 @@
                 $this->Cell($w[1], 6, $row[1], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row[2], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, $row[3], '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row[4]), '', 0, 'R', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row[5]), '', 0, 'R', $fill);
-                $this->Cell($w[6], 6, '$'.number_format($row[6]), '', 0, 'R', $fill);
-                $this->Cell($w[7], 6, '$'.number_format($row[7]), '', 0, 'R', $fill);
-                $this->Cell($w[8], 6, '$'.number_format($row[8]), '', 0, 'R', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float) ($row[4] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float) ($row[5] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[6], 6, '$'.number_format((float) ($row[6] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[7], 6, '$'.number_format((float) ($row[7] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[8], 6, '$'.number_format((float) ($row[8] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
 				
 				if ($row[1] == "TOTALES") {
@@ -168,7 +168,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[8], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count($w)-1], 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'R');
         }
     }
     

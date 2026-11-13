@@ -663,9 +663,9 @@ date_default_timezone_set("America/Bogota");
                 <td class="saludo1">Intereses</td>
                 <td class="saludo2"><input type="text" id="intereses" name="intereses" value="<?php echo $_POST['intereses'] ?>" onBlur="sumarindustria()"></td>
                 <td class="saludo1">Saldo a Pagar</td>
-                <td class="saludo2"><input id="saldopagar" name="saldopagar" type="text" onBlur="sumarindustria()" value="<?php echo number_format($_POST['saldopagar'], 2, '.', '') ?>" readonly></td>
+                <td class="saludo2"><input id="saldopagar" name="saldopagar" type="text" onBlur="sumarindustria()" value="<?php echo number_format((float) ($_POST['saldopagar'] ?? 0), 2, '.', '') ?>" readonly></td>
                 <td class="saludo1">Saldo a Favor</td>
-                <td class="saludo2"><input id="saldofavor" name="saldofavor" type="text" onBlur="sumarindustria()" value="<?php echo number_format($_POST['saldofavor'], 2, '.', '') ?>" readonly></td>
+                <td class="saludo2"><input id="saldofavor" name="saldofavor" type="text" onBlur="sumarindustria()" value="<?php echo number_format((float) ($_POST['saldofavor'] ?? 0), 2, '.', '') ?>" readonly></td>
             </tr>
             <script>
                 sumarindustria();
@@ -721,7 +721,7 @@ date_default_timezone_set("America/Bogota");
                             <td class='saludo2'><input type='checkbox' name='liquidaciones' value='1'></td>
                         </tr>";
                 $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
             }
             $resultado = convertir($_POST['saldopagar']);
             $_POST['letras'] = $resultado . " PESOS M/CTE";

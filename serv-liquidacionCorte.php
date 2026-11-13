@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 						<?php
 						$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '1' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['tipoMovimiento'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 							} else {
@@ -350,7 +350,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 			// Parámetros constantes para toda la liquidación
 			$sqlParametros = "SELECT rango_consumo, aplica_interes, porcentaje FROM srvparametros WHERE id = 1";
 			$resParametros = mysqli_query($linkbd, $sqlParametros);
-			$rowParametros = mysqli_fetch_row($resParametros);
+			$rowParametros = $resParametros instanceof \mysqli_result ? mysqli_fetch_row($resParametros) : null;
 
 			$rangoConsumo = $rowParametros[0];
 			$aplicaInteres = $rowParametros[1];
@@ -358,7 +358,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 
 			if ($validacionCorteActivo == false) {
 				$sql = "SELECT MAX(version) FROM srvcargo_fijo WHERE estado = 'S'";
-				$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+				$row = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$versionTarifas = $row[0];
 
@@ -367,33 +367,33 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 
 				$sqlMAXCorte = "SELECT MAX(numero_facturacion) FROM srvcortes_detalle";
 				$respMAXCorte = mysqli_query($linkbd, $sqlMAXCorte);
-				$rowMAXCorte = mysqli_fetch_row($respMAXCorte);
+				$rowMAXCorte = $respMAXCorte instanceof \mysqli_result ? mysqli_fetch_row($respMAXCorte) : null;
 
 				$facturaInicial = $rowMAXCorte[0] + 1;
 
 				$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso, cod_usuario, id_ruta, hogar_comunitario FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 				$respCliente = mysqli_query($linkbd, $sqlCliente);
 
-				$totalClientes = mysqli_num_rows($respCliente); //total Clientes
+				$totalClientes = $respCliente instanceof \mysqli_result ? mysqli_num_rows($respCliente) : null; //total Clientes
 				$c = 0;
 				$ind = 0;
 
-				while ($rowCliente = mysqli_fetch_row($respCliente)) {
+				while ($rowCliente = $respCliente instanceof \mysqli_result ? mysqli_fetch_row($respCliente) : null) {
 					//Validaciones	
 					$query = "SELECT id_servicio, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato
 									  FROM srvasignacion_servicio
 									  WHERE id_clientes = '$rowCliente[0]'";
 					$resp = mysqli_query($linkbd, $query);
-					$validaServicio = mysqli_num_rows($resp);
+					$validaServicio = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 					// Cargar asignaciones en memoria una sola vez por cliente (evita N+1)
 					$asignacionesPorServicio = [];
-					while ($rowAsigTmp = mysqli_fetch_row($resp)) {
+					while ($rowAsigTmp = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$asignacionesPorServicio[(int)$rowAsigTmp[0]] = $rowAsigTmp;
 					}
 
 					$sqlValidacion02 = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corte-1";
-					$rowValidacion02 = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValidacion02));
+					$rowValidacion02 = ($legacyQueryResult = mysqli_query($linkbd, $sqlValidacion02)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$c++;	//contador;
 
@@ -415,7 +415,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 														WHERE corte = $corte
 														  AND id_cliente = '$rowCliente[0]'";
 						$resLecturasCliente = mysqli_query($linkbd, $sqlLecturasCliente);
-						while ($rowLecturaTmp = mysqli_fetch_row($resLecturasCliente)) {
+						while ($rowLecturaTmp = $resLecturasCliente instanceof \mysqli_result ? mysqli_fetch_row($resLecturasCliente) : null) {
 							$lecturasPorServicio[(int)$rowLecturaTmp[0]] = $rowLecturaTmp[1];
 						}
 
@@ -426,13 +426,13 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 												  WHERE id_cliente = $rowCliente[0]
 														AND corte = $corte
 														AND estado = 'S'";
-						$rowNovedades = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedades));
+						$rowNovedades = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedades)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 						if (!empty($rowNovedades) && !empty($rowNovedades['codigo_observacion'])) {
 							$sqlNovedadesCab = "SELECT afecta_facturacion
 													   FROM srv_tipo_observacion
 													   WHERE codigo_observacion = '$rowNovedades[codigo_observacion]'
 														 AND estado = 'S'";
-							$rowNovedadesCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedadesCab));
+							$rowNovedadesCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlNovedadesCab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 							if (!empty($rowNovedadesCab) && $rowNovedadesCab['afecta_facturacion'] == 'S') {
 								$sqlNovedadesDet = "SELECT id_servicio, cargo_fijo, consumo
@@ -440,7 +440,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 														   WHERE codigo_observacion = '$rowNovedades[codigo_observacion]'
 															 AND estado = 'S'";
 								$resNovedadesDet = mysqli_query($linkbd, $sqlNovedadesDet);
-								while ($rowNovedadesDet = mysqli_fetch_assoc($resNovedadesDet)) {
+								while ($rowNovedadesDet = $resNovedadesDet instanceof \mysqli_result ? mysqli_fetch_assoc($resNovedadesDet) : null) {
 									$novedadDetPorServicio[(int)$rowNovedadesDet['id_servicio']] = $rowNovedadesDet;
 								}
 							}
@@ -456,7 +456,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 														  AND id_corte = $corteAnterior
 														  AND estado_pago = 'V'
 														LIMIT 1";
-						$rowFacturaAntCliente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFacturaAntCliente));
+						$rowFacturaAntCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAntCliente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						if (!empty($rowFacturaAntCliente) && !empty($rowFacturaAntCliente[0])) {
 							$facturaAnt = $rowFacturaAntCliente[0];
 							$sqlSaldosInteresPrevPorServicio = "SELECT
@@ -468,7 +468,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 																	  AND tipo_movimiento = '101'
 																	GROUP BY id_servicio";
 							$resSaldosInteresPrevPorServicio = mysqli_query($linkbd, $sqlSaldosInteresPrevPorServicio);
-							while ($rowPrev = mysqli_fetch_assoc($resSaldosInteresPrevPorServicio)) {
+							while ($rowPrev = $resSaldosInteresPrevPorServicio instanceof \mysqli_result ? mysqli_fetch_assoc($resSaldosInteresPrevPorServicio) : null) {
 								$saldoInteresPrevPorServicio[(int)$rowPrev['id_servicio']] = [
 									'saldo' => (float)$rowPrev['saldo_anterior'],
 									'interes' => (float)$rowPrev['interes_anterior']
@@ -484,19 +484,19 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 														WHERE id_cliente = '$rowCliente[0]'
 														  AND estado_acuerdo = 'Activo'
 														LIMIT 1";
-						$rowAcuerdoPagoCliente = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPagoCliente));
+						$rowAcuerdoPagoCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoPagoCliente)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						if (!empty($rowAcuerdoPagoCliente) && !empty($rowAcuerdoPagoCliente[0])) {
 							$acuerdoPagoCodigo = $rowAcuerdoPagoCliente[0];
 							$sqlDetalleCuotaAcuerdo = "SELECT id_servicio, valor_cuota_servicio
 																FROM srv_acuerdo_det
 																WHERE codigo_acuerdo = $acuerdoPagoCodigo";
 							$resDetalleCuotaAcuerdo = mysqli_query($linkbd, $sqlDetalleCuotaAcuerdo);
-							while ($rowDetAcuerdo = mysqli_fetch_row($resDetalleCuotaAcuerdo)) {
+							while ($rowDetAcuerdo = $resDetalleCuotaAcuerdo instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCuotaAcuerdo) : null) {
 								$cuotaAcuerdoPorServicio[(int)$rowDetAcuerdo[0]] = (float)$rowDetAcuerdo[1];
 							}
 						}
 
-						while ($rowServicios = mysqli_fetch_row($resServicios)) {
+						while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 							$rowAsignacionServicio = $asignacionesPorServicio[(int)$rowServicios[0]] ?? ['', '', '', '', 'N', ''];
 
 							$novedadCF = $novedadDetPorServicio[(int)$rowServicios[0]]['cargo_fijo'] ?? 'S';
@@ -510,7 +510,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 
 							$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = '$rowCliente[1]' ";
 							$resTercero = mysqli_query($linkbd, $sqlTercero);
-							$rowTercero = mysqli_fetch_row($resTercero);
+							$rowTercero = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null;
 
 							if ($rowTercero != '') {
 								if ($rowTercero[4] == '') {
@@ -537,7 +537,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 
 									$query = "SELECT id, saldo FROM srvsaldos_iniciales WHERE id_cliente = $rowCliente[0] AND id_servicio = '$rowAsignacionServicio[0]' AND estado = 'S'";
 									$res = mysqli_query($linkbd, $query);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 										$saldoInicial += $row[1];
 
@@ -558,7 +558,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 											if (!isset($cacheCargoFijo[$keyCargoFijo])) {
 												$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 												$resCargoFijo = mysqli_query($linkbd, $sqlCargoFijo);
-												$cacheCargoFijo[$keyCargoFijo] = mysqli_fetch_row($resCargoFijo);
+												$cacheCargoFijo[$keyCargoFijo] = $resCargoFijo instanceof \mysqli_result ? mysqli_fetch_row($resCargoFijo) : null;
 											}
 											$rowCargoFijo = $cacheCargoFijo[$keyCargoFijo];
 											if (!is_array($rowCargoFijo) || count($rowCargoFijo) < 3) {
@@ -628,7 +628,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 														$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S' ORDER BY rango_final ASC";
 														$resTarifas = mysqli_query($linkbd, $sqlTarifas);
 														$cacheTarifas[$keyTarifas] = [];
-														while ($rowTarifasTmp = mysqli_fetch_row($resTarifas)) {
+														while ($rowTarifasTmp = $resTarifas instanceof \mysqli_result ? mysqli_fetch_row($resTarifas) : null) {
 															$cacheTarifas[$keyTarifas][] = $rowTarifasTmp;
 														}
 													}
@@ -757,7 +757,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 												if (!isset($cacheCostoEstandar[$keyCostoEstandar])) {
 													$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 													$resCostoEstandar = mysqli_query($linkbd, $sqlCostoEstandar);
-													$cacheCostoEstandar[$keyCostoEstandar] = mysqli_fetch_row($resCostoEstandar);
+													$cacheCostoEstandar[$keyCostoEstandar] = $resCostoEstandar instanceof \mysqli_result ? mysqli_fetch_row($resCostoEstandar) : null;
 												}
 												$rowCostoEstandar = $cacheCostoEstandar[$keyCostoEstandar];
 												if (!is_array($rowCostoEstandar) || count($rowCostoEstandar) < 3) {
@@ -833,7 +833,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 										if (!isset($cacheDesincentivo[$keyDesincentivo])) {
 											$sqlDesincentivo = "SELECT id, cargo_fijo, consumo_b, consumo_c, consumo_s, porcentaje_desincentivo FROM srv_desincentivos WHERE servicio_id = $rowAsignacionServicio[0] AND estrato_id = $rowAsignacionServicio[5]";
 											$resDesincentivo = mysqli_query($linkbd, $sqlDesincentivo);
-											$cacheDesincentivo[$keyDesincentivo] = mysqli_fetch_assoc($resDesincentivo);
+											$cacheDesincentivo[$keyDesincentivo] = $resDesincentivo instanceof \mysqli_result ? mysqli_fetch_assoc($resDesincentivo) : null;
 										}
 										$rowDesincentivo = $cacheDesincentivo[$keyDesincentivo];
 										if (!is_array($rowDesincentivo) || !isset($rowDesincentivo["id"])) {
@@ -1110,7 +1110,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 
 					$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
 					$resAcuerdoPago = mysqli_query($linkbd, $sqlAcuerdoPago);
-					$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+					$rowAcuerdoPago = $resAcuerdoPago instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdoPago) : null;
 
 					if ($rowAcuerdoPago[0] != '') {
 						$codigoAcuerdo = $rowAcuerdoPago[0];

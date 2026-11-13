@@ -370,7 +370,7 @@ $linkbd = conectar_bd();
 					$_POST['ntercero'] = buscatercero($_POST['tercero']);
 					$_POST['valororden'] = $row[7];
 					$_POST['retenciones'] = 0;
-					$_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+					$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
 					$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
 					$_POST['bop'] = "";
 				} else {
@@ -514,15 +514,15 @@ $linkbd = conectar_bd();
 					<tr>
 						<td class="saludo1">Valor Orden:</td>
 						<td>
-							<input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valororden'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+							<input name="valororden" type="text" id="valororden" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valororden'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 						</td>
 						<td class="saludo1">Retenciones:</td>
 						<td>
-							<input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['retenciones'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+							<input name="retenciones" type="text" id="retenciones" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['retenciones'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 						</td>
 						<td class="saludo1">Valor a Pagar:</td>
 						<td>
-							<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valorpagar'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+							<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valorpagar'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 							<input type="hidden" value="1" name="oculto">
 						</td>
 					</tr>
@@ -601,11 +601,11 @@ $linkbd = conectar_bd();
 					<input name='derecursos[]' value='" . $row2[6] . "' type='hidden' readonly>" . $row2[6] . "
 				</td>
 		 		<td align='right'>
-					<input name='devalores[]' value='" . $row2[8] . "' type='hidden'>" . number_format($row2[8], 2, ',', '.') . "
+					<input name='devalores[]' value='" . $row2[8] . "' type='hidden'>" . number_format((float) ($row2[8] ?? 0), 2, ',', '.') . "
 				</td>
 			</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $row2[8];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
@@ -616,7 +616,7 @@ $linkbd = conectar_bd();
 			<td colspan='4'></td>
 			<td>Total</td>
 			<td align='right'>
-				<input name='totalcf' type='hidden' value='$_POST[totalcf]'>" . number_format($_POST['totalc'], 2, ',', '.') . "
+				<input name='totalcf' type='hidden' value='$_POST[totalcf]'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 				<input name='totalc' type='hidden' value='$_POST[totalc]'>
 			</td>
 		</tr>

@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
             //sacar el consecutivo 
             $sqlr = "SELECT * FROM conceptoscontables WHERE conceptoscontables.modulo='10' AND conceptoscontables.tipo='AP' $crit1 ORDER BY conceptoscontables.codigo";
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
             $_POST['numtop'] = $ntr;
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -269,10 +269,10 @@ date_default_timezone_set("America/Bogota");
             $iter2 = 'saludo2';
             $filas = 1;
 
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                 $sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$row[0]' AND modulo='$row[2]' AND tipo='$row[3]'";
                 $rs = mysqli_query($linkbd, $sq);
-                $rw = mysqli_fetch_row($rs);
+                $rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 
                 if ($gidcta != "") {
                     if ($gidcta == $row[0]) {

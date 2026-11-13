@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT * FROM teso_clasificacion ORDER BY id DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($detalles, $row);
         }
 
@@ -37,7 +37,7 @@
 
         $sqlr = "SELECT * FROM teso_clasificacion WHERE id LIKE '%$consecutivo%' GROUP BY id DESC ";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($detalles, $row);
         }
 

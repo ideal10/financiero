@@ -30,8 +30,8 @@
                 $request['nombre'] = buscaNombreTerceroConId($arrCliente['id_tercero']);
                 $request['documento'] = buscaDocumentoTerceroConId($arrCliente['id_tercero']);
                 $request['catastro'] = $arrCliente['cod_catastral'];
-                $servicios = mysqli_fetch_all(mysqli_query($this->linkbd,
-                "SELECT f.num_factura,f.id_servicio,s.nombre FROM srvfacturas f INNER JOIN srvservicios s ON f.id_servicio = s.id WHERE f.num_factura = $intFactura;"),MYSQLI_ASSOC);
+                $servicios = ($legacyQueryResult = mysqli_query($this->linkbd,
+                "SELECT f.num_factura,f.id_servicio,s.nombre FROM srvfacturas f INNER JOIN srvservicios s ON f.id_servicio = s.id WHERE f.num_factura = $intFactura;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $totalServicios = count($servicios);
                 for ($i=0; $i < $totalServicios; $i++) {
                     $idServicio = $servicios[$i]['id_servicio'];
@@ -53,7 +53,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -95,7 +95,7 @@
 
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format(DATA['valor_pagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float) (DATA['valor_pagar'] ?? 0),2),0,0,'R');
 		}
         public function ColoredTable($data) {
             // Colors, line width and bold font
@@ -126,7 +126,7 @@
             foreach($data as $row) {
 
                 $this->Cell($w[0], 7, $row['nombre'], 0, 0, 'C', $fill);
-                $this->Cell($w[1], 7, '$'.number_format($row['total'],2), 0, 0, 'C', $fill);
+                $this->Cell($w[1], 7, '$'.number_format((float) ($row['total'] ?? 0),2), 0, 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
                 $total+=$row['total'];
@@ -139,14 +139,14 @@
             $this->SetLineWidth(0.3);
             $this->SetFont('helvetica','B',7.5);
             $this->Cell(207.5, 6, 'TOTAL:', '', 0, 'R',1);
-            $this->Cell(70, 6, '$'.number_format($total), '', 0, 'C',1);
+            $this->Cell(70, 6, '$'.number_format((float) ($total ?? 0)), '', 0, 'C',1);
         }
 		public function Footer(){
 			$linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -247,7 +247,7 @@
         $pdf->cell(0.01);
         $pdf->cell(23,4,'Valor factura:','L',0,'L',1);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(90,4,'$'.number_format($request['valor_deuda'],2),0,0,'L',1);
+        $pdf->cell(90,4,'$'.number_format((float) ($request['valor_deuda'] ?? 0),2),0,0,'L',1);
         $pdf->SetFont('helvetica','B',7);
         $pdf->cell(23,4,'',0,0,'L',1);
         $pdf->SetFont('helvetica','',7);
@@ -257,13 +257,13 @@
         $pdf->cell(0.2);
         $pdf->cell(23,4,'Descuento:','L',0,'L',1);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(254,4,'$'.number_format($request['descuento'],2),'R',1,'L',1);
+        $pdf->cell(254,4,'$'.number_format((float) ($request['descuento'] ?? 0),2),'R',1,'L',1);
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','B',7);
         $pdf->cell(0.2);
         $pdf->cell(23,4,'Valor a pagar: ','LB',0,'L',1);
         $pdf->SetFont('helvetica','',7);
-        $pdf->cell(254,4,'$'.number_format($request['valor_pagar'],2),'BR',0,'L',1);
+        $pdf->cell(254,4,'$'.number_format((float) ($request['valor_pagar'] ?? 0),2),'BR',0,'L',1);
         $pdf->ln(6);
         $pdf->ColoredTable(DATA['servicios']);
         $pdf->Output('comprobante_prescripcion');

@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 								";
 						$sqlr = "SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 								";
 						$sqlr = "SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {

@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
                                 <td style='width:20%; background-color:#F4D03F;' onDblClick='despliegamodal2(\"visible\",\"3\",$x)'> " . $_POST['codPoliticap'][$x] . " - " . $_POST['nomPoliticap'][$x] . " </td>
                                 <td style='width:32%;'>" . $_POST['medioPago'][$x] . "</td>
 
-                                <td style='width:20%;text-align:right;'>" . number_format($_POST['dgastos'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                                <td style='width:20%;text-align:right;'>" . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                             </tr>";
 
                     $gas = $_POST['dgastos'][$x];
@@ -512,8 +512,8 @@ date_default_timezone_set("America/Bogota");
                     $gas = $gas;
                     $cuentagas = $cuentagas + $gas;
                     $_POST['cuentagas2'] = $cuentagas;
-                    $total = number_format($total, 2, $_SESSION["spdecimal"], "");
-                    $_POST['cuentagas'] = number_format($cuentagas, 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+                    $total = number_format((float) ($total ?? 0), 2, $_SESSION["spdecimal"], "");
+                    $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                     $resultado = convertir($_POST['cuentagas2']);
                     $_POST['letras'] = $resultado . " Pesos";
                 }

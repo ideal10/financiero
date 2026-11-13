@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
                     $result = mysqli_query($linkbd, $sqlReporte);
                     echo $sqlReporte . "<br>";
 
-                    $cantColum = mysqli_num_fields($result);
+                    $cantColum = $result instanceof \mysqli_result ? mysqli_num_fields($result) : null;
                 ?>
                     <input type="hidden" name="cantColum1" id="cantColum1" value="<?php echo $cantColum ?> ">
                     <input type="hidden" name="nombreReporte" id="nombreReporte" value="<?php echo $nombreReporte ?> ">
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 
                     $i = 0;
                     echo "	<tr class='titulos'>";
-                    $metadatos = mysqli_fetch_fields($result);
+                    $metadatos = $result instanceof \mysqli_result ? mysqli_fetch_fields($result) : null;
                     foreach ($metadatos as $val) {
                         echo "
                                         <td>" . $val->name . "</td>

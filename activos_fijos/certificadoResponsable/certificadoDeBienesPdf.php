@@ -82,7 +82,7 @@
                         $pdf->MultiCell(20,$height,"$det[6]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[7]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(20,$height,"$det[8]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(24,$height,"$".number_format($det[9], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(24,$height,"$".number_format((float) ($det[9] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
                         $pdf->ln();
                         $getY = $pdf->getY();

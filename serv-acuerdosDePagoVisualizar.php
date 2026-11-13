@@ -214,7 +214,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = "SELECT MIN(id), MAX(id) FROM srvacuerdos_pago";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -223,7 +223,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado, tipo_movimiento, valor_abono, valor_acuerdo FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$_POST['cliente'] = $row[0];
 			$_POST['nCliente'] = encuentraNombreTerceroConIdCliente($row[0]);
@@ -246,7 +246,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['cedulanit'] = encuentraDocumentoTerceroConIdCliente($row[0]);
 			$_POST['abono'] = $row[9];
 			$_POST['valorAcuerdo'] = $row[10];
-			$totalg = number_format($_POST['valorAcuerdo'], 2, '.', '');
+			$totalg = number_format((float) ($_POST['valorAcuerdo'] ?? 0), 2, '.', '');
 			$_POST['letras'] = convertirdecimal($totalg, '.');
 
 			switch ($row[7]) {
@@ -388,7 +388,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$consecutivoAcuerdo = $_POST['codban'];
 
 			$sqlDataAcuerdo = "SELECT numero_factura, fecha, cuotas_pagadas, estado FROM srvacuerdos_pago WHERE id = $consecutivoAcuerdo";
-			$rowDataAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataAcuerdo));
+			$rowDataAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlDataAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$numeroFactura = $rowDataAcuerdo['numero_factura'];
 			$fechaAcuerdo = $rowDataAcuerdo['numero_factura'];
@@ -399,7 +399,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($estadoAcuerdo == 'S') {
 				/* Valida la fecha de bloqueo */
 				$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
-				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+				$rowFechaBloqueo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFechaBloqueo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaAcuerdo >= $fechaBloqueo) {

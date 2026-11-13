@@ -183,10 +183,10 @@ if (!checkPermisoLegacy("r", "meci-buscaprocesos.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE calprocesos SET estado='S' WHERE  id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE calprocesos SET estado='N' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -225,7 +225,7 @@ if (!checkPermisoLegacy("r", "meci-buscaprocesos.php")) {
 				$crit1 = "and concat_ws(' ', id, nombre) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT * FROM calprocesos WHERE estado<>'' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -300,10 +300,10 @@ if (!checkPermisoLegacy("r", "meci-buscaprocesos.php")) {
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlnom = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' AND valor_final = '$row[2]'";
 				$resnom = mysqli_query($linkbd, $sqlnom);
-				$rownom = mysqli_fetch_row($resnom);
+				$rownom = $resnom instanceof \mysqli_result ? mysqli_fetch_row($resnom) : null;
 				$nomclasifi = $rownom[0];
 				if ($row[4] == 'S') {
 					$coloracti = "#0F0";

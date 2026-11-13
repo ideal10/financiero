@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 				$vigeant = $_POST['vigencia'] - 1;
 				$sqlr = "SELECT uvt, salario, transporte, alimentacion, bfsol, balimentacion, btransporte, icbf, sena, iti, cajas, esap, indiceinca FROM admfiscales WHERE vigencia = '$vigeant'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 				$_POST['uvt'] = $row[0];
 				$_POST['salario'] = $row[1];
 				$_POST['transporte'] = $row[2];
@@ -476,7 +476,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT count(vigencia) FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			if ($row[0] == 0 && $row[0] != "") {
 				$sqlr = "INSERT INTO admfiscales (vigencia, uvt, salario, transporte, alimentacion, bfsol, balimentacion, btransporte, estado, icbf, sena, iti, cajas, esap, indiceinca) VALUES ('" . $_POST['vigencia'] . "', '" . $_POST['uvt'] . "', '" . $_POST['salario'] . "', '" . $_POST['transporte'] . "', '" . $_POST['alimentacion'] . "', '" . $_POST['bfsol'] . "', '" . $_POST['balimentacion'] . "', '" . $_POST['btransporte'] . "', 'S' ,'" . $_POST['icbf'] . "','" . $_POST['sena'] . "','" . $_POST['iti'] . "','" . $_POST['cajas'] . "','" . $_POST['esap'] . "','" . $_POST['arp'] . "') ";
 				if (!mysqli_query($linkbd, $sqlr)) {
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlv = "SELECT id FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 					$resv = mysqli_query($linkbd, $sqlv);
-					$rowv = mysqli_fetch_row($resv);
+					$rowv = $resv instanceof \mysqli_result ? mysqli_fetch_row($resv) : null;
 					echo "
 							<script>
 								Swal.fire({

@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 				<td style='width:5%'>{$row['id_cab']}</td>
 				<td style='width:5%'>{$row['ageliquidado']}</td>
 				<td style='width:8%'>{$row['fecha']}</td>
-				<td style='width:10%;text-align:right;'>$" . number_format($row['valortotal'], 2, ',', '.') . "</td>
+				<td style='width:10%;text-align:right;'>$" . number_format((float) ($row['valortotal'] ?? 0), 2, ',', '.') . "</td>
 				<td>{$row['tercero']} - $tr</td>";
 
 			switch ($row['estado']) {

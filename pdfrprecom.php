@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -84,7 +84,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -116,7 +116,7 @@ EOD;
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='7' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
 	
-	while($row=mysqli_fetch_assoc($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -127,7 +127,7 @@ EOD;
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=$res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}
@@ -227,7 +227,7 @@ EOD;
 		$pdf->MultiCell(40,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dServProduct'][$con].' - '.$_POST['dnServProduct'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dindicador'][$con].' - '.$_POST['dnindicador'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
         $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['codPoliticap'][$con].' - '.$_POST['nomPoliticap'][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dgastos'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format((float) ($_POST['dgastos'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 
         
@@ -237,7 +237,7 @@ EOD;
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(186.8,5,'','T',0,'R');
 	$pdf->cell(57,5,'Total','T',0,0,'R');
-	$pdf->cell(35,5,'$'.number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->cell(35,5,'$'.number_format((float) ($_POST['cuentagas'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	$pdf->ln(10);
 	$v=$pdf->gety();

@@ -21,7 +21,7 @@
             $linkbd->set_charset("utf8");
             $sqlr = "select *from configbasica where estado='S' ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $nit = $row[0];
                 $rs = $row[1];
                 $nalca = $row[6];
@@ -76,7 +76,7 @@
             $fecha = date("Y-m-d H:i:s");
             $ip = $_SERVER['REMOTE_ADDR'];
             $useri = $_POST['user'];
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                 $direcc = strtoupper($row[0]);
                 $telefonos = $row[1];
                 $dirweb = strtoupper($row[3]);
@@ -137,14 +137,14 @@ $linkbd->set_charset("utf8");
 $sqlr = "SELECT id_cargo,id_comprobante FROM pptofirmas WHERE id_comprobante='7' AND vigencia='".$_POST['vigencia']."'";
 $res = mysqli_query($linkbd, $sqlr);
 
-while ($row = mysqli_fetch_assoc($res)) {
+while ($row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
     if ($row["id_cargo"] == '0') {
         $_POST['ppto'][] = buscatercero($_POST['tercero']);
         $_POST['nomcargo'][] = 'BENEFICIARIO';
     } else {
         $sqlr1 = "select cedulanit,(select nombrecargo from planaccargos where codcargo='" . $row["id_cargo"] . "') from planestructura_terceros where codcargo='" . $row["id_cargo"] . "' and estado='S'";
         $res1 = mysqli_query($linkbd, $sqlr1);
-        $row1 = mysqli_fetch_row($res1);
+        $row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
         $_POST['ppto'][] = buscar_empleado($row1[0]);
         $_POST['nomcargo'][] = $row1[1];
     }
@@ -244,7 +244,7 @@ while ($con < count((array) $_POST['dcuenta'])) {
     $pdf->MultiCell(31, $altura, $_POST['dcuenta'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(31, $altura, $_POST['dfuente'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(26, $altura, $_POST['dproductoservicio'][$con] . ' - ' . $_POST['nomCpc'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(24, $altura, "$ " . number_format($_POST['dvalor'][$con], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(24, $altura, "$ " . number_format((float) ($_POST['dvalor'][$con] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
     $con = $con + 1;
 }
 $pdf->ln(1);
@@ -252,7 +252,7 @@ $pdf->SetFont('helvetica', 'B', 7);
 $pdf->Cell(223, 5, 'SON: ' . strtoupper($_POST['letras'] . " M/CTE"), 'T', 0, 'L');
 $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(30, 5, 'Total:', 'T', 0, 'R');
-$pdf->Cell(24, 5, '$' . number_format($_POST['cuentagas2'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
+$pdf->Cell(24, 5, '$' . number_format((float) ($_POST['cuentagas2'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
 $pdf->ln(20);
 for ($x = 0; $x < count((array) $_POST['ppto']); $x++) {
     $pdf->setFont('helvetica', 'B', 6);

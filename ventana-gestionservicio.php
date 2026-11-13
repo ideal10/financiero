@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 						<td><b>$row[0]</b></td>
 						<td>$row[1]</td>
 						<td>$row[2]</td>
-						<td style='text-align:left;'>$" . number_format($row[3]) . "</td></tr>";
+						<td style='text-align:left;'>$" . number_format((float) ($row[3] ?? 0)) . "</td></tr>";
 					}
 				} else {
 					$nomter = buscatercero($row[6]);
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 						<td><b>$row[0]</b></td>
 						<td>$row[1]</td>
 						<td>$row[2]</td>
-						<td style='text-align:left;'>$" . number_format($row[3]) . "</td></tr>";
+						<td style='text-align:left;'>$" . number_format((float) ($row[3] ?? 0)) . "</td></tr>";
 				}
 				$con += 1;
 				$aux = $iter;

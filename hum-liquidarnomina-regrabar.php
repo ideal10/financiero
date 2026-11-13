@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 						?>
 					</select>
 					<input type="hidden" value="<?php echo $_POST['hvalorp'] ?>" name="hvalorp" />
-					<input type="text" value="<?php echo number_format($_POST['valorp'], 2) ?>" name="valorp" size="14" readonly />
+					<input type="text" value="<?php echo number_format((float) ($_POST['valorp'] ?? 0), 2) ?>" name="valorp" size="14" readonly />
 				</td>
 				<td class="saludo1">CDP:</td>
 				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST['cdp'] ?>" size="10" readonly></td>
@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
 						<td>$empleado</td>
 						<td>$ccosto</td>
 						<td>Causaci�n Salario Mes $meslnomina </td>
-						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[1], 0) . "</td>
+						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[1] ?? 0), 0) . "</td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 					</tr>";
 				$listacuentas[] = $ctacont;
@@ -467,7 +467,7 @@ date_default_timezone_set("America/Bogota");
 						<td>$ccosto</td>
 						<td>Causaci�n Salario Mes $meslnomina</td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[1], 0) . "</td>
+						<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[1] ?? 0), 0) . "</td>
 					</tr>";
 				$listacuentas[] = $ctaconcepto;
 				$listanombrecuentas[] = $nresul;
@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$empleado</td>
 							<td>$ccosto</td>
 							<td>Causaci�n Aux Alimentacion Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[2], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[2] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -536,7 +536,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Causaci�n Aux Alimentacion Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[2], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[2] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -578,7 +578,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$empleado</td>
 							<td>$ccosto</td>
 							<td>Causaci�n Aux Transporte Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[3], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[3] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Causaci�n Aux transporte Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[3], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[3] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -648,7 +648,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$empleado</td>
 							<td>$ccosto</td>
 							<td>Aporte Salud Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[4], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[4] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -678,7 +678,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aporte Salud Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[4], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[4] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$empleado</td>
 							<td>$ccosto</td>
 							<td>Aporte Pension Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[6], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[6] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -750,7 +750,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aporte Pension Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[6], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[6] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -792,7 +792,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$empleado</td>
 							<td>$ccosto</td>
 							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[8], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[8] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -822,7 +822,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[8], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[8] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$empleado</td>
 								<td>$ccosto</td>
 								<td>Decuento $nomdescu Mes $meslnomina</td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 							</tr>";
 						$listacuentas[] = $ctacont;
@@ -895,7 +895,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$ccosto</td>
 								<td>Decuento $nomdescu Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 							</tr>";
 						$listacuentas[] = $ctaconcepto;
 						$listanombrecuentas[] = $nresul;
@@ -940,7 +940,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$epsnom</td>
 							<td>$ccosto</td>
 							<td>Aporte Salud Empleador Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[5], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[5] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -969,7 +969,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aporte Salud Empleador Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[5], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[5] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1013,7 +1013,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$epsnom</td>
 							<td>$ccosto</td>
 							<td>Aporte Pension Empleador Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[7], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[7] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1041,7 +1041,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aporte Pension Empleador Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[7], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[7] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1085,7 +1085,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$epsnom</td>
 							<td>$ccosto</td>
 							<td>Aportes ARL Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[10], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[10] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1113,7 +1113,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes ARL Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[10], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[10] ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1188,7 +1188,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
 							<td>Aportes Caja Compensaci�n Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1216,7 +1216,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes Caja Compensaci�n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1262,7 +1262,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
 							<td>Aportes ICBF Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1290,7 +1290,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes ICBF Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1336,7 +1336,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
 							<td>Aportes SENA Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1364,7 +1364,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes SENA Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1410,7 +1410,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
 							<td>Aportes Inst t�cnicos Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1438,7 +1438,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes Inst t�cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;
@@ -1484,7 +1484,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
 							<td>Aportes ESAP Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctacont;
@@ -1512,7 +1512,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$ccosto</td>
 							<td>Aportes ESAP Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($valparafiscal, 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($valparafiscal ?? 0), 0) . "</td>
 						</tr>";
 					$listacuentas[] = $ctaconcepto;
 					$listanombrecuentas[] = $nresul;

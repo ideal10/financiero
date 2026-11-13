@@ -672,7 +672,7 @@ date_default_timezone_set("America/Bogota");
                             <td>" . $_POST['dncuentas'][$x] . "</td>
                             <td>" . $_POST['dfuentes'][$x] . "</td>
                             <td>" . $_POST['dnmetas'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, '.', ',') . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, '.', ',') . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
                     $aux = $co;
@@ -685,8 +685,8 @@ date_default_timezone_set("America/Bogota");
                     $gas = $gas;
                     $cuentagas = $cuentagas + $gas;
                     $_POST['cuentagas2'] = $cuentagas;
-                    $total = number_format($total, 2, ",", "");
-                    $_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+                    $total = number_format((float) ($total ?? 0), 2, ",", "");
+                    $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
                     $resultado = convertir($_POST['cuentagas2']);
                     $_POST['letras'] = $resultado . " Pesos";
                 }

@@ -164,10 +164,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE admfiscales SET estado='S' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE admfiscales SET estado='N' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM admfiscales  $crit1 ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				if ($row[9] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -310,9 +310,9 @@ date_default_timezone_set("America/Bogota");
 							<td>$con2</td>
 							<td>$row[1]</td>
 							<td>$row[2]</td>
-							<td style='text-align:right;'>" . number_format($row[3], 2) . "</td>
-							<td style='text-align:right;'>" . number_format($row[4], 2) . "</td>
-							<td style='text-align:right;'>" . number_format($row[5], 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[3] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[4] ?? 0), 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[5] ?? 0), 2) . "</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$row[0]] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"" . $row[0] . "\",\"" . $_POST['lswitch1'][$row[0]] . "\")' /></td>";
 				echo "<td style='text-align:center;'>

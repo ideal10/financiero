@@ -219,14 +219,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = "SELECT MIN(id), MAX(id) FROM srvtarifas";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 
 			$sqlr = "SELECT * FROM srvtarifas WHERE id='" . $_GET['idban'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$_POST['codban']        = $row[0];
 			$_POST['codser'] 	    = $row[1];
@@ -241,7 +241,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlServ = "SELECT nombre, unidad_medida FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 			$resServ = mysqli_query($linkbd, $sqlServ);
-			$rowServ = mysqli_fetch_row($resServ);
+			$rowServ = $resServ instanceof \mysqli_result ? mysqli_fetch_row($resServ) : null;
 
 			$_POST['nomser'] = $rowServ[0];
 			$_POST['unidadMedida'] = $rowServ[1];
@@ -254,7 +254,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['bser'] == '1') {
 			$sqlr = "SELECT nombre, unidad_medida FROM srvservicios WHERE id='" . $_POST['codser'] . "' ORDER BY id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			if ($row[0] != '') {
 				$_POST['nomser'] = $row[0];
@@ -346,7 +346,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['concecont'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 							} else {
@@ -365,7 +365,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
 						$resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-						while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+						while ($rowCentroCosto = $resCentroCosto instanceof \mysqli_result ? mysqli_fetch_row($resCentroCosto) : null) {
 							if (@$_POST['cc'] == $rowCentroCosto[0]) {
 								echo "<option value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
 							} else {

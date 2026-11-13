@@ -30,14 +30,14 @@
 
         $sqlRecaudoFactura = "SELECT consecutivo, concepto, valor_pago, tipo_pago FROM srvrecibo_caja WHERE fecha = '$fecha' AND estado = 'S'";
         $resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
-        while ($rowRecaudoFactura = mysqli_fetch_row($resRecaudoFactura)) {
+        while ($rowRecaudoFactura = $resRecaudoFactura instanceof \mysqli_result ? mysqli_fetch_row($resRecaudoFactura) : null) {
             
             $datos = [];
             $tipo = "Pago de factura";
 
             array_push($datos, $rowRecaudoFactura[0]);
             array_push($datos, $rowRecaudoFactura[1]);
-            $valor = number_format($rowRecaudoFactura[2], 2, '.', ',');	
+            $valor = number_format((float) ($rowRecaudoFactura[2] ?? 0), 2, '.', ',');	
             array_push($datos, $valor);
             array_push($datos, $tipo);
             array_push($datos, $rowRecaudoFactura[3]);
@@ -47,11 +47,11 @@
 
         $sqlAnticipos = "SELECT id, valor_total, recaudo_en FROM srvrecaudo_anticipo WHERE fecha = '$fecha' AND estado != 'N'";
         $resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
-        while ($rowAnticipos = mysqli_fetch_row($resAnticipos)) {
+        while ($rowAnticipos = $resAnticipos instanceof \mysqli_result ? mysqli_fetch_row($resAnticipos) : null) {
             
             $detalle = "PAGO ANTICIPO";
             $tipo = "Recaudo anticipo";
-            $valor = number_format($rowAnticipos[1], 2, '.', ',');	
+            $valor = number_format((float) ($rowAnticipos[1] ?? 0), 2, '.', ',');	
             $datos = [];
             array_push($datos, $rowAnticipos[0]);
             array_push($datos, $detalle);
@@ -64,12 +64,12 @@
 
         $sqlAcuerdosPago = "SELECT id, valor_abono, medio_pago FROM srvacuerdos_pago WHERE fecha = '$fecha' AND estado != 'N' AND valor_abono > 0";
         $resAcuerdosPago = mysqli_query($linkbd, $sqlAcuerdosPago);
-        while ($rowAcuerdosPago = mysqli_fetch_row($resAcuerdosPago)) {
+        while ($rowAcuerdosPago = $resAcuerdosPago instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdosPago) : null) {
 
             $detalle = "ABONO ACUERDO DE PAGO";
             $tipo = "Acuerdo de pago";
             $tipo2 = $rowAcuerdosPago[2];
-            $valor = number_format($rowAcuerdosPago[1], 2, '.', ',');
+            $valor = number_format((float) ($rowAcuerdosPago[1] ?? 0), 2, '.', ',');
             $datos = [];
 
             array_push($datos, $rowAcuerdosPago[0]);
@@ -101,9 +101,9 @@
         $out['valorCajaPuro'] = $valorCaja;
         $out['valorBancoPuro'] = $valorBanco;
 
-        $valorIngresos = number_format($valorIngresos, 2, '.', ',');
-        $valorCaja = number_format($valorCaja, 2, '.', ',');
-        $valorBanco = number_format($valorBanco, 2, '.', ',');
+        $valorIngresos = number_format((float) ($valorIngresos ?? 0), 2, '.', ',');
+        $valorCaja = number_format((float) ($valorCaja ?? 0), 2, '.', ',');
+        $valorBanco = number_format((float) ($valorBanco ?? 0), 2, '.', ',');
 
         $out['datosRecaudos'] = $datosRecaudos;
         $out['valorIngresos'] = $valorIngresos;

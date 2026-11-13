@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 				$result = mysql_query($queryPresupuesto, $linkbd);
 				while ($row = mysql_fetch_array($result)) {
 					echo "Presupuesto Inicial: ";
-					echo "<br>Entrada: " . number_format($row[0]);
+					echo "<br>Entrada: " . number_format((float) ($row[0] ?? 0));
 					$presuDefinitivo += $row[0];
 				}
 				$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta=$numCuenta AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N' OR D.estado='R') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
@@ -322,7 +322,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<b>Dicho rubro no tiene salidas</b>";
 				else {
 					while ($row = mysql_fetch_array($result)) {
-						echo "<br>Salida: " . number_format($row[0]) . "<br>";
+						echo "<br>Salida: " . number_format((float) ($row[0] ?? 0)) . "<br>";
 						$valCDP = $row[0];
 					}
 				}
@@ -367,9 +367,9 @@ date_default_timezone_set("America/Bogota");
 				}
 				//echo $queryTraslados;
 				echo "<br> PRESUPUESTO DEFINITIVO: <br>";
-				echo "Entrada: " . number_format($presuDefinitivo) . "<br>";
+				echo "Entrada: " . number_format((float) ($presuDefinitivo ?? 0)) . "<br>";
 
-				echo "Salida: " . number_format($valCDP + $presuSalida) . "<br>";
+				echo "Salida: " . number_format((float) ($valCDP + $presuSalida)) . "<br>";
 				$presuDefinitivoSalida = $valCDP + $presuSalida;
 				echo "<br> CDP o DISPONIBILIDAD <br>";
 				$totalCDPEnt = 0;
@@ -384,8 +384,8 @@ date_default_timezone_set("America/Bogota");
 						echo "Fecha $row[1] <br>";
 						echo "Detalle $row[2] <br>";
 						echo "Movimiento $row[3] <br>";
-						echo "Entrada    " . number_format($row[4]) . " <br>";
-						echo "Salida    " . number_format($row[5]) . " <br>";
+						echo "Entrada    " . number_format((float) ($row[4] ?? 0)) . " <br>";
+						echo "Salida    " . number_format((float) ($row[5] ?? 0)) . " <br>";
 						echo "Saldo " . generaSaldo($row[0], '1', $row[4], $row[5], $vigencia, $numCuenta, $fechaf, $fechaf2) . "<br>";
 						$totalCDPEnt += $row[4];
 						$totalCDPSal += $row[5];
@@ -393,8 +393,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				//echo $queryTraslados;
 				echo "----------------------->";
-				echo "Subtotal en entrada CDP: " . number_format($totalCDPEnt);
-				echo "--Subtotal en salida CDP: " . number_format($totalCDPSal);
+				echo "Subtotal en entrada CDP: " . number_format((float) ($totalCDPEnt ?? 0));
+				echo "--Subtotal en salida CDP: " . number_format((float) ($totalCDPSal ?? 0));
 				echo "<br> RP o Registro Presupuestal <br>";
 				$totalRPEnt = 0;
 				$totalRPSal = 0;
@@ -411,8 +411,8 @@ date_default_timezone_set("America/Bogota");
 						echo "Fecha $row[1] <br>";
 						echo "Detalle <br>";
 						echo "Movimiento $row[2] <br>";
-						echo "Entrada    " . number_format($row[3]) . " <br>";
-						echo "Salida    " . number_format($row[4] + $row[5]) . " <br>";
+						echo "Entrada    " . number_format((float) ($row[3] ?? 0)) . " <br>";
+						echo "Salida    " . number_format((float) ($row[4] + $row[5])) . " <br>";
 						echo "Saldo " . generaSaldo($row[0], '2', $row[3], $row[4] + $row[5], $vigencia, $numCuenta) . "<br>";
 						$totalRPEnt += $row[3];
 						$totalRPSal += ($row[4] + $row[5]);
@@ -421,8 +421,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				//echo $queryTraslados;
 				echo "----------------------->";
-				echo "Subtotal en entrada RP: " . number_format($totalRPEnt);
-				echo "--Subtotal en salida RP: " . number_format($totalRPSal);
+				echo "Subtotal en entrada RP: " . number_format((float) ($totalRPEnt ?? 0));
+				echo "--Subtotal en salida RP: " . number_format((float) ($totalRPSal ?? 0));
 
 				echo "<br> CxP o Cuentas por pagar <br>";
 				$totalCxPEnt = 0.0;
@@ -438,17 +438,17 @@ date_default_timezone_set("America/Bogota");
 						echo "Fecha $row[1] <br>";
 						echo "Detalle CUENTA POR PAGAR<br>";
 						echo "Movimiento $row[2] <br>";
-						echo "Entrada    " . number_format($row[3]) . " <br>";
+						echo "Entrada    " . number_format((float) ($row[3] ?? 0)) . " <br>";
 						if ($row[4] == 'P') {
 
-							echo "Salida    " . number_format($row[3]) . " <br>";
+							echo "Salida    " . number_format((float) ($row[3] ?? 0)) . " <br>";
 							$salida = $row[3];
 							$totalCxPSal += $row[3];
 							echo "Saldo " . generaSaldo($row[0], '31', $row[3], $salida, $vigencia, $numCuenta) . "<br>";
 						} else {
 
 							echo "Salida    0 <br>";
-							echo "Saldo " . number_format($row[3]) . "<br>";
+							echo "Saldo " . number_format((float) ($row[3] ?? 0)) . "<br>";
 							$salida = 0.0;
 						}
 
@@ -476,8 +476,8 @@ date_default_timezone_set("America/Bogota");
 							echo "Fecha  <br>";
 							echo "Detalle $row[1]<br>";
 							echo "Movimiento 201 <br>";
-							echo "Entrada    " . number_format($row[2]) . " <br>";
-							echo "Salida    " . number_format($row[2]) . " <br>";
+							echo "Entrada    " . number_format((float) ($row[2] ?? 0)) . " <br>";
+							echo "Salida    " . number_format((float) ($row[2] ?? 0)) . " <br>";
 							echo "Saldo " . generaSaldo($row[0], '32', $row[2], $row[2], $vigencia, $numCuenta) . "<br>";
 							$totalCxPEnt += $row[2];
 							$totalCxPSal += $row[2];
@@ -487,8 +487,8 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				echo "----------------------->";
-				echo "Subtotal en entrada CxP: " . number_format($totalCxPEnt);
-				echo "--Subtotal en salida CxP: " . number_format($totalCxPSal);
+				echo "Subtotal en entrada CxP: " . number_format((float) ($totalCxPEnt ?? 0));
+				echo "--Subtotal en salida CxP: " . number_format((float) ($totalCxPSal ?? 0));
 
 				echo "<br> Egresos <br>";
 				$totalEgresoEnt = 0.0;
@@ -503,9 +503,9 @@ date_default_timezone_set("America/Bogota");
 						echo "Fecha $row[1] <br>";
 						echo "Detalle EGRESO<br>";
 						echo "Movimiento $row[2] <br>";
-						echo "Entrada    " . number_format($row[3]) . " <br>";
+						echo "Entrada    " . number_format((float) ($row[3] ?? 0)) . " <br>";
 						echo "Salida    0<br>";
-						echo "Saldo    " . number_format($row[3]) . " <br>";
+						echo "Saldo    " . number_format((float) ($row[3] ?? 0)) . " <br>";
 						$totalEgresoEnt += $row[3];
 					}
 				}
@@ -519,14 +519,14 @@ date_default_timezone_set("America/Bogota");
 					echo "Fecha $fecha <br>";
 					echo "Detalle $concepto<br>";
 					echo "Movimiento 201 <br>";
-					echo "Entrada    " . number_format($valor) . " <br>";
+					echo "Entrada    " . number_format((float) ($valor ?? 0)) . " <br>";
 					echo "Salida    0<br>";
-					echo "Saldo    " . number_format($valor) . " <br>";
+					echo "Saldo    " . number_format((float) ($valor ?? 0)) . " <br>";
 					$totalEgresoEnt += $valor;
 				}
 				echo "----------------------->";
-				echo "Subtotal en entrada EGRESOS: " . number_format($totalEgresoEnt);
-				echo "--Subtotal en salida EGRESOS: " . number_format($totalEgresoSal);
+				echo "Subtotal en entrada EGRESOS: " . number_format((float) ($totalEgresoEnt ?? 0));
+				echo "--Subtotal en salida EGRESOS: " . number_format((float) ($totalEgresoSal ?? 0));
 				echo "<br>";
 				echo "Saldo disponible: " . number_format($presuDefinitivo - $presuDefinitivoSalida);
 			}

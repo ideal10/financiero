@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select MAX(RIGHT(codigo,2)) from actiorigenes order by codigo Desc";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['numero'] = $row[0] + 1;
 		if (strlen($_POST['numero']) == 1) {
 			$_POST['numero'] = '0' . $_POST['numero'];
@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 

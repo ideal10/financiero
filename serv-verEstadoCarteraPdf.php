@@ -16,7 +16,7 @@
             $sqlr="select *from configbasica where estado='S' ";
             //echo $sqlr;
             $res=mysqli_query($linkbd, $sqlr);
-            while($row=mysqli_fetch_row($res))
+            while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
             {
                 $nit=$row[0];
                 $rs=$row[1];
@@ -85,7 +85,7 @@
             $fecha = date("Y-m-d H:i:s");
             $ip = $_SERVER['REMOTE_ADDR'];
             $useri = $_POST['user'];
-            while($row=mysqli_fetch_row($resp))
+            while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
             {
                 $direcc=strtoupper($row[0]);
                 $telefonos=$row[1];
@@ -152,9 +152,9 @@
                 $this->Cell($w[0], 6, $row['tipo'], '', 0, 'C', $fill);
                 $this->Cell($w[1], 6, $row['consecutivo'], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row['fecha'], '', 0, 'C', $fill);
-                $this->Cell($w[3], 6, '$'.number_format($row['cobro'],2), '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row['pago'],2), '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row['saldo'],2), '', 0, 'C', $fill);
+                $this->Cell($w[3], 6, '$'.number_format((float) ($row['cobro'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float) ($row['pago'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float) ($row['saldo'] ?? 0),2), '', 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
             }
@@ -202,8 +202,8 @@
                     $request['usuario']['direccion']= mysqli_query($this->linkbd,
                     "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")->fetch_assoc()['direccion'];
                     //DATOS FACTURAS
-                    $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
-                    "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    $arrFacturas = ($legacyQueryResult = mysqli_query($this->linkbd,
+                    "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $rows = count($arrFacturas);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
@@ -218,13 +218,13 @@
                         $arrFacturas[$i]['valor_factura'] = $valorFactura;
                     }
                     $request['movimientos']['facturas'] = $arrFacturas;
-                    $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request['movimientos']['pagos'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT codigo_recaudo, valor_pago, fecha_recaudo as fecha 
-                    FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 
-                    $request['movimientos']['acuerdos_pago'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request['movimientos']['acuerdos_pago'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT codigo_acuerdo, valor_abonado, fecha_acuerdo as fecha 
-                    FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                    FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     
                     $request['movimientos'] = $this->calcMovimientos($request['movimientos']);
                     return $request;

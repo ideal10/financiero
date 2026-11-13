@@ -63,7 +63,7 @@ date_default_timezone_set("America/Bogota");
 			$cuentasDebito = [];
 			$cuentasCredito = [];
 			$cc = [];
-			while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+			while ($rowCuentaContable = $resCuentaContable instanceof \mysqli_result ? mysqli_fetch_row($resCuentaContable) : null) {
 				if ($rowCuentaContable[1] == 'S') {
 					$cuentasDebito[] = $rowCuentaContable[0];
 				} else {

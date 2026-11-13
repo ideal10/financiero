@@ -718,7 +718,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			if ($_POST['tipo'] == 1) {
 				$sql = "SELECT codproyecto FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['codproyecto'] = $row[0];
 				$codigo = $_POST['codproyecto'];
 			} else {
@@ -726,37 +726,37 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			}
 
 			$sqlProyectoCab = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$codigo' AND vigencia = '$vigusu'";
-			$rowProyectoCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlProyectoCab));
+			$rowProyectoCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlProyectoCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$sqlProyectoProductos = "SELECT sector, programa, subprograma, producto, indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $rowProyectoCab[0]";
 			$resProyectoProductos = mysqli_query($linkbd, $sqlProyectoProductos);
-			while ($rowProyectosProductos = mysqli_fetch_row($resProyectoProductos)) {
+			while ($rowProyectosProductos = $resProyectoProductos instanceof \mysqli_result ? mysqli_fetch_row($resProyectoProductos) : null) {
 
 				$_POST['fuentes'][] = $rowProyectosProductos[0];
 				$_POST['ccs'][] = $rowProyectosProductos[1];
 
 				$sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$rowProyectosProductos[0]' AND version = (SELECT MAX(version) FROM ccpetsectores)";
-				$rowSector = mysqli_fetch_row(mysqli_query($linkbd, $sqlSector));
+				$rowSector = ($legacyQueryResult = mysqli_query($linkbd, $sqlSector)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['sectores'][] = $rowProyectosProductos[0] . " - " . $rowSector[0];
 
 				$sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo = '$rowProyectosProductos[1]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrograma));
+				$rowPrograma = ($legacyQueryResult = mysqli_query($linkbd, $sqlPrograma)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['programas'][] = $rowProyectosProductos[1] . " - " . $rowPrograma[0];
 
 				$sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma = '$rowProyectosProductos[2]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowSubPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlSubPrograma));
+				$rowSubPrograma = ($legacyQueryResult = mysqli_query($linkbd, $sqlSubPrograma)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['subProgramas'][] = $rowProyectosProductos[2] . " - " . $rowSubPrograma[0];
 
 				$sqlProducto = "SELECT producto FROM ccpetproductos WHERE cod_producto = '$rowProyectosProductos[3]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlProducto));
+				$rowProducto = ($legacyQueryResult = mysqli_query($linkbd, $sqlProducto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['productos'][] = $rowProyectosProductos[3] . " - " . $rowProducto[0];
 
 				$sqlIndicadorProducto = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowProyectosProductos[4]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowIndicadorProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlIndicadorProducto));
+				$rowIndicadorProducto = ($legacyQueryResult = mysqli_query($linkbd, $sqlIndicadorProducto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 				$_POST['indicadorProductos'][] = $rowProyectosProductos[4] . " - " . $rowIndicadorProducto[0];
 			}
@@ -769,7 +769,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			$total = $valorMunicipio + $valorConvenio;
 			$_POST['valactiu'] = $total;
 			$_POST['valacti'] = $total;
-			$_POST['valorproyecto'] = number_format($total, 2);
+			$_POST['valorproyecto'] = number_format((float) ($total ?? 0), 2);
 			$_POST['valorproyectosinformato'] = $total;
 		}
 
@@ -794,7 +794,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			global $linkbd;
 			$sql = "SELECT 1 FROM contrasolicitudproyecto,contrasolicitudproyecto_det where contrasolicitudproyecto.codigo='$proyecto' AND  contrasolicitudproyecto_det.valor='$meta' AND contrasolicitudproyecto.codsolicitud=contrasolicitudproyecto_det.codigosol";
 			$res = mysqli_query($linkbd, $sql);
-			$num = mysqli_num_rows($res);
+			$num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 			return $num;
 		}
 		?>
@@ -836,7 +836,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 									<?php
 									$sql = "SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.estado='A' AND csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 										if ($_POST['solproyecod'] == $row[0]) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - " . substr($row[3], 0, 90) . "...</option>";

@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contexogenaconce_cab $crit1 ORDER BY codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 				$_POST['numtop'] = $ntr;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";

@@ -294,80 +294,80 @@ date_default_timezone_set("America/Bogota");
 		$_POST['sessionopen'] = $_SESSION['vigencia'];
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentamiles'] = $row[0];
 			$_POST['ncuentamiles'] = buscacuenta($_POST['cuentamiles']);
 		}
 		//***excedente
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentautilidad'] = $row[0];
 			$_POST['ncuentautilidad'] = buscacuenta($_POST['cuentautilidad']);
 		}
 		//**** deficit
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentacierredef'] = $row[0];
 			$_POST['ncuentacierredef'] = buscacuenta($_POST['cuentacierredef']);
 		}
 		//**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_CIERRE_EJERCICIO'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentacierre'] = $row[0];
 			$_POST['ncuentacierre'] = buscacuenta($_POST['cuentacierre']);
 		}
 		//**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentaemipre'] = $row[0];
 			$_POST['ncuentaemipre'] = buscacuenta($_POST['cuentaemipre']);
 		} //**** resultado
 		//**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentaemiprerural'] = $row[0];
 			$_POST['ncuentaemiprerural'] = buscacuenta($_POST['cuentaemiprerural']);
 		} //**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentarecpre'] = $row[0];
 			$_POST['ncuentarecpre'] = buscacuenta($_POST['cuentarecpre']);
 		} //**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentarecprerural'] = $row[0];
 			$_POST['ncuentarecprerural'] = buscacuenta($_POST['cuentarecprerural']);
 		} //**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentaemibom'] = $row[0];
 			$_POST['ncuentaemibom'] = buscacuenta($_POST['cuentaemibom']);
 		} //**** resultado
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_BOMBERIL'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentarecbom'] = $row[0];
 			$_POST['ncuentarecbom'] = buscacuenta($_POST['cuentarecbom']);
 		} //**** resultado
 		//***CUENTA_EXCEDENTE_REVERSION
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE_REVERSION'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentaExcedenteReversion'] = $row[0];
 			$_POST['ncuentaExcedenteReversion'] = buscacuenta($_POST['cuentaExcedenteReversion']);
 		}
 		//**** CUENTA_DEFICIT_REVERSION
 		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT_REVERSION'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['cuentaDeficitReversion'] = $row[0];
 			$_POST['ncuentaDeficitReversion'] = buscacuenta($_POST['cuentaDeficitReversion']);
 		}

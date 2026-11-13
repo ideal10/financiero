@@ -28,23 +28,23 @@
                 $sqlReduccionIngresos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '1%' ORDER BY id ";
                 $resReduccionIngresos = mysqli_query($linkbd,$sqlReduccionIngresos);
 
-                while($rowReduccionIngresos = mysqli_fetch_row($resReduccionIngresos))
+                while($rowReduccionIngresos = $resReduccionIngresos instanceof \mysqli_result ? mysqli_fetch_row($resReduccionIngresos) : null)
                 {
                     $sqlRubroIngresos = "SELECT nombre FROM cuentasingresosccpet WHERE codigo = '$rowReduccionIngresos[1]' GROUP BY nombre ";
                     $resRubroIngresos = mysqli_query($linkbd,$sqlRubroIngresos);
-                    $rowRubroIngresos = mysqli_fetch_row($resRubroIngresos);
+                    $rowRubroIngresos = $resRubroIngresos instanceof \mysqli_result ? mysqli_fetch_row($resRubroIngresos) : null;
 
                     array_push($nombreRubro, $rowRubroIngresos);
 
                     $sqlFuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = $rowReduccionIngresos[2] ";
                     $resFuente = mysqli_query($linkbd,$sqlFuente);
-                    $rowFuente = mysqli_fetch_row($resFuente);
+                    $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
 
                     if($rowFuente[0] == null)
                     {
                         $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowReduccionIngresos[2]' ";
                         $resFuente = mysqli_query($linkbd,$sqlFuente);
-                        $rowFuente = mysqli_fetch_row($resFuente);
+                        $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
                     }
 
                     array_push($nombreFuente,$rowFuente);
@@ -53,7 +53,7 @@
                     {
                         $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowReduccionIngresos[3] ";
                         $resVigenciaGasto = mysqli_query($linkbd,$sqlVigenciaGasto);
-                        $rowVigenciaGasto = mysqli_fetch_row($resVigenciaGasto);
+                        $rowVigenciaGasto = $resVigenciaGasto instanceof \mysqli_result ? mysqli_fetch_row($resVigenciaGasto) : null;
                     }
                     else
                     {
@@ -66,7 +66,7 @@
                     {
                         $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = $rowReduccionIngresos[4] ";
                         $resPoliticaPublica = mysqli_query($linkbd,$sqlPoliticaPublica);
-                        $rowPoliticaPublica = mysqli_fetch_row($resPoliticaPublica);
+                        $rowPoliticaPublica = $resPoliticaPublica instanceof \mysqli_result ? mysqli_fetch_row($resPoliticaPublica) : null;
                     }
                     else
                     {
@@ -80,19 +80,19 @@
                         case 1:
                             $sqlClasificador = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = $rowReduccionIngresos[9] ";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 2:
                             $sqlClasificador = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = $rowReduccionIngresos[9] ";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 3:
                             $sqlClasificador = "SELECT titulo FROM ccpetservicios WHERE grupo = $rowReduccionIngresos[9]";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 0:
@@ -123,23 +123,23 @@
                 
                 $sqlReduccionGastos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '2%' ORDER BY id ";
                 $resReduccionGastos = mysqli_query($linkbd, $sqlReduccionGastos);
-                while($rowReduccionGastos = mysqli_fetch_row($resReduccionGastos))
+                while($rowReduccionGastos = $resReduccionGastos instanceof \mysqli_result ? mysqli_fetch_row($resReduccionGastos) : null)
                 {
                     $sqlRubroGastos = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowReduccionGastos[1]' GROUP BY nombre ";
                     $resRubroGastos = mysqli_query($linkbd,$sqlRubroGastos);
-                    $rowRubroGastos = mysqli_fetch_row($resRubroGastos);
+                    $rowRubroGastos = $resRubroGastos instanceof \mysqli_result ? mysqli_fetch_row($resRubroGastos) : null;
 
                     array_push($nombreRubro,$rowRubroGastos);
 
                     $sqlFuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = $rowReduccionGastos[2] ";
                     $resFuente = mysqli_query($linkbd,$sqlFuente);
-                    $rowFuente = mysqli_fetch_row($resFuente);
+                    $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
 
                     if($rowFuente[0] == null)
                     {
                         $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowReduccionGastos[2]' ";
                         $resFuente = mysqli_query($linkbd,$sqlFuente);
-                        $rowFuente = mysqli_fetch_row($resFuente);
+                        $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
                     }
 
                     array_push($nombreFuente,$rowFuente);
@@ -148,7 +148,7 @@
                     {
                         $sqlVigenciaGastos = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowReduccionGastos[3] ";
                         $resVigenciaGastos = mysqli_query($linkbd,$sqlVigenciaGastos);
-                        $rowVigenciaGastos = mysqli_fetch_row($resVigenciaGastos);
+                        $rowVigenciaGastos = $resVigenciaGastos instanceof \mysqli_result ? mysqli_fetch_row($resVigenciaGastos) : null;
                     }
                     else
                     {
@@ -161,7 +161,7 @@
                     {
                         $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = $rowReduccionGastos[4] ";
                         $resPoliticaPublica = mysqli_query($linkbd,$sqlPoliticaPublica);
-                        $rowPoliticaPublica = mysqli_fetch_row($resPoliticaPublica);
+                        $rowPoliticaPublica = $resPoliticaPublica instanceof \mysqli_result ? mysqli_fetch_row($resPoliticaPublica) : null;
                     }
                     elseif($rowReduccionGastos[4] == '')
                     {
@@ -174,7 +174,7 @@
                     {
                         $sqlMetas = "SELECT meta_pdm FROM ccpet_metapdm WHERE id = $rowReduccionGastos[5] ";
                         $resMetas = mysqli_query($linkbd,$sqlMetas);
-                        $rowMetas = mysqli_fetch_row($resMetas);
+                        $rowMetas = $resMetas instanceof \mysqli_result ? mysqli_fetch_row($resMetas) : null;
                     }
                     elseif($rowReduccionGastos[5] == 0)
                     {
@@ -188,19 +188,19 @@
                         case 1:
                             $sqlClasificador = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = $rowReduccionGastos[9] ";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 2:
                             $sqlClasificador = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = $rowReduccionGastos[9] ";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 3:
                             $sqlClasificador = "SELECT titulo FROM ccpetservicios WHERE grupo = $rowReduccionGastos[9]";
                             $resClasificador = mysqli_query($linkbd,$sqlClasificador);
-                            $rowClasificador = mysqli_fetch_row($resClasificador);
+                            $rowClasificador = $resClasificador instanceof \mysqli_result ? mysqli_fetch_row($resClasificador) : null;
                         break;
 
                         case 0:

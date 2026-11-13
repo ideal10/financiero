@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 								</select>
 								<input type="text" name="descrp" id="descrp" value="<?php echo $_POST['descrp']; ?>" style="width:60%" readonly />
 								<input type="hidden" name="hvalorp" id="hvalorp" value="<?php echo $_POST['hvalorp'] ?>" />
-								<input type="text" name="valorp" id="valorp " value="<?php echo number_format($_POST['valorp'], 2) ?>" readonly />
+								<input type="text" name="valorp" id="valorp " value="<?php echo number_format((float) ($_POST['valorp'] ?? 0), 2) ?>" readonly />
 							</td>
 							<td class="saludo1">CDP:</td>
 							<td>
@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
                                         <td><input type='text' name='fondosols[]' value='$fondosol' size='8' readonly></td>
                                         <td>$row2[2] </td>
                                         <td><input type='text' name='otrasretenciones[]' value='$otrasrete' size='8' readonly></td>
-                                        <td><input type='text' name='totalrete[]' value='$totalretenciones' size='8' readonly> </td><td><input type='text' name='netopagof[]' value='" . number_format($totalneto, 0) . "' size='12' readonly><input type='hidden' name='netopago[]' value='$totalneto'></td>
+                                        <td><input type='text' name='totalrete[]' value='$totalretenciones' size='8' readonly> </td><td><input type='text' name='netopagof[]' value='" . number_format((float) ($totalneto ?? 0), 0) . "' size='12' readonly><input type='hidden' name='netopago[]' value='$totalneto'></td>
                                     </tr>";
 						$_POST['totsaludtot'] += $valsaludtot;
 						$_POST['totpenstot'] += $valpensiontot;
@@ -412,19 +412,19 @@ date_default_timezone_set("America/Bogota");
 					echo "
                                 <tr class='$iter'>
                                     <td colspan='5'></td>
-                                    <td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format($_POST['totaldevini'], 2) . "</td>
-                                    <td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format($_POST['totalauxalim'], 2) . "</td>
-                                    <td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format($_POST['totalauxtra'], 2) . "</td>
-                                    <td><input type='hidden' name='totalhorex' value='$_POST[totalhorex]'>" . number_format($_POST['totalhorex'], 2) . "</td>
+                                    <td><input type='hidden' name='totaldevini' value='$_POST[totaldevini]'>" . number_format((float) ($_POST['totaldevini'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalauxalim' value='$_POST[totalauxalim]'>" . number_format((float) ($_POST['totalauxalim'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalauxtra' value='$_POST[totalauxtra]'>" . number_format((float) ($_POST['totalauxtra'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalhorex' value='$_POST[totalhorex]'>" . number_format((float) ($_POST['totalhorex'] ?? 0), 2) . "</td>
                                     <td></td>
-                                    <td><input type='hidden' name='totaldevtot' value='$_POST[totaldevtot]'>" . number_format($_POST['totaldevtot'], 2) . "</td>
-                                    <td><input type='hidden' name='totalsalud' value='$_POST[totalsalud]'>" . number_format($_POST['totalsalud'], 2) . "</td>
-                                    <td><input type='hidden' name='totalpension' value='$_POST[totalpension]'>" . number_format($_POST['totalpension'], 2) . "</td>
-                                    <td><input type='hidden' name='totalfondosolida' value='$_POST[totalfondosolida]'>" . number_format($_POST['totalfondosolida'], 2) . "</td>
+                                    <td><input type='hidden' name='totaldevtot' value='$_POST[totaldevtot]'>" . number_format((float) ($_POST['totaldevtot'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalsalud' value='$_POST[totalsalud]'>" . number_format((float) ($_POST['totalsalud'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalpension' value='$_POST[totalpension]'>" . number_format((float) ($_POST['totalpension'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalfondosolida' value='$_POST[totalfondosolida]'>" . number_format((float) ($_POST['totalfondosolida'] ?? 0), 2) . "</td>
                                     <td></td>
-                                    <td><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'>" . number_format($_POST['totalotrasreducciones'], 2) . "</td>
-                                    <td><input type='hidden' name='totaldeductot' value='$_POST[totaldeductot]'>" . number_format($_POST['totaldeductot'], 2) . "</td>
-                                    <td><input type='hidden' name='totalnetopago' value='$_POST[totalnetopago]'>" . number_format($_POST['totalnetopago'], 2) . "</td>			
+                                    <td><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'><input type='hidden' name='totalotrasreducciones' value='$_POST[totalotrasreducciones]'>" . number_format((float) ($_POST['totalotrasreducciones'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totaldeductot' value='$_POST[totaldeductot]'>" . number_format((float) ($_POST['totaldeductot'] ?? 0), 2) . "</td>
+                                    <td><input type='hidden' name='totalnetopago' value='$_POST[totalnetopago]'>" . number_format((float) ($_POST['totalnetopago'] ?? 0), 2) . "</td>			
                                 </tr>";
 					echo "</table>";
 					?>
@@ -506,7 +506,7 @@ date_default_timezone_set("America/Bogota");
                                     <tr class='$iter'>
                                         <td ><input type='hidden' name='rubrosp[]' value='$k'>$k</td>
                                         <td><input type='hidden' name='nrubrosp[]' value='" . strtoupper($ncta) . "'>" . strtoupper($ncta) . "</td>
-                                        <td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format($valrubros, 2) . "</td>
+                                        <td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>" . number_format((float) ($valrubros ?? 0), 2) . "</td>
                                     </tr>";
 							$totalrubro += $valrubros;
 							$aux = $iter;
@@ -517,7 +517,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='saludo3'>
 							<td></td>
 							<td>Total:</td>
-							<td align='right'><?php echo number_format($totalrubro, 2) ?></td>
+							<td align='right'><?php echo number_format((float) ($totalrubro ?? 0), 2) ?></td>
 						</tr>
 					</table>
 				</div>

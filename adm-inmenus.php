@@ -313,7 +313,7 @@ titlepag();
 									}
 									$sqlrop = "SELECT * FROM opciones WHERE modulo='$_POST[modulo01]' AND niv_opcion='$nivelop' ORDER BY orden";
 									$resop = mysqli_query($linkbd, $sqlrop);
-									while ($rowop = mysqli_fetch_row($resop)) {
+									while ($rowop = $resop instanceof \mysqli_result ? mysqli_fetch_row($resop) : null) {
 										echo "<div class='column' draggable='true'><header>$rowop[1]</header></div>";
 									}
 								}
@@ -389,7 +389,7 @@ titlepag();
 			$Descriptor1 = fopen($namearch, "w+");
 			$sqlr = "SELECT * FROM opciones ORDER BY id_opcion";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$lista = [$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $row[8]];
 				fputcsv($Descriptor1, $lista, ";", escape: '\\');
 			}
@@ -405,7 +405,7 @@ titlepag();
 					$verifica = 0;
 					$sqlr = "SELECT * FROM opciones WHERE nom_opcion='$datos[1]' AND modulo='$datos[6]' AND niv_opcion='$datos[3]'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						if ($row[2] != $datos[2]) {
 							$sqlr2 = "UPDATE opciones SET ruta_opcion='$datos[2]' WHERE id_opcion='$row[0]'";
 							mysqli_query($linkbd, $sqlr2);

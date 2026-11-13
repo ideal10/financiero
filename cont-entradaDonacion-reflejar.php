@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1" width="101">Valor:</td>
 						<td>
-							<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valor'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+							<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valor'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 						</td>
 					</tr>
 				</table>
@@ -422,7 +422,7 @@ date_default_timezone_set("America/Bogota");
 						$grupo = substr($row[3], 0, 4);
 
 						$sqlConcepto = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$grupo' AND T1.concepent=T2.codigo AND T2.cc = '$row[14]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$row[14]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
-						$rowConcepto = mysqli_fetch_row(mysqli_query($linkbd, $sqlConcepto));
+						$rowConcepto = ($legacyQueryResult = mysqli_query($linkbd, $sqlConcepto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						$_POST['debito'][] = $rowConcepto[0];
 					}
@@ -478,16 +478,16 @@ date_default_timezone_set("America/Bogota");
 										<input name='um[]' value='" . $_POST['um'][$x] . "' type='hidden'>" . $_POST['um'][$x] . "
 									</td>
 									<td align='right'>
-										<input name='valunitario[]' value='" . $_POST['valunitario'][$x] . "' type='hidden'>" . number_format($_POST['valunitario'][$x], 2, ',', '.') . "
+										<input name='valunitario[]' value='" . $_POST['valunitario'][$x] . "' type='hidden'>" . number_format((float) ($_POST['valunitario'][$x] ?? 0), 2, ',', '.') . "
 									</td>
 									<td align='right'>
-										<input name='valtotal[]' value='" . $_POST['valtotal'][$x] . "' type='hidden'>" . number_format($_POST['valtotal'][$x], 2, ',', '.') . "
+										<input name='valtotal[]' value='" . $_POST['valtotal'][$x] . "' type='hidden'>" . number_format((float) ($_POST['valtotal'][$x] ?? 0), 2, ',', '.') . "
 										<input name='ccd[]' value='" . $_POST['ccd'][$x] . "' type='hidden'>
 										<input name='agcuen[]' value='" . $_POST['agcuen'][$x] . "' type='hidden'>
 									</td>
 								</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['valtotal'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 									<td align='right'>
 										<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
 										<input name='totalalm' type='hidden' value='$_POST[totalc]'>
-										<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format($_POST['totalc'], 2, ',', '.') . "
+										<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 									</td>
 								</tr>
 								<tr class='titulos2'>
@@ -560,7 +560,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 
 							$sqlTercero = "SELECT nit FROM configbasica LIMIT 1";
-							$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+							$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 							$tercero = $rowTercero[0];
 
 							$tipoComprobante = '51';

@@ -112,7 +112,7 @@
 	$sqlr = "SELECT * FROM vistadescuentosempleados WHERE tipo_des='DS' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$i=3;
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 		$nomdescr=$row[4];
 		$nomfunci=$row[23];
 		$objPHPExcel->setActiveSheetIndex(0)

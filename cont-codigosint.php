@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT codigo FROM contcodigosinternos";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$x = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$temparray[] = $row[0];
 				$x++;
 			}

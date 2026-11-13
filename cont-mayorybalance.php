@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 								// echo $sqlr;
 								$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									$i = $row[0];
 									$niveles[] = $row[4];
 									echo "<option value=$row[0] ";
@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$sqlr = "Select * from meses where estado='S' ";
 								$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 									$i = $row[0];
 									echo "<option value=$row[0] ";
 									if ($i == $_POST['periodo1']) {
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
 								$respAnio = mysqli_query($linkbd, $sqlrAnio);
-								while ($rowAnio = mysqli_fetch_row($respAnio)) {
+								while ($rowAnio = $respAnio instanceof \mysqli_result ? mysqli_fetch_row($respAnio) : null) {
 									$i = $rowAnio[0];
 									echo "<option value=$rowAnio[0] ";
 									if ($i == $_POST['anio']) {
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$sqlr = "select *from centrocosto where estado='S'";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									echo "<option value=$row[0] ";
 									$i = $row[0];
 
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								$sqlrcc = "SELECT id_cc from centrocosto where entidad='N'";
 								$rescc = mysqli_query($linkbd, $sqlrcc);
-								while ($rowcc = mysqli_fetch_row($rescc)) {
+								while ($rowcc = $rescc instanceof \mysqli_result ? mysqli_fetch_row($rescc) : null) {
 									$critcons .= " and comprobante_det.centrocosto <> '" . $rowcc[0] . "' ";
 								}
 							}
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 						//Borrar el balance de prueba anterior
 						$sqlr2 = "SELECT distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 						$resn = mysqli_query($linkbd, $sqlr2);
-						$rown = mysqli_fetch_row($resn);
+						$rown = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 						$nivmax = $rown[0];
 						$dignivmax = $rown[1];
 
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 						$rescta = mysqli_query($linkbd, $sqlr2);
 						$i = 0;
 						//echo $sqlr2;
-						while ($row = mysqli_fetch_row($rescta)) {
+						while ($row = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null) {
 							$pctas[] = $row[0];
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][1] = 0;
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 							$pctasb["$row[0]"][3] = 0;
 							$pctasb["$row[0]"][4] = 0;
 						}
-						mysqli_free_result($rescta);
+						$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
 						for ($mini = $_POST['periodo1']; $mini <= $_POST['periodo2']; $mini++) {
 							$formato = mktime(0, 0, 0, $mini, 1, $vigusu);
 							$mf = strtoupper(mesletras(date('n', $formato)));
@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 								ORDER BY comprobante_det.cuenta";
 							$res = mysqli_query($linkbd, $sqlr3);
 							//  echo $sqlr3;
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$pctasb["$row[0]"][0] = $row[0];
 								$pctasb["$row[0]"][2] = $row[1];
 								$pctasb["$row[0]"][3] = $row[2];
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 							$resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
-							$rowTipoComp = mysqli_fetch_row($resTipoComp);
+							$rowTipoComp = $resTipoComp instanceof \mysqli_result ? mysqli_fetch_row($resTipoComp) : null;
 							if ($rowTipoComp[0] != '') {
 								$tipo_comp = 102;
 							} else {
@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 								ORDER BY comprobante_det.cuenta";
 							$res = mysqli_query($linkbd, $sqlr3);
 							// echo $sqlr3;
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$pctasb["$row[0]"][0] = $row[0];
 								$pctasb["$row[0]"][1] = $row[1];
 								$pctasb["$row[0]"][4] = $row[2];
@@ -466,7 +466,7 @@ date_default_timezone_set("America/Bogota");
 									ORDER BY comprobante_det.cuenta";
 								$res = mysqli_query($linkbd, $sqlr3);
 								//  sort($pctasb[]);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 									$pctasb["$row[0]"][0] = $row[0];
 									$pctasb["$row[0]"][1] += $row[1];
 									$pctasb["$row[0]"][4] += $row[2];
@@ -530,7 +530,7 @@ date_default_timezone_set("America/Bogota");
 							fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR DEB;SALDO ANTERIOR CRED;DEBITO;CREDITO;SALDO FINAL DEB;SALDO FINAL CRED\r\n");
 							$co = 'saludo1';
 							$co2 = 'saludo2';
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$negrilla = "style='font-weight:bold'";
 								$puntero = "";
 								$dobleclick = "";
@@ -558,12 +558,12 @@ date_default_timezone_set("America/Bogota");
 										<tr class='$co' $puntero $dobleclick>
 											<td $negrilla>$row[1]</td>
 											<td $negrilla>$row[2]</td>
-											<td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td>
-											<td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td>
-											<td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td>
-											<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "</td>
-											<td $negrilla align='right'>" . number_format($row[7], 2, ".", ",") . "</td>
-											<td $negrilla align='right'>" . number_format($row[8], 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[7] ?? 0), 2, ".", ",") . "</td>
+											<td $negrilla align='right'>" . number_format((float) ($row[8] ?? 0), 2, ".", ",") . "</td>
 										</tr>";
 								echo "
 												<input type='hidden' name='dcuentas[]' value= '$row[1]'> 
@@ -575,7 +575,7 @@ date_default_timezone_set("America/Bogota");
 												<input type='hidden' name='dsaldodeb[]' value= '$row[7]'>
 												<input type='hidden' name='dsaldocred[]' value= '$row[8]'></tr>";
 
-								fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format(round($row[3], 2), 2, ".", "") . ";" . number_format(round($row[4], 2), 2, ".", "") . ";" . number_format(round($row[5], 2), 2, ".", "") . ";" . number_format(round($row[6], 2), 2, ".", "") . ";" . number_format(round($row[7], 2), 2, ".", "") . ";" . number_format($row[8], 2, ".", "") . "\r\n");
+								fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format(round($row[3], 2), 2, ".", "") . ";" . number_format(round($row[4], 2), 2, ".", "") . ";" . number_format(round($row[5], 2), 2, ".", "") . ";" . number_format(round($row[6], 2), 2, ".", "") . ";" . number_format(round($row[7], 2), 2, ".", "") . ";" . number_format((float) ($row[8] ?? 0), 2, ".", "") . "\r\n");
 								$aux = $co;
 								$co = $co2;
 								$co2 = $aux;
@@ -584,12 +584,12 @@ date_default_timezone_set("America/Bogota");
 							fclose($Descriptor1);
 							echo "<tr class='$co'>
 								  		<td colspan='2'></td>
-										<td class='$co' align='right'>" . number_format($_POST['tsaldoantdeb'], 2, ".", ",") . "<input type='hidden' name='tsaldoantdeb' value= '$_POST[tsaldoantdeb]'><td class='$co' align='right'>" . number_format($_POST['tsaldoantcred'], 2, ".", ",") . "<input type='hidden' name='tsaldoantcred' value= '$_POST[tsaldoantcred]'></td>
-										<td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td>
-										<td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td>
-										<td class='$co' align='right'>" . number_format($_POST['tsaldofinaldeb'], 2, ".", ",") . "<input type='hidden' name='tsaldofinaldeb' value= '$_POST[tsaldofinaldeb]'>
+										<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoantdeb'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoantdeb' value= '$_POST[tsaldoantdeb]'><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoantcred'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoantcred' value= '$_POST[tsaldoantcred]'></td>
+										<td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td>
+										<td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td>
+										<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinaldeb'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinaldeb' value= '$_POST[tsaldofinaldeb]'>
 										</td>
-										<td class='$co' align='right'>" . number_format($_POST['tsaldofinalcred'], 2, ".", ",") . "<input type='hidden' name='tsaldofinalcred' value= '$_POST[tsaldofinalcred]'>
+										<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinalcred'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinalcred' value= '$_POST[tsaldofinalcred]'>
 										</td>
 									</tr>";
 						}

@@ -181,12 +181,12 @@ date_default_timezone_set("America/Bogota");
 		<td>$row[1]</td>
 		<td>$row[2]</td>
 		<td style='text-align:justify;padding-right:0.5em;'>$r2[0]</td>
-		<td>" . number_format($row[5], 0, ',', '.') . "</td>
+		<td>" . number_format((float) ($row[5] ?? 0), 0, ',', '.') . "</td>
 		<td style='width:15%;'>$tercero</td>
-		<td style='text-align:right; width:10%;'>$ " . number_format($row[6], 2, ',', '.') . "</td>
+		<td style='text-align:right; width:10%;'>$ " . number_format((float) ($row[6] ?? 0), 2, ',', '.') . "</td>
 		<td style='text-align:center; width:7%;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
 		<td>$row[3]</td>
-		<td style='text-align:right; width:10%;'>$ " . number_format($row[7], 2, ',', '.') . "</td>
+		<td style='text-align:right; width:10%;'>$ " . number_format((float) ($row[7] ?? 0), 2, ',', '.') . "</td>
 		<td>$row[8]</td>
 	</tr>";
 					$con += 1;

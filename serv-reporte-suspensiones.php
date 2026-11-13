@@ -131,7 +131,7 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarOption' value='$row[0]' SELECTED>$row[0]:  $row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {
@@ -178,11 +178,11 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 
 					$sqlFiltro = "SELECT C.cod_usuario, C.id_tercero, DC.direccion, CD.id_cliente, CD.numero_facturacion, C.id_barrio FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente WHERE CD.id_corte = $corte AND (CD.estado_pago = 'S' OR CD.estado_pago = 'V')";
 					$resFiltro = mysqli_query($linkbd, $sqlFiltro);
-					while ($rowFiltro = mysqli_fetch_row($resFiltro)) {
+					while ($rowFiltro = $resFiltro instanceof \mysqli_result ? mysqli_fetch_row($resFiltro) : null) {
 
 						$sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = $rowFiltro[1]";
 						$resTercero = mysqli_query($linkbd, $sqlTercero);
-						$rowTercero = mysqli_fetch_assoc($resTercero);
+						$rowTercero = $resTercero instanceof \mysqli_result ? mysqli_fetch_assoc($resTercero) : null;
 
 						if ($rowTercero['razonsocial'] == '') {
 							$nombre = $rowTercero['nombre1'] . ' ' . $rowTercero['nombre2'] . ' ' . $rowTercero['apellido1'] . ' ' . $rowTercero['apellido2'];
@@ -195,27 +195,27 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 
 						$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowFiltro[3] AND estado_pago = 'P' ORDER BY id DESC LIMIT 1";
 						$resUltPago = mysqli_query($linkbd, $sqlUltPago);
-						$rowUltPago = mysqli_fetch_row($resUltPago);
+						$rowUltPago = $resUltPago instanceof \mysqli_result ? mysqli_fetch_row($resUltPago) : null;
 
 						if ($rowUltPago[0] <> "") {
 
 							$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowFiltro[3] AND (estado_pago = 'V' OR estado_pago = 'S') AND id > $rowUltPago[0]";
 							$resMora = mysqli_query($linkbd, $sqlMora);
-							$mesesVencidos = mysqli_num_rows($resMora);
+							$mesesVencidos = $resMora instanceof \mysqli_result ? mysqli_num_rows($resMora) : null;
 						} else {
 							$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowFiltro[3] AND (estado_pago = 'V' OR estado_pago = 'S') ";
 							$resMora = mysqli_query($linkbd, $sqlMora);
-							$mesesVencidos = mysqli_num_rows($resMora);
+							$mesesVencidos = $resMora instanceof \mysqli_result ? mysqli_num_rows($resMora) : null;
 						}
 
 						$sqlDetallesFactura = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowFiltro[4] AND (tipo_movimiento = '101' OR tipo_movimiento = '301')";
-						$rowDetallesFactura = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetallesFactura));
+						$rowDetallesFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlDetallesFactura)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 						$totalDeuda = $rowDetallesFactura[0] - $rowDetallesFactura[1];
 						$total = round($totalDeuda);
 
 						$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowFiltro[5]";
-						$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+						$rowBarrio = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						echo "
 								<input type='hidden' name='codUsuario[]' value='$rowFiltro[0]'>
 								<input type='hidden' name='documento[]' value='$documento'>
