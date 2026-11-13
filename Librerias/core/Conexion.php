@@ -14,7 +14,9 @@ class Conexion{
 			\Pdo\Mysql::ATTR_INIT_COMMAND => "SET lc_time_names='es_CO'",
 			PDO::ATTR_PERSISTENT => false,
 			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-		];		
+			// PHP 8.1+ returns ints/floats natively; keep PHP 7 string results.
+			PDO::ATTR_STRINGIFY_FETCHES => true,
+		];
 		try{
 			$this->conect = new PDO($connectionString,  $strUserName,  $strPassword,$options);
 			$this->conect->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
