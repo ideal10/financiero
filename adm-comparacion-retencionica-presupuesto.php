@@ -230,7 +230,7 @@
 
 						$sqlCuenta = "SELECT cuentapres, fuente FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11') ORDER BY concepto";
 						$resCuenta = mysqli_query($linkbd, $sqlCuenta);
-						$rowCuenta = mysqli_fetch_row($resCuenta);
+						$rowCuenta = $resCuenta instanceof \mysqli_result ? mysqli_fetch_row($resCuenta) : null;
 						$strCuentaPresu = $rowCuenta[0];
 						$strFuentePresu = $rowCuenta[1];
 
@@ -262,7 +262,7 @@
 
 				$sqlReciboCaja = "SELECT id, fecha, valor, concepto FROM tesoindustriaretenciones_cab WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY id ASC";
 				$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-				while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+				while ($rowReciboCaja = $resReciboCaja instanceof \mysqli_result ? mysqli_fetch_assoc($resReciboCaja) : null) {
 
 					$valorTotalCabecera = $rowReciboCaja['valor'];
 					$descripcionCabecera = $rowReciboCaja['concepto'];
@@ -271,12 +271,12 @@
 					$anio = date("Y", strtotime($rowReciboCaja['fecha']));
 				
 					$sqlReciboCajaDetalles = "SELECT SUM(valor) FROM tesoindustriaretenciones_det WHERE id_cab = '{$rowReciboCaja['id']}' AND estado  = 'S'";
-					$rowReciboCajaDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlReciboCajaDetalles));
+					$rowReciboCajaDetalles = ($legacyQueryResult = mysqli_query($linkbd, $sqlReciboCajaDetalles)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 					$valorTotalRecibo = $rowReciboCajaDetalles[0];
 
 					$sqlComprobanteDet = "SELECT valor FROM tesoindustriaretencione_ppto WHERE idrecibo = '{$rowReciboCaja['id']}' ";
-					$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+					$rowComprobanteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobanteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 					$valorBanco = $rowComprobanteDet['valor'];
 
