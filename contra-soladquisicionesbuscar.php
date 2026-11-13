@@ -363,8 +363,8 @@ date_default_timezone_set("America/Bogota");
 								<td >$comcodigo</td>
 								<td>$row2[3]</td>
 								<td style='text-align:justify;'>$row4[0]</td>
-								<td style='text-align:right;'>\$" . number_format($row2[5], 0, ".", ",") . "</td>
-								<td style=\"text-align:right;\">\$" . number_format($row[5], 0, ".", ",") . "</td>
+								<td style='text-align:right;'>\$" . number_format((float) ($row2[5] ?? 0), 0, ".", ",") . "</td>
+								<td style=\"text-align:right;\">\$" . number_format((float) ($row[5] ?? 0), 0, ".", ",") . "</td>
 								<td style='text-align:center;' >$imgcdp</td>
 								<td style='text-align:center;' >$imglib</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>

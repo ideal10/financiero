@@ -716,8 +716,8 @@ date_default_timezone_set("America/Bogota");
 							</td>
                             <td><input name='adqmodalidad[]' value='" . $_POST['adqmodalidad'][$k] . "' type='hidden' >" . $_POST['adqmodalidad'][$k] . "</td>
                             <td><input name='adqfuente[]' value='" . $_POST['adqfuente'][$k] . "' type='hidden' >" . $_POST['adqfuente'][$k] . "</td>
-                            <td style='text-align:right'><input name='adqvlrestimado[]' value='" . $_POST['adqvlrestimado'][$k] . "' type='hidden' >\$" . number_format($_POST['adqvlrestimado'][$k], 2) . "</td>
-                            <td style='text-align:right'><input name='adqvlrvig[]' value='" . $_POST['adqvlrvig'][$k] . "' type='hidden' >\$" . number_format($_POST['adqvlrvig'][$k], 2) . "</td>
+                            <td style='text-align:right'><input name='adqvlrestimado[]' value='" . $_POST['adqvlrestimado'][$k] . "' type='hidden' >\$" . number_format((float) ($_POST['adqvlrestimado'][$k] ?? 0), 2) . "</td>
+                            <td style='text-align:right'><input name='adqvlrvig[]' value='" . $_POST['adqvlrvig'][$k] . "' type='hidden' >\$" . number_format((float) ($_POST['adqvlrvig'][$k] ?? 0), 2) . "</td>
                             <td align=\"middle\"><a href='#' onclick='eliminarlist($k)'><img src='imagenes/del.png'></a></td>
                             <input name='adqfecha[]' value='" . $_POST['adqfecha'][$k] . "' type='hidden' >
                             <input name='adqprodtodosg[]' value='" . $_POST['adqprodtodosg'][$k] . "' type='hidden' >

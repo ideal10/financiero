@@ -137,8 +137,8 @@
 		$pdf->Cell(18,$altura,"$row[7] meses",1,0,'C',true,0,1,false,'T','C');
 		$pdf->MultiCell(30, $altura, $termul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
 		$pdf->MultiCell(30, $altura, $cuamul, 1, 'C', 1, 0, '', '', true, 0, false, true, 40, 'T');
-		$pdf->Cell(30,$altura,'$'.number_format($row[10],2),1,0,'C',true,0,0,false,'T','C');
-		$pdf->Cell(30,$altura,'$'.number_format($row[11],2),1,0,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,'$'.number_format((float) ($row[10] ?? 0),2),1,0,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,'$'.number_format((float) ($row[11] ?? 0),2),1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(15,$altura,$estados,1,1,'C',true,1,0,false,'T','C');
 	}
 

@@ -2135,7 +2135,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                             <tr>
                                 <td class="titulos2" style="width: 45%">Total</td>
                                 <td class="titulos2" style="width:6%; text-align:right"><?php echo $sumcant; ?></td>
-                                <td class="titulos2" style="width:13%; text-align:right">$ <?php echo number_format($sumtotal, 2, '.', ','); ?></td>
+                                <td class="titulos2" style="width:13%; text-align:right">$ <?php echo number_format((float) ($sumtotal ?? 0), 2, '.', ','); ?></td>
                                 
                             </tr>
                         </table>
@@ -2429,7 +2429,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								/* $gas=$gas; */
 								$cuentagas = $cuentagas + $gas;
 								$_POST['cuentagas2'] = $cuentagas;
-								$total = number_format($total, 2, ",", "");
+								$total = number_format((float) ($total ?? 0), 2, ",", "");
 								$_POST['cuentagas'] = $cuentagas;
 								$_POST['letras'] = convertir($cuentagas) . " PESOS";
 							}
@@ -2438,7 +2438,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                 <td></td>
                                 <td></td>
                                 <td style='text-align:right;'>TOTAL:</td>
-                                <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format($_POST['cuentagas'], 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
+                                <td style='text-align:right;'><input type='hidden' class='inpnovisibles' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'  readonly>$" . number_format((float) ($_POST['cuentagas'] ?? 0), 2, ".", ",") . "<input id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]' type='hidden'><input id='letras' name='letras' value='$_POST[letras]' type='hidden'></td>
                             </tr>";
 							echo "
                              <tr>

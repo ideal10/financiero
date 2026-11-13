@@ -237,8 +237,8 @@ date_default_timezone_set("America/Bogota");
 									<td>$row[7]</td>
 									<td>$row2[0]</td>
 									<td>$row3[0]</td>
-									<td>$" . number_format($row[10], 2) . "</td>
-									<td>$" . number_format($row[11], 2) . "</td>
+									<td>$" . number_format((float) ($row[10] ?? 0), 2) . "</td>
+									<td>$" . number_format((float) ($row[11] ?? 0), 2) . "</td>
 									<input name='adqdescripcion[]' value='" . $row[5] . "' type='hidden' >
 									<input name='adqprodtodos[]' value='" . str_replace("-", " ", $row[4]) . "' type='hidden' >
 									<input name='adqprodtodos2[]' value='" . $row[4] . "' type='hidden' >
