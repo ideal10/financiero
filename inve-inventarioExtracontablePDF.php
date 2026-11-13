@@ -227,6 +227,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 		$pdf->setX(110);
         $pdf->cell(90,4,'C.C.','LRB',0,'L',1);
 
-        $pdf->Output('acta_de_retiro_activos_'.CONSECUTIVO.'.pdf', 'I');
+        $pdf->Output('acta_de_retiro_activos_'.(defined('CONSECUTIVO') ? constant('CONSECUTIVO') : '').'.pdf', 'I');
     // }
 ?>
