@@ -165,7 +165,7 @@ $pdf->Cell(41,5,'Valor',0,0,'C',1);
 $pdf->SetFont('Arial','',8);
 $cont=0;
 $pdf->ln(5); 
-for($x=0;$x<count($_POST['mddescuentos']);$x++)
+for($x=0;$x<count((array) $_POST['mddescuentos']);$x++)
 {		 
 	if ($con%2==0)
 	{

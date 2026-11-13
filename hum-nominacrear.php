@@ -3134,7 +3134,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//CARGAR PRESUPUESTO
-					for ($rb = 0; $rb < count($_POST['rubrosp']); $rb++) {
+					for ($rb = 0; $rb < count((array) $_POST['rubrosp']); $rb++) {
 						$incuentap = $_POST['rubrosp'][$rb];
 						$valorrubros = $_POST['vrubrosp'][$rb];
 						$infuentes = $_POST['fuente'][$rb];

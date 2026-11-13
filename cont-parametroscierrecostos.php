@@ -362,9 +362,9 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['dcuentacierre'][$posi]);
 				unset($_POST['dcuentacerrar'][$posi]);
 				unset($_POST['dcuentatras'][$posi]);
-				$_POST['dcuentacierre'] = array_values($_POST['dcuentacierre']);
-				$_POST['dcuentacerrar'] = array_values($_POST['dcuentacerrar']);
-				$_POST['dcuentatras'] = array_values($_POST['dcuentatras']);
+				$_POST['dcuentacierre'] = is_array($_POST['dcuentacierre']) ? array_values($_POST['dcuentacierre']) : null;
+				$_POST['dcuentacerrar'] = is_array($_POST['dcuentacerrar']) ? array_values($_POST['dcuentacerrar']) : null;
+				$_POST['dcuentatras'] = is_array($_POST['dcuentatras']) ? array_values($_POST['dcuentatras']) : null;
 			}
 			if ($_POST['agregadet'] == '1') {
 				$_POST['dcuentacierre'][] = $_POST['cuentacierre'];
@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='titulos2'>Cuenta Traslado</td>
 								<td class='titulos2' style='width:5%;'>Eliminar</td>
 							</tr>";
-			$numctas = count($_POST['dcuentacierre']);
+			$numctas = count((array) $_POST['dcuentacierre']);
 			echo "<script>document.getElementById('cotcant').value=$numctas;</script>";
 			$co = "saludo1a";
 			$co2 = "saludo2";
@@ -407,7 +407,7 @@ date_default_timezone_set("America/Bogota");
 			//****CUENTA_COSTOS_CREDITO
 			$sqlr = "delete from contparametroscierrecostos   ";
 			mysqli_query($linkbd, $sqlr);
-			$numctas = count($_POST['dcuentacierre']);
+			$numctas = count((array) $_POST['dcuentacierre']);
 			for ($x = 0; $x < $numctas; $x++) {
 				$sqlr = "insert into contparametroscierrecostos (cuentacerrar, cuentacierre, cuentatras) values ('" . $_POST['dcuentacerrar'][$x] . "','" . $_POST['dcuentacierre'][$x] . "','" . $_POST['dcuentatras'][$x] . "') ";
 				if (!mysqli_query($linkbd, $sqlr)) {

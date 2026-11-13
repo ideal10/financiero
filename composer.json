@@ -5,7 +5,8 @@
         "phpoffice/phpspreadsheet": "^5.10",
         "guzzlehttp/guzzle": "^8.3",
         "phpoffice/phpword": "^1.4",
-        "tecnickcom/tcpdf": "^6.11"
+        "tecnickcom/tcpdf": "^6.11",
+        "mitoteam/jpgraph": "^10.5"
     },
     "config": {
         "policy": {

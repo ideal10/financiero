@@ -543,18 +543,18 @@ date_default_timezone_set("America/Bogota");
 								unset($_POST['dnombreiva'][$posi]);
 								unset($_POST['dvaloriva'][$posi]);
 								unset($_POST['dvalorestotal'][$posi]);
-								$_POST['dcoding'] = array_values($_POST['dcoding']);
-								$_POST['dncoding'] = array_values($_POST['dncoding']);
-								$_POST['dncc'] = array_values($_POST['dncc']);
-								$_POST['dfuente'] = array_values($_POST['dfuente']);
-								$_POST['dvalores'] = array_values($_POST['dvalores']);
-								$_POST['dconciva'] = array_values($_POST['dconciva']);
-								$_POST['dvconcepto'] = array_values($_POST['dvconcepto']);
-								$_POST['dvcausacion'] = array_values($_POST['dvcausacion']);
-								$_POST['dporceniva'] = array_values($_POST['dporceniva']);
-								$_POST['dnombreiva'] = array_values($_POST['dnombreiva']);
-								$_POST['dvaloriva'] = array_values($_POST['dvaloriva']);
-								$_POST['dvalorestotal'] = array_values($_POST['dvalorestotal']);
+								$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+								$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+								$_POST['dncc'] = is_array($_POST['dncc']) ? array_values($_POST['dncc']) : null;
+								$_POST['dfuente'] = is_array($_POST['dfuente']) ? array_values($_POST['dfuente']) : null;
+								$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+								$_POST['dconciva'] = is_array($_POST['dconciva']) ? array_values($_POST['dconciva']) : null;
+								$_POST['dvconcepto'] = is_array($_POST['dvconcepto']) ? array_values($_POST['dvconcepto']) : null;
+								$_POST['dvcausacion'] = is_array($_POST['dvcausacion']) ? array_values($_POST['dvcausacion']) : null;
+								$_POST['dporceniva'] = is_array($_POST['dporceniva']) ? array_values($_POST['dporceniva']) : null;
+								$_POST['dnombreiva'] = is_array($_POST['dnombreiva']) ? array_values($_POST['dnombreiva']) : null;
+								$_POST['dvaloriva'] = is_array($_POST['dvaloriva']) ? array_values($_POST['dvaloriva']) : null;
+								$_POST['dvalorestotal'] = is_array($_POST['dvalorestotal']) ? array_values($_POST['dvalorestotal']) : null;
 							}
 							if ($_POST['agregadet'] == '1') {
 								$_POST['dcoding'][] = $_POST['codingreso'];
@@ -635,9 +635,9 @@ date_default_timezone_set("America/Bogota");
 								$iter = $iter2;
 								$iter2 = $aux;
 							}
-							$total1 = array_sum($_POST['dvalores']);
-							$total2 = array_sum($_POST['dvaloriva']);
-							$total3 = array_sum($_POST['dvalorestotal']);
+							$total1 = is_array($_POST['dvalores']) ? array_sum($_POST['dvalores']) : null;
+							$total2 = is_array($_POST['dvaloriva']) ? array_sum($_POST['dvaloriva']) : null;
+							$total3 = is_array($_POST['dvalorestotal']) ? array_sum($_POST['dvalorestotal']) : null;
 							$resultado = convertir($total3);
 							$_POST['totalcf'] = number_format($total1, 2, ".", ",");
 							$ftotaliva = number_format($total2, 2, ".", ",");
@@ -753,10 +753,10 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['dndescuentos'][$posi]);
 							unset($_POST['dporcentajes'][$posi]);
 							unset($_POST['ddesvalores'][$posi]);
-							$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-							$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-							$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-							$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+							$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+							$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+							$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+							$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
 						}
 						if ($_POST['agregadetdes'] == '1') {
 							$_POST['ddescuentos'][] = $_POST['retencion'];

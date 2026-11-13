@@ -753,9 +753,9 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							unset($_POST['dcoding'][$posi]);
 							unset($_POST['dncoding'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dcoding'][] = $_POST['codingreso'];
@@ -778,7 +778,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						if ($_POST['tipo'] == '1') {
 							$most = 'dvaloresREC';
 						}
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr class='$iter' >
 						<td style='width:10%;'>
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' size='4'>" . $_POST['dcoding'][$x] . "
@@ -1821,7 +1821,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 												$cbancos = $_POST['banco'];
 											}
 											//**********************CREANDO COMPROBANTE CONTABLE *****************************
-											for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+											for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 												if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 													//***** BUSQUEDA INGRESO ********
 													$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1853,7 +1853,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 												}
 											}
 											//*************** fin de cobro de recibo
-											for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+											for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 												//***** BUSQUEDA INGRESO ********
 												$sqlr = "Select * from tesoindustria_det where id_industria='$_POST[idrecaudo]'";
 												$res = mysql_query($sqlr, $linkbd);
@@ -2149,7 +2149,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 
 								//**********************CREANDO COMPROBANTE CONTABLE ********************************	 		 
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -2185,7 +2185,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								}
 								//*************** fin de cobro de recibo
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 									$resi = mysql_query($sqlri, $linkbd);

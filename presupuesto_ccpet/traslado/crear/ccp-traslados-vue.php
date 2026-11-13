@@ -431,7 +431,7 @@
         mysqli_query($linkbd, $sqlr);
 
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count((array) $_POST["detallesAd"]); $x++){
 
             $vigencia = '';
             $id_acuerdo = '';

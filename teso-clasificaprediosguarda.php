@@ -202,13 +202,13 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['dids'][$posi]);
 					unset($_POST['dnvars'][$posi]);
 					unset($_POST['dadjs'][$posi]);
-					$_POST['dids'] = array_values($_POST['dids']);
-					$_POST['dnvars'] = array_values($_POST['dnvars']);
-					$_POST['dadjs'] = array_values($_POST['dadjs']);
+					$_POST['dids'] = is_array($_POST['dids']) ? array_values($_POST['dids']) : null;
+					$_POST['dnvars'] = is_array($_POST['dnvars']) ? array_values($_POST['dnvars']) : null;
+					$_POST['dadjs'] = is_array($_POST['dadjs']) ? array_values($_POST['dadjs']) : null;
 					echo "<script>document.form2.elimina.value='';</script>";
 				}
 				if ($_POST['agregadet'] == '1') {
-					if (in_array($_POST['iddet'], $_POST['dids'])) {
+					if (is_array($_POST['dids']) ? in_array($_POST['iddet'], $_POST['dids']) : null) {
 						echo "<script>despliegamodalm('visible','2','ID del Detalle duplicado favor corregir');</script>";
 					} else {
 						$_POST['dids'][] = $_POST['iddet'];

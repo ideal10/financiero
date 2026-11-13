@@ -322,12 +322,12 @@ date_default_timezone_set("America/Bogota");
 			$archivodell = $_POST['rutaad'] . $_POST['nomarchivo'][$posi];
 			unlink($archivodell);
 			unset($_POST['nomarchivo'][$posi]);
-			$_POST['nomarchivo'] = array_values($_POST['nomarchivo']);
+			$_POST['nomarchivo'] = is_array($_POST['nomarchivo']) ? array_values($_POST['nomarchivo']) : null;
 			$_POST['iddelad'] = '';
 		}
 		//*****Agregar Reponsable en la Lista************************************
 		if ($_POST['agresp'] == '1') {
-			if (in_array($_POST['responsable'], $_POST['docres'])) {
+			if (is_array($_POST['docres']) ? in_array($_POST['responsable'], $_POST['docres']) : null) {
 				echo "<script>despliegamodalm('visible','2','Ya se Asigno a este Responsable');</script>";
 			} else {
 				$_POST['docres'][] = $_POST['responsable'];
@@ -367,9 +367,9 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['docres'][$posi]);
 			unset($_POST['nomdes'][$posi]);
 			unset($_POST['lecesc'][$posi]);
-			$_POST['docres'] = array_values($_POST['docres']);
-			$_POST['nomdes'] = array_values($_POST['nomdes']);
-			$_POST['lecesc'] = array_values($_POST['lecesc']);
+			$_POST['docres'] = is_array($_POST['docres']) ? array_values($_POST['docres']) : null;
+			$_POST['nomdes'] = is_array($_POST['nomdes']) ? array_values($_POST['nomdes']) : null;
+			$_POST['lecesc'] = is_array($_POST['lecesc']) ? array_values($_POST['lecesc']) : null;
 		}
 		//*****modificar************************************
 		if ($_POST['modestado'] != '') {
@@ -715,7 +715,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST['nomarchivo']);
+								$tam = count((array) $_POST['nomarchivo']);
 								for ($x = 0; $x < $tam; $x++) {
 									echo "
                                                 <tr class='$iter'>
@@ -744,7 +744,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST['docres']);
+								$tam = count((array) $_POST['docres']);
 								for ($x = 0; $x < $tam; $x++) {
 									switch ($_POST['lecesc'][$x]) {
 										case "A":
@@ -833,7 +833,7 @@ date_default_timezone_set("America/Bogota");
 			copy($archcomp, ("informacion/documentosradicados/" . $archcomp));
 			eliminarDir("I" . $_POST['oculres']);
 			unlink($archcomp);
-			$yconta = count($_POST['nomarchivo']);
+			$yconta = count((array) $_POST['nomarchivo']);
 			for ($y = 0; $y < $yconta; $y++) {
 				$sqliy = "SELECT MAX(codigo) FROM planarchresponsables ";
 				$rowiy = mysql_fetch_row(mysql_query($sqliy, $linkbd));
@@ -843,7 +843,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//Guardar Usuaris Mirar*********************************************************************************
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			for ($x = 0; $x < $xconta; $x++) {
 				$sqlid = "SELECT MAX(codigo) FROM planacresponsables ";
 				$rowid = mysql_fetch_row(mysql_query($sqlid, $linkbd));
@@ -862,7 +862,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "UPDATE planacresponsables SET estado='RC', fechares='$fechares', respuesta='$contex' WHERE codigo='$_POST[oculres]'";
 			$res = (mysql_query($sqlr, $linkbd));
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST['lecesc'][$x] == "L") {
 					$vallecesc = "LN";
@@ -883,7 +883,7 @@ date_default_timezone_set("America/Bogota");
 		//Consultar********************************************************************************
 		if ($_POST['oculto'] == "3") {
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST['docres']);
+			$xconta = count((array) $_POST['docres']);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST['lecesc'][$x] == "L") {
 					$vallecesc = "LN";

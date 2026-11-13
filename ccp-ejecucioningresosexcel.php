@@ -106,7 +106,7 @@
 	$vigencia = $fecha[3];
 
 
-    for($xx=0; $xx<count($_POST['codigo']); $xx++)
+    for($xx=0; $xx<count((array) $_POST['codigo']); $xx++)
     {
 		$valor = $_POST['presupuestoInicial'][$xx];
 

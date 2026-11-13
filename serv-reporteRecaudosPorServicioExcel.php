@@ -65,7 +65,7 @@
         ->setCellValue('E2', 'Valor total recaudado');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['total']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['total']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['idServicio'][$ii], DataType :: TYPE_STRING)

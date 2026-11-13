@@ -123,7 +123,7 @@ EOD;
 	$pdf->Cell(30,4,"Valor",1,0,'C',false,0,0,false,'T','C');
 	$pdf->Cell(30,4,"Estado",1,1,'C',false,0,0,false,'T','C');
 	$con=0;
-	while ($con<count($_POST['agdescripcion']))
+	while ($con<count((array) $_POST['agdescripcion']))
 	{
 		$altura=6;
 		$altini=6;
@@ -152,7 +152,7 @@ EOD;
 	}
 	$pdf->Cell(130,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(30,6,"$ ".number_format(array_sum($_POST['agvalor']),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(30,6,"$ ".number_format(is_array($_POST['agvalor']) ? array_sum($_POST['agvalor']) : null,2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(2);
 	$pdf->SetFont('helvetica','',12);
 	$infoadicional="Al respecto, se hace entrega en fotocopia de la documentación sustentatoria presentada; sobre la leagalidad de los bienes recuperados, para su registro respectivo.";
@@ -163,7 +163,7 @@ EOD;
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
-	while ($con<count($_POST['agtercerop']))
+	while ($con<count((array) $_POST['agtercerop']))
 	{
 		$pdf->SetY($cony);
 		$pdf->SetX($conx);

@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['bop'] == '1') {
 			if ($_POST['orden'] != '') {
 
-				$vigencia = date(Y);
+				$vigencia = date('Y');
 				//*** busca detalle cdp
 				$sqlr = "select * from tesoordenpago where id_orden=$_POST[orden] and estado='S' and tipo_mov='201' ";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -588,7 +588,7 @@ date_default_timezone_set("America/Bogota");
 									$posi = $_POST['elimina'];
 									unset($_POST['dccs'][$posi]);
 									unset($_POST['dvalores'][$posi]);
-									$_POST['dccs'] = array_values($_POST['dccs']);
+									$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 								}
 								if ($_POST['agregadet'] == '1') {
 									$_POST['dccs'][] = $_POST['cc'];

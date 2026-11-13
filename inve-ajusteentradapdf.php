@@ -124,7 +124,7 @@ EOD;
 	$pdf->Cell(28,4,"Valor Total",1,0,'C',false,0,0,false,'T','C');
 	$pdf->Cell(26,4,"Estado",1,1,'C',false,0,0,false,'T','C');
 	$con=0;
-	while ($con<count($_POST['agdescripcion']))
+	while ($con<count((array) $_POST['agdescripcion']))
 	{
 		$altura=6;
 		$altini=6;
@@ -167,7 +167,7 @@ EOD;
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
-	while ($con<count($_POST['agtercerop']))
+	while ($con<count((array) $_POST['agtercerop']))
 	{
 		$pdf->SetY($cony);
 		$pdf->SetX($conx);

@@ -119,7 +119,7 @@ switch($_POST['orden'])
  {
 	case 1:
 //while ($con<15)
-	while ($con<count($_POST['tipocomps']))
+	while ($con<count((array) $_POST['tipocomps']))
 	{	
 	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);

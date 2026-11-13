@@ -384,7 +384,7 @@ date_default_timezone_set("America/Bogota");
 			if (mysql_query($sqlr, $linkbd)) {
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Incapacidad Almacenada Exitosamente<img src='imagenes\confirm.png'></center></td></tr></table>";
 				$idinca = mysql_insert_id();
-				$detalle = count($_POST['mesinc']);
+				$detalle = count((array) $_POST['mesinc']);
 				for ($y = 0; $y < $detalle; $y++) {
 					$sqlr = "insert into humincapacidades_det (id_inca,mes,vigencia,dias,diasdesc,valor,estado) values ('$idinca','" . $_POST['mesinc'][$y] . "','" . $_POST['viginc'][$y] . "','" . $_POST['diasinc'][$y] . "', '" . $_POST['diasdescinc'][$y] . "','" . $_POST['valorinc'][$y] . "','S')";
 					mysql_query($sqlr, $linkbd);

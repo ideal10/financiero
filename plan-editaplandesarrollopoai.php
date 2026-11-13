@@ -263,12 +263,12 @@ $vigfin = $_GET['vigfin'];
 			unset($_POST['dgastos']);
 			unset($_POST['dcfuentes']);
 			unset($_POST['dfuentes']);
-			$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-			$_POST['vigenciafun'] = array_values($_POST['vigenciafun']);
-			$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-			$_POST['dgastos'] = array_values($_POST['dgastos']);
-			$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-			$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
+			$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+			$_POST['vigenciafun'] = is_array($_POST['vigenciafun']) ? array_values($_POST['vigenciafun']) : null;
+			$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+			$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+			$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+			$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
 
 			$sqlr = "select cuenta,valor,vigencia from  planfuentes where  meta='$_POST[meta]' and vigencia='$_POST[vigtab]' ORDER BY CUENTA ";
 			//echo $sqlr;
@@ -288,14 +288,14 @@ $vigfin = $_GET['vigfin'];
 		}
 
 		$medi = [];
-		if (count($_POST['mmetas']) > 0) {
-			for ($i = 0; $i < count($_POST['mmetas']); $i++) {
+		if (count((array) $_POST['mmetas']) > 0) {
+			for ($i = 0; $i < count((array) $_POST['mmetas']); $i++) {
 				$medi[$i] = $_POST['mmetas'][$i];
 			}
 		}
 		$cuanti = [];
-		if (count($_POST['vmetas']) > 0) {
-			for ($i = 0; $i < count($_POST['vmetas']); $i++) {
+		if (count((array) $_POST['vmetas']) > 0) {
+			for ($i = 0; $i < count((array) $_POST['vmetas']); $i++) {
 				$cuanti[$i] = $_POST['vmetas'][$i];
 			}
 		}
@@ -498,14 +498,14 @@ $vigfin = $_GET['vigfin'];
 								unset($_POST['dfuentes'][$posi]);
 								unset($_POST['dmetas'][$posi]);
 								unset($_POST['dnmetas'][$posi]);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['vigenciafun'] = array_values($_POST['vigenciafun']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-								$_POST['dmetas'] = array_values($_POST['dmetas']);
-								$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['vigenciafun'] = is_array($_POST['vigenciafun']) ? array_values($_POST['vigenciafun']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+								$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+								$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
 								$_POST['elimina'] = '';
 							}
 							if ($_POST['agregadet'] == '1') {
@@ -547,7 +547,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST['vigenciafun'][$x] . "'/>
@@ -667,14 +667,14 @@ $vigfin = $_GET['vigfin'];
 								unset($_POST['dfuentes'][$posi]);
 								unset($_POST['dmetas'][$posi]);
 								unset($_POST['dnmetas'][$posi]);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['vigenciafun'] = array_values($_POST['vigenciafun']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-								$_POST['dmetas'] = array_values($_POST['dmetas']);
-								$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['vigenciafun'] = is_array($_POST['vigenciafun']) ? array_values($_POST['vigenciafun']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+								$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+								$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
 								$_POST['elimina'] = '';
 							}
 							if ($_POST['agregadet'] == '1') {
@@ -716,7 +716,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST['vigenciafun'][$x] . "'/>
@@ -835,14 +835,14 @@ $vigfin = $_GET['vigfin'];
 								unset($_POST['dfuentes'][$posi]);
 								unset($_POST['dmetas'][$posi]);
 								unset($_POST['dnmetas'][$posi]);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['vigenciafun'] = array_values($_POST['vigenciafun']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-								$_POST['dmetas'] = array_values($_POST['dmetas']);
-								$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['vigenciafun'] = is_array($_POST['vigenciafun']) ? array_values($_POST['vigenciafun']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+								$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+								$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
 								$_POST['elimina'] = '';
 							}
 							if ($_POST['agregadet'] == '1') {
@@ -884,7 +884,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST['vigenciafun'][$x] . "'/>
@@ -1002,14 +1002,14 @@ $vigfin = $_GET['vigfin'];
 								unset($_POST['dfuentes'][$posi]);
 								unset($_POST['dmetas'][$posi]);
 								unset($_POST['dnmetas'][$posi]);
-								$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-								$_POST['vigenciafun'] = array_values($_POST['vigenciafun']);
-								$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-								$_POST['dgastos'] = array_values($_POST['dgastos']);
-								$_POST['dfuentes'] = array_values($_POST['dfuentes']);
-								$_POST['dcfuentes'] = array_values($_POST['dcfuentes']);
-								$_POST['dmetas'] = array_values($_POST['dmetas']);
-								$_POST['dnmetas'] = array_values($_POST['dnmetas']);
+								$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+								$_POST['vigenciafun'] = is_array($_POST['vigenciafun']) ? array_values($_POST['vigenciafun']) : null;
+								$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+								$_POST['dgastos'] = is_array($_POST['dgastos']) ? array_values($_POST['dgastos']) : null;
+								$_POST['dfuentes'] = is_array($_POST['dfuentes']) ? array_values($_POST['dfuentes']) : null;
+								$_POST['dcfuentes'] = is_array($_POST['dcfuentes']) ? array_values($_POST['dcfuentes']) : null;
+								$_POST['dmetas'] = is_array($_POST['dmetas']) ? array_values($_POST['dmetas']) : null;
+								$_POST['dnmetas'] = is_array($_POST['dnmetas']) ? array_values($_POST['dnmetas']) : null;
 								$_POST['elimina'] = '';
 							}
 							if ($_POST['agregadet'] == '1') {
@@ -1051,7 +1051,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST['vigenciafun'][$x] . "'/>
@@ -1112,7 +1112,7 @@ $vigfin = $_GET['vigfin'];
 			//metas
 			$sqld = "delete from planmetasindicadores where codigo='$buscta'";
 			mysql_query($sqld, $linkbd);
-			$tam = count($_POST['vigenciasm']);
+			$tam = count((array) $_POST['vigenciasm']);
 			//MEDIBLES
 			for ($x = 0; $x < $tam; $x++) {
 				$maxid = selconsecutivo('planmetasindicadores', 'id');
@@ -1120,12 +1120,12 @@ $vigfin = $_GET['vigfin'];
 				mysql_query($sqlr, $linkbd);
 			}
 			//CUANTIFICABLES
-			for ($x = 0; $x < count($_POST['cuentaselim']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['cuentaselim']); $x++) {
 				$sqld = "DELETE FROM planfuentes WHERE meta='$_POST[meta]' AND cuenta='" . $_POST['cuentaselim'][$x] . "' AND vigencia='" . $_POST['vigenciaelim'][$x] . "'";
 				mysql_query($sqld, $linkbd);
 			}
 
-			for ($i = 0; $i < count($_POST['dcuentas']); $i++) {
+			for ($i = 0; $i < count((array) $_POST['dcuentas']); $i++) {
 				$sq = "SELECT *FROM planfuentes WHERE cuenta='" . $_POST['dcuentas'][$i] . "' AND meta='$_POST[meta]' AND vigencia='" . $_POST['vigenciafun'][$i] . "'";
 				$result = mysql_query($sq, $linkbd);
 				$ro = mysql_fetch_row($result);

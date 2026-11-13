@@ -277,8 +277,8 @@ date_default_timezone_set("America/Bogota");
 					$posi = $_POST['elimina'];
 					unset($_POST['idbar'][$posi]);
 					unset($_POST['nbarrio'][$posi]);
-					$_POST['idbar'] = array_values($_POST['idbar']);
-					$_POST['nbarrio'] = array_values($_POST['nbarrio']);
+					$_POST['idbar'] = is_array($_POST['idbar']) ? array_values($_POST['idbar']) : null;
+					$_POST['nbarrio'] = is_array($_POST['nbarrio']) ? array_values($_POST['nbarrio']) : null;
 					$_POST['elimina'] = '';
 				}
 
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['idbar']); $x++) {
 					echo "
 							<input type='hidden' name='idbar[]' value='" . $_POST['idbar'][$x] . "'/>
 							<input type='hidden' name='nbarrio[]' value='" . $_POST['nbarrio'][$x] . "'/>
@@ -335,7 +335,7 @@ date_default_timezone_set("America/Bogota");
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['idbar']); $x++) {
 					$idunion = selconsecutivo('srvrutas_barrios', 'id');
 
 					$sqlt = "INSERT INTO srvrutas_barrios (id,id_ruta,id_barrio,estado) VALUES ('$idunion', '" . $_POST['codban'] . "','" . $_POST['idbar'][$x] . "','S')";

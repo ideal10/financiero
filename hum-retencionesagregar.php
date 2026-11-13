@@ -414,17 +414,17 @@ date_default_timezone_set("America/Bogota");
 					unset($_POST['tnmes'][$posi]);
 					unset($_POST['tvigencia'][$posi]);
 					unset($_POST['tvpago'][$posi]);
-					$_POST['tfecha'] = array_values($_POST['tfecha']);
-					$_POST['ttreste'] = array_values($_POST['ttreste']);
-					$_POST['tntreste'] = array_values($_POST['tntreste']);
-					$_POST['ttercero'] = array_values($_POST['ttercero']);
-					$_POST['tntercero'] = array_values($_POST['tntercero']);
-					$_POST['tsalbas'] = array_values($_POST['tsalbas']);
-					$_POST['tvalrete'] = array_values($_POST['tvalrete']);
-					$_POST['tperiodo'] = array_values($_POST['tperiodo']);
-					$_POST['tnmes'] = array_values($_POST['tnmes']);
-					$_POST['tvigencia'] = array_values($_POST['tvigencia']);
-					$_POST['tvpago'] = array_values($_POST['tvpago']);
+					$_POST['tfecha'] = is_array($_POST['tfecha']) ? array_values($_POST['tfecha']) : null;
+					$_POST['ttreste'] = is_array($_POST['ttreste']) ? array_values($_POST['ttreste']) : null;
+					$_POST['tntreste'] = is_array($_POST['tntreste']) ? array_values($_POST['tntreste']) : null;
+					$_POST['ttercero'] = is_array($_POST['ttercero']) ? array_values($_POST['ttercero']) : null;
+					$_POST['tntercero'] = is_array($_POST['tntercero']) ? array_values($_POST['tntercero']) : null;
+					$_POST['tsalbas'] = is_array($_POST['tsalbas']) ? array_values($_POST['tsalbas']) : null;
+					$_POST['tvalrete'] = is_array($_POST['tvalrete']) ? array_values($_POST['tvalrete']) : null;
+					$_POST['tperiodo'] = is_array($_POST['tperiodo']) ? array_values($_POST['tperiodo']) : null;
+					$_POST['tnmes'] = is_array($_POST['tnmes']) ? array_values($_POST['tnmes']) : null;
+					$_POST['tvigencia'] = is_array($_POST['tvigencia']) ? array_values($_POST['tvigencia']) : null;
+					$_POST['tvpago'] = is_array($_POST['tvpago']) ? array_values($_POST['tvpago']) : null;
 					$_POST['elimina'] = '';
 				}
 				if ($_POST['oculto'] == '4') {
@@ -450,7 +450,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['tfecha']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['tfecha']); $x++) {
 					echo "
 						<input type='hidden' name='tfecha[]' value='" . $_POST['tfecha'][$x] . "'/>
 						<input type='hidden' name='tvpago[]' value='" . $_POST['tvpago'][$x] . "'/>
@@ -485,7 +485,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == "2") {
 			$conval = 0;
-			for ($x = 0; $x < count($_POST['tfecha']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['tfecha']); $x++) {
 				$sqlr = "SELECT MAX(id) FROM hum_retencionesfun";
 				$res = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_row($res);

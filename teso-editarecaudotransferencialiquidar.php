@@ -558,11 +558,11 @@ $linkbd_V7->set_charset("utf8");
 							unset($_POST['dfuente'][$posi]);
 							unset($_POST['dcc'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dcoding'] = array_values($_POST['dcoding']);
-							$_POST['dncoding'] = array_values($_POST['dncoding']);
-							$_POST['dfuente'] = array_values($_POST['dfuente']);
-							$_POST['dcc'] = array_values($_POST['dcc']);
-							$_POST['dvalores'] = array_values($_POST['dvalores']);
+							$_POST['dcoding'] = is_array($_POST['dcoding']) ? array_values($_POST['dcoding']) : null;
+							$_POST['dncoding'] = is_array($_POST['dncoding']) ? array_values($_POST['dncoding']) : null;
+							$_POST['dfuente'] = is_array($_POST['dfuente']) ? array_values($_POST['dfuente']) : null;
+							$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+							$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 							$_POST['elimina'] = '';
 						}
 						if ($_POST['agregadet'] == '1') {

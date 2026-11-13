@@ -33,7 +33,7 @@
         
         $id = 1;
 
-        for ($i=0; $i < count($_POST['rangoInicial']) ; $i++) { 
+        for ($i=0; $i < count((array) $_POST['rangoInicial']) ; $i++) { 
             
             $rangoInicial = $_POST['rangoInicial'][$i];
             $rangoFinal = $_POST['rangoFinal'][$i];

@@ -352,7 +352,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 						$resp = mysqli_query($linkbd, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($resp && ($row = mysqli_fetch_row($resp))) {
 							if ($_POST['vuso'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {

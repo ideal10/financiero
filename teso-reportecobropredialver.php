@@ -338,13 +338,13 @@ date_default_timezone_set("America/Bogota");
 			unset($_POST['rutarchivos']);
 			unset($_POST['tamarchivos']);
 			unset($_POST['patharchivos']);
-			$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-			$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-			$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-			$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+			$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+			$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+			$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+			$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 		}
 		unset($_POST['vigencia']);
-		$_POST['vigencia'] = array_values($_POST['vigencia']);
+		$_POST['vigencia'] = is_array($_POST['vigencia']) ? array_values($_POST['vigencia']) : null;
 		$sqlr1 = "select vigencia,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,valortotal,diasmora,codcatastral,fecha,(SELECT sum(valortotal) FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]') from tesocobroreporte where numresolucion='$_POST[numresolucion]' ORDER BY vigencia ASC";
 		$res1 = mysqli_query($linkbd, $sqlr1);
 		$con = 0;
@@ -519,10 +519,10 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['rutarchivos'][$posi]);
 						unset($_POST['tamarchivos'][$posi]);
 						unset($_POST['patharchivos'][$posi]);
-						$_POST['nomarchivos'] = array_values($_POST['nomarchivos']);
-						$_POST['rutarchivos'] = array_values($_POST['rutarchivos']);
-						$_POST['tamarchivos'] = array_values($_POST['tamarchivos']);
-						$_POST['patharchivos'] = array_values($_POST['patharchivos']);
+						$_POST['nomarchivos'] = is_array($_POST['nomarchivos']) ? array_values($_POST['nomarchivos']) : null;
+						$_POST['rutarchivos'] = is_array($_POST['rutarchivos']) ? array_values($_POST['rutarchivos']) : null;
+						$_POST['tamarchivos'] = is_array($_POST['tamarchivos']) ? array_values($_POST['tamarchivos']) : null;
+						$_POST['patharchivos'] = is_array($_POST['patharchivos']) ? array_values($_POST['patharchivos']) : null;
 						$_POST['eliminarc'] = '';
 					}
 					if ($_POST['agregadet3'] == '1') {

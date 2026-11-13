@@ -93,7 +93,7 @@
 	}
 
 	$fecha = '';
-	$var = count($_POST['dvigencias']);
+	$var = count((array) $_POST['dvigencias']);
 
 	if ($var > 1) {
 		$fecha = $_POST['fecha'];
@@ -234,7 +234,7 @@
 	$impuestoi=0;
 	//HORIZONTAL
 	$pdf->Line(10,73,200,73);
-	if(count($_POST['dvalorAlumbrado'])>0){
+	if(count((array) $_POST['dvalorAlumbrado'])>0){
 		//VERTICAL
 		$pdf->Line(20,73,20,127);
 		$pdf->Line(35,73,35,127);
@@ -304,14 +304,14 @@
 	}
 	$pdf->SetTextColor(0,0,0);
 	$pdf->SetY(74);
-	if(count($_POST['dselvigencias']) > 10){
+	if(count((array) $_POST['dselvigencias']) > 10){
 		$banderay = 10;
 	}else{
-		$banderay = count($_POST['dselvigencias']);
+		$banderay = count((array) $_POST['dselvigencias']);
 	}
 	for($x=0; $x<$banderay; $x++){	
 		$cont=0;
-		while($cont<count($_POST['dvigencias'])){
+		while($cont<count((array) $_POST['dvigencias'])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
 				$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 				$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
@@ -329,7 +329,7 @@
 				$pdf->Cell(1,4,'',0,0,'R');
 				$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				if(count($_POST['dvalorAlumbrado'])>0){
+				if(count((array) $_POST['dvalorAlumbrado'])>0){
 					$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
 				}
@@ -385,8 +385,8 @@
 	$pdf->ln(3);
 	$pdf->Cell(190,4,'Copia Contribuyente',0,1,'C');
 
-	if(count($_POST['dvigencias'])>1)
-		$periodo=$_POST['dvigencias'][0].' - '.$_POST['dvigencias'][(count($_POST['dvigencias'])-1)];
+	if(count((array) $_POST['dvigencias'])>1)
+		$periodo=$_POST['dvigencias'][0].' - '.$_POST['dvigencias'][(count((array) $_POST['dvigencias'])-1)];
 	else
 		$periodo=$_POST['dvigencias'][0];
 	//*****************************************************************************************************************************
@@ -478,7 +478,7 @@
 	$pdf->Cell(190,2,'Señor Cajero: Por favor no colocar el sello en el código de barras',0,1,'C');
 	$pdf->Cell(190,2,'Copia Tesorería',0,1,'C');
 	//*****************************************************************************************************************************
-	if(count($_POST['dselvigencias']) > 10){
+	if(count((array) $_POST['dselvigencias']) > 10){
 		$pdf->AddPage();
 		$pdf->SetLineStyle(['width' => 0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => [0, 0, 0]]);
 		$pdf->ln(5);
@@ -527,7 +527,7 @@
 		$impuestoi=0;
 		//HORIZONTAL
 		$pdf->Line(10,73,200,73);
-		if(count($_POST['dvalorAlumbrado'])>0){
+		if(count((array) $_POST['dvalorAlumbrado'])>0){
 			//VERTICAL
 			$pdf->Line(20,73,20,200);
 			$pdf->Line(35,73,35,200);
@@ -598,9 +598,9 @@
 		$pdf->SetTextColor(0,0,0);
 		$pdf->SetY(74);
 
-		for($x=10; $x<count($_POST['dselvigencias']); $x++){	
+		for($x=10; $x<count((array) $_POST['dselvigencias']); $x++){	
 			$cont=0;
-			while($cont<count($_POST['dvigencias'])){
+			while($cont<count((array) $_POST['dvigencias'])){
 				if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 					$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
@@ -618,7 +618,7 @@
 					$pdf->Cell(1,4,'',0,0,'R');
 					$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					if(count($_POST['dvalorAlumbrado'])>0){
+					if(count((array) $_POST['dvalorAlumbrado'])>0){
 						$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
 						$pdf->Cell(1,4,'',0,0,'R');
 					}

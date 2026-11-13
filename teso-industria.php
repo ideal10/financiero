@@ -747,11 +747,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									unset($_POST['dtarifas'][$posi]);
 									unset($_POST['dingresoact'][$posi]);
 									unset($_POST['dvalores'][$posi]);
-									$_POST['dciiu'] = array_values($_POST['dciiu']);
-									$_POST['dnciiu'] = array_values($_POST['dnciiu']);
-									$_POST['dtarifas'] = array_values($_POST['dtarifas']);
-									$_POST['dingresoact'] = array_values($_POST['dingresoact']);
-									$_POST['dvalores'] = array_values($_POST['dvalores']);
+									$_POST['dciiu'] = is_array($_POST['dciiu']) ? array_values($_POST['dciiu']) : null;
+									$_POST['dnciiu'] = is_array($_POST['dnciiu']) ? array_values($_POST['dnciiu']) : null;
+									$_POST['dtarifas'] = is_array($_POST['dtarifas']) ? array_values($_POST['dtarifas']) : null;
+									$_POST['dingresoact'] = is_array($_POST['dingresoact']) ? array_values($_POST['dingresoact']) : null;
+									$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 								}
 								if ($_POST['agregadetdes'] == '1') {
 									$_POST['dciiu'][] = $_POST['ciiu'];
@@ -846,7 +846,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 									$iter2 = $aux;
 									$totaldes = $totaldes + ($_POST['dvalores'][$x]);
 								}
-								if ((($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) == array_sum($_POST['dingresoact'])) {
+								if ((($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) == (is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null)) {
 									$colort = "style='background-color:#74FF7B;text-align:right;'";
 									$tituro = "";
 								} else {
@@ -856,7 +856,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								echo "
 											<tr class='titulos2'>
 												<td colspan='2' style='text-align:right;'>TOTAL INGRESO</td>
-												<td $colort $tituro>$ " . number_format(array_sum($_POST['dingresoact']), 0, ',', '.') . "&nbsp;</td>
+												<td $colort $tituro>$ " . number_format(is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null, 0, ',', '.') . "&nbsp;</td>
 												<td style='text-align:right;'>.: TOTAL IMPUESTO:</td>
 												<td style='text-align:right;'>$ " . number_format($totaldes, 0, ',', '.') . "&nbsp;</td>
 											</tr>";
@@ -1292,10 +1292,10 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							unset($_POST['dndescuentos'][$posi]);
 							unset($_POST['dporcentajes'][$posi]);
 							unset($_POST['ddesvalores'][$posi]);
-							$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-							$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-							$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-							$_POST['ddesvalores'] = array_values($_POST['ddesvalores']);
+							$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+							$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+							$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+							$_POST['ddesvalores'] = is_array($_POST['ddesvalores']) ? array_values($_POST['ddesvalores']) : null;
 						}
 						if ($_POST['agregadetdes2'] == '1') {
 							$_POST['ddescuentos'][] = $_POST['sancion'];
@@ -1340,9 +1340,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										calcularpago();
 									</script>";
 							if ($_POST['tpcalculo'] == '1') {
-								if (array_sum($_POST['ddesvalores']) > 0) {
+								if ((is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null) > 0) {
 									if ($_POST['sambom'] == 'S') {
-										$_POST['id31'] = $_POST['sanciones'] = array_sum($_POST['ddesvalores']);
+										$_POST['id31'] = $_POST['sanciones'] = is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null;
 									}
 									$sumtotal = $_POST['id25'] - $_POST['id26'] - $_POST['id27'] - $_POST['id28'] - $_POST['id29'] + $_POST['id30'] + $_POST['id31'] - $_POST['id32'];
 									if ($sumtotal >= 0) {

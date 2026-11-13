@@ -11,11 +11,11 @@ $totalIluminacion = 0;
 	
 $sqlEstratoUso = "SELECT uso FROM srvestratos WHERE id = '1'";
 $resEstratoUso = mysqli_query($linkbd,$sqlEstratoUso);
-$rowEstratoUso = mysqli_fetch_row($resEstratoUso);
+$rowEstratoUso = $resEstratoUso ? mysqli_fetch_row($resEstratoUso) : null;
 
 $sqlUsosDeSuelo = "SELECT porcentaje_alumbrado FROM srvusosdesuelo WHERE id = '$rowEstratoUso[0]'";
 $resUsosDeSuelo = mysqli_query($linkbd,$sqlUsosDeSuelo);
-$rowUsosDeSuelo = mysqli_fetch_row($linkbd, $sqlUsosDeSuelo);
+$rowUsosDeSuelo = $resUsosDeSuelo ? mysqli_fetch_row($resUsosDeSuelo) : null;
 
 $totalIluminacion = $rowUsosDeSuelo[0] / 100;
 $totalIluminacion = $totalValorConsumo * $totalIluminacion;
