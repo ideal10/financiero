@@ -13,7 +13,7 @@
 				$nit = $row[0];
 				$rs = $row[1];
 			}
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false); 
+			$this->Image(App\Storage\Branding::logoPath(), 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false); 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2,'' );

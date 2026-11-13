@@ -136,7 +136,7 @@ const app = {
                 this.intConsecutivo = objData.data.id;
                 this.strNombre = objData.data.nombre;
                 this.strDescripcion = objData.data.descripcion;
-                this.strImagenUrl=base_url+"/Assets/img/"+objData.data.img;
+                this.strImagenUrl=objData.data.url;
                 this.intEstado = objData.data.estado;
                 this.intOrden = objData.data.orden;
             }else{

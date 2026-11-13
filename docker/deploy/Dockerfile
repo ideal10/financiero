@@ -53,10 +53,12 @@ COPY --from=vendor /app/vendor ./vendor
 COPY --from=vendor /app/node_modules ./node_modules
 
 # Directories the app writes to at runtime that are git-ignored in the
-# financiero checkout (uploads, generated reports, session/cache scratch).
-RUN mkdir -p archivos barras balances files informacion logs \
-    && chown -R www-data:www-data archivos barras balances files informacion logs \
-    && chmod -R 775 archivos barras balances files informacion logs
+# financiero checkout: storage/ holds every tenant's files with
+# TENANCY_ENABLED on (mount a volume there); the rest are the legacy
+# single-tenant locations (uploads, generated reports, scratch).
+RUN mkdir -p storage archivos barras balances files informacion logs \
+    && chown -R www-data:www-data storage archivos barras balances files informacion logs \
+    && chmod -R 775 storage archivos barras balances files informacion logs
 
 # Run as www-data, as Apache's PHP did; the capability lets it still bind
 # port 80, and Caddy keeps its state under /data and /config.

@@ -97,7 +97,7 @@ var app = new Vue({
                 }).finally(() => {
                     
                     if (this.foto != "") {
-                        this.img = "informacion/proyectos/temp/"+this.foto;
+                        this.img = storageUrl('uploads', "informacion/proyectos/temp/"+this.foto);
                     }
                     else {
                         this.img = "imagenes/useradd02.png";
@@ -151,7 +151,7 @@ var app = new Vue({
                 console.log(error)
             }).finally(() => {
                 if (this.foto != "") {
-                    this.img = "informacion/proyectos/temp/"+this.foto;
+                    this.img = storageUrl('uploads', "informacion/proyectos/temp/"+this.foto);
                 }
                 else {
                     this.img = "imagenes/useradd02.png";

@@ -14,7 +14,7 @@ if (@$_POST['oculto'] == "") {
 	$sqlarc = "SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='V' AND idayuda='" . $_POST['codid'] . "'";
 	$resarc = mysqli_query($linkbd, $sqlarc);
 	$rowarc = $resarc instanceof \mysqli_result ? mysqli_fetch_row($resarc) : null;
-	$_POST['archivid'] = "informacion/ayudas/fijo/" . $rowarc[0];
+	$_POST['archivid'] = App\Storage::uploads()->url("informacion/ayudas/fijo/" . basename((string) $rowarc[0]));
 }
 ?>
 <!DOCTYPE>
@@ -29,11 +29,11 @@ if (@$_POST['oculto'] == "") {
 
 <body>
 	<input type="hidden" name="codid" id="codid" value="<?php echo $_POST['codid']; ?>" />
-	<input type="hidden" name="archivid" id="archivid" value="<?php echo $_POST['archivid']; ?>" />
+	<input type="hidden" name="archivid" id="archivid" value="<?php echo htmlspecialchars($_POST['archivid']); ?>" />
 	<input type="hidden" name="oculto" id="oculto" value="1" />
 	<section id="reproductor">
 		<video id="medio" style="width:850;height: 450;" controls>
-			<source src="<?php echo $_POST['archivid']; ?>" />
+			<source src="<?php echo htmlspecialchars($_POST['archivid']); ?>" />
 		</video>
 	</section>
 	<script type='text/javascript'>

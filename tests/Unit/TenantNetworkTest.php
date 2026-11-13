@@ -75,11 +75,11 @@ final class TenantNetworkTest extends TestCase
             'tipo' => 'EX',
             'unirreporte' => 'S',
             'cuipo' => 'N',
-        ], 1, 2);
+        ], '01JBCD0000000000000000000A', '01JBCD0000000000000000000B');
 
         $this->assertSame([
-            'tenant_id' => 1,
-            'member_tenant_id' => 2,
+            'tenant_id' => '01JBCD0000000000000000000A',
+            'member_tenant_id' => '01JBCD0000000000000000000B',
             'code' => '02',
             'name' => 'REGALIAS',
             'type' => 'external',

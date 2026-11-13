@@ -49,11 +49,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		function archivocsv() {
-			document.form2.action = "archivos/<?php echo $_SESSION['usuario']; ?>-reporterecibos.csv";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
-			document.form2.action = "";
-			document.form2.target = "";
+			window.open(<?php echo json_encode(App\Storage::uploads()->url("archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv", download: true)); ?>, '_blank');
 		}
 
 		function iratras() {
@@ -313,8 +309,8 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2';
 					$filas = 1;
 					$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
-					$Descriptor1 = fopen($namearch, "w+");
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
+					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
 					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[10] == 1) {
@@ -372,6 +368,8 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = $aux;
 						$filas++;
 					}
+					App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+					fclose($Descriptor1);
 					echo "</table>
 					<table class='inicio'>
 						<tr>
@@ -531,8 +529,8 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2';
 					$filas = 1;
 					$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
-					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
-					$Descriptor1 = fopen($namearch, "w+");
+					$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv"; // @storage-path
+					$Descriptor1 = fopen('php://temp', 'w+');
 					fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
 					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[10] == 1) {
@@ -590,6 +588,8 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = $aux;
 						$filas++;
 					}
+					App\Storage::uploads()->writeStream($namearch, $Descriptor1);
+					fclose($Descriptor1);
 					echo "</table>
 					<table class='inicio'>
 						<tr>

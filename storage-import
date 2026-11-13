@@ -1,0 +1,136 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Copies the tenant files of legacy single-tenant clones into the tenants'
+ * storage (storage/<ulid>/<zone>/, or STORAGE_DRIVER's equivalent), keeping
+ * each file's relative path; see App\Storage\Importer for what counts as
+ * tenant data. Clones are only read, never changed. Needs
+ * TENANCY_ENABLED=true: tenants are looked up in the central DB by domain
+ * or ULID.
+ *
+ * Run it as the web server's user: on local disk, the folders it creates
+ * belong to whoever runs it, and the app must be able to write into them.
+ *
+ * Usage:
+ *   php storage-import --clone=<path> --tenant=<domain|ulid> [options]
+ *   php storage-import --map=<clones.csv> [options]
+ *
+ * <clones.csv> lists one clone per line as `<clone path>,<tenant domain or
+ * ULID>` (lines starting with # and a `clone,tenant` header are ignored),
+ * since a clone does not always map to one tenant by name.
+ *
+ * Options:
+ *   --dry-run          report what would be copied, writing nothing
+ *   --overwrite        replace stored files whose contents differ
+ *   --manifest=<file>  write every file's outcome to <file> as CSV
+ *
+ * Exit code: 0 imported, 1 error, 2 some files conflicted.
+ */
+
+use App\CentralDatabase;
+use App\Storage\ImportEntry;
+use App\Storage\Importer;
+
+require __DIR__.'/vendor/autoload.php';
+
+$options = getopt('', ['clone:', 'tenant:', 'map:', 'dry-run', 'overwrite', 'manifest:']);
+$dryRun = array_key_exists('dry-run', $options);
+$usage = "Usage: php storage-import (--clone=<path> --tenant=<domain|ulid> | --map=<clones.csv>) [--dry-run] [--overwrite] [--manifest=<file>]\n";
+
+if (isset($options['map'])) {
+    $jobs = [];
+    foreach (file($options['map'], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        $fields = str_getcsv($line, escape: '');
+        if (str_starts_with(trim($line), '#') || strcasecmp(trim($fields[0]), 'clone') === 0) {
+            continue;
+        }
+        $jobs[] = [trim($fields[0]), trim($fields[1] ?? '')];
+    }
+} elseif (isset($options['clone'], $options['tenant'])) {
+    $jobs = [[$options['clone'], $options['tenant']]];
+} else {
+    fwrite(STDERR, $usage);
+    exit(1);
+}
+
+$storageRoot = rtrim((string) (env('STORAGE_PATH') ?: __DIR__.'/storage'), '/');
+if (function_exists('posix_geteuid') && is_dir($storageRoot) && fileowner($storageRoot) !== posix_geteuid()) {
+    fwrite(STDERR, "Warning: {$storageRoot} belongs to another user; run as that user (the web server's) so the app can write into the folders created here.\n");
+}
+
+$manifest = isset($options['manifest']) ? fopen($options['manifest'], 'wb') : null;
+if ($manifest) {
+    fputcsv($manifest, ['clone', 'tenant', 'path', 'zone', 'action', 'bytes', 'reason', 'sha256'], escape: '');
+}
+
+$conflicts = 0;
+
+try {
+    $lookup = CentralDatabase::connection()->prepare('SELECT id, domain, legacy_domain_code FROM tenants WHERE id = ? OR domain = ?');
+
+    foreach ($jobs as [$clone, $tenantKey]) {
+        if (! is_dir($clone)) {
+            throw new RuntimeException("Not a directory: {$clone}");
+        }
+
+        $lookup->execute([$tenantKey, $tenantKey]);
+        $tenant = $lookup->fetch() ?: throw new RuntimeException("No tenant with id or domain {$tenantKey}.");
+
+        echo ($dryRun ? '[dry run] ' : '')."{$clone} -> {$tenant['domain']} ({$tenant['id']})\n";
+
+        $totals = [];
+        $skipped = [];
+        $importer = new Importer($clone, $tenant['id'], $tenant['legacy_domain_code'], array_key_exists('overwrite', $options));
+
+        foreach ($importer->run($dryRun) as $entry) {
+            if ($manifest) {
+                fputcsv($manifest, [$clone, $tenant['id'], $entry->path, $entry->zone?->value, $entry->action, $entry->bytes, $entry->reason, $entry->sha256], escape: '');
+            }
+
+            if ($entry->action === ImportEntry::SKIP) {
+                $skipped[$entry->reason] ??= [0, 0];
+                $skipped[$entry->reason][0]++;
+                $skipped[$entry->reason][1] += $entry->bytes;
+
+                continue;
+            }
+
+            $key = "{$entry->zone->value} {$entry->action}";
+            $totals[$key] ??= [0, 0];
+            $totals[$key][0]++;
+            $totals[$key][1] += $entry->bytes;
+
+            if ($entry->action === ImportEntry::CONFLICT) {
+                $conflicts++;
+                echo "  conflict: {$entry->path} ({$entry->reason})\n";
+            }
+        }
+
+        ksort($totals);
+        foreach ($totals as $key => [$files, $bytes]) {
+            printf("  %-22s %8d files %12s\n", $key, $files, human_bytes($bytes));
+        }
+        ksort($skipped);
+        foreach ($skipped as $reason => [$files, $bytes]) {
+            printf("  skipped: %-40s %8d files %12s\n", $reason, $files, human_bytes($bytes));
+        }
+    }
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage()."\n");
+    exit(1);
+} finally {
+    if ($manifest) {
+        fclose($manifest);
+    }
+}
+
+exit($conflicts > 0 ? 2 : 0);
+
+function human_bytes(int $bytes): string
+{
+    $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    $power = $bytes > 0 ? min((int) floor(log($bytes, 1024)), count($units) - 1) : 0;
+
+    return round($bytes / 1024 ** $power, 1).' '.$units[$power];
+}
