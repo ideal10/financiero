@@ -264,10 +264,10 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[3]</td>
 							<td>$row[4]</td>
 							<td>$row[5]</td>
-							<td style='text-align:right;'>" . number_format($row[6], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[7], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[8], 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($row[9], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[6] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[7] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[8] ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[9] ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 				$sumvaloract += $row[6];
 				$sumvalordep += $row[7];
@@ -281,10 +281,10 @@ date_default_timezone_set("America/Bogota");
 			echo "
 						<tr class='$iter'>
 							<td colspan='7' style='text-align:right;'>Totales:</td>
-							<td style='text-align:right;'>" . number_format($sumvaloract, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalordep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalxdep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvaloract ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalordep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalxdep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2, ',', '.') . "</td>
 						</tr>
 					</table>";
 			?>

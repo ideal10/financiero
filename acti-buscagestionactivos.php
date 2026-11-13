@@ -251,7 +251,7 @@ ini_set('max_execution_time', 3600);
 				$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
 				$restipo = mysqli_query($linkbd, $sqltipo);
 				$rwtipo = $restipo instanceof \mysqli_result ? mysqli_fetch_row($restipo) : null;
-				$valor = number_format($row[6], 2, ',', '.');
+				$valor = number_format((float) ($row[6] ?? 0), 2, ',', '.');
 				echo "
 					<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
 						<td>$row[0]</td>

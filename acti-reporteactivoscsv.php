@@ -227,10 +227,10 @@
 			else
 			{
 				$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "Subtotales ($sumsubtotal1) :")
-				->setCellValue('M'.$i, number_format($sumsubtotal2,2,',','.'))
-				->setCellValue('N'.$i, number_format($sumsubtotal3,2,',','.'))
-				->setCellValue('O'.$i, number_format($sumsubtotal4,2,',','.'))
-				->setCellValue('P'.$i, number_format($sumsubtotal5,2,',','.'));
+				->setCellValue('M'.$i, number_format((float) ($sumsubtotal2 ?? 0),2,',','.'))
+				->setCellValue('N'.$i, number_format((float) ($sumsubtotal3 ?? 0),2,',','.'))
+				->setCellValue('O'.$i, number_format((float) ($sumsubtotal4 ?? 0),2,',','.'))
+				->setCellValue('P'.$i, number_format((float) ($sumsubtotal5 ?? 0),2,',','.'));
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 				$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 				$sumsubtotal1=1;
@@ -256,18 +256,18 @@
 			$sumavalordepmen+=$valdepmen;
 		}
 		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "Subtotales ($sumsubtotal1) :")
-		->setCellValue('M'.$i, number_format($sumsubtotal2,2,',','.'))
-		->setCellValue('N'.$i, number_format($sumsubtotal3,2,',','.'))
-		->setCellValue('O'.$i, number_format($sumsubtotal4,2,',','.'))
-		->setCellValue('P'.$i, number_format($sumsubtotal5,2,',','.'));
+		->setCellValue('M'.$i, number_format((float) ($sumsubtotal2 ?? 0),2,',','.'))
+		->setCellValue('N'.$i, number_format((float) ($sumsubtotal3 ?? 0),2,',','.'))
+		->setCellValue('O'.$i, number_format((float) ($sumsubtotal4 ?? 0),2,',','.'))
+		->setCellValue('P'.$i, number_format((float) ($sumsubtotal5 ?? 0),2,',','.'));
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 		$i++;
 		$objPHPExcel->setActiveSheetIndex(0)->setCellValue('L'.$i, "TOTALES  (".($i-4).") :")
-		->setCellValue('M'.$i, number_format($sumavalor,2,',','.'))
-		->setCellValue('N'.$i, number_format($sumavalordep,2,',','.'))
-		->setCellValue('O'.$i, number_format($sumavalorcorrec,2,',','.'))
-		->setCellValue('P'.$i, number_format($sumaxvalordep,2,',','.'));
+		->setCellValue('M'.$i, number_format((float) ($sumavalor ?? 0),2,',','.'))
+		->setCellValue('N'.$i, number_format((float) ($sumavalordep ?? 0),2,',','.'))
+		->setCellValue('O'.$i, number_format((float) ($sumavalorcorrec ?? 0),2,',','.'))
+		->setCellValue('P'.$i, number_format((float) ($sumaxvalordep ?? 0),2,',','.'));
 		$objPHPExcel->getActiveSheet()->getStyle("L$i:P$i")->applyFromArray($borders);
 		$objPHPExcel-> getActiveSheet ()
 			-> getStyle ("L$i")

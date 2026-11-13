@@ -155,7 +155,7 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 							<td class='centrartext'>ADQUISICION</td>
 							<td class='centrartext'>" . $rowDebito[0] . "</td>
 							<td>" . $row[2] . "</td>
-							<td style='text-align:right;'>" . number_format($row[15], 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($row[15] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 
 					$con += 1;
@@ -164,7 +164,7 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 					$co2 = $aux;
 					$sumavalor += $row[15];
 				}
-				echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format($sumavalor, 2, ',', '.') . "</td></tr>";
+				echo "<tr class='$co' style='text-align:right;'><td colspan='5'><b>TOTALES: </b></td><td>" . number_format((float) ($sumavalor ?? 0), 2, ',', '.') . "</td></tr>";
 
 				?>
 			</table>

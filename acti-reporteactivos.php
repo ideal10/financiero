@@ -443,10 +443,10 @@ if (!isset($_POST['clasificacion'])) {
 							echo "
 								<tr class='titulos1' style='text-align:right;'>
 									<td colspan='12'>Totales: $sumsubtotal1</td>
-									<td>" . number_format($sumsubtotal2, 2, ',', '.') . "</td>
-									<td>" . number_format($sumsubtotal3, 2, ',', '.') . "</td>
-									<td>" . number_format($sumsubtotal4, 2, ',', '.') . "</td>
-									<td>" . number_format($sumsubtotal5, 2, ',', '.') . "</td>
+									<td>" . number_format((float) ($sumsubtotal2 ?? 0), 2, ',', '.') . "</td>
+									<td>" . number_format((float) ($sumsubtotal3 ?? 0), 2, ',', '.') . "</td>
+									<td>" . number_format((float) ($sumsubtotal4 ?? 0), 2, ',', '.') . "</td>
+									<td>" . number_format((float) ($sumsubtotal5 ?? 0), 2, ',', '.') . "</td>
 									<td></td>
 								</tr>";
 							$sumsubtotal1 = 1;
@@ -469,10 +469,10 @@ if (!isset($_POST['clasificacion'])) {
 							<td>" . $row[$con - 1]['modelo'] . "</td>
 							<td>" . $row[$con - 1]['serial'] . "</td>
 							<td>" . @$vector_origen['0' . $row[$con - 1]['origen']] . "</td>
-							<td style='text-align:right;'>" . number_format($valoract, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($valordep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($valorcorrec, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($valxdep, 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($valoract ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($valordep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($valorcorrec ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($valxdep ?? 0), 2, ',', '.') . "</td>
 							<td>$fechadep</td></tr>";
 						$con += 1;
 						$aux = $co;
@@ -487,19 +487,19 @@ if (!isset($_POST['clasificacion'])) {
 					echo "
 						<tr class='titulos1' style='text-align:right;'>
 							<td colspan='12'>Totales: $sumsubtotal1</td>
-							<td>" . number_format($sumsubtotal2, 2, ',', '.') . "</td>
-							<td>" . number_format($sumsubtotal3, 2, ',', '.') . "</td>
-							<td>" . number_format($sumsubtotal4, 2, ',', '.') . "</td>
-							<td>" . number_format($sumsubtotal5, 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumsubtotal2 ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumsubtotal3 ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumsubtotal4 ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumsubtotal5 ?? 0), 2, ',', '.') . "</td>
 							<td></td>
 						</tr>
 						<tr class='$co' style='text-align:right;'>
 							<td colspan='12'>TOTALES:  " . ($con - 1) . "</td>
-							<td>" . number_format($sumavalor, 2, ',', '.') . "</td>
-							<td>" . number_format($sumavalordep, 2, ',', '.') . "</td>
-							<td>" . number_format($sumavalorcorrec, 2, ',', '.') . "</td>
-							<td>" . number_format($sumaxvalordep, 2, ',', '.') . "</td>
-							<td>" . number_format($sumavalordepmen, 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumavalor ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumavalordep ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumavalorcorrec ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumaxvalordep ?? 0), 2, ',', '.') . "</td>
+							<td>" . number_format((float) ($sumavalordepmen ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 				}
 				?>

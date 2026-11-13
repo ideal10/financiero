@@ -227,7 +227,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $pdf->MultiCell(15,$height,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,$height,$activo["motivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,$height,$activo["destino"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,$height,"$".number_format($activo["valor_activo"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,$height,"$".number_format((float) ($activo["valor_activo"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
         }

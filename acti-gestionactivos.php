@@ -1062,19 +1062,19 @@ date_default_timezone_set("America/Bogota");
 											<td>$rowopd[1]</td>
 											<td >$descuenta</td>
 											<td >$desrecursos</td>
-											<td style='text-align:right;'>$ " . number_format($rowopd[2], 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$ " . number_format($valdisponible, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$ " . number_format((float) ($rowopd[2] ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$ " . number_format((float) ($valdisponible ?? 0), 0, ',', '.') . "</td>
 											<td><input type='checkbox' name='pagosselec[]' value='$rowopd[0]' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 										</tr>";
 									$_POST['totalc'] = $_POST['totalc'] + $rowopd[2];
-									$_POST['totalcf'] = number_format($_POST['totalc'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+									$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
 									$x++;
 									$ayuda += $valdisponible;
 								}
-								echo "<script>document.form2.saldo2.value='" . number_format($ayuda, 0, ',', '.') . "'</script>";
+								echo "<script>document.form2.saldo2.value='" . number_format((float) ($ayuda ?? 0), 0, ',', '.') . "'</script>";
 								echo "<script>document.form2.saldo.value='$ayuda'</script>";
 							}
 							?>
@@ -1263,7 +1263,7 @@ date_default_timezone_set("America/Bogota");
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td colspan='18'>TOTAL ACTIVOS ($)</td>
 							<td style='width:2%'>
-							<input name='totact' id='totact' value='" . number_format($gtotal, 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+							<input name='totact' id='totact' value='" . number_format((float) ($gtotal ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 						</tr>";
 								?>

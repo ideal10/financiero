@@ -390,10 +390,10 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:10%'>$rwclase[0]</td>
 								<td style='width:10%'>$rwgrupo[0]</td>
 								<td style='width:10%'>$rwtipo[0]</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvaldep'][$x], 2, ',', '.') . "</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalx'][$x], 2, ',', '.') . "</td>
-								<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalmen'][$x], 2, ',', '.') . "</td>
+								<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "</td>
+								<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvaldep'][$x] ?? 0), 2, ',', '.') . "</td>
+								<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalx'][$x] ?? 0), 2, ',', '.') . "</td>
+								<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalmen'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 						$con += 1;
 						$aux = $co;
@@ -405,7 +405,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='$co'>
 							<td colspan='6'  style='text-align:right;'>Totales</td>
 							<td></td><td></td><td></td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2) . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2) . "</td>
 						</tr>";
 				}
 				//CALCULAR Depreciacion
@@ -570,10 +570,10 @@ date_default_timezone_set("America/Bogota");
 										<td style='width:10%'>" . $_POST['dclase'][$x] . "</td>
 										<td style='width:10%'>" . $_POST['dgrupo'][$x] . "</td>
 										<td style='width:10%'>" . $_POST['dtipop'][$x] . "</td>
-										<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "</td>
-										<td style='width:7%;text-align:right;'>" . number_format($_POST['dvaldep'][$x], 2, ',', '.') . "</td>
-										<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalx'][$x], 2, ',', '.') . "</td>
-										<td style='width:10%;text-align:right;'>" . number_format($_POST['dvalmen'][$x], 2, ',', '.') . "</td>
+										<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "</td>
+										<td style='width:7%;text-align:right;'>" . number_format((float) ($_POST['dvaldep'][$x] ?? 0), 2, ',', '.') . "</td>
+										<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalx'][$x] ?? 0), 2, ',', '.') . "</td>
+										<td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalmen'][$x] ?? 0), 2, ',', '.') . "</td>
 									</tr>
 									<input name='dcc[]' value='" . $row[14] . "' type='hidden'>";
 								$con += 1;
@@ -594,10 +594,10 @@ date_default_timezone_set("America/Bogota");
 					echo "
 						<tr class='$co'>
 							<td colspan='7'  style='text-align:right;'>Totales:</td>
-							<td style='text-align:right;'>" . number_format($sumvaloract, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalordep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumvalxdep, 2, ',', '.') . "</td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvaloract ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalordep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumvalxdep ?? 0), 2, ',', '.') . "</td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2, ',', '.') . "</td>
 						</tr>";
 					if ($valmes == 1) {
 						echo "<script>despliegamodalm('visible','2','Hay Activos con mas de Un (1) mes Sin Depreciacion');</script>";

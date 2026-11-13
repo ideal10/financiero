@@ -357,22 +357,22 @@ date_default_timezone_set("America/Bogota");
 								<input name='dnombre[]' value='" . $_POST['dnombre'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:6%'>
-								<input name='dvalact[]' value='" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvalact[]' value='" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:4%'>
 								<input name='dmesesdept[]' value='" . $_POST['dmesesdept'][$x] . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:4%'>
-								<input name='dvalordepm[]' value='" . number_format($_POST['dvalordepm'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvalordepm[]' value='" . number_format((float) ($_POST['dvalordepm'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:4%'>
 								<input name='dmesesdic[]' value='" . $_POST['dmesesdic'][$x] . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:3%'>
-								<input name='dvalordic[]' value='" . number_format($_POST['dvalordic'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
+								<input name='dvalordic[]' value='" . number_format((float) ($_POST['dvalordic'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:6%'>
-								<input name='dsaldo[]' value='" . number_format($_POST['dsaldo'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
+								<input name='dsaldo[]' value='" . number_format((float) ($_POST['dsaldo'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
 								<input name='dcc[]' type='hidden' value='" . $row['cc'] . "'>
 								<input name='dnumacti[]' type='hidden' value='" . $row['codigo'] . "'>
 							</td>
