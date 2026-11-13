@@ -30,9 +30,9 @@
         $out['numConsignaciones'] = $rowCab['num_consignaciones'];
         $out['numCheques'] = $rowCab['num_cheques'];
         $out['totalConteo'] = $rowCab['total_conteo'];
-        $out['totalRecaudo'] = number_format($rowCab['total_recaudo'],2);
-        $out['totalCaja'] = number_format($rowCab['total_caja'],2);
-        $out['totalBanco'] = number_format($rowCab['total_banco'],2);
+        $out['totalRecaudo'] = number_format((float) ($rowCab['total_recaudo'] ?? 0),2);
+        $out['totalCaja'] = number_format((float) ($rowCab['total_caja'] ?? 0),2);
+        $out['totalBanco'] = number_format((float) ($rowCab['total_banco'] ?? 0),2);
 
         $detalles = [];
 

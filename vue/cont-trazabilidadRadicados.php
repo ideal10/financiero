@@ -44,7 +44,7 @@
                 array_push($datos, $rowDestinoCompra[1]);
                 array_push($datos, $rowDestinoCompraDet[1]);
                 $rps[] = $rowDestinoCompraDet[1];
-                array_push($datos, number_format($rowDestinoCompraDet[0], 2));
+                array_push($datos, number_format((float) ($rowDestinoCompraDet[0] ?? 0), 2));
                 array_push($datosDestino, $datos);
             }
         }
@@ -70,7 +70,7 @@
                 array_push($datos, $rp);
                 array_push($datos, $rowOrdenPago[0]);
                 array_push($datos, $rowOrdenPago[1]);
-                array_push($datos, number_format($valor, 2));
+                array_push($datos, number_format((float) ($valor ?? 0), 2));
                 array_push($datosOrdenPago, $datos);
             }    
 
@@ -79,7 +79,7 @@
             array_push($datos3, $rp);
             array_push($datos3, "TOTAL: ");
             array_push($datos3, "---------------");
-            array_push($datos3, number_format($valortotalOrden, 2));
+            array_push($datos3, number_format((float) ($valortotalOrden ?? 0), 2));
             array_push($datosOrdenPago, $datos3);
 
             $sqlEntrada = "SELECT consec, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND vigenciadoc = '$vigencia' AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY consec ASC";
@@ -93,7 +93,7 @@
                 array_push($datos2, $rp);
                 array_push($datos2, $rowEntrada[0]);
                 array_push($datos2, $rowEntrada[1]);
-                array_push($datos2, number_format($rowEntrada[2], 2));
+                array_push($datos2, number_format((float) ($rowEntrada[2] ?? 0), 2));
                 array_push($datosEntrada, $datos2);
             }
 
@@ -104,7 +104,7 @@
             array_push($datos4, $rp);
             array_push($datos4, "TOTAL: ");
             array_push($datos4, "---------------");
-            array_push($datos4, number_format($valortotalEntrada, 2));
+            array_push($datos4, number_format((float) ($valortotalEntrada ?? 0), 2));
             array_push($datosEntrada, $datos4);
         }
 
@@ -139,7 +139,7 @@
             $codigoEntrada[] = $rowEntradaAlmacen[0];
             array_push($datos, $rowEntradaAlmacen[1]);
             array_push($datos, $rowEntradaAlmacen[2]);
-            array_push($datos, number_format($rowEntradaAlmacenDet[1], 2));
+            array_push($datos, number_format((float) ($rowEntradaAlmacenDet[1] ?? 0), 2));
             array_push($datos, $rowEntradaAlmacenDet[0]);
             $rps[] = $rowEntradaAlmacenDet[0];
             array_push($almacen, $datos);

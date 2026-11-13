@@ -37,7 +37,7 @@
 
             array_push($datos, $rowRecaudoFactura[0]);
             array_push($datos, $rowRecaudoFactura[1]);
-            $valor = number_format($rowRecaudoFactura[2], 2, '.', ',');	
+            $valor = number_format((float) ($rowRecaudoFactura[2] ?? 0), 2, '.', ',');	
             array_push($datos, $valor);
             array_push($datos, $tipo);
             array_push($datos, $rowRecaudoFactura[3]);
@@ -51,7 +51,7 @@
             
             $detalle = "PAGO ANTICIPO";
             $tipo = "Recaudo anticipo";
-            $valor = number_format($rowAnticipos[1], 2, '.', ',');	
+            $valor = number_format((float) ($rowAnticipos[1] ?? 0), 2, '.', ',');	
             $datos = [];
             array_push($datos, $rowAnticipos[0]);
             array_push($datos, $detalle);
@@ -69,7 +69,7 @@
             $detalle = "ABONO ACUERDO DE PAGO";
             $tipo = "Acuerdo de pago";
             $tipo2 = $rowAcuerdosPago[2];
-            $valor = number_format($rowAcuerdosPago[1], 2, '.', ',');
+            $valor = number_format((float) ($rowAcuerdosPago[1] ?? 0), 2, '.', ',');
             $datos = [];
 
             array_push($datos, $rowAcuerdosPago[0]);
@@ -101,9 +101,9 @@
         $out['valorCajaPuro'] = $valorCaja;
         $out['valorBancoPuro'] = $valorBanco;
 
-        $valorIngresos = number_format($valorIngresos, 2, '.', ',');
-        $valorCaja = number_format($valorCaja, 2, '.', ',');
-        $valorBanco = number_format($valorBanco, 2, '.', ',');
+        $valorIngresos = number_format((float) ($valorIngresos ?? 0), 2, '.', ',');
+        $valorCaja = number_format((float) ($valorCaja ?? 0), 2, '.', ',');
+        $valorBanco = number_format((float) ($valorBanco ?? 0), 2, '.', ',');
 
         $out['datosRecaudos'] = $datosRecaudos;
         $out['valorIngresos'] = $valorIngresos;

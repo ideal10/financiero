@@ -170,8 +170,8 @@
                     <tr>
                         <td>'.$row['cuenta_banco'].'</td>
                         <td>'.$row['tercero_banco'].'</td>
-                        <td class="text-right">'.number_format($row['cuentas']).'</td>
-                        <td class="text-right">'.number_format($row['valor']).'</td>
+                        <td class="text-right">'.number_format((float) ($row['cuentas'] ?? 0)).'</td>
+                        <td class="text-right">'.number_format((float) ($row['valor'] ?? 0)).'</td>
                     </tr>';
                 $retencion = $row['tercero_banco'];
                 $acumulador += round($row['valor'],0);
@@ -212,8 +212,8 @@
                         <td>'.$row['nombre'].'</td>
                         <td>'.$row['cuenta_banco'].'</td>
                         <td>'.$row['tercero_banco'].'</td>
-                        <td>'.number_format($row['cuentas']).'</td>
-                        <td>'.number_format($row['valor']).'</td>
+                        <td>'.number_format((float) ($row['cuentas'] ?? 0)).'</td>
+                        <td>'.number_format((float) ($row['valor'] ?? 0)).'</td>
                     </tr>';
                 $retencion = $row['nombre_descuentos'];
                 $acumulador += round($row['valor'],0);
