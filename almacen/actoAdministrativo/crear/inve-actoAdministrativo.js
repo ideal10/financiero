@@ -90,6 +90,13 @@ var app = new Vue({
                 await axios.post(URL+'?action=buscaConse', formData).then((response) => {
 
                     this.consecutivo = response.data.conse;
+                    if (response.data.error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Consecutivo no disponible',
+                            text: response.data.error
+                        })
+                    }
                 });
             }
             else {

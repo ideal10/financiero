@@ -313,12 +313,12 @@ date_default_timezone_set("America/Bogota");
 				unset($_POST['dccs'][$posi]);
 				unset($_POST['dcreditos'][$posi]);
 				unset($_POST['ddebitos'][$posi]);
-				$_POST['tcuentas'] = array_values($_POST['tcuentas']);
-				$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-				$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-				$_POST['dccs'] = array_values($_POST['dccs']);
-				$_POST['dcreditos'] = array_values($_POST['dcreditos']);
-				$_POST['ddebitos'] = array_values($_POST['ddebitos']);
+				$_POST['tcuentas'] = is_array($_POST['tcuentas']) ? array_values($_POST['tcuentas']) : null;
+				$_POST['dcuentas'] = is_array($_POST['dcuentas']) ? array_values($_POST['dcuentas']) : null;
+				$_POST['dncuentas'] = is_array($_POST['dncuentas']) ? array_values($_POST['dncuentas']) : null;
+				$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+				$_POST['dcreditos'] = is_array($_POST['dcreditos']) ? array_values($_POST['dcreditos']) : null;
+				$_POST['ddebitos'] = is_array($_POST['ddebitos']) ? array_values($_POST['ddebitos']) : null;
 			}
 
 			if ($_POST['agregadet'] == '1') {
@@ -345,7 +345,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			}
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				echo "<tr><td class='saludo2'  ><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2'></td><td class='saludo2'><input name='tcuentas[]' value='" . $_POST['tcuentas'][$x] . "' type='hidden' ><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='70' readonly></td><td class='saludo2'><input name='ddebitos[]' value='" . $_POST['ddebitos'][$x] . "' type='text' size='3' onDblClick='llamarventanadeb(this,$x)' readonly></td><td class='saludo2'><input name='dcreditos[]' value='" . $_POST['dcreditos'][$x] . "' type='text' size='3' onDblClick='llamarventanacred(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 			}
 			?>
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 		}
 		//**** crear el detalle del concepto
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 			$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo) values ('$_POST[numero]','$_POST[tipoc]','" . $_POST['tcuentas'][$x] . "','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','3')";
 			$res = mysql_query($sqlr, $linkbd);
 			$cc = $_POST['dccs'][$x];

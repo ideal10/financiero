@@ -79,7 +79,7 @@ function esta_en_array($objetos, $elemento)
 {
     $i = 0;
     $encontrado = false;
-    while (($i < count($objetos)) && ! $encontrado) {
+    while (($i < count((array) $objetos)) && ! $encontrado) {
         if (strcmp($objetos[$i], $elemento) == 0) {
             $encontrado = 1;
         }

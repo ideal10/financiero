@@ -132,7 +132,7 @@
     {
         $corte = $_POST['corte'];
 
-        $listadoClientes = implode(",", $_POST['clientes']);
+        $listadoClientes = is_array($_POST['clientes']) ? implode(",", $_POST['clientes']) : null;
 
         $sqlBorraAnteriores = "DELETE FROM srv_asigna_novedades WHERE corte = $corte AND  id_cliente IN ($listadoClientes)";
         mysqli_query($linkbd, $sqlBorraAnteriores);            

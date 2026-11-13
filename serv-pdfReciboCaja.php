@@ -189,7 +189,7 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['codigoServicio']))
+	while ($con<count((array) $_POST['codigoServicio']))
 	{	
 		if ($con%2==0)
 		{
@@ -212,7 +212,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['codigoServicio']))
+	while ($con<8-count((array) $_POST['codigoServicio']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
     	else{$pdf->SetFillColor(255,255,255);}

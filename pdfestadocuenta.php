@@ -269,7 +269,7 @@ if($_POST['tipop']=='rural')
 	$pdf->SetFillColor(220,220,220);
 	$pdf->Cell(199,4,'ESTADO DE CUENTA IMPUESTO PREDIAL','B',0,'C',1);	
 	$pdf->SetY(73.7);
-	if(count($_POST['dvalorAlumbrado'])>0)
+	if(count((array) $_POST['dvalorAlumbrado'])>0)
 	{
 		$pdf->Cell(15,4,'AÑO','BR',0,'C');
 		$pdf->Cell(12,4,'TASA','LBR',0,'C');
@@ -298,14 +298,14 @@ if($_POST['tipop']=='rural')
 	
 
 	$pdf->SetY(77.7);
-	for($x=0;$x<count($_POST['dselvigencias']);$x++)
+	for($x=0;$x<count((array) $_POST['dselvigencias']);$x++)
 	{	
 	 	$cont=0;
-	 	while($cont<count($_POST['dvigencias']))
+	 	while($cont<count((array) $_POST['dvigencias']))
 		{
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x])
 	 		{
-				if(count($_POST['dvalorAlumbrado'])>0)
+				if(count((array) $_POST['dvalorAlumbrado'])>0)
 				{
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 					$pdf->Cell(15,4,''.$_POST['dvigencias'][$cont],'BR',0,'C');
@@ -338,9 +338,9 @@ if($_POST['tipop']=='rural')
 	 	}
 	}
 	 	$cont=0;
-while($cont<(6-count($_POST['dselvigencias'])))
+while($cont<(6-count((array) $_POST['dselvigencias'])))
  {
-	if(count($_POST['dvalorAlumbrado'])>0)
+	if(count((array) $_POST['dvalorAlumbrado'])>0)
 	{
 		$pdf->Cell(15,4,'','BR',0,'C');
 		$pdf->Cell(12,4,'','LBR',0,'C');

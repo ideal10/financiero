@@ -470,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<?php
 						$totaldes = 0;
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							echo "<tr>
 										<td class='saludo2'>
 											<input name='dndescuentos[]' value='{$_POST['dndescuentos'][$x]}' type='text' size='100' readonly>
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 				<input type="hidden" name="unidadesComerciales" id="unidadesComerciales" value="<?php echo $_POST['unidadesComerciales']; ?>" />
 				<?php
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 					echo "
 							<tr>
 								<td class='saludo2'>

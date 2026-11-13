@@ -765,7 +765,7 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['varfin'] == 'SI') {
 									$sqld = "DELETE FROM humnom_presupuestal WHERE id_nom = '" . $_POST['varini'] . "'";
 									mysqli_query($linkbd, $sqld);
-									$conta = count($_POST['rubrosp']);
+									$conta = count((array) $_POST['rubrosp']);
 									$numnomi = $_POST['varini'];
 									for ($x = 0; $x < $conta; $x++) {
 										$idnompresu = selconsecutivo('humnom_presupuestal', 'id');

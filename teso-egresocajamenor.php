@@ -649,9 +649,9 @@ if ($_POST['oculto'] == '3') {
 	unset($_POST['dcc'][$posi]);
 	unset($_POST['dnombreCc'][$posi]);
 	unset($_POST['dvalor'][$posi]);
-	$_POST['dcc'] = array_values($_POST['dcc']);
-	$_POST['dnombreCc'] = array_values($_POST['dnombreCc']);
-	$_POST['dvalor'] = array_values($_POST['dvalor']);
+	$_POST['dcc'] = is_array($_POST['dcc']) ? array_values($_POST['dcc']) : null;
+	$_POST['dnombreCc'] = is_array($_POST['dnombreCc']) ? array_values($_POST['dnombreCc']) : null;
+	$_POST['dvalor'] = is_array($_POST['dvalor']) ? array_values($_POST['dvalor']) : null;
 	$_POST['elimina'] = '';
 }
 

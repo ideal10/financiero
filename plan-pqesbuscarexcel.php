@@ -67,8 +67,8 @@
 			->setCellValue('K2', 'RESPUESTA')
 			->setCellValue('L2', 'FECHA RESP')
 			->setCellValue('M2', 'FECHA LIMITE');
-	$i=3;count ($_POST['tpclasifica']);
-	for($ii=0;$ii<count ($_POST['tpclasifica']);$ii++){
+	$i=3;count ((array) $_POST['tpclasifica']);
+	for($ii=0;$ii<count ((array) $_POST['tpclasifica']);$ii++){
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $ii+1, DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['tpclasifica'][$ii], DataType :: TYPE_STRING)

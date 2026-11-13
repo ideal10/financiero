@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
                 preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $f);
                 $fecha = "$f[3]-$f[2]-$f[1]";
 
-                for ($x = 0; $x < count($_POST['cod_usuario']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['cod_usuario']); $x++) {
                     $lectura = $_POST["lectura$x"];
 
                     if ($lectura == '') {
@@ -294,7 +294,7 @@ date_default_timezone_set("America/Bogota");
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
 
-                for ($x = 0; $x < count($_POST['cod_usuario']); $x++) {
+                for ($x = 0; $x < count((array) $_POST['cod_usuario']); $x++) {
                     echo "
                     <tr class='$iter'>
                         <td style='text-align:center;'>" . $_POST['cod_usuario'][$x] . "</td>

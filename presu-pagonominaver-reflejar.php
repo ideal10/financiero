@@ -233,7 +233,7 @@ $linkbd = conectar_bd();
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			$sqlr = "select *from cuentapagar where estado='S' ";
@@ -546,7 +546,7 @@ $linkbd = conectar_bd();
 							$posi = $_POST['elimina'];
 							unset($_POST['dccs'][$posi]);
 							unset($_POST['dvalores'][$posi]);
-							$_POST['dccs'] = array_values($_POST['dccs']);
+							$_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
 						}
 						if ($_POST['agregadet'] == '1') {
 							$_POST['dccs'][] = $_POST['cc'];
@@ -677,7 +677,7 @@ $linkbd = conectar_bd();
 						$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($ideg,10,'$fechaf','EGRESO NOMINA',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
 						mysql_query($sqlr, $linkbd);
 						$idcomp = mysql_insert_id();
-						for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+						for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 							//********************** TIPO N NOMINA **************************************
 							if ($_POST['tedet'][$y] == 'N') {
 								//*** BUSCAR NOMINA

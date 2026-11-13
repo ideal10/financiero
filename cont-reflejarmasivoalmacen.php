@@ -380,7 +380,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['codart']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['codart']); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td style='width:10%'>
 						<input name='codunspc[]' value='" . $_POST['codunspc'][$x] . "' type='hidden'>" . $_POST['codunspc'][$x] . "
@@ -444,7 +444,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					$anioact = preg_split("#\\/#m", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
 					//echo $anioact[2]." anio: ".count($_POST[anio]);
-					for ($x = 0; $x < count($_POST['anio']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {
 							//echo "anio: ".$_POST[anio][$x]."<br>";
 							if ($_POST['bloqueo'][$x] == 'S') {
@@ -481,7 +481,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 								//**** busqueda concepto contable*****
-								for ($x = 0; $x < count($_POST['codart']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['codart']); $x++) {
 									if ($_POST['ccd'][$x] == '') {
 										$_POST['cc'][$x] = 01;
 									}

@@ -106,7 +106,7 @@ EOD;
 	$sumapcr=0;	
 	$sumapccr=0;
 	$pdf->SetFont('dejavusans','',6);
-	for($x=0;$x<count($_POST['codcuenta']);$x++)
+	for($x=0;$x<count((array) $_POST['codcuenta']);$x++)
 	{		
 		$nombrett=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcuenta'][$x]);
 		$sumapred+=$_POST['predcuenta'][$x];

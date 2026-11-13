@@ -355,7 +355,7 @@
         $certificaAlm = $_POST["certificaAlm"];
         $sumaTotal = 0;
 
-        for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
+        for ($i=0; $i < count((array) $_POST["valorEntrada"]); $i++) { 
             
             $sumaTotal += $_POST['valorEntrada'][$i];
         }
@@ -363,7 +363,7 @@
         $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab (consecutivo, fecha, descripcion, tipo_mov, rp, valor, estado, user, certifica_alm) VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user', $certificaAlm)";
         mysqli_query($linkbd, $sqlEntradaServicioCab);
 
-        for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['detallesRP']); $i++) { 
             
             $cuenta = $_POST['detallesRP'][$i][5];
             $producto_servicio = $_POST['detallesRP'][$i][9];
@@ -389,7 +389,7 @@
             mysqli_query($linkbd, $sqlEntradaServicioDet);            
         }
 
-        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['detalleArticulo']); $i++) { 
             
             $codigo = $_POST['detalleArticulo'][$i][0];
             $nombre = $_POST['detalleArticulo'][$i][1];
@@ -408,7 +408,7 @@
             }
         }
 
-        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+        for ($i=0; $i < count((array) $_POST['codigoArticulos']); $i++) { 
             
             $codigo = $_POST['codigoArticulos'][$i];
             $nombre = $_POST['nombreArticulos'][$i];

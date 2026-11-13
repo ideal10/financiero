@@ -142,7 +142,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 $i = 6;
 
 
-for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
     $saldoant = floatval(str_replace(',', '.', str_replace('.', '', $_POST['dsaldoant'][$x] ?? '0')));
     $debitos = floatval(str_replace(',', '.', str_replace('.', '', $_POST['ddebitos'][$x] ?? '0')));

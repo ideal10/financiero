@@ -344,13 +344,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     unset($_POST['dcbs'][$posi]);
                     unset($_POST['dcts'][$posi]);
                     unset($_POST['dvalores'][$posi]);
-                    $_POST['dccs'] = array_values($_POST['dccs']);
-                    $_POST['dconsig'] = array_values($_POST['dconsig']);
-                    $_POST['dbancos'] = array_values($_POST['dbancos']);
-                    $_POST['dnbancos'] = array_values($_POST['dnbancos']);
-                    $_POST['dcbs'] = array_values($_POST['dcbs']);
-                    $_POST['dcts'] = array_values($_POST['dcts']);
-                    $_POST['dvalores'] = array_values($_POST['dvalores']);
+                    $_POST['dccs'] = is_array($_POST['dccs']) ? array_values($_POST['dccs']) : null;
+                    $_POST['dconsig'] = is_array($_POST['dconsig']) ? array_values($_POST['dconsig']) : null;
+                    $_POST['dbancos'] = is_array($_POST['dbancos']) ? array_values($_POST['dbancos']) : null;
+                    $_POST['dnbancos'] = is_array($_POST['dnbancos']) ? array_values($_POST['dnbancos']) : null;
+                    $_POST['dcbs'] = is_array($_POST['dcbs']) ? array_values($_POST['dcbs']) : null;
+                    $_POST['dcts'] = is_array($_POST['dcts']) ? array_values($_POST['dcts']) : null;
+                    $_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
                 }
                 if ($_POST['agregadet'] == '1') {
                     $_POST['dccs'][] = $_POST['cc'];

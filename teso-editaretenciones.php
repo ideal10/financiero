@@ -840,17 +840,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						unset($_POST['dncuentasp'][$posi]);
 						unset($_POST['dvalores'][$posi]);
 						unset($_POST['destinoRetencion'][$posi]);
-						$_POST['tcuentas'] = array_values($_POST['tcuentas']);
-						$_POST['dconceptocausa'] = array_values($_POST['dconceptocausa']);
-						$_POST['dnconceptocausa'] = array_values($_POST['dnconceptocausa']);
-						$_POST['dconceptoingreso'] = array_values($_POST['dconceptoingreso']);
-						$_POST['dnconceptoingreso'] = array_values($_POST['dnconceptoingreso']);
-						$_POST['dconceptosgr'] = array_values($_POST['dconceptosgr']);
-						$_POST['dnconceptosgr'] = array_values($_POST['dnconceptosgr']);
-						$_POST['dcuentasp'] = array_values($_POST['dcuentasp']);
-						$_POST['dncuentasp'] = array_values($_POST['dncuentasp']);
-						$_POST['dvalores'] = array_values($_POST['dvalores']);
-						$_POST['destinoRetencion'] = array_values($_POST['destinoRetencion']);
+						$_POST['tcuentas'] = is_array($_POST['tcuentas']) ? array_values($_POST['tcuentas']) : null;
+						$_POST['dconceptocausa'] = is_array($_POST['dconceptocausa']) ? array_values($_POST['dconceptocausa']) : null;
+						$_POST['dnconceptocausa'] = is_array($_POST['dnconceptocausa']) ? array_values($_POST['dnconceptocausa']) : null;
+						$_POST['dconceptoingreso'] = is_array($_POST['dconceptoingreso']) ? array_values($_POST['dconceptoingreso']) : null;
+						$_POST['dnconceptoingreso'] = is_array($_POST['dnconceptoingreso']) ? array_values($_POST['dnconceptoingreso']) : null;
+						$_POST['dconceptosgr'] = is_array($_POST['dconceptosgr']) ? array_values($_POST['dconceptosgr']) : null;
+						$_POST['dnconceptosgr'] = is_array($_POST['dnconceptosgr']) ? array_values($_POST['dnconceptosgr']) : null;
+						$_POST['dcuentasp'] = is_array($_POST['dcuentasp']) ? array_values($_POST['dcuentasp']) : null;
+						$_POST['dncuentasp'] = is_array($_POST['dncuentasp']) ? array_values($_POST['dncuentasp']) : null;
+						$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
+						$_POST['destinoRetencion'] = is_array($_POST['destinoRetencion']) ? array_values($_POST['destinoRetencion']) : null;
 					}
 					if ($_POST['agregadet'] == '1') {
 						$cuentacred = 0;

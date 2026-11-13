@@ -626,10 +626,10 @@
 										unset($_POST['dporcentajes'][$posi]);
 										unset($_POST['ddesvaloresRet'][$posi]);
 										unset($_POST['dmanual'][$posi]);
-										$_POST['ddescuentosRet'] = array_values($_POST['ddescuentosRet']);
-										$_POST['dndescuentosRet'] = array_values($_POST['dndescuentosRet']);
-										$_POST['dporcentajes'] = array_values($_POST['dporcentajes']);
-										$_POST['ddesvaloresRet'] = array_values($_POST['ddesvaloresRet']);
+										$_POST['ddescuentosRet'] = is_array($_POST['ddescuentosRet']) ? array_values($_POST['ddescuentosRet']) : null;
+										$_POST['dndescuentosRet'] = is_array($_POST['dndescuentosRet']) ? array_values($_POST['dndescuentosRet']) : null;
+										$_POST['dporcentajes'] = is_array($_POST['dporcentajes']) ? array_values($_POST['dporcentajes']) : null;
+										$_POST['ddesvaloresRet'] = is_array($_POST['ddesvaloresRet']) ? array_values($_POST['ddesvaloresRet']) : null;
 									}
 									if ($_POST['agregadetdesRet'] == '1') {
 										$_POST['ddescuentosRet'][] = $_POST['retencionDesc'];
@@ -736,12 +736,12 @@
 								unset($_POST['dndescuentos'][$posi]);
 								unset($_POST['dfvalores'][$posi]);
 								unset($_POST['dvalores'][$posi]);
-								$_POST['dcontable'] = array_values($_POST['dcontable']);
-								$_POST['dtdescuentos'] = array_values($_POST['dtdescuentos']);
-								$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-								$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
-								$_POST['dfvalores'] = array_values($_POST['dfvalores']);
-								$_POST['dvalores'] = array_values($_POST['dvalores']);
+								$_POST['dcontable'] = is_array($_POST['dcontable']) ? array_values($_POST['dcontable']) : null;
+								$_POST['dtdescuentos'] = is_array($_POST['dtdescuentos']) ? array_values($_POST['dtdescuentos']) : null;
+								$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+								$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
+								$_POST['dfvalores'] = is_array($_POST['dfvalores']) ? array_values($_POST['dfvalores']) : null;
+								$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 							}
 
 							if ($_POST['agregadetdes'] == '1') {

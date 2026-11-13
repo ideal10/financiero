@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
                     <?php
                     if ($_POST['oculto'] == '4') {
 
-                        for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['codeSP']); $x++) {
 
                             if (($_POST['seccionPresupuestal'] == $_POST['codeSP'][$x]) && ($_POST['centroCosto'] == $_POST['codeCC'][$x])) {
                                 $validacion01 = 1;
@@ -330,10 +330,10 @@ date_default_timezone_set("America/Bogota");
                         unset($_POST['codeCC'][$position]);
                         unset($_POST['nameCC'][$position]);
 
-                        $_POST['codeSP'] = array_values($_POST['codeSP']);
-                        $_POST['nameSP'] = array_values($_POST['nameSP']);
-                        $_POST['codeCC'] = array_values($_POST['codeCC']);
-                        $_POST['nameCC'] = array_values($_POST['nameCC']);
+                        $_POST['codeSP'] = is_array($_POST['codeSP']) ? array_values($_POST['codeSP']) : null;
+                        $_POST['nameSP'] = is_array($_POST['nameSP']) ? array_values($_POST['nameSP']) : null;
+                        $_POST['codeCC'] = is_array($_POST['codeCC']) ? array_values($_POST['codeCC']) : null;
+                        $_POST['nameCC'] = is_array($_POST['nameCC']) ? array_values($_POST['nameCC']) : null;
                         $_POST['delete'] = '';
                     }
                     ?>
@@ -345,7 +345,7 @@ date_default_timezone_set("America/Bogota");
                     $co = "saludo1a";
                     $co2 = "saludo2";
 
-                    for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+                    for ($x = 0; $x < count((array) $_POST['codeSP']); $x++) {
 
                         echo "
 
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
             $clearTable = "DELETE FROM centrocostos_seccionpresupuestal";
             mysqli_query($linkbd, $clearTable);
 
-            for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+            for ($x = 0; $x < count((array) $_POST['codeSP']); $x++) {
 
                 $length = 2;
                 $centroCosto = substr(str_repeat(0, $length) . $_POST['codeCC'][$x], -$length);

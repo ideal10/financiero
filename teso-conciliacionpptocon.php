@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 			</button>
 		</div>
 	<?php
-	$vigencia = date(Y);
+	$vigencia = date('Y');
 	?>
 	<?php
 	//*********** cuenta origen va al credito y la destino al debito
@@ -356,8 +356,8 @@ date_default_timezone_set("America/Bogota");
 					$posi = $_POST['eliminad'];
 					unset($_POST['ddescuentos'][$posi]);
 					unset($_POST['dndescuentos'][$posi]);
-					$_POST['ddescuentos'] = array_values($_POST['ddescuentos']);
-					$_POST['dndescuentos'] = array_values($_POST['dndescuentos']);
+					$_POST['ddescuentos'] = is_array($_POST['ddescuentos']) ? array_values($_POST['ddescuentos']) : null;
+					$_POST['dndescuentos'] = is_array($_POST['dndescuentos']) ? array_values($_POST['dndescuentos']) : null;
 				}
 				if ($_POST['agregadetdes'] == '1') {
 					if ($_POST['retencion'] == 't') {

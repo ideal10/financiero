@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
-			$vigencia = date(Y);
+			$vigencia = date('Y');
 			$linkbd = conectar_bd();
 			?>
 			<?php

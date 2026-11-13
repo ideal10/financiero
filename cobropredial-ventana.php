@@ -45,7 +45,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['numresolucion'] = $_GET['resolucion'];
 		}
 		unset($_POST['vigencia']);
-		$_POST['vigencia'] = array_values($_POST['vigencia']);
+		$_POST['vigencia'] = is_array($_POST['vigencia']) ? array_values($_POST['vigencia']) : null;
 		$sqlr1 = "select vigencia,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,valortotal,diasmora,codcatastral,fecha,(SELECT sum(valortotal) FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]') from tesocobroreporte where numresolucion='$_POST[numresolucion]' ";
 		$res1 = mysql_query($sqlr1, $linkbd);
 		$con = 0;
@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST['vigencia']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['vigencia']); $x++) {
 
 					echo "<tr class='$iter'>
 			<td><input name='vigencia[]' value='" . $_POST['vigencia'][$x] . "' type='text' style='width:100%;' readonly></td>

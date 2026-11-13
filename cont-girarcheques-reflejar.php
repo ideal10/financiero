@@ -774,7 +774,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$arreglocuenta = [];
 		$total = 0;
-		for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 			$dd = $_POST['ddescuentos'][$x];
 			$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd'";
 			$resdes = mysqli_query($linkbd, $sqlr);
@@ -797,7 +797,7 @@ date_default_timezone_set("America/Bogota");
 		$opcion = $arreglo[0];
 		$anioact = explode("/", $_POST['fecha']);
 		$_POST['anioact'] = $anioact[2];
-		for ($x = 0; $x < count($_POST['anio']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['anio']); $x++) {
 			if ($_POST['anioact'] == $_POST['anio'][$x]) {
 				if ($_POST['bloqueo'][$x] == 'S') {
 					$bloquear = "S";
@@ -834,13 +834,13 @@ date_default_timezone_set("America/Bogota");
 			$totaldes = 0;
 			$numrub = 0;
 			$totpago = 0;
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				if ($_POST['dvalores'][$x] > 0) {
 					$numrub += 1;
 					$totpago += $_POST['dvalores'][$x];
 				}
 			}
-			$totaldes = array_sum($_POST['ddesvalores']);
+			$totaldes = is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null;
 			$sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
 			mysqli_query($linkbd, $sqlr);
 			$sqlr = "select cc,vigencia FROM tesoordenpago WHERE id_orden=$_POST[orden] and tipo_mov='201'  ";
@@ -887,7 +887,7 @@ date_default_timezone_set("America/Bogota");
 							if ($opcion == "2") {
 								if ($row2[4] > 0) {
 									//echo count($_POST[ddesvalores])."hola<br>";
-									for ($x = 0; $x < count($_POST['ddesvalores']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['ddesvalores']); $x++) {
 										$sqlr = "select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $_POST['codigos'][$x] . "'";
 										$resdes = mysqli_query($linkbd, $sqlr);
 										while ($rowdes = mysqli_fetch_assoc($resdes)) {

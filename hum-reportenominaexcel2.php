@@ -74,7 +74,7 @@
 			->setCellValue('Q2', 'TOTAL DEDUCCIONES')
 			->setCellValue('R2', 'NETO A PAGAR');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['cont']);$ii++)
+	for($ii=0;$ii<count ((array) $_POST['cont']);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], DataType :: TYPE_STRING)

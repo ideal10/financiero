@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$chk = '';
 					$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 					if ($ch == '1') {
@@ -588,8 +588,8 @@ date_default_timezone_set("America/Bogota");
 				$_POST['idcomp'] = $idcomp;
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-				for ($y = 0; $y < count($_POST['rubros']); $y++) {
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 							//***BUSCAR CUENTA PPTAL ***************
 							$sqlr = "select * from tesoingresossf_det where cuentapresgas='" . $_POST['dcuentas'][$x] . "' and vigencia=" . $_POST['vigencia'];
